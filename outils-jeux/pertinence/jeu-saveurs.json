@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-saveurs",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "ensemble",
+  "9": "ensemble"
+ },
+ "pourquoi": "Fait pour les grands et les adultes ; la glace au sel, la patate géante et la mayonnaise amusent bien plus tôt, à côté d’un grand.",
+ "parent": "Faites la glace dans un sac de glaçons et de gros sel : dix minutes, des gants épais, et tout est dit.",
+ "ensemble": [
+  "Faire une glace sans congélateur, avec des glaçons et du gros sel",
+  "Goûter des pâtes salées pendant ou après la cuisson, les yeux fermés"
+ ],
+ "defauts": []
+}

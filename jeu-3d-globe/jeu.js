@@ -101,7 +101,8 @@ function dire(texte, force) {
   if (garde.muet || !window.speechSynthesis || !texte) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, '').replace(/(\d)°\s([NSEO])(?![\wéè])/g, (m, n, l) => n + ' degrés ' + {N: 'nord', S: 'sud', E: 'est', O: 'ouest'}[l]).replace(/°/g, ' degrés').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/(\d) − (\d)/g, '$1 moins $2').replace(/[\u00a0\u202f]/g, ' '));
+    const lu = texte.replace(/[«»]/g, '').replace(/(\d)°\s([NSEO])(?![\wéè])/g, (m, n, l) => n + ' degrés ' + {N: 'nord', S: 'sud', E: 'est', O: 'ouest'}[l]).replace(/°/g, ' degrés').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/(\d) − (\d)/g, '$1 moins $2').replace(/[\u00a0\u202f]/g, ' '), L = window.Langues;
+    const u = new SpeechSynthesisUtterance(L && L.dit ? L.dit(texte, lu) : lu);
     u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; u.pitch = 1.05;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : le texte reste écrit */ }

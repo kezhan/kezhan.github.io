@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 137 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 140 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -117,9 +117,9 @@
 
 - `jeu-patisserie` (Mesurer) Peser, verser, couper en parts.
 - `jeu-cuisine` (Mesurer) Suivre une recette, mesurer, doubler les quantités.
+- `jeu-saveurs` (Nombres et calcul) Ébullition, chaleur, émulsion, cuisson : la cuisine par la physique.
 - `jeu-emotions` (Vivre et grandir) Nommer une émotion et trouver ce qui apaise.
 - `jeu-pompiers` (Vivre et grandir) Les bons réflexes face au danger.
-- `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
 - `jeu-maison` (Vivre et grandir) S’habiller, mettre la table, préparer son cartable.
 - `jeu-briques` (Formes et espace) Construire d’après un modèle en 3D, comprendre ce qui tient, compter des assemblages.
 - `jeu-plante` (Sciences) S’occuper d’une vraie plante : observer, décider, mesurer, essayer.
@@ -170,6 +170,9 @@
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
+- `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
+- `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 - `jeu-metro` (Formes et espace) Lire un plan, compter les arrêts, choisir un chemin.
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
@@ -198,6 +201,9 @@
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-decouvertes`, `jeu-experiences`, `jeu-pomme`, `jeu-defi` : Les grandes découvertes fait refaire quatorze expériences célèbres, chacune avec son pari, ses mesures imparfaites et son histoire ; le labo à la maison donne des recettes à faire en vrai, le labo de la pomme suit une seule question d’Aristote à l’atome, et les défis demandent un seul essai par jour. Le jeu mène à tous par ses liens et par la carte du ciel.
+- **relier** `jeu-chances`, `jeu-foire`, `jeu-persuasion` : La foire construit les outils : moyenne, échantillon, test ; la chance de la chèvre montre où l’intuition tombe : trois portes, fausses alertes, moyennes qui mentent. Le renard, lui, montre ceux qui s’en servent.
+- **relier** `jeu-saveurs`, `jeu-chimie`, `jeu-patisserie`, `jeu-cuisine` : La petite pâtisserie mesure et partage, les petits chefs suivent une recette, la cuisine du poulpe dit pourquoi cela cuit ; le labo de la matière descend jusqu’aux molécules.
+- **relier** `jeu-persuasion`, `jeu-argent`, `jeu-philo` : Le cabaret du renard montre comment on nous pousse à choisir ; le guichet de la pie, ce que le choix coûte ; les questions de philo prennent le temps qui manque quand on est pressé.
 - **relier** `jeu-argent`, `jeu-monnaie`, `jeu-hasard` : L’épicerie apprend à payer et à rendre la monnaie ; le guichet de la pie commence après : ce que le temps, un taux et des frais font d’une somme. Son casino montre une seule chose, un plan qui gagne souvent et qui ruine.
 - **relier** `jeu-quantique`, `jeu-pomme`, `jeu-hasard` : Le café quantique commence là où le labo de la pomme s’arrête, à l’atome : neuf paris où le hasard fait partie de la nature. Le hasard des dés et des pièces reste à la fête foraine.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
@@ -219,7 +225,7 @@
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **relier** `jeu-baignade`, `jeu-maison`, `jeu-route`, `jeu-pompiers` : Les dangers de la maison, la rue, le feu et les secours ont leur jeu ; L’eau sans danger ne parle que de l’eau, du bain au bateau, avec une même main de réflexes. Il mène aux pompiers et au labo où l’on voit ce qui flotte.
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
-- **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : Deux vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
+- **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : De vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
 - **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : La ville ouverte est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.

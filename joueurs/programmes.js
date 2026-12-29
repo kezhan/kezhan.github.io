@@ -47,7 +47,7 @@
   var CP = 7, CE1 = 8, CE2 = 9, CM1 = 10, CM2 = 11;
   var MATIERES = [
     { id: 'calcul', nom: 'Calcul', mesure: true,
-      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-argent jeu-patisserie jeu-hasard jeu-gazette jeu-foire jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
+      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-argent jeu-patisserie jeu-hasard jeu-gazette jeu-foire jeu-chances jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
       notions: [
         n('compter5', 'Compter jusqu’à 5', 'compte5', { F: [4, 'avant 4 ans', 'f1', 'petits nombres, jusqu’à cinq'] }),
         n('compter10', 'Compter jusqu’à 10', 'compte10 apres10', { F: [6, 'maternelle', 'f1', 'dénombrer jusqu’à dix, à partir de 4 ans'] }),
@@ -158,7 +158,7 @@
       g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
       g('langues', 'Luxembourgeois, anglais, chinois, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },
     { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
-      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-experiences jeu-meteo jeu-cristaux jeu-chimie', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
+      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-experiences jeu-meteo jeu-cristaux jeu-chimie jeu-saveurs', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-plante jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-vivant jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
       g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-briques jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
@@ -171,7 +171,7 @@
       g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-ville jeu-france jeu-habiter', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-3d-tour jeu-3d-luxembourg jeu-mythes'),
       g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-pays jeu-habiter jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports jeu-sorties jeu-coulisses'),
-      g('ensemble', 'Vivre ensemble', 'jeu-village jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers jeu-baignade jeu-sorties'),
+      g('ensemble', 'Vivre ensemble', 'jeu-village jeu-emotions jeu-philo jeu-persuasion jeu-route jeu-maison jeu-metiers jeu-pompiers jeu-baignade jeu-sorties'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-regards jeu-films jeu-scene jeu-grandes-oeuvres jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
       g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),

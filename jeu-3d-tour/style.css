@@ -24,3 +24,4 @@ body[data-ecran="accueil"] #etages, body:has(#secret:not([hidden])) #etages { di
 @media (orientation: landscape) and (max-height: 560px) { .croquis.haut { height: 27vh; } #secret:has(#clavier:not([hidden])) .croquis { height: 11vh; } #secret:has(#clavier:not([hidden])) .croquis.haut { height: 18vh; } #coupe { height: 40vh; } }
 @media (prefers-reduced-motion: reduce) { #siege .boite { animation: none; transform: rotate(7deg); } #coupe [data-a], #debout { transition: none; } }
 #etages small { display: block; font-size: 14px; line-height: 1; font-weight: 700; }
+@media (min-width: 900px) and (min-height: 561px) and (max-height: 740px) { .croquis { height: 14vh; } .croquis.haut { height: 21vh; } }

@@ -11,7 +11,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
-- [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
 - [B7](tickets/B7.md) English, games 6: numbers and thinking
 - [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
 - [B9](tickets/B9.md) English, games 8: science, body and nature
@@ -63,7 +62,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [K47](tickets/K47.md) Grown-ups' challenges: quantum physics and life, funny, in the open city
-- [D19](tickets/D19.md) Real places 4: inside the Apollo 11 cabin
 - [D20](tickets/D20.md) Real places 5: Echternach, the abbey and its writing room
 - [D21](tickets/D21.md) Real places 6: the Parthenon, column by column
 - [D15](tickets/D15.md) Real places 1: the Kinneksbond campus in 3D

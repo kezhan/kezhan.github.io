@@ -1,5 +1,5 @@
 /* Le campus Kinneksbond en 3D : on y marche (campus3d.js), avec ce qui bouge (objets-kinneksbond.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=8';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=9';
 import { campus, SOLEIL } from './campus3d.js?v=2';
 import * as O from './objets-kinneksbond.js?v=2';
 export { V };

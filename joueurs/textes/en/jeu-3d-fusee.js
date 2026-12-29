@@ -12,6 +12,7 @@ Langues.textes('en', 'jeu-3d-fusee', {
   "Réessayer": "Try again",
   "Oh ! La fusée ne peut pas décoller sur cet appareil : il lui manque l’affichage en trois dimensions (WebGL).": "Oh! The rocket can’t take off on this device: it doesn’t have 3D graphics (WebGL).",
   "Essaie avec une autre tablette ou un autre navigateur. En attendant, d’autres jeux t’attendent !": "Try another tablet or another browser. Meanwhile, there are other games waiting for you!",
+  "Dans la cabine d’Apollo 11": "Inside the Apollo 11 cabin",
   "Du pas de tir jusqu’à la Lune": "From the launch pad to the Moon",
   "Assemble ta fusée, décolle, rejoins la station spatiale, puis pose-toi sur la Lune !": "Build your rocket, blast off, reach the space station, then land on the Moon!",
   "Je construis, je compte, je décolle": "I build, I count, I blast off",
@@ -569,4 +570,5 @@ Langues.textes('en', 'jeu-3d-fusee', {
   "Terre": "Earth",
   "Lune": "Moon",
   "Mars": "Mars"
-}, { pareil: ["Mission {n}", "Distance", "Mars"], composes: ["^Ça, c’est (le premier étage|le deuxième étage|la coiffe)", "^Mission <1>", "^Ça, c", "^Lâcher l", "étage \\{n\\}|^Appoints", "^Mission \\{n\\} : ", "Relis bien la question", "^(cinq moteurs|elles se fixent|il prend le relais|c’est là que voyage|ce capuchon)"] });
+}, { sources: ['jeu-3d-fusee/index.html', 'jeu-3d-fusee/interface.js', 'jeu-3d-fusee/jeu.js', 'jeu-3d-fusee/matieres.js', 'jeu-3d-fusee/missions.js', 'jeu-3d-fusee/missions9.js', 'jeu-3d-fusee/monde.js', 'jeu-3d-fusee/moteur.js', 'jeu-3d-fusee/orbites.js'],      // la cabine d'Apollo 11 a son propre fichier : cabine.js
+  pareil: ["Mission {n}", "Distance", "Mars"], composes: ["^Ça, c’est (le premier étage|le deuxième étage|la coiffe)", "^Mission <1>", "^Ça, c", "^Lâcher l", "étage \\{n\\}|^Appoints", "^Mission \\{n\\} : ", "Relis bien la question", "^(cinq moteurs|elles se fixent|il prend le relais|c’est là que voyage|ce capuchon)"] });

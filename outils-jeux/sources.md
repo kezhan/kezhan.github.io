@@ -3851,3 +3851,77 @@ Tous les nombres sont calculés dans `calculs.js` et contrôlés par `outils/ver
 - **La banque ne demande jamais un code reçu par SMS** ; raccrocher et rappeler soi-même : [Cybermalveillance.gouv.fr](https://www.cybermalveillance.gouv.fr/medias/2023/01/240208_FicheReflexe_FraudeFauxConseillerBancaire.pdf), [Institut national de la consommation](https://www.inc-conso.fr/content/que-faire-en-cas-darnaque-au-faux-conseiller-bancaire-avec-cybermalveillance).
 - **La roulette à 37 cases et le plan qui double** : l’avantage de la maison reste de 2,7 % quelle que soit la mise : [Scientific American](https://scientificamerican.com/article/the-gambling-strategy-thats-guaranteed-to-make-money-and-why-you-should-never-use-it). « Trois sur quatre » vient de notre simulation : 127 € en poche, 300 tours, arrêt après sept pertes de suite.
 - **Su, non relu en ligne** : la règle de 72, la vente pyramidale interdite, le TAEG, un peu plus de 8 milliards d’humains, le trop-versé suivi d’une annulation.
+
+## Le cabaret du renard (`jeu-persuasion/` ; ticket K47)
+
+Chaque tour a son paragraphe « C’est solide ? ». Lu en extraits de recherche, pas page par page.
+
+- **L’ancre** : 25 et 45 après une roue arrêtée sur 10 ou 65 (Tversky et Kahneman, 1974) ; les résumés disent tantôt moyenne, tantôt médiane : [Wikipédia](https://en.wikipedia.org/wiki/Anchoring_effect), [Simply Psychology](https://www.simplypsychology.org/what-is-the-anchoring-bias.html).
+- **Le leurre** : net avec des nombres, absent ou inversé quand on goûte ou que l’on voit (Frederick, Lee et Baskin, 2014) : [article](https://marketing.wharton.upenn.edu/wp-content/uploads/2016/10/The-Limits-of-Attraction.pdf), [université de Bâle](https://www.unibas.ch/en/News-Events/News/Uni-Research/Decoy-products-influence-our-decisions.html). La foule du dessin est inventée, et le jeu le dit.
+- **Le film** : abonnements de théâtre, saison 1982-1983 (Arkes et Blumer, 1985) ; effet vu dans la première moitié de la saison, pas dans la seconde : [article](https://cognition.aau.at/bg/BA/Arkes%20%26%20Blumer%201985.pdf) ; 98 mesures réunies par Roth et ses collègues : [méta-analyse](https://link.springer.com/article/10.1007/s40685-014-0014-8).
+- **La règle secrète** : 2-4-6 de Wason (1960), environ 20 % au premier essai : [Branchini et collègues, 2023](https://u-pad.unimc.it/retrieve/34791607-d025-4e68-9c35-e49570341269/BBB2023_Wason%20jintelligence.pdf).
+- **Les cinq menteurs** : 33 %, et 25 % en payant (Franzen et Mader, 2023) : [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC10686423/).
+- **La pièce** : rapport moyen de 1,955 sur 150 articles : [Brown, Imai, Vieider et Camerer, 2024](https://www.aeaweb.org/doi/10.1257/jel.20221698) ; discuté pour les petites sommes.
+- **Le perroquet** : effet moyen, même chez ceux qui savent (Fazio, 2015) : [revue de 2021](https://link.springer.com/article/10.1186/s41235-021-00301-5). La jauge est dessinée.
+- **La case** : 58 études (Jachimowicz et collègues, 2019) : [Princeton](https://collaborate.princeton.edu/en/publications/when-and-why-defaults-influence-decisions-a-meta-analysis-of-defa/). 42 % : [AMA Journal of Ethics](https://journalofethics.ama-assn.org/article/does-how-we-ask-organs-determine-whether-people-decide-donate/2005-09). **Le 82 % est su, pas relu** (Johnson et Goldstein, *Science*, 2003).
+- **Styles d’apprentissage, postures, 10 % du cerveau** : [McGill](https://www.mcgill.ca/oss/article/health/learning-stop-teaching-learning-myths), [Scientific American](https://www.scientificamerican.com/article/busting-big-myths/).
+- **Su, non relu en ligne** : l’image cachée de 1957 (James Vicary), l’effet du test, le biais rétrospectif, le prix en 99.
+
+## La cuisine du poulpe (`jeu-saveurs/` ; ticket K47)
+
+Lu en extraits de recherche, pas page par page. Les nombres calculés sont dans `calculs.js`, contrôlés par `outils/verifier.js`.
+
+- **Ébullition et altitude** : 95 °C vers 1 600 m : [High-altitude cooking](https://wikiwand.com/en/articles/High-altitude_cooking) ; 84,5 °C à 4 572 m : [Culinary Lore](https://culinarylore.com/food-science:why-boiling-temp-decreases-at-higher-altitudes). Le mont Blanc et l’Everest sont calculés (atmosphère type, loi d’Antoine).
+- **Sel** : 0,18 °C pour 10 g, calculé (0,512 °C par mole, deux particules) ; effet minuscule confirmé : [université de l’Illinois](https://van.physics.illinois.edu/ask/listing/1457), [Culinary Lore](https://culinarylore.com/food-science:adding-water-to-salt-make-pasta-cook-faster).
+- **Patates** : boule qui chauffe par diffusion, 1,4 × 10⁻⁷ m²/s, cuite à 90 °C au milieu ; 1 500 et 12 W/m²/K sont des ordres de grandeur choisis. Temps selon l’épaisseur au carré, moins exact pour le mince : [arXiv](https://arxiv.org/pdf/2206.13900), [Genuine Ideas](https://genuineideas.com/ArticlesIndex/thumbs.html).
+- **Viande saisie** : environ 22 % des deux côtés : [America’s Test Kitchen](https://www.americastestkitchen.com/how-tos/5699-searing-steak) ; 13 % contre 19 % : [Wikipédia](https://en.wikipedia.org/wiki/Searing). Le jeu ne donne pas de température pour la réaction de Maillard : pas de source sûre trouvée.
+- **Mayonnaise** : au moins 24 litres avec un jaune, qui cite McGee et This : [Wikibooks](https://en.wikibooks.org/wiki/Cookbook:Mayonnaise) ; 15 ml d’eau pour 250 ml d’huile : [Ricardo](https://ricardocuisine.com/en/articles/food-chemistry/324-ready-set-mayo).
+- **Œuf** : [protéines et températures](https://pmc.ncbi.nlm.nih.gov/articles/PMC4452139/table/Tab1), [jaune](https://en.wikibooks.org/wiki/Cookbook:Egg_yolk) ; à 65 °C le blanc reste liquide des heures : [étude japonaise](https://www.jstage.jst.go.jp/article/cookeryscience/52/5/52_345/_article/-char/en) ; [onsen tamago](https://en.wikipedia.org/wiki/Onsen_tamago).
+- **Alcool** : 85 % une fois porté à ébullition, 25 % après une heure : [université d’Idaho](https://isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html).
+- **Piment et lait** : [université de Pennsylvanie](https://www.psu.edu/news/research/story/proteins-milk-not-just-fat-may-help-reduce-oral-burn-spicy-food).
+- **Sécurité** : riz, froid dans les deux heures : [Anses](https://www.anses.fr/fr/content/qu-est-ce-que-bacillus-cereus-et-comment-s-en-premunir) ; ne pas laver le poulet : [Allô docteurs](https://www.allodocteurs.fr/il-ne-faut-surtout-pas-laver-son-poulet-avant-de-le-cuire-voici-pourquoi-35459.html), qui cite l’agence britannique ; huile en feu : [Ontario](https://www.ontario.ca/fr/document/guide-de-securite-incendie/securite-incendie-et-cuisson), [Que choisir](https://www.quechoisir.org/conseils-logement-bien-reagir-en-cas-d-incendie-n50848/).
+- **Su, non relu en ligne** : glace et sel (− 21 °C, 23 %), micro-ondes, banane et éthylène, couteau aiguisé, précautions pour l’œuf cru.
+
+## La cabine d’Apollo 11 (`jeu-3d-fusee/cabine.html`, ticket D19, 29 décembre 2026)
+
+**Le modèle** : *Command Module Columbia*, intérieur, Smithsonian, National Air and Space Museum. **CC0**, lu dans la fiche du musée ([nasm_A19700102000](https://www.si.edu/object/command-module-apollo-11), « media usage CC0 »). Le fichier de scène posé à côté du modèle dit encore « All rights reserved » : c’est la fiche qui compte. Visite du musée : [3d.si.edu](https://3d.si.edu/object/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125).
+**Ce que nous avons changé**, et la page le dit en partie : la lumière (une lampe là où est la tête de l’enfant), les étoiles, les chiffres verts et les lampes allumées de l’ordinateur, le siège du milieu qui se déplace tout seul. Le reste vient du scan.
+
+« Lu » : note du musée ouverte en entier. « Extrait » : résultat de recherche seulement, les pages de la NASA, du Smithsonian et du MIT étant fermées à la session. À relire un jour en entier.
+
+| Ce que dit le jeu | Vérification | Source |
+|---|---|---|
+| 366 pieds cubes en tout, 210 libres une fois comptés sièges, placards et équipage : 10,4 et 5,9 m³, dits 10 et 6 | confirmé | lu : [Crew compartment](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/crew-compartment.html) |
+| Le siège du milieu se détache et se range sous celui de gauche ; alors on tient debout | confirmé | lu : même note |
+| Le calendrier : dessiné par Collins, sous un placard, chaque jour barré sauf le 24 juillet ; un plastique le protège | confirmé par la note du musée ; en 2016 on n’était pas sûr de l’auteur, d’où « d’après le musée » | lu : [Marking the days](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/marking-the-days.html) ; extrait : [Smithsonian Torch](https://torch.si.edu/2016/02/graffiti-in-space), [NPR](https://www.npr.org/sections/thetwo-way/2016/02/12/466477641/astronaut-graffiti-seen-for-the-first-time-in-decades) |
+| Il fait huit centimètres de large | mesuré sur le scan (7,7 cm pour la grille) | le modèle |
+| Pourquoi le 24 n’est pas barré | **pas trouvé** : le jeu le dit, et annonce qu’il imagine | — |
+| Le message écrit à la main, mot pour mot | confirmé, et lisible sur le scan | lu : [The best ship](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/the-best-ship.html) et la note sur la navigation |
+| « Smelly waste ! » sur un placard, « Emerg Med Kit » | lisible sur le scan (placards B2 et droite) | le modèle ; extrait : Torch, NPR |
+| Le sextant et la lunette ; l’ordinateur en déduit la position | confirmé ; les oculaires manquent | lu : [Guidance and navigation](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/guidance-and-navigation-(g&n).html) |
+| Deux claviers semblables ; pas d’alphabet ; un verbe et un nom à deux chiffres, cent de chaque | confirmé | lu (deux claviers) : [DSKY](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/display-and-keyboard-assembly-(dsky).html) ; extrait : [NASA, Computers in Spaceflight 2-7](https://www.nasa.gov/wp-content/uploads/static/history/computers/Ch2-7.html), [Discover](https://www.discovermagazine.com/how-verbs-and-nouns-got-apollo-to-the-moon-963) |
+| Verbe 35 : essai des lampes ; nom 43 : latitude, longitude, hauteur ; verbe 37 : change de programme | confirmé | extrait : [Digital Apollo, annexe A](https://web.mit.edu/digitalapollo/appendixa.html), NASA 2-7 |
+| Verbe 06, nom 36 : l’horloge du bord ; programme 00 : attendre | confirmé | extrait : [fubsypoly, DSKY](https://fubsypoly-iconic-machines.pages.dev/dsky/vol-9) |
+| La latitude et la longitude affichées : 13,32 et −169,15, soit 13° 19′ N, 169° 9′ O, le lieu du retour dans le Pacifique | le lieu est confirmé, **la réponse de l’ordinateur est imaginée** : le jeu le dit. L’heure affichée est celle de l’appareil | extrait : [NASA, chronologie](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm) |
+| Départ le 16 juillet, Lune le 20, retour le 24 juillet 1969 | confirmé (8 jours 3 heures 18 minutes) | extrait : [NASA, résumé](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm) |
+| Dormir dans un sac attaché sous un siège (gauche ou droite) | confirmé | extrait : [Smithsonian](https://www.airandspace.si.edu/collection-objects/sleep-restraint-apollo-11/nasm_A19980082000), [NASA](https://www.nasa.gov/wp-content/uploads/static/history/alsj/CSM09_Crew_Accommodations_pp69-82.pdf) |
+| La soupe : une poudre en sachet, de l’eau chaude, on secoue | confirmé pour la façon de manger, et des soupes sont dans la liste d’Apollo ; le jeu ne dit pas qu’il y en avait à bord d’Apollo 11 | extrait : [NASA, repas](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-38_Baseline_Apollo_Food_and_Beverages.htm) |
+| Pas de toilettes : des sachets | confirmé ; l’urine, elle, partait par un tuyau, ou dans des sachets : le jeu ne le détaille pas | extrait : [NASA SP-368](https://www.nasa.gov/wp-content/uploads/static/history/SP-368/s6ch2.htm) |
+| Le tunnel vers l’autre vaisseau, son couvercle rond ; la porte absente le jour du scan ; la boule et la poignée | confirmé | lu : [Getting in](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/getting-in.html), [Integrated flight display](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/integrated-flight-display.html), [armrests](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/controlling-movement-from-the-armrests.html) |
+
+- **Simplifié** : dix cubes pleins ou vides à la place de 10,4 et 5,9 m³ ; une seule façon d’écrire un ordre ; l’ordinateur refuse tout ce que le jeu ne demande pas, alors que le vrai connaissait bien d’autres verbes.
+- **Calculé ici** et refait par `node jeu-3d-fusee/verifier-cabine.js` : les jours de juillet 1969, 23 − 16 + 1, 24 − 16, (10 − 4) ÷ 3, cent nombres de deux chiffres.
+
+## La chance de la chèvre (`jeu-chances/` ; ticket K47)
+
+Presque tout se calcule : `calculs.js`, refait et rejoué au hasard par `outils/verifier.js`. Les faits, eux, ont été lus en extraits de recherche, pas page par page.
+
+- **Trois portes** : chronique de 1990, environ 10 000 lettres, près de 1 000 docteurs : [université d’Utah](https://www.usu.edu/math/schneit/STATSHISTORY/ProbabilityPrompts/MontyHall), [Scientific American](https://scientificamerican.com/article/why-almost-everyone-gets-the-monty-hall-probability-puzzle-wrong/).
+- **Le test** : la barbichite est inventée. 160 gynécologues, bonne réponse environ 10 %, réponse la plus fréquente 90 % : [Cochrane](https://abstracts.cochrane.org/2008-freiburg/helping-doctors-understand-screening-tests), [Gigerenzer](https://pure.mpg.de/pubman/item/item_2099208_9/component/file_3562683/Gigerenzer_What_2011_VerlPDF_final_LS.pdf).
+- **Lecture au hasard** : réglage de 2005, phrase de Steve Jobs : [Popular Science](https://www.popsci.com/technology/shuffle-play-history/), [Dennis Kennedy](https://www.denniskennedy.com/blog/2006/10/shuffle-logic/). La phrase est donnée traduite.
+- **Loto** : une sur 139 838 160 : [lottery.co.uk](https://www.lottery.co.uk/euromillions/odds) ; recompté ici. Les 4 500 ans : époque de la grande pyramide, à peu près.
+- **Deux chevreaux** : autant de filles que de garçons, naissances indépendantes : une simplification.
+- **Bus** : 7,8 et 4,4 minutes à Boston : [Allen Downey](https://allendowney.substack.com/p/the-inspection-paradox-is-everywhere) ; règle générale et amis : [arXiv](https://arxiv.org/pdf/2007.05883).
+- **Cliniques** : inventées. Berkeley, 44 % et 35 % : [Wikipédia](https://en.wikipedia.org/wiki/Simpson%27s_paradox), [Bickel et collègues, 1975](https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf).
+- **Benford** : [Wikipédia](https://en.wikipedia.org/wiki/Benford%27s_law) ; un écart n’est pas une preuve. **Retour à la moyenne** : [Farnam Street](https://fs.blog/regression-to-the-mean/).
+- **Su, non relu en ligne** : les jours où naissent plus de bébés, les accidents près de la maison, les grilles 1-2-3-4-5 très jouées.

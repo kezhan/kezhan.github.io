@@ -54,12 +54,12 @@
   function verdict() {
     var p = jouer.p, s = $('suite'), juste = jouer.choix === p.juste, v = el('div', 'verdict' + (juste ? '' : ' non')); jouer.etape = 'vu'; compte(juste ? jouer.mise * 2 : -jouer.mise); Son.bruit(juste ? 'bravo' : 'ploc'); var q = $('pari'); if (q) q.remove();
     parle(p.vu); v.append(el('b', '', hasard(juste ? CHAT.gagne : CHAT.perd)), el('span', '', juste ? '+ ' + pieces(jouer.mise * 2) : '− ' + pieces(jouer.mise)));
-    var k = el('div', 'savoir'); [['Pourquoi ?', p.pourquoi], ['À quoi ça sert', p.sert], ['Chez toi', p.maison], ['Pour les curieux', p.formule]].forEach(function (x) { if (!x[1]) return; var d = el('div'); d.append(el('b', '', x[0]), el('p', '', x[1])); k.appendChild(d); });
+    var k = el('div', 'savoir'); [['Pourquoi ?', p.pourquoi], ['C’est solide ?', p.solide], ['À quoi ça sert', p.sert], ['Chez toi', p.maison], ['Pour les curieux', p.formule]].forEach(function (x) { if (!x[1]) return; var d = el('div'); d.append(el('b', '', x[0]), el('p', '', x[1])); k.appendChild(d); });
     var n = suivant(p); s.insertBefore(v, s.firstChild); s.insertBefore(k, v.nextSibling); s.appendChild(boutons([[n.nom, function () { table(n); }], ['La carte', accueil, true]])); $('cote').scrollTop = 0; if (!vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); }
   }
   function arnaques(p) {
     var i = 0, bon = 0, s = $('suite'), D = el('div', 'defile'), ph = el('div', 'phrase'), pts = el('div', 'points'); p.vraiFaux.forEach(function () { pts.appendChild(el('i')); }); D.append(ph, pts); $('scene').appendChild(D);
-    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = x[0]; var b = boutons([['C’est vrai', function () { repond(true); }], ['On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
+    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
     function repond(r) { var x = p.vraiFaux[i], ok = r === x[1]; if (ok) bon++; pts.children[i].className = ok ? 'juste' : 'faux'; Son.bruit(ok ? 'bravo' : 'ploc'); parle(x[2]); i++; s.textContent = ''; s.appendChild(boutons([[i < p.vraiFaux.length ? 'La suivante' : 'L’addition', i < p.vraiFaux.length ? pose : fin]])); }
     function fin() { ph.textContent = bon + ' sur ' + p.vraiFaux.length; compte(bon); parle(p.fin); if (bon >= 6 && !vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); } s.textContent = ''; s.appendChild(el('p', 'faire', '+ ' + pieces(bon))); s.appendChild(boutons([['La carte', accueil], ['Encore une fois', function () { table(p); }, true]])); }
     pose();
