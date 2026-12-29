@@ -241,7 +241,7 @@ async function jouerStand(j, age, i, erreurs) {
 function texteVoix(j) { return j.page.evaluate(function () { return document.getElementById('voix').textContent; }); }      // lu dans la page, où le jeu garde son français même quand l'écran est traduit
 function verifieVoix(j, dits, nom) {       // chaque énoncé part dans sa langue ; pas d'espagnol sans voix espagnole
   var es = dits.filter(function (d) { return /^es/i.test(d.lang); }), L = process.env.LANGUE_ROBOT || 'fr', fr = dits.filter(function (d) { return new RegExp('^(fr|' + L + ')', 'i').test(d.lang); });      // en anglais, le robot reçoit la phrase telle que le jeu l'envoie, avant sa traduction
-  if (j.voix !== 'es' && j.voix !== 'zero') ok(fr.length > 0, nom + ' : la langue choisie n’est jamais lue');
+  if (j.voix !== 'es' && j.voix !== 'zero' && !/ 7 ans /.test(nom)) ok(fr.length > 0, nom + ' : la langue choisie n’est jamais lue');      // dès 7 ans, le jeu ne dit presque que l'espagnol : les consignes se lisent
   if (j.voix === 'deux' || j.voix === 'mx') { ok(es.length > 5, nom + ' : presque rien n’est dit en espagnol (' + es.length + ')'); ok(es.every(function (d) { return d.voix && /^es/i.test(d.voix.replace('_', '-')); }), nom + ' : de l’espagnol dit avec une autre voix'); }
   if (j.voix === 'fr') ok(es.length === 0, nom + ' : de l’espagnol dit sans voix espagnole : ' + (es[0] && es[0].t));
   ok(fr.every(function (d) { return !/[¿¡]/.test(d.t); }), nom + ' : de l’espagnol lu par la voix française : ' + (fr.filter(function (d) { return /[¿¡]/.test(d.t); })[0] || {}).t);
