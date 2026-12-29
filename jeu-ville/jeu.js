@@ -45,7 +45,7 @@ function place(cx, cz, r0, r1, r = 1.6) { for (let i = 0; i < 60; i++) { const a
 // the crowd of the street (joueurs/foule3d.js): people one can talk to ; they step aside when a car comes
 let monde1 = null, avecQui = null; const entendu = {}, paroles = {}; function remplir() {
   for (const k in paroles) delete paroles[k]; for (const k in entendu) delete entendu[k]; const D = ville.v.depart, signes = {}; portes.forEach((p, i) => { signes['p' + i] = p; }); signes.portail = portail;
-  monde1 = foule({ depart: { y: S.haut(D[0], D[1]) }, signes, sol: (x, z) => S.haut(x, z), borner: q => { if (!bouge(q.x, q.z, .45)) q.x += 1; } }, ville.scene, { lieu: M.ville === 'paris' ? 'rueparis' : 'rue', calme, n: leger ? 50 : 80, pigeons: 14, chiens: 3, chats: 2, chasse: () => enAuto, dit: i => !entendu['fait' + i] });
+  monde1 = foule({ depart: { y: S.haut(D[0], D[1]) }, signes, sol: (x, z) => S.haut(x, z), borner: q => { if (!bouge(q.x, q.z, .45)) q.x += 1; } }, ville.scene, { lieu: 'rue', calme, n: leger ? 50 : 80, pigeons: 14, chiens: 3, chats: 2, chasse: () => enAuto, dit: i => !entendu['fait' + i] });
 }
 function rencontrer(i) {
   const g = monde1.ou(i), vus = M.gens && typeof M.gens === 'object' ? M.gens : (M.gens = {}), x = paroles[i] || (paroles[i] = quiParle(i, g.s, 'rue', vus, entendu)), r = x.r; entendu[r[0]] = 1; monde1.parler(i); avecQui = i; cap = atan2(g.x - pos.x, g.z - pos.z); lacet = atan2(g.x - pos.x, -(g.z - pos.z)) + .85; tenu = 2;
