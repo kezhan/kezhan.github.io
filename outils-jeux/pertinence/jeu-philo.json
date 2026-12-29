@@ -1,6 +1,6 @@
 {
  "jeu": "jeu-philo",
- "vu": "2026-12-28",
+ "vu": "2026-12-29",
  "ages": [
   5,
   14
@@ -13,9 +13,16 @@
  "pourquoi": "De grandes questions sans bonne réponse : elles valent surtout par ce que l’on se dit après, à deux.",
  "parent": "Vous donnez aussi votre avis, sans dire lequel est le bon. Et vous demandez « pourquoi ? ».",
  "ensemble": [
-  "Une question à emporter"
+  "Une question à emporter",
+  "Mimer une chose sans nom, et la faire deviner",
+  "Où s’arrête le bleu ? Chacun pose son trait"
  ],
  "defauts": [
+  {
+   "ou": "Peut-on penser sans le mot ? ; Où s’arrête le bleu ? ; Deux langues, deux mondes ?",
+   "quoi": "à faire avec un grand vers 5 ans (mimer pour quelqu’un) et vers 8 ans (la seconde personne pose son trait). Vers 11 ans, seul, puis à raconter. Les textes des penseurs restent longs avant 8 ans",
+   "fait": "la première se joue sans penseur ; seul, on mime devant un miroir, et l’on refait le trait sur la rangée retournée. Les couleurs changent aussi de clarté : on joue sans distinguer le bleu du vert, mesuré pour trois sortes de daltonisme"
+  },
   {
    "ou": "Les penseurs",
    "quoi": "deux portraits et deux idées à la suite : long à écouter avant 8 ans",

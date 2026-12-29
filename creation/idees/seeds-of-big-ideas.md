@@ -17,7 +17,7 @@
 | Social contract | Why obey a rule nobody likes? | The slide with no queue, then with one | Is this a good rule? Whom does it protect? | Choose the rules without knowing who you will be | `jeu-village` › file, bonne, loi; `jeu-philo` › gateau, puits |
 | Proof | How are you sure it is always true? | Find one that says no | Topple the row of dominoes | Growing squares: true for every size, why? | `jeu-enquetes` › tous, dominos, carres; `jeu-notions` › impairs |
 | Induction and cause | It came after: is it because of it? | The cockerel crows, the sun rises | Two things go up together: why? | Has it always been so? Is that enough for tomorrow? | `jeu-enquetes` › coq; `jeu-foire` › glaces; `jeu-philo` › soleil |
-| **Language and thought** | Can you think it without the word? | Mime something you cannot name | Sort the blues: where do you put the line? | Two languages cut the world differently: do they see it differently? | **Gap.** `jeu-origines` tells where words come from, not what they do to us |
+| **Language and thought** | Can you think it without the word? | Mime something you cannot name | Sort the blues: where do you put the line? | Two languages cut the world differently: do they see it differently? | Planted by K44 in `jeu-philo`: `mime`, `bleus`, `decoupe`, each leading to the next; `jeu-origines` tells where words come from |
 | Growth by doubling | Small, small… then huge? | Fold a sheet: how many layers? | One grain, two, four, eight | When does doubling pass adding 100 each time? | `jeu-notions` › doubler |
 | Structure (groups) | Does the order matter? | Socks, then shoes; shoes, then socks | Turn a square, flip it: same place? | Find the move that undoes another | `jeu-notions` › toupie, composer |
 
@@ -41,5 +41,5 @@ Start with two or three, look at how children answer, then go on. Lines worth re
 
 ## What we see
 - Most seeds are planted already, often several times. What is missing is less the game than the thread from one age to the next. The three questions of K41 try one way: at the end of a question, a "Creuser" button leads to the deeper one.
-- One gap still deserves a ticket: language and thought. Supply (several sellers) was planted by K43.
+- The two gaps are planted now: supply, with several sellers (K43), and language and thought (K44).
 - A seed is not an early lesson. If the child only remembers the question, it has worked.

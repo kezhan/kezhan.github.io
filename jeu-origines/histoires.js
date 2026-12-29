@@ -209,7 +209,7 @@
       l: 'Les Grecs et les Romains l’appelaient « chameau-léopard » : camelopardalis. C’est encore son nom chez les savants ! Notre mot girafe vient de l’arabe zarafa, passé par l’italien giraffa.',
       encore: [['Qui était la girafe qui a marché jusqu’à Paris ?', 'Un cadeau du chef de l’Égypte au roi de France, en 1827. Elle est venue de Marseille à pied !', 'En 1827, le pacha d’Égypte offre une jeune girafe au roi Charles X. Elle arrive en bateau à Marseille, puis marche environ 880 kilomètres, avec des vaches pour lui donner du lait. Le savant Étienne Geoffroy Saint-Hilaire l’accompagne tout le long du chemin.'],
         ['Que s’est-il passé à Paris ?', 'Tout le monde voulait la voir ! On s’est même coiffé « à la girafe ».', 'Des dizaines de milliers de gens sont venus la voir au Jardin des plantes. On a fait des assiettes, des tissus et des coiffures « à la girafe ». Elle y a vécu dix-huit ans. On peut encore la voir, au muséum de La Rochelle.']] },
-    { id: 'orange', fam: 'voyage', niv: 5, nom: 'L’orange', sur: 'oui', jeux: ['jeu-couleurs', 'jeu-potager'],
+    { id: 'orange', fam: 'voyage', niv: 5, nom: 'L’orange', sur: 'oui', jeux: ['jeu-couleurs', 'jeu-potager', 'jeu-philo'],
       etonne: 'Qui est arrivé en premier : la couleur orange, ou le fruit ?', paris: ['La couleur', 'Le fruit', 'Les deux ensemble'], juste: 1,
       trouve: 'Le fruit a voyagé avec son nom, et un petit « n » est tombé en chemin !',
       c: 'Le fruit est venu d’Asie, avec son nom : narang, en Perse. En route, le n du début est tombé. Et la couleur a pris le nom du fruit !',

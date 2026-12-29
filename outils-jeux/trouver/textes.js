@@ -83,7 +83,7 @@ module.exports = {
   'jeu-ludotheque': ['jeux de société à deux', 'Morpion, dominos, petits chevaux, quatre en ligne, dames, awalé, moulin : les jeux de société de toujours, à deux sur le même écran ou contre l’ordinateur.'],
   'jeu-codes': ['messages secrets à déchiffrer', 'Suites, intrus et coffres à code pour les petits ; miroir, roue à décoder et morse ensuite, puis son propre message secret à envoyer.'],
   'jeu-echecs': ['apprendre les échecs aux enfants', 'Apprendre à jouer aux échecs pièce par pièce, de la tour au mat en deux coups, avec des étoiles à attraper, puis de vraies parties.'],
-  'jeu-philo': ['philosophie pour enfants', 'Vingt grandes questions à essayer avec les mains : le bateau dont on change les planches, le gâteau à partager. Pour en parler à deux.'],
+  'jeu-philo': ['philosophie pour enfants', 'Vingt-trois grandes questions à essayer avec les mains : le bateau dont on change les planches, le gâteau à partager. Pour en parler à deux.'],
   'jeu-regards': ['les styles en peinture', 'La même pomme vue comme en Égypte, en Chine, par les cubistes ou Mondrian : l’enfant la fait de ses doigts, puis regarde la vraie œuvre.'],
   'jeu-ponts': ['construction et équilibre', 'Poser des planches, des poutres, des câbles et des triangles pour faire traverser la rivière aux animaux : comprendre l’équilibre et ce qui rend solide.'],
   'jeu-briques': ['construire, balance, petite maison, programmer', 'Voir ce que l’on peut construire avec ses briques, le monter pas à pas ; et programmer sans écran : des briques sont des ordres, un parent joue le robot.'],
