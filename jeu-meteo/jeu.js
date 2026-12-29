@@ -118,13 +118,13 @@
       bulle: function () { note(300, 0.22, { vers: 900, vol: 0.09 }); }
     };
   })();
-  // La voix : seulement si l'appareil sait parler français. (Une voix étrangère lisant du français, c'est pire que le silence.)
+  // La voix : seulement si l'appareil sait parler la langue du jeu. (Une voix étrangère lisant du français, c'est pire que le silence.)
   // Tant que la liste des voix n'est pas arrivée (elle arrive souvent après coup), on laisse le navigateur choisir d'après la langue.
-  var voix = null, parle = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  var LG = window.Langues && Langues.active ? Langues.langue : 'fr', PAYS = LG === 'en' ? /^en[-_]GB/i : /^fr[-_]FR/i, voix = null, parle = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   function choisirVoix() {
     try {
-      var toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
-      voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+      var toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === LG; });
+      voix = v.filter(function (x) { return PAYS.test(x.lang) && x.localService; })[0] || v.filter(function (x) { return PAYS.test(x.lang); })[0] || v[0] || null;
       parle = !!voix || !toutes.length;
     } catch (e) { parle = false; }
     var r = $('redire'); if (r) r.hidden = !parle || !aRedire();
@@ -135,8 +135,10 @@
     if (!memo.son || !parle || !texte) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(texte.replace(/[\u00a0\u202f]/g, ' ').replace(/−\s?/g, 'moins ').replace(/÷/g, 'divisé par').replace(/\(°C\)/g, '').replace(/°C/g, 'degrés').replace(/(\d) mm\b/g, '$1 millimètres').replace(/\(mm\)/g, '').replace(/(\d) km\b/g, '$1 kilomètres'));
-      u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u);
+      var t = texte.replace(/[\u00a0\u202f]/g, ' ');      // les signes et les unités en toutes lettres ; dans une autre langue, son fichier de textes s'en charge (prononcer)
+      if (LG === 'fr') t = t.replace(/−\s?/g, 'moins ').replace(/÷/g, 'divisé par').replace(/ ?\((°C|mm|hPa)\)/g, '').replace(/°C/g, 'degrés').replace(/(\d) mm(?![\wÀ-ÿ])/g, '$1 millimètres').replace(/(\d) km\/h/g, '$1 kilomètres à l’heure').replace(/km\/h/g, 'kilomètres à l’heure').replace(/(\d) km(?![\wÀ-ÿ])/g, '$1 kilomètres').replace(/hPa/g, 'hectopascals');
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u);
     } catch (e) {}
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }

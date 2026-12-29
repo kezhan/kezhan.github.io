@@ -2,6 +2,7 @@
 // Dessin.paysage() : le grand décor ; Dessin.ic(nom) : un pictogramme 100×100 ; Dessin.tab.* : les instruments et les schémas.
 (function () {
   'use strict';
+  var OUEST = typeof Langues !== 'undefined' && Langues.active && Langues.langue === 'en' ? 'W' : 'O';      // la lettre de l'ouest sur les roses des vents
   var E = '#26304f';                                   // l'encre des contours
   var TR = 'stroke="' + E + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
   function svg(vb, dedans, attrs) { return '<svg viewBox="' + vb + '" ' + (attrs || '') + ' aria-hidden="true" focusable="false">' + dedans + '</svg>'; }
@@ -191,7 +192,7 @@
   // la température montrée à une hauteur du dessin (y en unités du viewBox)
   tab.lireThermo = function (y) { return Math.round((392 - y) / 5.6 - 20); };
   tab.girouette = function (o) {
-    var s = '', i, L = [['N', 0], ['E', 90], ['S', 180], ['O', 270]];
+    var s = '', i, L = [['N', 0], ['E', 90], ['S', 180], [OUEST, 270]];
     s += '<circle class="ombre" cx="170" cy="178" r="158"/><circle cx="170" cy="170" r="158" fill="#fff8ea" ' + TR + '/><circle cx="170" cy="170" r="112" fill="#fff" ' + TR + ' stroke-width="2"/>';
     for (i = 0; i < 16; i++) s += '<path transform="rotate(' + i * 22.5 + ' 170 170)" d="M170 58 v' + (i % 4 === 0 ? 20 : i % 2 === 0 ? 14 : 8) + '" stroke="' + E + '" stroke-width="' + (i % 4 === 0 ? 3.4 : 2) + '"/>';
     L.forEach(function (l) { var a = l[1] * Math.PI / 180; s += '<text x="' + f(170 + 135 * Math.sin(a)) + '" y="' + f(170 - 135 * Math.cos(a) + 12) + '" class="tCard' + (l[0] === 'N' ? ' nord' : '') + '">' + l[0] + '</text>'; });
@@ -312,7 +313,7 @@
     s += '<path d="M260 30 Q360 26 420 90 Q486 150 474 220 Q470 300 392 350 Q320 400 250 386 Q150 384 86 320 Q30 262 48 190 Q52 110 130 66 Q190 30 260 30Z" fill="#f3dfa0" ' + TR + '/>';
     s += '<path d="M260 44 Q352 40 408 98 Q470 154 458 220 Q454 292 382 338 Q316 384 250 372 Q158 370 98 310 Q46 256 62 192 Q66 118 138 78 Q194 44 260 44Z" fill="#9bd66f"/>';
     s += '<g ' + TR + ' stroke-width="2.4"><path d="M204 250 L246 170 L270 208 L286 184 L322 250Z" fill="#a9a3b8"/><path d="M246 170 L258 189 L247 186 L240 194 L235 191Z M286 184 L296 201 L287 199 L281 204 L277 199Z" fill="#fff"/></g>';
-    s += '<g transform="translate(462 62) scale(.8)"><circle r="34" fill="#fff8ea" ' + TR + ' stroke-width="2.4"/><path d="M0 -24 L7 0 L0 24 L-7 0Z" fill="#e8574a" ' + TR + ' stroke-width="2"/><path d="M-24 0 L0 -6 L24 0 L0 6Z" fill="#fff" ' + TR + ' stroke-width="2"/><text y="-36" class="tRose nord">N</text><text y="52" class="tRose">S</text><text x="44" y="7" class="tRose">E</text><text x="-44" y="7" class="tRose">O</text></g>';
+    s += '<g transform="translate(462 62) scale(.8)"><circle r="34" fill="#fff8ea" ' + TR + ' stroke-width="2.4"/><path d="M0 -24 L7 0 L0 24 L-7 0Z" fill="#e8574a" ' + TR + ' stroke-width="2"/><path d="M-24 0 L0 -6 L24 0 L0 6Z" fill="#fff" ' + TR + ' stroke-width="2"/><text y="-36" class="tRose nord">N</text><text y="52" class="tRose">S</text><text x="44" y="7" class="tRose">E</text><text x="-44" y="7" class="tRose">' + OUEST + '</text></g>';
     for (k in ZONES) s += '<g class="zone" data-z="' + k + '" transform="translate(' + ZONES[k][0] + ' ' + ZONES[k][1] + ')" role="button" tabindex="0" aria-label="Une région de l’île"><circle class="prise" r="54"/><circle r="44"/><g class="picto"></g></g>';
     return svg('0 0 520 420', s, 'class="t-carte"');
   };
@@ -336,7 +337,7 @@
   }
   function vapeur(x) {
     return '<g class="vapeur" data-c="vapeur" style="transform:translate(' + x + 'px,560px)"><g class="ondule"><g class="vGaz" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M-16 20 q-12 -14 0 -26 q12 -12 0 -26"/><path d="M6 24 q-12 -14 0 -26 q12 -12 0 -26"/><path d="M28 20 q-12 -14 0 -26 q12 -12 0 -26"/></g>' +
-      '<g class="vGouttes" fill="#fff" ' + TR + ' stroke-width="2.4"><ellipse cx="4" cy="10" rx="40" ry="14"/><circle cx="-14" cy="0" r="17"/><circle cx="12" cy="-8" r="21"/><circle cx="30" cy="4" r="14"/></g></g><circle class="touche" r="72"/></g>';
+      '<g class="vGouttes" fill="#fff" ' + TR + ' stroke-width="2.4"><ellipse cx="4" cy="10" rx="40" ry="14"/><circle cx="-14" cy="0" r="17"/><circle cx="12" cy="-8" r="21"/><circle cx="30" cy="4" r="14"/></g></g><circle class="touche" r="76"/></g>';
   }
 
   window.Dessin = { paysage: paysage, lou: lou, ic: ic, tab: tab, cycle: cycle, vapeur: vapeur, BOUEES: BOUEES, yT: yT };
