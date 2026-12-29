@@ -1044,5 +1044,16 @@ Langues.textes('en', 'jeu-monnaie', {
   "Valider": "Check",
   "ans": "years",
   "euro": "euro",
-  "euros": "euros"
-}, {"prononcer":{" − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "," < ":" is less than "},"css":"html .ecran .eu, html .ecran2 span { order: -1; }","pareil":["euro","euros","1 euro"],"composes":["^(les|deux|1|il y a 1) [a-zœà-ÿ ]+$","^\\d+,$","^[Tt]irelire ","^Elle va dans","^(petite|grande) tirelire","^Cette pièce est","^[Ll]e billet de ","^Combien y a-t-il d","^Touche le panier où il y a le ","^Où y a-t-il le ","c’est (le |)(moins|plus)( que|\\.)","(vaut|article|est) le (moins|plus)","^Combien coûte-t-"," l’une? et \\{x3","^En soldes, ","c’est un (quart|cinquième|dixième) de \\{","kilos d’","\\{n\\} euro et \\{x","^Jour 2 : mêmes","sans rien : plus de citrons","servi à rien\\.$","^\\{n\\} clients? sur "],"ignore":["^, et monte jusqu’à 5","^, c’est presque 10","^\\+ sucre et gobelets","BILLET DE JEU","^plus petit que$","^Tu as un billet de 50","^€ pièce","^aria-label=\"Étape","^, fermée$","^(Tu achètes deux|€ l’un|Le fromage coûte|amis achètent 2|Combien y a-t-il|Où y a-t-il le|Touche le panier où il y a le|Touche ce qui vaut le|Touche l’article le)$"]});
+  "euros": "euros",
+  "Comptons ensemble. {=x}. Il y a {n} {x2}.": "Let’s count together. {x}. {n?There is|There are} {n} {x2}.",
+  "Comptons ensemble. 1. Il y a 1 pomme.": "Let’s count together. 1. There is 1 apple.",
+  "Comptons ensemble. 1. Il y a 1 biscuit.": "Let’s count together. 1. There is 1 biscuit.",
+  "Comptons ensemble. 1. Il y a 1 citron.": "Let’s count together. 1. There is 1 lemon.",
+  "Comptons ensemble. 1. Il y a 1 cerise.": "Let’s count together. 1. There is 1 cherry.",
+  "Comptons ensemble. 1. Il y a 1 carotte.": "Let’s count together. 1. There is 1 carrot.",
+  "Comptons ensemble. 1. Il y a 1 fraise.": "Let’s count together. 1. There is 1 strawberry.",
+  "Comptons ensemble. 1. Il y a 1 tomate.": "Let’s count together. 1. There is 1 tomato.",
+  "Comptons ensemble. 1. Il y a 1 œuf.": "Let’s count together. 1. There is 1 egg.",
+  "Comptons ensemble. 1. Il y a 1 poire.": "Let’s count together. 1. There is 1 pear.",
+  "Comptons ensemble. 1. Il y a 1 pièce.": "Let’s count together. 1. There is 1 coin."
+}, {"prononcer":{" − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "," < ":" is less than "},"css":"html .ecran .eu, html .ecran2 span { order: -1; }","pareil":["euro","euros","1 euro"],"composes":["^(les|deux|1|il y a 1) [a-zœà-ÿ ]+$","^\\d+,$","^[Tt]irelire ","^Elle va dans","^Comptons ensemble\\. ","^(petite|grande) tirelire","^Cette pièce est","^[Ll]e billet de ","^Combien y a-t-il d","^Touche le panier où il y a le ","^Où y a-t-il le ","c’est (le |)(moins|plus)( que|\\.)","(vaut|article|est) le (moins|plus)","^Combien coûte-t-"," l’une? et \\{x3","^En soldes, ","c’est un (quart|cinquième|dixième) de \\{","kilos d’","\\{n\\} euro et \\{x","^Jour 2 : mêmes","sans rien : plus de citrons","servi à rien\\.$","^\\{n\\} clients? sur "],"ignore":["^, et monte jusqu’à 5","^, c’est presque 10","^\\+ sucre et gobelets","BILLET DE JEU","^plus petit que$","^Tu as un billet de 50","^€ pièce","^aria-label=\"Étape","^, fermée$","^(Tu achètes deux|€ l’un|Le fromage coûte|amis achètent 2|Combien y a-t-il|Où y a-t-il le|Touche le panier où il y a le|Touche ce qui vaut le|Touche l’article le)$"]});
