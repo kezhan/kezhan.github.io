@@ -546,3 +546,5 @@ button.entree:active { transform: translateY(.3rem); }
 }
 /* téléphone couché, en pleine mission : la consigne tient dans la barre ; joueur et langue se changent depuis la carte des îles */
 @media (orientation: landscape) and (max-height: 500px) { body[data-ecran="mission"] #barre > :not(#retour):not(#maison):not(#fil):not(#son) { display: none !important; } }
+@media (max-width: 600px) { #consigne b { white-space: normal; } }
+.globe .etq.gauche { font-size: calc(var(--c) * .26); }
