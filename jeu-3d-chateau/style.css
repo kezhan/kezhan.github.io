@@ -182,3 +182,9 @@ body[data-serie="9"] #texte { font-size: 1.16em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
+/* petits téléphones tenus droits (360 × 640) : la barre tient en largeur, les réponses courtes vont par deux et laissent voir le château */
+@media (max-width: 380px) { #retour span { display: none; } }
+@media (orientation: portrait) and (max-height: 700px) {
+  #choix:not(.liste):not(.pieces):not(.travaux):not(.regler) .option { flex: 0 1 calc(50% - .3em); }
+  body[data-serie="9"] #aide { font-size: 1.05em; }
+}

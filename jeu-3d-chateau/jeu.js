@@ -15,7 +15,8 @@ const droit = t => t;
 const attends = ms => new Promise(r => setTimeout(r, ms * VITE));
 // la typographie française : pas de « ! », « ? », « : » ou « ; » seul en début de ligne, guillemets collés à leur mot,
 // et le « e » des siècles en exposant (XIIe)
-const typo = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+const LG = window.Langues && Langues.active ? Langues.langue : 'fr';
+const typo = t => LG !== 'fr' ? String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') : String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')      // une autre langue remplace la phrase entière : pas de balise au milieu
   .replace(/(\d) (?=\d{3}(?!\d)|(?:m|cm|km|kg|t|h|min|s|litres|jours|parts|×|÷)(?![a-zé])|[=+−])/g, '$1\u00a0').replace(/([×÷]) (?=\d)/g, '$1\u00a0').replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/[^\s«(]+-(?:t-)?(?:ils?|elles?|on|tu|ce|les?|la|même|là)(?=[\s\u00a0.,;:?!)]|$)/g, '<span class="uni">$&</span>').replace(/\b([XVI]{2,})e\b/g, '$1<sup>e</sup>');
 // « Ça, c'est le donjon. » mais « Ça, ce sont les douves. »
 const cEst = (nom, debut = 'Ça') => `${debut}, ${/^les /.test(nom) ? 'ce sont' : 'c’est'} ${nom}.`;
@@ -66,8 +67,8 @@ function dire(t, garde = true) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, ''));
-    u.lang = 'fr-FR'; u.rate = .95;
-    const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
+    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = .95;
+    const voix = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === LG), v = (LG === 'en' && voix.find(v => /GB/i.test(v.lang))) || voix[0];
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) {}
