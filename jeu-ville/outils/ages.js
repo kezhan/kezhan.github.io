@@ -1,3 +1,0 @@
-// node jeu-ville/outils/ages.js : from outils-jeux/pertinence/*.json, writes ages.js, the youngest and the oldest age each game was judged for. To run again when a game changes.
-const fs = require('fs'), d = __dirname + '/../../outils-jeux/pertinence/', r = {}; fs.readdirSync(d).filter(f => /\.json$/.test(f)).forEach(f => { const x = JSON.parse(fs.readFileSync(d + f)); if (x.jeu && x.ages) r[x.jeu] = [Math.min(...x.ages), Math.max(...x.ages)]; });
-fs.writeFileSync(__dirname + '/../ages.js', '/* Made by outils/ages.js: do not edit. */\nexport const AGES = ' + JSON.stringify(r).replace(/\],"/g, '], "') + ';\n'); console.log(Object.keys(r).length + ' games');

@@ -1,5 +1,12 @@
 /* Notre-Dame en vrai, en anglais. */
 Langues.textes('en', 'jeu-3d-notredame', {
+  "Faire pleuvoir": "Make it rain", "Quelle belle rose !": "What a beautiful rose!",
+  "7 et 7 font 14. Et 14 encore ?": "7 and 7 make 14. And another 14?",
+  "16 et 16 : 10 et 10 font 20, 6 et 6 font 12.": "16 and 16: 10 and 10 make 20, 6 and 6 make 12.",
+  "{n} × {n} = {n}. Donc {n} × {n} ?": "{n} × {n} = {n}. So {n} × {n}?",
+  "{n} fois {n} = {n}. Donc {n} fois {n} ?": "{n} times {n} = {n}. So {n} times {n}?",
+  "{n} × {n} : {n} fois {n}, plus {n} fois {n}.": "{n} × {n}: {n} times {n}, plus {n} times {n}.",
+  "{n} fois {n} : {n} fois {n}, plus {n} fois {n}.": "{n} times {n}: {n} times {n}, plus {n} times {n}.",
   "Partout": "Everywhere", "Lyon": "Lyon", "Marseille": "Marseille", "Paris": "Paris", "OK": "OK",
   "{n} mois": "{n} months", "{n} têtes": "{n} heads", "{n} arcs": "{n} arches", "{n} rayons": "{n} rays", "{n} degrés": "{n} degrees", "{n} barres": "{n} bars", "{n} ans": "{n} years", "{n} enfants": "{n} children",
   "Pont au Double": "Pont au Double",
@@ -372,4 +379,4 @@ Langues.textes('en', 'jeu-3d-notredame', {
   "Le lendemain matin : Le feu est éteint. Les tours et les murs sont debout.": "The next morning: The fire is out. The towers and the walls are standing.",
   "Vers 2022 : Une grue, des échafaudages : on répare.": "Around 2022: A crane, scaffolding: repairs are under way.",
   "8 décembre 2024 : Les portes sont ouvertes à tous, de nouveau.": "8 December 2024: The doors are open to everyone again."
-}, { avec: ['secrets3d'], pareil: ['OK', 'Pont au Double', 'Pont d’Arcole', 'DES ROUTES', 'DE FRANCE', 'Charlemagne', 'Quasimodo', 'Paris {n} km', 'Paris', 'Lyon', 'Marseille'], ignore: ['<input ', '" aria-label=', 'role="button"', '^actes trois$', '^<svg '], composes: ['Tu as trouvé les dix surprises !$', '^Pousser l', ' : '] });
+}, { avec: ['secrets3d', 'rencontres'], pareil: ['OK', 'Pont au Double', 'Pont d’Arcole', 'DES ROUTES', 'DE FRANCE', 'Charlemagne', 'Quasimodo', 'Paris {n} km', 'Paris', 'Lyon', 'Marseille'], ignore: ['<input ', '" aria-label=', 'role="button"', '^actes trois$', '^<svg '], composes: ['Tu as trouvé les dix surprises !$', '^Pousser l', ' : '] });

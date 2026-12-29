@@ -121,7 +121,7 @@
     },
     vol: function (o) {
       var v = o.un(['Montréal', 'Fort-de-France', 'Cayenne', 'Dakar', 'La Réunion']), z = MONDE[v][0], t = MONDE[v][1], h = z > 0 ? o.e(6, 9) : o.e(8, 15), b = h + t + z, x = {}; x[h + t] = 'C’est l’heure de Paris à l’arrivée. Il faut encore compter le décalage.'; x[h + z] = 'N’oublie pas la durée du vol.';
-      return calc({ k: 'vol', v: v, h: h }, 'Le courrier s’envole pour ' + v + '. Quelle heure est-il là-bas quand l’avion se pose\u00a0?', [['pendule', 'départ de Paris', h + NB + 'h'], ['vAvion', 'durée du vol', t + NB + 'h'], ['plan', 'décalage', (z < 0 ? '−' : '+') + NB + Math.abs(z) + NB + 'h']], b, 'h', h + ' + ' + t + ' = ' + (h + t) + ', l’heure de Paris. ' + (h + t) + (z < 0 ? ' − ' : ' + ') + Math.abs(z) + ' = ' + b + '\u00a0: il est ' + b + ' h à ' + v + '.',
+      return calc({ k: 'vol', v: v, h: h }, 'Le courrier s’envole pour ' + v + '. Quelle heure est-il là-bas quand l’avion se pose\u00a0?', [['pendule', 'départ de Paris', h + NB + 'h'], ['vAvion', 'durée du vol', t + NB + 'heures'], ['plan', 'décalage', (z < 0 ? '−' : '+') + NB + Math.abs(z) + NB + 'h']], b, 'h', h + ' + ' + t + ' = ' + (h + t) + ', l’heure de Paris. ' + (h + t) + (z < 0 ? ' − ' : ' + ') + Math.abs(z) + ' = ' + b + '\u00a0: il est ' + b + ' h à ' + v + '.',
         'Ajoute d’abord la durée du vol, puis applique le décalage.', x);
     },
     codes: function (o) {
@@ -135,15 +135,17 @@
   function coder(m, k) { return m.split('').map(function (c) { return String.fromCharCode((c.charCodeAt(0) - 65 + k + 26) % 26 + 65); }).join(''); }
   var MOTS = [['COLIS', 'CARTE', 'BUREAU', 'VOILE'], ['TRAIN', 'TRESOR', 'TIMBRE', 'TARIF'], ['PIGEON', 'PLUMES', 'PALAIS', 'PAPIER'], ['LETTRE', 'LUTINS', 'LIVRES', 'LISTES'], ['MATIN', 'MIDI', 'MAISON', 'MESSAGE'], ['FACTEUR', 'FENETRE', 'FROMAGE', 'FANFARE']]
     .map(function (l) { var n = l[0].length; return l.filter(function (m) { return m.length === n; }); }).filter(function (l) { return l.length >= 3; });
+  // dans une autre langue, le mot à coder est un mot de cette langue (la traduction garde le nombre de lettres)
+  function mots(l) { var L = racine.Langues; return L && L.active ? l.map(function (m) { var t = L.t(m); return /^[A-Z]+$/.test(t) && t.length === m.length ? t : m; }) : l; }
   function cle(k) { return 'Clé\u00a0: A → ' + coder('A', k) + ', B → ' + coder('B', k) + ', C → ' + coder('C', k); }
   var S = {
     decoder: function (o) {
-      var l = o.un(MOTS), i = o.e(0, l.length - 1), k = o.e(2, 5);
+      var l = mots(o.un(MOTS)), i = o.e(0, l.length - 1), k = o.e(2, 5);
       return { d: { k: 'decoder', m: l[i], n: k }, t: 'choix', vue: 'texte', carton: { titre: 'Message secret', lignes: [coder(l[i], k), cle(k)] }, dit: 'Chaque lettre a avancé dans l’alphabet. Quel mot se cache ici\u00a0?', options: l.map(function (m) { return { txt: m }; }), bon: i,
         aide: 'Pour lire, recule\u00a0: ' + coder('A', k) + ' redevient A. Commence par les deux premières lettres.', apres: 'Oui\u00a0! On recule chaque lettre de ' + k + ' rangs\u00a0: ' + l[i] + '.' };
     },
     encoder: function (o) {
-      var m = o.un(o.un(MOTS)), k = o.e(2, 5), b = coder(m, k), f = [coder(m, k + 1), coder(m, -k), b.slice(0, -1) + coder(b.slice(-1), 1)], i = o.e(0, 3), l = f.slice(); l.splice(i, 0, b);
+      var m = o.un(mots(o.un(MOTS))), k = o.e(2, 5), b = coder(m, k), f = [coder(m, k + 1), coder(m, -k), b.slice(0, -1) + coder(b.slice(-1), 1)], i = o.e(0, 3), l = f.slice(); l.splice(i, 0, b);
       return { d: { k: 'encoder', m: m, n: k }, t: 'choix', vue: 'texte', carton: { titre: 'À coder', lignes: [m, cle(k)] }, dit: 'À toi d’écrire en secret\u00a0! Comment s’écrit ce mot avec cette clé\u00a0?', options: l.map(function (x) { return { txt: x }; }), bon: i,
         aide: 'Avance chaque lettre de ' + k + ' rangs, et vérifie jusqu’à la dernière.', apres: 'Oui\u00a0! Chaque lettre avance de ' + k + ' rangs\u00a0: ' + b + '.' };
     }
