@@ -57,7 +57,7 @@
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue
     var l = t.match(/[^.!?\u2026:]+(?:[.!?\u2026:]+[\u00bb\u201d)]*|$)(?=\s|$)|\S+/g), i, k, r, dit = []; if (!l || l.length < 2 || l.length > 60) return null;
-    var p = [], re = /[.!?\u2026:][\u00bb\u201d)]* (?=\S)/g, a = 0, m; while ((m = re.exec(t))) { p.push(t.slice(a, m.index + m[0].length - 1)); a = m.index + m[0].length; } p.push(t.slice(a)); if (p.length < 2) return null;
+    var p = [], re = /[.!?\u2026:](?: ?\u00bb|[\u201d)])* (?=[^\s\u00bb])/g, a = 0, m; while ((m = re.exec(t))) { p.push(t.slice(a, m.index + m[0].length - 1)); a = m.index + m[0].length; } p.push(t.slice(a)); if (p.length < 2) return null;
     for (i = 0; i < p.length;) { for (k = p.length - (i ? 0 : 1); k > i; k--) { r = seul(p.slice(i, k).join(' ')); if (r !== null) break; } if (k <= i) return null; dit.push(r); i = k; }
     return dit.join(' ');
   }

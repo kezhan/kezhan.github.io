@@ -384,6 +384,7 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
 }
 /* petit téléphone debout : six pièces tiennent sur une ligne, la grille y gagne en hauteur */
 @media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #plateau { gap: 4px; } #pieces { gap: 2px; padding: 6px 1px; } }
+@media (max-width: 380px) { #barre { gap: 4px; } #retour { padding: 0 8px; } #manches { padding: 0 6px; gap: 3px; } #manches li { width: 11px; height: 11px; flex: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
   .nuage, .papillon, .soleil, #decor .brin, .perso .corps, .but, #lili .antennes, .oeil { animation: none !important; }
