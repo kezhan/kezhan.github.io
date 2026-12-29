@@ -210,7 +210,7 @@ export function conduite(h) {
     if (r.fini) { const neuf = !K.ok.copilote; K.ok.copilote = 1; h.gagner('code-copilote'); Son.bruit(neuf ? 'fete' : 'juste'); suivi(); agathe(false, { nom: 'Agathe', texte: COPILOTE.fin, suite: [['Encore une balade', () => passager({ voie: [h.pos.x, h.pos.z, h.cap] })], ['Je descends', () => { fermer(); A.descendre(); h.descendre(); }, true]] }); note('Pour de vrai : au feu, avec un grand, c’est toi qui dis « vert ! ».'); }
   }
 
-  function compteur() { const n = String(round(abs(h.vit) * KMH)); if ($('vitesse').textContent !== n) $('vitesse').textContent = n; const l = mode === 'frein' ? 50 : limite(L ? null : voieL && { rue: voieL.r }), ici = mode && mode !== 'libre' || actif(); $('tableau').classList.toggle('repos', !ici); if (compteur.l !== l) { compteur.l = l; $('limite').src = adresse(Dessins.panneau('trente').replace(/>30</, '>' + l + '<')); $('limite').alt = l + ' km/h'; } $('tableau').classList.toggle('vite', ici && abs(h.vit) * KMH > l + 5); }
+  function compteur() { const n = String(round(abs(h.vit) * KMH)); if ($('vitesse').textContent !== n) $('vitesse').textContent = n; const l = mode === 'frein' ? 50 : limite(L ? null : voieL && { rue: voieL.r }), ici = mode && mode !== 'libre' || actif(); $('tableau').classList.toggle('repos', !ici); if (compteur.l !== l && window.Dessins) { compteur.l = l; $('limite').src = adresse(Dessins.panneau('trente').replace(/>30</, '>' + l + '<')); $('limite').alt = l + ' km/h'; } $('tableau').classList.toggle('vite', ici && abs(h.vit) * KMH > l + 5); }
 
   // ---------- every step: the actors move, the dashboard follows
   function mettre(o, v, s, d = 0) { const q = pres(v, s, d); ville.poser(o, q[0], S.haut(q[0], q[1]), q[1], q[2], 1); }

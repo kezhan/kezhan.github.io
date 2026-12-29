@@ -41,7 +41,7 @@ const ACCUEIL = JEUX.length + ' jeux éducatifs gratuits en français, de la mat
 const HUB = { id: 'index', titre: 'Jeux éducatifs gratuits, par âge et par matière', desc: 'Choisir un jeu éducatif pour son enfant : par âge, de la maternelle au collège, ou par matière. Ce que chaque jeu apprend, et s’il se joue seul ou avec un parent.' };
 // tout ce qui a des balises : { fichier, url, … }
 function cibles() {
-  const l = [{ f: 'jeux/index.html', url: A + 'jeux/', mots: 'Jeux éducatifs gratuits pour enfants', dit: ACCUEIL, image: 'jeux/apercus/ile-des-jeux.jpg', donnees: (n, dit) => Object.assign({ '@context': 'https://schema.org' }, SITEWEB, { description: dit, inLanguage: 'fr', isAccessibleForFree: true }) }];
+  const l = [{ f: 'jeux/index.html', url: A + 'jeux/', mots: 'Jeux gratuits pour enfants', dit: ACCUEIL, image: 'jeux/apercus/ile-des-jeux.jpg', donnees: (n, dit) => Object.assign({ '@context': 'https://schema.org' }, SITEWEB, { description: dit, inLanguage: 'fr', isAccessibleForFree: true }) }];
   [HUB].concat(PAGES).forEach(p => l.push({ f: 'jeux/parents/' + p.id + '.html', url: A + 'jeux/parents/' + (p === HUB ? '' : p.id + '.html'), mots: '', dit: p.desc, image: image(p.une || 'jeu-ferme'),
     donnees: (n, dit) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: n, url: A + 'jeux/parents/' + (p === HUB ? '' : p.id + '.html'), description: dit, inLanguage: 'fr', isAccessibleForFree: true, isPartOf: SITEWEB }) }));
   JEUX.forEach(d => { const t = TEXTES[d] || ['', '']; l.push({ f: d + '/index.html', jeu: d, url: A + d + '/', mots: t[0], dit: t[1], image: image(d), donnees: (n, dit) => donneesJeu(d, n, dit) }); });

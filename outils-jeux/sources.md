@@ -4056,3 +4056,11 @@ Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de rech
 - **L’axe de Paris** : la Grande Arche est tournée d’environ 6 degrés, d’où « presque » : [Axe historique](https://en.wikipedia.org/wiki/Axe_historique).
 - **De mémoire, non relu** : les mots de politesse, la tête des pigeons, « shalom » et « salam », la « calligraphie », le ciel bleu.
 - **À Notre-Dame** (`notredame`) : un chantier de près de deux siècles (1163 à 1345, dates habituelles, sues et non relues) ; les verticales qui se rapprochent quand on penche l’appareil photo ; le son qui reste plusieurs secondes sous une grande voûte de pierre.
+
+### La ville ouverte : boutiques, panneaux, grande carte (décembre 2026)
+
+- **La place et le genre des boutiques et des restaurants** (jamais leur nom) : [Overture Maps, thème « places »](https://docs.overturemaps.org/attribution/), licence CDLA Permissive 2.0 ; chacun est posé sur la façade la plus proche, à 7 ou 8 m en moyenne du point de la carte. L'intérieur, les vendeurs et les prix sont inventés, et l'écran le dit.
+- **La grande carte** (eau, parcs, grandes rues) : © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL.
+- **Les panneaux d'histoire** : [la tour Saint-Jacques, paris.fr](https://www.paris.fr/pages/sept-choses-a-savoir-sur-la-tour-saint-jacques-23432) ; [le Petit-Pont, Dictionnaire des rues de Paris](https://fr.wikisource.org/wiki/Dictionnaire_administratif_et_historique_des_rues_de_Paris_et_de_ses_monuments/Pont_(Petit)) ; [la Sainte-Chapelle, culture.gouv.fr](https://www.culture.gouv.fr/espace-documentation/Repertoire-des-ressources-documentaires/Monuments-nationaux/Sainte-Chapelle) ; [Champollion, Collège de France](https://www.college-de-france.fr/champollion) ; [la Gëlle Fra, luxembourg.public.lu](https://luxembourg.public.lu/en/society-and-culture/history/gelle-fra.html) ; [le palais grand-ducal, monarchie.lu](https://monarchie.lu/en/residences/grand-ducal-palace).
+- **À confirmer** : les phrases en luxembourgeois, japonais et chinois n'ont pas été relues par une personne dont c'est la langue ; certaines dates des monuments de la grande carte viennent de connaissances générales, sans source relevée.
+- **Les créatures cachées** : modèles d'`academia/assets/3d`, réutilisés tels quels.

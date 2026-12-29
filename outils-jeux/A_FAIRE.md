@@ -58,6 +58,11 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR43](tickets/GR43.md) Open city: more great cities of the world
+- [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
+- [GR45](tickets/GR45.md) Open city: something new every day
+- [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
+- [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
 - [C6](tickets/C6.md) Weather game: a tiny graph, and tapping everywhere wins
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
