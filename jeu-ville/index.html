@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#bcdcf2">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <link rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
 <link rel="modulepreload" href="monde.js?v=3">
 </head>
@@ -70,6 +70,7 @@
   <div id="planCadre"><canvas id="planToile" aria-label="La carte"></canvas>
     <div id="planZoom"><button type="button" id="planPlus" class="rond ic" aria-label="Zoomer">+</button><button type="button" id="planMoins" class="rond ic" aria-label="Dézoomer">−</button><button type="button" id="planTout" class="rond ic" aria-label="Voir toute la ville"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="planMoi" class="rond ic" aria-label="Me retrouver"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#e2543b"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button></div>
     <div id="planFiche" hidden></div></div>
+  <div id="planAussi" class="rang"><button type="button" id="planConduire">Se laisser conduire</button><button type="button" id="planVitesse">Ma vitesse, et la vraie</button></div>
   <div id="planListe"></div>
 </section>
 <p id="dit" role="status" hidden></p>
@@ -77,7 +78,7 @@
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../jeux/monde.js"></script>
 <script src="voix.js?v=2"></script>
-<script type="module" src="jeu.js?v=6"></script>
+<script type="module" src="jeu.js?v=7"></script>
 <noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
 </body>
 </html>

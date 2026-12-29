@@ -58,6 +58,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR52](tickets/GR52.md) Open city: be driven, the sightseeing tour and a day in somebody's job
+- [GR53](tickets/GR53.md) Open city: an accident, the ambulance, the hospital, and what insurance is for
+- [GR54](tickets/GR54.md) Open city: say how much faster than life the game goes
 - [GR43](tickets/GR43.md) Open city: more great cities of the world
 - [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
 - [GR45](tickets/GR45.md) Open city: something new every day
