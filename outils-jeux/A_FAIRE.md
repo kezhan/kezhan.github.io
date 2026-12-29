@@ -58,6 +58,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
+- [GR50](tickets/GR50.md) Open city: a home of one's own, a room, and what a flat really costs
+- [GR51](tickets/GR51.md) Open city: the restaurant, where every meal is real maths
+- [K49](tickets/K49.md) The day's programme: real lessons at real times, set by the parent, with a reminder
+- [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
+- [K48](tickets/K48.md) The collection of real visits: our photos of places, plants, animals and monuments, on the map
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
 - [C6](tickets/C6.md) Weather game: a tiny graph, and tapping everywhere wins
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
