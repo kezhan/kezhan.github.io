@@ -1,20 +1,23 @@
 {
  "jeu": "jeu-monnaie",
- "vu": "2026-12-28",
+ "vu": "2026-12-29",
  "ages": [
   5,
-  8
+  11
  ],
  "verdict": "bien",
  "avec": {
   "4": "cote",
-  "7": "seul"
+  "7": "seul",
+  "11": "seul"
  },
- "pourquoi": "Compter, payer, rendre la monnaie avec Marcel : des gestes de tous les jours, et une aide qui montre le calcul à chaque erreur.",
- "parent": "Vous êtes le client de la petite boutique. Payez avec trop d’argent : combien rend-il ?",
+ "pourquoi": "Payer, rendre la monnaie, tenir un stand, puis voir un prix se poser entre deux vendeurs : on devine, on essaie, on recompte. À l’aise dès 7 ans.",
+ "parent": "Au marché, choisissez un fruit et comparez deux ou trois stands. L’enfant devine le prix avant de lire l’étiquette.",
  "ensemble": [
   "À toi de vendre ! La petite boutique",
-  "Payer le pain avec de vraies pièces"
+  "Payer le pain avec de vraies pièces",
+  "Le marché : un échange de cartes, est-ce bon pour les deux ?",
+  "En vrai, au marché : trois stands, un fruit, et pourquoi ce prix"
  ],
  "defauts": [
   {
@@ -31,6 +34,11 @@
    "ou": "Trier par couleur, petites et grandes",
    "quoi": "un petit trie des pièces qu’il ne voit presque plus : on paie souvent par carte",
    "fait": "rien changé, à refaire avec un vrai porte-monnaie"
+  },
+  {
+   "ou": "Le marché, plusieurs vendeurs",
+   "quoi": "un modèle : même limonade, chacun voit tous les prix, un seul stand change chaque soir ; un enfant peut croire que tout prix se règle ainsi",
+   "fait": "le dernier écran des plus grands dit ce qui compte aussi (la loi, le goût, la distance, l’habitude), et les façons de partager n’ont pas de bonne réponse"
   }
  ]
 }

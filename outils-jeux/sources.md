@@ -3730,3 +3730,15 @@ Lu en extraits de recherche, pas page par page.
 - **La frise n'est pas à l'échelle** : la préhistoire est de loin la plus longue, et le dessin donne la même place à chaque époque.
 - **L'escalier du calcul** (compter, ajouter, multiplier, partager) est recalculé, pas cité : douze pommes, 3 × 4 = 4 + 4 + 4 = 12, 12 ÷ 3 = 4. L'ordre des marches est celui de cette histoire de pommes ; un enfant peut partager avant de savoir multiplier.
 - **Inventé ici** : les scènes des pièces, les objets à ranger, et le rangement lui-même. Une matière pourrait se découper autrement.
+
+## Le marché de la petite boutique (`jeu-monnaie/boutique.html#troc`, `#voisin`, `#rares`, ticket K43, 29 décembre 2026)
+
+Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucune page ouverte. Les acheteurs, leurs limites et les prix sont inventés pour le jeu ; `node jeu-monnaie/verifier-marche.js` refait chaque journée autrement.
+
+| Ce que dit le jeu | Vérification | Source (extrait seulement) |
+|---|---|---|
+| Hérodote (IV, 196) : des marchands de Carthage posent leurs marchandises sur la plage, font de la fumée ; les habitants posent de l’or ; on attend jusqu’à ce que les deux soient satisfaits | confirmé comme récit ; Hérodote le tient des Carthaginois, et on discute encore de ce qui s’est vraiment passé : le jeu dit qu’il ne l’a pas vu | [Wikipedia, Silent trade](https://en.wikipedia.org/wiki/Silent_trade) ; [texte](https://lexundria.com/hdt/4.196/mcly) |
+| « Concurrence » : du latin « concurrere », courir ensemble ; XIVe siècle, d’abord « rencontre » | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9C3420) |
+| L’aluminium, aussi cher que l’or vers 1855 ; en 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup, et le prix tombe | confirmé ; les couverts de Napoléon III sont une histoire souvent répétée et douteuse : le jeu n’en parle pas, et ne donne aucun chiffre | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/) |
+
+- **Simplifié** : la même limonade aux deux stands, des acheteurs qui voient les deux prix, un seul stand qui change chaque soir. Le jeu le dit au plus grand : dans la vraie vie, la loi, le goût, la distance et l’habitude comptent aussi. Il ne dit pas quelle façon de partager est la bonne.

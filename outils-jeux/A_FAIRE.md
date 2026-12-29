@@ -69,7 +69,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [E8](tickets/E8.md) The old star of thick roads in three games: give each link its own drawing
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
-- [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
