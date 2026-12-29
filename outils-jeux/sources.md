@@ -3764,3 +3764,14 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 | L’aluminium, aussi cher que l’or vers 1855 ; en 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup, et le prix tombe | confirmé ; les couverts de Napoléon III sont une histoire souvent répétée et douteuse : le jeu n’en parle pas, et ne donne aucun chiffre | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/) |
 
 - **Simplifié** : la même limonade aux deux stands, des acheteurs qui voient les deux prix, un seul stand qui change chaque soir. Le jeu le dit au plus grand : dans la vraie vie, la loi, le goût, la distance et l’habitude comptent aussi. Il ne dit pas quelle façon de partager est la bonne.
+
+## Le village de l’île (`ile-des-jeux/village/` ; ticket D14)
+
+Lu en extraits de recherche, pas page par page.
+
+- **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
+- **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
+- **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
+- **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
+- **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
+- **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
