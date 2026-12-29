@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 140 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 141 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -162,6 +162,7 @@
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
+- `jeu-sommeil` (Nombres et calcul) Caféine, horloge du corps, siestes, nuits trop courtes : bien dormir.
 
 ## Sortir
 
@@ -201,6 +202,7 @@
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-decouvertes`, `jeu-experiences`, `jeu-pomme`, `jeu-defi` : Les grandes découvertes fait refaire quatorze expériences célèbres, chacune avec son pari, ses mesures imparfaites et son histoire ; le labo à la maison donne des recettes à faire en vrai, le labo de la pomme suit une seule question d’Aristote à l’atome, et les défis demandent un seul essai par jour. Le jeu mène à tous par ses liens et par la carte du ciel.
+- **relier** `jeu-sommeil`, `jeu-corps`, `jeu-sante` : Les petits docteurs donnent le bon geste : se coucher à l’heure, sans écran. Le corps montre les organes. L’hôtel du loir, pour les grands, dit pourquoi : l’horloge, la caféine, les cycles, et ce que coûte une nuit trop courte.
 - **relier** `jeu-chances`, `jeu-foire`, `jeu-persuasion` : La foire construit les outils : moyenne, échantillon, test ; la chance de la chèvre montre où l’intuition tombe : trois portes, fausses alertes, moyennes qui mentent. Le renard, lui, montre ceux qui s’en servent.
 - **relier** `jeu-saveurs`, `jeu-chimie`, `jeu-patisserie`, `jeu-cuisine` : La petite pâtisserie mesure et partage, les petits chefs suivent une recette, la cuisine du poulpe dit pourquoi cela cuit ; le labo de la matière descend jusqu’aux molécules.
 - **relier** `jeu-persuasion`, `jeu-argent`, `jeu-philo` : Le cabaret du renard montre comment on nous pousse à choisir ; le guichet de la pie, ce que le choix coûte ; les questions de philo prennent le temps qui manque quand on est pressé.

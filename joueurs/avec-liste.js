@@ -126,6 +126,7 @@ window.AVEC_LISTE = {
 "jeu-saveurs": {"4":"cote","7":"ensemble","9":"ensemble"},
 "jeu-scene": {"6":"cote","8":"seul"},
 "jeu-solfege": {"4":"cote","7":"cote"},
+"jeu-sommeil": {"4":"cote","7":"cote","9":"ensemble"},
 "jeu-son": {"4":"cote","7":"seul"},
 "jeu-sorties": {"5":"ensemble","7":"ensemble","9":"cote"},
 "jeu-spectacle": {"4":"ensemble","7":"cote"},
