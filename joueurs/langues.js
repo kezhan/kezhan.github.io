@@ -26,9 +26,9 @@
     delete o.weekday; return new Date(2023, 0, 1 + j).toLocaleDateString(fiche.locale || langue, { weekday: 'long' }) + ' ' + d.toLocaleDateString(fiche.locale || langue, o);
   }
   function rang(n) { try { return new Intl.PluralRules(langue).select(n); } catch (e) { return n === 1 ? 'one' : 'other'; } }
-  function modele(cle, valeur) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel
+  function modele(cle, valeur, dujeu) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel ; à longueur égale, le modèle du jeu passe avant celui de commun.js
     var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(=?)([a-z]\d*)\}/g, function (m, garde, n) { noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
-    return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length, debut: cle.slice(0, cle.indexOf('{')) };
+    return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length + (dujeu ? .5 : 0), debut: cle.slice(0, cle.indexOf('{')) };
   }
   function remplir(m, r) {
     var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) v[n[0]] = t; else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
@@ -77,7 +77,7 @@
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
-    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
+    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); }); if (typeof plus.lire === 'function') lecteurs.push(plus.lire);      // « lire » : une fonction, pour ce qu'un simple remplacement ne sait pas mettre en mots (3/4, x²)
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }

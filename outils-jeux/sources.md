@@ -1880,6 +1880,7 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Simplifié, et dit dans le jeu** : la croûte trop épaisse, la montagne étirée en hauteur, la courbe de la carotte, la couverture de gaz en une seule couche.
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
+- **In English**: the 2-euro coin (25.75 mm) becomes a 10p coin (24.5 mm), closer still to the 2.5 centimetres a year. Common knowledge, no page opened.
 
 ## L’atelier des mille regards (`jeu-regards`), vérifié le 27 décembre 2026
 **Aucune page de musée n’a été ouverte en entier** : l’accès aux sites était fermé, les faits viennent d’extraits de recherche. Seules les pages des fichiers de Wikimedia Commons ont été lues. Les images que l’enfant fabrique sont calculées par le jeu ; elles s’inspirent d’une façon de voir, elles ne copient aucune œuvre. La colonne « on pourrait croire » est de nous : ce n’est pas une citation.
@@ -3331,6 +3332,7 @@ Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le cara
 - **La langue des signes** : « reconnue comme une langue à part entière », article L. 312-9-1 du code de l’éducation, loi du 11 février 2005 (https://questions.assemblee-nationale.fr/dyn/15/questions/QANR5L15QE41216.pdf) ; sa grammaire, et ce qui change d’un pays à l’autre : https://lejournal.cnrs.fr/print/4012 et un mémoire (https://dumas.ccsd.cnrs.fr/dumas-00506440/document), extraits. Aucun signe n’est dessiné.
 - **Le 114** (`jeu-pompiers`, « Quel numéro ? ») : gratuit, jour et nuit, par SMS, tchat, vidéo ou application, pour les personnes sourdes, sourdaveugles, malentendantes ou aphasiques : https://www.service-public.gouv.fr/particuliers/vosdroits/F33954 et https://www.gendarmerie.interieur.gouv.fr/gendinfo/actualites/2024/journee-mondiale-des-sourds-le-114-est-leur-numero-d-urgence, sites officiels, extraits concordants.
 - Dessins, sons et textes : faits ici. La boîte de médicament est inventée ; son braille dit « sirop ».
+- **In English** : the capital sign (dot 6) and the whole words behind the dots of é, è, ç, à, ù (for, the, and, of, with) are read in the liblouis table for Unified English Braille (npm liblouis-build 3.2.0-rc, `en-ueb-g1.ctb` and `en-ueb-g2.ctb`). Medicine names in braille in Britain: Human Medicines Regulations 2012, regulation 259 (https://www.legislation.gov.uk/uksi/2012/1916/section/259), extract.
 
 ## La petite boutique (`jeu-monnaie/boutique.html`, ticket W7, 28 décembre 2026)
 
@@ -3428,6 +3430,7 @@ Ticket W8, 28 décembre 2026. Aucune page n’a pu être ouverte (le réseau de 
 - **Inventé, et montré comme une maquette** : le nombre de maisons au bout de cent ans, les clients du marché, les heures de soleil des deux versants, les villages de Montclair, Pontclair et Fontclair. Dans la vraie vie, une ville grandit pour bien d’autres raisons : le jeu le dit dans « Pourquoi ici ? ».
 - **Simplifié** : douze heures entre deux marées basses (en vrai, un peu plus de douze heures vingt) ; un seul château d’eau, une seule station.
 - **Sans source cherchée** (connaissances courantes) : fleuve et rivière, la Lune et les marées, adret et ubac, l’air plus rare en altitude, les commerces près des gares, « Mont- » et « Font- » dans les noms, la hauteur de la tour Eiffel.
+- **In English**: Old English “tūn” (enclosure, then farm and estate, then village), often after a person’s name: https://www.snsbi.org.uk/exploring-names/place-names/tun-from-rustic-fence-to-urban-sprawl/, extract. Foxhill, Foxbridge, Foxwell, Newtown and the three street names of the plan are invented.
 
 ## L’œil qui enquête (jeu-internet/image.html), vérifié le 28 décembre 2026
 

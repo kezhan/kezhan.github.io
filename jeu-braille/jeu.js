@@ -5,7 +5,7 @@
  * Sans la souris : 1 à 6, ou f d s j k l comme sur une machine à écrire le braille, lèvent les points ; les flèches vont d'un point à l'autre ; Entrée valide ; Échap revient. */
 (function () {
   'use strict';
-  var P = window.Points, L = window.Lecons, S = window.Son, J = window.Joueurs, CLE = 'braille-v1', JOURNAL = 'braille-v1-journal', $ = function (x) { return document.getElementById(x); };
+  var P = window.Points, L = window.Lecons, S = window.Son, J = window.Joueurs, CLE = 'braille-v1', JOURNAL = 'braille-v1-journal', $ = function (x) { return document.getElementById(x); }, T = function (t) { return window.Langues ? Langues.t(t) : t; };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
   var faits = {}, lu = lire(CLE).faits; L.CHEMINS.forEach(function (c) { if (lu && lu[c.id] === 1) faits[c.id] = 1; }); S.muet = lire(JOURNAL).muet === true;
@@ -56,8 +56,8 @@
     barbier: function () { return svg(feuille(70, 4, 100, 122) + pts([1, 2, 3, 7, 8, 9, 10, 11], 106, 20, 18, 6, 6), 'Un signe haut de six rangées, avec deux colonnes de points'); },
     doigt: function () { return svg(feuille(14, 4, 96, 122) + pts([1, 2, 3, 4, 5, 7, 8, 9, 11, 12], 50, 18, 19, 6.5, 6) + '<g transform="translate(96 60)" opacity=".92">' + DOIGT + '</g>' + feuille(130, 4, 96, 122) + pts([1, 2, 4, 5, 6], 163, 18, 19, 6.5) + '<g transform="translate(212 60)" opacity=".92">' + DOIGT + '</g>', 'À gauche un signe de douze points, bien plus haut qu’un bout de doigt ; à droite un signe de six points, juste à sa taille'); },
     nuit: function () { return svg('<circle cx="190" cy="34" r="20" fill="#ffe9a8"/><circle cx="198" cy="28" r="18" fill="#26346c"/><path d="M14 120 62 52l48 68ZM112 120l34-48 34 48Z" fill="#5a6bb5"/><path d="M50 120l12-34 12 34ZM138 120l8-24 8 24Z" fill="#1b2550"/>' + texte(126, 48, '?', 44, '#ffc94d'), 'Un camp la nuit, et un point d’interrogation'); },
-    livre: function () { return svg('<path d="M120 24C96 8 50 8 20 18v92c30-10 76-10 100 6 24-16 70-16 100-6V18c-30-10-76-10-100 6Z" fill="#fdf6e3"/><path d="M120 24v92" stroke="#cbbf9f" stroke-width="3"/>' + texte(68, 82, 'A', 56, '#cbbf9f') + texte(66, 80, 'A', 56, '#fffdf6') + ecrit('lire', 134, 48, 10, 4), 'Un livre ouvert : à gauche une grosse lettre en relief, à droite un mot en braille'); },
-    boite: function () { return svg('<path d="M16 34l14-16h128l-14 16Z" fill="#dfe7fb"/><path d="M144 34l14-16v76l-14 18Z" fill="#a9b8ea"/>' + feuille(16, 34, 128, 78, '#fff') + '<rect x="16" y="50" width="128" height="8" fill="#e2675a"/>' + ecrit('sirop', 28, 74, 9, 3.6) + feuille(176, 12, 52, 108, '#b9c2d6') + [3, 2, 1].map(function (n, i) { return '<circle cx="202" cy="' + (32 + i * 34) + '" r="13" fill="#fdf6e3"/>' + texte(202, 38 + i * 34, n, 17, '#1d2440'); }).join(''), 'Une boîte avec des points en relief, et des boutons d’ascenseur'); },
+    livre: function () { return svg('<path d="M120 24C96 8 50 8 20 18v92c30-10 76-10 100 6 24-16 70-16 100-6V18c-30-10-76-10-100 6Z" fill="#fdf6e3"/><path d="M120 24v92" stroke="#cbbf9f" stroke-width="3"/>' + texte(68, 82, 'A', 56, '#cbbf9f') + texte(66, 80, 'A', 56, '#fffdf6') + ecrit(T('lire'), 134, 48, 10, 4), 'Un livre ouvert : à gauche une grosse lettre en relief, à droite un mot en braille'); },
+    boite: function () { return svg('<path d="M16 34l14-16h128l-14 16Z" fill="#dfe7fb"/><path d="M144 34l14-16v76l-14 18Z" fill="#a9b8ea"/>' + feuille(16, 34, 128, 78, '#fff') + '<rect x="16" y="50" width="128" height="8" fill="#e2675a"/>' + ecrit(T('sirop'), 28, 74, 9, 3.6) + feuille(176, 12, 52, 108, '#b9c2d6') + [3, 2, 1].map(function (n, i) { return '<circle cx="202" cy="' + (32 + i * 34) + '" r="13" fill="#fdf6e3"/>' + texte(202, 38 + i * 34, n, 17, '#1d2440'); }).join(''), 'Une boîte avec des points en relief, et des boutons d’ascenseur'); },
     mains: function () { return svg('<path d="M20 20h92a12 12 0 0 1 12 12v36a12 12 0 0 1-12 12H56L36 98V80H20A12 12 0 0 1 8 68V32A12 12 0 0 1 20 20Z" fill="#ffc94d"/><path d="M130 44h90a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12h-14v18l-20-18h-56a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12Z" fill="#7fd0c0"/>' + texte(66, 64, 'une langue', 18, '#1d2440') + texte(175, 80, 'une langue', 18, '#1d2440'), 'Deux bulles qui se répondent, chacune dit : une langue'); }
   };
   function vue(v) {
@@ -191,7 +191,7 @@
   function envoyer(u, z) {
     function colle() { var i = z.querySelector('input') || el('input', 'adresse'); i.type = 'text'; i.readOnly = true; i.value = u; i.setAttribute('aria-label', 'Le lien à copier'); z.appendChild(i); i.focus(); i.select(); dit('Voici le lien. Copie-le.'); }
     function copie() { try { navigator.clipboard.writeText(u).then(function () { dit('Le lien est copié. Il ne reste qu’à le coller dans un message.', '', 'oui'); }, colle); } catch (e) { colle(); } }
-    if (navigator.share) navigator.share({ title: 'Un message en braille', url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') copie(); }); else copie();
+    if (navigator.share) navigator.share({ title: T('Un message en braille'), url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') copie(); }); else copie();
   }
 
   /* ---------- deviner le message de quelqu'un : par le lien, ou l'écran que l'on passe ---------- */
