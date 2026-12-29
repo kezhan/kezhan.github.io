@@ -171,7 +171,7 @@
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
-- `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine. Compter ses colonnes, trouver un rapport, partager une charge.
+- `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine.
 - `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
 - `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
