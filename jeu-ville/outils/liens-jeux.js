@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+/* Every game of the site has at least one place in the city where it makes sense, every link leads to a game that exists, every place has games for the small and for the grown-ups, and every kind of place has a door in both cities.
+ *   node jeu-ville/outils/liens-jeux.js [--liste]        one second, no browser. Exit code 1 if anything is wrong. --liste: each game and its places */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), D = path.join(__dirname, '..'), R = path.join(D, '..'), f = 'file://' + D + '/'; let n = 0, mal = 0; const ok = (v, t) => { n++; if (!v) { mal++; console.log('  ! ' + t); } return v; };
+(async () => {
+  const { LIENS, SANS, DEHORS } = await import(f + 'liens-jeux.js'), { LIEUX } = await import(f + 'lieux.js'), { COMMERCES } = await import(f + 'commerces.js'), { AGES } = await import(f + 'ages.js'), w = {}; w.window = w; vm.createContext(w); vm.runInContext(fs.readFileSync(R + '/ile-des-jeux/jeux.js', 'utf8'), w);
+  const jeux = w.ILE_DES_JEUX.jeux.map(j => j.dossier), kinds = [...Object.keys(COMMERCES), ...Object.keys(LIEUX), ...DEHORS], ou = {}; ok(jeux.length > 100, 'the list of games is not read');
+  for (const k in LIENS) { ok(kinds.includes(k), 'unknown place: ' + k); for (const j in LIENS[k]) { ok(jeux.includes(j), k + ': no such game, ' + j); ok(fs.existsSync(R + '/' + j + '/index.html'), k + ': ' + j + ' has no page'); ok(!SANS[j], k + ': ' + j + ' is left out on purpose'); const t = LIENS[k][j]; ok(t.length > 20 && t.length < 125 && /[.!?…]$/.test(t), k + ', ' + j + ': a sentence too short or too long (' + t.length + '): ' + t); (ou[j] = ou[j] || []).push(k); } }
+  kinds.forEach(k => ok(LIENS[k] && Object.keys(LIENS[k]).length >= (COMMERCES[k] ? 2 : 3), 'a place with too few games: ' + k)); jeux.forEach(j => ok(ou[j] || SANS[j], j + ' has no place in the city')); Object.keys(SANS).forEach(j => ok(jeux.includes(j), 'left out, but gone: ' + j)); jeux.forEach(j => ok(SANS[j] || AGES[j], j + ' has no age (outils/ages-des-jeux.js)'));
+  const phrases = Object.values(LIENS).flatMap(o => Object.values(o)); ok(new Set(phrases).size === phrases.length, 'the same sentence twice');
+  // each place offers something to a child of 6 ; the doors stand in both cities
+  const pour = (k, a) => Object.keys(LIENS[k]).filter(j => AGES[j] && AGES[j][0] <= a && a <= AGES[j][1] + 2).length; kinds.forEach(k => ok(pour(k, 6) > 0, 'nothing for a child of 6: ' + k));
+  for (const v of ['luxembourg', 'paris']) { const P = JSON.parse(fs.readFileSync(D + '/villes/' + v + '-lieux.json', 'utf8')); Object.keys(LIEUX).forEach(k => ok(k === 'chezmoi' ? P.maison && P.maison.length === 5 : P.l.some(q => q[0] === k), v + ': no door for ' + k)); P.l.forEach(q => ok(LIEUX[q[0]] && q.slice(1, 6).every(Number.isFinite) && (q[6] === 0 || q[6] === 1), v + ': a door badly written, ' + q[0])); }
+  if (process.argv.includes('--liste')) jeux.forEach(j => console.log(j.padEnd(24), (ou[j] || ['(' + SANS[j] + ')']).join(', '))); console.log(jeux.length + ' games, ' + phrases.length + ' links to ' + kinds.length + ' kinds of places ; ' + n + ' checks, ' + mal + ' problem(s).'); process.exitCode = mal ? 1 : 0;
+})();

@@ -22,7 +22,7 @@
   } catch (e) { /* mémoire refusée */ }
   try {      // parti d'une maison de la ville ouverte (jeu-ville) : on y retourne, même si le jeu nous a menés ici autrement que par son lien
     var d = document.referrer.split(/[?#]/)[0], la = location.href.split(/[?#]/)[0].replace(/jeux\/[^\/]*$/, '');
-    if (sessionStorage.getItem('ville-retour') && d.indexOf(la) === 0 && /^(jeu-(?!ville\/)|cartes\/|joueurs\/)/.test(d.slice(la.length))) { location.replace('../jeu-ville/'); return; }
+    if (sessionStorage.getItem('ville-retour') && d.indexOf(la) === 0 && /^(jeu-(?!ville\/)|(academia|calendriers-avent|cartes|ile-aux-mots|joueurs|partitions)\/)/.test(d.slice(la.length))) { location.replace('../jeu-ville/'); return; }
     sessionStorage.removeItem('ville-retour'); sessionStorage.removeItem('ville-la');      // venu exprès au sommaire : on a quitté la ville
   } catch (e) { /* mémoire refusée */ }
   var v = venu();
