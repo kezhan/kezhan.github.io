@@ -14,6 +14,7 @@ window.AVEC_LISTE = {
 "jeu-3d-fusee": {"4":"seul","7":"cote","9":"seul"},
 "jeu-3d-globe": {"4":"seul","7":"seul"},
 "jeu-3d-luxembourg": {"4":"ensemble","7":"cote","9":"seul"},
+"jeu-3d-notredame": {"4":"ensemble","7":"cote","9":"seul"},
 "jeu-3d-ocean": {"4":"cote","7":"seul"},
 "jeu-3d-parthenon": {"4":"ensemble","7":"cote","9":"seul"},
 "jeu-3d-safari": {"4":"seul","7":"seul"},

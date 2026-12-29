@@ -1,0 +1,38 @@
+{
+ "jeu": "jeu-3d-notredame",
+ "vu": "2026-12-29",
+ "ages": [
+  5,
+  11
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Pousser un mur, finir une rose, réveiller trois cloches : la première étape se fait à la main, les suivantes par de vrais calculs.",
+ "parent": "Lisez l’énigme et cherchez les surprises à deux. Puis poussez un carré et un triangle de pailles : lequel plie ?",
+ "ensemble": [
+  "Une rose en papier plié",
+  "Pailles et ficelle : la forme qui ne plie pas",
+  "Où mettrais-tu le zéro de ton quartier ?"
+ ],
+ "defauts": [
+  {
+   "ou": "À 5 ans",
+   "quoi": "les nombres des étapes 2 et 3 (soustraire, diviser) sont trop grands",
+   "fait": "la première étape de chaque secret se fait en touchant, en glissant ou en écoutant ; rien n’est fermé, et les dix surprises ne demandent aucun calcul"
+  },
+  {
+   "ou": "Le grand feu",
+   "quoi": "un incendie peut faire peur",
+   "fait": "dit en deux phrases : les murs ont tenu, personne n’est mort, l’église a rouvert ; et une chose utile à faire chez soi avec un grand"
+  },
+  {
+   "ou": "À 11 ans",
+   "quoi": "les premières étapes sont vite faites",
+   "fait": "diagonales d’un polygone, angle d’un pétale, vitesse du son, et deux questions où les gens ne sont pas d’accord"
+  }
+ ]
+}

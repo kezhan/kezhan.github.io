@@ -143,6 +143,7 @@ module.exports = {
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
   'jeu-3d-luxembourg': ['pont Adolphe, Vianden, Echternach en 3D', 'Visiter en vraie grandeur le pont Adolphe, le Bock, Vianden, le Mullerthal, le campus Kinneksbond et la ville d’Echternach : secrets et jeux.'],
+  'jeu-3d-notredame': ['la vraie Notre-Dame de Paris en 3D', 'Visiter Notre-Dame de Paris et son île en vraie grandeur : arcs-boutants, rose de vitrail, gargouilles, charpente, cloches, et l’histoire de l’incendie de 2019.'],
   'jeu-3d-parthenon': ['le vrai Parthénon d’Athènes en 3D', 'Entrer dans le vrai temple d’Athènes, compter ses colonnes, chercher pourquoi il a l’air si droit, et suivre ses vies : temple, église, mosquée, ruine.'],
   'jeu-3d-tour': ['la tour Eiffel, Paris et La Défense en 3D', 'Visiter la tour Eiffel au milieu du vrai Paris, puis La Défense et la Grande Arche : mesurer avec une règle ou une ombre, comprendre un triangle, un plan, un mur de verre.'],
   'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener librement dans le vrai centre de Luxembourg ou de Paris en 3D, entrer dans les bâtiments, y trouver des jeux de son âge et relever des défis.'],

@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 142 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 143 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -171,7 +171,8 @@
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
-- `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine. Compter ses colonnes, trouver un rapport, partager une charge.
+- `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine.
+- `jeu-3d-notredame` (Histoire et géographie) Une cathédrale et ses métiers : arcs, vitraux, charpente, cloches.
 - `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
 - `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
@@ -230,6 +231,7 @@
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
 - **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : De vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
 - **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : La ville ouverte est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
+- **relier** `jeu-3d-notredame`, `jeu-3d-tour`, `jeu-ponts` : Notre-Dame est un seul vrai lieu à l’échelle, avec le moteur de la tour : une église, son île et son histoire. La poussée des arcs mène aux ponts, qui font construire ; la tour, à l’autre bout de Paris, parle de fer.
 - **relier** `jeu-3d-parthenon`, `jeu-3d-tour`, `jeu-mythes` : Le Parthénon est un seul vrai lieu à l’échelle, avec le moteur de la tour : on y cherche ce que le bâtiment cache (courbes, rapport, couleurs, usages). Les récits d’Athéna et des autres dieux restent au théâtre des mythes, où il mène.
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
