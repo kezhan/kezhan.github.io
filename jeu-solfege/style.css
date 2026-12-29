@@ -336,3 +336,12 @@ svg text.signe { font-style: italic; } svg text.signe.nuance { font-family: Geor
 .tb { fill: #fffdf6; stroke: var(--encre); stroke-width: 3; } .tn { fill: var(--encre); stroke: var(--encre); stroke-width: 3; } .tb.on, .tn.on { fill: #ffc93c; }
 #reponses.mots9 .carte { min-width: clamp(96px, 16vmin, 170px); } #reponses.mots9 .carte b.nom { font-size: clamp(19px, 1.1vw + 1.7vmin, 32px); }
 .tete h2#carteTitre { line-height: 1.4; } .origine { line-height: 1.5; }
+/* téléphones étroits (360) : huit touches de 44 px, d'un bord à l'autre */
+@media (max-width: 379px) { #clavier { flex: none; width: calc(100vw - 6px); margin: 0 calc(50% - 50vw + 3px); } }
+/* petits téléphones : en jeu, les oiseaux des réussites gardent leur place (le drapeau revient sur le chemin) */
+@media (max-width: 480px) {
+  body[data-ecran="jeu"] #la-langue { display: none !important; }
+  body[data-ecran="jeu"] #retour { padding: 0; width: 48px; font-size: 0; } body[data-ecran="jeu"] #retour::before { content: "←"; font-size: 20px; }
+  .age b { font-size: 34px; } .age i { font-size: 16px; } .age { column-gap: 4px; padding-left: 6px; padding-right: 6px; }
+  #reponses { position: relative; z-index: 2; }   /* les poteaux passent derrière les cartes */
+}

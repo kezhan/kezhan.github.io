@@ -18,6 +18,8 @@ function texte(html) { return String(html).replace(/<[^>]+>/g, ''); }
 function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function T(ms) { return ms * VIT; }
 function notePos(pos) { return S.NOTES.filter(function (n) { return n.pos === pos; })[0]; }
+// « temps » ne change pas en français, mais ailleurs : 1 beat, 2 beats
+function spanTemps(c) { return window.Langues && Langues.active ? '<span translate="no">' + Langues.t(c + ', temps').replace(/^[\d½¼¾]+\s*/, '') + '</span>' : '<span>temps</span>'; }
 function motTemps(t) { return t === 0.5 ? 'un demi-temps' : t + ' temps'; }
 function chiffre(t) { return t === 0.5 ? '½' : String(t); }
 // la typographie française : une espace insécable avant ? ! : ; et à l'intérieur des guillemets
@@ -122,11 +124,12 @@ var son = {
   oups: function () { ton(64, 0, 0.16, 0.4); ton(60, 0.15, 0.3, 0.4); },
   fanfare: function () { [60, 64, 67, 72, 76, 79, 84].forEach(function (m, i) { ton(m, i * 0.11, 0.4, 0.6); }); }
 };
+var LG = window.Langues && Langues.active ? Langues.langue : 'fr';
 function choisirVoix() {
   try {
     if (!window.speechSynthesis) return;
-    var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
-    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return x.lang.toLowerCase().indexOf(LG) === 0; });
+    voix = v.filter(function (x) { return /fr[-_]FR|en[-_]GB/i.test(x.lang); })[0] || v[0] || null;
     sansFrancais = toutes.length > 0 && !voix;
     if (sansFrancais) voixEtat = 'non'; else if (voix && voixEtat === 'non') voixEtat = '';
     majVoix();
@@ -139,7 +142,7 @@ function sansVoix() { return !mem.son || voixEtat === 'non'; }
 // Dit le texte à voix haute, puis appelle fin() quand c'est dit. Sans voix (absente, muette ou son coupé), fin() vient tout de suite :
 // le jeu n'attend jamais une voix qui ne parlera pas.
 function dire(html, fin) {
-  var txt = texte(html).replace(/½/g, 'un demi').replace(/\u00a0/g, ' '), fini = false, g = etat.gen, m1 = 0, m2 = 0;
+  var txt = texte(html).replace(/½/g, LG === 'fr' ? 'un demi' : '½').replace(/\u00a0/g, ' '), fini = false, g = etat.gen, m1 = 0, m2 = 0;
   function suite() { if (fini) return; fini = true; clearTimeout(m1); clearTimeout(m2); if (enCours === suite) enCours = null; if (fin && g === etat.gen) fin(); }
   suite.oublier = function () { fini = true; clearTimeout(m1); clearTimeout(m2); if (enCours === suite) enCours = null; };
   if (enCours) { var avant = enCours; enCours = null; avant(); }
@@ -148,7 +151,7 @@ function dire(html, fin) {
   try {
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(txt), parti = false;
-    u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
     u.onstart = function () { parti = true; if (voixEtat !== 'oui') { voixEtat = 'oui'; majVoix(); } };
     u.onend = u.onerror = suite;
     if (sansFrancais) { suite(); return; }                    // pas de voix française : on ne fait pas lire du français par une voix étrangère
@@ -765,7 +768,7 @@ creer.figures = function (p) {
     q.sol = { carte: chiffre(X.temps) };
     q.monter = function () {
       var G = geo(); scene(grande(G, f), G); outils('');
-      cartes((sil ? ['1', '2', '4'] : ['½', '1', '2', '4']).map(function (c) { return { v: c, html: '<b>' + c + '</b><span>temps</span>', nom: c + ' temps' }; }), function (v, b) {
+      cartes((sil ? ['1', '2', '4'] : ['½', '1', '2', '4']).map(function (c) { return { v: c, html: '<b>' + c + '</b>' + spanTemps(c), nom: c + ' temps' }; }), function (v, b) {
         if (v === q.sol.carte) { marquer(b, true); juste(); } else { marquer(b, false); faux(aide); }
       }, 'petites');
     };
@@ -832,7 +835,7 @@ creer.compter = function () {
       var G = geoMesure(items, forme === 'total' ? 3.4 : 5.5);
       var M = mesuresSVG(G, [items], { centre: forme === 'total', umax: 2.2, barres: forme === 'complete', fin: true, valeurs: true });
       scene(portee(G, { cle: true, chiffre: forme === 'complete' }) + M.svg, G, valeurs ? 'valeurs' : ''); outils('');
-      var liste = forme === 'total' ? [2, 3, 4, 5].map(function (n) { return { v: n, html: '<b>' + n + '</b><span>temps</span>', nom: n + ' temps' }; })
+      var liste = forme === 'total' ? [2, 3, 4, 5].map(function (n) { return { v: n, html: '<b>' + n + '</b>' + spanTemps(n), nom: n + ' temps' }; })
         : [{ v: 4, html: '<b class="nom">Oui</b><span>4 temps tout juste</span>' }, { v: 3, html: '<b class="nom">Non</b><span>il manque 1 temps</span>' }, { v: 5, html: '<b class="nom">Non</b><span>1 temps de trop</span>' }];
       cartes(liste, function (v, b) {
         if (+v === total) { marquer(b, true); $('#scene svg').classList.add('valeurs'); taire(); chanter(lireMesure(items)); juste({ delai: 600 * total + 500 }); return; }
@@ -993,7 +996,7 @@ creer.question = function (p) {
     monter: function () {
       var G = D.k === 'mesure' ? geoMesure(habiller9(D), 3.4) : geo();
       scene(dessiner(D, G), G, etat.fini ? 'valeurs' : 'sansnoms'); outils(d.ecoute ? B_ECOUTER : '');
-      cartes(d.options.map(function (o) { return { v: o.v, html: '<b class="nom">' + o.t + '</b>' + (o.s ? '<span>' + o.s + '</span>' : ''), nom: o.t + (o.s ? ', ' + o.s : '') }; }), function (v, b) {
+      cartes(d.options.map(function (o) { return { v: o.v, html: '<b class="nom">' + o.t + '</b>' + (o.s === 'temps' ? spanTemps(o.t) : o.s ? '<span>' + o.s + '</span>' : ''), nom: o.t + (o.s ? ', ' + o.s : '') }; }), function (v, b) {
         if (v === d.bon) { marquer(b, true); $('#scene svg').classList.remove('sansnoms'); $('#scene svg').classList.add('valeurs'); taire(); juste({ delai: Math.max(1300, chante() / VIT + 400) }); return; }
         marquer(b, false);
         faux({ texte: d.aide, montrer: function () { $('#scene svg').classList.remove('sansnoms'); $('#scene svg').classList.add('valeurs'); }, ranger: function () { $('#scene svg').classList.add('sansnoms'); $('#scene svg').classList.remove('valeurs'); },
