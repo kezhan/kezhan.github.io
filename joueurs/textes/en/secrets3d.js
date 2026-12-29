@@ -12,6 +12,7 @@ Langues.textes('en', 'secrets3d', {
   "Regarde bien autour de toi : une chose n’est pas à sa place.": "Look around you carefully: one thing is out of place.",
   "Touche le sol pour marcher. Glisse pour regarder autour de toi.": "Tap the ground to walk. Drag to look around.",
   "Y aller": "Go there",
+  "Y retourner": "Go back",
   "Étape {n}": "Step {n}",
   "Étape {n}, trouvée": "Step {n}, found",
   "Effacer": "Rub out",
