@@ -25,7 +25,7 @@ async function taille(b, port, t) {
   const pose = () => p.waitForFunction(() => { const v = __jeu.vue; return Math.abs(v.b.az - v.az) + Math.abs(v.b.dist - v.dist) + v.cible.distanceTo(v.b.cible) < .05; }, null, { timeout: 60000 });
   for (let i = 0; i < faits.length; i++) {
     await p.evaluate(() => { DIT.length = 0; }); await p.tap(`#boutons button:nth-child(${i + 1})`); await pose();
-    ok(net(await lu('#vitrineDit')) === net(faits[i].dit), `${t} ${faits[i].id} : le fait affiché`); ok(await p.evaluate(d => { const nu = x => x.replace(/[«»“”]/g, '').replace(/\s+/g, ' ').trim(), a = nu(window.Langues ? Langues.t(d) : d).slice(0, 25); return DIT.some(x => nu(x).includes(a)); }, faits[i].dit), `${t} ${faits[i].id} : le fait dit à voix haute`);
+    ok(net(await lu('#vitrineDit')) === net(faits[i].dit), `${t} ${faits[i].id} : le fait affiché`); ok(await p.evaluate(d => DIT.some(x => x.includes(d.slice(0, 25))), net(faits[i].dit).replace(/[«»]/g, '')), `${t} ${faits[i].id} : le fait dit à voix haute`);
     const v = await p.evaluate(i => { const v = __jeu.vitrines()[i], f = document.getElementById('fichette').getBoundingClientRect(); return { v, cachee: v.x > f.left && v.x < f.right && v.y > f.top && v.y < f.bottom, W: innerWidth, H: innerHeight }; }, i);
     ok(!v.cachee && v.v.x > 20 && v.v.x < v.W - 20 && v.v.y > 30 && v.v.y < v.H - 20, `${t} ${faits[i].id} : visible (${JSON.stringify(v)})`); await tient('visite ' + faits[i].id); await prise('visite-' + faits[i].id);
   }

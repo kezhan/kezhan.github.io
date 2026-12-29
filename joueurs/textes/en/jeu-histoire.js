@@ -237,7 +237,9 @@ var T = {
   // la voix : les mêmes phrases, sans leurs balises
   Object.keys(T).forEach(function (k) { if (/<\d>/.test(k) && !/<br>|^<1>\{x\}|^<1>\{n\}|^<1>La mach/.test(k)) T[k.replace(/<\/?\d>/g, '')] = T[k].replace(/<\/?\d>/g, ''); });
 
+  for (n = 2; n < 13; n++) if (romain(n).length > 1) T[romain(n)] = romain(n);      // le cadran
+
   Langues.textes('en', 'jeu-histoire', T, {
-    composes: ['^\\{n\\} missions? sur', '^Couche \\d', '^[Ll]e [XVI]+(<1>)?er?(</1>)? siècle', 'Quel siècle est-ce \\?$'], ignore: ['^(avant|après) Jésus-Christ$', '^<div class="pions"', '^">Un paquet']
+    composes: ['^[XVI]+$', '^\\{n\\} missions? sur', '^Couche \\d', '^[Ll]e [XVI]+(<1>)?er?(</1>)? siècle', 'Quel siècle est-ce \\?$'], ignore: ['^(avant|après) Jésus-Christ$', '^<div class="pions"', '^">Un paquet']
   });
 })();
