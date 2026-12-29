@@ -85,7 +85,7 @@ async function tour(p, ou, fauter, vues) {
   var k = e.k, ki = e.ki, i;
   ou += ' [' + k.type + ' ' + (k.bon !== undefined && k.type === 'trouve' ? k.bon : k.titre || '') + ']';
   if (vues) vues[k.type + (k.type === 'trouve' ? k.bon : k.titre || k.q || k.consigne || 'carte')] = 1;
-  if (!(await p.locator('#consigne').textContent()).trim()) souci(ou + ' : consigne vide');
+  if (!(await p.locator('#consigne').evaluate(e => e.textContent)).trim()) souci(ou + ' : consigne vide');
   await pause(450); await inspecter(p, ou);
   if (dossier && !tour['vu' + p.nom + e.age + e.mi + k.type]) { tour['vu' + p.nom + e.age + e.mi + k.type] = 1; await p.screenshot({ path: path.join(dossier, p.nom + '-' + e.age + '-m' + String(e.mi + 1).padStart(2, '0') + '-' + k.type + '.png') }); }
   async function aideLue(quoi) {
@@ -132,7 +132,7 @@ async function tour(p, ou, fauter, vues) {
     await toucher(p, '.reponse[data-i="' + k.bon + '"]', ou);
   }
   e = await attendre(p, function (x) { return x.suite || x.bravo || x.ki !== ki; }, 9000, ou, 'la manche gagnée n’est pas reconnue');
-  if (e.suite) { await pause(350); await inspecter(p, ou + ' (explication)'); if ((await p.locator('#aide').textContent()).length < 15) souci(ou + ' : rien à retenir'); await toucher(p, '#suite', ou); await pause(120); }
+  if (e.suite) { await pause(350); await inspecter(p, ou + ' (explication)'); if ((await p.locator('#aide').evaluate(e => e.textContent)).length < 15) souci(ou + ' : rien à retenir'); await toucher(p, '#suite', ou); await pause(120); }
   return etat(p);
 }
 async function mission(p, age, i, ou, capture, vues) {
