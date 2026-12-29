@@ -333,3 +333,5 @@ svg.mini * { animation: none !important; }
   .cadran, .scene *, .vedette, .vedette *, .etoiles circle, .epoque.active .hublot-mini, .cases.attend .case { animation: none !important; }
   .fumee { opacity: .6; } .objet.repart .corps-objet { opacity: 0; } .objet.indice .halo { animation: none !important; }
 }
+/* petit téléphone couché : le nom reste à côté de son image, jamais dessous */
+@media (max-height: 460px) and (max-width: 740px) and (orientation: landscape) { .epoque-bouton { flex-wrap: nowrap; width: 100%; min-width: 0; } .epoque-nom { min-width: 0; line-height: 1.1; text-align: left; } .hublot-mini { flex: 0 0 auto; } }
