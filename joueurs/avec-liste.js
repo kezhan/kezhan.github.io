@@ -89,7 +89,7 @@ window.AVEC_LISTE = {
 "jeu-metiers": {"4":"seul","7":"seul","9":"cote"},
 "jeu-metro": {"4":"seul","7":"seul","9":"seul"},
 "jeu-microscope": {"4":"cote","7":"cote"},
-"jeu-monnaie": {"4":"cote","7":"seul"},
+"jeu-monnaie": {"4":"cote","7":"seul","11":"seul"},
 "jeu-moulin": {"4":"cote","7":"seul"},
 "jeu-musee": {"4":"cote","7":"seul"},
 "jeu-mythes": {"7":"cote","9":"seul"},

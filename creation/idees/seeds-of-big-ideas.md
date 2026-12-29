@@ -13,7 +13,7 @@
 | Entropy | Why does nothing unmix by itself? | Mix two colours of beads, then try to unmix by shaking | Tidy room, messy room: count the ways to be each | Follow the grains: possible, but so rarely | `jeu-notions` › tiede, entropie |
 | Relativity of motion | Am I moving, or is it the other train? | Drop a ball while walking: where does it land? | From the mast of a moving boat | Two people disagree on "at the same time" | `jeu-pomme` › bateau, calme, ascenseur, horloge; `jeu-notions` › simultane, restreinte |
 | Evolution | Who decided that beaks would fit? | Spot the insect that hides best | Play the bird: who is left after ten rounds? | Chance can change a population too | `jeu-vivant` › oiseau, milieu, hasard, cousins; `jeu-notions` › becs, generations |
-| **Supply and demand** | Who decides the price? | Swap two cards: is it fair for both? | Sell lemonade: too dear, nobody; too cheap, nothing left | A second stand opens next door: what happens to the price? | Half there: `jeu-monnaie` › Les limonadiers has buyers but one seller; `jeu-frise` › or shows rarity. **The gap: several sellers** |
+| **Supply and demand** | Who decides the price? | Swap two cards: is it fair for both? | Sell lemonade: too dear, nobody; too cheap, nothing left | A second stand opens next door: what happens to the price? | Planted by K43 in `jeu-monnaie/boutique.html`: `troc`, `voisin`, `rares`, then the real market; `jeu-frise` › or shows rarity |
 | Social contract | Why obey a rule nobody likes? | The slide with no queue, then with one | Is this a good rule? Whom does it protect? | Choose the rules without knowing who you will be | `jeu-village` › file, bonne, loi; `jeu-philo` › gateau, puits |
 | Proof | How are you sure it is always true? | Find one that says no | Topple the row of dominoes | Growing squares: true for every size, why? | `jeu-enquetes` › tous, dominos, carres; `jeu-notions` › impairs |
 | Induction and cause | It came after: is it because of it? | The cockerel crows, the sun rises | Two things go up together: why? | Has it always been so? Is that enough for tomorrow? | `jeu-enquetes` › coq; `jeu-foire` › glaces; `jeu-philo` › soleil |
@@ -41,5 +41,5 @@ Start with two or three, look at how children answer, then go on. Lines worth re
 
 ## What we see
 - Most seeds are planted already, often several times. What is missing is less the game than the thread from one age to the next. The three questions of K41 try one way: at the end of a question, a "Creuser" button leads to the deeper one.
-- Two gaps deserve a ticket: supply (several sellers), language and thought. They are listed in `outils-jeux/tickets/`.
+- One gap still deserves a ticket: language and thought. Supply (several sellers) was planted by K43.
 - A seed is not an early lesson. If the child only remembers the question, it has worked.
