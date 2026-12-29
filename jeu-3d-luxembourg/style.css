@@ -26,3 +26,4 @@ body[data-ecran="pays"] { overflow: auto; background: linear-gradient(#bfe0f5, #
 #choix:has(button:nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
 /* cinq lieux : trois par rangée quand c'est large */
 @media (orientation: landscape) { #lieux { grid-template-columns: repeat(3, 1fr); } } .endroit .etapes { flex-wrap: wrap; } @media (orientation: portrait) { .endroit img { height: 12.5dvh; } } @media (orientation: portrait) and (max-width: 560px) { #contour { height: 19dvh; } .endroit img { height: 11dvh; } }
+@media (orientation: landscape) and (max-height: 560px) { #secret:has(#aide:not([hidden])) .petitplan svg { height: 26vh; } #secret:has(.petitplan) #question { margin-bottom: 4px; } }
