@@ -326,7 +326,7 @@
       return '<li><button type="button" class="tampon' + (faite(m) ? ' fait' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + '\u00a0: ' + ech(m.titre) + (faite(m) ? ' (réussie)' : ok ? '' : ' (fermée)') + '">' +
         '<span class="rond">' + Des.svg(m.icone) + '<i>' + (i + 1) + '</i></span><b>' + ech(m.titre) + '</b></button></li>';
     }).join('');
-    ditCarnet = tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.' + (joueur() ? ' Celle qui brille, c’est : ' + liste[prochaine].titre + '.' : '');
+    ditCarnet = tout ? 'Bravo ! Tu as tous les tampons.' : 'Choisis une étape.' + (joueur() ? ' Celle qui brille, c’est : ' + liste[prochaine].titre + (/[?!]$/.test(liste[prochaine].titre) ? '' : '.') : '');
     if (neLitPas()) dire(ditCarnet);
   }
   // le bouton discret : revenir à la série d'avant, ou repasser à la suivante
