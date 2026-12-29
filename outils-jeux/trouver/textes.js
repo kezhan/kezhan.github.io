@@ -48,6 +48,7 @@ module.exports = {
   'jeu-argent': ['apprendre l’argent aux ados', 'Intérêts composés, crédit, inflation, prêt immobilier, frais, vente pyramidale, arnaques : on parie, on voit le calcul en image, on comprend. Pour ados et adultes.'],
   'jeu-persuasion': ['biais cognitifs et esprit critique', 'L’ancrage, l’effet leurre, le biais de confirmation, le conformisme, la répétition : on parie, on se fait avoir, on apprend à se défendre. Pour ados et adultes.'],
   'jeu-saveurs': ['la physique et la chimie de la cuisine', 'Ébullition en altitude, sel des pâtes, réaction de Maillard, émulsion, cuisson de l’œuf, glace et sel : on parie, on fait l’essai, on comprend. Pour ados et adultes.'],
+  'jeu-sommeil': ['comprendre le sommeil', 'Caféine, horloge du corps, cycles de la nuit, siestes, sommeil des ados, somnolence au volant : on parie, on voit, on comprend ce que dit la recherche. Pour ados et adultes.'],
   'jeu-chances': ['les paradoxes des probabilités', 'Le problème de Monty Hall, le paradoxe des anniversaires, les faux positifs, l’attente du bus, le paradoxe de Simpson : on parie, on essaie, on comprend. Pour ados et adultes.'],
   'jeu-quantique': ['la physique quantique expliquée simplement', 'Parier, faire l’expérience, comprendre : fentes de Young, effet tunnel, intrication, message secret, et les arnaques « quantiques ». Pour ados et adultes.'],
   'jeu-pomme': ['la gravité expliquée aux enfants', 'Pourquoi la pomme tombe-t-elle ? Dix-sept expériences sur la chute, l’orbite, les marées, l’énergie et l’atome, d’Aristote à aujourd’hui.'],

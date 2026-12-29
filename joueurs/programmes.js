@@ -162,7 +162,7 @@
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-plante jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-vivant jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
       g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-briques jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
-      g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante jeu-baignade'),
+      g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante jeu-sommeil jeu-baignade'),
       g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-terre jeu-3d-volcan jeu-3d-dinos'),
       g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-defi jeu-decouvertes jeu-lumiere jeu-couleurs jeu-pomme jeu-quantique cartes'),
       g('internet', 'Internet', 'jeu-internet') ] },

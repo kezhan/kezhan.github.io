@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-sommeil",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote",
+  "9": "ensemble"
+ },
+ "pourquoi": "Fait pour les ados et les adultes : comprendre son horloge et ses nuits. Plus petit, on regarde la nuit en escalier et les animaux à côté d’un grand.",
+ "parent": "Essayez ensemble, une semaine, la lumière du matin. Un mauvais sommeil qui dure se montre à un médecin.",
+ "ensemble": [
+  "Noter une semaine de couchers et de levers, puis comparer avec les vacances",
+  "Au prochain long trajet, l’enfant est copilote : une pause toutes les deux heures"
+ ],
+ "defauts": []
+}
