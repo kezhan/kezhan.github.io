@@ -53,6 +53,12 @@
     fete: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { note(f, i * 0.14, 0.5, 0.18, 'triangle'); }); }
   };
 
+  // ═════════ une autre langue que le français : une phrase où l'allemand est entre {accolades} se traduit entière, puis se découpe (joueurs/textes/) ═════════
+  function autre() { return !!(window.Langues && Langues.active); }
+  function traduit(t) { return autre() ? Langues.t(String(t)) : String(t); }
+  function sonne(t) { return autre() ? String(t).split(/([\s,.!?…]+|-ount-)/).map(function (x) { return x === '-ount-' ? '-' + traduit('ount') + '-' : /[A-Za-zÀ-ÿ]/.test(x) ? traduit(x) : x; }).join('') : t; }      // la prononciation, mot par mot
+  function fini(h) { return autre() ? '<span translate="no">' + h + '</span>' : h; }      // déjà traduit : on n'y touche plus
+
   // ═════════ les voix : l'allemand par une voix allemande, le français par une voix française, jamais mélangées ═════════
   var synth = null, voixDe = null, voixFr = null, nbVoix = 0, retenues = [];
   try { synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null; } catch (e) { }
@@ -60,8 +66,9 @@
   function choisirVoix() {
     var v = []; try { v = (synth && synth.getVoices()) || []; } catch (e) { }
     function trouve(regs) { for (var i = 0; i < regs.length; i++) for (var j = 0; j < v.length; j++) if (regs[i].test(code(v[j].lang))) return v[j]; return null; }
-    var avant = audible(); nbVoix = v.length; voixDe = trouve([/^de-DE/i, /^de/i]); voixFr = trouve([/^fr-FR/i, /^fr/i]); majVoix(); if (avant !== audible()) redessine();
+    var avant = audible(); nbVoix = v.length; voixDe = trouve([/^de-DE/i, /^de/i]); voixFr = autre() ? trouve([new RegExp('^' + langueDite(), 'i'), new RegExp('^' + Langues.langue, 'i')]) : trouve([/^fr-FR/i, /^fr/i]); majVoix(); if (avant !== audible()) redessine();
   }
+  function langueDite() { var f = window.LANGUES && LANGUES.langues[Langues.langue]; return f && f.voix || 'aucune'; }      // la voix des consignes, dans la langue choisie ; aucune pour une langue que l'appareil dit mal
   function audible() { return etat.son && !!voixDe; }        // l'enfant entend-il vraiment l'allemand ? sinon on écrit la prononciation
   function majVoix() {
     var t = !etat.son ? 'Le son est coupé : chaque mot s’affiche avec sa prononciation, à lire par un grand. « çh » est un souffle doux, « kh » gratte la gorge.' : voixDe && voixFr ? 'Les progrès restent sur cet appareil.'
@@ -70,7 +77,7 @@
   }
   // un texte français avec de l'allemand entre {accolades} → des morceaux, chacun pour sa voix
   function morceaux(t) {
-    var out = [], phrase = [], tampon = '', de = false, i, c;
+    t = traduit(t); var out = [], phrase = [], tampon = '', de = false, i, c;
     function fin() { if (tampon.trim()) phrase.push({ l: de ? 'de' : 'fr', t: tampon.trim() }); tampon = ''; }
     function clore() { fin(); if (phrase.length && !(phrase.some(function (x) { return x.l === 'de'; }) && !voixDe)) out = out.concat(phrase); phrase = []; }     // pas de voix allemande : on ne lit pas une phrase à trous
     for (i = 0; i < t.length; i++) { c = t.charAt(i); if (c === '{') { fin(); de = true; } else if (c === '}') { fin(); de = false; if (/^\s*$/.test(t.slice(i + 1, i + 2)) && /[.!?]$/.test(t.charAt(i - 1))) clore(); } else { tampon += c; if (!de && /[.!?]/.test(c) && /^(\s|$)/.test(t.slice(i + 1, i + 2) || ' ')) clore(); } }
@@ -82,8 +89,8 @@
     try {
       if (synth.speaking || synth.pending) synth.cancel(); retenues = [];
       parts.forEach(function (q) {
-        var de = q.l === 'de', voix = de ? voixDe : voixFr; if (!q.t || (!voix && (de || nbVoix))) return;     // pas de voix allemande connue : le silence (le mot est écrit), jamais une voix française qui lit de l'allemand
-        var u = new SpeechSynthesisUtterance(q.t.replace(/[«»]/g, ' ').replace(/…/g, ', ')); u.lang = voix ? code(voix.lang) : de ? 'de-DE' : 'fr-FR'; if (voix) u.voice = voix; u.rate = de ? (q.lent ? 0.6 : 0.82) : 0.98; u.pitch = 1.05; retenues.push(u); synth.speak(u);
+        var de = q.l === 'de', voix = de ? voixDe : voixFr; if (!q.t || (!voix && (de || nbVoix || autre() && langueDite() === 'aucune'))) return;     // pas de voix allemande connue : le silence (le mot est écrit), jamais une voix française qui lit de l'allemand
+        var u = new SpeechSynthesisUtterance(q.t.replace(/[«»]/g, ' ').replace(/…/g, ', ')); u.lang = voix ? code(voix.lang) : de ? 'de-DE' : autre() ? langueDite() : 'fr-FR'; if (voix) u.voice = voix; u.rate = de ? (q.lent ? 0.6 : 0.82) : 0.98; u.pitch = 1.05; retenues.push(u); synth.speak(u);
       });
     } catch (e) { }
   }
@@ -93,8 +100,8 @@
   function typo(t) { return String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function allemand(t) { var m = /^(der|die|das) (.+)$/.exec(t), s = m ? '<span class="art-' + m[1] + '">' + m[1] + '</span> ' + esc(m[2]) : /^(der|die|das)$/.test(t) ? '<span class="art-' + t + '">' + t + '</span>' : esc(t); return '<span class="de" lang="de">' + s + '</span>'; }
-  function riche(t) { return typo(t).split(/(\{[^}]*\})/).map(function (x) { return x.charAt(0) === '{' ? allemand(x.slice(1, -1).replace(/\u00a0/g, ' ')) : esc(x); }).join(''); }
-  function pron(t) { return '<span class="pron">«\u00a0' + String(t).replace(/\S+/g, function (x) { return x.length > 14 ? x : x.replace(/-/g, '\u2011'); }) + '\u00a0»</span>'; }
+  function riche(t) { return fini(typo(traduit(t)).split(/(\{[^}]*\})/).map(function (x) { return x.charAt(0) === '{' ? allemand(x.slice(1, -1).replace(/\u00a0/g, ' ')) : esc(x); }).join('')); }
+  function pron(t) { return '<span class="pron"' + (autre() ? ' translate="no">“' : '>«\u00a0') + sonne(t).replace(/\S+/g, function (x) { return x.length > 14 ? x : x.replace(/-/g, '\u2011'); }) + (autre() ? '”' : '\u00a0»') + '</span>'; }
   function motHtml(id, avecFr) { return allemand(A.complet(id)) + (audible() ? '' : pron(A.completPr(id))) + (avecFr ? '<small>' + typo(M[id].fr) + '</small>' : ''); }
   var HP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg>';
   var SUIV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>', OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
@@ -275,7 +282,7 @@
     if (c.genre === 'regle') return '<h3>' + typo(c.titre) + '</h3>' + (id === 'r_genre' ? '<div class="haut">' + ['der', 'die', 'das'].map(function (a) { return '<span class="bac ' + a + '" style="position:relative;padding:2px 20px 13px;margin-bottom:12px">' + a + '</span>'; }).join('') + '</div>' : id === 'r_majuscule' ? '<div class="haut">' + im('eule', Math.min(110, h * 0.3)) + '</div>' : id === 'r_mein' ? '<div class="haut">' + im('vater', Math.min(100, h * 0.3)) + im('mutter', Math.min(100, h * 0.3)) + '</div>' : '') + '<p class="regle">' + riche(c.texte) + '</p>' + hp;
     if (c.genre === 'tableau') return '<div class="haut"><h3>' + typo(c.titre) + '</h3>' + hp + '</div><div class="liste rep tableau">' + c.lignes.map(function (x, k) { return '<button type="button" data-a="~' + k + '">' + allemand(x[0]) + '<small>' + typo(x[1]) + '</small></button>'; }).join('') + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '');
     if (c.genre === 'nombres') return '<div class="haut"><h3>' + typo(c.titre) + '</h3>' + hp + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '') + '<div class="liste">' + c.nb.map(function (n) { return '<button type="button" data-a="=n' + n + '"><b>' + n + '</b> ' + allemand(A.nombre(n)) + (audible() ? '' : '<small>' + A.nombrePr(n) + '</small>') + '</button>'; }).join('') + '</div>';
-    if (c.genre === 'liste') return '<h3>' + typo(c.titre) + '</h3><div class="liste rep">' + c.liste.map(function (x) { return '<button type="button" data-a="=' + x + '">' + allemand(M[x].de) + (audible() ? '' : ' <small>«\u00a0' + M[x].pr.replace(/-/g, '\u2011') + '\u00a0»</small>') + '<small>' + typo(M[x].fr) + '</small></button>'; }).join('') + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '');
+    if (c.genre === 'liste') return '<h3>' + typo(c.titre) + '</h3><div class="liste rep">' + c.liste.map(function (x) { return '<button type="button" data-a="=' + x + '">' + allemand(M[x].de) + (audible() ? '' : ' <small' + (autre() ? ' translate="no">“' : '>«\u00a0') + sonne(M[x].pr).replace(/-/g, '\u2011') + (autre() ? '”' : '\u00a0»') + '</small>') + '<small>' + typo(M[x].fr) + '</small></button>'; }).join('') + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '');
     if (c.genre === 'son') { s = A.SONS[c.son]; t = Math.round(Math.min(110, h * 0.28)); return '<div class="haut"><span class="sonbig" lang="de">' + s.gr + '</span>' + hp + '</div><p class="regle">' + riche(s.dit) + '</p><div class="eq">' + [s.ex, s.ex2].filter(Boolean).map(function (x) { return '<div>' + im(x, t) + motHtml(x, true) + '</div>'; }).join('') + '</div>'; }
     s = A.COMPOSE[c.mot]; t = Math.round(Math.min(130, w * 0.24, h * 0.34)); return '<div class="eq"><div>' + im(s[0], t) + allemand(A.complet(s[0])) + '<br><small>' + typo(M[s[0]].fr) + '</small></div><b>+</b><div>' + im(s[1], t) + allemand(A.complet(s[1])) + '<br><small>' + typo(M[s[1]].fr) + '</small></div></div><div class="haut">' + im(c.mot, Math.round(t * 1.05)) + '<div><div class="grandmot">' + allemand(A.complet(c.mot)) + '</div>' + (audible() ? '' : pron(A.completPr(c.mot))) + '<div class="fr">' + typo(M[c.mot].fr) + '</div></div>' + hp + '</div>';
   }
@@ -299,7 +306,7 @@
     var haut = (h - m.l * m.h - (m.l - 1) * gap) / 2; for (i = 0; i < n; i++) { var li = Math.floor(i / m.c), nb = li === m.l - 1 ? n - li * m.c : m.c; out.push({ x: (dx || 0) + (w - nb * m.w - (nb - 1) * gap) / 2 + (i - li * m.c) * (m.w + gap), y: (dy || 0) + haut + li * (m.h + gap), w: m.w, h: m.h }); } return out;
   }
   function cls(id) { var r = S.r, faux = r.faux.indexOf(id) >= 0; return (faux ? ' faux' : '') + (r.gagne === id ? ' juste' : '') + (r.faux.length >= 2 && !faux && !r.gagne && S.q.bonne === id ? ' indice' : ''); }
-  function nomDe(id) { var t = /^h(\d+)_(\d+)$/.exec(id); return t ? 'Horloge : ' + t[1] + ' h ' + (+t[2] || '') : M[id] ? esc(typo(audible() ? M[id].fr : A.complet(id))) : String(id); }
+  function nomDe(id) { var t = /^h(\d+)_(\d+)$/.exec(id); return t ? 'Horloge : ' + t[1] + ' h ' + (+t[2] || '') : M[id] ? esc(typo(audible() || autre() ? M[id].fr : A.complet(id))) : String(id); }
   function img(t) { return ' width="' + Math.max(10, t).toFixed(0) + '" height="' + Math.max(10, t).toFixed(0) + '"'; }
   function vignette(id, c, extra, libre) { return '<button type="button" class="pose opt' + cls(id) + (libre || '') + '" ' + extra + ' ' + st(c.x, c.y, c.w, c.h) + (S.r.faux.indexOf(id) >= 0 ? ' disabled' : '') + ' aria-label="' + nomDe(id) + '">' + D.mot(id).replace('<svg', '<svg' + img(Math.min(c.w, c.h) * 0.86)) + '</button>'; }
   function plateau(x, y, w, h, dedans, teinte, attr) { return '<div class="pose quai" ' + (attr || '') + ' ' + st(x, y, w, h) + '><svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + (w / h * 110).toFixed(1) + ' 110" aria-hidden="true">' + D.plateau(teinte || TEINTES[S.i % 3], +(w / h * 110 - 14).toFixed(1)) + '</svg>' + (dedans || '') + '</div>'; }

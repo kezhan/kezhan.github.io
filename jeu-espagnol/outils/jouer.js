@@ -238,8 +238,10 @@ async function jouerStand(j, age, i, erreurs) {
   await attendre(j, function () { return document.body.dataset.ecran === 'carte'; }, null, nom + ' : retour à la place'); await avance(j, 1400);
   return true;
 }
+function texteVoix(j) { return j.page.evaluate(function () { return document.getElementById('voix').textContent; }); }      // lu dans la page, où le jeu garde son français même quand l'écran est traduit
 function verifieVoix(j, dits, nom) {       // chaque énoncé part dans sa langue ; pas d'espagnol sans voix espagnole
-  var es = dits.filter(function (d) { return /^es/i.test(d.lang); }), fr = dits.filter(function (d) { return /^fr/i.test(d.lang); });
+  var es = dits.filter(function (d) { return /^es/i.test(d.lang); }), L = process.env.LANGUE_ROBOT || 'fr', fr = dits.filter(function (d) { return new RegExp('^(fr|' + L + ')', 'i').test(d.lang); });      // en anglais, le robot reçoit la phrase telle que le jeu l'envoie, avant sa traduction
+  if (j.voix !== 'es' && j.voix !== 'zero' && !/ 7 ans /.test(nom)) ok(fr.length > 0, nom + ' : la langue choisie n’est jamais lue');      // dès 7 ans, le jeu ne dit presque que l'espagnol : les consignes se lisent
   if (j.voix === 'deux' || j.voix === 'mx') { ok(es.length > 5, nom + ' : presque rien n’est dit en espagnol (' + es.length + ')'); ok(es.every(function (d) { return d.voix && /^es/i.test(d.voix.replace('_', '-')); }), nom + ' : de l’espagnol dit avec une autre voix'); }
   if (j.voix === 'fr') ok(es.length === 0, nom + ' : de l’espagnol dit sans voix espagnole : ' + (es[0] && es[0].t));
   ok(fr.every(function (d) { return !/[¿¡]/.test(d.t); }), nom + ' : de l’espagnol lu par la voix française : ' + (fr.filter(function (d) { return /[¿¡]/.test(d.t); })[0] || {}).t);
@@ -270,11 +272,11 @@ async function scenes(nav, base) {
   j = await ouvrir(nav, base, { sansPaquet: true, calme: true, voix: 'zero', taille: TAILLES[0] }); await allerSurLaPlace(j, '4'); await jouerStand(j, '4', 0, 3);
   ok(await j.page.evaluate(function () { return document.getElementById('cadeau').hidden; }) !== false, 'sans paquet : pas de cadeau annoncé'); ok(!j.erreursJeu().length, 'sans paquet : ' + j.erreursJeu()[0]); await j.ctx.close();
   dit('• synthèse vocale absente du navigateur');
-  j = await ouvrir(nav, base, { voix: 'absent' }); ok(/Pas de voix/.test(await j.page.textContent('#voix')), 'sans synthèse : l’accueil prévient'); await allerSurLaPlace(j, '7'); await jouerStand(j, '7', 0, 0); ok(!j.erreursJeu().length, 'sans synthèse : ' + j.erreursJeu()[0]); await j.ctx.close();
+  j = await ouvrir(nav, base, { voix: 'absent' }); ok(/Pas de voix/.test(await texteVoix(j)), 'sans synthèse : l’accueil prévient'); await allerSurLaPlace(j, '7'); await jouerStand(j, '7', 0, 0); ok(!j.erreursJeu().length, 'sans synthèse : ' + j.erreursJeu()[0]); await j.ctx.close();
   dit('• voix qui arrivent en retard, voix « es_MX »');
-  j = await ouvrir(nav, base, { voix: 'tard' }); await j.page.waitForTimeout(800); await avance(j, 200); ok(!/Pas de voix/.test(await j.page.textContent('#voix')), 'voix tardives : pas d’alerte une fois arrivées (« ' + await j.page.textContent('#voix') + ' »)'); await j.ctx.close();
+  j = await ouvrir(nav, base, { voix: 'tard' }); await j.page.waitForTimeout(800); await avance(j, 200); ok(!/Pas de voix/.test(await texteVoix(j)), 'voix tardives : pas d’alerte une fois arrivées (« ' + await texteVoix(j) + ' »)'); await j.ctx.close();
   j = await ouvrir(nav, base, { voix: 'mx' }); await allerSurLaPlace(j, '4'); await jouerStand(j, '4', 0, 0); verifieVoix(j, await j.page.evaluate(function () { return window.__dits; }), 'voix es_MX'); await j.ctx.close();
-  j = await ouvrir(nav, base, { voix: 'fr' }); ok(/Pas de voix espagnole/.test(await j.page.textContent('#voix')), 'sans voix espagnole : l’accueil prévient');
+  j = await ouvrir(nav, base, { voix: 'fr' }); ok(/Pas de voix espagnole/.test(await texteVoix(j)), 'sans voix espagnole : l’accueil prévient');
   await allerSurLaPlace(j, '4'); await toucher(j, '#place .stand[data-i="0"]'); await avance(j, 1500); await toucher(j, '#zone .carte'); await avance(j, 300);
   ok(await j.page.locator('#aide .pron').count() === 1, 'sans voix espagnole : la prononciation à la française s’affiche'); await j.ctx.close();
   dit('• son coupé : plus rien n’est dit, la prononciation s’affiche');

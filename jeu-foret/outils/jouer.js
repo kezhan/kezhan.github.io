@@ -71,7 +71,7 @@ async function jouer(page, q, age, fautes, capt) {
     if (fautes) {
       const faux = await page.locator('.option:not([data-o="' + q.bon + '"])').first().getAttribute('data-o');
       await page.click('.option[data-o="' + faux + '"]'); await page.waitForTimeout(300);
-      note((await page.textContent('#consigne-txt')).replace(/\u00a0/g, ' ').startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
+      note((await page.evaluate(() => document.querySelector('#consigne-txt').textContent)).replace(/\u00a0/g, ' ').startsWith(q.autres[faux]), q.id + ' : l’erreur « ' + faux + ' » est expliquée');
       await page.click('.option[data-o="' + q.bon + '"]'); await page.waitForTimeout(400);   // trop tôt : la pause après l'erreur ne laisse pas passer
       note((await etat(page)).essai.etape === 'associe' && !(await etat(page)).fin, q.id + ' : pas de réponse au hasard pendant l’explication');
       await v('associe-aide'); await page.waitForTimeout(1500);
@@ -84,7 +84,7 @@ async function jouer(page, q, age, fautes, capt) {
     if (fautes) {
       const faux = await page.locator('.choix:not([data-a="' + q.animal + '"])').first().getAttribute('data-a');
       await page.click('.choix[data-a="' + faux + '"]'); await page.waitForTimeout(500);
-      note((await page.textContent('#scene')).includes(q.pourquoi[faux]), q.id + ' : le faux suspect « ' + faux + ' » est expliqué');
+      note((await page.evaluate(() => document.querySelector('#scene').textContent)).includes(q.pourquoi[faux]), q.id + ' : le faux suspect « ' + faux + ' » est expliqué');
       await v('comparer'); await page.waitForTimeout(1500);
     }
     await page.click('.choix[data-a="' + q.animal + '"]');
