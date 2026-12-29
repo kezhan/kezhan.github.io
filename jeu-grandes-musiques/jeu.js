@@ -43,13 +43,15 @@
     { id: 'coeur', nom: 'Dire son cœur', coul: '#c23a68', de: ['aloha', 'jasmin', 'lamma', 'clara'], dit: 'Aimer, rêver, dire au revoir : la musique le dit, même sans les mots.' },
     { id: 'aventure', nom: 'Frissonner', coul: '#3f8a4a', de: ['montagne', 'cinquieme', 'larmes'], dit: 'Fuir des trolls, trembler, rêver d’être libre : la musique est un théâtre.' }
   ];
-  // la petite carte de l'entrée (../univers/grande-carte.js) : les groupes d'abord, puis deux à quatre musiques à la fois ; « tout » les montre ensemble
+  // la maison de l'entrée (../univers/maison.js) : une pièce par groupe d'abord, puis deux à quatre musiques à la fois ; « tout » les montre ensemble
   var vue = '', carte = null;
   function groupe(id) { return GROUPES.filter(function (g) { return g.id === id; })[0]; }
   function entree(A, c) {
     var z = el('div', 'entree'); A.appendChild(z); A.appendChild(bouton('Toutes les musiques', '', function () { accueil(false, 'tout'); }, 'tout-voir'));
-    carte = window.GrandeCarte(z, { forme: 'etoile', coeurs: [{ nom: L.length + ' musiques', html: imageDe('jasmin'), coul: '#6a4bc0' }], coeur: function () { accueil(false, 'tout'); }, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: imageDe(g.de[0]), coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
+    carte = window.Maison(z, { toits: ['#6a4bc0'], centre: true, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: imageDe(g.de[0]) + RIDEAUX, coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
   }
+  // chaque pièce est un petit théâtre : le rideau s'ouvre sur une des musiques
+  var RIDEAUX = '<span class="rideau" aria-hidden="true"></span>';
   function imageDe(id) { return '<img src="vignettes/' + id + '.webp" alt="" draggable="false">'; }
   function accueil(de, v) {
     if (v !== undefined) vue = v; if (carte) { carte.fin(); carte = null; } var gr = groupe(vue);
