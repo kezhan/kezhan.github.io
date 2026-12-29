@@ -44,7 +44,7 @@ window.LANGUES = {
       "jeu-son/": ["jeu-son"],
       "jeu-tables/": ["jeu-tables"],
       "jeu-train/": ["jeu-train"],
-      "jeu-ville/": ["jeu-ville"],
+      "jeu-ville/": ["jeu-ville","jeux","accueil"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
