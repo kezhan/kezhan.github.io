@@ -3,9 +3,9 @@
 
   pip install --target /tmp/py shapely pyarrow numpy pillow mapbox_earcut scipy rasterio pyproj lxml ; export PYTHONPATH=/tmp/py ; cd FOLDER
   python3 …/outils-jeux/lieux/extraire.py 6.1215,49.6065,6.1390,49.6148 lux.json          the map (Overture / OpenStreetMap, ODbL)
-  python3 …/ville/outils/batiments-lux.py ; python3 …/ville/outils/sol-lux.py             Luxembourg: true buildings (State, CC0) and ground by laser
-  python3 …/outils-jeux/lieux/extraire.py 2.3300,48.8515,2.3540,48.8630 paris.json ; python3 …/ville/outils/sol-paris.py
-  python3 …/ville/outils/fabriquer.py luxembourg paris
+  python3 …/jeu-ville/outils/batiments-lux.py ; python3 …/jeu-ville/outils/sol-lux.py             Luxembourg: true buildings (State, CC0) and ground by laser
+  python3 …/outils-jeux/lieux/extraire.py 2.3300,48.8515,2.3540,48.8630 paris.json ; python3 …/jeu-ville/outils/sol-paris.py
+  python3 …/jeu-ville/outils/fabriquer.py luxembourg paris
 
 Metres, x = east, z = south, y = up. A building of Paris whose height nobody wrote gets one by its number of floors, or a common one: never tell it as a fact. villes.json holds the places that open onto games."""
 import sys, os, json, math, gzip, random, struct
@@ -192,8 +192,8 @@ def fabriquer(ident):
     for E in empreintes: poly(g, E.buffer(.35), 0, trou=1)
     G = np.array(gr); G[:3] = G[-3:] = 0; G[:, :3] = G[:, -3:] = 0
     # only what can be reached from the start is open
-    pieces, _ = nd.label(G > 0); l0 = np.bincount(pieces[pieces > 0]).argmax(); ouvert = pieces == l0; print(ident, 'open', round(ouvert.mean(), 2), 'closed courts', round(((G > 0) & ~ouvert).mean(), 3)); G[~ouvert] = 0
-    dist = nd.distance_transform_edt(G > 0)
+    pieces, _ = nd.label(G > 0); l0 = np.bincount(pieces[pieces > 0]).argmax(); ouvert = pieces == l0; print(ident, 'open', round(ouvert.mean(), 2), 'closed courts', round(((G > 0) & ~ouvert).mean(), 3)); G[~ouvert] = 0; onde = Image.new('L', (gw, gh), 0); do = ImageDraw.Draw(onde); [poly(do, e, 1, trou=0) for e in eau]; G[(np.array(onde) > 0) & (G == 0)] = 4      # water: closed to feet, open to the eye
+    dist = nd.distance_transform_edt((G > 0) & (G < 4))
     def recaler(p): r, c = np.nonzero(dist > 4); i = np.argmin((c - p[0] - W) ** 2 + (r - p[1] - H) ** 2); return [int(c[i] - W), int(r[i] - H)]
     V['depart'], V['portail'] = recaler(V['depart']), recaler(V['portail']); print('   start', V['depart'], 'portal', V['portail'])
 
@@ -209,8 +209,8 @@ def fabriquer(ident):
                 m = (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); n = ((b[1] - a[1]) / L, -(b[0] - a[0]) / L)
                 if E.contains(Point(m[0] + n[0] * .5, m[1] + n[1] * .5)): n = (-n[0], -n[1])
                 d = [m[0] + n[0] * 3, m[1] + n[1] * 3]; c, r = int(d[0] + W), int(d[1] + H)
-                if not (0 <= c < gw and 0 <= r < gh) or not G[r, c] or dist[r, c] < 1.8: continue
-                loin = [m[0] + n[0] * 9, m[1] + n[1] * 9]; c2, r2 = int(max(0, min(gw - 1, loin[0] + W))), int(max(0, min(gh - 1, loin[1] + H))); pente = abs(sol(*m) - sol(*loin)); rue = min((LineString(l).distance(Point(m)) for c3, l, _ in rues), default=99); place = (0 if G[r2, c2] else 14)
+                if not (0 <= c < gw and 0 <= r < gh) or dist[r, c] < 1.8: continue
+                loin = [m[0] + n[0] * 9, m[1] + n[1] * 9]; c2, r2 = int(max(0, min(gw - 1, loin[0] + W))), int(max(0, min(gh - 1, loin[1] + H))); pente = abs(sol(*m) - sol(*loin)); rue = min((LineString(l).distance(Point(m)) for c3, l, _ in rues), default=99); place = (0 if G[r2, c2] in (1, 2, 3) else 14)
                 note = min(L, 14) * .8 - min(rue, 45) * .5 - pente * 3 - place - math.dist(m, V['depart']) * .02 - max(0, sol(*m) - pied - 5)
                 if mieux is None or note > mieux[0]: mieux = (note, m, n, L)
         if not mieux: print('  !! no door', nom); continue
@@ -246,7 +246,7 @@ def fabriquer(ident):
             for _ in range(int(P.area / 70)):
                 q = (hasard.uniform(x0, x1), hasard.uniform(y0, y1))
                 if P.contains(Point(q)) and dans(q): arbres.append(list(q))
-    def libre(p): c, r = int(p[0] + W), int(p[1] + H); return dans(p) and dist[r, c] > .9 and G[r, c] != 2 or dans(p) and not G[r, c] and not any(empreintes[i].buffer(1).contains(Point(p)) for i in bati.query(Point(p).buffer(1))) and not any(e.contains(Point(p)) for e in riviere)
+    def libre(p): c, r = int(p[0] + W), int(p[1] + H); return dans(p) and dist[r, c] > .9 and G[r, c] != 2 or dans(p) and G[r, c] in (0,) and not any(empreintes[i].buffer(1).contains(Point(p)) for i in bati.query(Point(p).buffer(1))) and not any(e.contains(Point(p)) for e in riviere)
     pris = set(); A2 = []
     for p in arbres:
         c = (int(p[0] // 3), int(p[1] // 3))
