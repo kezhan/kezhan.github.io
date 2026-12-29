@@ -24,4 +24,4 @@
 @media (max-width: 360px) { body:not([data-niv="3"]) main:has(.marche2) .prix { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } body:not([data-niv="3"]) main:has(.marche2) .etiq { padding: 0; } }
 #accueil .groupe .tuiles { grid-column: auto; grid-row: auto; }
 /* sept prix : quatre, puis trois */
-.prix:has(.etiq:nth-child(7)) { display: flex; flex-wrap: wrap; } .prix .etiq:nth-child(-n+7):nth-last-child(-n+7):first-child, .prix .etiq:first-child:nth-last-child(7) ~ .etiq { flex: 1 1 22%; }
+main:has(.marche2) .prix:has(.etiq:nth-child(7)) { display: flex; flex-wrap: wrap; } main:has(.marche2) .prix:has(.etiq:nth-child(7)) .etiq { flex: 1 1 22%; }
