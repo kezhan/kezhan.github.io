@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 134 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 135 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -164,6 +164,7 @@
 
 ## Sortir
 
+- `jeu-ville` (Histoire et géographie) Se repérer dans une vraie ville avec un plan, et répondre aux défis des passants. Au-delà du programme.
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
@@ -215,6 +216,7 @@
 - **relier** `jeu-baignade`, `jeu-maison`, `jeu-route`, `jeu-pompiers` : Les dangers de la maison, la rue, le feu et les secours ont leur jeu ; L’eau sans danger ne parle que de l’eau, du bain au bateau, avec une même main de réflexes. Il mène aux pompiers et au labo où l’on voit ce qui flotte.
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
 - **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : Deux vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
+- **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : La ville ouverte est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.

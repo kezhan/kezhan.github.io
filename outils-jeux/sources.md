@@ -3580,6 +3580,29 @@ Les pages elles-mêmes sont fermées à cette machine : lues par extraits de rec
 - **Arrangé** : les rues voisines sont un parc, pour voir l’ombre se poser ; le détail des poutres, les immeubles, le palais et l’École militaire sont simplifiés. Le métier de chaque savant est une connaissance courante, à relire.
 - **De jour seulement** : l’éclairage de nuit de la tour est protégé, on ne l’imite pas.
 
+## Paris autour de la tour, et La Défense (jeu-3d-tour, 29 décembre 2026)
+Les plans et les hauteurs viennent de données ouvertes, téléchargées et mesurées ici. Les autres pages ont été lues **par extraits de recherche** seulement, aucune ouverte en entier.
+
+| Fait | État | Source |
+|---|---|---|
+| Le contour et la place des immeubles, des ponts, des chemins, de l’eau | données lues en entier pour les deux lieux | [Overture Maps](https://overturemaps.org/) et [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL |
+| Le relief (la butte de Chaillot, Montmartre) | données lues | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
+| La ligne droite : de la Grande Arche à l’Arc de Triomphe 4 809 m, puis 2 121 m jusqu’à l’obélisque, 958 m jusqu’au Carrousel, 7 888 m en tout ; écarts à la ligne : 1,9 m et 0,7 m ; la pyramide du Louvre à 21 m à côté | calculé ici sur les coordonnées ; le jeu arrondit | OpenStreetMap |
+| La Grande Arche : 112 m de long, 106,9 de large, 110,9 de haut ; Notre-Dame tiendrait dans le vide ; tournée d’un peu plus de 6 degrés à cause de la route et des trains (6,33° dans les sources, 6,35° sur le plan) | confirmé ; les sources disent aussi 108 ou 110 m | [Wikipédia](https://fr.wikipedia.org/wiki/Arche_de_la_D%C3%A9fense), [Structurae](https://structurae.net/fr/ouvrages/grande-arche) |
+| Le CNIT : trois appuis, 218 m entre deux, deux peaux de béton de 6 cm, 1958, record du monde | confirmé ; une source dit 225 m ; 213 à 216 m sur le plan | [Structurae](https://structurae.net/fr/ouvrages/cnit), [Paris La Défense](https://parisladefense.com/) |
+| Un étage de tour prend environ 4 m | calculé ici : 3,88 m au milieu de 42 tours dont on connaît la hauteur et les étages | OpenStreetMap |
+| Le mur-rideau ne porte que lui-même | confirmé | [Futura](https://www.futura-sciences.com/), [Universalis](https://www.universalis.fr/) |
+| Règlement de 1859 : façade de 20 m au plus dans les rues d’au moins 20 m de large ; toit sous une pente de 45 degrés | confirmé | [Livraisons d’histoire de l’architecture](https://journals.openedition.org/lha/1036), [techno-science](https://www.techno-science.net/) |
+| Le pont d’Iéna : 155 m, cinq arches | confirmé ; une source dit 140 m | [Structurae](https://structurae.net/fr/ouvrages/pont-d-iena), [techno-science](https://www.techno-science.net/) |
+| L’Arc de Triomphe : 50 m de haut, 45 de large | confirmé, à un mètre près selon les sources | [Wikipédia](https://fr.wikipedia.org/wiki/Arc_de_triomphe_de_l%27%C3%89toile) |
+| La croix du bûcheron : mesurer un arbre avec deux bâtons | confirmé | extraits de l’académie de Rennes et du CAUE 77 |
+| « Plan » vient du latin « planus », plat | confirmé | [CNRTL](https://www.cnrtl.fr/etymologie/plan) |
+| Trois points se posent toujours ; un quatrième pied peut rester en l’air | confirmé | [Futura](https://www.futura-sciences.com/) |
+
+- **Hauteurs des immeubles** : autour de la tour, 237 sont mesurées et 3 250 viennent du nombre d’étages, sur 4 760 ; à La Défense, 279 sont mesurées sur 1 304. Les autres sont estimées d’après les voisins : le jeu n’en dit jamais une comme un fait.
+- **Arrangé** : les façades sont des dessins répétés, pas celles de chaque immeuble ; les monuments (Trocadéro, École militaire, Invalides, Sacré-Cœur, Panthéon, Arc, Grande Arche, CNIT) sont des volumes simples faits par nous. Aucun modèle d’autrui : Wikimedia Commons n’a pas répondu ce jour-là (trop de demandes). Aucune sculpture récente, aucune marque, aucun logo sur les tours. L’heure du jour est arrangée pour les ombres.
+- **De bon sens, sans source cherchée** : le livre posé sur un rouleau de carton, les trois mètres d’un étage de maison.
+
 ## Comprendre l'autre (un moment dans six jeux, et un dans Académia)
 Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les histoires vraies ont été lues **par extraits de recherche** seulement, aucune page ouverte en entier.
 
@@ -3604,14 +3627,17 @@ Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; �
 |---|---|---|
 | Formes, hauteurs et toits des bâtiments | données officielles de 2023, CC0 | modèle 3D de l’État, par `outils-jeux/lieux/luxembourg3d.py` |
 | Sol, chemins, terrains, peintures de la cour, panneaux solaires, sol jaune | vus sur la photo aérienne de 2025 (10 cm) ; CC0 lu en résumé pour celle de l’été | data.public.lu, orthophotos |
-| Pente du campus (la grande cour presque 9 m plus haut que le devant du théâtre), environ 700 arbres et grands buissons | mesuré et compté par nous dans le relevé laser de 2019 ; un compte automatique, donc « environ » ; **licence du relevé non confirmée** | data.public.lu, LiDAR 2019 |
+| Pente du campus (la grande cour presque 9 m plus haut que le devant du théâtre), environ 700 arbres et grands buissons | mesuré et compté par nous dans le relevé laser de 2019 ; un compte automatique, donc « environ » ; CC0 selon la fiche du catalogue de l’État pour le modèle de terrain, et selon sa fiche INSPIRE pour celui de surface (lues par extraits de recherche) | [terrain 2019](https://data.public.lu/en/datasets/lidar-2019-modele-numerique-de-terrain-mnt/), [surface 2019](https://data.public.lu/fr/datasets/inspire-annex-ii-theme-elevation-elevationgridcoverage-dsm-2019/) |
+| Couleurs des murs | mesurées le 29 décembre 2026 sur les photos de murs du modèle : le milieu des murs au soleil, sans les fenêtres, tous éclaircis pareil (× 1,15). École : brique pâle, rosée (174, 159, 150), sa haute aile gris clair ; préscolaire (199, 185, 174) ; cycle 1 (195, 185, 173) ; Maison Relais (196, 182, 169) ; centre sportif gris clair ; théâtre gris ardoise, proue brun-rouge. La façade nord de l’école paraît brune, comme tous les murs à l’ombre : même brique | textures du modèle 3D de l’État |
+| Le bâtiment aux panneaux en rangées, à côté du centre sportif | visible sur la photo de 2025, absent du modèle de 2023. Que ce soit **la piscine** est notre déduction : l’avis de marché décrit une piscine scolaire à cet endroit, au toit planté et aux 70 kWc de panneaux ; aucune carte ne la nomme | photo de 2025, TED |
 | Noms et chemins ; promenade d’environ 260 m | mesurée par nous sur la ligne de la carte | © OpenStreetMap contributors (ODbL), par Overture |
 | Centre culturel ouvert en 2010, 480 places, une scène et une fosse d’orchestre | résumé seulement ; la page n’est pas une source officielle | [Wikipedia](https://en.wikipedia.org/wiki/Kinneksbond) |
 | Une piscine scolaire, 70,40 kWc de panneaux **prévus** sur son toit | résumé d’un avis de marché : le jeu dit « étaient prévus » | TED, avis 634685-2022 et 596009-2023 |
 | Case 64 de l’échiquier : plus de grains que le blé d’une année | calcul : 2⁶³ grains de 0,04 g font environ 370 milliards de tonnes, contre moins d’un milliard récolté par an | calcul |
 | Balançoire : 2 m de corde, 2,8 s ; quatre fois plus long, deux fois plus lent | calcul (2π√(L/g), petits balancements) | calcul, `jeu-3d-luxembourg/verifier.js` |
 
-- **Interprété depuis le ciel, et dit sur la page** : la sorte, la hauteur et la couleur de chaque jeu des cours, les fenêtres là où la photo des murs est floue.
+- **Interprété depuis le ciel, et dit sur la page** : la hauteur et les couleurs des jeux des cours, les fenêtres là où la photo des murs est floue.
+- **Vu sur la photo à 10 cm, jeu par jeu** : dans la cour qui serpente, un bateau en bois pointu avec un mât, un long portique à balançoires avec un siège rond en nid, une tour à toits pointus avec toboggan et rampes, deux petits jeux ; dans la cour sous les arbres, des tours, une balançoire, des tables, et un carré sombre bordé de bois dont personne ici ne sait l’usage : la page demande d’aller voir. Déduit de l’ombre ou inventé : la voile et le drapeau du bateau, les jeux à ressort, les échelles et les filets.
 - **Imaginé, et annoncé** : le renard, l’éléphanteau et sa bascule, le toboggan qui penche, l’intérieur du théâtre, le rangement des places par 20, le décor de 80 kilos.
 - **Non trouvé, donc pas dit** : comment les décors montent et descendent dans cette salle, la date d’ouverture de la piscine. Rien sur les entrées, les horaires ou la surveillance : exprès.
 
@@ -3783,3 +3809,23 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 | L’aluminium, aussi cher que l’or vers 1855 ; en 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup, et le prix tombe | confirmé ; les couverts de Napoléon III sont une histoire souvent répétée et douteuse : le jeu n’en parle pas, et ne donne aucun chiffre | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/) |
 
 - **Simplifié** : la même limonade aux deux stands, des acheteurs qui voient les deux prix, un seul stand qui change chaque soir. Le jeu le dit au plus grand : dans la vraie vie, la loi, le goût, la distance et l’habitude comptent aussi. Il ne dit pas quelle façon de partager est la bonne.
+
+## Le village de l’île (`ile-des-jeux/village/` ; ticket D14)
+
+Lu en extraits de recherche, pas page par page.
+
+- **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
+- **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
+- **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
+- **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
+- **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
+- **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+
+## La ville ouverte (`jeu-ville/` ; ticket D18)
+
+- **Les plans de Luxembourg et de Paris** (rues, bâtiments, eau, arbres, ponts) : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL. L’attribution est écrite à l’écran, dans le jeu.
+- **Les bâtiments en 3D et le relief de Luxembourg** : Administration du cadastre et de la topographie (ACT), données ouvertes de l’État, licence CC0.
+- **Le relief de Paris** : tuiles Terrarium (Terrain Tiles, registre de données ouvertes d’AWS). Leurs sources et leur attribution : [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Les gestes** (marcher, courir, sauter, s’asseoir) : KayKit Adventurers 1.0, de Kay Lousberg, licence CC0.
+- **Les nombres des défis** sont calculés, pas recopiés : 23 personnes, 253 paires, 50,7 % ; un centime doublé vaut 5 368 709,12 € le trentième jour ; une feuille de 0,1 mm pliée 42 fois, 439 805 km ; le test médical, 1,96 %.
+- **Simplifié** : les façades sont dessinées d’après la hauteur et l’usage, ce ne sont pas des photos ; les portes des maisons à jeux, les passants et leurs phrases sont inventés. Les savants qui parlent disent des phrases inventées, jamais des citations.

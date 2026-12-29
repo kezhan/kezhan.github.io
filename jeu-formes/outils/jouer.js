@@ -128,7 +128,7 @@ async function jouerTaille(nav, [w, h]) {
       });
       if (!faux) return false;
       const a = await ouPiece(faux.i); await glisser(a[0], a[1], faux.x + a[0] - a[2], faux.y + a[1] - a[3]); await page.waitForTimeout(500);
-      const err = await etat(() => Atelier.etat.erreurs), txt = await page.textContent('#texte');
+      const err = await etat(() => Atelier.etat.erreurs), txt = await page.evaluate(() => document.querySelector('#texte').textContent);
       if (!err) note(lieu, 'une pièce mal posée ne compte pas comme une erreur');
       else if (!/Ici, il faut|Cette place est pour|ne va pas ici|trop grande|trop petite|dépasse|chevauchent|Presque|bonne place/.test(txt)) note(lieu, 'pas d’explication après une erreur (« ' + txt + ' »)');
       await audit(lieu + '-erreur');
@@ -155,10 +155,10 @@ async function jouerTaille(nav, [w, h]) {
         if (vals.indexOf(bonne) < 0) { note(lieu, 'la bonne réponse (' + bonne + ') n’est pas proposée : ' + vals); return; }
         if (ERREURS && q === 0) {
           await tap('#reponses button[data-v="' + vals.find(v => v !== bonne) + '"]'); await page.waitForTimeout(250);
-          if (!/Pas tout à fait/.test(await page.textContent('#message'))) note(lieu, 'pas de réaction à une mauvaise réponse');
+          if (!/Pas tout à fait/.test(await page.evaluate(() => document.querySelector('#message').textContent))) note(lieu, 'pas de réaction à une mauvaise réponse');
           await page.waitForTimeout(1500); await audit(lieu + '-q' + (q + 1) + '-explication');
           await libre();
-          if (!(await page.textContent('#message')).trim()) note(lieu, 'pas d’explication après une mauvaise réponse');
+          if (!(await page.evaluate(() => document.querySelector('#message').textContent)).trim()) note(lieu, 'pas d’explication après une mauvaise réponse');
         }
         await tap('#reponses button[data-v="' + bonne + '"]');
       } else if (type === 'angles') {
@@ -166,7 +166,7 @@ async function jouerTaille(nav, [w, h]) {
         if (ERREURS && q === 0 && info.droits.length < info.n) {
           const faux = [...Array(info.n).keys()].find(i => info.droits.indexOf(i) < 0);
           await tap('#figure .cible[data-sommet="' + faux + '"]'); await page.waitForTimeout(300);
-          if (!/équerre/.test(await page.textContent('#message'))) note(lieu, 'pas d’explication après un mauvais angle');
+          if (!/équerre/.test(await page.evaluate(() => document.querySelector('#message').textContent))) note(lieu, 'pas d’explication après un mauvais angle');
           await audit(lieu + '-q' + (q + 1) + '-explication');
         }
         for (const i of info.droits) { await tap('#figure .cible[data-sommet="' + i + '"]'); await page.waitForTimeout(160); }
@@ -176,7 +176,7 @@ async function jouerTaille(nav, [w, h]) {
           const faux = await page.evaluate(e => { const m = Mesures.pas(e.segs); for (let x = 0; x < e.taille[0] - 1; x++) for (let y = 0; y < e.taille[1]; y++) { const k = x + ',' + y + ' ' + (x + 1) + ',' + y; if (!m[k]) return [x, y, x + 1, y]; } return null; }, e);
           if (faux) {
             await tap('#figure .cible[data-p="' + faux[0] + ',' + faux[1] + '"]'); await tap('#figure .cible[data-p="' + faux[2] + ',' + faux[3] + '"]'); await page.waitForTimeout(250);
-            if (!/pas (sur le modèle|dans le reflet)/.test(await page.textContent('#message'))) note(lieu, 'pas d’explication après un mauvais trait');
+            if (!/pas (sur le modèle|dans le reflet)/.test(await page.evaluate(() => document.querySelector('#message').textContent))) note(lieu, 'pas d’explication après un mauvais trait');
             await audit(lieu + '-q' + (q + 1) + '-explication');
             await page.waitForTimeout(700);
           }

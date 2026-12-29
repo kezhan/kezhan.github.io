@@ -10,7 +10,8 @@ window.LANGUES = {
       "jeu-3d-corps/": ["jeu-3d-corps"],
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
-      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg"],
+      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg","secrets3d"],
+      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d"],
       "jeu-aeroport/": ["jeu-aeroport"],
       "jeu-atelier-robot/": ["jeu-atelier-robot"],
       "jeu-calendrier/": ["jeu-calendrier"],
@@ -20,6 +21,7 @@ window.LANGUES = {
       "jeu-cuisine/": ["jeu-cuisine"],
       "jeu-ferme/": ["jeu-ferme"],
       "jeu-foire/": ["jeu-foire"],
+      "jeu-formes/": ["jeu-formes"],
       "jeu-fractions/": ["jeu-fractions"],
       "jeu-frise/": ["jeu-frise"],
       "jeu-hasard/": ["jeu-hasard"],
@@ -44,6 +46,7 @@ window.LANGUES = {
       "jeu-son/": ["jeu-son"],
       "jeu-tables/": ["jeu-tables"],
       "jeu-train/": ["jeu-train"],
+      "jeu-ville/": ["jeu-ville","jeux","accueil"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
@@ -62,6 +65,7 @@ window.LANGUES = {
       "jeu-3d-cubes",
       "jeu-3d-fusee",
       "jeu-3d-luxembourg",
+      "jeu-3d-tour",
       "jeu-aeroport",
       "jeu-atelier-robot",
       "jeu-calendrier",
@@ -71,6 +75,7 @@ window.LANGUES = {
       "jeu-cuisine",
       "jeu-ferme",
       "jeu-foire",
+      "jeu-formes",
       "jeu-fractions",
       "jeu-frise",
       "jeu-hasard",
@@ -95,11 +100,13 @@ window.LANGUES = {
       "jeu-son",
       "jeu-tables",
       "jeu-train",
+      "jeu-ville",
       "jeux",
       "missions",
       "page-joueurs",
       "page-missions",
-      "page-parents"
+      "page-parents",
+      "secrets3d"
     ]
   }
 };

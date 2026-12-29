@@ -1,7 +1,7 @@
 /* Le château de Vianden, sur son éperon au-dessus de la vallée de l'Our (1 = un mètre). Rien n'est téléchargé : tout est calculé ici.
  * Vrai : 90 mètres de long en tout, la grande salle d'environ 30 mètres sur 10, la chapelle à dix côtés avec un trou à six côtés dans le sol, les fenêtres en trèfle, les toits pointus d'ardoise. Arrangé : la place exacte des bâtiments, la terrasse, les pentes, les maisons, les hauteurs ; l'étage du bas de la chapelle est à peine visible.
  * Repère : le château s'allonge de l'ouest (-x) à l'est (+x) ; la terrasse et la vallée sont du côté +z. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=6';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=7';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, tan, abs, min, max, PI, hypot, sqrt } = Math, R = PI / 180;
 export const CH = V(22, 0, -9.4), LIEUX = { toit: V(-19, 0, 11), miroir: V(2, 0, 11), dix: V(22, 0, -7.1) }, DEPART = V(8, 0, 17);

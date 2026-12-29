@@ -1,6 +1,6 @@
 /* The Kinneksbond campus drawn on the page: modeles/campus.bin.gz (outils/kinneksbond/campus.py), its painted ground and its light, both worked out once.
  * campus(joueur 3D tools) gives { objets, sol(x, z), carte (chemin.js), toit(x, z), anime(t, dt, camera, hero), mobiles: { siege: [Mesh…], nid: […] }, piece(nom), vive }. 1 = one metre, x east, z south, 0 = 295 m above the sea. */
-import { THREE, V } from '../joueurs/promenade3d.js?v=6';
+import { THREE, V } from '../joueurs/promenade3d.js?v=7';
 const { sin, abs, min, max, floor, hypot, PI } = Math, ICI = f => new URL(f, import.meta.url).href;
 export const SOLEIL = V(-.62, .92, .62).normalize(), BRUME = '#d3e6f2';
 const BRUIT = `float ha(vec2 p){ p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); } float br(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ha(i), ha(i+vec2(1,0)), f.x), mix(ha(i+vec2(0,1)), ha(i+vec2(1,1)), f.x), f.y); }`;

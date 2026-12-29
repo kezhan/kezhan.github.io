@@ -126,12 +126,12 @@ const ETAGERE = () => {
   { const nom = 'sans paquet ni voix';
     const { ctx, page, tap, defi, finir } = await ouvrir(nav, nom, {}, async (p, c) => { await c.route('**/cartes/paquet.js', r => r.abort()); await p.addInitScript(m => { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch (e) {} localStorage.setItem('atelier-formes', m); }, JSON.stringify(TOUT)); });
     await defi('4', 3);
-    if (!await page.locator('#consigne').isVisible() || !(await page.textContent('#texte')).trim()) note(nom, 'sans voix, la consigne des 4 ans n’est pas affichée');
+    if (!await page.locator('#consigne').isVisible() || !(await page.evaluate(() => document.querySelector('#texte').textContent)).trim()) note(nom, 'sans voix, la consigne des 4 ans n’est pas affichée');
     if (await page.locator('#redire').isVisible()) note(nom, 'bouton « écouter » alors qu’il n’y a pas de voix');
     if (!await finir()) note(nom, 'défi non terminé');
     await page.waitForTimeout(400);
     if (await page.locator('#paquet').isVisible()) note(nom, 'lien vers un paquet inexistant');
-    if (!/Étape réussie/.test(await page.textContent('#bravoTitre'))) note(nom, 'fin d’étape non annoncée');
+    if (!/Étape réussie/.test(await page.evaluate(() => document.querySelector('#bravoTitre').textContent))) note(nom, 'fin d’étape non annoncée');
     await ctx.close(); }
 
   // 5. Le paquet : donné à la fin d'une étape, une seule fois même si on rejoue.

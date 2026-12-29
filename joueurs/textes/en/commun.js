@@ -1,7 +1,7 @@
 /* Ce que toutes les pages montrent : les boutons des jeux, joueurs.js, plan.js, creuser.js, fil.js. Un jeu qui veut dire autrement un de ces mots l'écrit dans son propre fichier. */
 Langues.textes('en', 'commun', {
   "Et avec tes briques ?": "And with your bricks?",
-  "Jeux": "Games", "Les jeux": "The games", "Retour aux jeux": "Back to the games", "Tous les jeux": "All the games",
+  "Jeux": "Games", "← Jeux": "← Games", "Les jeux": "The games", "Retour aux jeux": "Back to the games", "Tous les jeux": "All the games",
   "Accueil": "Home", "Revenir à l’accueil": "Back to the start", "Retour à l’accueil": "Back to the start", "Retour": "Back",
   "Jouer": "Play", "Rejouer": "Play again", "Recommencer": "Start again", "Encore": "Again", "Encore !": "Again!", "Continuer": "Carry on",
   "Suivant": "Next", "Suite": "Next", "Précédent": "Back", "Vérifier": "Check", "Effacer": "Clear", "Annuler": "Undo", "Fermer": "Close", "Fini !": "Done!", "Commencer": "Start",
@@ -32,5 +32,5 @@ Langues.textes('en', 'commun', {
   "Mission {n} : {x}": "Mission {n}: {x}", "Mission {n} : {x}, réussie": "Mission {n}: {x}, done", "Mission {n} : {x}, la prochaine": "Mission {n}: {x}, up next", "Mission {n} : {x}, {x2}": "Mission {n}: {x}, {x2}", "Mission {n} : {x}, {x2}, réussie": "Mission {n}: {x}, {x2}, done", "Mission {n} : {x}, {x2}, la prochaine": "Mission {n}: {x}, {x2}, up next",
   "Déjà joué": "Already played", "Tu es ici": "You are here", "Tu es ici : {x}": "You are here: {x}", "Je continue ici": "Stay here", "Son étoile dans l’univers": "Its star in the sky", "Et après ce jeu ?": "What next?",
   "Une grande question, quatre jeux qui se répondent : du plus simple au plus profond.": "One big question, four games that fit together: from the simplest to the deepest.", "Ces jeux continuent la même idée.": "These games carry on with the same idea.", "Ce jeu mène aussi à…": "This game also leads to…",
-  "Refermer": "Close", "Revoir": "See again", "Touche une case.": "Touch a square.", "Pas tout à fait. Essaie, écoute bien… <br> {x}": "Not quite. Try it out, and listen well… <br> {x}", "Choisis une question.": "Choose a question.", "On le sait": "We know this", "On le raconte": "So the story goes", "On le raconte. {x}": "So the story goes. {x}"
+  "La ville": "The city", "Refermer": "Close", "Revoir": "See again", "Touche une case.": "Touch a square.", "Pas tout à fait. Essaie, écoute bien… <br> {x}": "Not quite. Try it out, and listen well… <br> {x}", "Choisis une question.": "Choose a question.", "On le sait": "We know this", "On le raconte": "So the story goes", "On le raconte. {x}": "So the story goes. {x}"
 }, { sources: ['joueurs/joueurs.js', 'joueurs/creuser.js', 'joueurs/plan.js', 'joueurs/fil.js'], pages: [], composes: ['.'], ignore: ['-v1|-progres|-1$|^(3d|pays|chasse|fabrique|marche|planetes|tournee|questions)', '^Annule la ligne$', '^Points des cartes$', '^\\(', '^button', '^divisé par$', '^égale$', '^Pourquoi '], pareil: ["Excellent !", "Orange", "Turquoise", "six", "point", "points", "{=x} · {n} point", "{=x} · {n} points"] });

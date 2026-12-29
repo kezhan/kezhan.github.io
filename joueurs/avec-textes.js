@@ -17,7 +17,7 @@ window.AVEC_TEXTES = {
 "jeu-3d-ocean": ["Chercher l’animal montré, descendre sous 200 mètres : la profondeur devient un lieu où l’on va.","",["Trouve le requin !"],1],
 "jeu-3d-safari": ["Chercher, écouter, photographier : on regarde vraiment les animaux et leur milieu. L’album donne envie d’y revenir.","",[],1],
 "jeu-3d-sentier": ["Dix calculs à la bonne hauteur, qui montent tout seuls, avec l’explication après l’erreur. À 5 ans, un adulte console.","",[],1],
-"jeu-3d-tour": ["La tour en vraie grandeur, et trois secrets : une ombre, un triangle, des noms. Se promener plaît à tous ; les calculs sont pour 9 ans.","Vous vous promenez à deux, puis vous construisez le carré de pailles qui se tord.",["Mesurer un arbre avec son ombre","Le carré de pailles qui se tord"],1],
+"jeu-3d-tour": ["La tour et La Défense dans le vrai Paris. On s’y promène dès 5 ans, les premiers gestes sont sans calcul ; les étapes 2 et 3 vont jusqu’à 12 ans.","Vous vous promenez à deux. Puis, dehors, vous tenez une règle à bout de bras devant un arbre.",["Mesurer un arbre avec son ombre","Le carré de pailles qui se tord","Trois bâtons bien alignés","Le tabouret : une table bancale et un papier plié"],1],
 "jeu-3d-volcan": ["Couper le volcan en deux et faire monter le magma : on voit ce qui est caché. À 5 ans, un adulte explique les mots.","",[],1],
 "jeu-aeroport": ["Souffler, lâcher une plume et une pomme, faire monter la montgolfière : on essaie avant d’expliquer.","",["Lourd ou léger ?"],1],
 "jeu-algebre": ["Une vraie balance qui penche. Seul dès le CP pour les cases vides ; les lettres x et y sont pour les plus grands.","",[],1],
@@ -133,6 +133,7 @@ window.AVEC_TEXTES = {
 "jeu-train": ["Les wagons font voir l’ordre des nombres, puis les dizaines et les tables : l’image porte le calcul, l’erreur se corrige seule.","",[],1],
 "jeu-tresor": ["Sur, sous, devant, puis les flèches, le plan, la boussole : une vraie progression, et un trésor gagné à chaque île.","",["Le grand trésor"],1],
 "jeu-village": ["Partager, voter, protéger un secret : de vraies situations de la vie. Les réponses se discutent, mieux à deux.","Vous défendez l’autre avis, exprès. Puis vous cherchez ensemble une règle juste.",["Range la carte"],1],
+"jeu-ville": ["Se promener dans une vraie ville plaît à tous. Les défis des passants suivent l’âge choisi à l’entrée, du plus simple aux surprises pour adultes.","Vous mettez votre âge à votre tour, et vous répondez aux défis des grands.",["Chercher en ville un bâtiment vu dans le jeu"],1],
 "jeu-vivant": ["Cellule, protéines, générations : des mots difficiles, avec de vraies expériences. Un adulte tout près aide à les comprendre.","",[],1],
 "partitions": ["Dix niveaux pour chaque chanson, du premier « do » au concert : on écoute, on joue au vrai piano, l’oreille de la page suit. Peu de pages valent celle-ci.","Vous montrez la première touche et vous chantez. L’enfant joue, à son allure.",["Au vrai piano : l’enfant joue les premières notes, le grand chante ou tient la main gauche"],1]
 };
