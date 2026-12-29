@@ -295,4 +295,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 29/12/2026 — B9. English, games 8: science, body and nature. Les dix jeux sont en anglais (corps, santé, engrenages, internet, défi du jour, expériences, découvertes, vivant, forêt, circuits) : langues.js, les écrans à 390x844 et 844x390 et le robot de chaque jeu dans les deux langues ; « Derrière un mot », dans le défi du jour, attend en anglais les textes de jeu-origines (B8).
 - 29/12/2026 — B7. English, games 6: numbers and thinking. All the number and thinking games of the ticket are in English, jeu-enquetes last.
 - 29/12/2026 — D22. Real places 7: Notre-Dame de Paris and its island. Notre-Dame and its island in real 3D: walk down the nave, climb to the gargoyles, eight secrets, ten surprises, a crowd to talk to, French and English; never tried on a real phone
-- 29/12/2026 — B10. English, games 9: nature and outdoors. The nine nature and outdoors games are in English, French kept, voices included.
+- 29/12/2026 — B10. English, games 9: nature and outdoors. The ten nature and outdoors games are in English, French kept, voices included.
