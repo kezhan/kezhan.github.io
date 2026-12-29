@@ -24,6 +24,7 @@
  *   joueurs-decor-ID      le décor qu'il a choisi pour les jeux, 0, 1 ou 2 ; absent, le décor suit le niveau (ton.js)
  *
  * L'âge se choisit de 3 à 12 ans et ne sert qu'à commencer : ensuite, le niveau suit les réussites (voir « le niveau »). Le joueur entre directement dans la série qui convient à son niveau.
+ * Une caution prêtée (louer, rendreCaution) n'est ni une dépense ni un gain : sa ligne porte u: 'caution' et s'annule au retour.
  * Les points : une réussite nouvelle dans un jeu = 2, 3 ou 5 selon l'effort qu'elle demande (EFFORT, plus bas), une seule fois même si le jeu recommence à zéro, et moins si elle est trop facile pour le joueur (voir valeur) ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour, trois fois par mois et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
@@ -202,11 +203,30 @@
     });
     l.lignes.forEach(function (x) { if (x.q === 'annule' && noms[x.a]) { x.q = noms[x.a].p < 0 ? 'plus' : 'moins'; x.m = 'Correction : ' + x.m; delete x.a; } });
   }
-  function annuler(id, n) {
+  function annuler(id, n, motif) {
     var c = compte(id), o = c.lignes.filter(function (x) { return x.n === n; })[0];
     if (!o || o.q === 'annule' || o.annulee || c.solde - o.p < 0) return null;
-    return mouvement(id, -o.p, 'annule', 'Annule la ligne ' + n, { a: n });
+    return mouvement(id, -o.p, 'annule', motif || 'Annule la ligne ' + n, { a: n });
   }
+  /* Louer (les voitures en libre-service de jeu-ville) : un prix, dépensé, et une caution, prêtée. Le jeu a montré les deux et l'enfant a dit oui.
+   * Deux lignes « moins » : u 'achat' (le prix), u 'caution'. Tout ou rien : s'il manque un point, rien ne bouge. Une seule caution à la fois, jamais de dette.
+   * Rendre la caution annule sa ligne : ce n'est pas un gain, faire des tours ne rapporte donc rien. « garde » : ce qui n'est pas rendu, une ligne à part.
+   * Une caution oubliée revient entière toute seule après un jour, à la première page ouverte : l'enfant ne perd rien parce qu'il a fermé la page. */
+  function caution(id) { return compte(id).lignes.filter(function (x) { return x.u === 'caution' && x.q === 'moins' && !x.annulee; })[0] || null; }
+  function louer(id, prix, gage, motif) {
+    var a = null, b = null; prix = Math.max(0, entier(prix)); gage = Math.max(0, entier(gage));
+    if (!S || !un(id) || !(prix + gage) || caution(id) || compte(id).solde < prix + gage) return null;
+    if (prix && !(a = mouvement(id, -prix, 'moins', motif, { u: 'achat', j: JEU }))) return null;
+    if (gage && !(b = mouvement(id, -gage, 'moins', 'Caution de la voiture : elle revient au retour', { u: 'caution', j: JEU }))) { if (a) annuler(id, a.n); return null; }
+    return { prix: prix, caution: gage, n: b ? b.n : 0, solde: compte(id).solde };
+  }
+  function rendreCaution(id, garde, motif) {      // rend ce qui est revenu, ou null s'il n'y avait pas de caution
+    var o = caution(id); if (!o) return null; garde = Math.min(Math.max(0, entier(garde)), -o.p);
+    if (!annuler(id, o.n, motif || 'Caution rendue : la voiture est bien rentrée')) return null;
+    if (garde) mouvement(id, -garde, 'moins', 'Caution : une partie gardée, des erreurs pas rattrapées', { u: 'gage', j: JEU });
+    return -o.p - garde;
+  }
+  function cautionOubliee(id) { var o = caution(id); if (o && Date.now() - o.t > 864e5) rendreCaution(id, 0, 'Caution rendue : la voiture est rentrée toute seule'); }
 
   /* ---------- la copie dans un cookie ---------- */
   function cookie(nom, v, jours) { try { document.cookie = nom + '=' + encodeURIComponent(v) + '; path=' + CHEMIN + '; max-age=' + Math.round(jours * 86400) + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } catch (e) { /* cookies refusés */ } }
@@ -826,8 +846,9 @@
     return Promise.all(l.map(function (g) { return navigator.serviceWorker.register(base + 'jeux-sw.js', { scope: base + g }).then(function () { return 1; }, function () { return 0; }); })).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
   }
   try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
+  try { var seul = actif(); if (seul) cautionOubliee(seul.id); } catch (e) { /* les points ne doivent jamais gêner un jeu */ }
   var MOI = { horsLigne: horsLigne, ton: ton, decor: decor, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, langue: langue, boutonLangue: boutonLangue, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    compte: compte, mouvement: mouvement, annuler: annuler, louer: louer, caution: caution, rendreCaution: rendreCaution, niveau: niveau, langue: langue, boutonLangue: boutonLangue, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // une autre langue que le français : le traducteur et ses textes passent avant tout le reste de la page, rien ne s'affiche en français d'abord
