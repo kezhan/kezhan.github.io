@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-argent",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "ensemble",
+  "9": "ensemble"
+ },
+ "pourquoi": "Fait pour les grands et les adultes. Dès neuf ans, la boule de neige, le yo-yo et le club se jouent avec un grand ; la dette et le prêt attendront.",
+ "parent": "Pariez chacun de votre côté, puis racontez un vrai achat de la maison : son prix, et ce qu’il a coûté en tout.",
+ "ensemble": [
+  "Demander à une personne âgée le prix du pain quand elle était enfant",
+  "Faire la liste des abonnements de la maison, avec leur prix par an"
+ ],
+ "defauts": []
+}

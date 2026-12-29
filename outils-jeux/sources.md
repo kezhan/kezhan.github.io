@@ -3820,3 +3820,12 @@ Lu en extraits de recherche, pas page par page. Tous les nombres sont calculés 
 - **L’ordinateur quantique n’essaie pas toutes les réponses pour lire la bonne** : [arXiv, introduction aux algorithmes quantiques](https://arxiv.org/pdf/2212.10734).
 - **Su, non relu en ligne** : l’effet tunnel dans le Soleil et dans les mémoires flash, le spin de l’hydrogène en IRM, les écrans à cristaux liquides, la limite des télescopes. Faits de manuel.
 - **Simplifié** : le mur a une hauteur de 2 électronvolts et l’électron une énergie de 1 ; les échelles de l’écran sont dessinées, pas mesurées ; le contraste des bandes suit S² + N² = 1.
+
+## Le guichet de la pie (`jeu-argent/` ; ticket K47)
+
+Tous les nombres sont calculés dans `calculs.js` et contrôlés par `outils/verifier.js`. Les taux (5 %, 20 %, 2 %, 3,5 %) sont des exemples, pas ceux d’un jour ou d’une banque. Lu en extraits de recherche, pas page par page.
+
+- **Les signes d’une arnaque au placement** : gain élevé « garanti » et « sans risque », urgence : [Autorité des marchés financiers](https://www.amf-france.org/fr/espace-epargnants/proteger-son-epargne/eviter-les-arnaques/arnaques-les-signes-qui-doivent-vous-mettre-la-puce-loreille), [economie.gouv.fr](https://www.economie.gouv.fr/particuliers/placements-financiers-arnaques).
+- **La banque ne demande jamais un code reçu par SMS** ; raccrocher et rappeler soi-même : [Cybermalveillance.gouv.fr](https://www.cybermalveillance.gouv.fr/medias/2023/01/240208_FicheReflexe_FraudeFauxConseillerBancaire.pdf), [Institut national de la consommation](https://www.inc-conso.fr/content/que-faire-en-cas-darnaque-au-faux-conseiller-bancaire-avec-cybermalveillance).
+- **La roulette à 37 cases et le plan qui double** : l’avantage de la maison reste de 2,7 % quelle que soit la mise : [Scientific American](https://scientificamerican.com/article/the-gambling-strategy-thats-guaranteed-to-make-money-and-why-you-should-never-use-it). « Trois sur quatre » vient de notre simulation : 127 € en poche, 300 tours, arrêt après sept pertes de suite.
+- **Su, non relu en ligne** : la règle de 72, la vente pyramidale interdite, le TAEG, un peu plus de 8 milliards d’humains, le trop-versé suivi d’une annulation.

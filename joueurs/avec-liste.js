@@ -23,6 +23,7 @@ window.AVEC_LISTE = {
 "jeu-algebre": {"4":"cote","7":"seul"},
 "jeu-allemand": {"4":"seul","7":"cote"},
 "jeu-anglais": {"4":"seul","7":"seul"},
+"jeu-argent": {"4":"cote","7":"ensemble","9":"ensemble"},
 "jeu-artistes": {"4":"seul","7":"cote","9":"seul"},
 "jeu-atelier-robot": {"4":"cote","7":"seul"},
 "jeu-baignade": {"4":"ensemble","7":"ensemble"},
