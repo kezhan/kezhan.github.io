@@ -1,6 +1,6 @@
 /* The fox's cabaret (jeu-persuasion) in English. The words of the engine are those of the quantum cafe. */
 Langues.textes('en', 'jeu-persuasion', {
-  "Le cabaret du renard": "The Fox’s Cabaret", "Les tours du renard": "The fox’s tricks", "La carte": "The menu", "Lire à voix haute": "Read aloud", "Ton pari : {x}": "Your bet: {x}",
+  "Le cabaret du renard": "The Fox’s Cabaret", "Les tours du renard": "The fox’s tricks", "La carte": "The menu", "Ton pari : {x}": "Your bet: {x}",
   "Les tours que l’on joue à notre cerveau : parier, voir le tour, puis apprendre à s’en défendre. L’ancre, le leurre, la règle secrète, le groupe, la répétition, la case déjà cochée, avec ce que les études en disent vraiment.": "The tricks played on our brains: bet, watch the trick, then learn to defend yourself. The anchor, the decoy, the secret rule, the group, repetition, the box already ticked, with what the studies really say.",
   "La roue qui souffle la réponse": "The wheel that whispers",
   "Une question difficile : sur 100 pays des Nations unies, combien sont en Afrique ? Avant, je fais tourner une roue. Elle est truquée, mais chut. Dans une salle, elle s’arrête sur 10. Dans l’autre, sur 65. Cela n’a aucun rapport avec l’Afrique.": "A hard question: out of 100 countries in the United Nations, how many are in Africa? First, I spin a wheel. It is rigged, but hush. In one room, it stops on 10. In the other, on 65. That has nothing to do with Africa.",

@@ -1,6 +1,6 @@
 /* The goat's luck, in English: French sentence → English sentence. */
 Langues.textes('en', 'jeu-chances', {
-  "La chance de la chèvre": "The Goat’s Luck", "Les numéros de la chèvre": "The goat’s acts", "La carte": "The menu", "Lire à voix haute": "Read aloud", "Ton pari : {x}": "Your bet: {x}",
+  "La chance de la chèvre": "The Goat’s Luck", "Les numéros de la chèvre": "The goat’s acts", "La carte": "The menu", "Ton pari : {x}": "Your bet: {x}",
   "Le hasard qui trompe tout le monde : parier, essayer cent fois, puis comprendre. Les trois portes, les anniversaires, le test qui bipe pour rien, les séries, le loto depuis les pyramides, le bus qui n’arrive jamais, et le classement qui ment sans mentir.": "The kind of chance that fools everybody: bet, try a hundred times, then understand. The three doors, the birthdays, the test that beeps for nothing, the streaks, the lottery since the pyramids, the bus that never comes, and the ranking that lies without lying.",
 
   "Les trois portes": "The three doors", "Un jeu célèbre. Trois portes : une voiture derrière l’une, une chèvre derrière les deux autres. Oui, la chèvre, c’est le lot dont personne ne veut. Je le prends très bien. Tu choisis une porte. L’animateur, qui sait tout, en ouvre une autre : ma cousine. Il te propose de changer.": "A famous game show. Three doors: a car behind one, a goat behind the two others. Yes, the goat is the prize nobody wants. I am taking it very well. You pick a door. The host, who knows everything, opens another one: my cousin. He offers you the chance to switch.",
