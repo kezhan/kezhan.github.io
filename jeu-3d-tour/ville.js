@@ -1,7 +1,7 @@
 /* Une vraie ville autour d'un lieu : villes/<lieu>.bin.gz (fabriqué par outils/ville.py) donne les contours des immeubles, leurs hauteurs, les arbres, la Seine et la lumière ;
  * ici on construit les murs, les toits de zinc, les fenêtres, le sol et l'eau. Vrai : les contours, les noms, une partie des hauteurs. Arrangé : les façades, les hauteurs manquantes (d'après les voisins).
  * charger(lieu) rend { groupe, sol(x, z), marche(x, z), temps(t, oeil), coucher(k) (0 debout, 1 à plat, comme un plan), ombres(k), T } */
-import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=5';
+import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=6';
 const { sin, cos, min, max, PI, hypot, abs, floor } = Math, ICI = u => new URL('villes/' + u, import.meta.url).href;
 const TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
 export async function lire(nom) {
@@ -123,6 +123,12 @@ function mobilier(T) {
   const O = T.tableaux.objets, l = [], b = []; for (let i = 0; i < O.length; i += 3) (O[i] ? b : l).push([O[i + 1] / 10, O[i + 2] / 10]); const g = new THREE.Group(), X = new THREE.Matrix4(), q = new THREE.Quaternion(), vert = new THREE.MeshLambertMaterial({ color: '#24463a' }), Y = V(0, 1, 0);
   const pose = (L, geo, m, y) => { if (!L.length) return; const o = new THREE.InstancedMesh(geo, m, L.length); L.forEach(([x, z], i) => { q.setFromAxisAngle(Y, floor(x / 9) % 2 ? PI / 2 : 0); X.compose(V(x, y, z), q, V(1, 1, 1)); o.setMatrixAt(i, X); }); o.castShadow = true; o.frustumCulled = false; g.add(o); };
   pose(l, new THREE.CylinderGeometry(.05, .1, 4, 8).translate(0, 2, 0), vert, 0); pose(l, new THREE.CylinderGeometry(.24, .13, .5, 6).translate(0, 4.2, 0), new THREE.MeshLambertMaterial({ color: '#fff3cf', emissive: '#6b5c34' }), 0); pose(b, new THREE.BoxGeometry(1.9, .08, .42).translate(0, .45, 0), vert, 0); pose(b, new THREE.BoxGeometry(1.9, .36, .06).translate(0, .8, -.2), vert, 0); pose(b, new THREE.BoxGeometry(1.5, .42, .08).translate(0, .22, 0), vert, 0); return g;
+}
+
+/* le plan vu d'en haut, en SVG : les vrais contours dans un cadre [x0, z0, x1, z1] */
+export function planVille(cite, [x0, z0, x1, z1]) {
+  const A = cite.T.tableaux, B = A.bat; let ia = 0, ip = 0, s = ''; for (let k = 0; k < B.length; k += 9) for (let r = 0; r < B[k + 8]; r++) { const m = A.anneaux[ia++]; let x = 0, z = 0, d = '', ici = false; for (let i = 0; i < m; i++) { x += A.points[ip++]; z += A.points[ip++]; d += (i ? 'L' : 'M') + Math.round(x / 10) + ' ' + Math.round(z / 10); if (x > x0 * 10 && x < x1 * 10 && z > z0 * 10 && z < z1 * 10) ici = true; } if (ici && !r) s += d + 'z'; }
+  const forme = l => l.map(R => 'M' + R.map(p => p.join(' ')).join('L') + 'z').join(''); return cite.T.seine.map(l => `<path d="${forme(l)}" fill="#8cc7ea" fill-rule="evenodd"/>`).join('') + `<path d="${s}" fill="#d9825f" stroke="#8a4730" stroke-width="1.500"/>`;
 }
 
 /* ---------- le lointain : 11 km sur 8, commun aux deux lieux ; les volumes sont dans l'atmosphère, sans fenêtres nettes ---------- */

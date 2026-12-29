@@ -2,7 +2,7 @@
  * Le lieu en 3D : monde-mullerthal.js ; les calculs et les textes : secrets-mullerthal.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
 import { ouvrir, V } from './monde-mullerthal.js?v=1';
 import { surPlace } from './surplace.js?v=1';
-import { jouer } from '../joueurs/secrets3d.js?v=3';
+import { jouer } from '../joueurs/secrets3d.js?v=4';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;
 const DESSINS = { couche: '<path d="M6 10h14l-3 10 4 9-3 11H6zM42 6H28l-3 10 4 9-3 11h16z" fill="none" stroke="#1d2340" stroke-width="3.500" stroke-linejoin="round"/><path d="M6 24h13M27 20h15M6 33h12M27 29h15" stroke="#1d2340" stroke-width="3"/>', meule: '<circle cx="24" cy="24" r="18" fill="none" stroke="#1d2340" stroke-width="4"/><circle cx="24" cy="24" r="4.500" fill="#1d2340"/><path d="M24 11v5M24 32v5M11 24h5M32 24h5" stroke="#1d2340" stroke-width="3.500" stroke-linecap="round"/>', eau: '<path d="M8 22h32l-4 22H12z" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/><path d="M15 4v11M24 4v13M33 4v11" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/><path d="M11 31h26" stroke="#1d2340" stroke-width="3"/>' };
 
