@@ -48,14 +48,15 @@
     { id: 'pierre', nom: 'Pierre', coul: '#2c8f5b', de: ['gard', 'bouquetin'], dit: 'La pierre dure longtemps. Ces deux œuvres ont plus de 1 500 ans !' },
     { id: 'bois', nom: 'Bois, métal', coul: '#7a52b8', de: ['danse', 'proue', 'poteau', 'antilope'], dit: 'Le bois se taille : on enlève. Le métal fond : on le coule dans un moule.' }
   ];
-  // la petite carte de l'entrée (../univers/grande-carte.js) : les groupes d'abord, puis deux à quatre œuvres à la fois ; « tout » les montre ensemble
+  // le musée de l'entrée (../univers/maison.js) : une salle par matière d'abord, puis deux à quatre œuvres à la fois ; « tout » les montre ensemble
   var vue = '', carte = null;
   function groupe(id) { return GROUPES.filter(function (g) { return g.id === id; })[0]; }
   function entree(A, c) {
     var z = el('div', 'entree'); A.appendChild(z); A.appendChild(bouton('Toutes les œuvres', '', function () { accueil(false, 'tout'); }, 'tout-voir'));
-    carte = window.GrandeCarte(z, { forme: 'etoile', coeurs: [{ nom: '15 œuvres', html: imageDe('proue'), coul: '#8a5a14' }], coeur: function () { accueil(false, 'tout'); }, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: imageDe(g.de[0]), coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
+    carte = window.Maison(z, { toits: ['#b98324'], centre: true, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: salleDe(g), coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
   }
-  function imageDe(id) { return '<img src="vignettes/' + id + '.webp" alt="" draggable="false">'; }
+  // une salle du musée : deux ou trois vraies œuvres au mur
+  function salleDe(g) { return '<span class="paroi" style="--k:' + g.coul + '">' + g.de.slice(0, 3).map(function (id) { return '<img src="vignettes/mur-' + id + '.webp" alt="" draggable="false">'; }).join('') + '</span>'; }
   function accueil(de, v) {
     if (v !== undefined) vue = v; if (carte) { carte.fin(); carte = null; } var gr = groupe(vue);
     ecran('accueil', gr ? gr.nom : 'Les grandes œuvres'); document.body.classList.toggle('carte', !vue); $('#maison').hidden = !vue; $('#retour').hidden = !!vue; x = null; acte = ''; V.neuve(); adresse(vue); var ceux = L.filter(function (m) { return !gr || gr.de.indexOf(m.id) >= 0; }), n = ceux.filter(function (m) { return memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = gr ? gr.dit : !vue ? 'De quoi est-ce fait ? Choisis !' : !c ? 'Tu es entré dans toutes les œuvres ! Laquelle veux-tu revoir ?' : n ? 'Te revoilà ! Dans quelle œuvre entres-tu ?' : 'Touche une œuvre : tu vas entrer dedans !'; A.innerHTML = '';

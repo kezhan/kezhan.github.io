@@ -1,5 +1,5 @@
-/* UNE MAISON ET SES PIÈCES : « ces choses vont ensemble ». On voit la maison coupée en deux ; les pièces se touchent, aucun trait entre elles, aucune n'est la première. Cinq pièces, ou deux maisons qui partagent une pièce (4 + 1 + 3).
- *   var g = Maison(zone, { toits: [couleur] | [couleur, couleur], noms: ['Physique', 'Chimie'] (deux maisons), branches: [{ id, nom, html (la scène), coul, coeur (0, 1, 2 : aux deux), lampes: [true, false…] }], toucher: function (id, bouton) { } });
+/* UNE MAISON ET SES PIÈCES : « ces choses vont ensemble ». On voit la maison coupée en deux ; les pièces se touchent, aucun trait entre elles, aucune n'est la première. Cinq pièces, quatre (la dernière au grenier), ou deux maisons qui partagent une pièce (4 + 1 + 3).
+ *   var g = Maison(zone, { toits: [couleur] | [couleur, couleur], noms: ['Physique', 'Chimie'] (deux maisons), branches: [{ id, nom, html (la scène), coul, coeur (0, 1, 2 : aux deux), lampes: [true, false…], part (0 à 1), ici (la pièce conseillée) }], centre: true (pas de jardin gardé à droite), toucher: function (id, bouton) { } });
  * Chaque lampe du plafond est une idée ; elle s'allume quand l'enfant l'a découverte. Tant que rien n'est allumé, pas de lampes : éteintes, personne ne les comprend (essai à l'aveugle).
  *   Piece(zone, { fond (la scène), coul, branches: [{ id, nom, html, part }], toucher }) : on est entré ; les idées sont des tableaux au mur.
  * Mêmes réponses que GrandeCarte : noeud, placer, fin ; g.jardin : [x, y, largeur, hauteur], la place libre dehors. Feuille de style : maison.css. */
@@ -16,7 +16,7 @@
   function suivre(z, placer) { placer(); if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { if (z.isConnected) placer(); }); if (window.ResizeObserver) { var s = new ResizeObserver(function () { placer(); }); s.observe(z); return function () { s.disconnect(); }; } addEventListener('resize', placer); return function () { removeEventListener('resize', placer); }; }
   function bouton(x, z, f) {
     var b = el('button', 'gc-branche' + (x.part >= 1 ? ' gc-pleine' : '')), v = el('span', 'gc-vue'), d = el('span', 'gc-dessin'), n = el('b', 'gc-nom', x.nom); b.type = 'button'; b.dataset.id = x.id; b.style.setProperty('--c', x.coul); d.innerHTML = x.html || ''; v.appendChild(d); b.appendChild(v); b.appendChild(n);
-    b.setAttribute('aria-label', x.nom + (x.part >= 1 ? ', tout allumé' : x.part > 0 ? ', commencé' : '')); if (x.part >= 1) n.insertAdjacentHTML('beforeend', ASTRE); b.onclick = function () { f(x.id, b); }; z.appendChild(b); return b;
+    b.setAttribute('aria-label', x.nom + (x.part >= 1 ? ', tout allumé' : x.part > 0 ? ', commencé' : '')); if (x.part >= 1) n.insertAdjacentHTML('beforeend', ASTRE); b.style.setProperty('--part', x.part || 0); if (x.ici) b.classList.add('gc-ici'); b.onclick = function () { f(x.id, b); }; z.appendChild(b); return b;
   }
   function pts(l) { return 'M' + l.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); }
   function clair(k, f) { return 'rgb(' + [1, 3, 5].map(function (i) { var v = parseInt(k.substr(i, 2), 16); return Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)); }) + ')'; }
@@ -38,16 +38,16 @@
     z.appendChild(devant); if (deux) o.noms.forEach(function (n) { var e = el('span', 'ma-enseigne', n); z.appendChild(e); noms.push(e); });
     function poser(x, l, t, w, h, coupe, lampe, ech) { var b = B[x.id], s = b.style; s.left = l + 'px'; s.top = t + 'px'; s.width = w + 'px'; s.height = h + 'px'; s.clipPath = coupe ? 'polygon(' + coupe + ')' : ''; s.setProperty('--ech', ech || 1); s.setProperty('--lh', (lampe ? lampe[1] : 0) + 'px'); s.setProperty('--lx', (lampe ? lampe[0] : 50) + '%'); }
     function placer() {
-      var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.35, bas = H < 330, ep = bas ? 5 : 7, e = Math.max(11, Math.min(22, Math.min(W, H) / 28)), nom = Math.max(15, Math.min(24, Math.min(W, H * 1.2) / 27)), T = e + (bas ? 6 : 12), svg = '', dev = '', L = o.branches, x, l, s, h, b, f, M = [], i, x2, w, p, v;
+      var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.35, bas = H < 330, ep = bas ? 5 : 7, e = Math.max(11, Math.min(22, Math.min(W, H) / 28)), nom = Math.max(15, Math.min(24, Math.min(W, H * 1.2) / 27)), T = e + (bas ? 6 : 12), svg = '', dev = '', L = o.branches, quatre = L.length === 4, x, l, s, h, b, f, M = [], i, x2, w, p, v;
       z.style.setProperty('--nom', nom.toFixed(1) + 'px'); z.style.setProperty('--t', Math.round(bas ? 62 : Math.min(120, Math.min(W, H) / 5)) + 'px'); z.dataset.sens = couche ? 'couche' : 'debout'; z.classList.toggle('ma-basse', bas);
       if (!deux && !couche) {            // debout : le grenier, puis deux et deux
         s = H - 62; l = Math.min(W - 2 * (e * 1.4 + ep) - 4, (s - T) * 0.86); x = (W - l) / 2; h = s - T; b = T + h * 0.2; f = h * 0.38; i = (s - T - f - 2 * ep) / 2; M = [[x, T, l, b, s, 0]];
-        poser(L[2], x, T + e * 0.4, l, f - e * 0.4, '50% 0,100% ' + ((b - T) / f * 100 + 4) + '%,100% 100%,0 100%,0 ' + ((b - T) / f * 100 + 4) + '%', [79, f * 0.42], 0.86);
-        [[0, 0, 0], [1, 1, 0], [3, 0, 1], [4, 1, 1]].forEach(function (q) { poser(L[q[0]], x + q[1] * (l + ep) / 2, T + f + ep + q[2] * (i + ep), (l - ep) / 2, i); }); R.jardin = [x, s + 4, l, H - s - 6];
+        poser(L[quatre ? 3 : 2], x, T + e * 0.4, l, f - e * 0.4, '50% 0,100% ' + ((b - T) / f * 100 + 4) + '%,100% 100%,0 100%,0 ' + ((b - T) / f * 100 + 4) + '%', [79, f * 0.42], 0.86);
+        (quatre ? [[0, 0, 0], [1, 1, 0], [2, 0, 1, 1]] : [[0, 0, 0], [1, 1, 0], [3, 0, 1], [4, 1, 1]]).forEach(function (q) { poser(L[q[0]], x + q[1] * (l + ep) / 2, T + f + ep + q[2] * (i + ep), q[3] ? l : (l - ep) / 2, i); }); R.jardin = [x, s + 4, l, H - s - 6];
       } else if (!deux) {      // couché : deux sous le toit, trois en bas, et le jardin à droite
-        s = H - (bas ? 14 : 34); l = Math.min(W - (bas ? 170 : 230), (s - T) * 2.6); x = Math.max(e + ep + 6, (W - l) / 2 - (bas ? 50 : 60)); h = s - T; f = h * 0.49; b = T + h * 0.27; i = l * 0.3; M = [[x, T, l, b, s, i]];
-        w = (l - ep) / 2; p = (l / 2 - i) / w * 100; v = (b - T) / f * 100 + 3; poser(L[0], x, T + e * 0.3, w, f - e * 0.3, p + '% 0,100% 0,100% 100%,0 100%,0 ' + v + '%', [28, f * 0.2]); poser(L[2], x + w + ep, T + e * 0.3, w, f - e * 0.3, '0 0,' + (100 - p) + '% 0,100% ' + v + '%,100% 100%,0 100%', [74, f * 0.2]);
-        w = (l - 2 * ep) / 3; [3, 1, 4].forEach(function (k, j) { poser(L[k], x + j * (w + ep), T + f + ep, w, h - f - ep); }); R.jardin = [x + l + ep + e, s - 120, W - x - l - ep - e, 120];
+        s = H - (bas ? 14 : 34); l = Math.min(W - (o.centre ? 2 * (e * 1.6 + ep) + 60 : bas ? 170 : 230), (s - T) * 2.6); x = Math.max(e + ep + 6, (W - l) / 2 - (o.centre ? 0 : bas ? 50 : 60)); h = s - T; f = h * 0.49; b = T + h * 0.27; i = l * 0.3; M = [[x, T, l, b, s, i]];
+        w = (l - ep) / 2; p = (l / 2 - i) / w * 100; v = (b - T) / f * 100 + 3; poser(L[0], x, T + e * 0.3, w, f - e * 0.3, p + '% 0,100% 0,100% 100%,0 100%,0 ' + v + '%', [28, f * 0.2]); poser(L[quatre ? 3 : 2], x + w + ep, T + e * 0.3, w, f - e * 0.3, '0 0,' + (100 - p) + '% 0,100% ' + v + '%,100% 100%,0 100%', [74, f * 0.2]);
+        if (!quatre) w = (l - 2 * ep) / 3; (quatre ? [1, 2] : [3, 1, 4]).forEach(function (k, j) { poser(L[k], x + j * (w + ep), T + f + ep, w, h - f - ep); }); R.jardin = [x + l + ep + e, s - 120, W - x - l - ep - e, 120];
       } else {
         var A = L.filter(function (y) { return y.coeur === 0; }), C = L.filter(function (y) { return y.coeur === 1; }), D = L.filter(function (y) { return y.coeur === 2; })[0];
         if (!couche) {      // debout : deux maisons côte à côte, et le bas est à toutes les deux

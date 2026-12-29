@@ -8,6 +8,8 @@
 .ma .gc-nom { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--nom) * .22); transform: translateX(-50%); margin: 0; box-shadow: 0 2px 0 rgba(29, 35, 66, .25); }
 .ma .gc-pleine .gc-nom { display: flex; align-items: center; gap: .2em; padding-right: .35em; } .ma .gc-astre { position: static; flex: none; width: 1.15em !important; height: 1.15em !important; }
 .ma .gc-branche:focus-visible .gc-nom { outline: 3px solid #1d2342; outline-offset: 2px; }
+/* la pièce conseillée : un liseré doré, dedans */
+.ma .gc-ici .gc-vue::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 5px #ffc62e; pointer-events: none; z-index: 1; } .ma .gc-ici .gc-nom { background: #ffe27a; } .ma .gc-ici { animation: none; } .ma .gc-ici .gc-vue::after { animation: ma-ici 1.8s ease-in-out 3; } @keyframes ma-ici { 50% { box-shadow: inset 0 0 0 11px #ffc62e; } }
 /* les lampes du plafond : une par idée */
 .ma-lampes { position: absolute; z-index: 1; top: var(--lh, 0); left: var(--lx, 50%); transform: translateX(-50%); display: flex; gap: 7px; pointer-events: none; } .ma-lampes i { position: relative; width: 11px; height: 11px; margin-top: 7px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%; background: #fffdf4; border: 1.8px solid #1d2342; } .ma-lampes i::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.8px; height: 7px; margin-left: -.9px; background: #1d2342; }
 .ma-lampes .la { background: #ffd23f; box-shadow: 0 0 10px 5px rgba(255, 210, 63, .75); }
@@ -26,7 +28,7 @@
 .perdu:not(.haute) > span:last-child { white-space: nowrap; }
 .perdu.haute { flex-direction: column; padding: 8px 10px; text-align: center; border-radius: 22px; max-width: 128px; } .perdu.haute .vue { width: 60px; height: 60px; }
 @media (min-width: 700px) and (min-height: 600px) { .perdu { font-size: 22px; } .perdu.haute { max-width: 170px; } .perdu.haute .vue { width: 84px; height: 84px; } }
-@media (prefers-reduced-motion: reduce) { .ma .gc-dessin { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ma .gc-dessin { transition: none; } .ma .gc-ici .gc-vue::after { animation: none; } }
 
 /* ---------- la frise : une flèche, des dates, et toi au bout ---------- */
 .fr .gc-branche { border: 3px solid #1d2342; border-radius: 0; } .fr .gc-dessin > svg.ma-scene { bottom: 0; height: 100%; } .fr-epoques .gc-nom { bottom: auto; top: 6px; } .fr .ma-lampes { top: calc(var(--nom) * 1.6 + 8px); } .fr[data-sens="debout"].fr-epoques .gc-nom { left: 8px; transform: none; } .fr[data-sens="debout"] .ma-lampes { left: auto; right: 14px; top: 0; transform: none; }

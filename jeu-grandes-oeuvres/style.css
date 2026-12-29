@@ -52,3 +52,7 @@ body.e-oeuvre { height: 100dvh; } body.e-oeuvre main { padding-bottom: 6px; } #o
 @media (min-aspect-ratio: 5/4) and (min-height: 600px) { #cote { justify-content: center; gap: 16px; padding-left: 10px; } #bulle { font-size: 22px; } .gros { min-height: 54px; font-size: 19px; } .carre canvas { width: 110px; height: 132px; } }
 @media (max-height: 420px) { header { padding: 4px 8px; } #bulle { font-size: 16px; line-height: 1.2; min-height: 0; } #outils { gap: 6px; } #cote { gap: 6px; } .gros { min-height: 44px; font-size: 16px; } #outils .petit { flex-basis: 44px; min-width: 44px; } #onglets button { min-height: 44px; flex-direction: row; gap: 5px; } #onglets svg { width: 21px; height: 21px; } #oeuvre { gap: 6px; } .carre canvas { width: 66px; height: 80px; } .encre { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* une salle du musée : le mur, la plinthe, les vraies œuvres dans leur cadre */
+.ma .paroi { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5%; padding: 4% 5% calc(var(--nom) * 1.75); background: linear-gradient(#8f6a45, #8f6a45) bottom / 100% calc(var(--nom) * 1.35) no-repeat, color-mix(in srgb, var(--k) 20%, #fff8ea); }
+.ma .paroi img { position: static; flex: 0 1 auto; width: auto; height: auto; min-width: 0; max-width: 42%; max-height: 78%; object-fit: contain; border: 3px solid #d9a63a; outline: 1.5px solid #1d2342; border-radius: 1px; background: #fff; }

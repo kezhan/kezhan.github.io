@@ -74,3 +74,4 @@ body.e-jouer { height: 100dvh; } body.e-jouer main { padding-bottom: 6px; } #jou
 @media (max-height: 420px) { .regl, #outils .val { min-height: 44px; } #mesures p { padding: 1px 9px; font-size: 14px; } }
 @media (max-height: 420px) and (min-aspect-ratio: 5/4) { #jouer { grid-template-columns: minmax(0, 1fr) minmax(min(326px, 50vw), .9fr); } #cote:has(.pari) #mesures, #cote:has(.v5) #mesures { display: none; } #outils.table, .reglages, .valeurs { gap: 4px; } #cote { gap: 5px; padding: 0 2px 2px; } #outils.paris { gap: 5px; } #bulle { padding: 0 4px; font-size: 15.5px; line-height: 1.18; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.fr-bout svg { border-radius: 18px; }
