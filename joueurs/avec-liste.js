@@ -102,6 +102,7 @@ window.AVEC_LISTE = {
 "jeu-orthographe": {"4":"seul","7":"seul"},
 "jeu-patisserie": {"4":"ensemble","7":"ensemble"},
 "jeu-pays": {"4":"cote","7":"seul"},
+"jeu-persuasion": {"4":"cote","7":"ensemble","9":"ensemble"},
 "jeu-philo": {"4":"ensemble","7":"cote"},
 "jeu-pixel": {"4":"seul","7":"cote"},
 "jeu-planetes": {"4":"seul","7":"seul"},

@@ -3829,3 +3829,18 @@ Tous les nombres sont calculés dans `calculs.js` et contrôlés par `outils/ver
 - **La banque ne demande jamais un code reçu par SMS** ; raccrocher et rappeler soi-même : [Cybermalveillance.gouv.fr](https://www.cybermalveillance.gouv.fr/medias/2023/01/240208_FicheReflexe_FraudeFauxConseillerBancaire.pdf), [Institut national de la consommation](https://www.inc-conso.fr/content/que-faire-en-cas-darnaque-au-faux-conseiller-bancaire-avec-cybermalveillance).
 - **La roulette à 37 cases et le plan qui double** : l’avantage de la maison reste de 2,7 % quelle que soit la mise : [Scientific American](https://scientificamerican.com/article/the-gambling-strategy-thats-guaranteed-to-make-money-and-why-you-should-never-use-it). « Trois sur quatre » vient de notre simulation : 127 € en poche, 300 tours, arrêt après sept pertes de suite.
 - **Su, non relu en ligne** : la règle de 72, la vente pyramidale interdite, le TAEG, un peu plus de 8 milliards d’humains, le trop-versé suivi d’une annulation.
+
+## Le cabaret du renard (`jeu-persuasion/` ; ticket K47)
+
+Chaque tour a son paragraphe « C’est solide ? ». Lu en extraits de recherche, pas page par page.
+
+- **L’ancre** : 25 et 45 après une roue arrêtée sur 10 ou 65 (Tversky et Kahneman, 1974) ; les résumés disent tantôt moyenne, tantôt médiane : [Wikipédia](https://en.wikipedia.org/wiki/Anchoring_effect), [Simply Psychology](https://www.simplypsychology.org/what-is-the-anchoring-bias.html).
+- **Le leurre** : net avec des nombres, absent ou inversé quand on goûte ou que l’on voit (Frederick, Lee et Baskin, 2014) : [article](https://marketing.wharton.upenn.edu/wp-content/uploads/2016/10/The-Limits-of-Attraction.pdf), [université de Bâle](https://www.unibas.ch/en/News-Events/News/Uni-Research/Decoy-products-influence-our-decisions.html). La foule du dessin est inventée, et le jeu le dit.
+- **Le film** : abonnements de théâtre, saison 1982-1983 (Arkes et Blumer, 1985) ; effet vu dans la première moitié de la saison, pas dans la seconde : [article](https://cognition.aau.at/bg/BA/Arkes%20%26%20Blumer%201985.pdf) ; 98 mesures réunies par Roth et ses collègues : [méta-analyse](https://link.springer.com/article/10.1007/s40685-014-0014-8).
+- **La règle secrète** : 2-4-6 de Wason (1960), environ 20 % au premier essai : [Branchini et collègues, 2023](https://u-pad.unimc.it/retrieve/34791607-d025-4e68-9c35-e49570341269/BBB2023_Wason%20jintelligence.pdf).
+- **Les cinq menteurs** : 33 %, et 25 % en payant (Franzen et Mader, 2023) : [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC10686423/).
+- **La pièce** : rapport moyen de 1,955 sur 150 articles : [Brown, Imai, Vieider et Camerer, 2024](https://www.aeaweb.org/doi/10.1257/jel.20221698) ; discuté pour les petites sommes.
+- **Le perroquet** : effet moyen, même chez ceux qui savent (Fazio, 2015) : [revue de 2021](https://link.springer.com/article/10.1186/s41235-021-00301-5). La jauge est dessinée.
+- **La case** : 58 études (Jachimowicz et collègues, 2019) : [Princeton](https://collaborate.princeton.edu/en/publications/when-and-why-defaults-influence-decisions-a-meta-analysis-of-defa/). 42 % : [AMA Journal of Ethics](https://journalofethics.ama-assn.org/article/does-how-we-ask-organs-determine-whether-people-decide-donate/2005-09). **Le 82 % est su, pas relu** (Johnson et Goldstein, *Science*, 2003).
+- **Styles d’apprentissage, postures, 10 % du cerveau** : [McGill](https://www.mcgill.ca/oss/article/health/learning-stop-teaching-learning-myths), [Scientific American](https://www.scientificamerican.com/article/busting-big-myths/).
+- **Su, non relu en ligne** : l’image cachée de 1957 (James Vicary), l’effet du test, le biais rétrospectif, le prix en 99.
