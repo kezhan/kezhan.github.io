@@ -627,4 +627,4 @@ Langues.textes('en', 'jeu-3d-globe', {
   "La Nouvelle-Orléans : ?": "New Orleans: ?",
   "France": "France",
   "← Jeux": "← Games"
-}, {"pareil":["Le Caire : ?","La Nouvelle-Orléans : ?","Rio de Janeiro"],"composes":["°","^\\d+ h$"],"prononcer":{"° N":" degrees north","° S":" degrees south","° E":" degrees east","° W":" degrees west","°":" degrees"," × ":" times "," ÷ ":" divided by "," − ":" minus "}});
+}, {"css":"html #retour { padding: 0 calc(var(--u) * .8); }","pareil":["Le Caire : ?","La Nouvelle-Orléans : ?","Rio de Janeiro"],"composes":["°","^\\d+ h$"],"prononcer":{"° N":" degrees north","° S":" degrees south","° E":" degrees east","° W":" degrees west","°":" degrees"," × ":" times "," ÷ ":" divided by "," − ":" minus "}});

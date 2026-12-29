@@ -174,7 +174,7 @@ async function parcours(nav, w, h, age) {
     await toucher(p, '#versCarnet', ou0); await pause(80); await inspecter(p, ou0 + ' carnet'); await cap('carnet'); if (await p.locator('.ruse:not([disabled])').count() !== nb) souci(ou0 + ' : ruses absentes du carnet');
     await toucher(p, '#maison', ou0);
     // deux courses : la première avec une erreur, la seconde sans faute bat le record
-    for (var c = 0; c < 2; c++) { await toucher(p, c ? '#encore' : '#versCourse', ou0); await mission(p, ou0 + ' course ' + (c + 1), !c, c ? cap.bind(null, 'course') && function (n) { return cap('course-' + n); } : null); var t = await p.locator('#finTitre').textContent(); if (t.indexOf(c ? 'Vol parfait' : 'Quel beau vol') < 0) souci(ou0 + ' course ' + (c + 1) + ' : titre « ' + t + ' »'); }
+    for (var c = 0; c < 2; c++) { await toucher(p, c ? '#encore' : '#versCourse', ou0); await mission(p, ou0 + ' course ' + (c + 1), !c, c ? cap.bind(null, 'course') && function (n) { return cap('course-' + n); } : null); var t = await p.evaluate(function () { return document.querySelector('#finTitre').textContent; }); if (t.indexOf(c ? 'Vol parfait' : 'Quel beau vol') < 0) souci(ou0 + ' course ' + (c + 1) + ' : titre « ' + t + ' »'); }
     await cap('fin-course');
     // chaque ruse proposée s'ouvre sur le bon calcul, et ramène ici
     var adr = Object.keys(p.ruses || {}); if (!adr.length && age === 7) souci(ou0 + ' : aucune ruse proposée après les erreurs');

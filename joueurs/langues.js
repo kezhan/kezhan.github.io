@@ -42,7 +42,7 @@
   function direct(t) {      // t est propre ; null si l'on ne sait pas
     if (t in exact) return exact[t];
     if (prix && PRIX.test(t)) return prix.replace('{n}', nombre(PRIX.exec(t)[1]));
-    if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return nombre(t).replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
+    if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return (prix ? nombre(t).replace(/(\d[\d.,]*)\s€/g, function (m, n) { return prix.replace('{n}', n); }) : nombre(t)).replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
     if (t in gardes) return t;
     for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;

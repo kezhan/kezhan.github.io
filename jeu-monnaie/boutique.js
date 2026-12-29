@@ -28,7 +28,7 @@
   }
   var dernier = '';
   function taire() { try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
-  function dire(t) { taire(); if (muet || !t) return; try { var u = new SpeechSynthesisUtterance(parle(t)), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
+  function dire(t) { taire(); if (muet || !t) return; try { var u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(t, parle(t)) : parle(t)), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
   function dit(t, suite) { dernier = t + (suite ? ' ' + suite : ''); $('dit').textContent = typo(t); dire(dernier); }
   var ac = null;
   function note(f, q, d, vol, forme) {

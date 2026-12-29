@@ -57,7 +57,7 @@
     if (!mem.son || !window.speechSynthesis) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(pourVoix(txt));
+      var L = window.Langues, u = new SpeechSynthesisUtterance(L && L.dit ? L.dit(String(txt).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), pourVoix(txt)) : pourVoix(txt));
       u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
