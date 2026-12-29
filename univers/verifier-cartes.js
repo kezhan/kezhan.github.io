@@ -43,6 +43,14 @@ for (const c of G.cartes) {
     }
   }
 }
+// un dessin par sens : une maison pour ce qui va ensemble, une frise datée pour ce qui est venu avant, un escalier seulement là où c'est vrai
+require('./maison-scenes.js'); require('./maison-scenes-2.js'); const SC = global.SCENES_MAISON;
+for (const c of G.cartes) {
+  ok(['maison', 'frise', 'monde'].includes(c.forme), c.id + ' : forme inconnue ' + c.forme); ok(/^(La (maison|frise|carte)|Physique et chimie : deux maisons)/.test(c.titre), c.id + ' : le titre dit ce que c’est'); if (c.forme !== 'monde') { ok(c.dit.includes(c.forme), c.id + ' : la phrase dit comment lire le dessin'); c.branches.forEach(b => ok(SC.a(b.id) && !/undefined|NaN/.test(SC.de(b.id)), b.id + ' : scène absente ou abîmée')); }
+  if (c.forme === 'maison') { ok(c.toits.length === c.coeurs.length, c.id + ' : un toit par maison'); ok(/où tu veux/.test(c.dit), c.id + ' : dire qu’on commence où l’on veut'); ok(c.perdus.length >= 2, c.id + ' : des objets à ranger'); c.perdus.forEach(o => { ok(G.branche[o.ou], c.id + ' : ' + o.id + ' va nulle part'); ok(SC.objet(o.id), o.id + ' : sans dessin'); court(o.dit, 70, o.id); }); }
+  if (c.forme === 'frise') { c.branches.slice(1).forEach(b => ok(b.date, b.id + ' : sans date')); c.branches.flatMap(b => b.idees).forEach((i, k, l) => { ok(i.date, i.id + ' : sans date'); }); const an = t => { const m = /Il y a (?:plus de )?([\d ]+) ans/.exec(t); return m ? 2026 - +m[1].replace(/ /g, '') : +/\d+/.exec(t)[0]; }; let avant = -1e9; c.branches.forEach((b, j) => { const l = b.idees.slice().sort((x, y) => G.rang(x) - G.rang(y)).map(i => an(i.date)), fin = c.branches[j + 1] ? an(c.branches[j + 1].date) : 2100; l.forEach(x => { ok(x >= avant, b.id + ' : dates en désordre'); avant = x; ok(x <= fin && (!b.date || x >= an(b.date)), b.id + ' : ' + x + ' hors de son époque'); }); }); }
+}
+for (const k of Object.keys(G.escalier)) { const e = G.escalier[k]; ok(G.branche[e.branche], k + ' : l’escalier est dans une pièce'); court(e.dit, 100, k); e.marches.forEach(m => { court(m[3], 80, k); ok(SC.de('marche.' + m[0]), m[0] + ' : marche sans dessin'); }); }
 ok(G.ponts.length % 3 === 0, 'trois ponts par planche'); G.ponts.forEach((p, k) => {
   const a = G.idee[p.a], b = G.idee[p.b]; ok(a && b, 'pont vers rien ' + p.id); if (!a || !b) return; ok(a.carte !== b.carte, p.id + ' : les deux idées sont de la même matière'); court(p.q, 75, p.id); court(p.r, 45, p.id); court(p.non, 45, p.id); court(p.dit, 130, p.id);
   const l = G.ponts.slice(k - k % 3, k - k % 3 + 3); ok(new Set(l.flatMap(x => [x.a, x.b])).size === 6, p.id + ' : la même idée deux fois sur la planche');

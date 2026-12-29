@@ -1,0 +1,50 @@
+/* La maison et ses pièces (maison.js), la frise (frise.js), l'escalier (escalier.js). Les mots viennent de grande-carte.css : --nom, --t, --c. */
+.ma { border-radius: 26px; }
+.ma > svg { z-index: 0; } .ma > .ma-devant { z-index: 3; }
+.ma .gc-branche { transform: none; display: block; z-index: 1; overflow: hidden; border-radius: 5px; }
+.ma button.gc-branche:hover, .ma button.gc-branche:active { transform: none; } .ma button.gc-branche:hover .gc-dessin { transform: scale(1.03); } .ma .gc-dessin { transition: transform .2s; transform-origin: 50% 100%; }
+.ma .gc-vue { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: none; padding: 0; box-shadow: none; overflow: hidden; } .ma .gc-vue::before { display: none; }
+.ma .gc-dessin { border-radius: 0; background: none; overflow: visible; } .ma .gc-dessin > svg.ma-scene { position: absolute; left: 0; right: 0; top: auto; bottom: calc(var(--nom) * 1.25); width: 100%; height: calc((100% - var(--nom) * 1.25) * var(--ech, 1)); overflow: visible; }
+.ma .gc-nom { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--nom) * .22); transform: translateX(-50%); margin: 0; box-shadow: 0 2px 0 rgba(29, 35, 66, .25); }
+.ma .gc-pleine .gc-nom { display: flex; align-items: center; gap: .2em; padding-right: .35em; } .ma .gc-astre { position: static; flex: none; width: 1.15em !important; height: 1.15em !important; }
+.ma .gc-branche:focus-visible .gc-nom { outline: 3px solid #1d2342; outline-offset: 2px; }
+/* les lampes du plafond : une par idée */
+.ma-lampes { position: absolute; z-index: 1; top: var(--lh, 0); left: var(--lx, 50%); transform: translateX(-50%); display: flex; gap: 7px; pointer-events: none; } .ma-lampes i { position: relative; width: 11px; height: 11px; margin-top: 7px; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%; background: #fffdf4; border: 1.8px solid #1d2342; } .ma-lampes i::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.8px; height: 7px; margin-left: -.9px; background: #1d2342; }
+.ma-lampes .la { background: #ffd23f; box-shadow: 0 0 10px 5px rgba(255, 210, 63, .75); }
+.ma .gc-pleine .gc-vue { box-shadow: none; } .ma .gc-pleine .gc-vue::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0, rgba(255, 226, 120, .34), rgba(255, 226, 120, 0) 62%); pointer-events: none; }
+.ma-enseigne { position: absolute; z-index: 4; transform: translate(-50%, -50%); padding: 0 .7em; border-radius: 1em; background: var(--c); color: #fff; border: 2.5px solid #fff; box-shadow: 0 0 0 2px #1d2342; font-weight: 800; font-size: calc(var(--nom) * 1.02); line-height: 1.3; white-space: nowrap; pointer-events: none; }
+/* on est entré : les idées sont des tableaux au mur */
+.ma-dedans { border-radius: 24px; inset: 0 10px; border: 3px solid #1d2342; background: #fff; } .ma-fond { position: absolute; inset: 0; pointer-events: none; } .ma-fond .ma-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ma-dedans .gc-branche { overflow: visible; display: grid; justify-items: center; } .ma-dedans.ma-basse .bords { display: none; } .ma-dedans .gc-vue { position: relative; display: block; width: var(--t); height: var(--t); border-radius: 12px; background: #d79a55; border: 2.5px solid #1d2342; padding: calc(var(--t) * .055); box-shadow: 0 5px 0 rgba(29, 35, 66, .16); overflow: visible; } .ma-dedans .gc-vue::before { display: block; inset: auto; left: 50%; bottom: 100%; top: auto; width: 34%; height: 11px; margin-left: -17%; border: solid #1d2342; border-width: 2px 2px 0; border-radius: 0; background: none; clip-path: polygon(50% 0, 100% 100%, 88% 100%, 50% 24%, 12% 100%, 0 100%); background: #1d2342; z-index: 0; }
+.ma-dedans .gc-dessin { overflow: hidden; border: 2px solid #1d2342; border-radius: 6px; background: #fff6d9; } .ma-dedans .gc-nom { position: relative; display: block; left: auto; bottom: auto; transform: none; margin-top: calc(var(--nom) * -.45); }
+.ma-dedans .gc-pleine .gc-vue { background: #ffc62e; box-shadow: 0 0 22px 6px rgba(255, 210, 63, .85); } .ma-dedans .gc-pleine .gc-vue::after { display: none; }
+/* ranger : ce qu'on a posé pend au mur ; la bonne pièce brille */
+.ma .poses { top: 8%; z-index: 2; } .ma .poses span { width: calc(var(--t) * .55); height: calc(var(--t) * .55); } .ma .aide .gc-vue { box-shadow: inset 0 0 0 7px #ffc62e; } .ma .aide .gc-vue::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 7px #ffc62e; z-index: 3; }
+/* l'objet perdu, dehors */
+.perdu { position: absolute; z-index: 5; display: flex; align-items: center; gap: 8px; transform: translateX(-50%); padding: 4px 16px 4px 5px; min-height: 50px; border-radius: 30px; background: #fff; border: 2.5px solid #1d2342; font-weight: 800; font-size: 18px; line-height: 1.1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; text-align: left; }
+.perdu .vue { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; background: #fff6d9; } .perdu .vue svg, .perdu .vue img { width: 100%; height: 100%; object-fit: cover; display: block; } .perdu .vue svg.dessin { fill: none; stroke: #1d2342; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .perdu.tenue { pointer-events: none; z-index: 9; cursor: grabbing; } .perdu.prise { box-shadow: 0 0 0 5px #ffc62e; }
+.perdu:not(.haute) > span:last-child { white-space: nowrap; }
+.perdu.haute { flex-direction: column; padding: 8px 10px; text-align: center; border-radius: 22px; max-width: 128px; } .perdu.haute .vue { width: 60px; height: 60px; }
+@media (min-width: 700px) and (min-height: 600px) { .perdu { font-size: 22px; } .perdu.haute { max-width: 170px; } .perdu.haute .vue { width: 84px; height: 84px; } }
+@media (prefers-reduced-motion: reduce) { .ma .gc-dessin { transition: none; } }
+
+/* ---------- la frise : une flèche, des dates, et toi au bout ---------- */
+.fr .gc-branche { border: 3px solid #1d2342; border-radius: 0; } .fr .gc-dessin > svg.ma-scene { bottom: 0; height: 100%; } .fr-epoques .gc-nom { bottom: auto; top: 6px; } .fr .ma-lampes { top: calc(var(--nom) * 1.6 + 8px); } .fr[data-sens="debout"].fr-epoques .gc-nom { left: 8px; transform: none; } .fr[data-sens="debout"] .ma-lampes { left: auto; right: 14px; top: 0; transform: none; }
+.fr-epoques[data-sens="couche"] .gc-branche + .gc-branche { margin-left: -1.5px; } .fr-epoques[data-sens="debout"] .gc-branche + .gc-branche { margin-top: -.5px; }
+.fr-date { position: absolute; z-index: 4; transform: translate(-50%, -50%); padding: 1px 9px; border-radius: 12px; background: #fff; border: 2.5px solid #1d2342; font-weight: 800; font-size: var(--nom); line-height: 1.12; text-align: center; white-space: nowrap; pointer-events: none; } .fr[data-sens="debout"] .fr-date { white-space: normal; max-width: 104px; }
+.fr-bout { position: absolute; z-index: 4; display: block; } .fr-bout svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; } .fr-bout b { position: absolute; z-index: 1; bottom: 2px; left: 50%; transform: translateX(-50%); padding: 0 .7em; border-radius: 1em; background: #ffc62e; border: 2.5px solid #1d2342; font-size: calc(var(--nom) * 1.1); line-height: 1.25; font-weight: 800; } .fr[data-sens="debout"] .fr-bout b { left: 100%; bottom: 30%; transform: none; }
+.fr-images .gc-branche { overflow: visible; border: 0; } .fr-images .gc-vue { border-radius: 14px; border: 3px solid #1d2342; background: #fff6d9; bottom: calc(var(--nom) * .7); } .fr-images .gc-dessin { overflow: hidden; border-radius: 10px; } .fr-images .gc-nom { bottom: 0; } .fr-images .gc-pleine .gc-vue { box-shadow: 0 0 0 4px #ffc62e, 0 0 18px 6px rgba(255, 210, 63, .8); }
+.ma .vide .gc-dessin { display: grid; place-items: center; background: #eef1f7; color: #8d97b3; font-weight: 800; font-size: 44px; line-height: 1; } .ma .vide .ma-lampes { display: none; }
+
+/* ---------- l'escalier : une marche porte la suivante ---------- */
+.es .gc-nom { bottom: auto; top: 0; border: 0; background: none; box-shadow: none; padding: 0; color: #1d2342; } .es .gc-vue { top: calc(var(--nom) * 1.35); } .es .gc-dessin > svg { width: 100%; height: 100%; object-fit: contain; } .es .gc-branche.ici { box-shadow: inset 0 0 0 4px #ffc62e; background: rgba(255, 255, 255, .55); }
+.es-qui { position: absolute; z-index: 2; pointer-events: none; } .es-qui svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- l'entrée, et le bas de l'écran d'une maison ---------- */
+.tuile .mini { width: min(100cqw, 176cqh); height: auto; max-height: 100cqh; flex: none; } .tuile b { text-wrap: balance; }
+@media (max-width: 480px) { [data-ecran="carte"] #bas { gap: 6px; padding-left: 4px; padding-right: 4px; } [data-ecran="carte"] #bas .gros { font-size: 16px; padding: 6px 11px; gap: 6px; } [data-ecran="carte"] #bas .gros svg { width: 21px; height: 21px; } }
+@media (orientation: landscape) and (max-height: 480px) { .tuile b { font-size: 16px; } }
+@media (min-width: 480px) { .perdu.haute { max-width: 150px; } }
+.fr[data-sens="couche"].fr-epoques .gc-astre { display: none; } .fr[data-sens="couche"].fr-epoques .gc-pleine .gc-nom { padding-right: .6em; background: #ffe27a; }
+@media (max-height: 480px) { .perdu.haute { padding: 5px 9px; gap: 3px; font-size: 16px; } .perdu.haute .vue { width: 44px; height: 44px; } }
+.ma .gc-nom.serre { white-space: normal; width: max-content; max-width: calc(100% - 6px); padding: 1px .3em; line-height: 1.02; text-align: center; border-radius: .7em; }

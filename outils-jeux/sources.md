@@ -3720,3 +3720,13 @@ Ticket K45, 28 décembre 2026. **Aucune page n’a pu être ouverte** : l’acc�
 - **Cantor, 1874 et 1891** : [la diagonale](https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument). Extrait : deux signes, des suites sans fin. Les colliers sont notre image.
 - **De mémoire, à relire** : chaque reflet entre deux miroirs perd un peu de lumière ; l’idée de Cantor a choqué certains savants.
 - Vérifié par le calcul (`jeu-notions/verifier-infini.js`) : un de plus, les doubles, les chambres sans jamais deux voyageurs, le collier absent de toute liste.
+
+## Un dessin par sens (`univers/grandes-cartes.html` : maisons, frise, escalier ; ticket E7)
+
+Lu en extraits de recherche, pas page par page.
+
+- **Les coupures de la frise** : l'écriture (il y a environ 5 200 ans), 476, 1492, 1789. C'est le découpage de l'école française : [Vikidia, Période historique](https://fr.vikidia.org/wiki/P%C3%A9riode_historique), [Schoolmouv](https://www.schoolmouv.fr/cours/les-grandes-periodes-de-l-histoire/). Certains arrêtent le Moyen Âge en 1453. C'est un choix de gens d'ici, et la page le dit : « Qui a découpé la frise ? ».
+- **Les dates des idées** (`DATES` dans `univers/grandes-cartes-liste.js`) reprennent celles de `univers/epoques.js` et de `jeu-frise`, déjà sourcées ici. Le feu : « plus de 400 000 ans », sous sa propre rubrique.
+- **La frise n'est pas à l'échelle** : la préhistoire est de loin la plus longue, et le dessin donne la même place à chaque époque.
+- **L'escalier du calcul** (compter, ajouter, multiplier, partager) est recalculé, pas cité : douze pommes, 3 × 4 = 4 + 4 + 4 = 12, 12 ÷ 3 = 4. L'ordre des marches est celui de cette histoire de pommes ; un enfant peut partager avant de savoir multiplier.
+- **Inventé ici** : les scènes des pièces, les objets à ranger, et le rangement lui-même. Une matière pourrait se découper autrement.

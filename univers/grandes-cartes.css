@@ -73,6 +73,7 @@ input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; } 
   .comparer.avec { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); }
 }
 @media (orientation: landscape) and (max-height: 480px) {
+  .comparer.avec { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2.4fr); }
   .accueil { gap: 7px; padding-bottom: 4px; } .tuile { border-radius: 18px; padding: 4px 6px; gap: 2px; border-bottom-width: 5px; } .tuile .vue { border-width: 3px; } .tuile b { font-size: 17px; } .points i { width: 11px; border-width: 1px; outline-width: 1.5px; }
   #dit { font-size: 18px; padding: 0 14px 3px; } header { padding-top: 4px; padding-bottom: 0; } .rond { width: 44px; height: 44px; } .gros { min-height: 46px; font-size: 18px; } #bas { padding: 3px 10px 5px; } .creuse { gap: 7px; padding: 9px 14px; } .creuse h2, .feuille h2 { font-size: 20px; } .creuse .rep, .feuille .rep { font-size: 18px; } .choix button { min-height: 48px; font-size: 18px; } .feuille > div { gap: 7px; } .feuille .images { height: 76px; }
 }
