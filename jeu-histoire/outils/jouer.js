@@ -219,9 +219,9 @@ const JOUER = {
     await J.attendre(n => document.querySelectorAll('#hublot .objet').length >= n, m.chercher.length, 'les objets de ' + m.id);
     await page.waitForTimeout(J.vite ? 150 : 700);
     await J.controle(m.id + '-cache');
-    const etat = () => page.evaluate(() => ({ tous: Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id), reste: Array.from(document.querySelectorAll('.a-trouver span')).map((s, k) => s.classList.contains('trouve') ? null : s.title) }));
+    const etat = () => page.evaluate(() => ({ tous: Array.from(document.querySelectorAll('#hublot .objet')).map(o => o.dataset.id), reste: Array.from(document.querySelectorAll('.a-trouver span')).map((s, k) => s.classList.contains('trouve') ? null : s.getAttribute('title')) }));
     let e = await etat();
-    const cherches = await page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(s => s.title));
+    const cherches = await page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(s => s.getAttribute('title')));
     if (cherches.length !== m.chercher.length) defaut(J.ou, 'la liste à trouver n\'a pas ' + m.chercher.length + ' objets (' + m.id + ')');
     const idDe = un => Object.keys(H.OBJETS).find(id => norm(H.OBJETS[id].un) === norm(un));
     const aTrouver = cherches.map(idDe), leurres = e.tous.filter(id => aTrouver.indexOf(id) < 0);
@@ -534,7 +534,7 @@ async function epreuves(navigateur, url) {
       await doubleSur(J, OBJ(id2)); await J.attendre(() => document.querySelectorAll('.raison').length === 3, null, 'les raisons (manche 2)');
       await J.toucher('.raison:nth-child(' + (await bonne(m2) + 1) + ')'); await J.suite();
     } else {
-      const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(s => s.title));
+      const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(s => s.getAttribute('title')));
       for (const un of ids) { const id = Object.keys(H.OBJETS).find(z => norm(H.OBJETS[z].un) === norm(un)); await doubleSur(J, OBJ(id)); }
       await J.attendre(() => !!document.querySelector('#aide-suite') || !document.querySelector('#fin').hidden, null, 'la fin de la recherche après des doubles touchers');
       if (await page.locator('#aide-suite').count()) await doubleSur(J, '#aide-suite');
@@ -627,7 +627,7 @@ async function epreuves(navigateur, url) {
     await tester('7', 'g2', 'ordre des cartes de la frise', async () => page.evaluate(() => Array.from(document.querySelectorAll('#pioche .carte')).map(c => c.dataset.id).join()));
     await J.toucher('#btn-machine'); await J.toucher('#btn-age'); J.age = '4'; await choisirAge(J);
     await tester('4', 'e2', 'place du bon habit', async () => page.evaluate(() => Array.from(document.querySelectorAll('#choix .carte')).map(c => c.dataset.id).join()));
-    await tester('4', 'p1', 'objets à chercher', async () => page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(c => c.title).sort().join()));
+    await tester('4', 'p1', 'objets à chercher', async () => page.evaluate(() => Array.from(document.querySelectorAll('.a-trouver span')).map(c => c.getAttribute('title')).sort().join()));
     await tester('4', 'p2', 'place de l\'intrus dans la scène', async m => page.evaluate(ids => { const o = Array.from(document.querySelectorAll('#hublot .objet')).find(z => ids.indexOf(z.dataset.id) >= 0); return o.dataset.id + '@' + o.getAttribute('transform'); }, m.manches.map(z => z.intrus)), 3);
     await tester('4', 'g2', 'ordre des images à ranger', async () => page.evaluate(() => Array.from(document.querySelectorAll('#pioche .carte')).map(c => c.dataset.id).join()));
   });
