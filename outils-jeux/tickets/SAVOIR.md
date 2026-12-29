@@ -63,6 +63,10 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 17. Un jeu qui a sa page `autre.html` met `avec: ['autre']`. Dans `css`, commencer chaque sélecteur par `html ` : il passe alors devant la feuille du jeu.
 18. Un mot étranger dans une phrase : `<b><span lang="de">…</span></b>`. Si l'élément juste sous la phrase porte `lang`, la phrase n'est plus vue entière. Et `lang` ne se met que sur le mot étranger, pas sur le français qui le suit.
 19. Un jeu qui fabrique ses phrases (jeu-calcul, jeu-monnaie) : les faire toutes sortir de son moteur par un petit script, puis les passer à `Langues.t` dans la page. On relit l'anglais d'un coup, et rien n'échappe au hasard du robot.
+20. Un mot étranger écrit entre accolades par le jeu (jeu-allemand, jeu-espagnol) : `{{=x}}` dans la clé, `{{x}}` à droite. Dans une clé fixe, `{gato}` s'écrit tel quel.
+21. Un jeu qui apprend le français : option `citations: true`. Ce qui est entre “ ” est alors du français, et la voix française le dit au milieu de la phrase anglaise ; un mot anglais cité prend des guillemets simples ‘ ’. Modèle : `jeu-lecture.js`.
+22. Un modèle ouvert des deux côtés (`{=a} : {=b} !`) avale les phrases voisines quand la voix les enchaîne : partir du mot lui-même, dans une boucle. Le signe : une citation longue de plusieurs phrases dans l'anglais.
+23. Le cahier d'écriture (`ecriture/`) a ses textes dans `ecriture.js` : un jeu qui l'ouvre met `avec: ['ecriture']`.
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 

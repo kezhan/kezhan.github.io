@@ -217,7 +217,7 @@
       return '<li><button type="button" class="machine' + (faite ? ' faite' : '') + (n === prochaine ? ' prochaine' : '') + '" data-etape="' + n + '"' + (libre ? '' : ' disabled') +
         ' aria-label="Machine ' + (n + 1) + ' : ' + echappe(e.titre) + (faite ? ', réussie' : libre ? '' : ', fermée : réussis d’abord la machine ' + n) + '">' +
         '<span class="num">' + (n + 1) + '</span><span class="etat">' + (faite ? I_ETOILE : libre ? '' : I_CADENAS) + '</span>' +
-        '<span class="signe">' + echappe(e.signe) + '</span><span class="nom">' + echappe(e.titre) + '</span></button></li>';
+        '<span class="signe" lang="fr">' + echappe(e.signe) + '</span><span class="nom">' + echappe(e.titre) + '</span></button></li>';
     }).join('');
     var p = $('#machines .prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
   }
@@ -284,28 +284,28 @@
     if (exo.k === 'muette') return '<div class="v-affiche">' + I_MUET + '<div class="pancarte">Une lettre ne s’entend pas</div></div>';
     if (m.son || m.ecoute) h += '<button type="button" class="ecoute" data-redire aria-label="Réécouter">' + I_SON + '</button>';
     if (m.recit) return recit(m.recit);
-    if (m.ecoute) h += '<p class="repli">' + echappe(m.cible) + '</p>';
+    if (m.ecoute) h += '<p class="repli" lang="fr">' + echappe(m.cible) + '</p>';
     if (m.son && !m.image) h += '<p class="repli">' + echappe(L.affiche('[' + m.son + ']')) + '</p>';
-    if (m.image) h += '<figure class="v-image' + (m.indice || m.trou ? ' petit' : '') + '">' + D.image(m.image) + (m.legende ? '<figcaption class="legende">' + echappe(m.legende) + '</figcaption>' : '') + '</figure>';
+    if (m.image) h += '<figure class="v-image' + (m.indice || m.trou ? ' petit' : '') + '">' + D.image(m.image) + (m.legende ? '<figcaption class="legende" lang="fr">' + echappe(m.legende) + '</figcaption>' : '') + '</figure>';
     var t = '';
-    if (m.trou) t += '<p class="v-mot">' + echappe(m.trou[0]) + '<span class="trou"></span>' + echappe(m.trou[1]) + '</p>';
-    if (m.phrase) t += '<p class="v-phrase">' + echappe(m.phrase) + '</p>';
+    if (m.trou) t += '<p class="v-mot" lang="fr">' + echappe(m.trou[0]) + '<span class="trou"></span>' + echappe(m.trou[1]) + '</p>';
+    if (m.phrase) t += '<p class="v-phrase" lang="fr">' + echappe(m.phrase) + '</p>';
     if (m.pancarte && !exo.tuiles) return '<div class="v-affiche">' + I_LOUPE + '<div class="pancarte">' + echappe(m.pancarte) + '</div></div>';
     if (m.pancarte) t += '<div class="pancarte">' + echappe(m.pancarte) + '</div>';
     if (m.indice) t += '<p class="indice">' + echappe(m.indice) + '</p>';
     return h + (t ? '<div class="v-textes">' + t + '</div>' : '');
   }
   // un petit texte à lire : *mot* en rouge, ___ pour le mot qui manque
-  function recit(t) { return '<p class="v-recit">' + echappe(t).replace(/\*([^*]+)\*/g, '<b class="fort">$1</b>').replace('___', '<span class="trou"></span>') + '</p>'; }
+  function recit(t) { return '<p class="v-recit" lang="fr">' + echappe(t).replace(/\*([^*]+)\*/g, '<b class="fort">$1</b>').replace('___', '<span class="trou"></span>') + '</p>'; }
   function vitrineFin(f) {
     var h = '', t = f.recit ? recit(f.recit) : '';
     if (f.scene) h += '<figure class="v-scene">' + D.scene(f.scene) + '</figure>';
     if (f.image) h += '<figure class="v-image">' + D.image(f.image) + '</figure>';
-    if (f.texte) t += '<p class="v-texte' + (f.barre ? ' barre' : '') + '">' + echappe(f.texte) + '</p>';
-    if (f.mot) t += '<p class="v-mot">' + echappe(f.mot[0]) + '<b class="' + (f.muet ? 'muet' : 'fort') + '">' + echappe(f.mot[1]) + '</b>' + echappe(f.mot[2]) + '</p>';
-    if (f.syllabes) t += '<p class="v-syll">' + f.syllabes.map(function (s) { return '<span>' + echappe(s) + '</span>'; }).join('') + '</p>';
-    if (f.phrase) t += '<p class="v-phrase">' + echappe(f.phrase) + '</p>';
-    if (f.legende && !f.syllabes) t += '<p class="v-legende">' + echappe(f.legende) + '</p>';
+    if (f.texte) t += '<p class="v-texte' + (f.barre ? ' barre' : '') + '" lang="fr">' + echappe(f.texte) + '</p>';
+    if (f.mot) t += '<p class="v-mot" lang="fr">' + echappe(f.mot[0]) + '<b class="' + (f.muet ? 'muet' : 'fort') + '">' + echappe(f.mot[1]) + '</b>' + echappe(f.mot[2]) + '</p>';
+    if (f.syllabes) t += '<p class="v-syll" lang="fr">' + f.syllabes.map(function (s) { return '<span>' + echappe(s) + '</span>'; }).join('') + '</p>';
+    if (f.phrase) t += '<p class="v-phrase"' + (f.recit ? '' : ' lang="fr"') + '>' + echappe(f.phrase) + '</p>';
+    if (f.legende && !f.syllabes) t += '<p class="v-legende" lang="fr">' + echappe(f.legende) + '</p>';
     if (f.note) t += '<p class="indice">' + echappe(f.note) + '</p>';
     return h + (t ? '<div class="v-textes">' + t + '</div>' : '');
   }
@@ -341,6 +341,7 @@
     son.roule(); geler(650);
     dire(exo.dit);
   }
+  // lang="fr" : les mots et les textes à lire restent en français quand la page est traduite (joueurs/langues.js) ; les consignes, les indices et le sens passent dans la langue choisie
   function caisse(genre, contenu, attributs, i) {
     return '<button type="button" class="caisse k-' + genre + ' arrive" style="--i:' + i + '" ' + attributs + '>' + contenu + '</button>';
   }
@@ -349,7 +350,7 @@
   function poseChoix(exo, c) {
     if (exo.options[0].k === 'mot' || exo.options[0].k === 'idee') c.className = 'mot';
     c.innerHTML = exo.options.map(function (o, i) {
-      var dedans = o.k === 'image' ? D.image(o.v) + '<em>' + echappe(L.mot(o.v)) + '</em>' : o.k === 'scene' ? D.scene(o.v) : '<span>' + echappe(o.v) + '</span>';
+      var dedans = o.k === 'image' ? D.image(o.v) + '<em lang="fr">' + echappe(L.mot(o.v)) + '</em>' : o.k === 'scene' ? D.scene(o.v) : '<span' + (o.k === 'idee' && !/^lien/.test(exo.id) ? '' : ' lang="fr"') + '>' + echappe(o.v) + '</span>';
       var nom = o.k === 'image' ? L.mot(o.v) : o.k === 'scene' ? 'image ' + (i + 1) : o.v;
       return caisse(o.k, dedans, 'data-opt="' + i + '" aria-label="' + echappe(nom) + '"', i);
     }).join('');
@@ -383,7 +384,7 @@
     rate(exo.aide(), 1700 + s.length * pas);
     $('#ecrous').innerHTML = ''; $('#ok').disabled = true; $('#efface').disabled = true;
     s.forEach(function (x, i) {   // Rivette montre : une frappe par syllabe
-      plusTard(function () { son.tambour(); $('#ecrous').insertAdjacentHTML('beforeend', '<i style="width:auto;border-radius:12px;padding:6px 10px 2px">' + echappe(x) + '</i>'); }, 900 + i * pas);
+      plusTard(function () { son.tambour(); $('#ecrous').insertAdjacentHTML('beforeend', '<i style="width:auto;border-radius:12px;padding:6px 10px 2px" lang="fr">' + echappe(x) + '</i>'); }, 900 + i * pas);
     });
     plusTard(videCompte, 1500 + s.length * pas);
   }
@@ -393,7 +394,7 @@
     etat.places = exo.solution.map(function () { return -1; });
     if (exo.genre === 'mot') c.className = 'mot';
     $('#casiers').innerHTML = exo.solution.map(function (s, k) { return '<button type="button" class="casier" data-casier="' + k + '" aria-label="Casier ' + (k + 1) + ', vide"></button>'; }).join('');
-    c.innerHTML = exo.tuiles.map(function (t, i) { return caisse(exo.genre === 'lettre' ? 'lettre' : exo.genre, '<span>' + echappe(t) + '</span>', 'data-tuile="' + i + '"', i); }).join('');
+    c.innerHTML = exo.tuiles.map(function (t, i) { return caisse(exo.genre === 'lettre' ? 'lettre' : exo.genre, '<span lang="fr">' + echappe(t) + '</span>', 'data-tuile="' + i + '"', i); }).join('');
   }
   function majCasier(k) {
     var exo = etat.exo, el = $('[data-casier="' + k + '"]'), i = etat.places[k];
@@ -423,7 +424,7 @@
   /* la lettre muette : on touche une lettre du mot */
   function poseMuette(exo, c) {
     c.className = 'lettres';
-    c.innerHTML = exo.mot.split('').map(function (x, j) { return caisse('lettreMot', '<span>' + echappe(x) + '</span>', 'data-lettre="' + j + '" aria-label="lettre ' + echappe(x) + ', numéro ' + (j + 1) + '"', j); }).join('');
+    c.innerHTML = exo.mot.split('').map(function (x, j) { return caisse('lettreMot', '<span lang="fr">' + echappe(x) + '</span>', 'data-lettre="' + j + '" aria-label="lettre ' + echappe(x) + ', numéro ' + (j + 1) + '"', j); }).join('');
   }
   function toucheLettre(el) {
     var exo = etat.exo, j = +el.dataset.lettre;
@@ -438,7 +439,7 @@
     c.innerHTML = '<button type="button" id="ok" class="action" disabled>Vérifier</button>';
     var bacs = exo.bacs || [['s', 'sss', 'le s fait sss'], ['z', 'zzz', 'le s fait zzz']];
     $('#vitrine').innerHTML = exo.cartes.map(function (ca, k) {
-      return '<div class="carte arrive" style="--i:' + k + '" data-carte="' + k + '"><b>' + (ca.vu ? echappe(ca.vu[0]) + '<u>' + ca.vu[1] + '</u>' + echappe(ca.vu[2]) : echappe(ca.mot).replace(/s+/, '<u>$&</u>')) + '</b><div>' +
+      return '<div class="carte arrive" style="--i:' + k + '" data-carte="' + k + '"><b lang="fr">' + (ca.vu ? echappe(ca.vu[0]) + '<u>' + ca.vu[1] + '</u>' + echappe(ca.vu[2]) : echappe(ca.mot).replace(/s+/, '<u>$&</u>')) + '</b><div>' +
         bacs.map(function (b) { return '<button type="button" data-bac="' + b[0] + '" aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : ' + (b[2] || b[1]) + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }

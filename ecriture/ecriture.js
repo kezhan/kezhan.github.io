@@ -126,7 +126,7 @@
   function changeSon() { var b = boutonSon(); if (b) b.click(); sonIci = b ? son() : !sonIci; if (!son()) tais(); return son(); }
   function tais() { parle++; try { if (disque) disque.pause(); if (synth) synth.cancel(); } catch (e) { } }
   function voix(lg) { var l = [], v = VOIX[lg]; try { l = synth.getVoices() || []; } catch (e) { } l = l.filter(function (x) { return String(x.lang || '').toLowerCase().replace('_', '-').indexOf(lg) === 0 && !/hk|tw/i.test(x.lang); }); return l.filter(function (x) { return x.lang.replace('_', '-') === v; })[0] || l[0] || null; }
-  function saitDire(lg) { if (!synth || !window.SpeechSynthesisUtterance) return false; var n = 0; try { n = (synth.getVoices() || []).length; } catch (e) { } return !n || !!voix(lg); }      // on ne fait pas lire de l'allemand par une voix française
+  function saitDire(lg) { if (!synth || !window.SpeechSynthesisUtterance) return false; if (lg === 'fr' && window.Langues && Langues.active) return true; var n = 0; try { n = (synth.getVoices() || []).length; } catch (e) { } return !n || !!voix(lg); }      // on ne fait pas lire de l'allemand par une voix française
   function dis(l) {      // l : [[texte, langue, enregistrement], …] ; l'un après l'autre
     tais(); if (!son() || document.hidden) return; var moi = parle, i = 0;
     (function suivant() {
