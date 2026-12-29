@@ -78,7 +78,7 @@ function dire(t, garde = true) {
   if (!Son.actif || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/[\u00a0\u202f]/g, ' '));
+    const net = t.replace(/[«»]/g, '').replace(/[\u00a0\u202f]/g, ' '), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(t, net) : net);      // Langues.dit : une autre langue retrouve la phrase écrite, guillemets compris
     u.lang = 'fr-FR'; u.rate = .95;
     const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
     if (v) u.voice = v;

@@ -36,7 +36,7 @@ function dire(l) {
   l.forEach(function (x) {
     if (!x.t) return;
     try {
-      var u = new SpeechSynthesisUtterance(x.t.replace(/[«»]/g, '').replace(/\s+/g, ' ').trim()); u.lang = x.l || 'fr-FR'; var v = voix(u.lang); if (v) u.voice = v;
+      var net = x.t.replace(/[«»]/g, '').replace(/\s+/g, ' ').trim(), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(x.t, net) : net); u.lang = x.l || 'fr-FR'; var v = voix(u.lang); if (v) u.voice = v;
       u.rate = .93; u.pitch = x.q ? EN.QUI[x.q].voix : 1.05;
       u.onstart = function () { if (moi !== tour) return; $$('.dite').forEach(function (e) { e.classList.remove('dite'); }); if (x.e && x.e.isConnected) x.e.classList.add('dite'); };
       u.onend = function () { if (moi === tour && x.e) x.e.classList.remove('dite'); };
@@ -51,8 +51,9 @@ function bulle(x, y, r, dessin, px, py, qui) {
     '<path d="M' + (x - r * .62) + ',' + (y + r * .72) + ' a' + r * .5 + ',' + r * .5 + ' 0 0 1 ' + -r * .36 + ',' + -r * .86 + ' a' + r * .56 + ',' + r * .56 + ' 0 0 1 ' + r * .6 + ',' + -r * .76 + ' a' + r * .62 + ',' + r * .5 + ' 0 0 1 ' + r * .92 + ',' + r * .06 + ' a' + r * .52 + ',' + r * .52 + ' 0 0 1 ' + r * .44 + ',' + r * .8 + ' a' + r * .48 + ',' + r * .48 + ' 0 0 1 ' + -r * .46 + ',' + r * .76 + 'Z"/>' + LI.objet(dessin, x - r * .56, y - r * .62, Math.round(r * 1.14)) + '</g>';
 }
 function parole(x, y, lignes, v) {
+  if (window.Langues && Langues.t) lignes = lignes.map(function (t) { return Langues.t(t); });      // traduites avant d’être mesurées : la bulle a la taille de ses mots
   var l = Math.max.apply(null, lignes.map(function (t) { return t.length; })) * 15.5 + 40, h = lignes.length * 33 + 22, g = Math.max(v[0] + 8, Math.min(v[0] + v[1] - l - 8, x - l / 2)), px = Math.max(g + 30, Math.min(g + l - 30, x));
-  return '<g class="parole"><path d="M' + (px - 13) + ',' + (y - 3) + ' L' + px + ',' + (y + 24) + ' L' + (px + 13) + ',' + (y - 3) + 'Z"/><rect x="' + g + '" y="' + (y - h) + '" width="' + l + '" height="' + h + '" rx="24"/>' + lignes.map(function (t, i) { return '<text x="' + (g + l / 2) + '" y="' + (y - h + 39 + i * 33) + '" text-anchor="middle">' + esc(t) + '</text>'; }).join('') + '</g>';
+  return '<g class="parole"><path d="M' + (px - 13) + ',' + (y - 3) + ' L' + px + ',' + (y + 24) + ' L' + (px + 13) + ',' + (y - 3) + 'Z"/><rect x="' + g + '" y="' + (y - h) + '" width="' + l + '" height="' + h + '" rx="24"/>' + lignes.map(function (t, i) { return '<text x="' + (g + l / 2) + '" y="' + (y - h + 39 + i * 33) + '" text-anchor="middle" translate="no">' + esc(t) + '</text>'; }).join('') + '</g>';
 }
 /* o : { moi: personnage du joueur, pense: { personnage: dessin }, fixe: 1 pour une vignette } */
 function dessine(h, s, o) {

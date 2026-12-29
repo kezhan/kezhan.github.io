@@ -108,7 +108,7 @@ async function seTromper(page, type, nom) {
     for (const i of assis) { const a = await J(page, 'i => { var a = J.choix[i]; return [a.x, a.y - 30]; }', i); await toucher(page, a[0], a[1]); await attendre(page, i => window.__ponts.jeu().choix[i].etat === 'barge', i); }
   } else if (type === 'balance' || type === 'pont') {
     await page.click('#tester'); await attendre(page, n => window.__ponts.etat().erreurs > n && !window.__ponts.etat().essai && window.__ponts.etat().phase !== 'essai' && window.__ponts.etat().phase !== 'retour', avant);
-    const msg = await page.textContent('#texte'), consigne = await J(page, '() => J.niv.consigne');
+    const msg = await page.evaluate(() => document.getElementById('texte').textContent), consigne = await J(page, '() => J.niv.consigne');
     note(msg && msg !== consigne, nom + ' : l’échec est expliqué (« ' + msg + ' »)'); await voir(page, nom + '-' + type + '-echec', true);
     await page.click('#indice'); await page.waitForTimeout(300); await voir(page, nom + '-' + type + '-indice', true);
   }
@@ -186,7 +186,7 @@ async function libre(page, age, capt) {
   } else {
     await resoudre(page, 'pont'); if (capt) { await page.waitForTimeout(2500); await voir(page, '7ans-libre-essai'); }
     await attendre(page, () => window.__ponts.etat().ecran === 'bravo', null, 150000); if (capt) { await page.waitForTimeout(500); await voir(page, '7ans-libre-bravo'); }
-    const t = await page.textContent('#bravoTitre'); note(/véhicules sont passés|Incassable/.test(t), '7 ans, chantier libre : « ' + t + ' »');
+    const t = await page.evaluate(() => document.getElementById('bravoTitre').textContent); note(/véhicules sont passés|Incassable/.test(t), '7 ans, chantier libre : « ' + t + ' »');
   }
   await page.click('#maison'); await page.waitForSelector('#carte:not([hidden])'); await page.click('#changer'); await page.waitForSelector('#accueil:not([hidden])');
 }
@@ -261,10 +261,10 @@ async function voix(nav) {
     note(ok, 'voix, ' + quoi + ' : ' + (await page.evaluate(() => window.__dit.slice(-3).join(' / ')))); await page.evaluate(() => { window.__dit = []; });
   };
   const redire = async (re, quoi) => { await page.click('#redire'); await entendre(re, quoi + ' se réécoute'); };
-  await page.click('.age[data-age="4"]'); await entendre(/caillou rouge/, 'la carte'); await redire(/caillou rouge/, 'la carte'); await voir(page, 'voix-carte');
-  await page.click('#pierres button.ici'); await entendre(/Touche une planche/, 'la consigne'); await redire(/Touche une planche/, 'la consigne');
-  await seTromper(page, 'planche', 'voix'); await entendre(/Trop (longue|courte)/, 'l’erreur');
-  await resoudre(page, 'planche'); await entendre(/Bravo.*bouton vert/, 'le bravo'); await redire(/bouton vert/, 'le bravo'); await voir(page, 'voix-bravo');
+  await page.click('.age[data-age="4"]'); await entendre(/caillou rouge|red stone/, 'la carte'); await redire(/caillou rouge|red stone/, 'la carte'); await voir(page, 'voix-carte');
+  await page.click('#pierres button.ici'); await entendre(/Touche une planche|Touch a plank/, 'la consigne'); await redire(/Touche une planche|Touch a plank/, 'la consigne');
+  await seTromper(page, 'planche', 'voix'); await entendre(/Trop (longue|courte)|Too (long|short)/, 'l’erreur');
+  await resoudre(page, 'planche'); await entendre(/(Bravo.*bouton vert|Well done.*green button)/, 'le bravo'); await redire(/bouton vert|green button/, 'le bravo'); await voir(page, 'voix-bravo');
   await page.click('#son'); note(await page.evaluate(() => window.__dit.indexOf('[stop]') >= 0), 'voix : couper le son la fait taire');
   await page.evaluate(() => { window.__dit = []; }); await page.click('#suivant'); await page.waitForTimeout(1200);
   note(await page.evaluate(() => window.__dit.every(t => t === '[stop]')), 'voix : son coupé, rien n’est dit');

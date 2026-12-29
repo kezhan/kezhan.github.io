@@ -90,7 +90,7 @@ function dire(t) {
   if (memo.muet || !window.speechSynthesis || !t) return;
   try {
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(t).replace(/[«»]/g, ''));
+    var net = String(t).replace(/[«»]/g, ''), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(t, net) : net);      // Langues.dit : la voix d’une autre langue retrouve la phrase écrite, guillemets compris
     u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = .9; u.pitch = 1.08;
     speechSynthesis.speak(u);
   } catch (e) {}
