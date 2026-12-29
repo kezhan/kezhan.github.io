@@ -89,7 +89,7 @@
     if (memo.muet || !window.speechSynthesis || !txt) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(pourVoix(txt));
+      var lu = pourVoix(txt), u = new SpeechSynthesisUtterance(window.Langues ? window.Langues.dit(txt, lu) : lu);
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
@@ -947,7 +947,7 @@
   T.transvaser = {
     init: function () { return { pots: [0, 0], vus: [0, 0], n: 0, jet: null }; },
     vue: function (S, w, h, d) {
-      var m = marge(w, h), r = borne(h * 0.07, 23, 36), hm = h - 2 * m - 2 * r - 50, l = Math.min(w * 0.27, 200, hm * 0.7), y = h - m - 2 * r - 18, mx = Math.max(d.pots[0], d.pots[1]), s = tapis(w, h, y - 6), f = borne(l * 0.17, 13, 26);
+      var m = marge(w, h), r = borne(h * 0.07, 23, 36), hm = h - 2 * m - 2 * r - 62, l = Math.min(w * 0.27, 200, hm * 0.7), y = h - m - 2 * r - 18, mx = Math.max(d.pots[0], d.pots[1]), s = tapis(w, h, y - 6), f = borne(l * 0.17, 13, 26);
       [0, 1].forEach(function (i) {
         var x = w * (i ? 0.74 : 0.26), hh = hm * (0.25 + 0.75 * d.pots[i] / mx);
         s += D.bocal(x, y, l, hh, S.vus[i] / d.pots[i] * 0.94);

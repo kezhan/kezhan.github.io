@@ -78,7 +78,7 @@
     }
   };
   // un texte à droite, sur une ou deux lignes selon la place
-  function deux(x, y, t, s, pas, etroit) { var l = [s], max = etroit ? 25 : 60; if (s.length > max && pas > t * 2.1) { var c = s.lastIndexOf(' ', Math.ceil(s.length / 2) + 4); l = [s.slice(0, c), s.slice(c + 1)]; } if (s.length > max && l.length < 2) t *= max / s.length; return l.map(function (q, i) { return txt(x, y + t * .34 + (i - (l.length - 1) / 2) * t * 1.05, t, q, 'end'); }).join(''); }
+  function deux(x, y, t, s, pas, etroit) { if (window.Langues) s = window.Langues.t(s); var l = [s], max = etroit ? 25 : 60; if (s.length > max && pas > t * 2.1) { var c = s.lastIndexOf(' ', Math.ceil(s.length / 2) + 4); l = [s.slice(0, c), s.slice(c + 1)]; } if (s.length > max && l.length < 2) t *= max / s.length; return l.map(function (q, i) { return txt(x, y + t * .34 + (i - (l.length - 1) / 2) * t * 1.05, t, q, 'end').replace('<text', '<text translate="no"'); }).join(''); }
   function scene() { if (!f) return; var b = boite(); peindre(SCENE[sorte](b[0], b[1]), b[0], b[1]); }
   if (window.ResizeObserver) new ResizeObserver(scene).observe($('scene')); addEventListener('resize', scene);
 
