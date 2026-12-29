@@ -1,5 +1,8 @@
 /* Le Luxembourg en vrai : six lieux. Echternach : la Mesure = Temperance, la souris = it. campus = campus ; cour = playground ; miettes = crumbs ; décor = set ; le renard et l’éléphanteau = it. */
 Langues.textes('en', 'jeu-3d-luxembourg', {
+  "pages = feuilles × 2": "pages = leaves × 2",
+  "espaces = ouvertures − 1": "spaces = openings − 1",
+  "Sept secrets t’attendent.": "Seven secrets are waiting for you.",
   "Aujourd’hui": "Today",
   "Aujourd’hui.": "Today.",
   "C’est la première.": "It is the first one.",
@@ -30,8 +33,8 @@ Langues.textes('en', 'jeu-3d-luxembourg', {
   "La Mesure": "Temperance",
   "Allemagne": "Germany",
   "La place": "The square",
-  "Pied gauche": "Left foot",
-  "Pied droit": "Right foot",
+  "← Pied gauche": "← Left foot",
+  "Pied droit →": "Right foot →",
   "sud": "south",
   "nord": "north",
   "été : {n}°": "summer: {n}°",
