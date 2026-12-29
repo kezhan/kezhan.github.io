@@ -1,0 +1,22 @@
+{
+ "jeu": "jeu-zoom",
+ "vu": "2026-12-29",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "On voit de ses yeux que la ville est dans le pays, le pays sur la Terre, la Terre dans la galaxie, et les vrais volcans se rangent tout seuls sur des lignes.",
+ "parent": "À 4 ans, laissez-le tirer le curseur et nommez ce que l’on voit. Aucun nombre n’est à retenir.",
+ "ensemble": [
+  "Poser une balle de golf et, à cinq mètres, un grain de sable : le Soleil et la Terre",
+  "Cacher la Lune avec le petit doigt"
+ ],
+ "defauts": []
+}

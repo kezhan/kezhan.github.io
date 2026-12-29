@@ -143,5 +143,6 @@ window.AVEC_LISTE = {
 "jeu-village": {"4":"ensemble","7":"cote"},
 "jeu-ville": {"4":"ensemble","7":"seul","9":"seul"},
 "jeu-vivant": {"4":"cote","7":"cote"},
+"jeu-zoom": {"4":"cote","7":"seul","9":"seul"},
 "partitions": {"4":"ensemble","7":"cote"}
 };
