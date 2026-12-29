@@ -3775,3 +3775,12 @@ Lu en extraits de recherche, pas page par page.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+
+## La ville ouverte (`jeu-ville/` ; ticket D18)
+
+- **Les plans de Luxembourg et de Paris** (rues, bâtiments, eau, arbres, ponts) : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL. L’attribution est écrite à l’écran, dans le jeu.
+- **Les bâtiments en 3D et le relief de Luxembourg** : Administration du cadastre et de la topographie (ACT), données ouvertes de l’État, licence CC0.
+- **Le relief de Paris** : tuiles Terrarium (Terrain Tiles, registre de données ouvertes d’AWS). Leurs sources et leur attribution : [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Les gestes** (marcher, courir, sauter, s’asseoir) : KayKit Adventurers 1.0, de Kay Lousberg, licence CC0.
+- **Les nombres des défis** sont calculés, pas recopiés : 23 personnes, 253 paires, 50,7 % ; un centime doublé vaut 5 368 709,12 € le trentième jour ; une feuille de 0,1 mm pliée 42 fois, 439 805 km ; le test médical, 1,96 %.
+- **Simplifié** : les façades sont dessinées d’après la hauteur et l’usage, ce ne sont pas des photos ; les portes des maisons à jeux, les passants et leurs phrases sont inventés. Les savants qui parlent disent des phrases inventées, jamais des citations.
