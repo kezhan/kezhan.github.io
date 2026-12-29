@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the map really knows about driving in the two cities: car parks, traffic lights, stop and give-way signs, one-way streets, speed limits.
+"""What the map really knows about driving in the two cities: car parks, traffic lights, stop and give-way signs, one-way streets, speed limits, and what stands on the pavements (benches, bins, letter boxes…).
 
   pip install --target /tmp/py shapely pyarrow ; export PYTHONPATH=/tmp/py
   python3 jeu-ville/outils/code-route.py luxembourg DIR & python3 jeu-ville/outils/code-route.py paris DIR ; wait        (one minute) writes DIR/ID-code.json
@@ -10,6 +10,7 @@ import sys, os, json, math, re, collections, concurrent.futures as F
 R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R + '/../../outils-jeux/lieux')
 source = open(R + '/../../outils-jeux/lieux/extraire.py', encoding='utf8').read().rsplit('\nmain()', 1)[0]; exec(compile(source, 'extraire.py', 'exec'))
 LIEUX = {'luxembourg': (6.1215, 49.6065, 6.1390, 49.6148), 'paris': (2.3300, 48.8515, 2.3540, 48.8630)}
+MEUBLES = ('bench', 'waste_basket', 'recycling', 'post_box', 'fire_hydrant', 'bollard', 'bus_stop', 'drinking_water')      # what really stands on the pavement
 version = sorted(lister('release/', 'dossier'))[-1]; sortie = {'source': 'Overture Maps ' + version.split('/')[1] + ', © OpenStreetMap contributors, ODbL'}
 
 
@@ -20,11 +21,12 @@ def prendre(t, B):
 
 for nom, B in [(sys.argv[1], LIEUX[sys.argv[1]])]:
     X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kz = 111195; kx = 111320 * math.cos(math.radians(Z0)); vus = collections.Counter()
-    pt = lambda c: [round((c[0] - X0) * kx, 1), round((Z0 - c[1]) * kz, 1)]; q = {'parkings': [], 'signes': [], 'rues': []}
+    pt = lambda c: [round((c[0] - X0) * kx, 1), round((Z0 - c[1]) * kz, 1)]; q = {'parkings': [], 'signes': [], 'rues': [], 'meubles': []}
     for t in ('base/infrastructure', 'base/land_use'):
         for g, p in prendre(t, B):
             c = p.get('class') or ''; vus[c] += 1
             if c in ('parking', 'parking_space', 'parking_entrance', 'charging_station', 'bicycle_rental', 'car_sharing'): m = g.centroid; q['parkings'].append([*pt((m.x, m.y)), c])
+            elif c in MEUBLES and g.geom_type == 'Point': q['meubles'].append([*pt((g.x, g.y)), c])
             elif c in ('traffic_signals', 'stop', 'give_way', 'stop_sign'): m = g.centroid; q['signes'].append([*pt((m.x, m.y)), c])
     for g, p in prendre('transportation/segment', B):
         if p.get('subtype') != 'road' or g.geom_type != 'LineString': continue

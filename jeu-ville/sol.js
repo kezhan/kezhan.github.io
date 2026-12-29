@@ -21,6 +21,7 @@ export function Sol(v) {
   const sur = (x, z, y) => { for (const p of v.ponts) if (dedans(p, x, z) && abs(tablier(p, x, z) - y) < 1.4) return p; return null; };
   const ouvert = (x, z) => { const c = case_(x, z); return c > 0 && c < 4; };
   function passe(x, z, y, x2, z2, r = .35, pente = 1.5) {
+    if (v.gene && v.gene(x2, z2, min(r, .8))) return false;      // a parked car
     if (!(ouvert(x2 + r, z2) && ouvert(x2 - r, z2) && ouvert(x2, z2 + r) && ouvert(x2, z2 - r))) return false;
     const d = hypot(x2 - x, z2 - z) || 1e-6, u = (x2 - x) / d, w = (z2 - z) / d, e = max(d, 1.2), y2 = haut(x + u * e, z + w * e, y); if (y === undefined) y = haut(x, z); return abs(y2 - y) <= pente * e + (case_(x2, z2) === 2 ? 1 : .25);
   }

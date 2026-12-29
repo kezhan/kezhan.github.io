@@ -42,6 +42,18 @@ export const FAUTES = {
   gauche: 'Ici, on roule à droite. À gauche, on rencontre des gens, et de face.',
   trottoir: 'Le trottoir est aux piétons. Ils y tiennent beaucoup.'
 };
+// in the open city: nobody brakes for you
+export const RUE = {
+  feu: 'Le feu était rouge ! Ceux de l’autre rue avaient le vert : ils ne t’attendaient pas.', stop: 'Au stop, les roues s’arrêtent vraiment. Tu es passé sans t’arrêter.', cedez: 'Quelqu’un arrivait. La pointe en bas, c’est : après toi, je t’en prie.', sens: 'C’est un sens interdit. En face, ils ont tous le droit d’être là. Toi, non.',
+  dit: { stop: 'Un stop : on s’arrête vraiment, on regarde, puis on part.', cedez: 'Cédez le passage : ralentis, et regarde qui arrive.' }
+};
+export const MOTIFS = { feu: 'Un feu rouge brûlé', stop: 'Un stop pas respecté', cedez: 'Une priorité oubliée', sens: 'Un sens interdit', vite: 'Trop vite en voiture', gauche: 'Conduite à gauche', trottoir: 'Une voiture sur le trottoir' };
+export const ZONE = {
+  q: 'Tu veux conduire pour de vrai ? Avec le code, un feu rouge oublié coûte un point. La première fois, je préviens seulement.',
+  partout: ['Partout', 'Le code compte dans toute la ville.', 'Le code compte partout. Regarde bien les feux !'], quartiers: ['Dans certains quartiers', 'Il compte seulement près des grands P bleus.', 'Le code compte près des grands P bleus. Ailleurs, on roule librement.'], jamais: ['Nulle part', 'On roule librement. Aucun point perdu.', 'Conduite libre : aucun point perdu. Les autres voitures, elles, s’arrêtent au rouge.'],
+  entre: 'Ici, le code compte.', sort: 'Ici, conduite libre.', averti: 'La première fois, je préviens seulement.', carnet: 'Une erreur de plus au carnet. 150 mètres bien conduits l’effacent.', point: 'Un point de moins.',
+  vrai: 'Vrais, d’après la carte : les carrefours à feux, les sens uniques et les limites de vitesse. La carte connaît très peu de stops et de cédez-le-passage : nous en avons ajouté.'
+};
 // said on the way
 export const DITS = {
   orange: 'Orange : on s’arrête.', rouge: 'Rouge. On attend à la ligne.', vert: 'Vert ! On regarde, et on y va.', avance: 'Avance encore un peu, jusqu’à la ligne blanche.', pieton: 'Quelqu’un traverse : laisse passer.', libre: 'La voie est libre. On y va !', regarde: 'Bien arrêté. Quelqu’un vient ? Attends qu’il passe.', vient: 'Quelqu’un arrive : à lui de passer.', ralentis: 'École : descends sous 30.',

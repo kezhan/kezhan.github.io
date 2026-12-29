@@ -2,25 +2,28 @@
  *   const auto = conduite(h)      h: what jeu.js lends (its place, its car, its card, its voice)
  * mode: '' not driving here ; 'libre' ; 'lecon' ; 'frein' (the braking trial) ; 'copilote' (Agathe drives, the child tells her what it sees) */
 import { THREE, V, borne } from '../joueurs/promenade3d.js';
-import { voiture } from './monde.js?v=2';
+import { voiture } from './autos.js?v=1';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote } from './code.js?v=1';
-import { VOITURES, LECONS, VELO, FAUTES, DITS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=1';
+import { VOITURES, LECONS, VELO, FAUTES, DITS, RUE, ZONE, MOTIFS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=2';
+import { carrefours, gendarme, arret, compte as enZone } from './regles.js?v=1';
+import { decor as rueVivante } from './decor.js?v=1';
 const { sin, cos, abs, min, max, round, floor, hypot, atan2, PI, random } = Math, $ = i => document.getElementById(i), hasard = l => l[floor(random() * l.length)];
 const script = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = s.onerror = () => r(); document.head.appendChild(s); });
 const adresse = (s, w = 256, h = 256) => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));
 
 export function conduite(h) {
   const { J, Son, M, garder, dire, carte, bouton, fermer, joueur } = h; M.code = M.code && typeof M.code === 'object' ? M.code : {}; const K = M.code; K.ok = K.ok || {}; K.vues = K.vues || {};
-  let pris1 = null, R = null, S = null, ville = null, pays = 'lu', st = [], lieux = null, loc = null, livre = carnet(), mode = '', L = null, sc = null, B = null, corps = null, decor = null, signes = null, cl = '', pied = false, secours = null, arriere = 0, suite = null, essai = null, voieL = null, tVoie = 0, hint = 0, doux = {}, blink = 0, tours = 0, prets = {}, mesures = [], dernier = '', capC = 0;
+  let C = null, G = null, D = null, tRue = 0, prevenu = {}, vuFeu = '', dedansZone = null, tapis = false, pris1 = null, R = null, S = null, ville = null, pays = 'lu', st = [], lieux = null, loc = null, livre = carnet(), mode = '', L = null, sc = null, B = null, corps = null, decor = null, signes = null, cl = '', pied = false, secours = null, arriere = 0, suite = null, essai = null, voieL = null, tVoie = 0, hint = 0, doux = {}, blink = 0, tours = 0, prets = {}, mesures = [], dernier = '', capC = 0;
   const lesDessins = () => prets.d || (prets.d = window.Dessins ? Promise.resolve() : script('../jeu-route/dessins.js')), lesMissions = () => prets.m || (prets.m = joueur && J && !window.Missions ? script('../joueurs/missions.js?v=7') : Promise.resolve());
   const libres = () => !joueur || !J ? null : window.Missions && Missions.libre ? Missions.libre(joueur.id) : J.compte(joueur.id).solde, agathe = (stop, o) => carte(Object.assign({ nom: 'Agathe', portrait: adresse(Dessins.agente(stop ? 'stop' : ''), 120, 130) }, o));
   const suivi = () => { if (loc) K.loc = { v: loc.v, prix: loc.prix, gage: loc.gage, fautes: livre.fautes, j: joueur ? joueur.id : '' }; else delete K.loc; garder(); };
 
   // ---------- things to put in the street
+  const panneauDe = id => /^v\d/.test(id) ? Dessins.panneau('trente').replace(/>30</, '>' + id.slice(1) + '<') : Dessins.panneau(id);
   const dessin = {}; function image(id) {      // a road sign, front and back: always the drawings of jeu-route
     if (dessin[id]) return dessin[id]; const f = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }), i = new Image();
-    i.onload = () => f.forEach((t, k) => { const g = t.image.getContext('2d'); g.drawImage(i, 0, 0, 256, 256); if (k) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#8b9299'; g.fillRect(0, 0, 256, 256); } t.needsUpdate = true; }); i.src = adresse(Dessins.panneau(id)); return (dessin[id] = f);
+    i.onload = () => f.forEach((t, k) => { const g = t.image.getContext('2d'); g.drawImage(i, 0, 0, 256, 256); if (k) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#8b9299'; g.fillRect(0, 0, 256, 256); } t.needsUpdate = true; }); i.src = adresse(panneauDe(id)); return (dessin[id] = f);
   }
   const uni = c => new THREE.MeshLambertMaterial({ color: c }), poteau = (g, l = 2.6) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, l, 10), uni('#8b9299')); p.position.y = l / 2; p.userData.garde = false; g.add(p); };
   function signe(id, [x, z, cap], ou = decor, haut = 2.75, t = 1.15) { const g = new THREE.Group(); poteau(g, haut); image(id).forEach((m, k) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(t, t), new THREE.MeshBasicMaterial({ map: m, transparent: true, alphaTest: .4 })); p.position.set(0, haut, k ? -.07 : .07); p.rotation.y = k ? PI : 0; g.add(p); }); g.position.set(x, S.haut(x, z), z); g.rotation.y = cap + PI; ou.add(g); return g; }
@@ -44,18 +47,19 @@ export function conduite(h) {
   let acteur = null; const appeler = (n, geste) => { const G = decor, id = sc || B; return passant(n).then(p => { if (decor !== G || (sc || B) !== id) return; acteur = p; p.objet.visible = true; G.add(p.objet); if (geste) p.geste(geste); }).catch(() => 0); };
 
   // ---------- a city: its stations
-  async function arriver(v, s, id) { ville = v; S = s; R = null; lieux = null; st = []; decor = new THREE.Group(); signes = new THREE.Group(); ville.scene.add(decor, signes); mode = ''; L = sc = B = null; corps = null; pays = id === 'paris' ? 'fr' : 'lu'; let q = {}; try { const r = await fetch(new URL('villes/' + id + '-code.json?v=1', import.meta.url)); if (r.ok) q = await r.json(); } catch (e) { /* the streets without their limits */ } if (ville !== v) return; R = reseau(v.v, q); v.sens(q.s); st = stations(R, s); await lesDessins(); if (ville !== v || !window.Dessins) { st = window.Dessins ? st : []; return; }
+  async function arriver(v, s, id) { ville = v; S = s; R = null; lieux = null; st = []; decor = new THREE.Group(); signes = new THREE.Group(); ville.scene.add(decor, signes); mode = ''; L = sc = B = null; corps = null; C = G = D = null; pays = id === 'paris' ? 'fr' : 'lu'; let q = {}; try { const r = await fetch(new URL('villes/' + id + '-code.json?v=1', import.meta.url)); if (r.ok) q = await r.json(); } catch (e) { /* the streets without their limits */ } if (ville !== v) return; R = reseau(v.v, q); v.sens(q.s); st = stations(R, s); await lesDessins(); if (ville !== v || !window.Dessins) { st = window.Dessins ? st : []; return; }
+      C = carrefours(R, s); G = gendarme(C); D = v.decor = rueVivante(v, { R, C, st, meubles: q.meubles, image, leger: h.leger }); v.v.gene = D.gene; v.arret((i, d, x) => arret(C, i, d, x, tRue)); ville.revoirOmbre();
       st.forEach((p, i) => { signe('parking', [p.x, p.z, p.cap], signes, 3.1, 1.5); const k = [-cos(p.cap), sin(p.cap)], f = [sin(p.cap), cos(p.cap)], b = bicyclette(['#3fa66a', '#e2543b', '#2f8fd0'][i % 3]), x = p.x - f[0] * 1.5, z = p.z - f[1] * 1.5; if (S.passe(p.x, p.z, undefined, x, z, .4)) { b.position.set(x, S.haut(x, z), z); b.rotation.y = p.cap + .25; signes.add(b); } const a = p.voie; marque([[a[0] - k[0] * 1.15 - f[0] * 2.5, a[1] - k[1] * 1.15 - f[1] * 2.5], [a[0] - k[0] * 1.02 - f[0] * 2.5, a[1] - k[1] * 1.02 - f[1] * 2.5], [a[0] - k[0] * 1.15 + f[0] * 2.5, a[1] - k[1] * 1.15 + f[1] * 2.5], [a[0] - k[0] * 1.02 + f[0] * 2.5, a[1] - k[1] * 1.02 + f[1] * 2.5]], '#f6c21c', signes); }); }
   const A = {
     get conduit() { return mode; }, get pris() { return !!loc; }, get etat() { return { mode, loc, fautes: livre.fautes.slice(), lecon: L && L.id, sc, B, st, cl, ok: K.ok, dernier, lieux, secours: !!secours, L, acteur: acteur && [acteur.objet.position.x, acteur.objet.position.z] }; },
     ville(v, s, id) { return (A.pret = arriver(v, s, id)); },
     // the yellow button: a station on foot, or on the way back
     proche(pos) { if (!R || !window.Dessins || mode && mode !== 'libre') return null; for (const p of st) { if (p === pris1 && hypot(p.voie[0] - pos.x, p.voie[1] - pos.z) > 25) pris1 = null; if (mode && p === pris1) continue; if (mode === 'libre' ? hypot(p.voie[0] - pos.x, p.voie[1] - pos.z) < 8 : !h.enAuto && hypot(p.x - pos.x, p.z - pos.z) < 3.6) return { t: mode ? 'Rendre la voiture' : 'Les voitures', f: () => mode ? rendre(p) : station(p), station: p }; } return null; },
-    lieux: () => st, mini(pt) { st.forEach(p => pt(p.x, p.z, '#1456a6', 9)); }, aller: q => aller(q),
+    lieux: () => st, mini(pt, cercle) { if (zone() === 'quartiers' && cercle) st.forEach(p => cercle(p.x, p.z));  st.forEach(p => pt(p.x, p.z, '#1456a6', 9)); }, aller: q => aller(q),
     bouton() { if (mode) programme(); else if (loc) reprendre(); else return false; return true; }, monte: () => loc && reprendre(), descendre, station, rendre, prendre, lecon, libreRoute, passager, questions, programme, dis, clignote,
     // the page was closed with a car in the street, or a deposit was left behind
     async retour() { await A.pret; if (!R) return; const o = K.loc; if (!joueur) { if (o && o.gage) { delete K.loc; garder(); } } if (o && o.j === (joueur ? joueur.id : '') && VEHICULES[o.v]) { if (o.gage && !(J.caution && J.caution(joueur.id))) { delete K.loc; garder(); dire('La voiture est rentrée toute seule. Ta caution aussi : tes points sont revenus.', 7000); return; } await lesDessins(); if (!window.Dessins) return; loc = { v: o.v, prix: o.prix, gage: o.gage }; livre = carnet(o.fautes); agathe(false, { texte: 'Ta voiture t’attend, bien garée. Elle s’ennuyait un peu.', suite: [['Je repars', () => { fermer(); reprendre(); }], ['Je la rends', () => rendre(), true]] }); } else if (joueur && J.caution && J.caution(joueur.id)) { J.rendreCaution(joueur.id, 0); dire('Ta caution est revenue : tes points sont là.', 6000); } },
-    finVille() { quitter(); loc && suivi(); }, rouler, pas
+    finVille() { if (ville) quitter(); loc && suivi(); }, rouler, pas, zone: () => zone(), reglages: () => reglages(), get regles() { return C && { C, D, t: tRue, zone: zone(), ici: actif(), prevenu }; }, avanceFeux: s => { tRue += s; }, rue: (dt, d) => rue(dt, d), dansVoie: () => { const w = R && G && laVoie(0); return !!w && abs(w.d) < 1.7 && S.case_(h.pos.x, h.pos.z) !== 0; }, vmax: () => { const w = R && G && laVoie(0); return actif() && w ? limite(w) / KMH : 99; }
   };
 
   // ---------- the station: three things to do, for every age
@@ -80,8 +84,8 @@ export function conduite(h) {
   async function prendre(p, g, t) { loc = { v: g, prix: t.prix, gage: t.gage }; livre = carnet(); if (t.premiere) K.premiere = 1; suivi(); pris1 = p; await placer('Attache ta ceinture. Même pour dix mètres.', () => p ? p.voie : null); if (!A.neuf) { A.neuf = 1; premier(); } else programme(); }
   const premier = () => agathe(false, { texte: h.doigt ? 'Pousse le rond vers l’avant pour rouler, vers l’arrière pour freiner. La pédale freine aussi, et j’ai la mienne. On commence par quoi ?' : 'Flèche du haut : rouler. Flèche du bas : freiner. F et G : les clignotants. Moi aussi, j’ai une pédale de frein. On commence par quoi ?', suite: [['Une leçon', () => lecon((LECONS.find(l => !K.ok[l.id]) || LECONS[0]).id)], ['Rouler librement', () => { fermer(); libreRoute(); }, true]] });
   // the car comes to a place, behind the curtain
-  async function placer(t, ou, apres) { fermer(); await h.voile(t, async () => { quitterLecon(); const q = ou(); if (q) h.poser(q[0], q[1], q[2]); if (!corps) { corps = vehicule(loc ? loc.v : 'ecole'); ville.scene.add(corps); } h.monter(corps); capC = h.cap; mode = 'libre'; hint = 0; h.tangage = -.2; corps.siege = corps.base; if (apres) await apres(); montrer(); ville.revoirOmbre(); }); }
-  function montrer() { document.body.dataset.conduit = mode; $('tableau').hidden = $('frein').hidden = $('clignos').hidden = !mode || mode === 'copilote'; $('mots').hidden = mode !== 'copilote'; h.boutonAuto(!!mode); }
+  async function placer(t, ou, apres) { fermer(); await h.voile(t, async () => { quitterLecon(); const q = ou(); if (q) h.poser(q[0], q[1], q[2]); if (!corps) { corps = vehicule(loc ? loc.v : 'ecole'); ville.phare(corps, 1.4); ville.scene.add(corps); } h.monter(corps); capC = h.cap; mode = 'libre'; hint = 0; h.tangage = -.2; corps.siege = corps.base; if (apres) await apres(); montrer(); ville.revoirOmbre(); }); }
+  function montrer() { document.body.dataset.conduit = mode; $('frein').hidden = $('clignos').hidden = !mode || mode === 'copilote'; if (D) D.montrer(!mode || mode === 'libre'); $('mots').hidden = mode !== 'copilote'; h.boutonAuto(!!mode); }
   function reprendre(p) { return placer('La voiture arrive. Elle connaît le chemin par cœur.', () => p ? p.voie : pres1(h.pos.x, h.pos.z)); }
   function pres1(x, z) { let m = null; for (const r of R.rues) { if (r.l < 6 || r.L < 14) continue; const q = r.li.proj(x, z), s = borne(q.s, 6, r.L - 6), c = r.s || 1, a = r.li.a(s), cap = a[2] + (c < 0 ? PI : 0), e = min(r.l * .24, 2.2), X = a[0] - cos(cap) * e, Z = a[1] + sin(cap) * e, d = hypot(X - x, Z - z); if ((!m || d < m.d) && S.case_(X, Z) === 2 && S.passe(X, Z, undefined, X + sin(cap) * 4, Z + cos(cap) * 4, .95, 1)) m = { d, v: [X, Z, cap] }; } return m ? m.v : st[0] && st[0].voie; }
   function quitterLecon() { vider(); L = sc = B = essai = secours = suite = null; ville.vider(null); h.chemin(null); clignote(''); pied = false; mesures = []; h.large = 1; if (mode) mode = 'libre'; if (corps && corps.agathe) corps.agathe.position.x = -.34; }
@@ -103,7 +107,7 @@ export function conduite(h) {
     t.c.forEach((c, i) => { const b = bouton($('choix'), c, () => { essai = null; partirLecon(l, c, t.ok); }); b.dataset.pari = i; }); note('Parie d’abord. Ensuite, on va voir.');
   }
   async function partirLecon(l, pari, _, k = 0) {
-    const garde = k ? mesures : []; let non = false; await placer(k ? 'Et maintenant, plus vite !' : l.id === 'arret' ? 'Une rue fermée exprès. On a prévenu les pigeons.' : 'On cherche le bon carrefour…', () => { if (!lieux) lieux = sites(R, S); const q = lieux[l.id]; if (!q) { non = true; return null; } return q.voie.a(2); }, async () => {
+    const garde = k ? mesures : []; let non = false; await placer(k ? 'Et maintenant, plus vite !' : l.id === 'arret' ? 'Une rue fermée exprès. On a prévenu les pigeons.' : 'On cherche le bon carrefour…', () => { if (!lieux) { const g = ville.v.gene; ville.v.gene = null; lieux = sites(R, S); ville.v.gene = g; } const q = lieux[l.id]; if (!q) { non = true; return null; } return q.voie.a(2); }, async () => {
       if (non) return; L = Object.assign({}, lieux[l.id], { id: l.id, pari, l }); mesures = garde; mode = l.id === 'arret' ? 'frein' : 'lecon'; const mi = L.voie.a(L.fin / 2); ville.vider({ x: mi[0], z: mi[1], r: max(120, L.fin / 2 + 50) }); const c = VEHICULES[loc ? loc.v : 'ecole'], vit2 = loc && loc.v === 'velo' ? [10, 20] : VITESSES;
       if (mode === 'frein') { sc = essaiFrein(L, k, vit2); sc.k = k; mesures.forEach((m, i) => traces(m, i)); sc.balle = new THREE.Mesh(new THREE.SphereGeometry(.32, 20, 16), uni('#e2533b')); sc.balle.visible = false; decor.add(sc.balle); } else { sc = scene(l.id, L, pays, c.L); await monterDecor(); }
       const f = L.voie.a(L.fin + 3); h.chemin({ l: L.voie.p, i: 1, gps: true, but: { x: f[0], z: f[1] }, lecon: true }); hint = 2; });
@@ -141,7 +145,7 @@ export function conduite(h) {
 
   // ---------- the little ones: beside the driver, and she needs them
   async function passager(p) {
-    let non = false; const o = p || st[0]; await placer('Ceinture ? Clic. Doudou ? Clic aussi.', () => { const b = balade(R, S, [o.voie[0], o.voie[1]]); if (!b) { non = true; return null; } B = null; passager.b = b; return b.voie.a(4); }, async () => { if (non) return; B = passager.b; B.o = copilote(B); mode = 'copilote'; if (corps.agathe) corps.agathe.position.x = .34; corps.siege = [-.34, 0, -.52]; h.chemin(null); prochain(); await Promise.all(['brahmagupta', 'stevin'].map(n => passant(n).catch(() => 0))); });
+    let non = false; const o = p || st[0]; await placer('Ceinture ? Clic. Doudou ? Clic aussi.', () => { const g = ville.v.gene; ville.v.gene = null; const b = balade(R, S, [o.voie[0], o.voie[1]]); ville.v.gene = g; if (!b) { non = true; return null; } B = null; passager.b = b; return b.voie.a(4); }, async () => { if (non) return; B = passager.b; B.o = copilote(B); mode = 'copilote'; if (corps.agathe) corps.agathe.position.x = .34; corps.siege = [-.34, 0, -.52]; h.chemin(null); prochain(); await Promise.all(['brahmagupta', 'stevin'].map(n => passant(n).catch(() => 0))); });
     if (non) return agathe(false, { texte: 'La rue est barrée. On réessaie d’une autre station ?', suite: [['D’accord', fermer]] }); dire(COPILOTE.debut, 6500);
   }
   function prochain() { vider(); const f = B.faits[B.o.k]; B.f = null; B.k = B.o.k; if (!f) return; const w = 3.1; if (f.quoi === 'feu') { B.f = feux(pres(B.voie, f.s, w)); B.f.met('rouge'); trait(B.voie, f.s - 1.4, -1.7, 1.7); } else { if (!f.zebre) for (let i = 0; i < 7; i++) marque([pres(B.voie, f.s - 1.7, -5 + i * 1.1), pres(B.voie, f.s + 1.7, -5 + i * 1.1), pres(B.voie, f.s - 1.7, -4.45 + i * 1.1), pres(B.voie, f.s + 1.7, -4.45 + i * 1.1)], '#e4e3dc'); appeler(hasard(['brahmagupta', 'stevin'])); } }
@@ -182,26 +186,42 @@ export function conduite(h) {
     const m = { s: w.s, d: w.d, v: max(0, h.vit), cl }; if (L.interdit) { const i = L.interdit.proj(p.x, p.z); if (w.e > 2.6 && i.s > 0 && i.e < 4) m.interdit = i.s; } if (sc.velo && cl === 'g' && sc.velo.s < w.s - 9) clignote('');
     const r = sc.pas(dt, m); if (r.dit) { if (/G$|D$/.test(r.dit)) Son.bruit('tic'); dire(DITS[r.dit], 3800); } if (r.faute) perdu(r.faute); if (r.gagne) gagne();
   }
-  function surveille(dt, w, lim, trottoir) {      // the free ride: a word first, then the mistake
-    const v = h.vit; let k = ''; if (trottoir && v > 2.4) k = 'trottoir'; else if (v * KMH > lim + 6) k = 'vite'; else if (w && w.rue && v > 2) { if (!R.permis(w.rue.i, w.sens)) k = 'sens'; else if (!w.rue.s && w.large >= 6 && w.d < -(min(w.large * .24, 2.2) + .7)) k = 'gauche'; }
-    if (!k) { doux.t = max(0, (doux.t || 0) - dt * 2); if (!doux.t) doux = {}; return; } if (doux.k !== k) doux = { k, t: 0 }; doux.t += dt; if (doux.t > 1.6 && !doux.dit) { doux.dit = 1; dire(FAUTES[k], 4200); } if (doux.t > 6.5) { dernier = k; livre.faute(k); suivi(); doux = { k, t: -6 }; Son.bruit('non'); dire('Une erreur de plus au carnet. 150 mètres bien conduits l’effacent.', 4500); }
+  // ---------- the rules of the open city: lights, stops, give way, one way, speed. Everywhere, in some districts, or not at all
+  const zone = () => (K.zone && K.zone[pays]) || 'partout', actif = () => !!C && enZone(zone(), st, h.pos.x, h.pos.z);
+  function reglages() {
+    const z = zone(); agathe(false, { nom: 'Le code de la route', texte: ZONE.q, classe: 'zones' }); ['partout', 'quartiers', 'jamais'].forEach(k => { const b = bouton($('choix'), '', () => { K.zone = Object.assign({}, K.zone, { [pays]: k }); dedansZone = null; garder(); fermer(); dire(ZONE[k][2], 5000); }); [['b', ZONE[k][0]], ['small', ZONE[k][1]]].forEach(([e, x]) => { const q = document.createElement(e); q.textContent = x; b.appendChild(q); }); b.dataset.zone = k; b.setAttribute('aria-pressed', String(k === z)); }); note(ZONE.vrai);
+  }
+  function fauter(k) {      // the first time, a warning ; then a point, or a line in the notebook when there is a deposit
+    dernier = k; const t = RUE[k] || FAUTES[k]; Son.bruit('non'); if (!prevenu[k]) { prevenu[k] = 1; return dire(t + ' ' + ZONE.averti, 6500); } prevenu[k]++; A.perdu = k;
+    if (loc && loc.gage) { livre.faute(k); suivi(); return dire(t + ' ' + ZONE.carnet, 6500); } if (mode) livre.faute(k); const x = joueur && J.faute ? J.faute(joueur.id, 'jeu-ville', MOTIFS[k]) : null; dire(x ? t + ' ' + ZONE.point : t, 6500);
+  }
+  function rue(dt, doigtAuto) { tapis = doigtAuto; const w = laVoie(dt), tr = h.surTrottoir() && !(w && abs(w.d) < 1.7); surveille(dt, w, limite(w), tr); }      // the red car
+  function surveille(dt, w, lim, trottoir) {      // a word first, then the mistake
+    const v = h.vit, ici = actif(); if (zone() === 'quartiers' && dedansZone !== null && dedansZone !== ici) dire(ici ? ZONE.entre : ZONE.sort, 3500); dedansZone = ici; const q = G ? G.pas(dt, tRue, { x: h.pos.x, z: h.pos.z, cap: h.cap, v }, ville.autos) : {}; if (!ici) { doux = {}; return; }
+    if (q.devant && v > .5) { const a = q.devant, c = a.quoi === 'feu' ? q.couleur === 'vert' ? '' : q.couleur : q.arrete ? '' : a.quoi, n = a.c.num + c; if (c && q.reste < 24 && vuFeu !== n) { vuFeu = n; dire(c === 'rouge' ? DITS.rouge : c === 'orange' ? DITS.orange : RUE.dit[c], 3800); } if (!c) vuFeu = ''; }
+    // the very young, and a car that follows a finger: it stops by itself
+    if (q.devant && v > 0 && (h.niveau() === 0 || tapis)) { const a = q.devant; if (a.quoi === 'feu' ? q.couleur === 'rouge' || q.couleur === 'orange' && q.reste > 5 : a.quoi === 'stop' && !q.arrete) h.vit = min(v, q.reste < .5 ? 0 : Math.sqrt(2 * 5 * (q.reste - .3)) + .3); }
+    if (q.faute) { fauter(q.faute); return; }
+    let k = ''; if (trottoir && v > 2.4) k = 'trottoir'; else if (v * KMH > lim + 6) k = 'vite'; else if (w && w.rue && v > 2) { if (!R.permis(w.rue.i, w.sens)) k = 'sens'; else if (!w.rue.s && w.large >= 6 && w.d < -(min(w.large * .24, 2.2) + .7)) k = 'gauche'; }
+    if (!k) { doux.t = max(0, (doux.t || 0) - dt * 2); if (!doux.t) doux = {}; return; } if (doux.k !== k) doux = { k, t: 0 }; doux.t += dt; if (doux.t > 1.6 && !doux.dit) { doux.dit = 1; dire(FAUTES[k], 4200); } if (doux.t > 6.5) { prevenu[k] = prevenu[k] || 1; fauter(k); doux = { k, t: -6 }; }
   }
   function balader(dt) {
     if (!B || !B.o) return; const o = B.o, r = o.pas(dt), a = B.voie.a(o.s), b = B.voie.a(min(B.voie.L, o.s + 2.5)); h.pos.x = a[0]; h.pos.z = a[1]; h.cap += ecart(h.cap, atan2(b[0] - a[0], b[1] - a[1])) * min(1, dt * 6); h.vit = o.v; h.pose(dt); if (r.demande) { dire(COPILOTE[r.demande], 5000); if (r.demande === 'pieton') Son.bruit('tic'); } if (r.rappel) dire(COPILOTE.rappel, 4000); if (r.passe) dire(COPILOTE.passe, 2500); if (B.f) B.f.met(o.feu === 'vert' || o.k !== B.k ? 'vert' : 'rouge'); if (o.k !== B.k) { B.attend = (B.attend || 0) + dt; if (B.attend > 1.6) { B.attend = 0; prochain(); } }
     if (r.fini) { const neuf = !K.ok.copilote; K.ok.copilote = 1; h.gagner('code-copilote'); Son.bruit(neuf ? 'fete' : 'juste'); suivi(); agathe(false, { nom: 'Agathe', texte: COPILOTE.fin, suite: [['Encore une balade', () => passager({ voie: [h.pos.x, h.pos.z, h.cap] })], ['Je descends', () => { fermer(); A.descendre(); h.descendre(); }, true]] }); note('Pour de vrai : au feu, avec un grand, c’est toi qui dis « vert ! ».'); }
   }
 
+  function compteur() { const n = String(round(abs(h.vit) * KMH)); if ($('vitesse').textContent !== n) $('vitesse').textContent = n; const l = mode === 'frein' ? 50 : limite(L ? null : voieL && { rue: voieL.r }), ici = mode && mode !== 'libre' || actif(); $('tableau').classList.toggle('repos', !ici); if (compteur.l !== l) { compteur.l = l; $('limite').src = adresse(Dessins.panneau('trente').replace(/>30</, '>' + l + '<')); $('limite').alt = l + ' km/h'; } $('tableau').classList.toggle('vite', ici && abs(h.vit) * KMH > l + 5); }
+
   // ---------- every step: the actors move, the dashboard follows
   function mettre(o, v, s, d = 0) { const q = pres(v, s, d); ville.poser(o, q[0], S.haut(q[0], q[1]), q[1], q[2], 1); }
   function traverse(v, s, large, u, dt) { if (!acteur) return; const t = large / 2 + 1, d = t - u * 2 * t - .0, q = pres(v, s, d - (large > 6 ? min(large * .24, 2.2) : 0)); acteur.objet.position.set(q[0], S.haut(q[0], q[1]), q[1]); const va = acteur.u !== undefined && abs(u - acteur.u) > 1e-5; acteur.u = u; acteur.objet.rotation.y = q[2] + PI / 2; acteur.va(va ? 1.4 : 0); acteur.temps(dt); }
   function pas(dt) {
-    if (!mode || !corps) return; blink += dt; corps.cligno.forEach(([k, q]) => { q.visible = cl === k && (loc && loc.v === 'velo' || blink % .8 < .45); });
+    if (C && h.dehors()) { tRue += dt; D.temps(tRue, h.pos); } const tb = h.enAuto && mode !== 'copilote' && h.dehors(); if ($('tableau').hidden === !!tb) $('tableau').hidden = !tb; if (tb) compteur(); if (!mode || !corps) return; blink += dt; corps.cligno.forEach(([k, q]) => { q.visible = cl === k && (loc && loc.v === 'velo' || blink % .8 < .45); });
     if (sc && L) { if (sc.f) sc.f.met(sc.feu); if (sc.o) { const v = sc.autre ? L.autre : L.voie, q = sc.autre || sc.devant || sc.velo; mettre(sc.o, v, q.s, sc.velo ? q.d : 0); sc.o.roues.forEach(r => { r.rotation.x += (q.v || 0) * dt / .36; }); } if (sc.pieton) traverse(L.voie, L.ligne + 3.4, L.large, max(0, min(1, sc.pieton.u)), dt); if (sc.b) { sc.b.t += dt; const q = pres(L.voie, sc.b.s, 6 - sc.b.t * 5); sc.balle.visible = sc.b.t < 2.6; sc.balle.position.set(q[0], S.haut(q[0], q[1]) + .32 + abs(sin(sc.b.t * 6)) * .5, q[1]); sc.balle.rotation.x += dt * 6; } }
     if (B && B.faits) { const f = B.faits[B.k]; if (f && f.quoi === 'pieton') traverse(B.voie, f.s, f.large || 7, B.o.k !== B.k ? 1 : max(0, min(1, B.o.u)), dt); }
-    if (mode !== 'copilote') { const n = String(round(abs(h.vit) * KMH)); if ($('vitesse').textContent !== n) $('vitesse').textContent = n; const l = mode === 'frein' ? 50 : limite(L ? null : voieL && { rue: voieL.r }); if (pas.l !== l) { pas.l = l; $('limite').src = adresse(Dessins.panneau('trente').replace(/>30</, '>' + l + '<')); $('limite').alt = l + ' km/h'; } $('tableau').classList.toggle('vite', abs(h.vit) * KMH > l + 5); }
   }
 
   // ---------- fingers
   const tenir = (b, f) => { b.addEventListener('pointerdown', e => { f(true); try { b.setPointerCapture(e.pointerId); } catch (x) { /* gone */ } e.preventDefault(); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => f(false))); b.addEventListener('contextmenu', e => e.preventDefault()); }; tenir($('frein'), v => { pied = v; $('frein').classList.toggle('bas', v); });
-  $('cliG').onclick = () => clignote('g'); $('cliD').onclick = () => clignote('d'); [...$('mots').children].forEach(b => { b.onclick = () => dis(b.dataset.mot); }); return A;
+  $('tableau').onclick = () => { if (!mode || mode === 'libre') reglages(); }; $('cliG').onclick = () => clignote('g'); $('cliD').onclick = () => clignote('d'); [...$('mots').children].forEach(b => { b.onclick = () => dis(b.dataset.mot); }); return A;
 }
