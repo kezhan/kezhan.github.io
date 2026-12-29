@@ -62,6 +62,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K47](tickets/K47.md) Grown-ups' challenges: quantum physics and life, funny, in the open city
 - [D15](tickets/D15.md) Real places 1: the Kinneksbond campus in 3D
 - [D16](tickets/D16.md) Real places 2: Paris, the Eiffel Tower among its buildings, and La Défense
 - [D17](tickets/D17.md) Real places 3: monuments, real ones instead of invented ones
