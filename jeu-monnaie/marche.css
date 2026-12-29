@@ -6,7 +6,8 @@
 
 /* ---------- la rue à deux stands ---------- */
 .marche2 :is(.devant2, .fanions2) { display: none; } .ach { transition: transform .6s cubic-bezier(.4, .1, .4, 1); } .ach :is(.main2, .non2) { display: none; } .ach.servi .main2, .ach.cher .cher, .ach.vide .vide { display: inline; }
-.ach.cher .corps { opacity: .5; } .ach.vide .corps { opacity: .8; } .ach.oui .limite rect { fill: var(--or); stroke-width: 4; } .sansprix text:not(:last-child) { opacity: .25; } .gel #bqCiel .c1 { stop-color: #b9c9dc; } .gel .ciel-bas { fill: #b9c9dc; }
+.ach.cher .corps { opacity: .5; } .ach.vide .corps { opacity: .8; } .ach.oui .limite rect { fill: var(--or); stroke-width: 4; } .sansprix text:not(:last-child) { opacity: .25; } .gel #bqCiel .c1 { stop-color: #b9c9dc; } .gel .ciel-bas { fill: #b9c9dc; } .gel .soleil { display: none; }
+.signes3 { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: .84em; line-height: 1.1; } .signes3 span { display: flex; align-items: center; gap: 6px; } .signes3 i { width: 24px; height: 24px; border: 2px solid var(--encre); border-radius: 50%; display: grid; place-items: center; font: 800 20px/1 "Baloo 2", sans-serif; } .croix3 { background: #e8543c; color: #fff; } .vide3 { background: #fff; } .vide3 .ico { width: 18px; height: 18px; filter: grayscale(1) opacity(.6); }
 .bandeau .toi { background: #ffeaa0; } .bandeau .lui { background: #d3e6f8; }
 .avis3 .b { font-size: .95em; } .avis3 .b[aria-pressed="true"] { background: var(--or); }
 .courbe { border: 3px solid var(--encre); border-radius: 18px; background: #fffdf6; padding: 5px 12px; text-align: center; line-height: 1.1; } .courbe svg { width: 100%; max-height: 110px; } .courbe small { display: flex; justify-content: center; align-items: center; gap: 6px; } .courbe i { width: 18px; height: 7px; border-radius: 4px; margin-left: 8px; }

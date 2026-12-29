@@ -65,8 +65,8 @@
     { id: 'carte', nom: 'Refaire la carte', histoire: 'salaire', retiens: 'Regarde l’ensemble, puis le détail. Cela marche aussi ailleurs.' },
     // le marché : plusieurs vendeurs. Les règles sont dans marche-regles.js
     { id: 'troc', groupe: 'marche', nom: 'Un échange', histoire: 'plage', retiens: 'Un bon échange : chacun est content, et chacun a pu dire non.' },
-    { id: 'voisin', groupe: 'marche', nom: 'Un voisin arrive', histoire: 'concurrence', retiens: 'Des verres restent : le prix baisse. Des gens en veulent encore : il monte. Puis il se pose.' },
-    { id: 'rares', groupe: 'marche', nom: 'Citrons rares', histoire: 'aluminium', retiens: 'Moins de verres, autant d’envies : le prix monte.' }];
+    { id: 'voisin', groupe: 'marche', nom: 'Un voisin arrive', histoire: 'concurrence', retiens: 'Des verres restent : le prix baisse. On en veut encore : il monte. Puis il ne bouge plus.' },
+    { id: 'rares', groupe: 'marche', nom: 'Citrons rares', histoire: 'aluminium', retiens: 'Moins de verres, autant de clients : le prix monte.' }];
 
   /* ---------- les petites histoires : la question d'abord. legende : on le dit. ---------- */
   var HISTOIRES = [

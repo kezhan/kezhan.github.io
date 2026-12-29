@@ -89,7 +89,7 @@
     return d;
   }
   function accueil() {
-    x = null; ecran('accueil', 'La petite boutique'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quitterAccueil(); x = null; ecran('accueil', 'La petite boutique'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     var p = $('page'), a = el('div'); a.id = 'accueil'; if ($('accueil')) $('accueil').remove();
     var suite = B.ETAPES.filter(function (e) { return !fait[niv]['b-' + e.id]; })[0], t = el('div', 'tuiles'), m = el('div', 'tuiles'), n = el('div', 'niveaux');
     B.ETAPES.forEach(function (e, i) { var ok = fait[niv]['b-' + e.id], b = bouton('tuile' + (ok ? ' faite' : '') + (suite === e ? ' ici' : ''), '<span class="no">' + (ok ? D.coche : i + 1) + '</span>' + I.ico(e.id) + '<b>' + typo(e.nom) + '</b>', function () { son.clic(); ouvrir(e.id); }, e.nom + (ok ? ', réussie' : '')); b.dataset.id = e.id; (e.groupe ? m : t).appendChild(b); });
@@ -408,8 +408,8 @@
 
   function vraiMarche() {
     quitterAccueil(); x = null; ecran('vrai', 'En vrai, au marché'); if (location.hash !== '#marche') history.replaceState(null, '', '#marche'); $('scene').className = 'histoire2'; $('scene').innerHTML = I.ico('voisin') + I.ico('panier') + I.ico('leprix');
-    met($('outils'), el('ol', 'recette', (niv === 1 ? ['Avec un grand, choisis un fruit. Cherche-le à deux stands.', 'Devine d’abord : où est-il le moins cher ? Puis lisez les étiquettes.', 'Pourquoi acheter ici plutôt que là ? Le prix, le goût, le sourire ?'] :
-      ['Avec un grand, choisis un fruit. Devine son prix pour un kilo, puis lis-le à trois stands.', niv === 2 ? 'Le même prix partout ? Si non, cherche ce qui change : la taille, le pays, la saison.' : 'Compare le plus cher et le moins cher. Combien d’écart pour un kilo ? Cherche pourquoi : la taille, le pays, la saison.', 'Demande à un vendeur : « Ce prix change-t-il dans l’année ? Quand, et pourquoi ? »']).map(function (t) { return '<li>' + typo(t) + '</li>'; }).join('')), met(el('div', 'liens'), lien('../jeu-frise/#or', 'L’histoire de « Trop d’or ! »')), bouton('b fort', 'La boutique', function () { son.clic(); accueil(); }));
+    met($('outils'), el('ol', 'recette', (niv === 1 ? ['Avec un grand, choisis un fruit. Cherche le même à deux stands.', 'Devine d’abord : où est-il le moins cher ? Puis lisez les étiquettes.', 'Pourquoi acheter ici plutôt que là ? Le prix, le goût, le sourire ?'] :
+      ['Avec un grand, choisis un fruit vendu au kilo. Devine son prix, puis lis-le à trois stands, et note-le.', niv === 2 ? 'Le même prix partout ? Si non, cherche ce qui change : la taille, le pays, la saison.' : 'Compare le plus cher et le moins cher. Combien d’écart pour un kilo ? Cherche pourquoi : la taille, le pays, la saison.', 'Demande à un vendeur : « Ce prix change-t-il dans l’année ? Quand, et pourquoi ? »']).map(function (t) { return '<li>' + typo(t) + '</li>'; }).join('')), met(el('div', 'liens'), lien('../jeu-frise/#or', 'L’histoire de « Trop d’or ! »')), bouton('b fort', 'La boutique', function () { son.clic(); accueil(); }));
     dit('Va voir comment sont les prix en vrai. À faire avec un grand.', $$('.recette li').map(function (q) { return q.textContent; }).join(' '));
   }
 
