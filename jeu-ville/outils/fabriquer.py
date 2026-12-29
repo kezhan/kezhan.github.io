@@ -35,6 +35,7 @@ def fabriquer(ident):
         return A + (B - A) * u + (C - A) * v if u + v <= 1 else E + (C - E) * (1 - u) + (B - E) * (1 - v)
     cadre = box(-W, -H, W, H); dans = lambda p: abs(p[0]) < W - 3 and abs(p[1]) < H - 3
 
+    fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') == 'river' and not lux]
     # ---------- the buildings: vertices are (x, y, z, u in bays, v in metres above the foot, style, tint)
     tuiles = {}; empreintes = []; noms = {}
     def tuile(x, z): return tuiles.setdefault((int((x + W) // 160), int((z + H) // 160)), dict(v={}, i=[]))
@@ -56,7 +57,7 @@ def fabriquer(ident):
             if E.geom_type != 'Polygon': E = max(E.geoms, key=lambda g: g.area)
             c = E.representative_point(); info = max(((over[i][0].intersection(E).area, over[i][1]) for i in arbre.query(E)), key=lambda x: x[0], default=(0, {})); info = info[1] if info[0] > .3 * E.area else {}
             pied = min(p[1] for k, q, _ in F for p in q); haut = max(p[1] for k, q, _ in F for p in q) - pied; T = tuile(c.x, c.y); saint = eglise(info.get('n'), info.get('c')); plats = sum(1 for k, q, _ in F if k == 'R' and max(p[1] for p in q) - min(p[1] for p in q) < .15); toits = sum(1 for s in F if s[0] == 'R')
-            mur = PIERRE if saint else VERRE if haut > 17 and plats > .6 * toits or haut > 27 else VIEUX; t = teinte_de([(214, 200, 176)] if saint else [(206, 214, 220), (190, 200, 208), (222, 220, 214)] if mur == VERRE else PASTEL); tt = teinte_de([(92, 96, 108), (104, 104, 112), (84, 88, 100), (120, 92, 80)])
+            mur = PIERRE if saint else VERRE if haut > 13 and plats > .6 * toits else VIEUX; t = teinte_de([(214, 200, 176)] if saint else [(206, 214, 220), (190, 200, 208), (222, 220, 214)] if mur == VERRE else PASTEL); tt = teinte_de([(92, 96, 108), (104, 104, 112), (84, 88, 100), (120, 92, 80)])
             groupes = {}
             for k, q, trous in F:
                 if k != 'W' or len(q) < 3: continue
@@ -101,7 +102,7 @@ def fabriquer(ident):
                     if dd: ids = face(T, [(p[0], y1, p[1], 0, 0), (q[0], y1, q[1], m, 0), (c[0], y2, c[1], m, y2 - y1), (a[0], y2, a[1], 0, y2 - y1)], toit, tt); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
             ids = face(T, [(p[0], y2, p[1], 0, 0) for r in hauts for p in r], CRISTAL if mur == CRISTAL else PLAT, tt if toit != PLAT else (188, 184, 176)); T['i'] += [ids[i] for i in tri(hauts[0], hauts[1:]).ravel()]
         for P, b in entiers:
-            if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]): continue
+            if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
             n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
@@ -224,10 +225,6 @@ def fabriquer(ident):
         if c not in VOITURES: trait(d, l, (216, 204, 180) if c in ('path', 'track') else (222, 213, 195) if c != 'cycleway' else (190, 140, 120), LARGE.get(c, 2.5), k)
     for c, l, n in rues: trait(d, l, (232, 226, 214), LARGE[c] + 3.4, k)
     for c, l, n in rues: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
-    for c, l, n in rues:
-        if c not in ('primary', 'secondary'): continue
-        S = LineString(l); q = 4
-        while q < S.length - 6: a, b = S.interpolate(q), S.interpolate(q + 2.5); d.line([pt((a.x, a.y), k), pt((b.x, b.y), k)], fill=(236, 236, 232), width=1); q += 6.5
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     if lux:
         for c, l, n in tous:
@@ -251,7 +248,7 @@ def fabriquer(ident):
     for p in arbres:
         c = (int(p[0] // 3), int(p[1] // 3))
         if c in pris or not libre(p) or any(math.dist(p, (l['x'] + l['nx'] * 3, l['z'] + l['nz'] * 3)) < 5 for l in lieux) or any(q['P'].contains(Point(p)) for q in ponts): continue
-        pris.add(c); A2.append((p[0], p[1], sol(*p) - base, hasard.uniform(6, 12)))
+        pris.add(c); A2.append((p[0], p[1], sol(*p) - base, hasard.uniform(7.5, 13)))
     lampes = [(p['p'][0], p['p'][1], sol(*p['p']) - base) for p in D['points'] if p['c'] == 'street_lamp' and dans(p['p']) and libre(p['p'])]
     if len(lampes) < 300:      # few lamps are on the map: some along the streets
         for c, l, n in rues:
