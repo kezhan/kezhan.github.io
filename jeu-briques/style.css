@@ -95,3 +95,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 .frac { display: inline-grid; vertical-align: middle; text-align: center; font-weight: 800; font-size: 19px; line-height: 1.05; } .frac i { font-style: normal; } .frac i:first-child { border-bottom: 2.5px solid currentColor; padding: 0 5px; } .rangees.parts small { display: grid; place-items: center; min-height: 44px; } .rangees.parts small svg { height: 46px; width: 84px; }
 .somme { width: 100%; color: #fff; text-align: center; font-size: 21px; font-weight: 800; } .somme:empty { display: none; }
 @media (max-height: 460px) { .rangees.parts { flex-direction: column; gap: 6px; } .rangees.parts .rangee { grid-template-columns: 60px 34px 44px 44px; align-items: center; padding: 3px 10px; } .rangees.parts small { grid-column: auto; min-height: 44px; } .rangees.parts small svg { height: 38px; width: 60px; } .rangees.parts b { grid-column: auto; } .frac { font-size: 17px; } }
+
+/* la maison à moitié : les couleurs, et le mot du rétroviseur */
+.reponses.couleurs .gros { padding: 6px 10px; } .reponses.couleurs svg { width: 62px; height: 46px; }
+.envers { width: 100%; text-align: center; } .envers span { display: inline-block; padding: 6px 18px; border-radius: 12px; background: #fff; color: #c62b1f; font-size: 27px; font-weight: 800; letter-spacing: 1px; transform: scaleX(-1); transition: transform .45s; } .envers.droit span { transform: none; }
+@media (max-height: 460px) { .reponses.couleurs svg { width: 48px; height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .envers span { transition: none; } }
+
+/* la planche : la mesure */
+.rangees.mesures .rangee { grid-template-columns: 54px 54px; } .rangees.mesures small { font-size: 16px; } .somme { min-height: 1.3em; }

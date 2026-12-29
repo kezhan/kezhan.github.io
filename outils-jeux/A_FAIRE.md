@@ -10,9 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
-- [B3](tickets/B3.md) English, games 2: food, time, what things are made of
-- [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
 - [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
 - [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
 - [B7](tickets/B7.md) English, games 6: numbers and thinking
@@ -68,7 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR38](tickets/GR38.md) Jeu du hasard: finger targets on a 360 px phone
 - [E8](tickets/E8.md) The old star of thick roads in three games: give each link its own drawing
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
-- [H28](tickets/H28.md) Et avec tes briques ? Fractions d’une brique, façade en miroir, plan incliné
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?

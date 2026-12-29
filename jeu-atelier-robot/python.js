@@ -28,6 +28,10 @@
   }
   function texte(prog) { return ecrire(prog).map(function (x) { return '    '.repeat(x.p) + x.t; }).join('\n') + '\n'; }
 
+  /* ce qui se lit à l’écran : dans une autre langue, les ordres du robot sont des mots de cette langue (joueurs/textes/LANGUE/jeu-atelier-robot.js) ; le Python ne change pas */
+  var ORDRES = /\b(?:pivote_droite|pivote_gauche|avance|recule|droite|gauche|moteurs|attends|stop|couleur|distance|contact|noir|blanc|rouge|vert)\b/g;
+  function affiche(t) { var L = racine.Langues; return L && L.active ? t.replace(ORDRES, function (m) { return L.t(m); }) : t; }
+
   /* les mots, pour la voix et pour le bloc touché */
   function tours(n) { return virgule(n) + (n < 2 ? ' tour' : ' tours'); }
   function condMots(k) {
@@ -58,6 +62,6 @@
   /* le même programme vu dans un miroir : gauche et droite s'échangent */
   function miroir(l) { l = copie(l); parcourir(l, function (b) { if (b.t === 'V' || b.t === 'P') b.c = b.c === 'G' ? 'D' : 'G'; if (b.t === 'M') { var g = b.g; b.g = b.d; b.d = g; } }); return l; }
 
-  var P = { ecrire: ecrire, texte: texte, mots: mots, condMots: condMots, cond: cond, neuf: neuf, numeroter: numeroter, parcourir: parcourir, trouver: trouver, compter: compter, copie: copie, sansId: sansId, miroir: miroir, nombre: nombre, virgule: virgule, COULEURS: COULEURS };
+  var P = { ecrire: ecrire, texte: texte, affiche: affiche, mots: mots, condMots: condMots, cond: cond, neuf: neuf, numeroter: numeroter, parcourir: parcourir, trouver: trouver, compter: compter, copie: copie, sansId: sansId, miroir: miroir, nombre: nombre, virgule: virgule, COULEURS: COULEURS };
   if (typeof module === 'object' && module.exports) module.exports = P; else racine.Py = P;
 })(typeof self !== 'undefined' ? self : this);

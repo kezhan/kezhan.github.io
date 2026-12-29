@@ -24,7 +24,9 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.fini = async (etoiles, quoi) => { await p.waitForSelector('.ets'); const k = await p.locator('.ets .ok').count(); ok(k === etoiles, t + quoi + ' : ' + k + ' étoiles au lieu de ' + etoiles); ok(/étoile/.test(await A.dernier()), t + quoi + ' : les étoiles sont dites'); };
   // répondre : la bonne réponse vient de donnees.js, toujours la première de la liste
-  A.repondre = async (bon, faux) => { await p.waitForSelector('.rep:not([disabled])'); if (faux) { const b = p.locator('.rep', { hasNotText: bon.replace(/ ([?!:;»])/g, '\u00a0$1') }).first(); await b.click(); ok(await b.isDisabled(), t + 'une erreur se voit'); } await p.locator('.rep', { hasText: bon.replace(/ ([?!:;»])/g, '\u00a0$1') }).first().click(); };
+  // le texte se lit dans la page : Playwright, lui, verrait la langue affichée
+  const rep = (bon, oui) => p.evaluate(([bon, oui]) => { const n = x => x.replace(/[\s\u00a0]+/g, ' ').trim(); return [...document.querySelectorAll('.rep')].findIndex(b => n(b.textContent).includes(n(bon)) === oui); }, [bon, oui]);
+  A.repondre = async (bon, faux) => { await p.waitForSelector('.rep:not([disabled])'); if (faux) { const b = p.locator('.rep').nth(await rep(bon, false)); await b.click(); ok(await b.isDisabled(), t + 'une erreur se voit'); } await p.locator('.rep').nth(await rep(bon, true)).click(); };
   A.regler = async (k, v) => A.clic('.reg[data-k="' + k + '"][data-v="' + v + '"]');
   A.aller = async id => { await A.clic('#maison'); await A.clic('.carte[data-m="' + id + '"]'); ok((await A.etat()).id === id, t + 'on entre dans ' + id); };
   return A;

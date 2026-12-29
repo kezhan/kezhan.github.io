@@ -60,14 +60,14 @@
   $('#demo').onclick = function () { if (!G) return; S.ouvrir(); S.taire(); if (G.auto) { arreter(); S.silence(); recommencer(); return; } arreter(); S.silence(); recommencer(); if (G.ins === 'flute') dit('Écoute, et regarde les doigts. Tu as une vraie flûte ? Joue en même temps !', 'chante', true); if (G.corde) dit('Écoute, et regarde les doigts sur le manche.', 'chante', true); defiler(true); };
 
   /* ---------- le ruban : ce qui vient ---------- */
-  function langue() { return J.langue || (LANGUES[G.c.origine] ? G.c.origine : 'fr'); }
+  function langue() { var l = window.Joueurs && Joueurs.langue ? Joueurs.langue() : 'fr'; return J.langue || (l !== 'fr' && LANGUES[l] ? l : LANGUES[G.c.origine] ? G.c.origine : 'fr'); }      // un enfant qui joue en anglais lit d'abord les paroles en anglais
   function ruban() {
     var x = 0, h = '', syl = G.c.paroles[langue()].split(' '), p = G.N.lire === 'portee', b = G.ins === 'batterie', signe = p ? M.signes(G.P) : []; G.x = [];
     $('#ruban').className = b ? 'coups' : p ? 'lignes' : G.N.jeu ? 'grille' : G.N.lire === 'tablature' ? 'tab t' + G.corde.vide.length : ''; if (G.N.jeu) { grille(); return; }
     G.P.forEach(function (n, i) {
       var s = b ? '' : M.syllabe(syl[n.i] || '_'), a = b ? null : M.fiche(n.m), large = Math.max(b ? 40 : 44, n.d * 42, s.length * (langue() === 'zh' ? 20 : 9) + 12); G.x.push(x + large / 2);
       if (b) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + n.p.split('').map(function (q) { return '<i class="p-' + q + '"></i>'; }).join('') + '</div>';
-      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d, signe[i]) + '<span>' + esc(s) + '</span></div>';
+      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d, signe[i]) + '<span lang="' + langue() + '">' + esc(s) + '</span></div>';
       else if (G.N.lire === 'tablature') h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--r:' + (G.corde.vide.length - 1 - n.c) + '">' + n.f + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
       else h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--c:' + a.c + '">' + a.nom + (a.haut ? '<sup>+</sup>' : '') + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
       x += large;

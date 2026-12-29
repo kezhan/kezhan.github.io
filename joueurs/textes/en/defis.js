@@ -15,4 +15,4 @@ Langues.textes('en', 'defis', {
   "L’ombre du début de l’été": "The first shadow of summer", "La pluie d’étoiles filantes": "A shower of shooting stars", "Le squelette d’une feuille": "The skeleton of a leaf", "Compte les branches du flocon": "Count the snowflake’s arms", "L’ombre de décembre": "The December shadow",
   /* les mots des dessins (jeu-defi/dessins.js) : bruits, notes et mots étrangers */
   "mmm": "mmm", "tic": "tick", "tac": "tock", "cui": "tweet", "poum": "boom", "pa": "bap", "tchac": "tss", "coin !": "quack!", "frrr": "frrr", "crac": "crack", "trois gros rats gris": "ragged rats run round", "sss": "sss", "zzz": "zzz", "ha !": "ha!", "février": "February", "do": "do", "Lé": "Le", "Ma": "Ma", "ya": "ya", "danke": "danke", "asante": "asante", "gracias": "gracias", "XII · XXIV": "XII · XXIV", "ut": "ut", "ré": "re", "mi": "mi", "fa": "fa", "sol": "sol", "la": "la"
-}, { sources: ['jeu-defi/defis.js', 'jeu-defi/jour.js', 'jeu-defi/dessins.js'], sansManques: true, pages: [] });
+}, { sources: ['jeu-defi/defis.js', 'jeu-defi/jour.js', 'jeu-defi/dessins.js'], sansManques: true, pages: [], garde: ["Bonne année", "Feliz año", "Happy New Year"] });

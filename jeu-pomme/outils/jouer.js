@@ -21,7 +21,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.regler = (k, v) => p.evaluate(([k, v]) => { const r = document.querySelector('#outils [data-k="' + k + '"]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, [k, v]);
   A.repos = () => p.waitForFunction(() => { const e = Pomme.etat(); return !e.occupe; }, null, { timeout: 15000 });
-  A.bouton = async nom => { await p.locator('#outils button', { hasText: nom }).first().click(); await A.repos(); };
+  A.bouton = async nom => { const i = await p.evaluate(m => [...document.querySelectorAll('#outils button')].findIndex(b => b.textContent.replace(/[\u00a0\u202f]/g, ' ').includes(m)), plat(nom)); await p.locator('#outils button').nth(i).click(); await A.repos(); };
   A.toucher = async g => { const q = await p.evaluate(g => { const r = document.querySelector('#scene [data-g="' + g + '"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.7]; }, g); await p.mouse.click(q[0], q[1]); };
   A.attendre = (k, quoi) => p.waitForFunction(k => { const e = Pomme.etat(); return e.k >= k && (!e.verrou || e.k === e.n); }, k, { timeout: 6000 }).catch(() => ok(false, t + quoi + ' : l’étape ' + k + ' n’est pas passée'));
   return A;
@@ -37,7 +37,7 @@ const GESTES = {
   mare: [0, async A => { await eau(A, 180, 200); ok((await A.etat()).e.g, A.t + 'toucher l’eau y fait tomber une pomme'); }, 0, R('f', 2)], calme: [0, B('ploufs'), async A => { const v = (await A.etat()).e; ok(v.x === 262, A.t + 'bouchon'); await glisser(A, 'bouchon', 262, coin(262)); if (P.accord((await A.etat()).e.x, (await A.etat()).e.y, X.SO, X.ONDE) >= 0.2) await A.regler('y', coin((await A.etat()).e.x)); }, async A => { await A.regler('y', coin((await A.etat()).e.x, true)); }],
   ascenseur: [L, 0, B('volet'), suite(B('Couper'), L), 0, suite(B('Rallumer'), B('rayon'))], horloge: [0, suite(R('h', 1), B('Attendre')), suite(R('h', 2), B('Attendre')), suite(B('Corriger'), B('Attendre'))],
   zoom: [B('Plonger'), suite(B('Plonger'), B('Plonger')), 0, B('Plonger')], fentes: [0, B('Cent'), 0, B('Un électron'), B('Mille'), suite(B('Regarder'), B('Mille'))],
-  emboite: [0, async A => { await A.toucher('quantique'); ok(/tout petit/.test(await A.p.textContent('#bulle')) && (await A.etat()).e.i === 0, A.t + 'mauvaise idée : une aide'); for (const c of X.CAS) await A.toucher(c[1]); }]
+  emboite: [0, async A => { await A.toucher('quantique'); ok(/tout petit/.test(await A.p.locator('#bulle').first().evaluate(e => e.textContent)) && (await A.etat()).e.i === 0, A.t + 'mauvaise idée : une aide'); for (const c of X.CAS) await A.toucher(c[1]); }]
 };
 async function stand(A, x, regarder = true) {
   let rate = false; for (let k = 0; k < 30; k++) {

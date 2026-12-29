@@ -193,7 +193,7 @@ async function page(S, age, i, ou) {
   await agir(S, '.fiche[data-i="' + i + '"]', ou);
   if (await S.page.isVisible('#prenom')) {
     ok(/appelles-tu/.test(await dernier(S)), ou + ' : la question du prénom n’est pas dite'); ok(await S.page.isDisabled('#prenomOk'), ou + ' : prénom vide accepté'); await verifier(S, ou + ' clavier', DEFILE); await photo(S, ou + ' clavier');
-    for (var c of ['Z', 'O', 'L', 'eff', 'É', '-', 'Ç', 'Ï']) await agir(S, '.touche[data-c="' + c + '"]', ou); ok(await S.page.textContent('#prenomLu') === 'ZOÉ-ÇÏ', ou + ' : prénom mal écrit'); await verifier(S, ou + ' prénom', DEFILE); await agir(S, '#prenomOk', ou);
+    for (var c of ['Z', 'O', 'L', 'eff', 'É', '-', 'Ç', 'Ï']) await agir(S, '.touche[data-c="' + c + '"]', ou); ok(await S.page.evaluate(function () { return document.querySelector('#prenomLu').textContent; }) === 'ZOÉ-ÇÏ', ou + ' : prénom mal écrit'); await verifier(S, ou + ' prénom', DEFILE); await agir(S, '#prenomOk', ou);
   }
   await pause(30); var total = (await etat(S)).total; ok(total >= 3, ou + ' : page presque vide');
   if (age === 4) ok(/coccinelle avec ton doigt/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');

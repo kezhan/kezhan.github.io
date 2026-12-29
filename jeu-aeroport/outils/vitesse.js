@@ -46,7 +46,7 @@ function regarder() {                                             // dans la pag
         await p.click('[data-d="20"]'); await p.click('#chrono'); await p.waitForTimeout(5000); await p.click('#chrono');
         const v = (await E()).V.moi; dit(v > 11 && v < 15, 'chrono : ' + v); await mesure(nom + '-mesure');
         await p.click('#chrono'); await p.waitForTimeout(700); await p.click('#chrono');
-        dit((await p.textContent('#explique')).includes('recommence'), 'une vitesse impossible passe'); dit((await E()).V.moi === v, 'la mesure impossible est gardée'); break;
+        dit((await p.locator('#explique').first().evaluate(e => e.textContent)).includes('recommence'), 'une vitesse impossible passe'); dit((await E()).V.moi === v, 'la mesure impossible est gardée'); break;
       }
       await p.click('[data-r="1"]'); dit(await p.isDisabled('[data-r="1"]'), nom + ' : erreur acceptée');
       await p.click('[data-r="0"]'); dit(!(await p.isHidden('#suite')), nom + ' : pas de suite');

@@ -60,7 +60,7 @@ var son = {
 function choisirVoix() {
   if (!window.speechSynthesis) return;
   try {
-    var toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
+    var l = window.Langues && Langues.active ? Langues.langue : 'fr', toutes = speechSynthesis.getVoices(), v = toutes.filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === l; });      // la voix de la langue choisie : langues.js traduit ce qu'on dit
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
     voixConnues = toutes.length > 0;
   } catch (e) { voix = null; voixConnues = false; }

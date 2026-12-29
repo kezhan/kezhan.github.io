@@ -197,7 +197,16 @@
     etat.age = a; corps.dataset.age = a; choisirLivre(grandes() ? '9' : a);
   }
   function grandes() { return etat.age === '7' && !!joueur() && (cran() >= 8.8 || memo.serie['9'] > 0 || memo.fait['9'].some(Boolean)); }
-  function serie() { var s = D.serie(etat.livre, memo.serie[etat.livre]); return etat.age === '4' && joueur() && cran() < 4 ? s.map(D.petit) : s; }
+  // dans une autre langue, on décode des mots de cette langue : joueurs/textes/<langue>/jeu-codes.js les donne
+  function traduits(s) {
+    var L = window.Langues; if (!L || !L.active) return s;
+    s.forEach(function (q) { q.etapes.forEach(function (e) {
+      if (!e.clair) return; e.clair = L.t(e.clair); if (e.mot) e.mot = L.t(e.mot);
+      if (e.legende) { var l = e.clair.replace(/ /g, ''); e.legende = ABC.split('').filter(function (c) { return (l + 'EARIOTNSLCUDPM').split('').filter(function (x, i, t) { return t.indexOf(x) === i; }).slice(0, 14).indexOf(c) >= 0 || l.indexOf(c) >= 0; }).join(''); }
+    }); });
+    return s;
+  }
+  function serie() { var s = traduits(D.serie(etat.livre, memo.serie[etat.livre])); return etat.age === '4' && joueur() && cran() < 4 ? s.map(D.petit) : s; }
   function choisirLivre(l) {
     etat.livre = l; etat.enquetes = serie();
     if (prochaine() < 0) { nouvelleSerie(l); etat.enquetes = serie(); }   // tout était résolu : une nouvelle série, avec d'autres enquêtes
@@ -462,8 +471,9 @@
     return '<div class="message">' + h + '</div>';
   }
   function clavier(surTouche, plus) {
-    var k = el('div', 'clavier'), rangs = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'], boutons = {};
-    rangs.forEach(function (r, n) {
+    var k = el('div', 'clavier'), rangs = 'AZERTYUIOP QSDFGHJKLM WXCVBN', boutons = {};
+    if (window.Langues && Langues.active) rangs = Langues.t(rangs);
+    rangs.split(' ').forEach(function (r, n) {
       var d = el('div');
       r.split('').forEach(function (c) { var b = el('button', '', c); boutons[c] = b; b.addEventListener('click', function () { surTouche(c); }); d.appendChild(b); });
       if (n === 2 && plus) plus.forEach(function (p) {
@@ -760,6 +770,7 @@
     function atelier() {
       nettoyer(); z.innerHTML = ''; consigne(def.dit, false);
       var deux = el('div', 'deux'), outil = el('aside', 'outil codes'), travail = el('div', 'travail'), secret = el('div', 'secret'), apercu = el('div'), saisie = el('div', 'saisie'), reg = el('div', 'reglage'), cleC = el('div', 'cleC'), choixB = {};
+      saisie.setAttribute('translate', 'no');   // ce que l’enfant écrit reste comme il l’écrit
       outil.appendChild(el('h3', '', 'Choisis ton code'));
       Object.keys(NOMS).forEach(function (t) {
         var b = el('button', 'codeChoix', '<span class="ico">' + ICONE[t]() + '</span>' + NOMS[t]); choixB[t] = b;

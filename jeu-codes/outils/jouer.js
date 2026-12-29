@@ -13,6 +13,11 @@ const CAPT = arg('captures'), TAILLES = (arg('taille') || '1180x820,1024x768,820
 let soucis = 0, controles = 0;
 const note = (ok, quoi) => { controles++; if (!ok) { soucis++; console.log('  SOUCI ' + quoi); } };
 
+// un bouton par son nom français, même quand la page est montrée dans une autre langue (data-fr garde le nom d'origine)
+// le texte lu par la page est toujours le français, même quand l’écran est traduit
+const choixCode = async (page, z, t) => { const i = await page.locator(z + '.codeChoix').evaluateAll((l, t) => l.findIndex(b => b.textContent.includes(t)), t); await page.locator(z + '.codeChoix').nth(i).click(); };
+const nomme = n => '[aria-label="' + n + '"], [data-fr="' + n + '"]';
+
 const AUDIT = () => {
   const W = innerWidth, H = innerHeight, pb = [];
   const vu = e => { if (e.closest('[hidden]')) return false; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && r.width > 0 && r.height > 0; };
@@ -58,16 +63,16 @@ const nomG = (page, g) => page.evaluate(g => window.CODES_DONNEES.glyphes[g].n, 
 async function jouerEtape(page, fautes) {
   const s = await etat(page), d = s.def, z = '#feuille ';
   if (d.type === 'suite') {
-    for (const g of d.choix.filter(g => g !== d.reponse).slice(0, fautes)) { await page.click(z + '.plateau button[aria-label="' + await nomG(page, g) + '"]'); await page.click(z + '.plateau button[aria-label="' + await nomG(page, g) + '"]', { force: true }).catch(() => {}); await page.waitForTimeout(900); }
-    await page.click(z + '.plateau button[aria-label="' + await nomG(page, d.reponse) + '"]');
+    for (const g of d.choix.filter(g => g !== d.reponse).slice(0, fautes)) { await page.click(z + '.plateau button:is(' + nomme(await nomG(page, g)) + ')'); await page.click(z + '.plateau button:is(' + nomme(await nomG(page, g)) + ')', { force: true }).catch(() => {}); await page.waitForTimeout(900); }
+    await page.click(z + '.plateau button:is(' + nomme(await nomG(page, d.reponse)) + ')');
   } else if (d.type === 'intrus') {
     for (let k = 0, n = 0; k < d.cartes.length && n < fautes; k++) if (k !== d.reponse) { n++; await page.click(z + '.carteI >> nth=' + k); await page.waitForTimeout(900); }
     await page.click(z + '.carteI >> nth=' + d.reponse);
   } else if (d.type === 'coffre') {
     for (const g of d.code) {
       const faux = d.touches.filter(t => t !== g);
-      for (let n = 0; n < fautes; n++) { await page.click(z + '.touche[aria-label="' + await nomG(page, faux[n % faux.length]) + '"]'); await page.waitForTimeout(700); }
-      fautes = 0; await page.click(z + '.touche[aria-label="' + await nomG(page, g) + '"]'); await page.waitForTimeout(120);
+      for (let n = 0; n < fautes; n++) { await page.click(z + '.touche:is(' + nomme(await nomG(page, faux[n % faux.length])) + ')'); await page.waitForTimeout(700); }
+      fautes = 0; await page.click(z + '.touche:is(' + nomme(await nomG(page, g)) + ')'); await page.waitForTimeout(120);
     }
   } else if (['symboles', 'cesar', 'morse', 'miroir'].includes(d.type)) {
     for (const c of d.clair.replace(/ /g, '')) {
@@ -79,18 +84,18 @@ async function jouerEtape(page, fautes) {
     for (const c of String(d.reponse)) await page.click(z + '.pave button:text-is("' + c + '")');
     await page.click(z + '.pave .vert');
   } else if (d.type === 'deduction') {
-    const img = !/^\d$/.test(d.symboles[0]), bouton = async x => z + '.touchesM button' + (img ? '[aria-label="' + await nomG(page, x) + '"]' : ':text-is("' + x + '")');
+    const img = !/^\d$/.test(d.symboles[0]), bouton = async x => z + '.touchesM button' + (img ? ':is(' + nomme(await nomG(page, x)) + ')' : ':text-is("' + x + '")');
     for (let n = 0; n < fautes; n++) { for (const x of d.indices[n % d.indices.length].essai) await page.click(await bouton(x)); await page.click(z + '.essayer'); await page.waitForTimeout(500); }
     for (const x of d.code) { const b = await bouton(x); if (await page.isEnabled(b)) await page.click(b); }
     await page.click(z + '.essayer');
   } else if (d.type === 'ecrire') {
     for (const t of ['Roue', 'Morse', 'Miroir', 'Dessins']) {
-      await page.click(z + '.codeChoix:has-text("' + t + '")');
+      await choixCode(page, z, t);
       if (t === 'Roue') await page.click(z + '.reglage button >> nth=1');
     }
     for (const c of 'BRAVO LES AGENTS SECRETS DU MONDE') { if (c === ' ') await page.click(z + '.clavier .large'); else await page.click(z + '.clavier button:text-is("' + c + '")'); }
     await voir(page, 'ecrire-atelier-plein', [page.viewportSize().width, page.viewportSize().height]);
-    for (const t of ['Roue', 'Morse', 'Miroir', 'Dessins']) { await page.click(z + '.codeChoix:has-text("' + t + '")'); await voir(page, 'ecrire-' + t, [page.viewportSize().width, page.viewportSize().height]); }
+    for (const t of ['Roue', 'Morse', 'Miroir', 'Dessins']) { await choixCode(page, z, t); await voir(page, 'ecrire-' + t, [page.viewportSize().width, page.viewportSize().height]); }
     await page.click(z + '.clavier .vert'); await page.waitForSelector(z + '.montre');
     await voir(page, 'ecrire-montre', [page.viewportSize().width, page.viewportSize().height]);
     await page.click(z + '.gros-bouton.vert'); await page.waitForSelector(z + '.clavier');
@@ -133,7 +138,7 @@ async function enfant(nav) {
   await page.click('.badge[data-age="4"]'); await page.click('.fiche >> nth=0');
   const d0 = await def11();
   // dix appuis en rafale sur la bonne réponse : une seule réussite, on reste dans l'enquête 1
-  const bon = '#feuille .plateau button[aria-label="' + await nomG(page, d0.reponse) + '"]';
+  const bon = '#feuille .plateau button:is(' + nomme(await nomG(page, d0.reponse)) + ')';
   for (let k = 0; k < 10; k++) await page.click(bon, { force: true, noWaitAfter: true }).catch(() => {});
   await attendre(page, t => window.__codes.etat().tour !== t, (await etat(page)).tour);
   let s = await etat(page); note(s.i === 0 && s.e === 1 && !s.encore, 'rafale sur la bonne réponse : on passe à l’étape 2, pas plus loin (' + s.i + '.' + s.e + ')');
@@ -141,14 +146,14 @@ async function enfant(nav) {
   await attendre(page, () => document.querySelector('#feuille').children.length > 0); await page.waitForTimeout(700);
   const faux = (await etat(page)).def.choix.filter(g => g !== s.def.reponse);
   const fin = Date.now() + 1500;
-  while (Date.now() < fin) for (const g of faux) await page.click('#feuille .plateau button[aria-label="' + await nomG(page, g) + '"]', { force: true, timeout: 500 }).catch(() => {});
+  while (Date.now() < fin) for (const g of faux) await page.click('#feuille .plateau button:is(' + nomme(await nomG(page, g)) + ')', { force: true, timeout: 500 }).catch(() => {});
   s = await etat(page); note(s.fautes <= 2 && !s.resolu, 'taper partout pendant 1,5 s : ' + s.fautes + ' erreur(s) comptée(s), pas plus de 2');
   await voir(page, 'enfant-apres-erreurs', taille);
   // deux erreurs puis la bonne réponse : l'étape se rejoue une fois avec d'autres dessins, puis l'enquête se termine
   await page.waitForTimeout(1300);
-  if (s.fautes < 2) { await page.click('#feuille .plateau button:not([disabled]):not([aria-label="' + await nomG(page, s.def.reponse) + '"])').catch(() => {}); await page.waitForTimeout(1300); }
+  if (s.fautes < 2) { await page.click('#feuille .plateau button:not([disabled]):not(:is(' + nomme(await nomG(page, s.def.reponse)) + '))').catch(() => {}); await page.waitForTimeout(1300); }
   const t0 = (await etat(page)).tour;
-  await page.click('#feuille .plateau button[aria-label="' + await nomG(page, (await etat(page)).def.reponse) + '"]');
+  await page.click('#feuille .plateau button:is(' + nomme(await nomG(page, (await etat(page)).def.reponse)) + ')');
   await attendre(page, t => window.__codes.etat().tour !== t || window.__codes.etat().resolu, t0);
   s = await etat(page); note(s.encore && s.i === 0 && s.e === 1 && !s.resolu, 'étape trouvée par élimination : elle se rejoue (encore=' + s.encore + ')');
   await attendre(page, () => document.querySelector('#feuille').children.length > 0); await voir(page, 'enfant-encore-une', taille);
@@ -230,7 +235,7 @@ async function parle(nav) {
   await page.click('#reecouter'); note(/quatre ans.*sept ans/.test(await dits()), 'accueil : « réécouter » dit quel badge toucher');
   await page.click('.badge[data-age="4"]'); await page.waitForTimeout(200); note(/fiche numéro 1/.test(await dits()), '4 ans : le tableau dit quelle fiche toucher');
   await page.click('.fiche >> nth=0'); await page.waitForTimeout(300); note(/Regarde bien la suite/.test(await dits()), '4 ans : la consigne est dite');
-  let d = (await etat(page)).def; await page.click('#feuille .plateau button[aria-label="' + await nomG(page, d.choix.find(g => g !== d.reponse)) + '"]'); await page.waitForTimeout(200);
+  let d = (await etat(page)).def; await page.click('#feuille .plateau button:is(' + nomme(await nomG(page, d.choix.find(g => g !== d.reponse))) + ')'); await page.waitForTimeout(200);
   note(/petit groupe/.test(await dits()), '4 ans : l’aide est dite'); await page.click('#redire'); note(/Regarde bien la suite.*petit groupe/.test(await dits()), '« réécouter » redit la consigne et l’aide');
   await page.waitForTimeout(1300); let t = (await etat(page)).tour; await jouerEtape(page, 0); await attendre(page, t => window.__codes.etat().tour !== t, t); await page.waitForTimeout(200);
   let x = await dits(); note(/Oui ! C’est [^§]*Regarde bien la suite/.test(x), 'le bravo n’est pas coupé par la consigne suivante : ' + x);

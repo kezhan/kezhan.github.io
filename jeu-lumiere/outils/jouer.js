@@ -70,7 +70,7 @@ async function ouvrir(nav, base, o) {
   await page.addInitScript(function () { window.PLAN_DIRECT = true; });      // le plan des défis a son robot : joueurs/outils/plan.js
   if (!o.sansVoix) await page.addInitScript(function () {     // une fausse voix française : Chromium sans écran n'en a aucune
     window.__dit = [];
-    var faux = { getVoices: function () { return [{ lang: 'fr-FR', localService: true, name: 'essai' }]; }, speak: function (u) { window.__dit.push(u.text); }, cancel: function () {}, addEventListener: function () {}, removeEventListener: function () {} };
+    var faux = { getVoices: function () { return [{ lang: 'fr-FR', localService: true, name: 'essai' }, { lang: 'en-GB', localService: true, name: 'essai anglais' }]; }, speak: function (u) { window.__dit.push(u.text); }, cancel: function () {}, addEventListener: function () {}, removeEventListener: function () {} };
     try { Object.defineProperty(window, 'speechSynthesis', { value: faux, configurable: true }); } catch (x) { /* rien */ }
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
   });

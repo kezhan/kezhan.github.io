@@ -83,3 +83,15 @@ Refait par `outils/preuves-voute.js`. Aucune histoire racontée ici non plus, ni
 - Le mot « fraction » : du bas latin *fractio*, « action de briser », de *frangere*, « briser » ; même famille que fracture et fragile (Dictionnaire de l'Académie française, 9e édition, article A9F1478 ; lu dans l'extrait de la recherche).
 - Les façons de couvrir, les défis et les nombres dits : comptés en les essayant tous, `outils/preuves-part.js`.
 - Pas encore essayé avec un enfant ni de vraies briques.
+
+## La maison à moitié (ticket H28, 29 décembre 2026)
+
+- Les reflets, plot par plot, et les nombres de rangs (16, puis 4) : `outils/preuves-miroir.js`.
+- Le mot AMBULANCE retourné sur l'avant des véhicules, lu dans le rétroviseur : usage courant. Le jeu dit « beaucoup d'ambulances », pas toutes.
+- Pas encore essayé avec de vraies briques et un vrai miroir.
+
+## La planche que l'on lève (ticket H28, 29 décembre 2026)
+
+- Le poids s'annule quand une brique glisse, et la pile ne bascule pas avant : `outils/preuves-pente.js` (loi du frottement sec : ce qui retient est proportionnel à l'appui). C'est une loi approchée ; la vraie table la vérifie.
+- Le nombre de livres du jeu (planche lisse, tissu) est choisi pour l'image. Le jeu ne dit jamais ce que retient la planche de l'enfant : il la lui fait mesurer.
+- Un tas de grains garde la même pente (l'angle de repos) ; le sable sur la glace accroche, le sel fait fondre : faits courants, à relire dans une source ouverte en entier.
