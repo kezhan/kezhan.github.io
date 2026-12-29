@@ -13,8 +13,11 @@ export function Sol(v) {
   v.ponts.forEach(p => { const X = p.p.map(q => q[0]), Z = p.p.map(q => q[1]); p.bb = [min(...X), min(...Z), max(...X), max(...Z)]; });
   const dedans = (p, x, z) => { if (x < p.bb[0] || z < p.bb[1] || x > p.bb[2] || z > p.bb[3]) return false; let r = false; for (let i = 0, l = p.p, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > z !== l[j][1] > z && x < (l[j][0] - l[i][0]) * (z - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) r = !r; return r; };
   const tablier = (p, x, z) => { const s = min(1, max(0, ((x - p.a[0]) * p.u[0] + (z - p.a[1]) * p.u[1]) / p.l)); return p.y[0] + (p.y[1] - p.y[0]) * s + p.c * sin(PI * s); };
-  // on a bridge or under it: the surface nearest to where one already is
-  function haut(x, z, y) { const t = terre(x, z); let r = t; for (const p of v.ponts) if (dedans(p, x, z)) { const d = tablier(p, x, z) + .04; if (y === undefined ? d > r : abs(d - y) < abs(r - y) || y > d) r = d; } return r; }
+  // on a bridge or under it: the surface nearest to where one already is. The map cuts one bridge into pieces that overlap, a little higher or lower: nobody stands between two surfaces less than 2.2 m apart, so one goes up to the top one
+  function haut(x, z, y) {
+    const t = terre(x, z); let r = t, l = null; for (const p of v.ponts) if (dedans(p, x, z)) { const d = tablier(p, x, z) + .04; (l = l || [t]).push(d); if (y === undefined ? d > r : abs(d - y) < abs(r - y) || y > d) r = d; }
+    if (l) for (let i = 0; i < l.length; i++) if (l[i] > r && l[i] < r + 2.2) { r = l[i]; i = -1; } return r;
+  }
   const sur = (x, z, y) => { for (const p of v.ponts) if (dedans(p, x, z) && abs(tablier(p, x, z) - y) < 1.4) return p; return null; };
   const ouvert = (x, z) => { const c = case_(x, z); return c > 0 && c < 4; };
   function passe(x, z, y, x2, z2, r = .35, pente = 1.5) {
