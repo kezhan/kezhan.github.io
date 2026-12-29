@@ -6,7 +6,7 @@
  *   dernier: { mission: [quand elle a été faite, la fois d'avant] },
  *   reglages: { mission: { c: 0 cachée ou 1 montrée, p: points, r: elle revient tous les r jours (0 : jamais) } }, perso: [{ i, n nom, f famille, p points }], voeux: [articles et vœux que l'enfant garde en vue] }.
  * Un vœu formé par l'enfant est un article à lui dans perso : { i, n, f: 'boutique', g: 'avoir' ou 'faire', d dessin, p: points, 0 tant qu'un parent n'a pas dit combien, jour: 'AAAA-MM-JJ' si le vœu est pour un jour précis (Noël…), o: 'noel' ou 'anniversaire', fait: date où il a été exaucé }.
- * Au livre (joueurs.js) : une mission faite est une ligne « plus » avec v: mission ; un achat est une ligne « moins » avec u: 'achat' et v: article. */
+ * Au livre (joueurs.js) : une mission faite est une ligne « plus » avec v: mission ; un achat est une ligne « moins » avec u: 'achat' et v: article ; une caution prêtée, u: 'caution', n'est ni dépensée ni perdue. */
 (function () {
   'use strict';
   var J = window.Joueurs, CLE = 'joueurs-missions-', ETOILES = [3, 10, 25, 50], ATTENTE_MAX = 30, HAUT = 10, ESSAI = /^((ecole|labo|sport)\/[\w\/-]+|raconter\/[a-z0-9-]+\/(parent|grand|ami|fratrie|autre))$/, RACONTER = 'raconter/', RACONTER_JOUR = 3;
@@ -186,8 +186,8 @@
   function mur(id) { var n = toutes(id).reduce(function (s, m) { return m.f === 'escalade' ? s + m.fois : s; }, 0), s = Math.floor(n / HAUT); return { fois: n, sommets: s, prise: n % HAUT, haut: HAUT }; }
   // les comptes de l'enfant : d'où viennent ses points, où ils sont partis
   function bilan(id) {
-    var c = J.compte(id), vrai = 0, achats = 0; c.lignes.forEach(function (x) { if (x.annulee || x.q === 'annule') return; if (x.v && x.p > 0) vrai += x.p; if (x.u === 'achat') achats -= x.p; });
-    return { solde: c.solde, jeux: c.jeu, vrai: vrai, parents: c.plus - vrai, achats: achats, perdus: c.moins - achats + c.faute, lignes: c.lignes, juste: c.juste };
+    var c = J.compte(id), vrai = 0, achats = 0, cautions = 0; c.lignes.forEach(function (x) { if (x.annulee || x.q === 'annule') return; if (x.v && x.p > 0) vrai += x.p; if (x.u === 'achat') achats -= x.p; if (x.u === 'caution') cautions -= x.p; });
+    return { solde: c.solde, jeux: c.jeu, vrai: vrai, parents: c.plus - vrai, achats: achats, cautions: cautions, perdus: c.moins - achats - cautions + c.faute, lignes: c.lignes, juste: c.juste };
   }
 
   /* ---------- les dessins ---------- */

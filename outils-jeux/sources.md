@@ -3987,6 +3987,30 @@ Faits lus en **extraits de recherche**, pas page par page : les sites refusaient
 - **Non confirmé, laissé dehors** : 20 cannelures par colonne, gueules de lion, jeux gravés sur les marches, poids d’un tambour.
 - **Reste ouvert** : lire les sources en entier ; essayer sur un vrai téléphone (la fluidité n’a été vue que par des robots sans carte graphique). Contrôles : `node jeu-3d-parthenon/verifier.js`, puis `node jeu-3d-parthenon/outils/jouer.js --taille=390x844 --partie=1/4` (2/4, 3/4, 4/4, `marche`).
 
+## jeu-ville : les voitures en libre-service et le code de la route
+
+Relevé du 29 décembre 2026. **Rien n’a été lu en entier** : le réseau de la séance refusait legifrance.gouv.fr, service-public.gouv.fr, guichet.lu, legilux.public.lu et les sites de la sécurité routière. Tout vient d’**extraits** rendus par la recherche, limitée à ces sites officiels. À relire en entier dès qu’une séance peut les ouvrir. Chaque question garde sa source dans `jeu-ville/lecons.js` (`src`).
+
+| Affirmation | France | Luxembourg | Lu |
+|---|---|---|---|
+| Distance derrière une voiture : 2 secondes au moins | R412-12 (LEGIARTI000051682619) | securite-routiere.lu | extrait |
+| Doubler un cycliste | 1 m en ville, 1,5 m hors agglomération : R414-4 (LEGIARTI000006842216) | 1,5 m partout, article 125, depuis mai 2018 : police.public.lu | extrait |
+| Vitesse sans panneau, hors agglomération | 80 sur une route à double sens sans séparateur, 90 parfois : service-public F19460 | 90 : police.public.lu, transports.public.lu | extrait |
+| Ville 50 ; autoroute 130, et 110 sous la pluie | service-public F19460 | police.public.lu, transports.public.lu | extrait |
+| La personne qui traverse, ou montre qu’elle veut traverser, passe d’abord | R415-11 (LEGIARTI000037411323) | Code de la route, police.public.lu | extrait |
+| À pied, prendre le passage s’il est à moins de… | 50 m : R412-37 (LEGIARTI000023095943) | 30 m : article 162 (legilux, version du 19 juin 2023) | extrait |
+| Stop : arrêt, puis céder | R415-6 (LEGIARTI000006842245) | non cherché à part ; le panneau est le même | extrait |
+| Priorité à droite | R415-5 | article 136 | extrait |
+| Orange : arrêt, sauf si l’on ne peut plus s’arrêter sans danger | R412-31 (LEGIARTI000006842154) | **non confirmé** : la question n’est posée qu’en France | extrait |
+| Siège adapté | moins de 10 ans : Sécurité routière, guide du bon conducteur | de 3 à 17 ans, moins de 1,50 m | extrait |
+| Téléphone tenu en main : interdit | Sécurité routière | securite-routiere.lu | extrait |
+| Alcool : 0,5 g/l | 0,5 ; 0,2 en permis probatoire : service-public F36485 | 0,5 ; le taux des nouveaux conducteurs **n’est pas confirmé**, le jeu ne le dit pas | extrait |
+| Le freinage suit le carré de la vitesse ; une seconde pour réagir | annexe, LEGIARTI000026953445 ; dossier de la Sécurité routière | même physique | extrait |
+
+- **Dans le jeu** : la voiture-école freine à 7 m/s², soit 3,4 m à 25 km/h et 13,8 m à 50 ; les textes officiels donnent environ 15 m à 50 sur route sèche. La réaction mesurée est celle de l’enfant.
+- **Laissé dehors, faute de source claire** : le nombre de questions du vrai examen (le jeu dit « bien plus »), l’orange et la ceinture arrière au Luxembourg.
+- **Les rues** : limites, sens uniques, parkings, feux : © OpenStreetMap contributors (ODbL), par Overture Maps ; calcul : `jeu-ville/outils/code-route.py` puis `code-route.mjs`. Les panneaux des leçons sont posés pour la leçon, sauf où la carte les donne (feu, passage piéton, zone 30, sens interdit). Le jeu dit que les rues sont vraies et que des panneaux ont été posés.
+
 ## Les gens que l’on rencontre dans les vrais lieux (`joueurs/rencontres.js`)
 
 Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de recherche, pas en entier :
