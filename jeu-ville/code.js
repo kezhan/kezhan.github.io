@@ -122,7 +122,7 @@ export function scene(id, L, pays = 'fr', L2 = 1.9) {
   const o = { id, t: 0, fini: false, feu: '', vus: {} }, ligneOk = m => m.s + L2 <= L.ligne + .9, dire = (r, k) => { if (!o.vus[k]) { o.vus[k] = 1; r.dit = k; } }; let arret = 0, vite = 0, colle = 0, feuT = 0, perdu = 0, avantD = null;
   const autreV = 7.5; if (id === 'stop' || id === 'cedez' || id === 'droite') o.autre = { s: L.conflit - 30, v: 0, part: false }; if (id === 'zebre') o.pieton = { u: -.12, part: false }; if (id === 'feu') o.feu = 'vert'; if (id === 'distance') o.devant = { s: 19, v: 0, attend: 0 }; if (id === 'velo') o.velo = { s: 34, v: 3.6, d: 1.5, double: false };
   o.pas = (dt, m) => {
-    const r = {}; if (o.fini) return r; o.t += dt; const front = m.s + L2, reste = L.ligne - front, perds = k => { o.fini = true; r.faute = k; };
+    const r = {}; if (o.fini) return r; o.t += dt; const front = m.s + L2, reste = L.ligne - front, perds = k => { if (o.fini) return; o.fini = true; r.faute = k; }, tard = m.v > 3 && reste > -1.7 && reste < m.v * m.v / 18 + .3;      // tard: only the strong brake of the instructor can still stop before the line
     if (o.autre) { const a = o.autre; if (!a.part && reste < 9 + m.v * 1.6) a.part = true; if (a.part) { a.v = min(autreV, a.v + 6 * dt); a.s += a.v * dt; } a.passe = a.s > L.conflit + 5.5; a.la = a.part && !a.passe; }
     if (o.pieton) { const p = o.pieton; if (!p.part && reste < 24 + m.v * .8) { p.part = true; dire(r, 'pieton'); } if (p.part && p.u < 1.12) p.u += 1.35 / (L.large + 2) * dt; p.la = p.part && p.u < 1.02; }
     if (o.devant) { const a = o.devant, but = a.attend > 0 ? 0 : a.s > L.fin - 4 ? 9 : a.s - m.s > 42 ? 3 : 8.2; if (!a.fait && a.s > L.fin * .55) { a.fait = 1; a.attend = 3.2; } a.attend = max(0, a.attend - (a.v < .1 ? dt : 0)); if (o.t > 1.2 || m.v > .5) a.v += borne(but - a.v, -5.5 * dt, 2.2 * dt); a.s += a.v * dt; o.ecartM = a.s - m.s - 3.8; o.ecartT = m.v > 1.5 ? o.ecartM / m.v : 9; }
@@ -130,15 +130,15 @@ export function scene(id, L, pays = 'fr', L2 = 1.9) {
     if (id === 'feu') {
       if (o.feu === 'vert' && !feuT && reste < 24 + m.v * 1.2) { o.feu = 'orange'; feuT = o.t; dire(r, 'orange'); } else if (o.feu === 'orange' && o.t - feuT > 2.2) { o.feu = 'rouge'; dire(r, 'rouge'); }
       if (o.feu === 'rouge') { if (m.v < .3 && reste < 13 && reste > -1.6) { arret += dt; if (arret > 2.4) { o.feu = 'vert'; o.passe = true; dire(r, 'vert'); } } else if (m.v < .3 && reste >= 13) dire(r, 'avance'); }
-      if (!o.passe && front > L.ligne + 1.7) perds('feu');
+      if (!o.passe && (front > L.ligne + 1.7 || tard && o.feu !== 'vert')) perds('feu');
     }
-    if (id === 'stop') { if (m.v < .25 && reste < 6.5 && reste > -1.2) { arret += dt; if (arret > .9 && !o.arrete) { o.arrete = true; dire(r, o.autre.passe ? 'libre' : 'regarde'); } } else if (m.v < .25 && reste >= 6.5) dire(r, 'avance'); if (front > L.ligne + 1.4) { if (!o.arrete) perds('stop'); else if (o.autre.la) perds('coupe'); } if (o.arrete && o.autre.passe) dire(r, 'libre'); }
-    if (id === 'cedez' || id === 'droite') { if (o.autre.la && reste < 14) dire(r, 'vient'); if (front > L.ligne + 1.6 && o.autre.la) perds(id); if (o.autre.passe) dire(r, 'libre'); }
-    if (id === 'zebre') { if (front > L.ligne + 1.6 && o.pieton.la && m.s - L2 < L.ligne + 5) perds('zebre'); if (o.pieton.part && !o.pieton.la) dire(r, 'libre'); }
+    if (id === 'stop') { if (m.v < .25 && reste < 6.5 && reste > -1.2) { arret += dt; if (arret > .9 && !o.arrete) { o.arrete = true; dire(r, o.autre.passe ? 'libre' : 'regarde'); } } else if (m.v < .25 && reste >= 6.5 && m.s > 14) dire(r, 'avance'); if (front > L.ligne + 1.4 || tard) { if (!o.arrete) perds('stop'); else if (o.autre.la) perds('coupe'); } if (o.arrete && o.autre.passe) dire(r, 'libre'); }
+    if (id === 'cedez' || id === 'droite') { if (o.autre.la && reste < 14) dire(r, 'vient'); if ((front > L.ligne + 1.6 || tard) && o.autre.la) perds(id); if (o.autre.passe) dire(r, 'libre'); }
+    if (id === 'zebre') { if ((front > L.ligne + 1.6 && m.s - L2 < L.ligne + 5 || tard) && o.pieton.la) perds('zebre'); if (o.pieton.part && !o.pieton.la) dire(r, 'libre'); }
     if (id === 'trente') { if (front > L.ligne - 14) dire(r, 'ralentis'); if (m.s > L.ligne + 3 && m.v * KMH > 33.5) { vite += dt; if (vite > .8) perds('trente'); } else vite = max(0, vite - dt); }
     if (id === 'sens') { if (reste < 30 && m.cl !== L.cl) dire(r, L.cl === 'g' ? 'clignoteG' : 'clignoteD'); if (m.cl === L.cl) o.signale = true; if (m.interdit > 5) perds('sens'); else if (m.s > L.ligne + 11 && abs(m.d) < 5 && !o.signale) perds('clignotant'); }
-    if (id === 'distance') { if (o.ecartM < 1.2) perds('distance'); else if (o.ecartT < 1.15 && m.v > 3) { colle += dt; if (colle > 1.8) perds('distance'); else if (colle > .5) dire(r, 'recule'); } else colle = max(0, colle - dt); if (o.devant.attend > 0) dire(r, 'freine'); }
-    if (id === 'velo') { const b = o.velo, g = b.s - m.s, lat = b.d - m.d - .85 - .35; o.lat = lat; if (abs(g) < L2 + 1) { if (lat < COTE[pays] - .12) perds('velo'); else b.double = true; } if (g < 16 && g > 5) dire(r, 'cycliste'); if (g < -7 && b.double) dire(r, 'bienDouble'); }
+    if (id === 'distance') { if (o.ecartM < 1.2 + max(0, m.v * m.v - o.devant.v * o.devant.v) / 16) perds('distance'); else if (o.ecartT < 1.15 && m.v > 3) { colle += dt; if (colle > 1.8) perds('distance'); else if (colle > .5) dire(r, 'recule'); } else colle = max(0, colle - dt); if (o.devant.attend > 0) dire(r, 'freine'); }
+    if (id === 'velo') { const b = o.velo, g = b.s - m.s, lat = b.d - m.d - .85 - .35; o.lat = lat; if (g > 0 && lat < .4 && g < L2 + 1.4 + max(0, m.v * m.v - b.v * b.v) / 16) perds('velo'); if (abs(g) < L2 + 1) { if (lat < COTE[pays] - .12) perds('velo'); else b.double = true; } if (g < 16 && g > 5) dire(r, 'cycliste'); if (g < -7 && b.double) dire(r, 'bienDouble'); }
     if (!o.fini && avantD !== null && abs(m.d) > 9 && !m.interdit) { perdu += dt; if (perdu > 3) perds('perdu'); } else perdu = 0; avantD = m.d;
     if (!o.fini && m.s > L.fin && abs(m.d) < 6) { o.fini = true; r.gagne = true; } return r;
   }; return o;
@@ -146,8 +146,8 @@ export function scene(id, L, pays = 'fr', L2 = 1.9) {
 
 /* Braking, felt before it is said: once at 25 km/h, once at 50. The same foot, the same brakes. It ends when both skid marks are on the ground. */
 export const VITESSES = [25, 50];
-export function essaiFrein(L, k) {
-  const but = VITESSES[k] / KMH, o = { t: 0, but, ballon: false, freine: null, long: 0, fini: false, pas(dt, m) { const r = {}; if (o.fini) return r; o.t += dt; if (!o.ballon && m.v > but * .97 && m.s > (k ? 44 : 30)) { o.ballon = o.t; r.ballon = true; } if (o.ballon && !o.freine && m.frein) { o.freine = { s: m.s, v: m.v, t: o.t - o.ballon }; } if (o.freine) { o.long = m.s - o.freine.s; if (m.v < .1) { o.fini = true; r.fini = { reaction: o.freine.t, long: o.long, v: o.freine.v }; } } else if (o.ballon && (o.t - o.ballon > 3 || m.s > L.voie.L - 24)) { r.aide = true; } return r; } }; return o;
+export function essaiFrein(L, k, V = VITESSES) {
+  const but = V[k] / KMH, o = { t: 0, but, ballon: false, freine: null, long: 0, fini: false, pas(dt, m) { const r = {}; if (o.fini) return r; o.t += dt; if (!o.ballon && m.v > but * .97 && m.s > (k ? 44 : 30)) { o.ballon = o.t; r.ballon = true; } if (o.ballon && !o.freine && m.frein) { o.freine = { s: m.s, v: m.v, t: o.t - o.ballon }; } if (o.freine) { o.long = m.s - o.freine.s; if (m.v < .1) { o.fini = true; r.fini = { reaction: o.freine.t, long: o.long, v: o.freine.v }; } } else if (o.ballon && (o.t - o.ballon > 3 || m.s > L.voie.L - 24)) { r.aide = true; } return r; } }; return o;
 }
 
 /* The little one's job. o.demande: what the driver waits for ('rouge', 'vert', 'pieton'), or ''. o.dis(what) answers true (that is it), false (not that), null (nothing to see now). The car always stops by itself: nobody is ever in danger. */
@@ -157,6 +157,7 @@ export function copilote(B) {
   const suivant = () => { o.k++; o.vu = false; o.feu = 'rouge'; o.u = -.1; o.trop = 0; };
   o.pas = dt => { const r = {}, f = B.faits[o.k], VM = 7.5; if (o.fini) return r; let but = VM; if (f) { const li = f.s - (f.quoi === 'pieton' ? 5.6 : 4), d = li - o.s; if (!o.vu && !o.demande && d < 30 && !(f.quoi === 'feu' && o.feu === 'vert')) { o.demande = f.quoi === 'feu' ? 'rouge' : 'pieton'; r.demande = o.demande; } if (d < 34) but = min(but, sqrt(max(0, 2 * 1.9 * (d - .15)))); if (d < 1) but = 0;
       if (f.quoi === 'feu' && o.vu && o.feu === 'rouge' && o.v < .3 && (vert -= dt) < 0) { o.feu = 'vert'; o.demande = 'vert'; r.demande = 'vert'; }
-      if (f.quoi === 'pieton' && (o.vu || d < 9) && o.v < 2) { o.u = min(1.1, o.u + dt * .16); if (o.u >= 1.05 && o.vu) { r.passe = true; suivant(); } } if (o.demande) o.trop += dt; if (o.demande && o.trop > 7) { o.trop = 0; r.rappel = o.demande; } }
+      if (f.quoi === 'pieton' && (o.vu || d < 9) && o.v < 2) { o.u = min(o.vu ? 1.1 : .42, o.u + dt * .16);      // stands there and waves until the child has seen
+         if (o.u >= 1.05 && o.vu) { r.passe = true; suivant(); } } if (o.demande) o.trop += dt; if (o.demande && o.trop > 7) { o.trop = 0; r.rappel = o.demande; } }
     else if (o.s > B.voie.L - 14) but = 0; o.v += borne(but - o.v, -6 * dt, 2 * dt); o.s += o.v * dt; if (!f && o.s > B.voie.L - 15.5 && o.v < .4) { o.fini = true; r.fini = true; } return r; }; return o;
 }

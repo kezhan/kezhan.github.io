@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Joue « La ville ouverte » : marcher, entrer, un défi, la course, la voiture, le plan, le taxi, le portail, un jeu et le retour.
  *   python3 -m http.server 8123 &      (depuis la racine du site)
- *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits]
- * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute environ. Code de sortie 1 au moindre souci. */
+ *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote]
+ * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute et demie environ (en deux fois, avec --parties, dans deux terminaux : une minute). Les règles du code sans navigateur : outils/code.js. Code de sortie 1 au moindre souci. */
 'use strict';
 const { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits').split(','), soucis = [];
+const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote').split(','), soucis = [];
 const PARTIES = {
   async gens(o) {
     const { p, cap, ok, E } = await o(390, 844, true, 'luxembourg', 30);
@@ -51,22 +51,77 @@ const PARTIES = {
       await p.evaluate(() => VILLE.parler(VILLE.etat.donneurs[0])); await p.waitForSelector('#choix button'); await cap('defi-' + w);
       const r = await p.evaluate(() => [...document.querySelectorAll('#choix button')].filter(b => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth + 1 || q.height < 36; }).length); ok(!r, w + ' : un bouton du défi sort de l’écran ou est trop petit'); await p.context().close();
     }
+  },
+  // les voitures en libre-service : une leçon après l'autre, bien conduite, un doigt (ici, le robot tient les flèches)
+  async lecons1(o) { await lecons(await o(390, 844, true, 'luxembourg', 9), ['arret', 'feu', 'zebre', 'stop', 'velo']); },
+  async lecons2(o) { await lecons(await o(844, 390, true, 'paris', 14), ['cedez', 'droite', 'trente', 'sens', 'velo', 'distance']); },
+  // mal conduit : la voiture s'arrête doucement, avant tout le monde, et l'on peut recommencer
+  async fautes(o) {
+    const { p, cap, ok } = await o(1024, 768, false, 'luxembourg', 12); await ecole(p);
+    for (const [id, attendu] of [['feu', 'feu'], ['zebre', 'zebre'], ['stop', 'stop'], ['droite', 'droite'], ['trente', 'trente'], ['sens', 'sens'], ['velo', 'velo'], ['distance', 'distance']]) {
+      await commencer(p, id); await p.evaluate(() => conduit(60, 'vite')); const r = await p.evaluate(() => { const e = VILLE.code.etat, L = e.L, q = L.voie.proj(VILLE.etat.x, VILLE.etat.z); return { d: e.dernier, reste: L.ligne - q.s - 1.9, carte: !document.getElementById('carte').hidden, t: document.getElementById('texte').textContent, v: VILLE.etat.vit, ecartM: e.sc.ecartM }; });
+      ok(r.d === attendu && r.carte && r.t && r.v === 0, id + ' mal conduit : ' + JSON.stringify(r)); if (/feu|zebre|stop|droite/.test(id)) ok(r.reste > -3, id + ' : arrêtée trop tard, ' + r.reste.toFixed(1)); if (id === 'distance') ok(r.ecartM > .2, 'la voiture de devant est touchée'); await cap(id);
+    }
+    await p.click('#suite .gros'); await p.waitForFunction(() => VILLE.code.etat.lecon === 'distance' && !VILLE.code.etat.sc.fini && document.getElementById('voile').classList.contains('parti'), null, { timeout: 15000 }).catch(() => ok(false, 'on ne peut pas recommencer'));
+    // rouler librement : le trottoir, trop vite ; puis la faute s'efface
+    await p.evaluate(() => { VILLE.code.libreRoute(); }); const n = await p.evaluate(() => VILLE.code.etat.fautes.length); ok(n >= 7, 'les fautes ne sont pas notées : ' + n);
+    // les vraies touches, et la pédale
+    await p.evaluate(() => { const s = VILLE.code.etat.st[0].voie; VILLE.poser(...s); }); await p.keyboard.down('ArrowUp'); await avance(p, 3); const v = await p.evaluate(() => VILLE.etat.vit); ok(v > 5, 'la flèche ne fait pas rouler : ' + v); await p.keyboard.up('ArrowUp'); await p.keyboard.press('KeyF'); ok(await p.evaluate(() => VILLE.code.etat.cl === 'g'), 'F ne met pas le clignotant'); await p.keyboard.down('ArrowDown'); await avance(p, 1.4); ok(await p.evaluate(() => Math.abs(VILLE.etat.vit) < .5), 'la flèche du bas ne freine pas'); await avance(p, 1.5); ok(await p.evaluate(() => VILLE.etat.vit < -.5), 'pas de marche arrière'); await p.keyboard.up('ArrowDown');
+  },
+  // les points : le prix avant, un oui, jamais sous zéro, la caution qui revient, et rien à gagner en faisant des tours
+  async location(o) {
+    const { p, cap, ok } = await o(390, 844, true, 'luxembourg', 10, null, 9), solde = () => p.evaluate(() => Joueurs.compte(Joueurs.actif().id).solde), lignes = () => p.evaluate(() => Joueurs.compte(Joueurs.actif().id).lignes.length), station = () => p.evaluate(() => VILLE.code.station(VILLE.code.etat.st[0])).then(() => p.waitForSelector('#suite button')), clic = t => p.click('#carte button:has-text("' + t + '")'), prise = () => p.waitForFunction(() => VILLE.code.pris && VILLE.code.conduit && document.getElementById('voile').classList.contains('parti') && !document.getElementById('carte').hidden, null, { timeout: 15000 });
+    const rendre = async () => { await p.evaluate(() => VILLE.code.rendre(VILLE.code.etat.st[1])); if (await p.locator('#carte button:has-text("Je la rends")').count()) await clic('Je la rends'); await p.waitForFunction(() => !VILLE.code.pris); };
+    ok(await solde() === 9, 'le joueur du robot n’a pas ses points'); await station(); await cap('station'); await clic('Je conduis'); await cap('gratuit'); await p.click('[data-genre=electrique]'); await prise(); ok(await solde() === 9, 'la première fois n’est pas gratuite'); const n0 = await lignes(); await rendre(); ok(await solde() === 9 && await lignes() === n0, 'rendre une voiture gratuite change le compte');
+    await station(); await clic('Je conduis'); await cap('prix'); await p.click('[data-genre=petite]'); await p.waitForSelector('.compte'); await cap('caution'); ok(await solde() === 9, 'des points partent avant le oui'); await clic('Non merci'); ok(await solde() === 9 && !(await p.evaluate(() => VILLE.code.pris)), 'non, c’est non'); await station(); await clic('Je conduis'); await p.click('[data-genre=petite]'); await clic('Oui, je la prends'); await prise(); ok(await solde() === 2, 'prix 2, caution 5 : il devait rester 2, il reste ' + await solde());
+    // on ferme la page, voiture dehors : elle attend, la caution aussi
+    await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await p.reload(); await p.waitForSelector('#accueil:not([hidden])', { timeout: 15000 }); await p.click('#villes .gros:not(.pale)'); await p.waitForSelector('#carte button:has-text("Je repars")', { timeout: 20000 }).catch(() => ok(false, 'la voiture laissée dehors est oubliée')); await cap('reprise'); await clic('Je repars'); await p.waitForFunction(() => VILLE.code.conduit && document.getElementById('voile').classList.contains('parti'), null, { timeout: 15000 }); ok(await solde() === 2, 'reprendre la voiture change le compte'); await outiller(p);
+    await rendre(); await cap('rendue'); ok(await solde() === 7, 'la caution devait revenir toute entière : ' + await solde());
+    // une erreur pas rattrapée garde un point ; la leçon refaite l'efface
+    await station(); await clic('Je conduis'); await p.click('[data-genre=petite]'); await clic('Oui, je la prends'); await prise(); ok(await solde() === 0, 'tout confié : il reste ' + await solde()); await commencer(p, 'stop'); await p.evaluate(() => conduit(60, 'vite')); ok(await p.evaluate(() => VILLE.code.etat.fautes.length === 1), 'la faute n’est pas au carnet');
+    await p.evaluate(() => VILLE.code.rendre(VILLE.code.etat.st[1])); await p.waitForSelector('#carte button:has-text("Je les rattrape")'); await cap('rattrape'); await clic('Je la rends'); await p.waitForFunction(() => !VILLE.code.pris); await cap('gardee'); ok(await solde() === 4, 'une erreur garde un point, pas plus : ' + await solde());
+    // plus assez de points : jamais de dette, et la voiture-école reste là ; des tours ne rapportent rien
+    await station(); await clic('Je conduis'); await p.click('[data-genre=petite]'); await p.waitForSelector('.compte'); await cap('manque'); ok(!(await p.locator('#carte button:has-text("Oui")').count()) && await solde() === 4, 'on peut louer sans avoir assez'); await clic('La voiture-école'); await prise(); for (let i = 0; i < 3; i++) { await rendre(); await p.evaluate(() => VILLE.code.station(VILLE.code.etat.st[0])); await clic('Je conduis'); await p.click('[data-genre=ecole]'); await prise(); } ok(await solde() === 4, 'faire des tours rapporte : ' + await solde());
+    // une leçon réussie compte une fois, pas deux
+    for (const k of [0, 1]) { await commencer(p, 'cedez'); await p.evaluate(() => conduit(90, 'bien')); if (!k) ok(await p.evaluate(() => VILLE.code.etat.dernier === 'gagne' && !!JSON.parse(localStorage.getItem('ville-v1')).faits['code-cedez']), 'la leçon n’est pas gagnée'); } ok(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ville-v1')).faits).filter(k => /^code/.test(k)).length === 1), 'une leçon refaite compte deux fois');
+  },
+  async copilote(o) {
+    const { p, cap, ok } = await o(768, 1024, true, 'paris', 5); await p.evaluate(() => VILLE.code.station(VILLE.code.etat.st[0])); await p.waitForSelector('#suite button'); await p.click('#suite .gros'); await p.waitForFunction(() => VILLE.code.conduit === 'copilote' && document.getElementById('voile').classList.contains('parti'), null, { timeout: 15000 });
+    const attend = () => p.evaluate(() => { for (let t = 0; t < 40 && !(VILLE.code.etat.B.o.demande && VILLE.code.etat.B.o.v < .4) && !VILLE.code.etat.B.o.fini; t += .1) VILLE.avance(.1); return VILLE.code.etat.B.o.demande; }); let bravo = 0;
+    for (let i = 0; i < 24; i++) { const q = await attend(); if (!q) break; if (q === 'pieton') { await p.waitForTimeout(400); await avance(p, .5); ok(await p.evaluate(() => { const a = VILLE.code.etat.acteur; return a && Math.hypot(a[0] - VILLE.etat.x, a[1] - VILLE.etat.z) < 11; }), 'personne à voir devant la voiture'); } if (i < 4) await cap('voit-' + i + '-' + q); if (!i) { await p.click('#mots [data-mot=vert]'); ok(await p.evaluate(() => VILLE.code.etat.B.o.demande === 'rouge'), 'une erreur fait avancer la voiture'); } await p.click('#mots [data-mot=' + q + ']'); bravo++; } ok(bravo >= 4 && await p.evaluate(() => VILLE.code.etat.B.o.fini && !document.getElementById('carte').hidden), 'la balade ne finit pas : ' + bravo); await cap('arrivee'); await p.click('#suite .pale'); await p.waitForTimeout(400); ok(await p.evaluate(() => !VILLE.etat.enAuto && !VILLE.code.conduit), 'on ne descend pas');
+    // les questions du code : cinq, avec une réponse expliquée
+    await p.evaluate(() => VILLE.code.questions()); for (let i = 0; i < 5; i++) { await p.waitForSelector('#choix button:not([disabled])'); if (!i) await cap('question'); await p.click('#choix button'); if (await p.locator('#suite button:has-text("Valider")').count()) await p.click('#suite button'); await p.waitForSelector('#choix .juste'); if (!i) await cap('reponse'); await p.click('#suite button'); } ok(await p.locator('#suite button:has-text("Encore cinq")').count(), 'la série ne finit pas');
   }
 };
+// ---- conduire : le robot tient les vraies touches du jeu et fait vivre la ville par petits pas
+const outiller = p => p.evaluate(() => { const T = (c, o) => dispatchEvent(new KeyboardEvent(o ? 'keydown' : 'keyup', { code: c })), C = () => VILLE.code.etat, ferme = () => document.getElementById('carte').hidden; window.conduit = (max, sorte, arret) => {
+  for (let t = 0; t < max; t += .05) { const e = C(), s = e.sc, L = e.L; if (!ferme() || !s || arret && arret(e)) break; const v = VILLE.etat.vit, q = L.voie.proj(VILLE.etat.x, VILLE.etat.z), reste = L.ligne - q.s - 1.9; let but = sorte === 'vite' ? 99 : 8.5, li = null;
+    if (e.mode === 'frein') but = s.b && s.b.t > .7 ? 0 : 99; else if (sorte !== 'vite') { const id = L.id; if (id === 'feu' && s.feu !== 'vert' || id === 'stop' && !(s.arrete && s.autre.passe) || (id === 'cedez' || id === 'droite') && !s.autre.passe || id === 'zebre' && (s.pieton.la || !s.pieton.part)) li = reste; if (id === 'trente' && reste < 25) but = 7; if (id === 'sens' && reste < 30 && e.cl !== L.cl) VILLE.code.clignote(L.cl); if (id === 'distance') but = Math.max(0, ((s.ecartM || 9) - 3) / 2.1); if (id === 'velo' && s.velo.s - q.s < 27 && s.velo.s - q.s > 0 && e.cl !== 'g') VILLE.code.clignote('g'); }
+    if (li !== null) but = Math.min(but, li > .7 ? Math.sqrt(4.6 * Math.max(0, li - .6)) : 0); T('ArrowUp', v < but - .2); T('ArrowDown', but !== 99 && (v > but + .35 || but === 0 && v > 0)); VILLE.avance(.05); } T('ArrowUp', 0); T('ArrowDown', 0); }; });
+async function ecole(p) { await outiller(p); await p.evaluate(() => VILLE.code.prendre(VILLE.code.etat.st[0], 'ecole', { prix: 0, gage: 0 })); await p.waitForFunction(() => VILLE.code.conduit && document.getElementById('voile').classList.contains('parti') && !document.getElementById('carte').hidden, null, { timeout: 15000 }); }
+async function commencer(p, id) { await outiller(p); await p.evaluate(i => VILLE.code.lecon(i), id); await p.click('#choix [data-pari="1"]'); await p.waitForFunction(i => VILLE.code.etat.lecon === i && !VILLE.code.etat.sc.fini && document.getElementById('voile').classList.contains('parti'), id, { timeout: 15000 }); }
+async function lecons({ p, cap, ok }, liste) {
+  await ecole(p); await p.evaluate(() => VILLE.code.programme()); await cap('programme'); ok(await p.locator('[data-lecon]').count() === 10, 'dix leçons, toujours ouvertes');
+  for (const id of liste) { await commencer(p, id); await p.evaluate(() => conduit(4, 'bien')); await cap(id + '-1'); await p.evaluate(i => conduit(60, 'bien', e => { const s = e.L.voie.proj(VILLE.etat.x, VILLE.etat.z).s; return i === 'arret' ? e.sc.b : i === 'velo' ? Math.abs(e.sc.velo.s - s) < 1 : s > e.L.ligne - 7; }), id); await cap(id + '-2'); await p.evaluate(() => conduit(120, 'bien'));
+    if (id === 'arret') { await p.click('#suite .gros'); await p.waitForFunction(() => VILLE.code.etat.sc && VILLE.code.etat.sc.k === 1 && document.getElementById('voile').classList.contains('parti'), null, { timeout: 15000 }); await p.evaluate(() => conduit(60, 'bien')); const m = await p.evaluate(() => [...document.querySelectorAll('.barres b')].map(b => parseFloat(b.textContent.replace(',', '.')))); ok(m.length === 2 && Math.abs(m[1] / m[0] - 4) < .7, 'freiner : quatre fois plus long ? ' + m); }
+    const r = await p.evaluate(() => [VILLE.code.etat.dernier, document.getElementById('carte').hidden, document.getElementById('texte').textContent]); ok(r[0] === 'gagne' && !r[1] && r[2], id + ' bien conduit : ' + r); await cap(id + '-3'); }
+}
+
 const avance = (p, s) => p.evaluate(n => VILLE.avance(n), s);      // le jeu vit s secondes sans rien dessiner : le robot n'attend pas la carte graphique
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const une = async nom => {
     const ouvertes = [];
     const ok = (v, t) => { if (!v) { soucis.push(nom); console.log('  ! ' + nom + ' : ' + t); } return v; };
-    const o = async (w, h, tactile, ville, age, avant) => {
+    const o = async (w, h, tactile, ville, age, avant, points) => {
       const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: tactile, isMobile: tactile }), p = await c.newPage(); let n = 0; ouvertes.push(c);
       p.on('pageerror', e => n++ < 2 && ok(false, 'erreur : ' + e.message)); p.on('response', r => r.status() >= 400 && r.url().startsWith(new URL(URL0).origin) && ok(false, r.status() + ' ' + r.url()));
       const cap = k => CAPT ? p.screenshot({ path: CAPT + '/' + nom + '-' + k + '.png' }) : null;
       const E = () => p.evaluate(() => { const e = VILLE.etat; return { x: e.x, z: e.z, proche: e.proche, chemin: e.chemin, enAuto: e.enAuto, course: !!e.course, reste: e.course && e.course.reste }; });
+      if (points) { await p.goto(new URL('../joueurs/', URL0).href); await p.evaluate(([a, n]) => { const j = Joueurs.creer({ nom: 'Robot', perso: 'renard', couleur: Joueurs.COULEURS[0], age: a }); Joueurs.choisir(j.id); Joueurs.mouvement(j.id, n, 'cadeau', 'Essai'); }, [age, points]); }
       await p.goto(URL0 + '?ville=' + ville + (CAPT ? '' : '&essai')); await p.waitForSelector('#accueil:not([hidden])', { timeout: 15000 }); await p.evaluate(a => { const i = document.getElementById('age'); i.value = a; i.oninput({ target: i }); }, age);
       if (avant) { await p.waitForTimeout(800); await avant(p, cap); }
-      await p.click('#villes .gros:not(.pale)'); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 20000 }); await p.waitForTimeout(3500); return { p, cap, ok, E };
+      await p.click('#villes .gros:not(.pale)'); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 20000 }); await p.waitForTimeout(/lecons|fautes|location|copilote/.test(nom) ? 600 : 3500); await p.waitForFunction(() => VILLE.code.etat.st.length > 2, null, { timeout: 15000 }); return { p, cap, ok, E };
     };
     try { await PARTIES[nom](o); console.log(nom + ' : jouée'); } catch (e) { ok(false, e.message.split('\n')[0]); }
     for (const c of ouvertes) await c.close().catch(() => 0);      // une ville fermée ne dessine plus
