@@ -177,8 +177,10 @@
   /* ---------- la voix ---------- */
   function voixDe(l, s) { var v = s.getVoices().filter(function (x) { return x.lang.replace('_', '-').toLowerCase().indexOf(l.slice(0, 2)) === 0; }); return v.filter(function (x) { return x.lang.replace('_', '-') === l; })[0] || v[0] || null; }
   function mets(t, l) { l.forEach(function (x) { t = t.split(x[0]).join(x[1]); }); return t; }
+  var oreille = {};         // ce que la voix dit → ce qui est écrit : un jeu qui lit « km/h » en toutes lettres le signale par Langues.dit(écrit, dit)
+  function dit(ecrit, d) { if (actif) oreille[propre(String(d).replace(/([!?\u2026])\./g, '$1'))] = propre(String(ecrit).replace(/<br ?\/?>|<\/p>/g, ' ').replace(/<[^>]+>/g, '')); return d; }
   function parole(t) {      // la voix ne dit pas toujours ce qui est écrit : « 3 fois 4 » pour 3 × 4, « Maoui » pour Māui (l'option « entendre »)
-    t = String(t).replace(/([!?\u2026])\./g, '$1'); var r = chercher(t), s = t; if (r === null) { s = mets(propre(t), entendre); if (s !== t) r = chercher(s); }
+    t = String(t).replace(/([!?\u2026])\./g, '$1'); var r = chercher(t), s = t; if (r === null && oreille[propre(t)]) r = chercher(oreille[propre(t)]); if (r === null) { s = mets(propre(t), entendre); if (s !== t) r = chercher(s); }
     if (r === null) { s = s.replace(/ (?:fois|multipliés? par) (?=[\d?])/g, ' × ').replace(/ divisés? par (?=[\d?])/g, ' ÷ ').replace(/ (?:égale?|égalent) (?=[\d?])/g, ' = ').replace(/(\d) moins (?=\d)/g, '$1 − ').replace(/(\d) plus (?=\d)/g, '$1 + '); if (propre(s) !== propre(t)) r = chercher(s); }
     return r;
   }
@@ -217,7 +219,7 @@
     r.querySelector('.x').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); }; D.addEventListener('keydown', touche, true); D.body.appendChild(v); r.querySelector('[aria-pressed=true]').focus();
   }
 
-  W.Langues = { langue: langue, textes: textes, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
+  W.Langues = { langue: langue, textes: textes, dit: dit, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
   var noms = langue !== 'fr' && fiche && page(); if (!noms) return;
   noms = ['commun'].concat(noms); attendus = noms.length; noms.forEach(function (n) { D.write('<script src="' + demander(n) + '"><\/script>'); });
 })(window);
