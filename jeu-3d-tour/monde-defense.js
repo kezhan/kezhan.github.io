@@ -3,7 +3,7 @@
  * Arrangé : l'esplanade est plate (en vrai elle descend vers la Seine), les façades sont simples, aucune œuvre d'art n'est copiée, aucune marque n'est montrée.
  * Repère : l'Arche en (0, 0), +z vers Paris (l'Arc de Triomphe est sur la ligne x = 0), +x vers le nord. */
 import { THREE, V, borne, toile, tache, promenade } from '../joueurs/promenade3d.js?v=7';
-import { charger } from './ville.js?v=2';
+import { charger } from './ville.js?v=3';
 export { THREE, V };
 const { sin, cos, min, max, PI, hypot, abs, pow } = Math;
 export const ARCHE = { l: 106.9, h: 110.9, p: 112, mur: 18.4, angle: -6.33 * PI / 180 }, TOIT = 111.4;
@@ -26,7 +26,10 @@ function arche(texture) {
   quad(V(-i, sol, -p / 2 + ch), V(i, sol, -p / 2 + ch), V(i, sol, p / 2 - ch), V(-i, sol, p / 2 - ch), dedans);
   const un = (a, b, c, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const dalle = new THREE.MeshLambertMaterial({ map: toile(256, 256, (x, w) => { x.fillStyle = '#d8d4cb'; x.fillRect(0, 0, w, w); x.strokeStyle = '#bcb7ac'; x.lineWidth = 4; for (let k = 0; k < 4; k++) { x.strokeRect(k * w / 4, 0, w / 4, w); x.strokeRect(0, k * w / 4, w, w / 4); } }) }); dalle.map.wrapS = dalle.map.wrapT = THREE.RepeatWrapping; dalle.map.repeat.set(14, 15);
-  un(l - .4, .5, p - .4, 0, h + .2, 0, dalle); for (const s of [-1, 1]) { un(l, 1.25, .5, 0, h + 1, s * (p / 2 - .3), blanc); un(.5, 1.25, p, s * (L - .3), h + 1, 0, blanc); }
+  un(l - .4, .5, p - .4, 0, h + .2, 0, dalle); for (const s of [-1, 1]) { un(l, .3, .5, 0, h + .5, s * (p / 2 - .3), blanc); un(.5, .3, p, s * (L - .3), h + .5, 0, blanc); }
+  // au bord du toit, un garde-corps fin : on voit l'esplanade à travers
+  const fer = new THREE.MeshLambertMaterial({ color: '#8b959c' }), N = 28, mont = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, 1.1, .05), fer, N * 4), m4 = new THREE.Matrix4(); for (const s of [-1, 1]) for (const [y, e] of [[1.6, .07], [1.1, .03]]) { un(l, e, e, 0, h + y, s * (p / 2 - .3), fer); un(e, e, p, s * (L - .3), h + y, 0, fer); }
+  for (let k = 0; k < N; k++) { const u = -.5 + (k + .5) / N; [[u * l, p / 2 - .3], [u * l, .3 - p / 2], [L - .3, u * p], [.3 - L, u * p]].forEach(([x, z], j) => mont.setMatrixAt(k * 4 + j, m4.makeTranslation(x, h + 1.05, z))); } mont.frustumCulled = false; g.add(mont);
   un(i * 2, y0, p - 2, 0, y0 / 2, 0, blanc); for (let k = 0; k < 20; k++) un(i * 2 + 14, y0 / 20 * (20 - k), .62, 0, y0 / 40 * (20 - k), p / 2 - .6 + k * .62, blanc); // les marches
   for (const s of [-1, 1]) { const c = un(2.2, sol - y0, 2.2, s * 9, (sol + y0) / 2, -8, new THREE.MeshLambertMaterial({ color: '#c9d2d8', transparent: true, opacity: .55 })); c.castShadow = false; } // les ascenseurs de verre, simplifiés
   g.rotation.y = ARCHE.angle; return g;
@@ -50,7 +53,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
   P = await promenade(cv, joueur, calme, dire, ({ scene, texture }) => {
     const M = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), un = (g, G, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(G, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, B = (a, b, c) => new THREE.BoxGeometry(a, b, c), C = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, n), signes = {}, bois = M('#c08a4e'), rouge = M('#e5402f'), blanc = M('#ffffff'), acier = M('#5d6b78', .35, .5);
     // l'Arc de Triomphe et l'obélisque, au bout de la ligne : à leur vraie place et à leur vraie taille
-    const pierre = new THREE.MeshLambertMaterial({ color: '#d9ccb0', fog: false }), arc = new THREE.Group(), forme = new THREE.Shape(); forme.moveTo(-22.5, 0); forme.lineTo(-7.3, 0); forme.lineTo(-7.3, 22); forme.absarc(0, 22, 7.3, PI, 0, true); forme.lineTo(7.3, 0); forme.lineTo(22.5, 0); forme.lineTo(22.5, 50); forme.lineTo(-22.5, 50); arc.add(new THREE.Mesh(new THREE.ExtrudeGeometry(forme, { depth: 22, bevelEnabled: false }).translate(0, 0, -11), pierre)); arc.position.copy(loin.arc); scene.add(arc);
+    const pierre = new THREE.MeshLambertMaterial({ color: '#d9ccb0', emissive: '#6b6149', fog: false }), arc = new THREE.Group(), forme = new THREE.Shape(); forme.moveTo(-22.5, 0); forme.lineTo(-7.3, 0); forme.lineTo(-7.3, 22); forme.absarc(0, 22, 7.3, PI, 0, true); forme.lineTo(7.3, 0); forme.lineTo(22.5, 0); forme.lineTo(22.5, 50); forme.lineTo(-22.5, 50); arc.add(new THREE.Mesh(new THREE.ExtrudeGeometry(forme, { depth: 22, bevelEnabled: false }).translate(0, 0, -11), pierre)); arc.position.copy(loin.arc); scene.add(arc);
     const eiffel = new THREE.Group(), brun = new THREE.MeshLambertMaterial({ color: '#7d6148' }); // de loin : quatre pieds qui se rapprochent, deux planchers, puis une seule flèche
       const tronc = (x0, z0, w0, y0, x1, z1, w1, y1) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const h = p.getY(k) > 0, w = h ? w1 : w0; p.setXYZ(k, (h ? x1 : x0) + p.getX(k) * w, h ? y1 : y0, (h ? z1 : z0) + p.getZ(k) * w); } g.computeVertexNormals(); eiffel.add(new THREE.Mesh(g, brun)); };
       for (const x of [-1, 1]) for (const z of [-1, 1]) for (const [a, w, y, b, v, u] of [[50, 24, 0, 38, 20, 28], [38, 20, 28, 28, 15, 57], [28, 15, 57, 19, 12, 86], [19, 12, 86, 13, 10, 115]]) tronc(x * a, z * a, w, y, x * b, z * b, v, u);
@@ -70,7 +73,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
       anime: (t) => { if (P) { cite.temps(t, P.vue()); const h = max(0, P.oeil() - 10); scene.fog.near = 1500 + h * 22; scene.fog.far = 9000 + h * 60; } }, borner: p => { if (passe(p)) { const a = ARCHE.angle, x = p.x * cos(a) - p.z * sin(a), z = p.x * sin(a) + p.z * cos(a), X = borne(x, -ARCHE.l / 2 + 1.2, ARCHE.l / 2 - 1.2), Z = borne(z, -ARCHE.p / 2 + 1.2, ARCHE.p / 2 - 1.2); p.x = X * cos(a) + Z * sin(a); p.z = -X * sin(a) + Z * cos(a); return; } const [x0, , x1, z1] = T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, 72, z1 - 3); },
       obstacles: (pos, dx, dz, p) => { if (passe(pos)) return; const libre = (x, z) => cite.marche(x, z) && !sousVoute(x, z); if (!libre(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (libre(x, pos.z)) pos.x = x; else if (libre(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } } };
   });
-  P.eclairer(vers); const poserToit = () => P.poser({ p: V(2, TOIT, 49), lacet: PI - .16, tangage: -.05 });
+  P.eclairer(vers); const poserToit = () => P.poser({ p: V(1.6, TOIT, 55), lacet: PI - .16, tangage: -.36 });
   return Object.assign({}, P, { cite, T, loin, outil, NIVEAUX, niveau: () => niveau(P.ou().y), etage: i => { if (i === niveau(P.ou().y)) return false; if (i) poserToit(); else P.poser(null); return true; } });
 }
 /* le verre des façades arrête la marche */

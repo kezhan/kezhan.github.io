@@ -24,15 +24,25 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ND
 from shapely.geometry import Polygon
-from shapely import unary_union
+from shapely import unary_union, STRtree
+from shapely.geometry import LineString, Point
 import multiprocessing
 Image.MAX_IMAGE_PIXELS = None
 KX, KZ = 111320 * math.cos(math.radians(LAT)), 111195; m = lambda p: ((p[0] - LON) * KX, (LAT - p[1]) * KZ); lis = lambda n: json.load(open(os.path.join(DOS, 'loin-%s.json' % n)))
 CAD = (*m((B[0], B[3])), *m((B[2], B[1]))); PRES = ((2.279, 48.8475, 2.311, 48.868), (2.226, 48.8845, 2.2515, 48.8965)); PR = [(*m((b[0], b[3])), *m((b[2], b[1]))) for b in PRES]
+# what is not a building standing in the street: the outline of an underground station (no height, no floors, under the road), and the monuments that the game draws itself
+RUES = [LineString([m(q) for q in o['p']]).buffer(5) for o in lis('segment') if o['c'] in ('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified') and len(o['p']) > 1]; ARBRE = STRtree(RUES)
+FAITS = [Point(*m(p)).buffer(12) for p in ((2.29504, 48.87378), (2.34303, 48.88672))]      # the Arc de Triomphe, the Sacré-Cœur
+def fantome(g, o):
+    if any(g.contains(f) for f in FAITS) and g.area < 9000: return True
+    if o['h'] or o['e']: return False
+    if o['c'] == 'transportation': return True
+    i = ARBRE.query(g); return not o['c'] and len(i) > 0 and unary_union([RUES[k] for k in i]).intersection(g).area > .4 * g.area
 C = 260; par = collections.defaultdict(list); hauts = []
 for o in lis('building'):
     p = [m(q) for q in o['p']]; g = Polygon(p, [[m(q) for q in t] for t in o['t']]); g = g if g.is_valid else g.buffer(0)
     if g.is_empty or g.area < 40: continue
+    if fantome(g, o): print('left out:', o['n'], round(g.area)); continue
     h = o['h'] or (o['e'] * 3.05 + 2.5 if o['e'] else None); c = g.centroid
     if h and h > 44: hauts.append((g, h, o['e'] or 0)); continue
     par[int(c.x // C), int(c.y // C)].append((g, h))
