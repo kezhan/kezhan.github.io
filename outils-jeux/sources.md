@@ -3580,6 +3580,29 @@ Les pages elles-mêmes sont fermées à cette machine : lues par extraits de rec
 - **Arrangé** : les rues voisines sont un parc, pour voir l’ombre se poser ; le détail des poutres, les immeubles, le palais et l’École militaire sont simplifiés. Le métier de chaque savant est une connaissance courante, à relire.
 - **De jour seulement** : l’éclairage de nuit de la tour est protégé, on ne l’imite pas.
 
+## Paris autour de la tour, et La Défense (jeu-3d-tour, 29 décembre 2026)
+Les plans et les hauteurs viennent de données ouvertes, téléchargées et mesurées ici. Les autres pages ont été lues **par extraits de recherche** seulement, aucune ouverte en entier.
+
+| Fait | État | Source |
+|---|---|---|
+| Le contour et la place des immeubles, des ponts, des chemins, de l’eau | données lues en entier pour les deux lieux | [Overture Maps](https://overturemaps.org/) et [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL |
+| Le relief (la butte de Chaillot, Montmartre) | données lues | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
+| La ligne droite : de la Grande Arche à l’Arc de Triomphe 4 809 m, puis 2 121 m jusqu’à l’obélisque, 958 m jusqu’au Carrousel, 7 888 m en tout ; écarts à la ligne : 1,9 m et 0,7 m ; la pyramide du Louvre à 21 m à côté | calculé ici sur les coordonnées ; le jeu arrondit | OpenStreetMap |
+| La Grande Arche : 112 m de long, 106,9 de large, 110,9 de haut ; Notre-Dame tiendrait dans le vide ; tournée d’un peu plus de 6 degrés à cause de la route et des trains (6,33° dans les sources, 6,35° sur le plan) | confirmé ; les sources disent aussi 108 ou 110 m | [Wikipédia](https://fr.wikipedia.org/wiki/Arche_de_la_D%C3%A9fense), [Structurae](https://structurae.net/fr/ouvrages/grande-arche) |
+| Le CNIT : trois appuis, 218 m entre deux, deux peaux de béton de 6 cm, 1958, record du monde | confirmé ; une source dit 225 m ; 213 à 216 m sur le plan | [Structurae](https://structurae.net/fr/ouvrages/cnit), [Paris La Défense](https://parisladefense.com/) |
+| Un étage de tour prend environ 4 m | calculé ici : 3,88 m au milieu de 42 tours dont on connaît la hauteur et les étages | OpenStreetMap |
+| Le mur-rideau ne porte que lui-même | confirmé | [Futura](https://www.futura-sciences.com/), [Universalis](https://www.universalis.fr/) |
+| Règlement de 1859 : façade de 20 m au plus dans les rues d’au moins 20 m de large ; toit sous une pente de 45 degrés | confirmé | [Livraisons d’histoire de l’architecture](https://journals.openedition.org/lha/1036), [techno-science](https://www.techno-science.net/) |
+| Le pont d’Iéna : 155 m, cinq arches | confirmé ; une source dit 140 m | [Structurae](https://structurae.net/fr/ouvrages/pont-d-iena), [techno-science](https://www.techno-science.net/) |
+| L’Arc de Triomphe : 50 m de haut, 45 de large | confirmé, à un mètre près selon les sources | [Wikipédia](https://fr.wikipedia.org/wiki/Arc_de_triomphe_de_l%27%C3%89toile) |
+| La croix du bûcheron : mesurer un arbre avec deux bâtons | confirmé | extraits de l’académie de Rennes et du CAUE 77 |
+| « Plan » vient du latin « planus », plat | confirmé | [CNRTL](https://www.cnrtl.fr/etymologie/plan) |
+| Trois points se posent toujours ; un quatrième pied peut rester en l’air | confirmé | [Futura](https://www.futura-sciences.com/) |
+
+- **Hauteurs des immeubles** : autour de la tour, 237 sont mesurées et 3 250 viennent du nombre d’étages, sur 4 760 ; à La Défense, 279 sont mesurées sur 1 304. Les autres sont estimées d’après les voisins : le jeu n’en dit jamais une comme un fait.
+- **Arrangé** : les façades sont des dessins répétés, pas celles de chaque immeuble ; les monuments (Trocadéro, École militaire, Invalides, Sacré-Cœur, Panthéon, Arc, Grande Arche, CNIT) sont des volumes simples faits par nous. Aucun modèle d’autrui : Wikimedia Commons n’a pas répondu ce jour-là (trop de demandes). Aucune sculpture récente, aucune marque, aucun logo sur les tours. L’heure du jour est arrangée pour les ombres.
+- **De bon sens, sans source cherchée** : le livre posé sur un rouleau de carton, les trois mètres d’un étage de maison.
+
 ## Comprendre l'autre (un moment dans six jeux, et un dans Académia)
 Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les histoires vraies ont été lues **par extraits de recherche** seulement, aucune page ouverte en entier.
 

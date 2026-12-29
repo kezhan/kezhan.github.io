@@ -1,7 +1,9 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
- * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Arrangé : les rues voisines sont devenues un parc, pour voir l'ombre se poser ; les immeubles et le palais d'en face sont simples. Les étages où l'on monte : etages.js. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=5';
-import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=3';
+ * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Vrai aussi : la place et le contour des immeubles, des arbres, de la Seine et de ses ponts (ville.js). Arrangé : les façades ; pour voir l'ombre entière, les immeubles se couchent. Les étages où l'on monte : etages.js. */
+import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=6';
+import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=4';
+import { charger } from './ville.js?v=1';
+import { monuments } from './paris.js?v=1';
 export { THREE };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
 export const LIEUX = { ...HAUTS, ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142);
@@ -52,37 +54,18 @@ function tour(net) {
   return g;
 }
 
-/* ---------- le sol, dessiné point par point : l'herbe, le parvis, les allées, la Seine ---------- */
-function sol() {
-  const o = new THREE.Mesh(new THREE.CircleGeometry(12000, 96), peindre(`float al = max(dans(abs(a.x - 39.), 6.), dans(abs(mod(p.y - 40., 96.) - 48.), 4.) * dans(a.x, 45.)); al *= step(88., p.y) * dans(p.y, 690.); float cour = dans(max(a.x, a.y), 88.); float tour = dans(abs(length(p - vec2(0., 20.)) - 205.), 4.) * step(-140., p.y);
-c = mix(c, sable, max(max(al, cour), tour)); float dalle = max(dans(abs(p.x), 14.), dans(abs(p.y), 14.)) * cour; vec2 g = abs(fract(p / 2.4) - .5); c = mix(c, vec3(.63,.60,.56) * (1. - .22 * loin * step(.485, max(g.x, g.y)) + f * .06), dalle);
-float ville = max(smoothstep(330., 336., a.x), max(step(700., p.y), step(p.y, -330.))); c = mix(c, vec3(.52,.50,.47), ville); float bout = max(step(810., a.x), max(step(1000., p.y), step(p.y, -640.))); if (bout > .5) { float w = length(fwidth(p)), an = floor(br(p * .0011) * 5.) * .5; vec2 q = mat2(cos(an), -sin(an), sin(an), cos(an)) * p / 62., k = floor(q), u = abs(fract(q) - .5); vec3 toit = mix(vec3(.50,.54,.60), vec3(.80,.75,.66), ha(k)); toit = mix(vec3(.46,.45,.44), toit, smoothstep(.44, .38, max(u.x, u.y))); c = mix(toit, vec3(.62,.62,.60), smoothstep(14., 60., w)); c = mix(c, vec3(.27,.42,.20), smoothstep(.70, .74, br(p * .0016 + 9.))); c = mix(c, vec3(.35,.48,.27), smoothstep(6500., 9000., length(p))); } float quai = dans(abs(p.y + 232.), 84.); c = mix(c, vec3(.66,.61,.53), quai);
-float eau = dans(abs(p.y + 232.), 68.); c = mix(c, mix(vec3(.10,.25,.27), vec3(.20,.38,.40), br(vec2(p.x * .05, p.y * .16))), eau); float pont = dans(a.x, 17.) * quai; c = mix(c, mix(vec3(.42,.42,.43), vec3(.74,.69,.60), step(11., a.x)), pont);`)); o.rotation.x = -PI / 2; o.receiveShadow = true; return o;
-}
-function arbres() {
-  const l = [], libre = (x, z) => Object.values(LIEUX).filter(p => p.y < 1).every(p => hypot(x - p.x, z - p.z) > 11) && hypot(x - ARBRE.x, z - ARBRE.z) > 11;
-  for (let z = 100; z < 690; z += 10.5) for (const s of [-1, 1]) for (const x of [50, 60]) if (abs((z - 40) % 96 - 48) > 6) l.push([s * (x + alea() * 2), z + alea() * 2, 10 + alea() * 3]);
-  for (let i = 0; i < 520; i++) { const x = (72 + alea() * 250) * (alea() < .5 ? -1 : 1), z = -135 + alea() * 800, r = hypot(x, z - 20); if (abs(r - 205) < 9 || max(abs(x), abs(z)) < 96 || x > 72 && abs(z - x * .55) < 24 + x * .12 || !libre(x, z)) continue; l.push([x, z, 8 + alea() * 7]); }
-  const g = foret(l); // l'arbre que l'on mesure est un sapin de 12 mètres : c'est sa pointe qui fait le bout de l'ombre (un feuillage rond la ferait plus longue que lui)
-  const vert = new THREE.MeshLambertMaterial({ color: '#3f7a3a' }), tronc = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2, 10), new THREE.MeshLambertMaterial({ color: '#6b4d34' })); tronc.position.set(ARBRE.x, 1, ARBRE.z); tronc.castShadow = true; g.add(tronc);
+/* ---------- autour : la vraie ville (ville.js), le grand lointain (loin.js), et l'arbre que l'on mesure ---------- */
+function sapin() { // c'est un sapin de 12 mètres : sa pointe fait le bout de l'ombre (un feuillage rond la ferait plus longue que lui)
+  const g = new THREE.Group(), vert = new THREE.MeshLambertMaterial({ color: '#3f7a3a' }), tronc = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2, 10), new THREE.MeshLambertMaterial({ color: '#6b4d34' })); tronc.position.set(ARBRE.x, 1, ARBRE.z); tronc.castShadow = true; g.add(tronc);
   [[1.3, 6, 2.5], [4, 9, 2], [6.8, 12, 1.4]].forEach(([y0, y1, r]) => { const o = new THREE.Mesh(new THREE.ConeGeometry(r, y1 - y0, 18), vert); o.position.set(ARBRE.x, (y0 + y1) / 2, ARBRE.z); o.castShadow = true; g.add(o); }); return g;
-}function ville() {
-  const g = new THREE.Group(), l = []; const met = (x, z, w, d, h) => l.push([x, z, w, d, h]);
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) for (let z = -120; z < 1000; z += 58) if (alea() < .94) met(s * (356 + i * 52), z + alea() * 6, 40, 46, 17 + alea() * 6);
-  for (let x = -760; x < 780; x += 56) for (let i = 0; i < 5; i++) { if (abs(x) < 230 && i < 3) continue; met(x, -372 - i * 60, 44, 44, 17 + alea() * 7); }
-  for (let x = -300; x < 320; x += 56) for (let i = 1; i < 4; i++) met(x, 790 + i * 56, 44, 40, 18 + alea() * 5);
-  const t = toile(256, 256, (x, w, h) => { x.fillStyle = '#ddcfb4'; x.fillRect(0, 0, w, h); for (let j = 0; j < 5; j++) { x.fillStyle = '#c4b393'; x.fillRect(0, (j + 1) * h / 5 - 5, w, 4); for (let i = 0; i < 8; i++) { x.fillStyle = '#6f7880'; x.fillRect(i * w / 8 + 10, j * h / 5 + 12, 13, 30); x.fillStyle = '#efe6d2'; x.fillRect(i * w / 8 + 7, j * h / 5 + 9, 19, 3); } } });
-  const mur = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: t }), l.length), geo = new THREE.CylinderGeometry(.56, .707, 1, 4, 1); geo.rotateY(PI / 4); const toit = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#75808d' }), l.length), M = new THREE.Matrix4(), q = new THREE.Quaternion();
-  l.forEach(([x, z, w, d, h], i) => { M.compose(V(x, h / 2, z), q, V(w, h, d)); mur.setMatrixAt(i, M); M.compose(V(x, h + 2.4, z), q, V(w, 4.8, d)); toit.setMatrixAt(i, M); }); mur.frustumCulled = toit.frustumCulled = false; g.add(mur, toit);
-  // le palais en face, ses deux ailes courbes ; l'École militaire au bout du jardin
-  const clair = new THREE.MeshLambertMaterial({ color: '#e6dcc6' }), zinc = new THREE.MeshLambertMaterial({ color: '#6f7a86' }), b = (w, h, d, x, y, z, m, r = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.y = r; g.add(o); };
-  for (const s of [-1, 1]) { b(34, 32, 30, s * 48, 16, -540, clair); for (let k = 0; k < 9; k++) { const a = k / 9 * 1.15; b(25, 20, 18, s * (74 + sin(a) * 150), 10, -545 + (1 - cos(a)) * 150, clair, s * -a); } }
-  b(150, 18, 26, 0, 9, 745, clair); b(154, 5, 20, 0, 20, 745, zinc); b(34, 26, 32, 0, 13, 742, clair); const d = new THREE.Mesh(new THREE.SphereGeometry(16, 20, 12, 0, 2 * PI, 0, PI / 2), zinc); d.scale.y = 1.25; d.position.set(0, 26, 742); g.add(d); return g;
 }
 
+// le muret de la terrasse du Trocadéro
+function parapet() { const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: '#d6c8a8' }); for (const [w, h, y] of [[56, .8, .4], [56.4, .14, .87]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, .5), m); o.position.set(0, 23.6 + y, -589); g.add(o); } return g; }
+
 export async function ouvrir(cv, joueur, calme, dire) {
-  let laTour, scene, haut, visee = 0, sun = S.soleil(0), tailleB = 1; const mur = new THREE.Plane(V(0, 0, 1), -35.5), touche = V(), PIED = (S.PIED - (S.PIED - S.ENTRE) / 2) / 2; let baton, ombreB, tordre, ruban, marques, matM;
-  let P = null; P = await promenade(cv, joueur, calme, dire, outils => { scene = outils.scene; laTour = tour(outils.texture);
+  let laTour, reperes, scene, haut, visee = 0, sun = S.soleil(0), tailleB = 1; const mur = new THREE.Plane(V(0, 0, 1), -35.5), touche = V(), PIED = (S.PIED - (S.PIED - S.ENTRE) / 2) / 2; let baton, ombreB, tordre, ruban, marques, matM;
+  let P = null, libreVue = true; const cite = await charger('tour'); P = await promenade(cv, joueur, calme, dire, outils => { scene = outils.scene; laTour = tour(outils.texture);
   /* ---------- les trois signes ---------- */
   const signes = {}, bois = new THREE.MeshStandardMaterial({ color: '#c08a4e', roughness: .7 }), acier = new THREE.MeshStandardMaterial({ color: '#d9b04a', roughness: .3, metalness: .6 }), noir = new THREE.MeshBasicMaterial({ color: '#10240c', transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   baton = new THREE.Group(); const bande = [new THREE.MeshStandardMaterial({ color: '#e5402f' }), new THREE.MeshStandardMaterial({ color: '#ffffff' })]; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, .25, 12), bande[i % 2]); o.position.y = .125 + i * .25; baton.add(o); } ombreB = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2).translate(.5, 0, 0), noir); signes.ombre = new THREE.Group(); signes.ombre.add(baton, ombreB); ombreB.position.y = .02;
@@ -92,17 +75,21 @@ export async function ouvrir(cv, joueur, calme, dire) {
   haut = objets(signes, scene, laTour.userData.liste); ['ombre', 'triangle', 'noms'].forEach(k => { signes[k].position.copy(LIEUX[k]); scene.add(signes[k]); const t = tache(k === 'ombre' ? .2 : .9); t.position.set(LIEUX[k].x, .012, LIEUX[k].z); scene.add(t); }); cadre.rotation.y = .5;
   ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
   marques = new THREE.Group(); scene.add(marques); matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
-    return { signes: LIEUX, depart: DEPART, objets: [sol(), laTour, arbres(), ville()], brume: [900, 2500], etages: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
-      anime: (t, dt, calme) => { haut.temps(dt); const a = max(0, P ? P.oeil() - 20 : 0); scene.fog.near = 900 + a * 9; scene.fog.far = 2500 + a * 34; if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); }, borner: p => { if (rester(p)) return; p.x = borne(p.x, -325, 325); p.z = borne(p.z, -145, 680); },
-      obstacles: (pos, dx, dz, p) => { if (pos.y > 3) return; if (abs(pos.x + 49.8) < 1.35 && pos.z < 68.3 && pos.z > 64) pos.z = 68.3; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } } } };
+    reperes = monuments(cite.vers); reperes.add(parapet());
+    return { signes: LIEUX, depart: DEPART, objets: [cite.groupe, laTour, sapin(), reperes], brume: [1100, 5200], etages: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
+      anime: (t, dt, calme) => { haut.temps(dt); const a = max(0, P ? P.oeil() - 20 : 0); scene.fog.near = 1100 + a * 9; scene.fog.far = 5200 + a * 34; if (P) { cite.temps(t, P.vue()); reperes.userData.noms.visible = libreVue && P.ou().y > 40; } if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); }, borner: p => { if (rester(p)) return; const [x0, z0, x1, z1] = cite.T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, z0 + 3, z1 - 3); },
+      obstacles: (pos, dx, dz, p) => { if (pos.y > 3) return; if (!cite.marche(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (cite.marche(x, pos.z)) pos.x = x; else if (cite.marche(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } if (abs(pos.x + 49.8) < 1.35 && pos.z < 68.3 && pos.z > 64) pos.z = 68.3; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } } } };
   });
   function soleil(h) { sun = S.soleil(h); const e = cos(sun.el); P.eclairer(V(-sun.x * e, sin(sun.el), -sun.z * e)); ombreB.scale.set(sun.ombre * tailleB, 1, .075); ombreB.rotation.y = -Math.atan2(sun.z, sun.x); return sun; }
   function long(m) { tailleB = m; baton.scale.y = m; }
   function mesurer(o, d, l, e) { ruban.visible = l > 0; ruban.position.set(o.x, .1, o.z); ruban.scale.set(max(.01, l), e * .1, e); ruban.rotation.y = -Math.atan2(d.z, d.x); }
   // la longue-vue : on glisse le long de la frise, on touche un nom
   const lunette = { vue: ({ W, H, libre }) => { const o = V(LIEUX.noms.x, 1.6, LIEUX.noms.z), d = o.distanceTo(V(0, 54.9, 35.5)), demi = min(8, 5 * W / H * libre.h / H + 2.5); return { oeil: o, vise: V(visee, 54.9, 35.5), f: 2 * Math.atan(demi / d / (W / H * libre.w / W)) * 180 / PI }; }, glisse: dx => { visee = borne(visee - dx * 16, -33, 33); }, touche: r => r.intersectPlane(mur, touche) && abs(touche.y - 54.9) < 3 && abs(touche.x) < 35.5 ? Math.floor((touche.x + 35.5) / 71 * 18) : null };
+  // la ville se couche comme un plan, et la tour avec elle ; que touche-t-on, vu d'en haut ?
+  const dans = (l, x, z) => l.reduce((d, R) => { for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [c, e] = R[j]; if (b > z !== e > z && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; }, false), ouVille = (x, z) => cite.T.seine.some(l => dans(l, x, z)) ? 'seine' : abs(x) < 120 && z > 95 && z < 880 ? 'jardin' : 'ville';
+  const aplatir = k => { cite.coucher(k); cite.ombres(1 - k); laTour.scale.y = max(.004, 1 - k); laTour.children[0].castShadow = k < .02; P.ombrer(); };
   soleil(2.2); tordre(.6);
   const etage = i => { if (i === niveau(P.ou().y)) return false; P.poser(i ? ARRIVEES[i] : null); return true; };
-  return Object.assign({}, P, { haut, etage, niveau: () => niveau(P.ou().y), soleil, long, mesurer, plan: p => P.plan(p && p.type === 'lunette' ? lunette : p), viser: x => { if (x !== undefined) visee = x; return visee; }, heure: () => sun, etat: () => Object.assign({ pieces: laTour.userData.pieces }, P.etat()),
+  return Object.assign({}, P, { haut, etage, niveau: () => niveau(P.ou().y), soleil, long, mesurer, LIEUX, cite, ouVille, aplatir, plan: p => { libreVue = !p; P.plan(p && p.type === 'lunette' ? lunette : p); }, viser: x => { if (x !== undefined) visee = x; return visee; }, heure: () => sun, etat: () => Object.assign({ pieces: laTour.userData.pieces }, P.etat()),
     marquer: (i, oui) => { if (i === null) { marques.clear(); return; } const o = marques.getObjectByName('n' + i); if (!oui) { if (o) marques.remove(o); return; } if (o) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.9), matM); m.name = 'n' + i; m.position.set(-35.5 + (i + .5) * 71 / 18, 54.9, 35.6); marques.add(m); } });
 }
