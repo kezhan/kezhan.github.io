@@ -717,12 +717,12 @@ Langues.textes('en', 'jeu-monnaie', {
   "Lui aussi trouve cela trop cher.": "This one thinks it’s too expensive too.",
   "Plus rien ?": "None left?",
   "Plus de limonade ! Il repart sans rien.": "No more lemonade! That customer leaves with nothing.",
-  "Un verre !": "A glass, please!",
+  "Un verre !": "One, please!",
   "Tu sais faire. La suite va plus vite !": "You know how it works. The rest goes faster!",
   "Sers-le": "Serve it",
   "Merci !": "Thank you!",
   "Un client ! Donne-lui son verre.": "A customer! Hand over the glass.",
-  "Un verre, s’il te plaît !": "A glass, please!",
+  "Un verre, s’il te plaît !": "One, please!",
   "Il donne {x}.": "The customer gives {x}.",
   "Il donne": "They give",
   "C’est le prix juste ! Range l’argent.": "That’s the exact price! Put the money away.",
@@ -897,7 +897,7 @@ Langues.textes('en', 'jeu-monnaie', {
   "Regarde l’ensemble, puis le détail. Cela marche aussi ailleurs.": "Look at the whole, then the details. That works for other things too.",
   "Boutique": "Boutique",
   "Années 1200": "The 1200s",
-  "« Boutique » vient d’un mot grec, apothêkê. Que voulait-il dire ?": "“Boutique”, a small shop, comes from a Greek word, apothēkē. What did it mean?",
+  "« Boutique » vient d’un mot grec, apothêkê. Que voulait-il dire ?": "“Boutique”, a small shop, comes from a Greek word, apotheke. What did it mean?",
   "Un endroit où l’on range": "A place to store things",
   "Un endroit où l’on danse": "A place to dance",
   "Un grand panier": "A big basket",
@@ -1055,5 +1055,12 @@ Langues.textes('en', 'jeu-monnaie', {
   "Comptons ensemble. 1. Il y a 1 tomate.": "Let’s count together. 1. There is 1 tomato.",
   "Comptons ensemble. 1. Il y a 1 œuf.": "Let’s count together. 1. There is 1 egg.",
   "Comptons ensemble. 1. Il y a 1 poire.": "Let’s count together. 1. There is 1 pear.",
-  "Comptons ensemble. 1. Il y a 1 pièce.": "Let’s count together. 1. There is 1 coin."
-}, {"prononcer":{" − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "," < ":" is less than "},"css":"html .ecran .eu, html .ecran2 span { order: -1; }","pareil":["euro","euros","1 euro"],"composes":["^(les|deux|1|il y a 1) [a-zœà-ÿ ]+$","^\\d+,$","^[Tt]irelire ","^Elle va dans","^Comptons ensemble\\. ","^(petite|grande) tirelire","^Cette pièce est","^[Ll]e billet de ","^Combien y a-t-il d","^Touche le panier où il y a le ","^Où y a-t-il le ","c’est (le |)(moins|plus)( que|\\.)","(vaut|article|est) le (moins|plus)","^Combien coûte-t-"," l’une? et \\{x3","^En soldes, ","c’est un (quart|cinquième|dixième) de \\{","kilos d’","\\{n\\} euro et \\{x","^Jour 2 : mêmes","sans rien : plus de citrons","servi à rien\\.$","^\\{n\\} clients? sur "],"ignore":["^, et monte jusqu’à 5","^, c’est presque 10","^\\+ sucre et gobelets","BILLET DE JEU","^plus petit que$","^Tu as un billet de 50","^€ pièce","^aria-label=\"Étape","^, fermée$","^(Tu achètes deux|€ l’un|Le fromage coûte|amis achètent 2|Combien y a-t-il|Où y a-t-il le|Touche le panier où il y a le|Touche ce qui vaut le|Touche l’article le)$"]});
+  "Comptons ensemble. 1. Il y a 1 pièce.": "Let’s count together. 1. There is 1 coin.",
+  "{n} citron": "{n} {n?lemon|lemons}",
+  "{n} citron + sucre et gobelets": "{n} {n?lemon|lemons} + sugar and cups",
+  "{n} citrons + sucre et gobelets": "{n} lemons + sugar and cups",
+  "LIMONADE": "LEMONADE",
+  "sel": "salt",
+  "sucre": "sugar",
+  "Prix à virgule, soldes et bonnes affaires": "Decimal prices, sales and good deals"
+}, {"prononcer":{" − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "," < ":" is less than "},"css":"html .ecran .eu, html .ecran2 span { order: -1; }","pareil":["euro","euros","1 euro"],"composes":["^(les|deux|1|il y a 1) [a-zœà-ÿ ]+$","^\\d+,$","^[Tt]irelire ","^Elle va dans","^citrons? \\+ sucre","^Comptons ensemble\\. ","^(petite|grande) tirelire","^Cette pièce est","^[Ll]e billet de ","^Combien y a-t-il d","^Touche le panier où il y a le ","^Où y a-t-il le ","c’est (le |)(moins|plus)( que|\\.)","(vaut|article|est) le (moins|plus)","^Combien coûte-t-"," l’une? et \\{x3","^En soldes, ","c’est un (quart|cinquième|dixième) de \\{","kilos d’","\\{n\\} euro et \\{x","^Jour 2 : mêmes","sans rien : plus de citrons","servi à rien\\.$","^\\{n\\} clients? sur "],"ignore":["^, et monte jusqu’à 5","^, c’est presque 10","^\\+ sucre et gobelets","BILLET DE JEU","^plus petit que$","^Tu as un billet de 50","^€ pièce","^aria-label=\"Étape","^, fermée$","^(Tu achètes deux|€ l’un|Le fromage coûte|amis achètent 2|Combien y a-t-il|Où y a-t-il le|Touche le panier où il y a le|Touche ce qui vaut le|Touche l’article le)$"]});
