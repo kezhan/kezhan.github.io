@@ -2,7 +2,8 @@
 import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=9';
 import { SOLEIL } from './campus3d.js?v=2';
 import { repere } from './objets-kinneksbond.js?v=2';
-import { ville } from './echternach3d.js?v=1';
+import { ville } from './echternach3d.js?v=2';
+import { devantures } from './etals-echternach.js?v=1';
 import * as O from './objets-echternach.js?v=1';
 export { V };
 const { max, min, hypot, sin, cos, abs, atan2, tan, PI } = Math, S = window.Secrets, PIECE = V(-40, 251, -30);      // l'atelier imaginé attend dans le ciel, là où personne ne regarde
@@ -10,17 +11,17 @@ export const LIEUX = { denzelt: [-115, 71], or: [-16, -46], eglise: [-81, -14], 
 export async function ouvrir(cv, joueur, calme, dire) {
   let C = null, bouge = null, scene = null; const signes = {}, W = {}, reperes = {}, M = { cache: null, trouves: {} };
   const P = await promenade(cv, joueur, calme, dire, async o => {
-    scene = o.scene; C = await ville({ calme, scene }); const { sol, carte, toit } = C; for (const k in LIEUX) signes[k] = V(LIEUX[k][0], sol(...LIEUX[k]), LIEUX[k][1]); const libre = (x, z) => carte.sorte(x, z) > 0, depart = V(-128, 0, 88); depart.y = sol(depart.x, depart.z);
+    scene = o.scene; C = await ville({ calme, scene }); const { sol, carte, toit } = C; for (const k in LIEUX) signes[k] = V(LIEUX[k][0], sol(...LIEUX[k]), LIEUX[k][1]); const libre = (x, z) => carte.sorte(x, z) > 0, depart = V(-124, 0, 84); W.etals = devantures(sol); depart.y = sol(depart.x, depart.z);
     const souris = () => O.souris(C.geo('m_souris'), C.mVive); W.cache = souris(); W.rang = [0, 1, 2, 3].map(souris); W.canard = O.canard(); W.canard.g.position.set(152, C.eau, -283); W.canard.g.rotation.y = 1.2; W.piece = O.atelier(C.geo('m_souris'), C.mVive); W.piece.g.position.copy(PIECE); W.piece.g.visible = false;
     for (const k in LIEUX) { const r = reperes[k] = repere(); r.s.position.copy(signes[k]); r.s.position.y += 2.7; r.y = r.s.position.y; }
-    const objets = [...C.objets, W.cache, ...W.rang, W.canard.g, W.piece.g, ...Object.values(reperes).map(r => r.s)];
-    return { signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: .06, tangage: .06, premiere: { oeil: V(-150, 95, 190), regard: V(-40, 0, -30) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
+    const objets = [...C.objets, W.etals.g, W.cache, ...W.rang, W.canard.g, W.piece.g, ...Object.values(reperes).map(r => r.s)];
+    return { signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: -1.12, tangage: .06, premiere: { oeil: V(-150, 95, 190), regard: V(-40, 0, -30) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
       recul: k => ({ denzelt: V(5, 0, 5), or: V(-5, 0, -2), eglise: V(-5, 0, -4), saute: V(3, 0, 5), saisons: V(2, 0, 6), pavillon: V(-5, 0, 2), riviere: V(-2, 0, 6) })[k],
       chemin: (a, b) => { return C.route(a[0], a[1], b[0], b[1]); }, borner: q => { if (q.y > 200 || libre(q.x, q.z)) return; const p = carte.proche(q.x, q.z); if (p) { q.x = p[0]; q.z = p[1]; } },
-      obstacles: (q, dx, dz, p) => { const e = ou ? hypot(q.x - ou[1], q.z - ou[2]) : 9; if (e < 1.1) { const u = e ? (q.x - ou[1]) / e : 1, v = e ? (q.z - ou[2]) / e : 0; if (libre(ou[1] + u * 1.1, ou[2] + v * 1.1)) { q.x = ou[1] + u * 1.1; q.z = ou[2] + v * 1.1; } } /* on ne marche pas sur la souris */ if (libre(q.x, q.z)) return; const x = q.x - dx * p, z = q.z - dz * p; if (libre(q.x, z)) q.z = z; else if (libre(x, q.z)) q.x = x; else { q.x = x; q.z = z; } },
+      obstacles: (q, dx, dz, p) => { W.etals.tenir(q); const e = ou ? hypot(q.x - ou[1], q.z - ou[2]) : 9; if (e < 1.1) { const u = e ? (q.x - ou[1]) / e : 1, v = e ? (q.z - ou[2]) / e : 0; if (libre(ou[1] + u * 1.1, ou[2] + v * 1.1)) { q.x = ou[1] + u * 1.1; q.z = ou[2] + v * 1.1; } } /* on ne marche pas sur la souris */ if (libre(q.x, q.z)) return; const x = q.x - dx * p, z = q.z - dz * p; if (libre(q.x, z)) q.z = z; else if (libre(x, q.z)) q.x = x; else { q.x = x; q.z = z; } },
       // rien ne se met entre l'œil et le héros : contre un mur, la caméra se rapproche et monte un peu
       tenirCamera: (o, p) => { const a = p.x, b = p.y + 1.3, c = p.z, n = 16; for (let i = 1; i <= n; i++) { const k = i / n, x = a + (o.x - a) * k, y = b + (o.y - b) * k, z = c + (o.z - c) * k; if (toit(x, z) > y - .2) { const j = max(.12, (i - 1.6) / n), d = hypot(o.x - a, o.z - c) * j; o.set(a + (o.x - a) * j, b + (o.y - b) * j + .25 + max(0, 2.6 - d) * .75, c + (o.z - c) * j); return min(1, max(0, 3.3 - d) / 1.7); } } },
-      anime: (t, dt) => { if (!W.pret) { C.anime(t, dt, depart, 60); return; } const p = P.ou(), dehors = !P.etat().plan; C.anime(t, dt, p, W.piece.g.visible ? 0 : max(0, P.oeil() - 12)); if (bouge) bouge(dt); if (!calme) W.canard.anime(t); W.piece.anime(t, calme); for (const k in reperes) { const r = reperes[k]; r.s.visible = dehors; r.s.position.y = r.y + (calme ? 0 : .12 * sin(t * 2 + r.y * 9)); } cacher(p, t); } };
+      anime: (t, dt) => { if (!W.pret) { C.anime(t, dt, depart, 60); return; } const p = P.ou(), dehors = !P.etat().plan; C.anime(t, dt, p, W.piece.g.visible ? 0 : max(0, P.oeil() - 12)); if (bouge) bouge(dt); if (!calme) W.canard.anime(t); W.piece.anime(t, calme); W.etals.anime(calme ? 0 : t, p); for (const k in reperes) { const r = reperes[k]; r.s.visible = dehors; r.s.position.y = r.y + (calme ? 0 : .12 * sin(t * 2 + r.y * 9)); } cacher(p, t); } };
   }); W.pret = true;
   P.heros.objet.traverse(o => { o.frustumCulled = false; }); P.heros.objet.rotation.order = 'YXZ';
   const animer = (s, f, fini) => { let k = 0; bouge = dt => { k = min(1, k + (s ? dt / s : 1)); f(k, k * s); if (k === 1) { bouge = null; if (fini) fini(); } }; };

@@ -1,6 +1,6 @@
 /* Echternach : sept secrets dans la vraie ville, une souris qui se cache, une danse à cinq. La souris, l'atelier d'écriture et le canard qui parle sont imaginés, et la page le dit.
  * Le lieu en 3D : monde-echternach.js ; les lois et les textes : secrets-echternach.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1), et luxembourg-v1-journal { souris: { marche: 1 } }. */
-import { ouvrir, V, LIEUX } from './monde-echternach.js?v=1';
+import { ouvrir, V, LIEUX } from './monde-echternach.js?v=2';
 import { surPlace } from './surplace.js?v=2';
 import { jouer } from '../joueurs/secrets3d.js?v=7';
 const S = window.Secrets, CLE = 'luxembourg-v1', $ = id => document.getElementById(id); let M = null, E = null;
