@@ -834,5 +834,11 @@ Langues.textes('en', 'jeu-3d-luxembourg', {
   "OK": "OK",
   "trois": "three",
   "huit": "eight",
-  "Nous avons dessiné ce campus depuis le ciel. Si tu le vois un jour en vrai : qu’est-ce qui est différent ? De quelle couleur sont les toboggans ? Et sous les arbres, il y a un grand carré sombre : à quoi sert-il ?": "We drew this campus from the sky. If you see it for real one day: what is different? What colour are the slides? And under the trees there is a big dark square: what is it for?"
+  "Nous avons dessiné ce campus depuis le ciel. Si tu le vois un jour en vrai : qu’est-ce qui est différent ? De quelle couleur sont les toboggans ? Et sous les arbres, il y a un grand carré sombre : à quoi sert-il ?": "We drew this campus from the sky. If you see it for real one day: what is different? What colour are the slides? And under the trees there is a big dark square: what is it for?",
+  "1 patte": "1 paw",
+  "2 pattes": "2 paws",
+  "3 pattes": "3 paws",
+  "Case suivante": "Next square",
+  "case {n}": "square {n}",
+  "1 pas = 50 cm": "1 step = 50 cm"
 }, { avec: ['secrets3d'], ignore: ['<input ', '" aria-label=', '^actes trois$'], pareil: ['Clervaux', 'Esch-sur-Alzette', 'Mamer', 'Mullerthal', 'Vianden', 'OK'], composes: ['^C’est juste, mais il manque', '^●', '^trois$', '^huit$'], sources: ['jeu-3d-luxembourg/index.html', 'jeu-3d-luxembourg/bock.js', 'jeu-3d-luxembourg/campus3d.js', 'jeu-3d-luxembourg/chemin.js', 'jeu-3d-luxembourg/jeu.js', 'jeu-3d-luxembourg/kinneksbond.js', 'jeu-3d-luxembourg/monde-bock.js', 'jeu-3d-luxembourg/monde-kinneksbond.js', 'jeu-3d-luxembourg/monde-mullerthal.js', 'jeu-3d-luxembourg/monde-pont.js', 'jeu-3d-luxembourg/monde-vianden.js', 'jeu-3d-luxembourg/mullerthal.js', 'jeu-3d-luxembourg/objets-kinneksbond.js', 'jeu-3d-luxembourg/pont.js', 'jeu-3d-luxembourg/secrets-bock.js', 'jeu-3d-luxembourg/secrets-kinneksbond.js', 'jeu-3d-luxembourg/secrets-mullerthal.js', 'jeu-3d-luxembourg/secrets-pont.js', 'jeu-3d-luxembourg/secrets-vianden.js', 'jeu-3d-luxembourg/surplace.js', 'jeu-3d-luxembourg/vianden.js'] });
