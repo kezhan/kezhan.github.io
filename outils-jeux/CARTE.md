@@ -164,6 +164,7 @@
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
 - `jeu-sommeil` (Nombres et calcul) Caféine, horloge du corps, siestes, nuits trop courtes : bien dormir.
+- `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 
 ## Sortir
 
@@ -176,7 +177,6 @@
 - `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
 - `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
-- `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 - `jeu-metro` (Formes et espace) Lire un plan, compter les arrêts, choisir un chemin.
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 

@@ -54,13 +54,13 @@
   };
 
   /* ---------- Voix (consignes lues à 4 ans) ---------- */
-  let voix = null;
-  const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
+  const LG = window.Langues && Langues.active ? Langues.langue : 'fr'; let voix = null;
+  const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^(fr[-_]FR|en[-_]GB)/i.test(z.lang) && z.lang.slice(0, 2).toLowerCase() === LG) || v.find(z => z.lang.slice(0, 2).toLowerCase() === LG) || null; } catch (e) { /* pas de synthèse */ } };
   if (window.speechSynthesis) { chercherVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(texte, force, ensuite) {   // ensuite : la phrase attend la fin de la précédente au lieu de la couper
     if (memo.muet || document.hidden || !(window.speechSynthesis) || !texte || (age !== '4' && !force)) return;
-    try { if (!ensuite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    try { if (!ensuite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
   }
 
   /* ---------- La fête : des feuilles qui tombent ---------- */

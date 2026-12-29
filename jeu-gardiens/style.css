@@ -360,3 +360,11 @@ body.en3d[data-ecran="accueil"] #ville-cadre { top: 0; } #app { z-index: 1; }
 @media (max-width: 380px) { .m-titre { font-size: .6rem; } }
 @media (max-width: 480px) and (max-height: 760px) and (max-aspect-ratio: 1/1) { .plateau:not(.peu) .objet { --o: 66px; padding: 3px 2px; border-width: 2px; } .plateau:not(.peu) .objet svg { width: 58%; } .plateau:not(.peu) .objet span { font-size: .6rem; } .bacs.n5 { flex-wrap: nowrap; gap: 2px; } .bacs.n5 .bac { --b: 18.5vw; } .bacs.n5 .bac-nom { font-size: .6rem; } }
 @media (max-height: 420px) and (min-aspect-ratio: 1/1) { .classer .note { display: none; } .plateau:not(.peu) .objet { --o: 66px; padding: 2px; border-width: 2px; } .plateau:not(.peu) .objet svg { width: 56%; } .plateau:not(.peu) .objet span { font-size: .58rem; } .classer .bacs.n5 .bac { --b: 78px; } .classer .bacs.n5 .bac-img { width: 60%; } .bacs.n5 .bac-nom { font-size: .62rem; } }
+/* petits téléphones : les énergies ne passent plus sous l'image, et le bouton « Vérifier » de la mare reste à l'écran */
+@media (max-width: 560px) and (max-aspect-ratio: 1/1) { .mix { flex: 1 0 auto; } .mix-gauche { min-height: auto; } }
+@media (max-width: 480px) and (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .mix { gap: 5px; } .mix-gauche { gap: 3px; } .mix-vue { height: 56px; min-height: 56px; } .mix-cote, .sources { gap: 3px; } .source { padding: 1px 8px; } .s-txt b { line-height: 1.05; } .s-txt small { line-height: 1.05; }
+  .bandeau { height: 46px; min-height: 0; } .bandeau ~ .ordonner.n4 { --c: min(30vw, 10.5vh); } .scene:has(.bandeau) { gap: 4px; }
+}
+/* téléphone couché : la carte à trier reste assez grande pour le doigt */
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) { .seul .plateau .objet { min-height: 48px; } }
