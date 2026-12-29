@@ -1,0 +1,12 @@
+{
+ "luxembourg": {"nom": "Luxembourg", "fichier": "lux", "demi": [632, 460], "pas": 4, "depart": [-62, -50], "portail": [-140, -36],
+  "lieux": [
+   ["defis", "Cercle municipal", null], ["lettres", "Lëtzebuerg City Bibliothèque", null], ["nombres", "Cour des Comptes", null], ["village", "Hôtel de Ville", null],
+   ["langues", "Centre d'Information Europeèn", null], ["voyages", "Musée national d'histoire et d'art Luxembourg", null], ["bouger", "Lëtzebuerg City Museum", null], ["logique", "Chambre des Députés", [220, 27]],
+   ["musique", "Théâtre des Capucins", null], ["creer", "Casino Luxembourg", null], ["sport", "Badanstalt", null], ["nature", "Musée national d'histoire naturelle", null], ["labos", "Bâtiment Robert Bruch", null], ["sciences", "Centre culturel de rencontre Abbaye de Neumünster", null]]},
+ "paris": {"nom": "Paris", "fichier": "paris", "demi": [876, 636], "pas": 8, "depart": [384, -48], "portail": [392, -76],
+  "lieux": [
+   ["defis", "Théâtre de la Ville", null], ["lettres", "Institut de France", null], ["nombres", "Hôtel de la Monnaie", null], ["village", "Hôtel de ville", null],
+   ["langues", "Cathédrale Notre-Dame de Paris", null], ["voyages", "Pyramide du Louvre", null], ["bouger", "Société de Géographie", null], ["logique", "Palais de Justice de Paris", null],
+   ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]}
+}

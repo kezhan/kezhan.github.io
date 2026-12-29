@@ -30,9 +30,11 @@ function serveur() {
 function examiner() {
   var W = innerWidth, H = innerHeight, soucis = [];
   function visible(e) { var s = getComputedStyle(e), r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05 && !e.closest('[hidden]'); }
+  // la feuille du journal ouverte couvre la scène : les astres qui bougent encore derrière ne se touchent pas ; la scène elle-même est regardée sans la feuille, à chaque mission et au bravo
+  var feuille = document.querySelector('#journal:not([hidden])'); function derriere(e) { return feuille && !feuille.contains(e); }
   function nom(e) { return (e.id ? '#' + e.id : e.className && e.className.baseVal === undefined ? '.' + String(e.className).split(' ')[0] : e.tagName.toLowerCase()) + ' « ' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24) + ' »'; }
   [].forEach.call(document.querySelectorAll('button, a[href], [role="button"], [role="slider"]'), function (e) {
-    if (!visible(e) || e.disabled) return; var r = e.getBoundingClientRect();
+    if (!visible(e) || e.disabled || derriere(e)) return; var r = e.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5) soucis.push('cible trop petite (' + Math.round(r.width) + '×' + Math.round(r.height) + ') : ' + nom(e));
     if (r.left < -1 || r.right > W + 1) soucis.push('hors de l’écran en largeur : ' + nom(e));
   });

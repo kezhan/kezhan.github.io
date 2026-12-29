@@ -99,14 +99,15 @@
     if (!memo.son || !window.speechSynthesis || !texte) return;
     try { if (!suite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
   }
-  // Les 4 ans écoutent la consigne ; si rien ne peut la dire (pas de voix française, son coupé), elle s'affiche.
+  // Les 4 ans écoutent la consigne ; si rien ne peut la dire (pas de voix dans sa langue, son coupé), elle s'affiche.
   var voixFr = false;
   function majVoix() {
     var avant = document.body.classList.contains('sans-voix'), sans = !window.speechSynthesis || !voixFr || !memo.son;
     document.body.classList.toggle('sans-voix', sans);
     if (avant !== sans && E && E.pret) disposer();
   }
-  function chercherVoix() { try { voixFr = speechSynthesis.getVoices().some(function (v) { return /^fr/i.test(v.lang); }); } catch (e) { voixFr = false; } majVoix(); }
+  // la voix de la langue choisie : en anglais, c'est une voix anglaise qui parle (joueurs/langues.js)
+  function chercherVoix() { try { var l = window.Langues && Langues.active ? Langues.langue : 'fr'; voixFr = speechSynthesis.getVoices().some(function (v) { return v.lang.toLowerCase().indexOf(l) === 0; }); } catch (e) { voixFr = false; } majVoix(); }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 
   /* ───────────── les teintes du bois ───────────── */

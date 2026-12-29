@@ -3787,3 +3787,36 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 | L’aluminium, aussi cher que l’or vers 1855 ; en 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup, et le prix tombe | confirmé ; les couverts de Napoléon III sont une histoire souvent répétée et douteuse : le jeu n’en parle pas, et ne donne aucun chiffre | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/) |
 
 - **Simplifié** : la même limonade aux deux stands, des acheteurs qui voient les deux prix, un seul stand qui change chaque soir. Le jeu le dit au plus grand : dans la vraie vie, la loi, le goût, la distance et l’habitude comptent aussi. Il ne dit pas quelle façon de partager est la bonne.
+
+## Le village de l’île (`ile-des-jeux/village/` ; ticket D14)
+
+Lu en extraits de recherche, pas page par page.
+
+- **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
+- **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
+- **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
+- **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
+- **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
+- **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+
+## La ville ouverte (`jeu-ville/` ; ticket D18)
+
+- **Les plans de Luxembourg et de Paris** (rues, bâtiments, eau, arbres, ponts) : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL. L’attribution est écrite à l’écran, dans le jeu.
+- **Les bâtiments en 3D et le relief de Luxembourg** : Administration du cadastre et de la topographie (ACT), données ouvertes de l’État, licence CC0.
+- **Le relief de Paris** : tuiles Terrarium (Terrain Tiles, registre de données ouvertes d’AWS). Leurs sources et leur attribution : [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Les gestes** (marcher, courir, sauter, s’asseoir) : KayKit Adventurers 1.0, de Kay Lousberg, licence CC0.
+- **Les nombres des défis** sont calculés, pas recopiés : 23 personnes, 253 paires, 50,7 % ; un centime doublé vaut 5 368 709,12 € le trentième jour ; une feuille de 0,1 mm pliée 42 fois, 439 805 km ; le test médical, 1,96 %.
+- **Simplifié** : les façades sont dessinées d’après la hauteur et l’usage, ce ne sont pas des photos ; les portes des maisons à jeux, les passants et leurs phrases sont inventés. Les savants qui parlent disent des phrases inventées, jamais des citations.
+
+## Le café quantique (`jeu-quantique/` ; ticket K47)
+
+Lu en extraits de recherche, pas page par page. Tous les nombres sont calculés dans `physique.js` et contrôlés par `outils/verifier.js`.
+
+- **Les électrons un par un** : l’expérience de Tonomura et de ses collègues chez Hitachi (1989) montre les points qui s’accumulent en bandes : [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1257714/), [EPFL](https://documents.epfl.ch/groups/i/ip/ipg/www/2013-2014/Traitement_Quantique_de_l_Information/double-slitexperiment.pdf).
+- **Les trois verres polarisés** : un huitième de la lumière avec le verre à 45 degrés : [UCSB](https://web.physics.ucsb.edu/~lecturedemonstrations/New%20demos/Crossed%20polarizers%20with%20third%20polarizer.htm), [Harvard](https://sciencedemonstrations.fas.harvard.edu/presentations/malus-law).
+- **Le soufflé** est la « bombe » d’Elitzur et Vaidman (1993), essayée en 1995 par Kwiat, Weinfurter, Herzog, Zeilinger et Kasevich : [université de l’Illinois](https://physics.illinois.edu/people/Kwiat/interaction-free-measurements), [arXiv](https://arxiv.org/pdf/quant-ph/9610033).
+- **Les serveurs jumeaux** sont le jeu CHSH : 75 % au mieux avec un plan, environ 85 % avec des particules intriquées. [Prix Nobel de physique 2022](https://www.nobelprize.org/prizes/physics/2022/press-release/Press/).
+- **Le message secret** est le protocole BB84 : un signe comparé sur quatre est faux si un espion lit tout : [arXiv](https://arxiv.org/pdf/2603.27278). La formule 1 − (¾)ⁿ s’en déduit.
+- **L’ordinateur quantique n’essaie pas toutes les réponses pour lire la bonne** : [arXiv, introduction aux algorithmes quantiques](https://arxiv.org/pdf/2212.10734).
+- **Su, non relu en ligne** : l’effet tunnel dans le Soleil et dans les mémoires flash, le spin de l’hydrogène en IRM, les écrans à cristaux liquides, la limite des télescopes. Faits de manuel.
+- **Simplifié** : le mur a une hauteur de 2 électronvolts et l’électron une énergie de 1 ; les échelles de l’écran sont dessinées, pas mesurées ; le contraste des bandes suit S² + N² = 1.
