@@ -626,5 +626,7 @@ Langues.textes('en', 'jeu-3d-globe', {
   "Le Caire : ?": "Cairo: ?",
   "La Nouvelle-Orléans : ?": "New Orleans: ?",
   "France": "France",
-  "← Jeux": "← Games"
-}, {"css":"html #retour { padding: 0 calc(var(--u) * .8); }","pareil":["Le Caire : ?","La Nouvelle-Orléans : ?","Rio de Janeiro"],"composes":["°","^\\d+ h$"],"prononcer":{"° N":" degrees north","° S":" degrees south","° E":" degrees east","° W":" degrees west","°":" degrees"," × ":" times "," ÷ ":" divided by "," − ":" minus "}});
+  "← Jeux": "← Games",
+  "Asie": "Asia",
+  "Europe": "Europe"
+}, {"css":"html #retour { padding: 0 calc(var(--u) * .8); }","pareil":["Europe","Le Caire : ?","La Nouvelle-Orléans : ?","Rio de Janeiro"],"composes":["°","^\\d+ h$"],"prononcer":{"° N":" degrees north","° S":" degrees south","° E":" degrees east","° W":" degrees west","°":" degrees"," × ":" times "," ÷ ":" divided by "," − ":" minus "}});
