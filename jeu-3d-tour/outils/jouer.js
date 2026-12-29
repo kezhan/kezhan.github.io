@@ -69,4 +69,4 @@ const TAILLES = opt('taille') ? [opt('taille')] : ['390x844', '844x390', '1024x7
     await p.reload(); await p.waitForFunction(() => window.__tour); ok(/quinze/.test(await lire('#intro')), 'la partie est gardée'); const apres = await p.evaluate(() => Joueurs.compte(Joueurs.actif().id).solde); ok(apres > avant, 'des points : ' + avant + ' → ' + apres);
     const acquis = await p.evaluate(() => localStorage.getItem('joueurs-acquis-' + Joueurs.actif().id)); console.log((acquis || '').slice(0, 300)); console.log(taille + ' : ' + (apres - avant) + ' points, ' + Math.round((Date.now() - t0) / 1000) + ' s'); await c.close(); }
   await nav.close(); s.close(); console.log(n + ' contrôles, ' + ko + ' souci' + (ko > 1 ? 's' : '')); process.exit(ko ? 1 : 0);
-})().catch(e => { console.log('  ARRET ' + e.message.slice(0, 600)); process.exit(1); });
+})().catch(e => { console.log('  ARRET ' + (e.stack || e.message).slice(0, 600)); process.exit(1); });

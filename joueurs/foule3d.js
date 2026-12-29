@@ -2,6 +2,7 @@
  *   const F = foule(lieu, scene, { calme, n: 70, enfants: .3, pigeons: 14, chiens: 3, chats: 0, places: [[x, z, r]…] }) ;
  *   F.temps(t, dt, pos, cam, plan)   each frame ; pos : the hero ; plan : a secret is being shown, nobody stands in front of it
  *   F.proche(pos, r)   the person to talk to, or null ; F.touche(ray)   the person under the finger ; F.parler(i or null)   stops and looks at the hero ; F.etat()
+ * lieu.permis(q) : used in place of borner when borner also remembers where the hero is going (Vianden).
  * echelle : the size of people, where the place is built smaller ; chasse() : true while the hero drives: people move aside, and nobody is ever hit.
  * Everybody follows the rules of the place (borner, obstacles, sol): where the hero cannot go, nobody goes. People stay around the hero: those left behind come back further on, never in sight.
  * A person = one instance ; the walk is in the vertex shader (attribute « art » : the joint, and what moves it). 14 drawing calls for all. */
@@ -60,7 +61,7 @@ export function foule(lieu, scene, opt = {}) {
   const y0 = lieu.depart.y, hauteur = (x, z) => lieu.sol ? lieu.sol(x, z) : y0;
   const signes = Object.values(lieu.signes);
   // is the hero allowed here ? then so are they
-  function libre(x, z) { const y = hauteur(x, z); if (!isFinite(y)) return false; q.set(x, y, z); if (lieu.obstacles) lieu.obstacles(q, 0, 0, 0); if (hypot(q.x - x, q.z - z) > .02) return false; lieu.borner(q); return hypot(q.x - x, q.z - z) < .02 && (!O.interdit || !O.interdit(x, z)); }
+  function libre(x, z) { const y = hauteur(x, z); if (!isFinite(y)) return false; q.set(x, y, z); if (lieu.obstacles) lieu.obstacles(q, .7, .7, .2); if (hypot(q.x - x, q.z - z) > .02) return false; (lieu.permis || lieu.borner)(q); return hypot(q.x - x, q.z - z) < .02 && (!O.interdit || !O.interdit(x, z)); }
   function chemin(x, z, a, l) { let d = 0, y = hauteur(x, z); const s = sin(a), c = cos(a); while (d < l) { const X = x + s * (d + .8), Z = z + c * (d + .8), h = hauteur(X, Z); if (abs(h - y) > .45 || !libre(X, Z) || !libre(X + c * .45, Z - s * .45) || !libre(X - c * .45, Z + s * .45)) break; y = h; d += .8; } return d; }
   function lot(nom, geos, n) {
     const faire = g => { const G = g.clone(), A = {}; for (const [k, t] of [['vie', 4], ['peau', 3], ['poil', 3], ['haut', 3], ['bas', 3], ['plus', 3]]) { A[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * t), t); if (k === 'vie') A[k].setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, A[k]); } const m = new THREE.InstancedMesh(G, mat, n); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); groupe.add(m); return { m, A }; };
@@ -75,7 +76,7 @@ export function foule(lieu, scene, opt = {}) {
 
   /* ---------- who they are ---------- */
   const gens = [], betes = [], vol = []; let vifs = N, ecoute = null, pret = false; const grands = SORTES.filter(s => !s.petit), petits = SORTES.filter(s => s.petit);
-  for (let i = 0; i < N; i++) { const s = alea() < O.enfants ? hasard(petits) : hasard(grands), c = { peau: couleur(hasard(COUL.peau)), poil: couleur(s.vieux ? hasard(COUL.gris) : hasard(COUL.poil)), haut: couleur(hasard(O.habits || COUL.haut)), bas: couleur(hasard(COUL.bas)), plus: couleur(hasard(COUL.plus)) }; gens.push({ i, s, c, h: s.h * O.echelle * (.95 + alea() * .1), x: 0, z: 0, y: 0, a: alea() * 6.28, v: 0, allure: s.vieux ? .75 : s.petit ? 1.5 : 1.1 + alea() * .5, p: alea() * 6, amp: 0, geste: 0, salut: 0, repos: alea() * 9, fait: 0, but: 0, mode: 'va', vu: 1, la: false, avec: null, t: alea() * 9 }); }
+  for (let i = 0; i < N; i++) { const s = alea() < O.enfants ? hasard(petits) : hasard(grands), c = { peau: couleur(hasard(COUL.peau)), poil: couleur(s.vieux ? hasard(COUL.gris) : hasard(COUL.poil)), haut: couleur(hasard(O.habits || COUL.haut)), bas: couleur(hasard(COUL.bas)), plus: couleur(hasard(COUL.plus)) }; gens.push({ i, s, c, h: s.h * O.echelle * (.95 + alea() * .1), x: 0, z: 0, y: 0, a: alea() * 6.28, v: 0, allure: s.vieux ? .75 : s.petit ? 1.5 : 1.1 + alea() * .5, p: alea() * 6, amp: 0, geste: 0, salut: 0, repos: alea() * alea() * 4, fait: 0, but: 0, mode: 'va', vu: 1, la: false, avec: null, t: alea() * 9 }); }
   // life together : small groups that chat, a child beside a grown-up, children who chase each other
   for (let i = 0; i < N; i++) { const p = gens[i], k = i % 10; if (k === 1 || k === 2 && i % 20 < 10) { p.avec = gens[i - k]; p.mode = 'cause'; gens[i - k].mode = 'cause'; } else if (k === 5 && p.s.petit) { p.avec = gens[i - 1]; p.mode = 'suit'; } else if (k === 8) { const a = gens[i - 1]; for (const e of [a, p]) if (!e.s.petit) { e.s = hasard(petits); e.h = e.s.h * O.echelle; } p.mode = 'poursuit'; p.avec = a; a.mode = 'fuit'; a.avec = p; } }
   function habiller(b, L, j, c) { for (const { A } of L) { for (const k of ['peau', 'poil', 'haut', 'bas', 'plus']) A[k].setXYZ(j, ...c[k]); } }
@@ -101,7 +102,7 @@ export function foule(lieu, scene, opt = {}) {
     else if (b.mode === 'suit' && chef) { const X = chef.x + cos(chef.a) * .62 - sin(chef.a) * .1, Z = chef.z - sin(chef.a) * .62 - cos(chef.a) * .1, e = hypot(X - b.x, Z - b.z); if (e > .25) { b.a = tourne(b.a, atan2(X - b.x, Z - b.z), dt * 7); v = min(2.4, e * 1.8 + .3); } else b.a = tourne(b.a, chef.a, dt * 4); if (e > 14) b.la = false; }
     else if (b.mode === 'poursuit' && chef) { const e = hypot(chef.x - b.x, chef.z - b.z); b.a = tourne(b.a, atan2(chef.x - b.x, chef.z - b.z), dt * 6); v = e > 1 ? 2.9 : 0; if (e <= 1) { b.mode = 'fuit'; chef.mode = 'poursuit'; b.but = 0; b.salut = .8; } if (e > 20) b.la = false; }
     else if (b.repos > 0 && b.but <= 0) { /* a short stop */ }
-    else { if (b.but <= 0) { if (b.mode === 'va' && alea() < .3 && b.repos > -1) b.repos = 1 + alea() * 4; else choisir(b, b.mode === 'fuit' ? 2 : 1.1); } if (b.but > 0) { b.a = tourne(b.a, b.cap, dt * 4); v = b.mode === 'fuit' ? 2.7 : b.allure; b.but -= v * dt; if (b.but <= 0) b.repos = b.mode === 'fuit' ? 0 : alea() < .35 ? 2 + alea() * 5 : 0; } }
+    else { if (b.but <= 0) { if (b.mode === 'va' && alea() < .1 && b.repos > -1) b.repos = 1 + alea() * 3; else choisir(b, b.mode === 'fuit' ? 2 : 1.1); } if (b.but > 0) { b.a = tourne(b.a, b.cap, dt * 4); v = b.mode === 'fuit' ? 2.7 : b.allure; b.but -= v * dt; if (b.but <= 0) b.repos = b.mode === 'fuit' ? 0 : alea() < .18 ? 2 + alea() * 4 : 0; } }
     if (v && !pas(b, v, dt)) { b.but = 0; v = 0; if (fuit) { for (const k of [.8, -.8, 1.6, -1.6]) { b.a += k; if (pas(b, 3.4, dt)) { v = 3.4; break; } b.a -= k; } } else if (b.mode !== 'suit') b.a += 1.2; }
     // never through one another, never through the hero
     if (d < .75 && d > .01 && ecoute !== b.i) { const x = b.x - dx / d * dt * 1.5, z = b.z - dz / d * dt * 1.5; if (libre(x, z)) { b.x = x; b.z = z; b.y = hauteur(x, z); } }
