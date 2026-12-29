@@ -84,6 +84,7 @@
 - `jeu-instruments` (Techniques et numérique) Jouer de huit instruments, et comprendre les cordes du monde. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
 - `jeu-grandes-musiques` (Techniques et numérique) Écouter une grande musique, la diriger, la jouer. Au-delà du programme.
+- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 
 ## Réfléchir
 
@@ -171,7 +172,6 @@
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
 - `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine. Compter ses colonnes, trouver un rapport, partager une charge.
-- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
 - `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
