@@ -2,7 +2,7 @@
  * Vrai : la place, le contour et souvent la hauteur des tours ; les dimensions de l'Arche et son écart de 6 degrés avec l'axe ; les trois appuis de la voûte ; Paris au bout de la ligne.
  * Arrangé : l'esplanade est plate (en vrai elle descend vers la Seine), les façades sont simples, aucune œuvre d'art n'est copiée, aucune marque n'est montrée.
  * Repère : l'Arche en (0, 0), +z vers Paris (l'Arc de Triomphe est sur la ligne x = 0), +x vers le nord. */
-import { THREE, V, borne, toile, tache, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, borne, toile, tache, promenade } from '../joueurs/promenade3d.js?v=10';
 import { charger } from './ville.js?v=3';
 export { THREE, V };
 const { sin, cos, min, max, PI, hypot, abs, pow } = Math;
@@ -69,7 +69,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     const essais = [new THREE.Group(), new THREE.Group(), new THREE.Group()], mur = new THREE.MeshLambertMaterial({ color: '#f0d9a8' }), tuile = new THREE.MeshLambertMaterial({ color: '#c4573a' }); un(essais[0], B(11, 6, 9), mur, 0, 3, 0); const to = un(essais[0], new THREE.CylinderGeometry(.1, 8.3, 4.4, 4), tuile, 0, 8.2, 0); to.rotation.y = PI / 4; essais[1].add(arc.children[0].clone()); essais[1].children[0].material = new THREE.MeshLambertMaterial({ color: '#dccba6' }); essais[2].add(...eiffel.clone().children); essais.forEach(e => { e.visible = false; e.rotation.y = ARCHE.angle; scene.add(e); });
     outil = { jalons: jal, essais };
     const passe = p => niveau(p.y);
-    return { signes: LIEUX, depart: DEPART, lacet: 0, tangage: .02, objets: [cite.groupe, arche(texture), voute()], brume: [1500, 9000], etages: true, direct: true, premiere: { oeil: V(70, 46, 430), regard: V(0, 45, 0) }, ombre: { cadre: { left: -190, right: 190, top: 190, bottom: -190 }, distance: 500, centre: V(20, 20, 160) }, recul: k => V(k === 'trois' ? -2 : 2, 0, 5.5), jour: [2.6, 1.25, '#d3e6fb', '#a39d8d'],
+    return { foule: { lieu: 'defense', n: 100, enfants: .12, pigeons: 14, chiens: 2, habits: ['#2e4a78', '#33456e', '#f4efe4', '#5f6673', '#e2543b', '#2f8f83', '#8fb8d8', '#b8475f'] }, signes: LIEUX, depart: DEPART, lacet: 0, tangage: .02, objets: [cite.groupe, arche(texture), voute()], brume: [1500, 9000], etages: true, direct: true, premiere: { oeil: V(70, 46, 430), regard: V(0, 45, 0) }, ombre: { cadre: { left: -190, right: 190, top: 190, bottom: -190 }, distance: 500, centre: V(20, 20, 160) }, recul: k => V(k === 'trois' ? -2 : 2, 0, 5.5), jour: [2.6, 1.25, '#d3e6fb', '#a39d8d'],
       anime: (t) => { if (P) { cite.temps(t, P.vue()); const h = max(0, P.oeil() - 10); scene.fog.near = 1500 + h * 22; scene.fog.far = 9000 + h * 60; } }, borner: p => { if (passe(p)) { const a = ARCHE.angle, x = p.x * cos(a) - p.z * sin(a), z = p.x * sin(a) + p.z * cos(a), X = borne(x, -ARCHE.l / 2 + 1.2, ARCHE.l / 2 - 1.2), Z = borne(z, -ARCHE.p / 2 + 1.2, ARCHE.p / 2 - 1.2); p.x = X * cos(a) + Z * sin(a); p.z = -X * sin(a) + Z * cos(a); return; } const [x0, , x1, z1] = T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, 72, z1 - 3); },
       obstacles: (pos, dx, dz, p) => { if (passe(pos)) return; const libre = (x, z) => cite.marche(x, z) && !sousVoute(x, z); if (!libre(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (libre(x, pos.z)) pos.x = x; else if (libre(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } } };
   });

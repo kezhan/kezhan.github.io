@@ -1,6 +1,6 @@
 /* What the shops of Echternach sell, and the small tools to build it: bread, fruit, cheese, toys, flowers, clocks, music, shoes, books. Everything is made here, nothing is copied from a real shop.
  * Sizes are true (1 = one metre); a window may show them bigger. cuire(g) melts all the plain colours of a group into one drawing. */
-import { THREE, V, toile } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, toile } from '../joueurs/promenade3d.js?v=10';
 import { mat } from './objets-kinneksbond.js?v=2';
 export { THREE, V, toile, mat };
 const { sin, cos, PI } = Math;

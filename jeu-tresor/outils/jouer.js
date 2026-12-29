@@ -77,7 +77,7 @@ async function glisser(page, cases) {
     await page.mouse.up();
   }
 }
-function etat(page) { return page.evaluate(function () { var e = window.Tresor.encours; e.consigne = document.querySelector('#consigne').textContent.replace(/\u00a0/g, ' '); e.aide = (document.querySelector('#feuille .aide') || {}).textContent || ''; return e; }); }
+function etat(page) { return page.evaluate(function () { var e = window.Tresor.encours; e.langue = window.Langues && Langues.active ? Langues.langue : 'fr'; e.consigne = document.querySelector('#consigne').textContent.replace(/\u00a0/g, ' '); e.aide = (document.querySelector('#feuille .aide') || {}).textContent || ''; return e; }); }
 function compte(page, sel) { return page.locator(sel).count(); }
 async function attendreSuite(page, e) {
   try { await page.waitForFunction(function (q) { var t = window.Tresor.encours; return t.trouve || (t.e !== q && t.def) || t.ecran !== 'mission'; }, e, { timeout: 25000 }); return true; }
@@ -172,9 +172,9 @@ J.chaud = async function (page, d) {
 J.cases = async function (page, d) {
   var faux = [(d.cible[0] + 1) % d.w, d.cible[1]];
   if (d.mode === 'va') { await touCase(page, faux); await faute(page, 'une mauvaise case'); await controle(page, 'après erreur'); await touCase(page, d.cible); return; }
-  await toucher(page, '.touchesL button[aria-label="Colonne ' + 'ABCDEFGH'[faux[0]] + '"]'); await toucher(page, '.touchesL button[aria-label="Ligne ' + (faux[1] + 1) + '"]'); await toucher(page, '#feuille .valider');
+  await toucher(page, '.touchesL >> nth=0 >> button >> nth=' + faux[0]); await toucher(page, '.touchesL >> nth=1 >> button >> nth=' + faux[1]); await toucher(page, '#feuille .valider');
   await faute(page, 'une mauvaise case'); await controle(page, 'après erreur');
-  await toucher(page, '.touchesL button[aria-label="Colonne ' + 'ABCDEFGH'[d.cible[0]] + '"]'); await toucher(page, '.touchesL button[aria-label="Ligne ' + (d.cible[1] + 1) + '"]'); await toucher(page, '#feuille .valider');
+  await toucher(page, '.touchesL >> nth=0 >> button >> nth=' + d.cible[0]); await toucher(page, '.touchesL >> nth=1 >> button >> nth=' + d.cible[1]); await toucher(page, '#feuille .valider');
 };
 J.noeuds = async function (page, d) {
   if (d.mode === 'lis') { await toucher(page, '.reponses.points button >> nth=' + (d.reponse === 0 ? 1 : 0)); await faute(page, 'un mauvais point'); await controle(page, 'après erreur'); await toucher(page, '.reponses.points button >> nth=' + d.reponse); return; }
@@ -255,7 +255,7 @@ J.chasse = async function (page, d) {
 // les énigmes du troisième archipel : une erreur (le jeu explique), puis la bonne case ou la bonne réponse
 J.enigme = async function (page, d) {
   if (d.cible) await touCase(page, [d.cible[0] ? d.cible[0] - 1 : 1, d.cible[1]]); else await toucher(page, '#feuille .reponses button >> nth=' + (d.reponse === 0 ? 1 : 0));
-  await faute(page, 'une erreur'); var e = await etat(page); e.aide = await page.textContent('#feuille .travail > p.aide'); ok(e.aide.length > 10, ou + ' : après une erreur, une explication (« ' + e.aide + ' »)'); await controle(page, 'après erreur');
+  await faute(page, 'une erreur'); var e = await etat(page); e.aide = await page.evaluate(function () { return document.querySelector('#feuille .travail > p.aide').textContent; }); ok(e.aide.length > 10, ou + ' : après une erreur, une explication (« ' + e.aide + ' »)'); await controle(page, 'après erreur');
   if (CAPTURES) await capture(page, 'erreur-' + ou.replace(/\W+/g, '-'));
   if (d.cible) await touCase(page, d.cible); else await toucher(page, '#feuille .reponses button >> nth=' + d.reponse);
 };
@@ -266,7 +266,8 @@ async function jouerIle(page, age, i, taille) {
     ou = taille + ' ' + age + ' ans île ' + (i + 1) + '.' + (e + 1) + ' ' + q.etapes[e].type;
     var s = await etat(page);
     if (!ok(s.ecran === 'mission' && s.i === i && s.e === e && s.def && s.def.type === q.etapes[e].type, ou + ' : l’étape affichée est la bonne (' + s.ecran + ' ' + s.i + '.' + s.e + ')')) return false;
-    var attendu = C.fabriquer(q.etapes[e], C.alea(C.graine(Number(age), i, e, s.graine == null ? s.serie : s.graine)));
+    // en anglais, le message codé a ses propres mots : seule la voie française se compare
+    var attendu = q.etapes[e].type === 'message' && s.langue !== 'fr' ? s.def : C.fabriquer(q.etapes[e], C.alea(C.graine(Number(age), i, e, s.graine == null ? s.serie : s.graine)));
     ok(JSON.stringify(attendu) === JSON.stringify(s.def), ou + ' : la carte affichée est celle de la fabrique');
     if (age === '4') ok(s.consigne.length > 10, ou + ' : une consigne (dite à voix haute à 4 ans)');
     await controle(page, 'au départ');

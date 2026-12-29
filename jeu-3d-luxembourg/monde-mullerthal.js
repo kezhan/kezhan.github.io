@@ -1,7 +1,7 @@
 /* Le Mullerthal, la petite Suisse luxembourgeoise (1 = un mètre). Rien n'est téléchargé : tout est calculé ici.
  * Vrai : la gorge du Loup, environ 150 mètres de long sur 10, des parois de 40 à 50 mètres ; la carrière de la Hohllay et les ronds laissés par les meules ; la cascade à trois filets sous son petit pont de pierre ; les couches de grès. Arrangé : ces trois coins sont ici côte à côte (en vrai, il faut marcher longtemps), et leurs formes exactes.
  * Repère : la gorge va de l'ouest (-x, la carrière) à l'est (+x, la cascade) ; ses parois sont du côté -z et +z. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=10';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot, floor, sqrt } = Math, OUEST = -76, EST = 76, CHUTE = 97, BORD = 3.1;
 export const LIEUX = { couche: V(0, 0, -2.7), meule: V(OUEST + 1.6, 0, 0), eau: V(88.6, 0, 3.6) }, DEPART = V(13, 0, 1.2);
@@ -64,7 +64,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
   let F, C, W, bouge = null; const bord = x => max(2.6, large(x) - 1.5);
   const P = await promenade(cv, joueur, calme, dire, () => {
     const matS = (c, r = .7, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), bois = matS('#7a5431', .8); F = fente(matS); C = carriere(matS, bois); W = cascade(matS); const B = pont(matS); fondre(B); const t = tache(1.9); t.position.copy(LIEUX.couche).setY(.02);
-    return { signes: LIEUX, depart: DEPART, objets: [gorge(), B, F.g, C.g, W.g, decor(matS), arbres(), t], brume: [60, 330], jour: [2.3, 1.9, '#e9f3ff', '#8a7a55'], lumiere: V(.32, .9, .34), lacet: -PI / 2 + .12, tangage: .02, premiere: { oeil: V(46, 7, .5), regard: V(-20, 6, 0) }, ombre: { cadre: { left: -100, right: 100, top: 30, bottom: -30 }, distance: 160, centre: V(8, 0, 0) },
+    return { foule: { lieu: 'mullerthal', n: 26, chiens: 3, pigeons: 0 }, signes: LIEUX, depart: DEPART, objets: [gorge(), B, F.g, C.g, W.g, decor(matS), arbres(), t], brume: [60, 330], jour: [2.3, 1.9, '#e9f3ff', '#8a7a55'], lumiere: V(.32, .9, .34), lacet: -PI / 2 + .12, tangage: .02, premiere: { oeil: V(46, 7, .5), regard: V(-20, 6, 0) }, ombre: { cadre: { left: -100, right: 100, top: 30, bottom: -30 }, distance: 160, centre: V(8, 0, 0) },
       recul: k => k === 'couche' ? V(1, 0, 4.1) : k === 'meule' ? V(4.2, 0, 1.2) : V(-3.4, 0, -.6),
       borner: q => { q.x = borne(q.x, OUEST + 1.9, 87.4); const b = bord(q.x); q.z = borne(q.z, -b, b); if (q.x > 85.6 && q.z < 1.5) q.x = 85.6 + max(0, q.z + 1) * .6; },
       obstacles: q => { const c = LIEUX.couche; if (abs(q.x - c.x) < 2.1 && q.z < c.z + 1.15) { if (q.z > c.z + .6) q.z = c.z + 1.15; else q.x = c.x + Math.sign(q.x - c.x || 1) * 2.1; } },
