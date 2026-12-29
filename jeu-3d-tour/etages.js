@@ -3,16 +3,16 @@
 import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=5';
 import { objetsDerniers } from './derniers.js?v=2';
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
-export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }];
+export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }, { nom: 'La terrasse du Trocadéro, de l’autre côté de la Seine', court: 'En face', y: 23.6 }];
 const Y = NIVEAUX.map(n => n.y);
 export const HAUTS = { escalier: V(-49.8, 0, 69), rivets: V(7, Y[1], 27), chute: V(0, Y[2], 8.1), horizon: V(0, Y[3], 8), grandir: V(0, Y[3], -8), maquette: V(5.4, Y[2], 14), peinture: V(-9, Y[1], 26), germain: V(-.6, Y[1], 20.5), pied: V(0, 0, 0) };
-export const ARRIVEES = [null, { p: V(0, Y[1], 32), lacet: PI, tangage: -.06 }, { p: V(0, Y[2], 18), lacet: PI, tangage: -.12 }, { p: V(-7.2, Y[3], 0), lacet: -PI / 2, tangage: -.1 }];
+export const ARRIVEES = [null, { p: V(0, Y[1], 32), lacet: PI, tangage: -.06 }, { p: V(0, Y[2], 18), lacet: PI, tangage: -.12 }, { p: V(-7.2, Y[3], 0), lacet: -PI / 2, tangage: -.1 }, { p: V(-6, Y[4], -622), lacet: PI, tangage: .16 }];
 export const RECULS = { escalier: V(3, 0, 5), rivets: V(-3, 0, 4.4), chute: V(-1.6, 0, 5), horizon: V(-1.9, 0, -1.2), grandir: V(1.9, 0, 1.2), maquette: V(-1.2, 0, 3), peinture: V(1.4, 0, 3.8), germain: V(1, 0, 3.4), pied: V(.8, 0, 3.6) };
-export const niveau = y => y > 200 ? 3 : y > 80 ? 2 : y > 30 ? 1 : 0;
+export const niveau = y => y > 200 ? 3 : y > 80 ? 2 : y > 30 ? 1 : y > 15 ? 4 : 0;
 
 /* le sol de chaque étage : des rectangles qui se touchent ; on reste au point permis le plus proche */
 const quatre = (a, b, c) => [[-a, a, b, c], [-a, a, -c, -b], [b, c, -a, a], [-c, -b, -a, a]];
-const ZONES = [null, [...quatre(17.4, 14.8, 21.8), [-17.4, 17.4, 14.8, 34.5], [-17.4, 17.4, -34.5, -14.8]], [...quatre(20.1, 18.95, 20.1), [-8.1, 8.1, 7.2, 20.1], [-8.1, 8.1, -20.1, -7.2], [7.2, 9.3, -8.1, 8.1], [-9.3, -7.2, -8.1, 8.1]], quatre(7.75, 6.6, 7.75)];
+const ZONES = [null, [...quatre(17.4, 14.8, 21.8), [-17.4, 17.4, 14.8, 34.5], [-17.4, 17.4, -34.5, -14.8]], [...quatre(20.1, 18.95, 20.1), [-8.1, 8.1, 7.2, 20.1], [-8.1, 8.1, -20.1, -7.2], [7.2, 9.3, -8.1, 8.1], [-9.3, -7.2, -8.1, 8.1]], quatre(7.75, 6.6, 7.75), [[-26, 26, -700, -590]]];
 export function rester(p) { const n = niveau(p.y); if (!n) return false; let m = 1e9, bx = p.x, bz = p.z; for (const [a, b, c, d] of ZONES[n]) { const x = borne(p.x, a, b), z = borne(p.z, c, d), e = hypot(x - p.x, z - p.z); if (e < m) { m = e; bx = x; bz = z; } } p.x = bx; p.z = bz; return true; }
 
 /* les garde-corps du vide, à ajouter aux barres de la tour */
