@@ -137,3 +137,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Later, when the game is sold: parents may pay for a flat, and the child needs money to enter places, as in a real city (29 December) | To be decided with the author: last part of [GR49](GR49.md) |
 | Learn to invest as in real life: a play portfolio that follows the real stock market, with a few great shares and well-known ETFs, and the tax rules of each country (29 December) | Ticket [K50](K50.md) |
 | Money that comes regularly, like a salary, according to skills, diplomas and what one knows, for the child or the parent; and in real life one can take risks, start a business, invent, create and sell something (29 December) | Ticket [K51](K51.md) |
+| Parents can give game ideas and create things that others can see, and perhaps buy; “we will see” (29 December) | Later: last part of [GR49](GR49.md) |
