@@ -10,7 +10,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   await p.addInitScript(() => { window.__dit = []; window.__tu = 0; if (window.speechSynthesis) { speechSynthesis.speak = u => __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } }); if (o.avant) await p.addInitScript(o.avant);
   if (o.joueur) { await p.goto(base + 'joueurs/'); await p.evaluate(a => { Joueurs.choisir(Joueurs.creer({ nom: 'Léo', perso: 'renard', couleur: Joueurs.COULEURS[0], age: String(a) }).id); }, o.joueur); }
   await p.goto(base + 'jeu-philo/?graine=' + (o.graine || l) + (o.lent ? '' : '&presse')); await p.waitForFunction('window.Philo');
-  const A = { p, t, c, clic: s => p.locator(s).first().click(), bulle: () => p.textContent('#bulle'), etat: () => p.evaluate(() => { const e = Philo.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e)) }; }) };
+  const A = { p, t, c, clic: s => p.locator(s).first().click(), bulle: () => p.evaluate(() => document.querySelector('#bulle').textContent), textes: s => p.evaluate(s => [...document.querySelectorAll(s)].map(x => x.textContent), s), etat: () => p.evaluate(() => { const e = Philo.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e)) }; }) };
   A.regarder = async nom => {      // rien ne déborde, tout se touche, rien n'est caché, et ce qui est écrit est dit
     await p.waitForTimeout(60); const e = await p.evaluate(() => {
       const vus = [...document.querySelectorAll('button, a, input, #scene [data-g]')].filter(x => x.getClientRects().length && !x.closest('#joueurs-pastille')), F = document.querySelector('#feuille:not([hidden])'), l = F ? vus.filter(x => F.contains(x)) : vus, r = x => x.getBoundingClientRect(), nom = x => x.id || x.getAttribute('aria-label') || x.textContent.slice(0, 20), stand = document.body.className === 'e-stand', S = document.querySelector('#scene').getBoundingClientRect();
@@ -24,7 +24,9 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.regler = (k, v) => p.evaluate(([k, v]) => { const r = document.querySelector('#outils [data-k="' + k + '"]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, [k, v]);
   A.repos = () => p.waitForFunction(() => !Philo.etat().occupe, null, { timeout: 15000 });
-  A.bouton = async nom => { await p.locator('#outils button', { hasText: nom }).first().click(); await A.repos(); };
+  A.bouton = async nom => {      // cherché en français dans la page, même quand l'écran est traduit
+    const i = await (await p.waitForFunction(n => { const l = [...document.querySelectorAll('#outils button')], k = l.findIndex(x => x.textContent.replace(/[\u00a0\u202f]/g, ' ').toLowerCase().includes(n.toLowerCase())); return k < 0 ? false : { k }; }, plat(nom))).jsonValue(); await p.locator('#outils button').nth(i.k).click(); await A.repos();
+  };
   A.toucher = async g => { const q = await p.evaluate(g => { const r = document.querySelector('#scene [data-g="' + g + '"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.6]; }, g); await p.mouse.click(q[0], q[1]); };
   A.attendre = (k, quoi) => p.waitForFunction(k => { const e = Philo.etat(); return e.k >= k && (!e.verrou || e.k === e.n); }, k, { timeout: 6000 }).catch(() => ok(false, t + quoi + ' : l’étape ' + k + ' n’est pas passée'));
   A.conseil = async (motif, quoi) => ok(motif.test(plat(await A.bulle())), t + quoi + ' : conseil attendu, lu « ' + await A.bulle() + ' »'); return A;
@@ -39,10 +41,10 @@ async function question(A, x, regarder = true) {
   for (let n = 0; n < 40; n++) {
     const s = await A.etat(); if (s.k >= s.n || s.fin) break; const q = E[s.i], revient = rate && rate.i === s.i;
     if (regarder) await A.regarder(x.id + '-' + (s.k + 1) + (revient ? '-revient' : ''));
-    if (q.avis) { const l = await p.locator('.parier').allTextContents(); ok(q.pari ? l.length === q.avis.length : plat(l.at(-1)) === 'Je ne sais pas', t + x.id + ' : on peut ne pas savoir ' + l); const der = s.i === E.length - 1; await A.clic('.parier[data-n="' + (der ? 1 : 0) + '"]'); }
+    if (q.avis) { const l = await A.textes('.parier'); ok(q.pari ? l.length === q.avis.length : plat(l.at(-1)) === 'Je ne sais pas', t + x.id + ' : on peut ne pas savoir ' + l); const der = s.i === E.length - 1; await A.clic('.parier[data-n="' + (der ? 1 : 0) + '"]'); }
     else if (q.qui) await A.bouton('Continuer');
     else if (q.choix) {
-      const mots = async () => JSON.stringify((await p.locator('.reponse').allTextContents()).sort());
+      const mots = async () => JSON.stringify((await A.textes('.reponse')).sort());
       if (!rate) { rate = { i: s.i, mots: await mots() }; await A.clic('.reponse:not([data-n="0"])'); ok(await p.locator('.reponse.faux').count() === 1 && (await A.etat()).n === E.length + 1, t + x.id + ' : une erreur se voit, et la question reviendra'); } else if (revient) ok(rate.mots === await mots(), t + x.id + ' : la question revient, pareille');
       await A.clic('.reponse[data-n="0"]');
     } else await geste(A, x, s.i);
