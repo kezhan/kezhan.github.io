@@ -21,7 +21,7 @@
   "Écris de mémoire, en attaché.": "Write it from memory, joined-up.", "Repasse sur les pointillés. Pars du point vert.": "Trace the dotted lines. Start at the green dot.", "Repasse sur les pointillés, en partant du point vert.": "Trace the dotted lines, starting at the green dot.",
   "Copie le modèle sur la ligne du dessous.": "Copy the example on the line below.", "Écris à côté du modèle. Pars du point vert.": "Write next to the example. Start at the green dot.", "Maintenant sans modèle. Tu t’en souviens ?": "Now with no example. Do you remember?",
   "De mémoire maintenant : le modèle est caché.": "From memory now: the example is hidden.", "Écoute la phrase, puis écris-la sans rien oublier.": "Listen to the sentence, then write it without leaving anything out.", "Écoute le mot, puis écris-le lettre après lettre.": "Listen to the word, then write it letter by letter.",
-  "Écris la phrase de mémoire.": "Write the sentence from memory.", "À toi, de mémoire !": "Your turn, from memory!", "Écris le mot : {=a}.": "Write the word: “{a}.”",
+  "Écris la phrase de mémoire.": "Write the sentence from memory.", "À toi, de mémoire !": "Your turn, from memory!",
   /* les conseils */
   "Ta boucle doit monter jusqu’à la troisième ligne.": "Your loop should go up to the third line.", "Monte jusqu’à la deuxième ligne.": "Go up to the second line.", "Ta lettre doit toucher la première petite ligne.": "Your letter should touch the first thin line.",
   "Pas plus haut que la troisième ligne.": "No higher than the third line.", "Arrête-toi à la deuxième ligne.": "Stop at the second line.", "Pas si haut : arrête-toi à la première petite ligne.": "Not so tall: stop at the first thin line.",
@@ -175,7 +175,7 @@
     T[m[0] + ' → ' + m[2] + ' ……'] = m[1] + ' → “' + m[2] + ' ……”'; T[m[0] + '. ' + m[2] + ' …, à toi.'] = m[1] + '. “' + m[2] + '…” Your turn.'; ['Le verbe à sa place', 'Les accords'].forEach(function (t) { T[t + ' ' + m[0] + '. ' + m[2] + ' …, à toi.'] = T[t] + '. ' + m[1] + '. “' + m[2] + '…” Your turn.'; });
   });
   // un mot savant : la voix le dit, puis dit ce que c'est
-  ['rhume', 'théâtre', 'pyramide', 'orchestre', 'labyrinthe', 'photographe'].forEach(function (m) { T['Écris le mot : ' + m + '.'] = 'Write the word: “' + m + '.”'; T['Oui : ' + m + '.'] = 'Yes: “' + m + '”.'; });
+  'ami lune vélo papa école chat jamais toujours beaucoup longtemps maintenant quelquefois rhume théâtre pyramide orchestre labyrinthe photographe'.split(' ').forEach(function (m) { T['Écris le mot : ' + m + '.'] = 'Write the word: “' + m + '.”'; T['Oui : ' + m + '.'] = 'Yes: “' + m + '”.'; });
   Object.keys(T).forEach(function (k) { if (/« .* »/.test(k)) { var d = dit(k); if (!T[d]) T[d] = T[k]; } });      // les règles se disent aussi sans leurs premiers guillemets
   T['« {=a} »'] = '“{a}”';      // le titre d'une vraie feuille ; après la boucle, pour ne pas y perdre ses guillemets
   // une phrase à retenir, puis une phrase à écrire sous la dictée
@@ -185,6 +185,10 @@
   });
   // les mots et les phrases que l'on écrit : la voix dit le mot, puis la consigne
   'le il un ma ti de ou on oi ve wa la mi ro tu che pou lune ami papa chat vélo école livre maman forêt garçon'.split(' ').forEach(function (m) { T[m + '.'] = '“' + m + '.”'; });
+  // « La lettre i. De mémoire maintenant… » : la consigne écrite avec, pour que le modèle n'avale pas la suite
+  ['Repasse sur les pointillés. Pars du point vert.', 'Repasse sur les pointillés, en partant du point vert.', 'Copie le modèle sur la ligne du dessous.', 'Écris à côté du modèle. Pars du point vert.', 'Maintenant sans modèle. Tu t’en souviens ?', 'De mémoire maintenant : le modèle est caché.'].forEach(function (c) {
+    ['Le chiffre {=a}', 'La lettre {=a}', 'La majuscule {=a}', 'Les lettres {=a}', 'La syllabe {=a}', 'Le mot {=a}', 'Ton prénom : {=a}.', 'Les lettres {=a} et {=b}, attachées.', 'La lettre {=a}, accent aigu.', 'La lettre {=a}, accent grave.', 'La lettre {=a}, accent circonflexe.', 'La lettre c, cédille.', 'La lettre e, tréma.'].forEach(function (p) { T[p.replace(/\.$/, '') + '. ' + c] = T[p].replace(/\.$/, '') + '. ' + T[c]; });
+  });
   // pour un petit qui ne lit pas encore, la voix dit d'abord le titre de la page
   [['Les liaisons du bas', 'le il un ma ti de'], ['Les liaisons du haut', 'ou on oi ve wa'], ['Les syllabes', 'la mi ro tu che pou'], ['Petits mots', 'lune ami papa chat vélo'], ['Mots plus longs', 'école livre maman forêt garçon']].forEach(function (g) {
     g[1].split(' ').forEach(function (m) { T[g[0] + ' ' + m + '.'] = T[g[0]] + '. “' + m + '.”'; });
