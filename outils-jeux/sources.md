@@ -3893,6 +3893,21 @@ Chaque tour a son paragraphe « C’est solide ? ». Lu en extraits de recherche
 - **Styles d’apprentissage, postures, 10 % du cerveau** : [McGill](https://www.mcgill.ca/oss/article/health/learning-stop-teaching-learning-myths), [Scientific American](https://www.scientificamerican.com/article/busting-big-myths/).
 - **Su, non relu en ligne** : l’image cachée de 1957 (James Vicary), l’effet du test, le biais rétrospectif, le prix en 99.
 
+## La cuisine du poulpe (`jeu-saveurs/` ; ticket K47)
+
+Lu en extraits de recherche, pas page par page. Les nombres calculés sont dans `calculs.js`, contrôlés par `outils/verifier.js`.
+
+- **Ébullition et altitude** : 95 °C vers 1 600 m : [High-altitude cooking](https://wikiwand.com/en/articles/High-altitude_cooking) ; 84,5 °C à 4 572 m : [Culinary Lore](https://culinarylore.com/food-science:why-boiling-temp-decreases-at-higher-altitudes). Le mont Blanc et l’Everest sont calculés (atmosphère type, loi d’Antoine).
+- **Sel** : 0,18 °C pour 10 g, calculé (0,512 °C par mole, deux particules) ; effet minuscule confirmé : [université de l’Illinois](https://van.physics.illinois.edu/ask/listing/1457), [Culinary Lore](https://culinarylore.com/food-science:adding-water-to-salt-make-pasta-cook-faster).
+- **Patates** : boule qui chauffe par diffusion, 1,4 × 10⁻⁷ m²/s, cuite à 90 °C au milieu ; 1 500 et 12 W/m²/K sont des ordres de grandeur choisis. Temps selon l’épaisseur au carré, moins exact pour le mince : [arXiv](https://arxiv.org/pdf/2206.13900), [Genuine Ideas](https://genuineideas.com/ArticlesIndex/thumbs.html).
+- **Viande saisie** : environ 22 % des deux côtés : [America’s Test Kitchen](https://www.americastestkitchen.com/how-tos/5699-searing-steak) ; 13 % contre 19 % : [Wikipédia](https://en.wikipedia.org/wiki/Searing). Le jeu ne donne pas de température pour la réaction de Maillard : pas de source sûre trouvée.
+- **Mayonnaise** : au moins 24 litres avec un jaune, qui cite McGee et This : [Wikibooks](https://en.wikibooks.org/wiki/Cookbook:Mayonnaise) ; 15 ml d’eau pour 250 ml d’huile : [Ricardo](https://ricardocuisine.com/en/articles/food-chemistry/324-ready-set-mayo).
+- **Œuf** : [protéines et températures](https://pmc.ncbi.nlm.nih.gov/articles/PMC4452139/table/Tab1), [jaune](https://en.wikibooks.org/wiki/Cookbook:Egg_yolk) ; à 65 °C le blanc reste liquide des heures : [étude japonaise](https://www.jstage.jst.go.jp/article/cookeryscience/52/5/52_345/_article/-char/en) ; [onsen tamago](https://en.wikipedia.org/wiki/Onsen_tamago).
+- **Alcool** : 85 % une fois porté à ébullition, 25 % après une heure : [université d’Idaho](https://isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html).
+- **Piment et lait** : [université de Pennsylvanie](https://www.psu.edu/news/research/story/proteins-milk-not-just-fat-may-help-reduce-oral-burn-spicy-food).
+- **Sécurité** : riz, froid dans les deux heures : [Anses](https://www.anses.fr/fr/content/qu-est-ce-que-bacillus-cereus-et-comment-s-en-premunir) ; ne pas laver le poulet : [Allô docteurs](https://www.allodocteurs.fr/il-ne-faut-surtout-pas-laver-son-poulet-avant-de-le-cuire-voici-pourquoi-35459.html), qui cite l’agence britannique ; huile en feu : [Ontario](https://www.ontario.ca/fr/document/guide-de-securite-incendie/securite-incendie-et-cuisson), [Que choisir](https://www.quechoisir.org/conseils-logement-bien-reagir-en-cas-d-incendie-n50848/).
+- **Su, non relu en ligne** : glace et sel (− 21 °C, 23 %), micro-ondes, banane et éthylène, couteau aiguisé, précautions pour l’œuf cru.
+
 ## La cabine d’Apollo 11 (`jeu-3d-fusee/cabine.html`, ticket D19, 29 décembre 2026)
 
 **Le modèle** : *Command Module Columbia*, intérieur, Smithsonian, National Air and Space Museum. **CC0**, lu dans la fiche du musée ([nasm_A19700102000](https://www.si.edu/object/command-module-apollo-11), « media usage CC0 »). Le fichier de scène posé à côté du modèle dit encore « All rights reserved » : c’est la fiche qui compte. Visite du musée : [3d.si.edu](https://3d.si.edu/object/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125).
@@ -3922,3 +3937,17 @@ Chaque tour a son paragraphe « C’est solide ? ». Lu en extraits de recherche
 
 - **Simplifié** : dix cubes pleins ou vides à la place de 10,4 et 5,9 m³ ; une seule façon d’écrire un ordre ; l’ordinateur refuse tout ce que le jeu ne demande pas, alors que le vrai connaissait bien d’autres verbes.
 - **Calculé ici** et refait par `node jeu-3d-fusee/verifier-cabine.js` : les jours de juillet 1969, 23 − 16 + 1, 24 − 16, (10 − 4) ÷ 3, cent nombres de deux chiffres.
+
+## La chance de la chèvre (`jeu-chances/` ; ticket K47)
+
+Presque tout se calcule : `calculs.js`, refait et rejoué au hasard par `outils/verifier.js`. Les faits, eux, ont été lus en extraits de recherche, pas page par page.
+
+- **Trois portes** : chronique de 1990, environ 10 000 lettres, près de 1 000 docteurs : [université d’Utah](https://www.usu.edu/math/schneit/STATSHISTORY/ProbabilityPrompts/MontyHall), [Scientific American](https://scientificamerican.com/article/why-almost-everyone-gets-the-monty-hall-probability-puzzle-wrong/).
+- **Le test** : la barbichite est inventée. 160 gynécologues, bonne réponse environ 10 %, réponse la plus fréquente 90 % : [Cochrane](https://abstracts.cochrane.org/2008-freiburg/helping-doctors-understand-screening-tests), [Gigerenzer](https://pure.mpg.de/pubman/item/item_2099208_9/component/file_3562683/Gigerenzer_What_2011_VerlPDF_final_LS.pdf).
+- **Lecture au hasard** : réglage de 2005, phrase de Steve Jobs : [Popular Science](https://www.popsci.com/technology/shuffle-play-history/), [Dennis Kennedy](https://www.denniskennedy.com/blog/2006/10/shuffle-logic/). La phrase est donnée traduite.
+- **Loto** : une sur 139 838 160 : [lottery.co.uk](https://www.lottery.co.uk/euromillions/odds) ; recompté ici. Les 4 500 ans : époque de la grande pyramide, à peu près.
+- **Deux chevreaux** : autant de filles que de garçons, naissances indépendantes : une simplification.
+- **Bus** : 7,8 et 4,4 minutes à Boston : [Allen Downey](https://allendowney.substack.com/p/the-inspection-paradox-is-everywhere) ; règle générale et amis : [arXiv](https://arxiv.org/pdf/2007.05883).
+- **Cliniques** : inventées. Berkeley, 44 % et 35 % : [Wikipédia](https://en.wikipedia.org/wiki/Simpson%27s_paradox), [Bickel et collègues, 1975](https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf).
+- **Benford** : [Wikipédia](https://en.wikipedia.org/wiki/Benford%27s_law) ; un écart n’est pas une preuve. **Retour à la moyenne** : [Farnam Street](https://fs.blog/regression-to-the-mean/).
+- **Su, non relu en ligne** : les jours où naissent plus de bébés, les accidents près de la maison, les grilles 1-2-3-4-5 très jouées.
