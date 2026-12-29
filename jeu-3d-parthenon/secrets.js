@@ -18,7 +18,7 @@
   S.ENFANT = 1.2; S.STATUE = 12;
 
   S.LISTE = [
-    { id: 'compte', lieu: 'Le tour du temple', nom: 'Le secret du compte', signe: 'Des colonnes partout ! Combien, à ton avis ?', bouton: 'Compter', lien: ['../jeu-tables/', 'Compter plus vite'],
+    { id: 'compte', lieu: 'Les colonnes', nom: 'Le secret du compte', signe: 'Des colonnes partout ! Combien, à ton avis ?', bouton: 'Compter', lien: ['../jeu-tables/', 'Compter plus vite'],
       niveaux: [
         { q: 'Touche toutes les colonnes de devant. Combien y en a-t-il ?', bon: 8, formule: 'toucher une fois chaque chose = bien compter', sert: 'En touchant, on n’oublie rien, et on ne compte rien deux fois.', vrai: 'Compte les marches de chez toi en touchant chacune du pied.', aide: 'Il en reste ! Cherche les colonnes sans anneau.', histoire: 'Il y en a 8 devant. La plupart des grands temples grecs de ce genre en avaient 6 : celui-ci se voulait plus grand que les autres.' },
         { q: 'Il y a 8 colonnes devant, 8 derrière, et 17 sur chaque côté. Combien en tout ? Attention aux coins !', bon: 46, unite: 'colonnes', formule: '8 + 8 + 15 + 15 = 46', sert: 'Un coin est sur deux côtés à la fois : on ne le compte qu’une fois. C’est pareil pour une clôture ou des perles.', vrai: 'Pose des jetons en rectangle : 4 devant, 5 sur le côté. Combien en tout ? Compte, puis vérifie.', aide: 'Les 4 coins sont déjà comptés devant et derrière. Il reste 15 colonnes nouvelles sur chaque côté.', histoire: 'Il y a 46 colonnes autour. Si tu as trouvé 50, tu as compté les quatre coins deux fois. Tout le monde tombe dans ce piège !' },
@@ -70,7 +70,7 @@
     ['agrafe', -26, 25.5, 'L’agrafe qui rouille', 'Des agrafes de métal tiennent les pierres. Il y a cent ans, on en a mis en fer nu : il a rouillé, gonflé, et cassé le marbre ! Les anciens Grecs l’enveloppaient de plomb. Aujourd’hui, on met du titane : il ne rouille pas.', 3],
     ['tambours', 37, 27.6, 'Les tranches de colonne', 'Une colonne n’est pas en un seul morceau. Elle est faite de tranches empilées, avec une petite cheville de bois au milieu pour bien les centrer.', 3.6],
     ['olivier', -38, -60, 'L’olivier', 'On raconte qu’Athéna a offert un olivier à la ville, et que c’est pour cela qu’elle s’appelle Athènes. C’est un mythe. Mais un olivier pousse vraiment sur la colline.', 3.4],
-    ['mer', -76, 8, 'La mer !', 'Regarde au loin, vers le sud-ouest : ce trait bleu, c’est la mer. Un voyageur ancien raconte que, depuis les bateaux, on voyait briller ici la lance d’une grande Athéna de bronze.', 6],
+    ['mer', -28, 15, 'La mer !', 'Tout au fond, derrière la ville, ce trait bleu, c’est la mer. Un voyageur ancien raconte que, depuis les bateaux, on voyait briller ici la lance d’une grande Athéna de bronze.', 6],
     ['tresor', -15, 0, 'La salle au trésor', 'Cette salle n’avait pas de porte vers la grande. On y gardait des trésors de la ville. Tu cherches encore une pièce ? Trop tard, 2 400 ans trop tard !', 3.4]
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = S; racine.Secrets = S;
