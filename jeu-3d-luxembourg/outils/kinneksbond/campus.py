@@ -30,8 +30,9 @@ def HL(x, z): u, v = (x - F_['x']) / F_['pas'], (z - F_['z']) / F_['pas']; i, j 
 
 
 # ---------- buildings ----------
-BRIQUE, BRIQUE2, PAN, GRIS, ROUGE, CADREF, VERRE = '#c08a72', '#b98a6c', '#ece4d6', '#9a9ea3', '#8d4a42', '#454a54', '#5f8698'
-STYLE = {'École primaire Kinneksbond': (BRIQUE, 'toit'), 'Cycle 1 Précoce Kinneksbond': (BRIQUE2, 'toit2'), 'Centre sportif du Kinneksbond': ('#dcdedb', 'toit'), 'École préscolaire Kinneksbond': (BRIQUE, 'toit'), 'Maison Relais': (BRIQUE2, 'toit'), 'Kinneksbond': (GRIS, 'toit2')}
+# colours: the middle colour of each building's sunlit walls in the State's photos, windows left out, all lightened by the same 1.15 (measured on 29 December 2026: school 174 159 150, its high wing 181 187 181, early cycle 195 185 173, pre-school 199 185 174, Maison Relais 196 182 169, sports hall 189 192 182, theatre 120 120 125, its prow 135 100 98)
+BRIQUE, PALE, CLAIR, ROSE, RELAIS, PAN, GRIS, ROUGE, CADREF, VERRE = '#c9b4a9', '#d0d2ca', '#e0d5c7', '#e4d5c8', '#e1d1c2', '#efebe2', '#84868d', '#94675f', '#454a54', '#5f8698'
+STYLE = {'École primaire Kinneksbond': (BRIQUE, 'toit'), 'Cycle 1 Précoce Kinneksbond': (CLAIR, 'toit2'), 'Centre sportif du Kinneksbond': ('#dcdedb', 'toit'), 'École préscolaire Kinneksbond': (ROSE, 'toit'), 'Maison Relais': (RELAIS, 'toit'), 'Kinneksbond': (GRIS, 'toit2')}
 # windows, wall by wall: (x, z of its first corner, length) -> rows (low, high in metres above its foot) and spans (from, to in hundredths of the wall; 'p' a white panel, 'd' a door, 'c' a canopy)
 F2 = ((1.0, 2.7), (4.4, 6.1)); F3 = ((.9, 2.6), (4.6, 6.3), (8.2, 9.9))
 FEN = {(-151, -40, 70): (F2, [(3, 14.5), (14.5, 18, 'p'), (18, 22.5), (22.5, 26, 'p'), (26, 37.5), (52, 65), (65, 68.5, 'p'), (68.5, 73), (73, 76, 'p'), (76, 88.5)]), (-148, -54, 50): (F3, [(14, 31), (31, 35, 'p'), (35, 42), (42, 46.5, 'p'), (46.5, 63), (63, 67, 'p'), (67, 74.5), (74.5, 78, 'p'), (78, 95)]), (-86, -58, 44): (F3, [(2.5, 21), (26, 34), (39, 58), (62, 72.5), (76, 95)]),
@@ -94,6 +95,8 @@ for b in BAT:
             continue
         nom = b['n'] or ''; c, ct = STYLE.get(nom, ('#8b929b', 'toit2') if bassin else (BRIQUE, 'toit'))
         if nom == 'Kinneksbond' and cx: xm, zm = np.mean([p[0] for p in q]), np.mean([p[2] for p in q]); avant = zm - 262 > .62 * (xm + 77) - 1; c = ROUGE if avant and f[0] == 'W' and max(p[1] for p in q) < 302.6 - Z0 else c; ct = 'gravier' if avant else ct
+        if nom == 'École primaire Kinneksbond' and f[0] == 'W':      # the high wing's long sides, and the hall on the street, are pale grey
+            L_ = max(math.hypot(p[0] - q[0][0], p[2] - q[0][2]) for p in q); c = PALE if (max(p[1] for p in q) > 312 - Z0 and L_ > 40) or (abs(q[0][0] + 163) < 1.5 and abs(q[0][2] + 22) < 1.5 and 34.4 < L_ < 36) else c
         if f[0] == 'W':
             if cz and q: pied = min(p[1] for p in q); low = min(H(p[0], p[2]) for p in q); q = [[p[0], min(p[1], low - .6) if abs(p[1] - pied) < .05 and abs(pied - (b['g'] - Z0)) < .3 else p[1], p[2]] for p in q]
             mur(q, c, nom, b['g'] - Z0)
@@ -135,7 +138,7 @@ poser(J.portique, 25.2, 137.4, 18, 3.4, 2.5, 1); mobile('nid', 25.2, 2.5, 137.4,
 en(-35.6, 20.6, 35); J.tour(K, 0, 0, 0, 1.7, 1.6); J.toboggan(K, 0, -.85, 1.6, 3.2); J.echelle(K, 0, .85, 1.6, rz=pi); J.tour(K, -2.3, .3, 0, 1.4, 1.15, n=5, toit=.8); dur((-35.6, 20.6, 1.4), (-37.4, 19.2, 1.2)); [(en(x, z), K.cyl(J.BOIS, 0, 0, -.2, .17, .2 + h, 8), dur((x, z, .2))) for x, z, h in ((-40, 22.6, .35), (-39, 23.3, .5), (-38, 23.9, .65), (-36.8, 24.3, .5))]
 poser(J.pont, -26, 26.2, -28); dur((-27.8, 25.2, .5), (-24.2, 27.2, .5)); poser(J.portique, -21.6, 30.4, -55, 3.2, 2.4, 1); mobile('siege', -21.6, 2.4, 30.4, -55)
 en(-16.4, 43, -78); J.tour(K, 0, 0, 0, 1.6, 1.5); J.tour(K, 2.7, 0, 0, 1.5, 1.2, n=5); J.filet(K, (.8, -.4, 0), (2, -.4, 0), 1.4); J.toboggan(K, -.8, 0, 1.5, 3, rz=-pi / 2); dur((-16.4, 43, 1.2), (-15.8, 45.7, 1.1)); poser(J.cordes, -10, 54, 10); dur((-10, 54, .6)); en(-6.8, 59.5, -40); J.pont(K, 3.6, .9); dur((-8.2, 58.3, .5), (-5.4, 60.7, .5))
-en(-4.2, 77, 5); J.tour(K, 0, 0, 0, 1.7, 1.7); J.toboggan(K, 0, .85, 1.7, 3.6, rz=pi); J.echelle(K, 0, -.85, 1.7); J.filet(K, (.9, -.8, 0), (.9, .8, 0), 1.6); dur((-4.2, 77, 1.4)); poser(J.portique, -14.6, 81.6, 10, 3.6, 2.4, 1); mobile('siege', -15.4, 2.4, 81.5, 10); mobile('siege', -13.8, 2.4, 81.8, 10); poser(J.table, -34, 58, 25); poser(J.table, -39.6, 53.6, 0); dur((-34, 58, .9), (-39.6, 53.6, .9)); en(-33.4, 49.8, 25); K.boite('#363b46', 0, 0, .0, 3, 2.4, .05); K.boite('#20242c', 0, 0, .04, 2.4, 1.8, .03)
+en(-4.2, 77, 5); J.tour(K, 0, 0, 0, 1.7, 1.7); J.toboggan(K, 0, .85, 1.7, 3.6, rz=pi); J.echelle(K, 0, -.85, 1.7); J.filet(K, (.9, -.8, 0), (.9, .8, 0), 1.6); dur((-4.2, 77, 1.4)); poser(J.portique, -14.6, 81.6, 10, 3.6, 2.4, 1); mobile('siege', -15.4, 2.4, 81.5, 10); mobile('siege', -13.8, 2.4, 81.8, 10); poser(J.table, -34, 58, 25); poser(J.table, -39.6, 53.6, 0); dur((-34, 58, .9), (-39.6, 53.6, .9)); en(-33.4, 49.8, 25); [K.boite(J.BOIS, x, y, -.1, a, b, .34, rond=.04) for x, y, a, b in ((0, 1.2, 3.2, .16), (0, -1.2, 3.2, .16), (1.52, 0, .16, 2.4), (-1.52, 0, .16, 2.4))]; K.boite('#5f7f92', 0, 0, -.05, 3, 2.3, .22)      # a dark square with a wooden edge in the photo: what it is, nobody here knows
 # the big yard
 en(-111, -17.4, 62); J.tour(K, 0, 0, 0, 1.6, 1.7, n=5); J.pont(K, 0, 0) if 0 else None; J.echelle(K, 0, .9, 1.7, rz=pi); J.filet(K, (-.9, -.7, 0), (-3, -.7, 0), 2.1); J.toboggan(K, .8, 0, 1.7, 3.2, rz=pi / 2); [J.poteau(K, x, y, 2.3) for x, y in ((-3, -.7), (-3, .8))]; dur((-111, -17.4, 1.3), (-112.4, -14.8, .6))
 for i, (x, z, l) in enumerate(((-146.4, -3, 1), (-147.4, -.4, 0), (-145.2, -1.6, 0), (-144.2, 0, 1))): en(x, z, 20); K.cyl(('#e8c25a', '#3c414d')[l], 0, 0, 0, .2, .34, 12)
@@ -154,14 +157,15 @@ def cadre(pts, y, l, c='#d9d2c3'):
     for a, b in zip(pts, pts[1:] + pts[:1]): d = math.dist(a, b); en((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))); K.boite(c, 0, 0, y, d + l, l, .45, coupe=2)
     for p in pts: en(*p); K.boite(c, 0, 0, -.3, l, l, y + .3); dur((*p, .5))
 cadre([(-83.4, -58), (-79.4, -65), (-70.4, -63.6), (-76, -52.6)], 2.7, .6)
-# hedges
+# hedges: round clumps, close to each other, drawn like the bushes
+PL = {k: [] for k in ('arbre', 'arbre_loin', 'rougeatre', 'buisson', 'haie', 'touffe', 'fleur')}
 for l, w in P2.HAIES:
     for a, b in zip(l, l[1:]):
-        d = math.dist(a, b); n = max(1, round(d / 2.2))
-        for i in range(n): u = (i + .5) / n; x, z = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u; en(x, z, math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))); K.boite(nuance('#7fae52', .94 + .12 * R.random()), 0, 0, -.2, d / n + .1, w, 1.25, rond=.14)
+        d = math.dist(a, b); n = max(1, round(d / .85))
+        for i in range(n): u = (i + .5) / n; h = 1.22 * R.uniform(.92, 1.08); PL['haie'].append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, R.uniform(0, 6.28), h, (w * .5 + .32) / .6 / h))
 
 # ---------- trees: where the laser saw them ----------
-PL = {k: [] for k in ('arbre', 'arbre_loin', 'rougeatre', 'buisson', 'touffe', 'fleur')}; LIM = Polygon(P2.LIMITES); dedans = prep(LIM); large = prep(LIM.buffer(45)); route = unary_union([LineString(P2.AVENUE).buffer(3.6), LineString(P2.SERVICE).buffer(2.4), LineString(P2.LONG).buffer(1.4), LineString(P2.TRAVERSE).buffer(1.9), LineString(P2.PROMENADE).buffer(2.6)] + [Polygon(t) for t in (P2.TERRAIN_S, P2.TERRAIN_N, P2.COPEAUX_O, P2.COPEAUX_E)] + [EMPRISE.buffer(1.4)]); pr = prep(route); n0 = 0
+LIM = Polygon(P2.LIMITES); dedans = prep(LIM); large = prep(LIM.buffer(45)); route = unary_union([LineString(P2.AVENUE).buffer(3.6), LineString(P2.SERVICE).buffer(2.4), LineString(P2.LONG).buffer(1.4), LineString(P2.TRAVERSE).buffer(1.9), LineString(P2.PROMENADE).buffer(2.6)] + [Polygon(t) for t in (P2.TERRAIN_S, P2.TERRAIN_N, P2.COPEAUX_O, P2.COPEAUX_E)] + [EMPRISE.buffer(1.4)]); pr = prep(route); n0 = 0
 for x, z, h, r in REL['arbres']:
     if pr.contains(Point(x, z)): continue
     p = Point(x, z)
@@ -179,9 +183,9 @@ SORTIE = os.path.join(ICI, '../../modeles'); os.makedirs(SORTIE, exist_ok=True);
 peint, _, _ = P2.peindre(1.0, TOITS); peint.save(os.path.join(NB, 'sol.webp'), quality=88, method=5) if 'rendu' not in opt else None; dit('ground picture', peint.size)
 O_SOL = SOL.objet('sol', False); O_SOL2 = SOL2.objet('loin', False); O_MAISONS = LOIN.objet('maisons', False); O_MURS = MURS.objet('murs', False); O_VERRES = VERRES.objet('verres', False); O_PETITS = PETITS.objet('petits')
 TT = Tas(); [TT.face(t if (t[1] - t[0]).cross(t[2] - t[0]).z > 0 else t[::-1], '#9a8f70') for t in TOIT_M if (t[1] - t[0]).cross(t[2] - t[0]).length > 1e-4]; O_TOITS = TT.objet('toits', False)
-MOD = {n: f().objet('m_' + n, lisse=n in ('arbre', 'arbre_moyen', 'arbre_loin', 'rougeatre', 'buisson', 'renard')) for n, f in J.MODELES.items()}
+MOD = {n: f().objet('m_' + n, lisse=n in ('arbre', 'arbre_moyen', 'arbre_loin', 'rougeatre', 'buisson', 'haie', 'renard')) for n, f in J.MODELES.items()}
 for ob in MOD.values(): ob.hide_render = True
-for k in ('arbre', 'rougeatre', 'buisson'):
+for k in ('arbre', 'rougeatre', 'buisson', 'haie'):
     for x, z, a, h, w in PL[k]: o = bpy.data.objects.new('i', MOD[k].data); bpy.context.scene.collection.objects.link(o); o.matrix_world = T(x, -z, H(x, z), a) @ Matrix.Diagonal((h * w, h * w, h, 1))
 for n, x, y, z, a in MOB: o = bpy.data.objects.new('i', MOD[n].data); bpy.context.scene.collection.objects.link(o); o.matrix_world = T(x, -z, y, a)
 
@@ -216,7 +220,7 @@ uv = np.empty(len(O_MURS.data.loops) * 2, np.float32); O_MURS.data.uv_layers['UV
 cp = racine(coins(O_PETITS) * A.plancher(lum, .5) / ECH); bornes = [-1e9, -130, -85, -40, 0, 1e9]
 for i in range(5): F.piece('petits%d' % i, O_PETITS.data, cp, tranche=bornes[i:i + 2], vue=lum.max(1))
 def ombre(ob, feuille): me = ob.data; lv = np.empty(len(me.loops), dtype=np.int64); me.loops.foreach_get('vertex_index', lv); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[lv][:, 2]; t = (z - z.min()) / max(z.max() - z.min(), 1e-6); return (.75 + .25 * np.clip(t * 1.5, 0, 1))[:, None] * (np.array([.92, .92, .8]) + np.array([.3, .2, .05]) * t[:, None] if feuille else 1)
-for n, ob in MOD.items(): F.piece('m_' + n, ob.data, racine(coins(ob) * ombre(ob, n in ('arbre', 'arbre_moyen', 'arbre_loin', 'rougeatre', 'buisson'))), normales=True)
+for n, ob in MOD.items(): F.piece('m_' + n, ob.data, racine(coins(ob) * ombre(ob, n in ('arbre', 'arbre_moyen', 'arbre_loin', 'rougeatre', 'buisson', 'haie'))), normales=True)
 # where one can walk: one figure for each half metre (chemin.js)
 PAS = .5; bx0, bz0, bx1, bz1 = [int(v) for v in LIM.bounds]; bx0 -= 2; bz0 -= 2; W, HH = int((bx1 + 4 - bx0) / PAS), int((bz1 + 4 - bz0) / PAS); from PIL import Image, ImageDraw
 im = Image.new('L', (W, HH), 0); D = ImageDraw.Draw(im); q = lambda l: [((x - bx0) / PAS, (z - bz0) / PAS) for x, z in l]; D.polygon(q(P2.LIMITES), fill=2)

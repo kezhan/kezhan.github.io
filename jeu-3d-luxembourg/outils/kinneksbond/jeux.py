@@ -124,18 +124,21 @@ def feuillage(w, c, l, sub=2):
 
 
 def arbre(sub=2):      # height 1, crown radius .3
-    w = Tas(); w.cyl('#8a6a4a', 0, 0, -.05, .028, .5, 6, .017)
-    feuillage(w, '#86b85c', [(0, .02, .66, .22, 1), (.15, .02, .58, .16, .94), (-.15, -.03, .6, .17, 1.02), (.02, -.15, .6, .16, 1.05), (.03, .15, .58, .16, .96), (.05, -.02, .84, .16, 1.07)] if sub > 1 else [(0, 0, .62, .31, 1)], 2 if sub > 1 else 1); return w
+    w = Tas(); w.cyl('#94765a', 0, 0, -.05, .018, .5, 7, .011)
+    (sub > 1 and feuillage(w, '#9cc474', [(0, .02, .66, .22, 1)], 3)); feuillage(w, '#9cc474', [(.15, .02, .58, .16, .94), (-.15, -.03, .6, .17, 1.02), (.02, -.15, .6, .16, 1.05), (.03, .15, .58, .16, .96), (.05, -.02, .84, .16, 1.07)] if sub > 1 else [(0, 0, .62, .31, 1)], 2 if sub > 1 else 1); return w
 
 
-def arbre_moyen(): w = Tas(); w.cyl('#8a6a4a', 0, 0, -.05, .026, .5, 4, .017); feuillage(w, '#86b85c', [(0, 0, .64, .25, 1)], 2); feuillage(w, '#86b85c', [(.16, .03, .58, .17, .96), (-.15, -.04, .6, .17, 1.03), (.04, 0, .84, .16, 1.07)], 1); return w
+def arbre_moyen(): w = Tas(); w.cyl('#94765a', 0, 0, -.05, .018, .5, 5, .011); feuillage(w, '#9cc474', [(0, 0, .64, .25, 1)], 2); feuillage(w, '#9cc474', [(.16, .03, .58, .17, .96), (-.15, -.04, .6, .17, 1.03), (.04, 0, .84, .16, 1.07)], 1); return w
 
 
 def rougeatre():
-    w = Tas(); w.cyl('#7a5a48', 0, 0, -.05, .028, .5, 6, .017); feuillage(w, '#a4524f', [(0, .02, .66, .22, 1), (.14, .02, .6, .17, .92), (-.14, -.03, .6, .17, 1.05), (0, 0, .84, .16, 1.1)]); return w
+    w = Tas(); w.cyl('#86695a', 0, 0, -.05, .018, .5, 7, .011); feuillage(w, '#a4524f', [(0, .02, .66, .22, 1), (.14, .02, .6, .17, .92), (-.14, -.03, .6, .17, 1.05), (0, 0, .84, .16, 1.1)]); return w
 
 
-def buisson(): w = Tas(); feuillage(w, '#79b356', [(0, 0, .42, .6, 1), (.5, .1, .34, .42, .93), (-.45, -.1, .34, .45, 1.06)], 1); return w
+def buisson(): w = Tas(); feuillage(w, '#93bd66', [(0, 0, .42, .6, 1), (.5, .1, .34, .42, .93), (-.45, -.1, .34, .45, 1.06)], 1); return w
+
+
+def haie(): w = Tas(); w.boule('#93bd66', 0, 0, .42, .6, 2, ez=.95, bosse=.16); return w
 
 
 def touffe():
@@ -154,4 +157,4 @@ def renard():      # the fox who shows the way (imagined, and says so)
     w = Tas(); o, b, n = '#e0803a', '#fff4e2', '#33262a'; w.boule(o, 0, .1, .42, .26, 2, ey=1.25); w.boule(b, 0, -.12, .4, .19, 2); w.boule(o, 0, -.2, .82, .24, 2); w.boule(b, 0, -.36, .75, .14, 2, ey=1.1); w.boule(n, 0, -.52, .79, .045, 1)
     for s in (-1, 1): w.cyl(o, s * .15, -.17, .98, .09, .22, 6, .01); w.boule(n, s * .1, -.41, .87, .032, 1); w.cyl(n, s * .11, -.16, 0, .055, .28, 7); w.cyl(n, s * .11, .28, 0, .055, .26, 7)
     w.tube(o, (0, .35, .4), (.2, .7, .6), .09, .14, 8); w.boule(b, .23, .76, .66, .13, 1); return w
-MODELES = dict(arbre=arbre, arbre_moyen=arbre_moyen, arbre_loin=lambda: arbre(1), rougeatre=rougeatre, buisson=buisson, touffe=touffe, fleur=fleur, siege=siege, nid=nid, renard=renard)
+MODELES = dict(arbre=arbre, arbre_moyen=arbre_moyen, arbre_loin=lambda: arbre(1), rougeatre=rougeatre, buisson=buisson, haie=haie, touffe=touffe, fleur=fleur, siege=siege, nid=nid, renard=renard)
