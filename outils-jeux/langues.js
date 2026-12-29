@@ -68,7 +68,7 @@ const phrases = t => { const p = []; const re = /[.!?…:][»”)]* (?=\S)/g; le
 const nu = t => t.replace(/^[\s.,:;!?()«»–—-]+|[\s.,:;!?()«»–—-]+$/g, '');
 
 function controler(l, n) {
-  const x = lire(l, n), non = [], cles = Object.keys(x.mots).map(propre), P = x.plus, F = fichiersDe(n, P), tout = code(F), corps = tout.map(o => o.t).join('\n').toLowerCase() + '\n' + propre(F.map(f => fs.readFileSync(path.join(R, f), 'utf8')).join('\n')).toLowerCase().replace(/\\u00a0|\\u202f/g, ' ').replace(/ +/g, ' ').replace(/\\’/g, '’');
+  const x = lire(l, n), non = [], cles = Object.keys(x.mots).map(propre), P = x.plus, F = fichiersDe(n, P), sansGras = t => P.gras ? t.split(P.gras).join('') : t, tout = code(F).map(o => P.gras ? { f: o.f, t: propre(sansGras(o.t)), vu: o.vu } : o).filter(o => o.t), corps = tout.map(o => o.t).join('\n').toLowerCase() + '\n' + propre(sansGras(F.map(f => fs.readFileSync(path.join(R, f), 'utf8')).join('\n'))).toLowerCase().replace(/\\u00a0|\\u202f/g, ' ').replace(/ +/g, ' ').replace(/\\’/g, '’');
   const dejaVu = {}; for (const m of x.src.matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:/gm)) { const k = propre(JSON.parse(m[1])); if (dejaVu[k]) non.push('écrit deux fois : « ' + k + ' »'); dejaVu[k] = 1; }
   for (const k0 of Object.keys(x.mots)) {
     const k = propre(k0), v = x.mots[k0], libre = (P.composes || []).some(c => new RegExp(c).test(k)); if (typeof v !== 'string' || !v.trim() && k.trim()) { non.push('traduction vide : « ' + k + ' »'); continue; }
