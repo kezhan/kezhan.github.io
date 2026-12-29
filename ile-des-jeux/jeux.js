@@ -272,7 +272,7 @@ window.ILE_DES_JEUX = {
      texte: "Une vraie ville en 3D, à explorer librement, à pied ou en voiture : le centre de Luxembourg, et Paris par le portail. Chaque maison ouvre les jeux de son âge, et les passants lancent des défis, jusqu’à la physique quantique.",
      apercu: '../jeux/apercus/jeu-ville.jpg'},
     {dossier: 'jeu-3d-luxembourg', titre: "Le Luxembourg en vrai", quartier: 'monde',
-     texte: "De vrais lieux du Luxembourg en 3D, à l’échelle. Une carte du pays pour choisir : le pont Adolphe, les casemates du Bock, le château de Vianden, les rochers du Mullerthal et le campus Kinneksbond, avec ses aires de jeux et son théâtre. Monter une arche sans colle, sortir d’un labyrinthe, réparer un mur en miroir, tirer une meule du rocher, jouer à la bascule avec un éléphanteau, puis finir la découverte sur place.",
+     texte: "De vrais lieux du Luxembourg en 3D, à l’échelle. Une carte du pays pour choisir : le pont Adolphe, les casemates du Bock, le château de Vianden, les rochers du Mullerthal, le campus Kinneksbond avec ses aires de jeux et son théâtre, et la ville d’Echternach avec sa grande église et ses jardins. Monter une arche sans colle, sortir d’un labyrinthe, jouer à la bascule avec un éléphanteau, écrire une lettre d’or à la plume, sauter à cinq avec des souris, puis finir la découverte sur place.",
      apercu: '../jeux/apercus/jeu-3d-luxembourg.jpg'},
     {dossier: 'jeu-3d-tour', titre: "Les secrets de la tour", quartier: 'monde',
      texte: "La tour Eiffel en 3D, en vraie grandeur. On se promène dans le jardin et aux trois étages, et on trouve douze secrets utiles : mesurer avec une ombre, construire solide, étudier une chute, empiler des cubes, arrêter la rouille, faire dessiner le sable.",

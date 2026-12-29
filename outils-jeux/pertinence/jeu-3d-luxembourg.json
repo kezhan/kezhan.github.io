@@ -11,11 +11,11 @@
   "7": "cote",
   "9": "seul"
  },
- "pourquoi": "Bâtir une arche sans colle, monter un spectacle, ralentir une balançoire : on touche, on voit pourquoi. Dès le deuxième secret, de vrais calculs.",
+ "pourquoi": "Bâtir une arche sans colle, ralentir une balançoire, écrire une lettre d’or, sauter à cinq : on touche, on voit pourquoi. Dès le deuxième secret, de vrais calculs.",
  "parent": "Vous lisez l’énigme. Puis serrez des livres entre vos mains : tiennent-ils en l’air ?",
  "ensemble": [
   "Les livres qui tiennent en l’air",
-  "Compter les allers-retours d’une vraie balançoire",
+  "Une page à la plume et au thé",
   "À finir sur place"
  ],
  "defauts": [
@@ -38,6 +38,16 @@
    "ou": "Le campus, à 11 ans",
    "quoi": "les gestes du premier secret sont vite trouvés",
    "fait": "le troisième demande plus : corde quatre fois plus longue, pente en pour cent, 512 miettes, échelle d’un plan"
+  },
+  {
+   "ou": "Echternach, à 4 ou 5 ans",
+   "quoi": "des dates et des siècles dès la deuxième étape",
+   "fait": "la première étape de chaque secret est un geste ou un choix sans calcul, et la souris se cherche en se promenant"
+  },
+  {
+   "ou": "Echternach, à 11 ans",
+   "quoi": "les premières étapes sont courtes",
+   "fait": "la troisième va plus loin : hauteur du soleil et inclinaison de la Terre, somme des angles, traversée de la rivière"
   }
  ]
 }

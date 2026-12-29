@@ -26,7 +26,7 @@
   // où se cache la souris (imaginée) : x, z, et ce qu'elle dit ; chaque phrase dit aussi une chose vraie, ou une mission
   S.CACHES = [
     ['marche', -152, 97, 'Echternach est la plus vieille ville du Luxembourg. Et moi, la plus vieille souris de la ville : j’ai deux ans et demi !'],
-    ['mur', -188, 45, 'Autrefois, un mur d’environ 2 000 mètres entourait la ville. J’y connaissais toutes les portes. Surtout celles de trois centimètres.'],
+    ['mur', -191.7, 46.8, 'Autrefois, un mur d’environ 2 000 mètres entourait la ville. J’y connaissais toutes les portes. Surtout celles de trois centimètres.'],
     ['tours', -14, 44, 'Cette église a quatre tours : deux grandes devant, deux plus petites derrière. Les vois-tu toutes les quatre d’ici ?'],
     ['pierre', 58, 52, 'Regarde sur la petite butte : une autre église, avec deux tours. Elle s’appelle Saints-Pierre-et-Paul. Moi, je dis : chacun sa tour !'],
     ['cour', -14, -62, 'Aujourd’hui, cette grande abbaye est une école. Je suis très bonne élève : je dévore tous les cahiers.'],
@@ -41,12 +41,12 @@
       niveaux: [
         { q: 'Quatre statues de cette maison sont des idées. Quelle statue sourit ?', aide: 'Lis les quatre noms, puis cherche ce que cette personne fait de bien.',
           histoire: 'La maison s’appelle le Denzelt. Des juges y travaillaient. Ses statues datent de 1898 : la Justice, le Courage, la Prudence et la Mesure, avec la Vierge Marie et le roi Salomon.' },
-        { q: 'L’abbé achète cette maison en 1374. Elle brûle en 1444. Combien d’années entre les deux ?', bon: 70, unite: 'ans', dessin: 1, formule: 'durée = fin − début', sert: 'Avec deux dates, on sait toujours combien de temps a passé.', vrai: 'Demande à un grand en quelle année il est né. Combien d’années avant toi ?',
-          aide: 'De 1374 à 1400 : 26 ans. Puis de 1400 à 1444 ?',
+        { q: 'L’abbé achète cette maison en 1374. Elle brûle en 1444. Combien d’années entre les deux ?', bon: 70, unite: 'années', dessin: 1, formule: 'durée = fin − début', sert: 'Avec deux dates, on sait toujours combien de temps a passé.', vrai: 'Demande à un grand en quelle année il est né. Combien d’années avant toi ?',
+          aide: 'De 1374 à 1400 : 26 années. Puis de 1400 à 1444 ?',
           histoire: 'On l’a reconstruite, puis encore changée. Les arcs, eux, plaisent à tout le monde depuis très longtemps. Surtout quand il pleut.' },
-        { q: 'Sur la place, la croix de justice est détruite vers 1794. On la refait en 1982. Combien d’années sans croix ?', bon: 188, unite: 'ans', dessin: 2, formule: 'durée = fin − début', sert: 'Une chose disparue peut revenir, si quelqu’un a gardé les plans.', vrai: 'Dessine un objet que tu aimes, avec ses mesures. Quelqu’un pourrait-il le refaire ?',
-          aide: 'De 1794 à 1800 : 6 ans. De 1800 à 1982 : 182 ans. Et ensemble ?',
-          histoire: 'On l’a refaite d’après des dessins du 18e siècle. Moralité : range bien tes dessins, ils serviront peut-être dans 188 ans !' }] },
+        { q: 'Sur la place, la croix de justice est détruite vers 1794. On la refait en 1982. Combien d’années sans croix ?', bon: 188, unite: 'années', dessin: 2, formule: 'durée = fin − début', sert: 'Une chose disparue peut revenir, si quelqu’un a gardé les plans.', vrai: 'Dessine un objet que tu aimes, avec ses mesures. Quelqu’un pourrait-il le refaire ?',
+          aide: 'De 1794 à 1800 : 6 années. De 1800 à 1982 : 182 années. Et ensemble ?',
+          histoire: 'On l’a refaite d’après des dessins du 18e siècle. Moralité : range bien tes dessins, ils serviront peut-être dans 188 années !' }] },
     { id: 'or', groupe: 'À l’abbaye', lieu: 'L’atelier d’écriture', nom: 'Le secret du livre d’or', signe: 'Il y a mille ans, un livre a été écrit ici… avec de l’or. Et si on entrait pour voir ?', bouton: 'Entrer il y a mille ans', formule: 'avant l’imprimerie, on recopiait tout à la main', sert: 'Ce qui prend du temps se garde longtemps : ce livre a presque mille ans.', vrai: 'Avec un grand, taille une plume ou un petit bâton. Trempe-le dans du thé très fort et écris ton nom, le plus lentement possible.', lien: ['../jeu-ecriture/', 'Écrire des lettres'],
       niveaux: [
         { q: 'Il n’y a pas d’imprimerie. Il faut un livre. Comment fait-on ?', suite: 'Oui ! À la plume, et ici avec de l’encre d’or. Suis les points avec ton doigt.', aide: 'Pars du gros point, et suis les autres sans te presser.', crie: 'La souris crie toute l’histoire sur la place. Demain, tout le monde aura oublié la fin !', photo: 'Une photocopieuse ? Il faudrait une prise. Il y a mille ans, personne n’a de prise.',
@@ -61,10 +61,10 @@
       niveaux: [
         { q: 'Tire la règle vers le passé. Qu’est-ce qui était déjà là, et qui n’a pas disparu ?', suite: 'Alors, le plus vieux morceau, c’est quoi ?', aide: 'Regarde sous la terre : une petite pièce ne bouge jamais.', choses: [['tours', 'Les tours'], ['rose', 'La fenêtre ronde'], ['crypte', 'La crypte, dessous']], bon2: 'crypte',
           histoire: 'La crypte a plus de mille ans. Le reste a été reconstruit : c’est la sixième église au même endroit. À chaque fois, des gens ont dit : « On recommence. »' },
-        { q: 'L’église tombe en 1944. La nouvelle est prête en 1953. Combien d’années pour la remettre debout ?', bon: 9, unite: 'ans', dessin: 1, formule: 'durée = fin − début', sert: 'Pour un grand chantier, on compte en années, pas en jours.', vrai: 'Construis une tour en cubes, puis fais-la tomber. Qu’est-ce qui va le plus vite ?',
-          aide: 'De 1944 à 1950 : 6 ans. De 1950 à 1953 ?',
+        { q: 'L’église tombe en 1944. La nouvelle est prête en 1953. Combien d’années pour la remettre debout ?', bon: 9, unite: 'années', dessin: 1, formule: 'durée = fin − début', sert: 'Pour un grand chantier, on compte en années, pas en jours.', vrai: 'Construis une tour en cubes, puis fais-la tomber. Qu’est-ce qui va le plus vite ?',
+          aide: 'De 1944 à 1950 : 6 années. De 1950 à 1953 ?',
           histoire: 'Casser prend une seconde. Reconstruire prend neuf ans, et beaucoup de gens. C’est vrai aussi pour les châteaux de sable.' },
-        { q: 'La première église date d’environ l’an 700. Combien de siècles jusqu’à l’an 2000 ?', bon: 13, unite: 'siècles', dessin: 2, formule: '1 siècle = 100 ans', sert: 'Pour les très longues histoires, on compte en siècles. On s’y perd moins.', vrai: 'Qui est la personne la plus âgée que tu connais ? A-t-elle vécu presque un siècle ?',
+        { q: 'La première église date d’environ l’an 700. Combien de siècles jusqu’à l’an 2000 ?', bon: 13, unite: 'siècles', dessin: 2, formule: '1 siècle = 100 années', sert: 'Pour les très longues histoires, on compte en siècles. On s’y perd moins.', vrai: 'Qui est la personne la plus âgée que tu connais ? A-t-elle vécu presque un siècle ?',
           aide: 'De 700 à 1000 : 3 siècles. De 1000 à 2000 ?',
           histoire: '13 siècles, c’est environ 52 générations : des parents, leurs parents, et ainsi de suite. Les premiers cuisinaient sans pommes de terre : il n’y en avait pas encore ici !' }] },
     { id: 'saute', groupe: 'À l’abbaye', lieu: 'La cour de la danse', nom: 'Le secret de la ville qui saute', signe: 'Un mardi par an, des milliers de gens sautillent dans la ville. Et si on essayait ?', bouton: 'Sauter avec les souris', formule: 'un pied, puis l’autre : c’est le rythme', sert: 'Quand on suit le même rythme, on peut bouger à plusieurs sans se cogner.', vrai: 'Mettez-vous à cinq, en vous tenant. Sautez d’un pied sur l’autre, tous ensemble, jusqu’à la porte.', lien: ['../jeu-rythmes/', 'Jouer des rythmes'],
@@ -93,7 +93,7 @@
           histoire: 'Cinq côtés, et tous de travers : un pentagone irrégulier ! On l’a construit vers 1765. La souris en a fait le tour douze fois : elle ne sait plus par où elle est arrivée.' },
         { q: 'Depuis un coin du pentagone, trace des traits vers les autres coins. En combien de triangles est-il coupé ?', bon: 3, unite: 'triangles', dessin: 1, formule: 'triangles = côtés − 2', sert: 'Toute forme à bords droits se découpe en triangles. Les images 3D sont faites ainsi.', vrai: 'Dessine une forme à 6 côtés et découpe-la en triangles, depuis un seul coin. Combien ?',
           aide: 'Les deux coins voisins sont déjà reliés. Il ne reste que deux traits à tracer.',
-          histoire: 'Tout le village que tu vois ici est fait de triangles. Des dizaines de milliers ! Même les pattes de la souris.' },
+          histoire: 'Toute la ville que tu vois ici est faite de triangles. Des dizaines de milliers ! Même les pattes de la souris.' },
         { q: 'Les trois angles d’un triangle font ensemble 180 degrés. Et les cinq angles du pavillon ?', bon: 540, unite: '°', dessin: 2, formule: 'somme des angles = 180 × (côtés − 2)', sert: 'Avec cela, un charpentier vérifie qu’un toit se fermera bien.', vrai: 'Découpe un triangle en papier, déchire ses trois coins et pose-les côte à côte. Que vois-tu ?',
           aide: 'Le pentagone contient 3 triangles. 180 + 180 = 360. Encore une fois ?',
           histoire: 'Un pentagone tout tordu ou tout régulier : toujours 540 degrés. On peut le pousser, le tirer, il ne change pas d’avis.' }] },
@@ -101,11 +101,11 @@
       niveaux: [
         { q: 'Dans quel pays nage ce canard ?', aide: 'Et si la rivière n’était pas coupée en deux ?', un: 'Il nage un peu plus loin… et toujours la même eau. Il n’y a pas de trait au milieu !',
           histoire: 'La rivière s’appelle la Sûre. Toute son eau est au Luxembourg ET à l’Allemagne, ensemble. Ce canard est dans deux pays à la fois. Il fait coin-coin dans les deux langues.' },
-        { q: 'Les pays ont décidé de partager la rivière en 1816. Quel anniversaire en 2016 ?', bon: 200, unite: 'ans', dessin: 1, formule: 'durée = fin − début', sert: 'Un accord bien fait sert encore, longtemps après ceux qui l’ont signé.', vrai: 'Avec quelqu’un, écris une règle de partage pour un jouet. Tient-elle toute une semaine ?',
-          aide: 'De 1816 à 1916 : 100 ans. Et encore jusqu’à 2016 ?',
-          histoire: '200 ans que les poissons ont deux pays. Aucun n’a demandé de passeport.' },
+        { q: 'Les pays ont décidé de partager la rivière en 1816. Quel anniversaire en 2016 ?', bon: 200, unite: 'années', dessin: 1, formule: 'durée = fin − début', sert: 'Un accord bien fait sert encore, longtemps après ceux qui l’ont signé.', vrai: 'Avec quelqu’un, écris une règle de partage pour un jouet. Tient-elle toute une semaine ?',
+          aide: 'De 1816 à 1916 : 100 années. Et encore jusqu’à 2016 ?',
+          histoire: 'Depuis 200 années, les poissons ont deux pays. Aucun n’a demandé de passeport.' },
         { q: 'Ici, la rivière fait environ 33 mètres de large. Et si le canard avançait de 3 mètres en 10 secondes ? Combien de secondes pour traverser ?', bon: 110, unite: 's', dessin: 2, formule: 'temps = nombre de morceaux × temps d’un morceau', sert: 'Pour savoir quand on arrive, on coupe le chemin en morceaux pareils.', vrai: 'Compte tes pas pendant 10 secondes. Combien de temps pour aller au bout de la rue, avec un grand ?',
           aide: 'Combien de fois 3 mètres dans 33 mètres ? Chaque fois, 10 secondes.',
-          histoire: 'Moins de deux minutes pour changer de rive, sans jamais changer d’eau. Le canard dit que c’est surcoté : l’herbe a le même goût.' }] }];
+          histoire: 'Moins de deux minutes pour changer de rive, sans jamais changer d’eau. Le canard hausse les ailes : l’herbe a le même goût.' }] }];
   if (typeof module === 'object' && module.exports) module.exports = S; else racine.Secrets = S;
 })(this);

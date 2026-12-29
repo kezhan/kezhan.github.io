@@ -3619,6 +3619,32 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : Echternach (jeu-3d-luxembourg, 29 décembre 2026)
+
+Les pages web ont été lues par extraits de recherche, pas ouvertes ; à confirmer un jour en entier. Les adresses complètes manquent quand l’extrait ne donnait que le site.
+
+| Ce que dit ou montre le jeu | État | Source |
+|---|---|---|
+| Formes, hauteurs et toits de 614 bâtiments ; façades de l’église, de l’abbaye, du Denzelt, de la mairie, de l’Orangerie et du pavillon redessinées d’après les photos de murs du modèle | données officielles de 2023, CC0 ; portes et fenêtres mesurées par nous | modèle 3D de l’État, par `outils-jeux/lieux/luxembourg3d.py` |
+| Sol, couleur des toits, 1 025 arbres détectés (« environ mille »), hauteur des murets, pente | mesuré par nous ; un compte automatique ; CC0 | photo aérienne de 2025 et relevé laser de 2019 (data.public.lu), par `jeu-3d-luxembourg/outils/echternach/releve.py` |
+| Contours, noms, chemins ; largeur de la Sûre, environ 33 m devant le pavillon | mesuré par nous sur la carte | © OpenStreetMap contributors (ODbL), par Overture |
+| La plus vieille ville du Luxembourg | plusieurs sources | visitluxembourg.com, mullerthal.lu |
+| Denzelt : acheté par l’abbé en 1374, brûlé en 1444, ancien tribunal ; statues de 1898 : la Vierge, Salomon et les quatre vertus (la « Mesure » du jeu est la Tempérance) | confirmé | [hmdb 315990](https://www.hmdb.org/m.asp?m=315990), visitluxembourg.com, mullerthal.lu |
+| Croix de justice : détruite « vers 1794 » (vingt ans après 1774, dit la source), refaite en 1982 d’après des plans du 18e siècle | une source détaillée ; sa forme et sa place exactes nous sont inconnues : dessin à nous, dit sur la page | panneau historique (hmdb.org) |
+| Mur de la ville : environ 2 000 m | confirmé ; le nombre de tours change d’une source à l’autre : le jeu n’en donne pas | [hmdb 315785](https://www.hmdb.org/m.asp?m=315785), office du tourisme |
+| Livre d’or (Codex aureus) : 136 feuilles, environ 44 × 31 cm, texte entier à l’encre d’or, vers 1030–1050, aujourd’hui à Nuremberg (Germanisches Nationalmuseum) | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Codex_Aureus_of_Echternach), facsimilefinder.com, Bibliothèque nationale du Luxembourg |
+| Église : tombée en décembre 1944, consacrée de nouveau en 1953, sixième au même endroit ; première église vers 700 ; crypte du 8e siècle gardée, avec une fontaine | confirmé | basilika.lu, mullerthal.lu, wunnen-mag.lu, visitluxembourg.com |
+| Procession dansante : mardi de la Pentecôte, environ 8 000 danseurs, cinq par rangée, de la cour de l’abbaye au tombeau dans la crypte ; liste de l’UNESCO en 2010 | confirmé | [UNESCO, dossier 00392](https://ich.unesco.org/en/RL/hopping-procession-of-echternach-00392), luxembourg.public.lu |
+| Le violoniste qui fait danser tout le monde | légende, dite comme légende | Wikipedia, archives diocésaines (cathol.lu) |
+| Orangerie : 1736, quatre statues des saisons ; grandes fenêtres au sud et mur épais au nord, comme les orangeries en général | confirmé ; le mur du nord est une règle générale, pas une mesure ici | visitluxembourg.com, mullerthal.lu, inpa.public.lu ; [Wikipedia, Orangery](https://en.wikipedia.org/wiki/Orangery) |
+| Pavillon : pentagone irrégulier, « vers 1765 » | 1765 pour l’INPA, 1761 pour un guide : d’où « vers » | inpa.public.lu |
+| L’eau de la Sûre appartient aux deux pays ensemble, depuis le traité de 1816 | confirmé, redit par un traité de 1984 | recueil des traités de l’ONU ; [Wikipedia, Condominium](https://en.wikipedia.org/wiki/Condominium_(international_law)) |
+| Soleil de midi à 64° l’été, 17° l’hiver ; différence 47°, deux fois l’inclinaison de la Terre | calcul à 49,8° de latitude | `jeu-3d-luxembourg/verifier.js` |
+
+- **Imaginé, et annoncé** : la souris, l’atelier d’écriture, le canard qui parle, les fenêtres et les couleurs des maisons (ce sont des logements), les parasols, les visages des statues ; « une peau = deux feuilles », « 2 mètres par rangée », « 3 mètres en 10 secondes » commencent par « Et si ».
+- **Arrangé** : le Denzelt porte six statues, nous n’en dessinons que deux ; la danse part d’un air inventé, pas de la vraie mélodie.
+- **Non trouvé, donc pas dit** : des mouchoirs blancs, une règle « pied gauche, pied droit », ce qu’il y a dans l’aire de jeux : la page demande d’aller voir. La guerre tient en une phrase, sans image.
+
 ## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
 
 Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
