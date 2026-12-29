@@ -42,3 +42,5 @@ h1, h2, h3 { margin: 0 0 8px; line-height: 1.12; font-weight: 800; } h1 { font-s
 @media (max-width: 389px) { #maison span, #retour span { display: none; } #maison, #retour { padding: 0; } .lieu b { font-size: 19px; } }
 @media (orientation: landscape) and (max-height: 500px) { .lieu svg { aspect-ratio: auto; height: 38dvh; } .lieu b { font-size: 21px; padding: 7px 14px 0; } .lieu span { font-size: 16px; padding: 2px 14px 6px; line-height: 1.18; } .points { padding: 0 14px 10px; } .cote .murs { flex-wrap: nowrap; overflow-x: auto; padding: 1px 1px 4px; } .cote .murs button { flex: none; } .gens { gap: 8px; } .gens button { padding-inline: 2px; font-size: 16px; } .verts { gap: 7px; } .cote .rang { margin: 0; gap: 7px; } }
 @media (orientation: portrait) and (max-height: 700px) { .absent svg { height: 26vh; } }
+/* le côté garde sa hauteur : la page défile, la vue ne passe plus sur les boutons */
+@media (orientation: portrait) { .cote { min-height: min-content; justify-content: flex-start; } }

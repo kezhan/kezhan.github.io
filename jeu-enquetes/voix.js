@@ -2,7 +2,7 @@
 window.Son = (function () {
   'use strict';
   var S = { muet: false }, ctx = null, voix = null;
-  function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }); voix = l.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
+  function choisir() { try { var a = window.Langues && Langues.active ? Langues.langue : 'fr', l = speechSynthesis.getVoices().filter(function (v) { return v.lang.slice(0, 2).toLowerCase() === a; }); voix = l.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
   choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   S.dire = function (t) { S.taire(); if (S.muet || document.hidden || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } };

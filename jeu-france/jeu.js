@@ -106,7 +106,7 @@
   // ce que la voix lirait mal : 1 000 en deux nombres, les unités, les signes, les coordonnées
   function oral(t) {
     return t.replace(/(\d)[\u202f\u00a0 ](\d{3})(?!\d)/g, '$1$2').replace(/−\s?(\d+) °C/g, 'moins $1 degrés').replace(/ °C/g, ' degrés').replace(/(\d+)° N\b/g, '$1 degrés nord').replace(/(\d+)° O\b/g, '$1 degrés ouest').replace(/(\d+)° E\b/g, '$1 degrés est').replace(/(\d)°/g, '$1 degrés')
-      .replace(/ (?:par )?km²/g, function (m) { return m.replace('km²', 'kilomètres carrés'); }).replace(/(\d)[\u00a0 ]km\b/g, '$1 kilomètres').replace(/(\d)[\u00a0 ]mm\b/g, '$1 millimètres').replace(/(\d)[\u00a0 ]cm\b/g, '$1 centimètres').replace(/(\d)[\u00a0 ]m\b/g, '$1 mètres').replace(/(\d)[\u00a0 ]h\b/g, '$1 heures')
+      .replace(/ (?:par )?km²/g, function (m) { return m.replace('km²', 'kilomètres carrés'); }).replace(/(\d)[\u00a0 ]km\b/g, '$1 kilomètres').replace(/(\d)[\u00a0 ]mm\b/g, '$1 millimètres').replace(/(\d)[\u00a0 ]cm\b/g, '$1 centimètres').replace(/(\d)[\u00a0 ]m(?![\wÀ-ÿ])/g, '$1 mètres').replace(/(\d)[\u00a0 ]h(?![\wÀ-ÿ])/g, '$1 heures')
       .replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ');
   }
   function nouvelleParole(texte) {

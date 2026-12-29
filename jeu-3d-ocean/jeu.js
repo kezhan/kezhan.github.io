@@ -121,7 +121,7 @@ const sons = {
 let voix = null, derniereParole = '';
 function choisirVoix() {
   if (!window.speechSynthesis) return;
-  const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
+  const l = window.Langues && Langues.active ? Langues.langue : 'fr', v = speechSynthesis.getVoices().filter(x => x.lang.slice(0, 2).toLowerCase() === l);
   voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
 }
 const puisContinue = () => age === 4 ? ' Touche le bouton pour continuer.' : '';   // le bouton « Continuer » ne se lit pas à 4 ans
@@ -131,7 +131,7 @@ function dire(texte, coupe = true) {
   try {
     if (coupe) speechSynthesis.cancel();
     // pour la voix : « 4 000 » redevient « 4000 », les espaces insécables de simples espaces, « m » se dit « mètres »
-    const u = new SpeechSynthesisUtterance(texte.replace(/(\d)\u202f(?=\d)/g, '$1').replace(/[\u202f\u00a0]/g, ' ').replace(/ m\b/g, ' mètres'));
+    const u = new SpeechSynthesisUtterance(texte.replace(/(\d)\u202f(?=\d)/g, '$1').replace(/[\u202f\u00a0]/g, ' ').replace(/ m(?![\wÀ-ÿ’])/g, ' mètres'));
     u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; u.pitch = 1.05;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : le texte reste écrit */ }
