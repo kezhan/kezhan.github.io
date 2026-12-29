@@ -113,12 +113,12 @@ async function mesurer(p, R, ou) {
     }
     // typographie française dans tout ce qui est écrit à l'écran
     const texte = [...document.querySelectorAll('#barre, main > section:not([hidden]), #bravo:not([hidden])')].map(e => e.innerText).join('\n') + '\n' + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join('\n');
-    let m;
-    if ((m = texte.match(/.{0,12}[^\s\u00a0\u202f][ ]?[?!;](?!\S)/))) { if (/[^\u00a0\u202f][?!;]$/.test(m[0])) out.push('espace insécable manquante : « ' + m[0] + ' »'); }
-    if ((m = texte.match(/.{0,12}[^\u00a0\u202f\n] ?:(?=\s|$)/))) out.push('espace insécable manquante avant « : » : « ' + m[0] + ' »');
-    if ((m = texte.match(/.{0,8}\d[ ]?€/))) out.push('espace insécable manquante avant € : « ' + m[0] + ' »');
-    if ((m = texte.match(/.{0,12}[a-zéèêàùç]'[a-zéèêàœ].{0,6}/i))) out.push('apostrophe droite : « ' + m[0] + ' »');
-    if ((m = texte.match(/.{0,10}\d[.]\d\d? ?€/))) out.push('point décimal : « ' + m[0] + ' »');
+    let m; const fr = !window.Langues || Langues.langue === 'fr';      // dans une autre langue, sa typographie à elle
+    if (fr && (m = texte.match(/.{0,12}[^\s\u00a0\u202f][ ]?[?!;](?!\S)/))) { if (/[^\u00a0\u202f][?!;]$/.test(m[0])) out.push('espace insécable manquante : « ' + m[0] + ' »'); }
+    if (fr && (m = texte.match(/.{0,12}[^\u00a0\u202f\n] ?:(?=\s|$)/))) out.push('espace insécable manquante avant « : » : « ' + m[0] + ' »');
+    if (fr && (m = texte.match(/.{0,8}\d[ ]?€/))) out.push('espace insécable manquante avant € : « ' + m[0] + ' »');
+    if (fr && (m = texte.match(/.{0,12}[a-zéèêàùç]'[a-zéèêàœ].{0,6}/i))) out.push('apostrophe droite : « ' + m[0] + ' »');
+    if (fr && (m = texte.match(/.{0,10}\d[.]\d\d? ?€/))) out.push('point décimal : « ' + m[0] + ' »');
     if ((m = texte.match(/.{0,10}(undefined|NaN|null|\[object).{0,10}/))) out.push('texte abîmé : « ' + m[0] + ' »');
     if ((m = texte.match(/\b1 (centimes|euros|pièces)\b|\b[2-9]\d* (centime|euro|pièce)\b(?!s)/))) out.push('accord : « ' + m[0] + ' »');
     return [...new Set(out)];
@@ -183,7 +183,7 @@ async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
       const a = await etat(p);
       if (!a.aide) R.souci(ou + ' : pas d’aide après une erreur');
       else {
-        const txt = await p.locator('#aideTexte').innerText();
+        const txt = await p.evaluate(() => document.getElementById('aideTexte').textContent);
         if (txt.replace(/\s/g, '').length < 12 || !/\d|orange|jaune|rouge|petite|grande/.test(txt)) R.souci(ou + ' : l’aide n’explique rien (« ' + txt + ' »)');
         if (age === 4) { const d = await p.evaluate(n => window.__dit.slice(n).join(' | '), nDit); if (d.length < 10) R.souci(ou + ' : aide non dite à voix haute à 4 ans'); }
         await p.waitForTimeout(650); await mesurer(p, R, ou + ' (aide)');
@@ -371,7 +371,7 @@ async function divers(nav) {
   for (const mode of ['methodes', 'total']) {
     p = await ouvrir(nav, T, { sansStockage: mode });
     await finirEtape(p, R, 4, 0);
-    const lien = await p.locator('#paquet').isVisible(), txt = await p.locator('#bravoTexte').innerText();
+    const lien = await p.locator('#paquet').isVisible(), txt = await p.evaluate(() => document.getElementById('bravoTexte').textContent);
     await clic(p, '#suite'); await p.waitForTimeout(300);
     R.dit(!lien && /étoile/.test(txt) && (await etat(p)).etape === 1 && !p.erreurs.length, 'localStorage interdit (' + mode + ') : l’étape 1 se joue, se termine, pas de paquet annoncé, l’étape 2 s’ouvre' + (p.erreurs.length ? ', ERREUR ' + p.erreurs[0] : ''));
     await p.context().close();

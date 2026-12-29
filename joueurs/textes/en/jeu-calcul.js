@@ -330,9 +330,9 @@ Langues.textes('en', 'jeu-calcul', {
   "Oui ! Maintenant, calcule.": "Yes! Now work it out.",
   "Mets tout ensemble dans le nid.": "Put everything together in the nest.",
   "On met le matin et le soir ensemble : on ajoute.": "We put the morning and the evening together: we add.",
-  "Un dragon vole {n} kilomètres le matin et {n2} kilomètres le soir. Combien de kilomètres en tout ?": "A dragon flies {n} kilometres in the morning and {n2} kilometres in the evening. How many kilometres altogether?",
-  "le matin": "in the morning",
-  "le soir": "in the evening",
+  "Un dragon vole {n} kilomètres le matin et {n2} kilomètres le soir. Combien de kilomètres en tout ?": "A dragon flies {n} kilometres in the morning and {n2} in the evening. How many kilometres altogether?",
+  "le matin": "morning",
+  "le soir": "evening",
   "en tout": "altogether",
   "Chaque œuf compte pour 1 kilomètre. Mets tout ensemble.": "Each egg stands for 1 kilometre. Put everything together.",
   "On enlève les œufs éclos.": "We take away the eggs that hatched.",
@@ -560,4 +560,4 @@ Langues.textes('en', 'jeu-calcul', {
   "OK": "OK",
   "Lui dire : C’est faux, recommence Lui donner la réponse. Ouvrir un nid de dix avec lui": "Tell him: “That’s wrong, start again”. Give him the answer. Open a nest of ten with him",
   "Lui dire : C’est faux, recommence": "Tell him: “That’s wrong, start again”"
-}, {"avec":["autre"],"prononcer":{" = ?":" equals what?","? + ":"what plus "," + ?":" plus what"," − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "},"css":"html .zone.part::after { content: \"to one side\"; }","pareil":["double de {n} = ?","moitié de {n} = ?","{n} % de {n2} = ?"],"composes":["^Lui dire : ","‑t‑","^Il y a \\{n\\} œufs? dans ","^Touche le nid où il y a le (plus|moins) d’œufs"," là où il y en a le plus","^\\{n\\} œuf rouge","^De 10 à \\{n\\}, tu as ","^Enlève \\{n\\} œufs, donc","^Le calcul est le bon","^Et la dernière unité","^D’abord les (dizaines|centaines)","^Je veux ","^Il a volé ","^\\{n\\} étoiles? sur 3","^Et il y a une ruse pour "," points? : (c’est|cherche)","^Il y a \\{x\\} : cherche"],"ignore":["^main deux$","^(égale combien \\?|combien plus|plus combien)$","^<div class=\"grille un"]});
+}, {"avec":["autre"],"prononcer":{" = ?":" equals what?","? + ":"what plus "," + ?":" plus what"," − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "},"css":"html .zone.part::after { content: \"aside\"; }","pareil":["double de {n} = ?","moitié de {n} = ?","{n} % de {n2} = ?"],"composes":["^Lui dire : ","‑t‑","^Il y a \\{n\\} œufs? dans ","^Touche le nid où il y a le (plus|moins) d’œufs"," là où il y en a le plus","^\\{n\\} œuf rouge","^De 10 à \\{n\\}, tu as ","^Enlève \\{n\\} œufs, donc","^Le calcul est le bon","^Et la dernière unité","^D’abord les (dizaines|centaines)","^Je veux ","^Il a volé ","^\\{n\\} étoiles? sur 3","^Et il y a une ruse pour "," points? : (c’est|cherche)","^Il y a \\{x\\} : cherche"],"ignore":["^main deux$","^(égale combien \\?|combien plus|plus combien)$","^<div class=\"grille un"]});
