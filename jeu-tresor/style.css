@@ -538,3 +538,13 @@ button.entree:active { transform: translateY(.3rem); }
 .carnet .codeC { display: block; font-size: 3rem; text-align: center; }
 @media (orientation: landscape) and (max-height: 500px) { #numero, #titre { line-height: 1.6; } .dense .boiteRose { width: 9rem; height: 9rem; } }
 .globe .etq.bas, .globe .etq.gauche { font-size: calc(var(--c) * .3); }
+/* téléphone debout : avec la pastille du joueur et celle de la langue, le bouton du son sortait de l'écran ; le fil des îles passe dessous */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  body:not([data-ecran="accueil"]) #barre { flex-wrap: wrap; height: auto; row-gap: .8rem; }
+  #son { margin-left: auto; } #fil { order: 9; flex: 1 0 100%; height: 3.8rem; gap: 1.6rem; } body[data-ecran="accueil"] #fil { display: none; }
+  .reponses.nombres button { padding: 0; white-space: nowrap; font-size: 2.6rem; }
+}
+/* téléphone couché, en pleine mission : la consigne tient dans la barre ; joueur et langue se changent depuis la carte des îles */
+@media (orientation: landscape) and (max-height: 500px) { body[data-ecran="mission"] #barre > :not(#retour):not(#maison):not(#fil):not(#son) { display: none !important; } }
+@media (max-width: 600px) { #consigne b { white-space: normal; } }
+.globe .etq.gauche { font-size: calc(var(--c) * .26); }

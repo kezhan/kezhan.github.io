@@ -496,7 +496,7 @@
       K.travail.appendChild(G.el);
       return;
     }
-    consigne('Dans quelle case se trouve <b>' + D.symboles[def.sym].le + '</b> ? Donne la lettre, puis le nombre.');
+    consigne('Dans quelle case se trouve' + (def.sym === 'ruines' ? 'nt' : '') + ' <b>' + D.symboles[def.sym].le + '</b> ? Donne la lettre, puis le nombre.');
     aff = el('div', 'grosCase'); aff.setAttribute('role', 'status'); ok = el('button', 'valider', 'OK');
     function maj() {
       aff.innerHTML = '<u' + (lettre ? '' : ' class="vide"') + '>' + (lettre || '?') + '</u><u' + (nombre ? '' : ' class="vide"') + '>' + (nombre || '?') + '</u>'; ok.disabled = !(lettre && nombre);
@@ -527,7 +527,8 @@
   MODULES.noeuds = function (def, z, api) {
     var K = cadre(z, 'Le point de rendez-vous'), w = def.w, h = def.h, fautes = 0, fini = false, G, lignes = '', i, rep, ici = [def.cible[0], h - def.cible[1]];
     function pt(p) { return '(' + p[0] + ' ; ' + p[1] + ')'; }
-    function couleurs(p) { return '(<b class="cx">' + p[0] + '</b> ; <b class="cy">' + p[1] + '</b>)'; }
+    var ET = window.Langues && Langues.active ? Langues.t('(1 ; 2)').replace(/^\(1|2\)$/g, '') : ' ; ';      // « (3 ; 2) » en français, « (3, 2) » en anglais
+    function couleurs(p) { return '(<b class="cx">' + p[0] + '</b>' + ET + '<b class="cy">' + p[1] + '</b>)'; }
     function aider() {
       if (fautes >= 1) { G.bas.children[def.cible[0]].classList.add('vise'); G.ligne([[def.cible[0], 0], [def.cible[0], h]], 'aide ax'); }
       if (fautes >= 2) { G.gauche.children[h - def.cible[1]].classList.add('vise'); G.ligne([[0, ici[1]], [w, ici[1]]], 'aide ay'); }
@@ -613,7 +614,7 @@
       consigne('Que trouve-t-on dans la case <b>' + nomCase(def.cible) + '</b> ? Réponds en touchant la légende.');
       G = ile(def, { lettres: true, fixe: true });
     } else {
-      consigne('Combien de <b>' + S.pl + '</b> y a-t-il sur la carte ? Regarde bien la légende.');
+      consigne('Combien ' + (/^[éè]/.test(S.pl) ? 'd’' : 'de ') + '<b>' + S.pl + '</b> y a-t-il sur la carte ? Regarde bien la légende.');
       entrees[def.sym].classList.add('vise');
       rep = boutons(def.choix.map(String), 'chiffres', function (n, b) {
         if (fini || b.disabled) return;
@@ -661,7 +662,7 @@
     gomme.setAttribute('aria-label', 'Effacer la dernière case'); gomme.addEventListener('click', effacer); partir.addEventListener('click', lancer);
     ligne.setAttribute('role', 'img'); bas.appendChild(gomme); bas.appendChild(partir);
     K.outil.appendChild(ligne); K.outil.appendChild(croix); K.outil.appendChild(bas);
-    etat.touche = function (t) { var T = t.toUpperCase(); if (t.length === 1 && 'NESO'.indexOf(T) >= 0) ajouter(T); else if (t === 'Backspace') effacer(); else if (t === 'Enter') lancer(); };
+    etat.touche = function (t) { var T = t.toUpperCase(); if (T === 'W') T = 'O'; if (t.length === 1 && 'NESO'.indexOf(T) >= 0) ajouter(T); else if (t === 'Backspace') effacer(); else if (t === 'Enter') lancer(); };
     G = ile(def, { fixe: true }); G.ligne(def.chemin, 'route'); G.pose(def.arrivee, X.croix()); G.case(def.depart).classList.add('depart'); G.pion(def.depart);
     K.travail.appendChild(G.el); K.travail.appendChild(aide); maj();   // le conseil s'écrit sous la carte, qui se resserre un peu
   };
@@ -839,7 +840,7 @@
     if (def.lignes.length) { ol = el('ul', 'carnet'); def.lignes.forEach(function (l) { ol.appendChild(el('li', '', l)); }); K.outil.appendChild(ol); }
     if (def.legende) { ol = el('ul', 'nuances'); def.legende.forEach(function (l) { ol.appendChild(el('li', '', '<i class="' + l[0] + '"></i>' + l[1])); }); K.outil.appendChild(ol); }
     if (def.choix) {
-      rep = boutons(def.choix.map(function (t, n) { return def.abc ? '<i class="r' + n + '"></i>' + t : t; }), def.abc ? 'abc' : def.coffres || def.type === 'relatif' ? 'lettresB' + (def.coffres ? '' : ' motsB') : def.larges ? 'larges' : 'nombres', function (n, b) {
+      rep = boutons(def.choix.map(function (t, n) { return def.abc ? '<i class="r' + n + '"></i>' + t : def.type === 'message' ? '<span translate="no">' + t + '</span>' : t; }), def.abc ? 'abc' : def.coffres || def.type === 'relatif' ? 'lettresB' + (def.coffres ? '' : ' motsB') : def.larges ? 'larges' : 'nombres', function (n, b) {
         if (fini || b.disabled) return;
         if (n === def.reponse) { b.classList.add('trouve'); gagne(); return; }
         b.disabled = true; b.classList.add('eteint'); non(b);
@@ -847,7 +848,7 @@
       K.outil.appendChild(rep.el);
     }
     G = grille({ w: w, h: h, cls: (a ? 'noeuds repere' + (def.brut.globe ? ' globe' : '') : 'ile') + (def.coffres ? ' coffres' : ''), fixe: !def.cible, haut: def.lettres ? ABC.slice(0, w).split('') : null, gauche: def.gauche || (def.lettres ? suite(1, h) : null), bas: def.bas || null,
-      dans: function (x, y) { return a ? '<i class="pt"></i>' : def.fond && def.fond[y][x].t ? '<i class="lettreC">' + def.fond[y][x].t + '</i>' : m[x + ',' + y] ? X.sym(m[x + ',' + y]) : ''; },
+      dans: function (x, y) { return a ? '<i class="pt"></i>' : def.fond && def.fond[y][x].t ? '<i class="lettreC" translate="no">' + def.fond[y][x].t + '</i>' : m[x + ',' + y] ? X.sym(m[x + ',' + y]) : ''; },
       nom: function (x, y) { return a ? 'Point : ' + def.bas[x] + ', ' + def.gauche[y] : 'Case ' + nomCase([x, y]) + (m[x + ',' + y] ? ' : ' + D.symboles[m[x + ',' + y]].nom : ''); },
       surCase: function (x, y, c) { if (fini) return; if (pareil([x, y], def.cible)) { gagne(); return; } non(c); } });
     if (def.fond) chaque(function (c) { var k = def.fond[c[1]][c[0]].c; if (k) G.case(c).classList.add(k); });
