@@ -3596,6 +3596,25 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
+
+Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
+
+| Ce que dit ou montre le jeu | État | Source |
+|---|---|---|
+| Formes, hauteurs et toits des bâtiments | données officielles de 2023, CC0 | modèle 3D de l’État, par `outils-jeux/lieux/luxembourg3d.py` |
+| Sol, chemins, terrains, peintures de la cour, panneaux solaires, sol jaune | vus sur la photo aérienne de 2025 (10 cm) ; CC0 lu en résumé pour celle de l’été | data.public.lu, orthophotos |
+| Pente du campus (la grande cour presque 9 m plus haut que le devant du théâtre), environ 700 arbres et grands buissons | mesuré et compté par nous dans le relevé laser de 2019 ; un compte automatique, donc « environ » ; **licence du relevé non confirmée** | data.public.lu, LiDAR 2019 |
+| Noms et chemins ; promenade d’environ 260 m | mesurée par nous sur la ligne de la carte | © OpenStreetMap contributors (ODbL), par Overture |
+| Centre culturel ouvert en 2010, 480 places, une scène et une fosse d’orchestre | résumé seulement ; la page n’est pas une source officielle | [Wikipedia](https://en.wikipedia.org/wiki/Kinneksbond) |
+| Une piscine scolaire, 70,40 kWc de panneaux **prévus** sur son toit | résumé d’un avis de marché : le jeu dit « étaient prévus » | TED, avis 634685-2022 et 596009-2023 |
+| Case 64 de l’échiquier : plus de grains que le blé d’une année | calcul : 2⁶³ grains de 0,04 g font environ 370 milliards de tonnes, contre moins d’un milliard récolté par an | calcul |
+| Balançoire : 2 m de corde, 2,8 s ; quatre fois plus long, deux fois plus lent | calcul (2π√(L/g), petits balancements) | calcul, `jeu-3d-luxembourg/verifier.js` |
+
+- **Interprété depuis le ciel, et dit sur la page** : la sorte, la hauteur et la couleur de chaque jeu des cours, les fenêtres là où la photo des murs est floue.
+- **Imaginé, et annoncé** : le renard, l’éléphanteau et sa bascule, le toboggan qui penche, l’intérieur du théâtre, le rangement des places par 20, le décor de 80 kilos.
+- **Non trouvé, donc pas dit** : comment les décors montent et descendent dans cette salle, la date d’ouverture de la piscine. Rien sur les entrées, les horaires ou la surveillance : exprès.
+
 ## Le Luxembourg en vrai : le Mullerthal (jeu-3d-luxembourg, 28 décembre 2026)
 Lu par extraits de recherche.
 

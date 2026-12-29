@@ -13,7 +13,7 @@ window.AVEC_TEXTES = {
 "jeu-3d-egypte": ["Se promener au bord du Nil et toucher ce qu’on nomme : clair et beau. Ensuite, de vraies questions (la crue, les blocs) à mener à deux.","",["Ton prénom en hiéroglyphes","Compter comme un Égyptien"],1],
 "jeu-3d-fusee": ["Le plus gros en bas, le chapeau en haut, puis on compte et on part. À 7 ans, on comprend pourquoi on lâche les étages.","",[],1],
 "jeu-3d-globe": ["Voilà la bonne image de la Terre : un globe que l’on tourne, l’ours en haut, le manchot en bas, la nuit de l’autre côté.","",["Chercher les mêmes endroits sur un vrai globe"],1],
-"jeu-3d-luxembourg": ["Bâtir une arche sans colle, enlever le bois, voir si elle tient : très parlant. Dès le deuxième secret, de vrais calculs.","Vous lisez l’énigme. Puis serrez des livres entre vos mains : tiennent-ils en l’air ?",["Les livres qui tiennent en l’air","Compter ses pas sur 5 mètres","À finir sur place"],1],
+"jeu-3d-luxembourg": ["Bâtir une arche sans colle, monter un spectacle, ralentir une balançoire : on touche, on voit pourquoi. Dès le deuxième secret, de vrais calculs.","Vous lisez l’énigme. Puis serrez des livres entre vos mains : tiennent-ils en l’air ?",["Les livres qui tiennent en l’air","Compter les allers-retours d’une vraie balançoire","À finir sur place"],1],
 "jeu-3d-ocean": ["Chercher l’animal montré, descendre sous 200 mètres : la profondeur devient un lieu où l’on va.","",["Trouve le requin !"],1],
 "jeu-3d-safari": ["Chercher, écouter, photographier : on regarde vraiment les animaux et leur milieu. L’album donne envie d’y revenir.","",[],1],
 "jeu-3d-sentier": ["Dix calculs à la bonne hauteur, qui montent tout seuls, avec l’explication après l’erreur. À 5 ans, un adulte console.","",[],1],
