@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le grand zoom</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="On recule, encore et encore : la ville, le pays, la Terre et ses vrais volcans, la Lune, le système solaire, les étoiles, notre galaxie. À chaque étape, on peut entrer dans un jeu, puis revenir au même endroit.">
+<meta name="theme-color" content="#0a0f2a">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="modulepreload" href="dessin.js?v=1">
+<link rel="modulepreload" href="cartes.js">
+</head>
+<body>
+<canvas id="toile" tabindex="0" aria-label="La carte, de la rue à la galaxie"></canvas>
+<div id="epingles"></div>
+<header id="haut">
+  <a id="retour" class="rond" href="../jeux/">← Jeux</a>
+  <span class="pousse"></span>
+  <button type="button" id="niveau" class="rond ic" aria-label="Plus facile, ou plus difficile"><svg viewBox="0 0 28 24" aria-hidden="true"><rect x="2" y="15" width="4.600" height="7" rx="1.500"/><rect x="8.500" y="11" width="4.600" height="11" rx="1.500"/><rect x="15" y="6.500" width="4.600" height="15.500" rx="1.500"/><rect x="21.500" y="2" width="4.600" height="20" rx="1.500"/></svg></button>
+  <button type="button" id="redire" class="rond ic" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button type="button" id="son" class="rond ic" aria-pressed="true" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="barre" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+</header>
+<p id="dit" role="status" hidden></p>
+<div id="echelle" aria-live="off"><span id="barre"><i></i><b id="barreMot"></b></span><small id="fois"></small></div>
+<div id="cran"><button type="button" id="pres" class="rond ic" aria-label="Zoomer">+</button><button type="button" id="loin" class="rond ic" aria-label="Reculer">−</button></div>
+<main id="fiche"><button type="button" class="croix" id="fermer" aria-label="Fermer" hidden>×</button><h1 id="titre"></h1><div id="corps" aria-live="polite"></div><button type="button" id="bas" aria-label="Voir la suite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button></main>
+<nav id="rail" aria-label="Les étapes du voyage"><i id="fil"></i><i id="pouce"></i><input type="range" id="glisse" min="0" max="600" step="1" value="0" aria-label="Le zoom, de la ville à la galaxie"></nav>
+<p id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps · Natural Earth · P. Bird, H. Ahlenius (ODC-BY) · Smithsonian GVP · NASA</p>
+<script src="../ile-des-jeux/jeux.js"></script>
+<script src="../joueurs/lieux-vrais.js?v=1"></script>
+<script src="../jeu-ville/voix.js?v=3"></script>
+<script type="module" src="jeu.js?v=1"></script>
+<noscript><p id="sans">Ce jeu a besoin de JavaScript.</p></noscript>
+</body>
+</html>

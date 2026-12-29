@@ -1283,6 +1283,7 @@ Langues.textes('en', 'jeu-ville', {
   "Au cœur arrêté, on appuie 100 à 120 fois par minute. En 2 minutes, environ…": "When a heart has stopped, you press 100 to 120 times a minute. In 2 minutes, about…",
   "Entre 200 et 240. Cela s’apprend en quelques heures : demande une formation aux premiers secours, avec tes parents.": "Between 200 and 240. You can learn it in a few hours: ask for a first-aid course, with your parents.",
   "Se laisser conduire": "Let someone drive you",
+  "Plus loin…": "Farther out…",
   "La visite guidée": "The sightseeing tour",
   "Assieds-toi, je conduis ! Je m’arrête devant les histoires de la ville. Tu regardes, tu réponds, tu repars.": "Sit down, I am driving! I stop at the stories of the city. You look, you answer, and off we go again.",
   "C’est parti !": "Let’s go!",

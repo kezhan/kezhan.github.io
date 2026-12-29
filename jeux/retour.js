@@ -15,6 +15,11 @@
   }
   window.RETOUR = {noter: noter, venu: venu};
   if (!/\/jeux\/[^\/]*$/.test(location.pathname)) return;
+  try {      // parti du grand zoom (jeu-zoom), d'un lieu ou d'une étape : on y revient au même endroit ; lui-même rend ensuite à la ville
+    var dz = document.referrer.split(/[?#]/)[0], lz = location.href.split(/[?#]/)[0].replace(/jeux\/[^\/]*$/, '');
+    if (sessionStorage.getItem('zoom-retour') && dz.indexOf(lz) === 0 && /^(jeu-(?!zoom\/|ville\/)|cartes\/|joueurs\/)/.test(dz.slice(lz.length))) { location.replace('../jeu-zoom/'); return; }
+    sessionStorage.removeItem('zoom-retour');
+  } catch (e) { /* mémoire refusée */ }
   try {      // parti d'une maison de la ville ouverte (jeu-ville) : on y retourne, même si le jeu nous a menés ici autrement que par son lien
     var d = document.referrer.split(/[?#]/)[0], la = location.href.split(/[?#]/)[0].replace(/jeux\/[^\/]*$/, '');
     if (sessionStorage.getItem('ville-retour') && d.indexOf(la) === 0 && /^(jeu-(?!ville\/)|cartes\/|joueurs\/)/.test(d.slice(la.length))) { location.replace('../jeu-ville/'); return; }

@@ -350,6 +350,9 @@ window.ILE_DES_JEUX = {
     /* à venir */
     {dossier: 'jeu-foret', titre: "Les détectives de la forêt", quartier: 'sciences', lieu: 'foret',
      texte: "Retrouver les animaux à la loupe, lire les empreintes et comprendre qui mange qui, au fil des saisons."},
+    {dossier: 'jeu-zoom', titre: "Le grand zoom", quartier: 'sciences',
+     texte: "Reculer, encore et encore : la ville, le pays, la Terre et ses vrais volcans, la Lune, le Système solaire, les étoiles, notre galaxie. On ouvre la Terre pour voir dedans, et chaque lieu mène à son jeu.",
+     apercu: '../jeux/apercus/jeu-zoom.jpg'},
     {dossier: 'jeu-planetes', titre: "Mission planètes", quartier: 'sciences', lieu: 'observatoire',
      texte: "Piloter une fusée dans le Système solaire : ranger les planètes, jouer avec la gravité, le jour, la nuit et la Lune."},
     {dossier: 'jeu-corps', titre: "Mon corps, quelle machine !", quartier: 'sciences', lieu: 'corps',

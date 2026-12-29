@@ -29,6 +29,7 @@ module.exports = {
   'jeu-gazette': ['statistiques et graphiques, CM et collège', 'Récolter ses propres données et les faire parler : mesurer son réflexe, calculer une moyenne et une médiane, démasquer un graphique qui trompe.'],
   /* sciences */
   'jeu-matiere': ['expériences : flotter, fondre, aimanter', 'Flotter ou couler, fondre et geler, mélanger, filtrer, aimanter : de petites expériences où l’enfant prévoit, essaie, puis note dans son carnet.'],
+  'jeu-zoom': ['de la ville à la galaxie, en un seul zoom', 'Reculer de la rue à la galaxie : les pays, le globe et ses vrais volcans, le dedans de la Terre, la Lune à sa vraie distance, les planètes et les étoiles voisines.'],
   'jeu-planetes': ['le Système solaire pour les enfants', 'Reconnaître et ranger les planètes, piloter une fusée dans la gravité, comprendre le jour, la nuit et les phases de la Lune.'],
   'jeu-corps': ['le corps humain, les cinq sens', 'Nommer les parties du corps, les cinq sens, le squelette, puis suivre la digestion, la respiration et le trajet du sang, de la maternelle au CM2.'],
   'jeu-lumiere': ['ombres, miroirs et arc-en-ciel', 'Déplacer une lampe et voir l’ombre grandir, tourner des miroirs, faire un arc-en-ciel avec un prisme, lire un cadran solaire.'],
