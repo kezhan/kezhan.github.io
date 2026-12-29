@@ -10,7 +10,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   await p.addInitScript(() => { window.__dit = []; window.__tu = 0; if (window.speechSynthesis) { speechSynthesis.speak = u => __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } }); if (o.avant) await p.addInitScript(o.avant);
   if (o.joueur) { await p.goto(base + 'joueurs/'); await p.evaluate(a => { Joueurs.choisir(Joueurs.creer({ nom: 'Léo', perso: 'renard', couleur: Joueurs.COULEURS[0], age: String(a) }).id); }, o.joueur); }
   await p.goto(base + 'jeu-baignade/?graine=' + (o.graine || l) + (o.lent ? '' : '&presse')); await p.waitForFunction('window.Baignade');
-  const A = { p, t, c, clic: s => p.locator(s).first().click(), bulle: () => p.textContent('#bulle'), etat: () => p.evaluate(() => { const e = Baignade.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, main: e.main, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e)) }; }) };
+  const A = { p, t, c, clic: s => p.locator(s).first().click(), bulle: () => p.evaluate(() => document.querySelector('#bulle').textContent), etat: () => p.evaluate(() => { const e = Baignade.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, main: e.main, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e)) }; }) };
   A.repos = () => p.waitForFunction(() => { const e = Baignade.etat(); return !e.occupe && !e.verrou || e.fin; });
   A.centre = s => p.evaluate(s => { const g = document.querySelector('#scene ' + s), r = (g.querySelector('.prise, .cible') || g).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, s);
   // un endroit peut être couvert par des pièces : on vise un point libre

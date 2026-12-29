@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-persuasion",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "ensemble",
+  "9": "ensemble"
+ },
+ "pourquoi": "Fait pour les grands et les adultes ; la règle secrète et le perroquet amusent plus tôt. La case cochée parle du don d’organes : à lire ensemble.",
+ "parent": "Jouez la règle secrète pour de vrai, sans écran : vous inventez la règle, l’enfant propose des nombres.",
+ "ensemble": [
+  "Inventer une règle secrète pour trois nombres et la faire deviner",
+  "Chercher ensemble une ancre et un leurre dans un catalogue"
+ ],
+ "defauts": []
+}

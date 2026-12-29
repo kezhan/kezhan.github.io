@@ -38,10 +38,11 @@
       var t = v[n]; return t === undefined ? s : casse === '^' ? t.charAt(0).toUpperCase() + t.slice(1) : casse === '_' ? t.charAt(0).toLowerCase() + t.slice(1) : t;
     });
   }
-  var horloges = false, HORLOGE = /^\d{1,2}\sh\s\d\d$/;      // un jeu qui traduit « {h} » tout seul montre ses heures à l'anglaise : « 8 h 05 » → « 8:05 » (jeu-aeroport)
+  var horloges = false, HORLOGE = /^\d{1,2}\sh\s\d\d$/, prix = null, PRIX = /^(\d[\d\s]*(?:,\d+)?)\s€$/;      // un jeu qui traduit « {h} » tout seul montre ses heures à l'anglaise : « 8 h 05 » → « 8:05 » (jeu-aeroport) ; un jeu qui traduit « {n} € » tout seul, ses prix : « 5 € » → « €5 » (jeu-metro)
   function direct(t) {      // t est propre ; null si l'on ne sait pas
     if (t in exact) return exact[t];
-    if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return nombre(t).replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
+    if (prix && PRIX.test(t)) return prix.replace('{n}', nombre(PRIX.exec(t)[1]));
+    if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return (prix ? nombre(t).replace(/(\d[\d.,]*)\s€/g, function (m, n) { return prix.replace('{n}', n); }) : nombre(t)).replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
     if (t in gardes) return t;
     for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;
@@ -76,7 +77,7 @@
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
-    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
+    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); });
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }
@@ -155,7 +156,7 @@
     s.forEach(function (n) { if (n.isConnected) passer(n); });
   }
   var guet = null, REGARDER = { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: NOMS.slice(0, 7) };
-  function utile(v) { return LETTRES.test(v) || horloges && HORLOGE.test(String(v).trim()) || /\d,\d|\d[\u00a0\u202f][\d%]/.test(v); }
+  function utile(v) { return LETTRES.test(v) || horloges && HORLOGE.test(String(v).trim()) || prix && PRIX.test(String(v).trim()) || /\d,\d|\d[\u00a0\u202f][\d%]/.test(v); }
   function guetter() {
     // un robot (LANGUE_JOURNAL) lit aussi innerText : on lui redonne le français, comme partout ailleurs
     if (W.LANGUE_JOURNAL) { var it = Object.getOwnPropertyDescriptor(W.HTMLElement.prototype, 'innerText'); Object.defineProperty(W.HTMLElement.prototype, 'innerText', { configurable: true, set: it.set, get: function () { return it.get.call(this).split('\n').map(function (l) { return sortis.has(propre(l)) ? sortis.get(propre(l)) : l; }).join('\n'); } }); }

@@ -57,7 +57,7 @@
     if (!mem.son || !window.speechSynthesis) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(pourVoix(txt));
+      var L = window.Langues, u = new SpeechSynthesisUtterance(L && L.dit ? L.dit(String(txt).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), pourVoix(txt)) : pourVoix(txt));
       u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
@@ -170,7 +170,7 @@
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { h += '<button type="button" data-n="' + n + '">' + n + '</button>'; });
     h += '<button type="button" data-n="x" class="eff" aria-label="Effacer">⌫</button><button type="button" data-n="0">0</button>' + (v ? '<button type="button" data-n="," aria-label="Virgule">,</button>' : ok);
     // avec la virgule, le pavé est plein : la coche se met à côté de l'écran
-    var ecran = '<div class="ecran"><b id="saisie" aria-live="polite">?</b><span' + (unite === 'c' ? ' class="mot">centimes' : '>' + ({ '%': '%', n: '' }[unite] === undefined ? '€' : { '%': '%', n: '' }[unite])) + '</span></div>';
+    var ecran = '<div class="ecran"><b id="saisie" aria-live="polite">?</b><span' + (unite === 'c' ? ' class="mot">centimes' : ({ '%': 1, n: 1 }[unite] ? '>' : ' class="eu">') + ({ '%': '%', n: '' }[unite] === undefined ? '€' : { '%': '%', n: '' }[unite])) + '</span></div>';
     return '<div class="clavier">' + (v ? '<div class="avec-ok">' + ecran + ok + '</div>' : ecran) + '<div class="touches">' + h + '</div></div>';
   }
   var RAYONS = [['confiture', 'miel', 'lait', 'jus', 'confiture', 'miel', 'lait', 'jus'], ['pain', 'fromage', 'gateau', 'panier', 'pain', 'fromage', 'gateau', 'panier']];

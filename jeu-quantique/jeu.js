@@ -2,7 +2,7 @@
  * Kept: « quantique-v1 » (the experiments one has seen) and « quantique-journal » (croissants). Words: plats.js ; drawings: scenes.js ; numbers: physique.js. */
 (function () {
   'use strict';
-  var $ = function (i) { return document.getElementById(i); }, PLATS = window.PLATS, SCENES = window.SCENES, CHAT = window.MOTS_DU_CHAT, Son = window.Son, FAITS = 'quantique-v1', JOURNAL = 'quantique-journal';
+  var $ = function (i) { return document.getElementById(i); }, PLATS = window.PLATS, SCENES = window.SCENES, CHAT = window.MOTS_DU_CHAT, Son = window.Son, SALLE = window.SALLE || { cle: 'quantique', un: 'croissant', des: 'croissants' }, FAITS = SALLE.cle + '-v1', JOURNAL = SALLE.cle + '-journal';      // another room (jeu-argent/salle.js) brings its own keys, money, host and signs
   function lire(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
   var vus = lire(FAITS), J = lire(JOURNAL), calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches, jouer = null, dernier = ''; if (typeof J.n !== 'number') J.n = 10;
@@ -11,7 +11,7 @@
 
   /* the cat: one eye asleep, one eye open */
   var CHATTE = '<svg viewBox="0 0 200 190" aria-hidden="true"><path d="M158 150c30-6 34-44 18-56-8-6-16 2-10 10 8 12 0 26-16 30z" fill="#2a2f55"/><path d="M46 190c-2-46 18-74 54-74s56 28 54 74z" fill="#343a66"/><path d="M76 190c0-30 8-52 24-52s24 22 24 52z" fill="#fdf3dc"/><path d="M42 26c12 2 26 12 34 22 14-5 34-5 48 0 8-10 22-20 34-22 4 0 6 2 6 6 1 16-2 32-6 42 4 8 6 16 6 24 0 28-28 42-64 42S36 126 36 98c0-8 2-16 6-24-4-10-7-26-6-42 0-4 2-6 6-6z" fill="#343a66"/><path d="M48 38c7 3 14 9 19 15-7 4-13 9-17 15-2-9-3-20-2-30zM152 38c-7 3-14 9-19 15 7 4 13 9 17 15 2-9 3-20 2-30z" fill="#ff8fb1"/><path d="M100 98c14 0 34 6 34 20 0 12-16 18-34 18s-34-6-34-18c0-14 20-20 34-20z" fill="#fdf3dc"/><path class="dort" d="M58 88c6 7 18 7 24 0" fill="none" stroke="#0f1530" stroke-width="5" stroke-linecap="round"/><g class="veille"><ellipse cx="130" cy="86" rx="13" ry="12" fill="#ffd75e"/><ellipse class="pupille" cx="130" cy="86" rx="4" ry="10" fill="#0f1530"/><circle cx="133" cy="81" r="2.600" fill="#fff"/></g><path d="M93 103h14l-7 8z" fill="#e0637f"/><path d="M100 111c0 8-14 9-16 3M100 111c0 8 14 9 16 3" fill="none" stroke="#0f1530" stroke-width="3.500" stroke-linecap="round"/><path d="M62 112l-30-5M62 119l-29 5M138 112l30-5M138 119l29 5" stroke="#aab4e0" stroke-width="2.500" stroke-linecap="round"/><path d="M100 146l-22-11v23zM100 146l22-11v23z" fill="#e4455f"/><circle cx="100" cy="146" r="6" fill="#ffc94d"/></svg>';
-  document.querySelectorAll('.chat').forEach(function (c) { c.innerHTML = CHATTE; });
+  document.querySelectorAll('.chat').forEach(function (c) { c.innerHTML = SALLE.bete || CHATTE; });
 
   /* the nine little signs of the menu */
   var ICONES = {
@@ -19,9 +19,11 @@
     mur: '<rect x="25" y="6" width="14" height="52" rx="3" fill="#c2704a"/><path d="M25 19h14M25 32h14M25 45h14" stroke="#7d3f25" stroke-width="2.500"/><path d="M4 32h16M44 32h9" stroke="#6fd3ff" stroke-width="4" stroke-dasharray="3 6"/><circle cx="56" cy="32" r="5" fill="#ffc94d"/>', souffle: '<path d="M14 34c-4-16 6-25 18-25s22 9 18 25z" fill="#f3c479"/><path d="M14 34h36l-4 22H18z" fill="#fdf3dc"/><path d="M22 38l2 14M32 38v14M42 38l-2 14" stroke="#c9b98f" stroke-width="2.500"/>', serveurs: '<circle cx="17" cy="20" r="9" fill="#a9714b"/><circle cx="47" cy="20" r="9" fill="#e8b48c"/><path d="M5 54c0-14 5-21 12-21s12 7 12 21z" fill="#2f7fb5"/><path d="M35 54c0-14 5-21 12-21s12 7 12 21z" fill="#7a4fb0"/><path d="M17 44q15-10 30 0" stroke="#ff8fb1" stroke-width="3" stroke-dasharray="3 5"/>',
     secret: '<rect x="8" y="15" width="48" height="34" rx="5" fill="#fdf3dc"/><path d="M8 19l24 17 24-17" stroke="#c9b98f" stroke-width="3.500"/><circle cx="32" cy="38" r="9" fill="#e4455f"/><path d="M29 38l3 3 4-6" stroke="#fff" stroke-width="2.500"/>', fente: '<path d="M30 6v20M30 38v20" stroke="#8fa2dc" stroke-width="6"/><path d="M4 32h24" stroke="#ffc94d" stroke-width="5"/><path d="M34 32L58 10v44z" fill="#ffc94d" opacity=".75"/>', loupe: '<circle cx="27" cy="26" r="17" fill="#34427f" stroke="#fdf3dc" stroke-width="5"/><path d="M40 39l15 16" stroke="#fdf3dc" stroke-width="7"/><path d="M21 21c1-6 12-6 12 1 0 5-6 4-6 9M27 36h.01" stroke="#ffc94d" stroke-width="4"/>'
   };
+  Object.keys(SALLE.icones || {}).forEach(function (k) { ICONES[k] = SALLE.icones[k]; });
+  function pieces(n) { return n + ' ' + (n > 1 ? SALLE.des : SALLE.un); }
   function icone(n) { return '<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[n] + '</svg>'; }
 
-  function compte(d) { J.n = Math.max(0, J.n + (d || 0)); garder(JOURNAL, J); var c = $('croissants'); c.lastElementChild.textContent = J.n; c.setAttribute('aria-label', J.n + ' croissants'); if (d) { c.classList.remove('bouge'); void c.offsetWidth; c.classList.add('bouge'); } }
+  function compte(d) { J.n = Math.max(0, J.n + (d || 0)); garder(JOURNAL, J); var c = $('croissants'); c.lastElementChild.textContent = J.n; c.setAttribute('aria-label', J.n + ' ' + SALLE.des); if (d) { c.classList.remove('bouge'); void c.offsetWidth; c.classList.add('bouge'); } }
   function parle(t) { dernier = t; $('dit').textContent = t; Son.taire(); }
 
   function accueil() {
@@ -51,15 +53,15 @@
   }
   function verdict() {
     var p = jouer.p, s = $('suite'), juste = jouer.choix === p.juste, v = el('div', 'verdict' + (juste ? '' : ' non')); jouer.etape = 'vu'; compte(juste ? jouer.mise * 2 : -jouer.mise); Son.bruit(juste ? 'bravo' : 'ploc'); var q = $('pari'); if (q) q.remove();
-    parle(p.vu); v.append(el('b', '', hasard(juste ? CHAT.gagne : CHAT.perd)), el('span', '', juste ? '+ ' + jouer.mise * 2 + ' croissants' : '− ' + jouer.mise + (jouer.mise > 1 ? ' croissants' : ' croissant')));
-    var k = el('div', 'savoir'); [['Pourquoi ?', p.pourquoi], ['À quoi ça sert', p.sert], ['Chez toi', p.maison], ['Pour les curieux', p.formule]].forEach(function (x) { if (!x[1]) return; var d = el('div'); d.append(el('b', '', x[0]), el('p', '', x[1])); k.appendChild(d); });
+    parle(p.vu); v.append(el('b', '', hasard(juste ? CHAT.gagne : CHAT.perd)), el('span', '', juste ? '+ ' + pieces(jouer.mise * 2) : '− ' + pieces(jouer.mise)));
+    var k = el('div', 'savoir'); [['Pourquoi ?', p.pourquoi], ['C’est solide ?', p.solide], ['À quoi ça sert', p.sert], ['Chez toi', p.maison], ['Pour les curieux', p.formule]].forEach(function (x) { if (!x[1]) return; var d = el('div'); d.append(el('b', '', x[0]), el('p', '', x[1])); k.appendChild(d); });
     var n = suivant(p); s.insertBefore(v, s.firstChild); s.insertBefore(k, v.nextSibling); s.appendChild(boutons([[n.nom, function () { table(n); }], ['La carte', accueil, true]])); $('cote').scrollTop = 0; if (!vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); }
   }
   function arnaques(p) {
     var i = 0, bon = 0, s = $('suite'), D = el('div', 'defile'), ph = el('div', 'phrase'), pts = el('div', 'points'); p.vraiFaux.forEach(function () { pts.appendChild(el('i')); }); D.append(ph, pts); $('scene').appendChild(D);
-    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = x[0]; var b = boutons([['C’est vrai', function () { repond(true); }], ['On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
+    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
     function repond(r) { var x = p.vraiFaux[i], ok = r === x[1]; if (ok) bon++; pts.children[i].className = ok ? 'juste' : 'faux'; Son.bruit(ok ? 'bravo' : 'ploc'); parle(x[2]); i++; s.textContent = ''; s.appendChild(boutons([[i < p.vraiFaux.length ? 'La suivante' : 'L’addition', i < p.vraiFaux.length ? pose : fin]])); }
-    function fin() { ph.textContent = bon + ' sur ' + p.vraiFaux.length; compte(bon); parle(p.fin); if (bon >= 6 && !vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); } s.textContent = ''; s.appendChild(el('p', 'faire', '+ ' + bon + (bon > 1 ? ' croissants' : ' croissant'))); s.appendChild(boutons([['La carte', accueil], ['Encore une fois', function () { table(p); }, true]])); }
+    function fin() { ph.textContent = bon + ' sur ' + p.vraiFaux.length; compte(bon); parle(p.fin); if (bon >= 6 && !vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); } s.textContent = ''; s.appendChild(el('p', 'faire', '+ ' + pieces(bon))); s.appendChild(boutons([['La carte', accueil], ['Encore une fois', function () { table(p); }, true]])); }
     pose();
   }
 

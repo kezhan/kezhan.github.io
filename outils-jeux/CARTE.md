@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 136 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 138 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -123,7 +123,7 @@
 - `jeu-maison` (Vivre et grandir) S’habiller, mettre la table, préparer son cartable.
 - `jeu-briques` (Formes et espace) Construire d’après un modèle en 3D, comprendre ce qui tient, compter des assemblages.
 - `jeu-plante` (Sciences) S’occuper d’une vraie plante : observer, décider, mesurer, essayer.
-- `jeu-metro` (Formes et espace) Lire un plan, compter les arrêts, choisir un chemin.
+- `jeu-argent` (Nombres et calcul) Intérêts, dette, inflation, prêt, frais, arnaques : parier, puis comprendre.
 - `jeu-village` (Vivre et grandir) Les règles, les droits, le vote, le budget, la laïcité : l’enseignement moral et civique.
 - `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
 
@@ -170,7 +170,9 @@
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
+- `jeu-metro` (Formes et espace) Lire un plan, compter les arrêts, choisir un chemin.
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 
 ## Noël
@@ -197,6 +199,8 @@
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-decouvertes`, `jeu-experiences`, `jeu-pomme`, `jeu-defi` : Les grandes découvertes fait refaire quatorze expériences célèbres, chacune avec son pari, ses mesures imparfaites et son histoire ; le labo à la maison donne des recettes à faire en vrai, le labo de la pomme suit une seule question d’Aristote à l’atome, et les défis demandent un seul essai par jour. Le jeu mène à tous par ses liens et par la carte du ciel.
+- **relier** `jeu-persuasion`, `jeu-argent`, `jeu-philo` : Le cabaret du renard montre comment on nous pousse à choisir ; le guichet de la pie, ce que le choix coûte ; les questions de philo prennent le temps qui manque quand on est pressé.
+- **relier** `jeu-argent`, `jeu-monnaie`, `jeu-hasard` : L’épicerie apprend à payer et à rendre la monnaie ; le guichet de la pie commence après : ce que le temps, un taux et des frais font d’une somme. Son casino montre une seule chose, un plan qui gagne souvent et qui ruine.
 - **relier** `jeu-quantique`, `jeu-pomme`, `jeu-hasard` : Le café quantique commence là où le labo de la pomme s’arrête, à l’atome : neuf paris où le hasard fait partie de la nature. Le hasard des dés et des pièces reste à la fête foraine.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
