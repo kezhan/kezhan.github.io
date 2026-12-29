@@ -3,7 +3,7 @@
 (function (racine) {
   'use strict';
   var S = {};
-  S.LIEUX = { bille: [-34.2, 4.3], compte: [-44, -23], rapport: [-47, 5], grue: [2, 24], couleur: [43, -13], vies: [-14, 38], athena: [6.5, 0], frise: [-31.6, 0] };
+  S.LIEUX = { bille: [-39, 10.5], compte: [-44, -23], rapport: [-50, 0], grue: [2, 24], couleur: [43, -13], vies: [-14, 38], athena: [6.5, 0], frise: [-31.6, 0] };
   /* la bille : de quel côté elle part, quand on grossit la bosse du sol */
   S.roule = function (z) { return Math.abs(z) < 1 ? 0 : z < 0 ? -1 : 1; };
   /* les poulies : la charge est partagée entre les cordes ; trois enfants tirent 50 kg chacun */
@@ -12,6 +12,9 @@
   S.CADRES = [[30.88, 13.73, 1, 0], [30.88, 17.98, 1, 1], [33.72, 15.33, 0, 0], [30.88, 19.58, 0, 1]]; S.OR = 1.62; S.rapport = function (i) { return S.CADRES[i][0] / S.CADRES[i][1]; };
   /* les âges du temple : [ce que montre la 3D, la date écrite, ce qui se passe] */
   S.AGES = [['temple', '432 avant notre ère', 'Tout neuf ! C’est la maison d’Athéna, la déesse de la ville.'], ['eglise', 'Vers l’an 600', 'Le temple est devenu une église.'], ['mosquee', 'Vers 1500', 'Il est maintenant une mosquée, avec une tour : le minaret.'], ['explose', '26 septembre 1687', 'C’est la guerre. La poudre à canon rangée dedans explose.'], ['ruine', 'Aujourd’hui', 'On répare le temple, pierre par pierre.']]; S.SANS_TOIT = 3;
+  /* les vraies photos : [fichier, ce que l'on voit, l'auteur et la licence], et où sont les têtes de chevaux (en %, avec leur rayon) */
+  S.PHOTOS = [['statue', 'Une petite Athéna de marbre, casquée, la main sur son bouclier.', 'la copie de la statue d’Athéna, Gary Todd (CC0)'], ['frise', 'Un morceau de la frise : des cavaliers et leurs chevaux, serrés les uns contre les autres.', 'la frise, Claire H. (CC BY-SA 2.0), recadrée']];
+  S.FRISE = [915, 575]; S.TETES = [[13, 21, 8], [40, 40, 9], [83, 23, 9]];
   S.ENFANT = 1.2; S.STATUE = 12;
 
   S.LISTE = [
@@ -42,7 +45,7 @@
         { q: 'Entre les blocs rayés, il y avait des dalles sculptées : 14 devant, 14 derrière, et 32 sur chaque côté. Combien de dalles en tout ?', bon: 92, unite: 'dalles', photo: 'metope', formule: '2 × 14 + 2 × 32 = 92', sert: 'Compter un côté, puis doubler : deux fois moins de travail.', vrai: 'Compte les carreaux d’un mur sans tous les toucher.', aide: 'Devant et derrière : 28. Les deux côtés : 64. Ajoute.', histoire: '92 dalles, et chacune racontait un combat : contre des géants, contre des centaures, mi-hommes, mi-chevaux. Ces combats sont des mythes.' }] },
     { id: 'frise', lieu: 'Tout là-haut', nom: 'Le secret du ruban', signe: 'Lève la tête ! Là-haut se cachait un ruban de pierre.', bouton: 'Regarder', lien: ['../jeu-musee/', 'Voir d’autres œuvres'],
       niveaux: [
-        { q: 'Voici un vrai morceau de ce ruban. Touche la tête d’un cheval.', cible: 1, formule: 'un ruban de sculptures = une frise', sert: 'Une frise se lit en marchant, comme une bande dessinée.', vrai: 'Colle trois feuilles bout à bout. Dessine ta famille qui marche à la queue leu leu : voilà ta frise.', aide: 'Cherche deux oreilles pointues et une crinière.', histoire: 'Des cavaliers, des musiciens, des vaches : tout un cortège, sans doute la grande fête d’Athéna. Les pierres ne sortent que de 5 centimètres, et pourtant on croit voir plusieurs chevaux côte à côte.' },
+        { q: 'Voici un vrai morceau de ce ruban. Touche la tête d’un cheval.', cible: 1, formule: 'un ruban de sculptures = une frise', sert: 'Une frise se lit en marchant, comme une bande dessinée.', vrai: 'Colle trois feuilles bout à bout. Dessine ta famille qui marche à la queue leu leu : voilà ta frise.', aide: 'Cherche un long museau, avec deux narines.', histoire: 'Des cavaliers, des musiciens, des vaches : tout un cortège, sans doute la grande fête d’Athéna. Les pierres ne sortent que de 5 centimètres, et pourtant on croit voir plusieurs chevaux côte à côte.' },
         { q: 'Le ruban mesurait 160 mètres et faisait tout le tour. Si un pas fait un demi-mètre, combien de pas pour le suivre en entier ?', bon: 320, unite: 'pas', formule: 'nombre de pas = longueur ÷ longueur d’un pas', sert: 'Avec tes pas, tu as toujours un mètre sur toi.', vrai: 'Mesure ton pas, puis ta rue.', aide: 'Il faut 2 pas pour 1 mètre. Donc 2 × 160.', histoire: '320 pas, le nez en l’air ! En chemin, tu aurais croisé 378 personnages et plus de 200 animaux.' },
         { q: 'Sur 160 mètres, environ 50 sont à Athènes, et 80 à Londres. Combien de mètres sont ailleurs, ou perdus ?', bon: 30, unite: 'm', formule: 'ce qui manque = le tout − ce que l’on a', sert: 'Pour savoir ce qui manque, on compte d’abord ce que l’on a.', vrai: 'Prends un vieux puzzle. Combien de pièces devrait-il avoir ? Combien en reste-t-il ?', aide: '50 + 80 = 130. Et de 130 à 160 ?', histoire: 'Une belle histoire coupée en morceaux ! Certains musées gardent un seul bloc. Pour lire toute la frise, il faudrait voyager.' }] },
     { id: 'athena', lieu: 'La grande salle', nom: 'Le secret de la géante', signe: 'Ici vivait une géante. Il ne reste que la place de ses pieds.', bouton: 'La mesurer', lien: ['../jeu-mythes/', 'Les mythes grecs'],

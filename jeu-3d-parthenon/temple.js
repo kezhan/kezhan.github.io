@@ -8,7 +8,7 @@ export function matiere() {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uBosse: regles.bosse, uPeint: regles.peint, uNeuf: regles.neuf, uLampe: regles.lampe });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-attribute vec3 aK; varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; varying float vS; uniform float uBosse;
+attribute vec3 aK; varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; flat varying float vS; uniform float uBosse;
 vec3 courbe(vec3 p){ if (abs(p.x) > 40. || abs(p.z) > 21.) return vec3(0.); float a = max(-.2, 1. - p.x * p.x / 1207.6), b = max(-.2, 1. - p.z * p.z / 238.4), h = max(0., p.y - 1.6) / 10.43; float f = smoothstep(0., 1.6, p.y); vec3 d = vec3(0., (.103 * a + .06 * b) * f, 0.); d.x = -sign(p.x) * .07 * h * smoothstep(.8, .95, abs(p.x) / 34.75); d.z = -sign(p.z) * .07 * h * smoothstep(.75, .9, abs(p.z) / 15.44); return d * uBosse; }`)
       .replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.); vK = aK; vS = aK.x; vNo = normal;
 #ifdef USE_INSTANCING
@@ -16,21 +16,21 @@ mvPosition = instanceMatrix * mvPosition; vS = fract(sin(dot(instanceMatrix[3].x
 #endif
 mvPosition = modelMatrix * mvPosition; vW = mvPosition.xyz; vM = uv; mvPosition.xyz += courbe(mvPosition.xyz); mvPosition = viewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; varying float vS; uniform float uPeint, uNeuf, uLampe;
+varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; flat varying float vS; uniform float uPeint, uNeuf, uLampe;
 float ha(vec2 p){ p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); } float br(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ha(i), ha(i+vec2(1,0)), f.x), mix(ha(i+vec2(0,1)), ha(i+vec2(1,1)), f.x), f.y); } float fb(vec2 p){ return br(p) * .5 + br(p * 2.1 + 7.) * .27 + br(p * 4.3 + 3.) * .15 + br(p * 8.7) * .08; }
 float trait(float v, float e){ float w = fwidth(v) + 1e-4, d = abs(fract(v + .5) - .5); return (1. - smoothstep(e, e + w * 1.2, d)) * clamp(e * 3. / w, 0., 1.); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float relief = 0.; { vec2 q = abs(vNo.y) > .7 ? vW.xz : abs(vNo.x) > abs(vNo.z) ? vW.zy : vW.xy; float k = vK.y, use = 1. - uNeuf, loin = exp(-length(fwidth(q)) * 9.), graine = vS, joint = 0.;
 if (k > .5 && k < 1.5) { float r = floor(vM.y / .525), c = vM.x / 1.22 + .5 * mod(r, 2.); graine = ha(vec2(floor(c), r) + 3.); joint = max(trait(vM.y / .525, .012), trait(c, .006)); }       // a wall: rows of blocks
-else if (k > 1.5 && k < 2.5) { float r = (vW.y - 1.6) / .95 + vS * .6; graine = ha(vec2(floor(r) + 1., vS * 91.)); joint = trait(r, .008); }      // a column: drums on top of each other
+else if (k > 1.5 && k < 2.5) { float r = (vW.y - 1.6) / .95 + vS * .6; graine = ha(vec2(floor(r) + 1., floor(vS * 91.))); joint = trait(r, .008); }      // a column: drums on top of each other
 else if (k > 2.5 && k < 3.5) { joint = max(trait(vM.x / .67, .09) * .8, trait(vM.y / .72, .03)); graine = ha(floor(vM / vec2(.67, .72))); }      // marble tiles
 else if (k > 3.5 && k < 4.5) { vec2 u = vW.xz / vec2(1.22, 1.22); graine = ha(floor(u) + 5.); joint = max(trait(u.x, .008), trait(u.y, .008)); }      // the floor
 float n = fb(q * .55 + graine * 17.), f = fb(q * 5. + graine * 9.), coule = fb(vec2(q.x * 2.6, q.y * .16) + graine * 3.);
-vec3 miel = vec3(.79, .60, .385), creme = vec3(.86, .735, .56), gris = vec3(.50, .465, .41), blanc = vec3(.91, .87, .79), c = mix(creme, miel, smoothstep(.32, .68, n * .75 + graine * .3)); c = mix(c, gris, smoothstep(.56, .82, coule) * .42 * (abs(vNo.y) < .5 ? 1. : .55)); if (graine > .86) c = mix(c, blanc, .82); c *= .9 + .22 * f;
+vec3 miel = vec3(.62, .44, .29), creme = vec3(.72, .585, .45), gris = vec3(.40, .355, .31), blanc = vec3(.80, .755, .69), c = mix(creme, miel, smoothstep(.32, .68, n * .75 + graine * .3)); c = mix(c, gris, smoothstep(.56, .82, coule) * .42 * (abs(vNo.y) < .5 ? 1. : .55)); c = mix(c, blanc, smoothstep(.88, .97, graine) * .62); c *= (.84 + .26 * f) * (.93 + .14 * fract(graine * 7.7));
 float creux = smoothstep(.60, .74, fb(q * vec2(1.7, 2.3) + graine * 31.)) * (k > 1.5 && k < 2.5 ? 1. : .6) * use; c = mix(c, c * vec3(.80, .73, .64), creux); relief = creux; 
-vec3 frais = mix(vec3(.86, .80, .69), vec3(.90, .855, .77), n) * (.96 + .08 * f); c = mix(c, frais, uNeuf); c *= 1. - joint * mix(.55, .24, uNeuf) * (k > 2.5 && k < 3.5 ? .7 : 1.);
+vec3 frais = mix(vec3(.78, .70, .58), vec3(.84, .785, .69), n) * (.96 + .08 * f); c = mix(c, frais, uNeuf); c *= 1. - joint * mix(.55, .24, uNeuf) * (k > 2.5 && k < 3.5 ? .7 : 1.);
 float pe = vK.z; if (pe > .5) { vec3 t = pe < 1.5 ? vec3(.035, .11, .40) : pe < 2.5 ? vec3(.42, .045, .03) : vec3(.62, .36, .06); c = mix(c, t * (.88 + .24 * f), uPeint); }
-if (uLampe > 0.) { float g = pe > .5 && pe < 1.5 ? .55 + .75 * smoothstep(.35, .62, fb(q * 3.1)) : 0.; c = mix(c, c * vec3(.10, .035, .05), uLampe); totalEmissiveRadiance += vec3(.92, .97, 1.) * g * uLampe; }
+if (uLampe > 0.) { float g = pe > .5 && pe < 1.5 ? .55 + .75 * smoothstep(.35, .62, fb(q * 3.1)) : 0.; c = mix(c, c * vec3(.62, .10, .12) + vec3(.030, .004, .008), uLampe); totalEmissiveRadiance += vec3(.92, .97, 1.) * g * uLampe; }
 diffuseColor.rgb = c; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); float hx = dFdx(relief), hy = dFdy(relief); vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal + sign(det) * .035 * (hx * r1 + hy * r2)); }');
   };
@@ -76,7 +76,7 @@ function entablement(T, cote, a, b, use) {
 }
 /* the gable: a = [from, to] along the front, in metres from the middle ; whole or only its corners */
 function fronton(T, cote, morceaux) {
-  const s = cote === 'E' ? 1 : -1, ext = P.X[16] + .885, pe = Math.tan(P.PENTE * PI / 180), W = P.Z[7] + .885 + .72, h = z => max(0, (W - abs(z)) * pe), y = P.TOIT; for (const [a, b, plein] of morceaux) { const n = Math.ceil((b - a) / 1.5); for (let i = 0; i < n; i++) { const z0 = a + (b - a) * i / n, z1 = a + (b - a) * (i + 1) / n, sd = alea(), K = [sd, 0, 0], mur = plein === undefined ? 1 : plein, H0 = h(z0) * mur, H1 = h(z1) * mur, x0 = s * (ext - .75), x1 = s * (ext - .12), q = (p0, p1, p2, p3, k = K) => { const l = s > 0 ? [p0, p1, p2, p3] : [p1, p0, p3, p2]; T.face(...l, [[z0, 0], [z1, 0], [z1, 1], [z0, 1]], k); };
+  const s = cote === 'E' ? 1 : -1, ext = P.X[16] + .885, pe = Math.tan(P.PENTE * PI / 180), W = P.Z[7] + .885 + .72, h = z => max(0, (W - abs(z)) * pe), y = P.TOIT; for (const [a, b, plein] of morceaux) { const n = Math.ceil((b - a) / 1.5); for (let i = 0; i < n; i++) { const z0 = a + (b - a) * i / n, z1 = a + (b - a) * (i + 1) / n, sd = alea(), K = [sd, 0, 0], mur = plein === undefined ? 1 : plein, casse = mur < 1 ? .55 + .9 * alea() : 1, H0 = h(z0) * mur * casse, H1 = h(z1) * mur * casse, x0 = s * (ext - .75), x1 = s * (ext - .12), q = (p0, p1, p2, p3, k = K) => { const l = s > 0 ? [p0, p1, p2, p3] : [p1, p0, p3, p2]; T.face(...l, [[z0, 0], [z1, 0], [z1, 1], [z0, 1]], k); };
       q([x1, y, z1], [x1, y, z0], [x1, y + H0, z0], [x1, y + H1, z1]); q([x0, y, z0], [x0, y, z1], [x0, y + H1, z1], [x0, y + H0, z0]); q([x1, y + H1, z1], [x1, y + H0, z0], [x0, y + H0, z0], [x0, y + H1, z1]);
       if (mur < 1) continue; const e0 = s * (ext + .72), e1 = s * (ext - 1), g = .62; q([e0, y + H1, z1], [e0, y + H0, z0], [e0, y + H0 + g, z0], [e0, y + H1 + g, z1]); q([e1, y + H0, z0], [e1, y + H1, z1], [e1, y + H1 + g, z1], [e1, y + H0 + g, z0]); q([e0, y + H1 + g, z1], [e0, y + H0 + g, z0], [e1, y + H0 + g, z0], [e1, y + H1 + g, z1]); q([e0, y + H0, z0], [e0, y + H1, z1], [e1, y + H1, z1], [e1, y + H0, z0], [sd, 0, 2]); }
     for (const [z, d] of [[a, -1], [b, 1]]) { const H = h(z); if (H > .2 || true) { const l = [[s * (ext - 1), y, z], [s * (ext + .5), y, z], [s * (ext + .72), y + H + .62, z], [s * (ext - 1), y + H + .62, z]]; T.face(...(d * s > 0 ? l.reverse() : l), [[0, 0], [1, 0], [1, 1], [0, 1]], [alea(), 0, 0]); } } }
