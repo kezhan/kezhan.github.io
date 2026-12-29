@@ -79,6 +79,8 @@ async function toucher(j, sel) {
   if (!b) throw new Error('introuvable : ' + sel);
   await toucherXY(j, b.x + b.width / 2, b.y + b.height / 2);
 }
+// la pièce se cherche par son nom français, lu dans la page : le robot joue aussi en anglais
+async function choisirPromo(j, nom) { var k = nom ? await j.page.evaluate(function (n) { return Array.prototype.findIndex.call(document.querySelectorAll('#promoChoix button'), function (b) { return b.getAttribute('aria-label') === n; }); }, nom) : 0; await toucher(j, '#promoChoix button >> nth=' + k); }
 function ecran(page) { return page.evaluate(function () { return document.body.dataset.ecran; }); }
 function memoLu(page) { return page.evaluate(function (c) { try { return JSON.parse(localStorage.getItem(c)); } catch (e) { return null; } }, CLE); }
 function tousFaits(n) { var f = {}; for (var i = 0; i < n; i++) f[i] = 1; return f; }
@@ -155,7 +157,7 @@ async function jouerDefi(j, o) {
     var x = await situation(page, o);
     if (x.bravo) return x;
     if (x.ecran !== 'jeu') throw new Error('on a quitté le jeu (' + x.ecran + ')');
-    if (x.promo) { await toucher(j, '#promoChoix button' + (o.promo ? '[aria-label="' + o.promo + '"]' : '')); await pause(page, 60); continue; }
+    if (x.promo) { await choisirPromo(j, o.promo); await pause(page, 60); continue; }
     if (x.bloque || x.fini) { await pause(page, 60); continue; }
     var cle = x.type + ':' + x.manche;
     if (o.erreur && x.faux && /^(tactique|special|mat2)/.test(x.cle) && !vu['f' + x.cle]) { vu['f' + x.cle] = 1; await jouerCoup(j, x.faux, x.sel); await pause(page, 300); if (o.chaque) await o.chaque(x, 'aide'); await pause(page, 3900); continue; }
@@ -233,7 +235,7 @@ function mesurer(page) {
     // typographie : pas d'espace ordinaire avant ! ? : ; » ni après «, pas d'apostrophe droite
     tous('#bulle, .carton, .panneau, #compteurs, #num').forEach(function (el) {
       var t = el.innerText || '';
-      if (/ [!?:;»]|« |'/.test(t)) pb.push('typographie : « ' + t.replace(/\s+/g, function (s) { return s.indexOf('\u00a0') >= 0 || s.indexOf('\u202f') >= 0 ? '⍽' : ' '; }).slice(0, 80) + ' »');
+      if (!(window.Langues && Langues.active) && / [!?:;»]|« |'/.test(t)) pb.push('typographie : « ' + t.replace(/\s+/g, function (s) { return s.indexOf('\u00a0') >= 0 || s.indexOf('\u202f') >= 0 ? '⍽' : ' '; }).slice(0, 80) + ' »');
     });
     return pb;
   }, MIN);
@@ -624,7 +626,7 @@ scene('règles de la vraie partie', async function (nav, base) {
   await poser('8/4P1k1/8/8/8/8/P7/4K3 w - - 0 1'); await toucherCase(j, caseNom('e7')); await toucherCase(j, caseNom('e8')); await pause(page, 300);
   ok(await page.locator('#promoChoix button').count() === 4, 'promotion : quatre pièces au choix');
   await controler(j, 'partie promotion');
-  await toucher(j, '#promoChoix button[aria-label="le cavalier"]'); await pause(page, 200);
+  await choisirPromo(j, 'le cavalier'); await pause(page, 200);
   ok(await lire('e8') === 'N', 'promotion en cavalier : le pion devient un cavalier');
   await attendreLibre(page);
   // une pièce clouée ne bouge pas, et l'aide dit pourquoi

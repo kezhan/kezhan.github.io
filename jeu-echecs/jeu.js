@@ -62,7 +62,7 @@
   var parole = !!(window.speechSynthesis && window.SpeechSynthesisUtterance), voix = null, voixFr = true;
   function choisirVoix() {
     try {
-      var toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return /^fr/i.test(x.lang); });
+      var l = window.Langues && Langues.active ? Langues.langue : 'fr', toutes = speechSynthesis.getVoices() || [], v = toutes.filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === l; });      // la voix de la langue choisie : langues.js traduit ce qui se dit
       voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
       voixFr = !toutes.length || !!voix;
     } catch (e) { voix = null; }
