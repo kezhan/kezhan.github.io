@@ -112,7 +112,7 @@
     taire(); parler(texte);
   }
   function parler(texte, fin) {
-    try { const u = new SpeechSynthesisUtterance(oral(texte)); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = petit() ? .88 : .96; u.pitch = 1.1; if (fin) u.onend = fin; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    try { const u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(texte.replace(/<t[hd]><\/t[hd]>/g, '').replace(/\.?<\/t[hd]>/g, '. ').replace(/(J\.-C\.|[!?…])\.$/, '$1'), oral(texte)) : oral(texte)); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = petit() ? .88 : .96; u.pitch = 1.1; if (fin) u.onend = fin; speechSynthesis.speak(u); } catch (e) { /* rien */ }
   }
   // Plusieurs phrases à la suite ; chaque réponse s'éclaire pendant qu'on la lit. liste : [{ t: texte, e: élément ou rien }]
   function direSuite(liste) {

@@ -244,7 +244,7 @@ JEUX.fabrique = function (def) {
           bulle('Bravo ! ' + nom(q) + ' ' + est(m.cible, q) + ' : ' + signe(m.cible, q) + '.', { ton: 'bon', suite: suite });
         } else {
           $('.rangee[data-r="' + manque[0] + '"]').classList.add('regarde'); sons.doux();
-          bulle('Presque ! Regarde ' + manque[2] + '. Sur un visage ' + MOTS[m.cible].visage + ', ' + DATA.PARTS[m.cible][manque[0]] + '.', { ton: 'doux' });
+          bulle('Presque ! Regarde ' + manque[2] + '. Sur un visage ' + MOTS[m.cible].visage + ', ' + (DATA.PARTS[m.cible][manque[0]] + '.').replace('!.', '!'), { ton: 'doux' });
         }
       });
     });
