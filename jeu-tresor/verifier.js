@@ -237,6 +237,7 @@ var CONTROLES = {
 
 // ---------- les données elles-mêmes ----------
 console.log('Les mots et les dessins');
+Object.keys(D.motsCodes).forEach(function (l) { dire(D.motsCodes[l].length === D.motsCodes.fr.length && D.motsCodes[l].every(function (g) { return g.length === 4 && g.every(function (m, i) { return /^[A-Z]{5,6}$/.test(m) && m[0] === g[0][0] && m.length === g[0].length && g.indexOf(m) === i; }); }), 'message codé, mots « ' + l + ' » : quatre mots différents, de même longueur et de même début'); });
 dire(Object.keys(D.symboles).sort().join() === C.SYMS.slice().sort().join() && X.symboles.slice().sort().join() === C.SYMS.slice().sort().join(), 'chaque symbole a un nom et un dessin');
 dire(C.COMPTABLES.every(function (s) { return D.symboles[s] && D.symboles[s].pl; }), 'les symboles à compter ont un pluriel');
 dire(Object.keys(D.objets).sort().join() === C.OBJETS.slice().sort().join() && X.objets.slice().sort().join() === C.OBJETS.slice().sort().join(), 'chaque objet du camp a un nom, une vue de face et une vue d’en haut');
