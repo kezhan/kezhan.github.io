@@ -628,5 +628,10 @@ Langues.textes('en', 'jeu-3d-globe', {
   "France": "France",
   "← Jeux": "← Games",
   "Asie": "Asia",
-  "Europe": "Europe"
+  "Europe": "Europe",
+  "30° N, 60° O": "30° N, 60° W",
+  "34° S, 151° O": "34° S, 151° W",
+  "41° N, 74° O": "41° N, 74° W",
+  "45° N, 90° O": "45° N, 90° W",
+  "74° N, 41° O": "74° N, 41° W"
 }, {"css":"html #retour { padding: 0 calc(var(--u) * .8); }","pareil":["Europe","Le Caire : ?","La Nouvelle-Orléans : ?","Rio de Janeiro"],"composes":["°","^\\d+ h$"],"prononcer":{"° N":" degrees north","° S":" degrees south","° E":" degrees east","° W":" degrees west","°":" degrees"," × ":" times "," ÷ ":" divided by "," − ":" minus "}});
