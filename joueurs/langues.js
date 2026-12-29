@@ -7,8 +7,8 @@
   'use strict';
   if (W.Langues) return;
   var D = document, L = W.LANGUES || { langues: {}, pages: {}, fichiers: {} }, ICI = D.currentScript ? D.currentScript.src.replace(/langues\.js.*$/, '') : '../joueurs/', J = W.Joueurs;
-  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [];
-  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
+  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [], lecteurs = [];
+  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00f6\u00f8-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
   var MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), JOURS = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
   var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
 
@@ -79,7 +79,7 @@
   function textes(l, nom, mots, plus) {
     if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
-    Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); });
+    Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); }); if (typeof plus.lire === 'function') lecteurs.push(plus.lire);      // « lire » : une fonction, pour ce qu'un simple remplacement ne sait pas mettre en mots (3/4, x²)
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }
     if (attendus && !--attendus) commencer(); else if (actif) traiter(D.documentElement);
   }
@@ -191,7 +191,7 @@
     s.speak = function (u) {
       if (!/^(fr|$)/i.test(u.lang || '')) return o.call(s, u); var r = parole(u.text); if (r === null) { noter('voix', u.text); return o.call(s, u); } if (W.LANGUE_JOURNAL || propre(u.text) in gardes && LETTRES.test(u.text)) return o.call(s, u);      // un robot compare ce qu'il entend avec le français des boutons ; un mot français gardé se dit en français
       if (!fiche.voix) { setTimeout(function () { try { u.dispatchEvent(new Event('end')); } catch (e) { if (u.onend) u.onend({}); } }, 0); return; }      // une langue sans bonne voix : jamais celle de l'appareil
-      u.text = mets(mets(r, prononcer), Object.keys(fiche.dit || {}).map(function (k) { return [k, fiche.dit[k]]; })); u.lang = fiche.voix; try { u.voice = voixDe(fiche.voix, s); } catch (e) { /* l'appareil choisira */ } return o.call(s, u);
+      u.text = mets(mets(lecteurs.reduce(function (t, f) { return f(t); }, r), prononcer), Object.keys(fiche.dit || {}).map(function (k) { return [k, fiche.dit[k]]; })); u.lang = fiche.voix; try { u.voice = voixDe(fiche.voix, s); } catch (e) { /* l'appareil choisira */ } return o.call(s, u);
     };
   }
 

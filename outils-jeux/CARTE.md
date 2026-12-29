@@ -167,7 +167,7 @@
 
 ## Sortir
 
-- `jeu-ville` (Histoire et géographie) Se repérer dans une vraie ville avec un plan, et répondre aux défis des passants. Au-delà du programme.
+- `jeu-ville` (Histoire et géographie) Se repérer dans une vraie ville avec un plan, et répondre aux défis des passants.
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
