@@ -1,0 +1,108 @@
+/* The Parthenon built from its measures (mesures.js): fluted columns, blocks, walls, roof. One material for the whole temple; its settings (matiere().regles) change it at once:
+ *   bosse: how many times the true curves are enlarged (1: true) ; peint: 0 bare marble, 1 painted ; neuf: 0 worn, 1 new ; lampe: 0 day, 1 the lamp that makes the old blue shine.
+ * Colours: only where traces were found (triglyphs, mutules, band under the metopes ; red behind and between). See outils-jeux/sources.md. */
+import { THREE, V, alea } from '../joueurs/promenade3d.js?v=9';
+const P = window.Mesures, { sin, cos, PI, abs, max, min, hypot, floor } = Math, sg = Math.sign;
+export function matiere() {
+  const regles = { bosse: { value: 1 }, peint: { value: 0 }, neuf: { value: 0 }, lampe: { value: 0 } }, m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .82, metalness: 0 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uBosse: regles.bosse, uPeint: regles.peint, uNeuf: regles.neuf, uLampe: regles.lampe });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+attribute vec3 aK; varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; varying float vS; uniform float uBosse;
+vec3 courbe(vec3 p){ if (abs(p.x) > 40. || abs(p.z) > 21.) return vec3(0.); float a = max(-.2, 1. - p.x * p.x / 1207.6), b = max(-.2, 1. - p.z * p.z / 238.4), h = max(0., p.y - 1.6) / 10.43; float f = smoothstep(0., 1.6, p.y); vec3 d = vec3(0., (.103 * a + .06 * b) * f, 0.); d.x = -sign(p.x) * .07 * h * smoothstep(.8, .95, abs(p.x) / 34.75); d.z = -sign(p.z) * .07 * h * smoothstep(.75, .9, abs(p.z) / 15.44); return d * uBosse; }`)
+      .replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.); vK = aK; vS = aK.x; vNo = normal;
+#ifdef USE_INSTANCING
+mvPosition = instanceMatrix * mvPosition; vS = fract(sin(dot(instanceMatrix[3].xz, vec2(12.99, 78.23))) * 437.5);
+#endif
+mvPosition = modelMatrix * mvPosition; vW = mvPosition.xyz; vM = uv; mvPosition.xyz += courbe(mvPosition.xyz); mvPosition = viewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vK; varying vec3 vW; varying vec2 vM; varying vec3 vNo; varying float vS; uniform float uPeint, uNeuf, uLampe;
+float ha(vec2 p){ p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); } float br(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ha(i), ha(i+vec2(1,0)), f.x), mix(ha(i+vec2(0,1)), ha(i+vec2(1,1)), f.x), f.y); } float fb(vec2 p){ return br(p) * .5 + br(p * 2.1 + 7.) * .27 + br(p * 4.3 + 3.) * .15 + br(p * 8.7) * .08; }
+float trait(float v, float e){ float w = fwidth(v) + 1e-4, d = abs(fract(v + .5) - .5); return (1. - smoothstep(e, e + w * 1.2, d)) * clamp(e * 3. / w, 0., 1.); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float relief = 0.; { vec2 q = abs(vNo.y) > .7 ? vW.xz : abs(vNo.x) > abs(vNo.z) ? vW.zy : vW.xy; float k = vK.y, use = 1. - uNeuf, loin = exp(-length(fwidth(q)) * 9.), graine = vS, joint = 0.;
+if (k > .5 && k < 1.5) { float r = floor(vM.y / .525), c = vM.x / 1.22 + .5 * mod(r, 2.); graine = ha(vec2(floor(c), r) + 3.); joint = max(trait(vM.y / .525, .012), trait(c, .006)); }       // a wall: rows of blocks
+else if (k > 1.5 && k < 2.5) { float r = (vW.y - 1.6) / .95 + vS * .6; graine = ha(vec2(floor(r) + 1., vS * 91.)); joint = trait(r, .008); }      // a column: drums on top of each other
+else if (k > 2.5 && k < 3.5) { joint = max(trait(vM.x / .67, .09) * .8, trait(vM.y / .72, .03)); graine = ha(floor(vM / vec2(.67, .72))); }      // marble tiles
+else if (k > 3.5 && k < 4.5) { vec2 u = vW.xz / vec2(1.22, 1.22); graine = ha(floor(u) + 5.); joint = max(trait(u.x, .008), trait(u.y, .008)); }      // the floor
+float n = fb(q * .55 + graine * 17.), f = fb(q * 5. + graine * 9.), coule = fb(vec2(q.x * 2.6, q.y * .16) + graine * 3.);
+vec3 miel = vec3(.79, .60, .385), creme = vec3(.86, .735, .56), gris = vec3(.50, .465, .41), blanc = vec3(.91, .87, .79), c = mix(creme, miel, smoothstep(.32, .68, n * .75 + graine * .3)); c = mix(c, gris, smoothstep(.56, .82, coule) * .42 * (abs(vNo.y) < .5 ? 1. : .55)); if (graine > .86) c = mix(c, blanc, .82); c *= .9 + .22 * f;
+float creux = smoothstep(.60, .74, fb(q * vec2(1.7, 2.3) + graine * 31.)) * (k > 1.5 && k < 2.5 ? 1. : .6) * use; c = mix(c, c * vec3(.80, .73, .64), creux); relief = creux; 
+vec3 frais = mix(vec3(.86, .80, .69), vec3(.90, .855, .77), n) * (.96 + .08 * f); c = mix(c, frais, uNeuf); c *= 1. - joint * mix(.55, .24, uNeuf) * (k > 2.5 && k < 3.5 ? .7 : 1.);
+float pe = vK.z; if (pe > .5) { vec3 t = pe < 1.5 ? vec3(.035, .11, .40) : pe < 2.5 ? vec3(.42, .045, .03) : vec3(.62, .36, .06); c = mix(c, t * (.88 + .24 * f), uPeint); }
+if (uLampe > 0.) { float g = pe > .5 && pe < 1.5 ? .55 + .75 * smoothstep(.35, .62, fb(q * 3.1)) : 0.; c = mix(c, c * vec3(.10, .035, .05), uLampe); totalEmissiveRadiance += vec3(.92, .97, 1.) * g * uLampe; }
+diffuseColor.rgb = c; }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); float hx = dFdx(relief), hy = dFdy(relief); vec3 r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); normal = normalize(abs(det) * normal + sign(det) * .035 * (hx * r1 + hy * r2)); }');
+  };
+  return { m, regles };
+}
+
+/* a heap of faces: position, normal, place in metres, and k = [seed, kind, paint] ; one drawing for all */
+export function tas() {
+  const p = [], n = [], u = [], k = [], T = { face(a, b, c, d, uv, K) { const e = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), f = V(c[0] - a[0], c[1] - a[1], c[2] - a[2]), no = e.cross(f).normalize(); for (const [q, w] of [[a, 0], [b, 1], [c, 2], [a, 0], [c, 2], [d, 3]]) { p.push(...q); n.push(no.x, no.y, no.z); u.push(...uv[w]); k.push(...K); } },
+    tri(a, b, c, K) { const e = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), f = V(c[0] - a[0], c[1] - a[1], c[2] - a[2]), no = e.cross(f).normalize(); for (const q of [a, b, c]) { p.push(...q); n.push(no.x, no.y, no.z); u.push(q[0], q[1]); k.push(...K); } },
+    /* a block ; kind 0 marble, 1 wall, 4 floor ; paint 1 blue, 2 red, 3 gold ; paints: that colour on one side only (« dessous ») */
+    bloc(x0, y0, z0, x1, y1, z1, kind = 0, paint = 0, seed = alea(), dessous) { if (x0 > x1) [x0, x1] = [x1, x0]; if (z0 > z1) [z0, z1] = [z1, z0]; if (y0 > y1) [y0, y1] = [y1, y0]; const K = [seed, kind, paint], g = (a, b, c, d, w, h, ou, y, q = K) => T.face(a, b, c, d, [[ou, y], [ou + w, y], [ou + w, y + h], [ou, y + h]], q), X = x1 - x0, Y = y1 - y0, Z = z1 - z0;
+      g([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], X, Y, x0, y0); g([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], X, Y, -x1, y0); g([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], Z, Y, -z1, y0); g([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], Z, Y, z0, y0); g([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], X, Z, x0, -z1); g([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], X, Z, x0, z0, dessous ? [seed, kind, dessous] : K); return T; },
+    ajoute(g, x, y, z, seed, h = 1) { const a = g.attributes, N = a.position.count, ix = g.index; const l = ix ? ix.array : null, c = l ? l.length : N; for (let q = 0; q < c; q++) { const i = l ? l[q] : q; p.push(a.position.getX(i) + x, a.position.getY(i) * h + y, a.position.getZ(i) + z); n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); u.push(a.uv.getX(i), a.uv.getY(i)); k.push(seed, a.aK.getY(i), a.aK.getZ(i)); } return T; },
+    geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 3)); return g; } }; return T;
+}
+
+/* a Doric column, foot at 0: twenty flutes with sharp edges, a slight swelling (entasis, 17 mm), then the cushion and the square slab. coupe: broken at that height */
+export function colonne(H, R0, R1, coupe, fin = 4, cannelures = P.CANNELURES, chapiteau = true) {
+  const T = [], N = [], U = [], K = [], tete = chapiteau ? .86 * H / P.HAUT : 0, F = H - tete, haut = coupe || F, tours = coupe ? 4 : 7, tout = cannelures * fin, ray = y => R0 + (R1 - R0) * y / F + .017 * sin(PI * y / F), I = [];
+  for (let j = 0; j <= tours; j++) { const y0 = haut * j / tours; for (let i = 0; i < tout; i++) for (let c = 0; c < 2; c++) { const t = c ? (i + 1) / fin : i / fin, u = t - floor(i / fin), a = t / cannelures * 2 * PI, y = coupe && j === tours ? y0 + .35 * sin(a * 2 + coupe) + .22 * sin(a * 5) : y0, R = ray(min(y, F)), pr = R * .078, r = R * cos(PI / cannelures * .0) - pr * Math.sqrt(max(0, 1 - (2 * u - 1) ** 2)) * 1; T.push(r * cos(a), y, -r * sin(a));
+    const e = .02, r2 = q => R - pr * Math.sqrt(max(0, 1 - (2 * q - 1) ** 2)), ua = max(.04, min(.96, u)), da = e / cannelures * 2 * PI, dr = (r2(min(.999, ua + e / 2)) - r2(max(.001, ua - e / 2))) / da, nx = cos(a), nz = -sin(a), tx = -sin(a), tz = -cos(a), v = V(nx * R - tx * dr, (R0 - R1) / F * R, nz * R - tz * dr).normalize(); N.push(v.x, v.y, v.z); U.push(t, y); K.push(0, 2, 0); } }
+  const w = tout * 2; for (let j = 0; j < tours; j++) for (let i = 0; i < tout; i++) { const a = j * w + i * 2, b = a + 1; I.push(a, b, b + w, a, b + w, a + w); }
+  const anneau = l => { const s = 40, d = T.length / 3; l.forEach(([y, r], j) => { for (let i = 0; i <= s; i++) { const a = i / s * 2 * PI; T.push(r * cos(a), y, -r * sin(a)); const q = l[min(l.length - 1, j + 1)], o = l[max(0, j - 1)], v = V(cos(a) * (q[0] - o[0]), -(q[1] - o[1]), -sin(a) * (q[0] - o[0])).normalize(); N.push(v.x, v.y, v.z); U.push(a * r, y); K.push(0, 0, 0); } }); for (let j = 0; j < l.length - 1; j++) for (let i = 0; i < s; i++) { const a = d + j * (s + 1) + i, b = a + s + 1; I.push(a, a + 1, b + 1, a, b + 1, b); } };
+  const plat = (y, r) => { const d = T.length / 3; T.push(0, y, 0); N.push(0, 1, 0); U.push(0, 0); K.push(0, 0, 0); for (let i = 0; i <= 40; i++) { const a = i / 40 * 2 * PI; T.push(r * cos(a), y + (coupe ? .35 * sin(a * 2 + coupe) + .22 * sin(a * 5) : 0), -r * sin(a)); N.push(0, 1, 0); U.push(cos(a), sin(a)); K.push(0, 0, 0); if (i) I.push(d, d + i, d + i + 1); } };
+  if (coupe) plat(coupe, ray(coupe) * .97); else if (chapiteau) { const e = tete / 2, W = R0 * 1.06; anneau([[F - .04, R1 + .015], [F, R1 + .03], [F + .03, R1 + .045], [F + e * .45, R1 + (W - R1) * .62], [F + e * .8, R1 + (W - R1) * .93], [F + e, W * .99]]); const b = tas().bloc(-W, F + e, -W, W, H, W), g = b.geo(), d = T.length / 3; for (const [q, s] of [['position', T], ['normal', N], ['uv', U], ['aK', K]]) s.push(...g.attributes[q].array); for (let i = 0; i < g.attributes.position.count; i++) I.push(d + i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); return g;
+}
+
+/* one side of the temple: cote N, S (along x), E, O (along z) ; pt(along, outwards) → [x, z] */
+const COTE = { N: (t, o) => [t, -o], S: (t, o) => [t, o], E: (t, o) => [o, t], O: (t, o) => [-o, t] };
+function entablement(T, cote, a, b, use) {
+  const long = cote === 'N' || cote === 'S', axe = long ? P.Z[7] : P.X[16], ext = axe + .885, y0 = P.SUR, y1 = y0 + P.ARCHI, y2 = y1 + P.FRISE, y3 = P.TOIT, bout = (long ? P.X[16] : P.Z[7]) + .885, m = COTE[cote], bl = (t0, t1, o0, o1, h0, h1, kind, paint, seed, d) => { const p = m(t0, o0), q = m(t1, o1); T.bloc(p[0], h0, p[1], q[0], h1, q[1], kind, paint, seed, d); };
+  // architrave: one beam from column to column, three beams thick ; a band on top
+  const L = (long ? P.X : P.Z).filter(t => t > a - .1 && t < b + .1), C = [a, ...L.filter(t => t > a + 1 && t < b - 1), b]; for (let i = 0; i < C.length - 1; i++) { const s = alea(); bl(C[i] + .006, C[i + 1] - .006, ext - 1.77, ext, y0, y1 - .13, 0, 0, s); } bl(a, b, ext - .4, ext + .07, y1 - .13, y1, 0, 1, .4);
+  // frieze: a triglyph above each column and each gap, plain slabs between them (the carved ones are shown in photos)
+  bl(a, b, ext - 1.7, ext - .28, y1, y2, 0, 0, .3); const A = long ? P.X : P.Z, tr = []; for (let i = 0; i < A.length; i++) { const c = i === 0 ? -bout + .4225 : i === A.length - 1 ? bout - .4225 : A[i]; if (i) tr.push((tr[tr.length - 1] + c) / 2); tr.push(c); } const vus = tr.filter(t => t > a + .3 && t < b - .3);
+  vus.forEach((t, i) => { const s = alea(); bl(t - .4225, t + .4225, ext - .3, ext - .05, y1, y2 - .12, 0, 1, s); for (const q of [-1, 0, 1]) bl(t + q * .29 - .1, t + q * .29 + .1, ext - .06, ext + .03, y1, y2 - .14, 0, 1, s); bl(t - .4225, t + .4225, ext - .3, ext + .045, y2 - .14, y2, 0, 1, s); bl(t - .4225, t + .4225, ext, ext + .06, y1 - .2, y1 - .13, 0, 1, s); for (let g = 0; g < 6; g++) bl(t - .39 + g * .14, t - .31 + g * .14, ext + .005, ext + .05, y1 - .245, y1 - .2, 0, 0, s);
+    if (i < vus.length - 1 && vus[i + 1] - t < 2.6) { const n = vus[i + 1]; bl(t + .4225, n - .4225, ext - .3, ext - .1 - (use ? .06 * alea() : 0), y1, y2 - .1, 0, 2, alea()); bl(t + .4225, n - .4225, ext - .3, ext + .01, y2 - .1, y2, 0, 0, .5); } });
+  // cornice, red underneath, with its blue slabs
+  for (let t = a; t < b - .01; t += 2.148) { if (use && alea() < .05) continue; const f = min(b, t + 2.148), e = t === a && !long ? .72 : 0, e2 = f === b && !long ? .72 : 0; bl(t - e + .004, f + e2 - .004, ext - 1.2, ext + .72 - (use && alea() < .3 ? alea() * .16 : 0), y2 + .1, y3, 0, 0, alea(), 2); } bl(a, b, ext - 1.2, ext + .06, y2, y2 + .1, 0, 0, .6);
+  vus.forEach((t, i) => { for (const c of i < vus.length - 1 ? [t, (t + vus[i + 1]) / 2] : [t]) if (c < b - .3) bl(c - .4, c + .4, ext + .08, ext + .66, y2 + .035, y2 + .1, 0, 1, .4); });
+}
+/* the gable: a = [from, to] along the front, in metres from the middle ; whole or only its corners */
+function fronton(T, cote, morceaux) {
+  const s = cote === 'E' ? 1 : -1, ext = P.X[16] + .885, pe = Math.tan(P.PENTE * PI / 180), W = P.Z[7] + .885 + .72, h = z => max(0, (W - abs(z)) * pe), y = P.TOIT; for (const [a, b, plein] of morceaux) { const n = Math.ceil((b - a) / 1.5); for (let i = 0; i < n; i++) { const z0 = a + (b - a) * i / n, z1 = a + (b - a) * (i + 1) / n, sd = alea(), K = [sd, 0, 0], mur = plein === undefined ? 1 : plein, H0 = h(z0) * mur, H1 = h(z1) * mur, x0 = s * (ext - .75), x1 = s * (ext - .12), q = (p0, p1, p2, p3, k = K) => { const l = s > 0 ? [p0, p1, p2, p3] : [p1, p0, p3, p2]; T.face(...l, [[z0, 0], [z1, 0], [z1, 1], [z0, 1]], k); };
+      q([x1, y, z1], [x1, y, z0], [x1, y + H0, z0], [x1, y + H1, z1]); q([x0, y, z0], [x0, y, z1], [x0, y + H1, z1], [x0, y + H0, z0]); q([x1, y + H1, z1], [x1, y + H0, z0], [x0, y + H0, z0], [x0, y + H1, z1]);
+      if (mur < 1) continue; const e0 = s * (ext + .72), e1 = s * (ext - 1), g = .62; q([e0, y + H1, z1], [e0, y + H0, z0], [e0, y + H0 + g, z0], [e0, y + H1 + g, z1]); q([e1, y + H0, z0], [e1, y + H1, z1], [e1, y + H1 + g, z1], [e1, y + H0 + g, z0]); q([e0, y + H1 + g, z1], [e0, y + H0 + g, z0], [e1, y + H0 + g, z0], [e1, y + H1 + g, z1]); q([e0, y + H0, z0], [e0, y + H1, z1], [e1, y + H1, z1], [e1, y + H0, z0], [sd, 0, 2]); }
+    for (const [z, d] of [[a, -1], [b, 1]]) { const H = h(z); if (H > .2 || true) { const l = [[s * (ext - 1), y, z], [s * (ext + .5), y, z], [s * (ext + .72), y + H + .62, z], [s * (ext - 1), y + H + .62, z]]; T.face(...(d * s > 0 ? l.reverse() : l), [[0, 0], [1, 0], [1, 1], [0, 1]], [alea(), 0, 0]); } } }
+}
+function socle(T) {
+  let y = 0; for (const [d, h] of [[1.42, .52], [.72, .52], [0, .56]]) { const a = P.A + d, b = P.B + d, l = 1.75; for (let i = 0, n = Math.round(2 * a / l); i < n; i++) for (const s of [-1, 1]) T.bloc(-a + 2 * a * i / n + .004, y, s * (b - 1.7), -a + 2 * a * (i + 1) / n - .004, y + h, s * b, 0, 0); for (let i = 0, n = Math.round(2 * (b - 1.7) / l); i < n; i++) for (const s of [-1, 1]) T.bloc(s * (a - 1.7), y, -(b - 1.7) + 2 * (b - 1.7) * i / n + .004, s * a, y + h, -(b - 1.7) + 2 * (b - 1.7) * (i + 1) / n - .004, 0, 0); y += h; }
+  const dalles = (x0, z0, x1, z1, y, h) => { const nx = Math.ceil((x1 - x0) / 5), nz = Math.ceil((z1 - z0) / 5); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) T.bloc(x0 + (x1 - x0) * i / nx, y - h, z0 + (z1 - z0) * j / nz, x0 + (x1 - x0) * (i + 1) / nx, y, z0 + (z1 - z0) * (j + 1) / nz, 4); };
+  dalles(-P.A + 1.6, -P.B + 1.6, P.A - 1.6, P.B - 1.6, 1.6, .3); dalles(-30.05, -11.2, 30.05, 11.2, 1.95, .35); dalles(-29.65, -10.8, 29.65, 10.8, 2.3, .35);
+}
+const mur = (T, [x0, z0, x1, z1, y0, y1]) => T.bloc(x0, y0, z0, x1, y1, z1, 1);
+function instances(g, m, l) { const o = new THREE.InstancedMesh(g, m, l.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = V(0, 1, 0); l.forEach(([x, y, z, k = 1, h = 1], i) => { M.compose(V(x, y, z), q.setFromAxisAngle(Y, i * PI / 2), V(k, h, k)); o.setMatrixAt(i, M); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return o; }
+const maille = (T, m) => { const o = new THREE.Mesh(T.geo(), m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return o; };
+
+/* the whole of it: ruine (today) and entier (when it was new) are two groups ; only one is shown */
+export function temple(m, fin) {
+  const G = colonne(P.HAUT, P.BAS / 2, P.TOP / 2, 0, fin), Gp = colonne(10.08, .825, .63, 0, max(2, fin - 1)), coin = c => abs(c[0]) > 33 && abs(c[1]) > 14 ? 1.02 : 1, ruine = new THREE.Group(), entier = new THREE.Group(), commun = new THREE.Group(), S = tas(); socle(S); commun.add(maille(S, m));
+  const debout = P.COLONNES.filter(c => !c[2]), po = P.PORCHE.filter(c => !c[2]); commun.add(instances(G, m, debout.map(c => [c[0], P.SOCLE, c[1], coin(c)])), instances(Gp, m, po.map(c => [c[0], P.NAOS, c[1]])));
+  // today
+  const R = tas(); P.COLONNES.forEach(c => { if (c[2]) R.ajoute(colonne(P.HAUT, P.BAS / 2, P.TOP / 2, c[2], fin), c[0], P.SOCLE, c[1], alea()); }); P.PORCHE.forEach(c => { if (c[2]) R.ajoute(colonne(10.08, .825, .63, c[2], fin), c[0], P.NAOS, c[1], alea()); }); P.MURS.forEach(q => mur(R, q)); const bx = P.X[16] + .885, bz = P.Z[7] + .885;
+  entablement(R, 'O', -bz, bz, 1); entablement(R, 'E', -bz, bz, 1); entablement(R, 'N', -bx, bx, 1); entablement(R, 'S', -bx, -4.4, 1); entablement(R, 'S', 17.3, bx, 1); fronton(R, 'O', [[-16.05, -9.2], [-9.2, 9.5, .42], [9.5, 16.05]]); fronton(R, 'E', [[-16.05, -10.2], [8.2, 16.05]]);
+  const porche = (T, x) => { for (let i = 0; i < 5; i++) T.bloc(x - .85, 12.38, P.PORCHE[i * 2][1] + (i ? .005 : -1), x + .85, 13.6, P.PORCHE[i * 2 + 2][1] + (i === 4 ? 1 : -.005), 0); T.bloc(x - .8, 13.6, -11.1, x + .8, 14.62, 11.1, 0, 0); T.bloc(x - .95, 14.62, -11.3, x + .95, 14.85, 11.3, 0, 0); }; porche(R, -29.3); R.bloc(-24.3, 12.3, -10.8, -21.8, 14.6, 10.8, 1); R.bloc(-28.4, 12.38, -10.8, -24.3, 14.6, -9.7, 0); R.bloc(-28.4, 12.38, 9.7, -24.3, 14.6, 10.8, 0); ruine.add(maille(R, m));
+  // when it was whole
+  const E = tas(); P.COLONNES.forEach(c => { if (c[2]) E.ajoute(G, c[0], P.SOCLE, c[1], alea()); }); P.PORCHE.forEach(c => { if (c[2]) E.ajoute(Gp, c[0], P.NAOS, c[1], alea()); }); P.ENTIERS.forEach(q => mur(E, q)); entablement(E, 'O', -bz, bz); entablement(E, 'E', -bz, bz); entablement(E, 'N', -bx, bx); entablement(E, 'S', -bx, bx); fronton(E, 'O', [[-16.07, 0], [0, 16.07]]); fronton(E, 'E', [[-16.07, 0], [0, 16.07]]); porche(E, -29.3); porche(E, 29.3); for (const z of [-10.8, 9.7]) E.bloc(-28.4, 12.5, z, 28.4, 14.85, z + 1.1, 0);
+  const pe = Math.tan(P.PENTE * PI / 180), W = 16.1, y = P.TOIT + .62, r = y + W * pe, a = 34.4; for (const s of [-1, 1]) { const l = [[-a, y, s * W], [a, y, s * W], [a, r, 0], [-a, r, 0]], uv = [[-a, 0], [a, 0], [a, 16.6], [-a, 16.6]]; E.face(...(s > 0 ? l : [l[1], l[0], l[3], l[2]]), s > 0 ? uv : [uv[1], uv[0], uv[3], uv[2]], [.4, 3, 0]); const b = l.map(q => [q[0], q[1] - .5, q[2]]); E.face(...(s > 0 ? [b[1], b[0], b[3], b[2]] : b), uv, [.4, 0, 0]); E.bloc(-a, P.TOIT, s * (W - .5), a, y, s * W, 0); }
+  const g1 = colonne(5.6, .5, .4, 0, 2, 16), g2 = colonne(3.6, .37, .3, 0, 2, 16), dans = P.DEDANS; entier.add(instances(g1, m, dans.map(c => [c[0], P.NAOS, c[1]])), instances(g2, m, dans.map(c => [c[0], P.NAOS + 6.1, c[1]])), instances(colonne(11.9, .62, .52, 0, 2, 24), m, P.OUEST.map(c => [c[0], P.NAOS, c[1]]))); for (const [h, e] of [[P.NAOS + 5.6, .5], [P.NAOS + 9.7, .5]]) { for (const z of [-5.6, 5.6]) E.bloc(-4.7, h, z - .4, 22.2, h + e, z + .4, 0); E.bloc(-4.7, h, -5.2, -3.8, h + e, 5.2, 0); }
+  // ceilings: marble around, wood inside (its drawing is ours)
+  for (const s of [-1, 1]) for (let x = -33.4; x < 33; x += 2.148) E.bloc(x, 14.95, s * 11, x + .5, 15.3, s * 13.8, 0, 1); entier.add(maille(E, m)); const bois = tas(); for (const [x0, x1] of [[-21.8, -8.6], [-7.4, 22.2]]) { bois.bloc(x0, 14.75, -9.6, x1, 14.9, 9.6); for (let x = x0 + .8; x < x1; x += 2.2) bois.bloc(x, 14.3, -9.6, x + .45, 14.75, 9.6); for (const z of [-5.6, -1.9, 1.9, 5.6]) bois.bloc(x0, 14.4, z - .2, x1, 14.75, z + .2); } const mb = new THREE.Mesh(bois.geo(), new THREE.MeshLambertMaterial({ color: '#7b5231' })); mb.castShadow = true; entier.add(mb);
+  const plafond = new THREE.Mesh(new THREE.BoxGeometry(66, .1, 28), new THREE.MeshLambertMaterial({ color: '#cbbd9f' })); plafond.position.y = 15.32; plafond.castShadow = true; entier.add(plafond); entier.visible = false; return { commun, ruine, entier, G };
+}
