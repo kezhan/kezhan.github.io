@@ -6,7 +6,7 @@ function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
 var html = lire('index.html'), jeu = lire('jeu.js'), monde = lire('monde.js') + lire('temple.js') + lire('autour.js'), sec = lire('secrets.js'), commun = lire('../joueurs/secrets3d.js'), N = {}; S.LISTE.forEach(function (s) { N[s.id] = s.niveaux; });
 (html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^data:/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
 (jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
-((jeu + commun).match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok((html + jeu).indexOf('id="' + id + '"') > 0 || new RegExp("reglette\\('" + id + "'").test(jeu), 'élément absent : ' + id); });
+((jeu + commun).match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok((html + jeu + commun).indexOf('id="' + id + '"') > 0 || new RegExp("reglette\\('" + id + "'").test(jeu), 'élément absent : ' + id); });
 ok((jeu + monde).match(/promenade3d\.js\?v=\d+/g).every(function (v) { return html.indexOf(v) > 0; }) && html.indexOf(/secrets3d\.js\?v=\d+/.exec(jeu)[0]) > 0, 'mêmes versions du moteur');
 S.PHOTOS.forEach(function (p) { ok(fs.existsSync(path.join(D, 'images', p[0] + '.webp')) && /CC|domaine public/.test(p[2]), 'photo et licence : ' + p[0]); });
 // les colonnes

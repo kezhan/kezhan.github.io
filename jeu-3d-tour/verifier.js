@@ -5,7 +5,7 @@ var fs = require('fs'), path = require('path'), S = require('./secrets.js'), n =
 function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
 var html = lire('index.html'), jeu = lire('jeu.js') + lire('gestes-haut.js') + lire('derniers.js') + lire('paris.js') + lire('../joueurs/secrets3d.js'), monde = lire('monde.js') + lire('etages.js'), sec = lire('secrets.js'), R = Math.PI / 180;
 (html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^(data|https):/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
-(jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
+(jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])) || fs.existsSync(path.join(D, '../joueurs', u.split('?')[0])), 'module absent : ' + u); });
 (jeu.match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok(html.indexOf('id="' + id + '"') > 0 || jeu.indexOf('id="' + id + '"') > 0 || jeu.indexOf("glissiere('" + id + "'") > 0, 'élément absent : ' + id); });
 ok(html.indexOf("jeu.js?v=") > 0 && /monde\.js\?v=(\d+)/.exec(html)[1] === /monde\.js\?v=(\d+)/.exec(jeu)[1], 'même version de monde.js dans la page et dans le jeu');
 

@@ -1,0 +1,13 @@
+/* Ce qui est propre à Notre-Dame ; le reste : joueurs/secrets3d.css */
+.actes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; } .actes .gros { flex: 1 1 40%; padding: 4px 8px; font-size: 19px; } .actes .or { flex-basis: 100%; } .actes .gros:disabled { opacity: .55; } .actes [aria-pressed="true"] { background: #bfe3ff; }
+.trois { flex-wrap: nowrap; } .trois .gros { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.12; }
+#tics { min-height: 1.3em; margin: 0 0 6px; font-size: 21px; font-weight: 800; line-height: 1.2; color: #a04a12; }
+.croquis { display: block; width: 100%; height: min(17vh, 128px); margin-bottom: 6px; } .croquis text { font: 800 17px "Baloo 2", sans-serif; fill: #1d2340; }
+img.croquis { width: auto; max-width: 100%; margin: 0 auto 6px; border-radius: 14px; }
+.rosace { display: block; height: min(36vh, 270px); margin: 0 auto 6px; touch-action: manipulation; } .rosace [data-p] { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; } .rosace [data-p]:focus-visible { outline: none; stroke: #ff9d1c; stroke-width: 5; }
+.formes { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; } .formes button { flex: 1 1 0; max-width: 130px; min-height: 64px; padding: 4px; border: 3px solid #1d2340; border-radius: 16px; background: #fff6df; cursor: pointer; } .formes button.vu { background: #d9f0c8; } .formes svg { display: block; width: 100%; height: min(13vh, 92px); }
+.sources { grid-column: 1 / -1; font-size: 14px; font-weight: 500; } #page .plan > svg { height: auto; }
+.bouts { display: flex; flex-wrap: wrap; gap: 6px; } .bouts span { padding: 1px 10px; border-radius: 12px; background: #ece4d3; font-size: 16px; } .bouts .f { background: #ffe39a; }
+.dessine .trois { flex-wrap: wrap; } .dessine .gros { flex: 0 0 58px; } .dessine svg { width: 100%; max-height: 32vh; }
+@media (orientation: landscape) and (max-height: 560px) { .actes { gap: 6px; margin-bottom: 4px; } .actes .gros { min-height: 44px; font-size: 16px; } .regle { margin: 0; } #tics { font-size: 17px; margin-bottom: 3px; } #aide { margin-bottom: 0; padding: 4px 10px; font-size: 15px; line-height: 1.18; } .croquis { height: 13.5vh; margin-bottom: 2px; } .rosace { height: 46vh; margin-bottom: 3px; } .formes svg { height: 15vh; } .dessine svg { max-height: 24vh; } }
+#secret:has(#aide:not([hidden])) .croquis { height: 11vh; } @media (orientation: landscape) and (max-height: 560px) { #secret:has(#aide:not([hidden])) .croquis { display: none; } #secret:has(#aide:not([hidden])):has(#tics) #question { display: none; } }

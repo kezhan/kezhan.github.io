@@ -6,7 +6,7 @@ import { monde, voiture } from './monde.js?v=2';
 import { salle } from './salle.js?v=1';
 import { passant, moi } from './gens.js?v=1';
 import { foule } from '../joueurs/foule3d.js?v=1'; import { choisir as quiParle } from '../joueurs/rencontres.js?v=1';
-import { MAISONS, jeuxDe } from './maisons.js?v=8';
+import { MAISONS, jeuxDe } from './maisons.js?v=9';
 import { QUESTIONS, NOMS, RUE, ADULTES, COURSE, CHASSE, INDICES, TAXI, TROTTOIR } from './defis.js?v=1';
 import { conduite } from './conduite.js?v=1';
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random, round } = Math, $ = i => document.getElementById(i), J = window.Joueurs, Son = window.Son, tr = t => window.Langues && window.Langues.t ? window.Langues.t(t) : t;
