@@ -59,6 +59,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [C6](tickets/C6.md) Weather game: a tiny graph, and tapping everywhere wins
 - [GR39](tickets/GR39.md) Quasimodo at Notre-Dame deserves a real figure
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
