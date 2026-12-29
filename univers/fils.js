@@ -10,6 +10,26 @@
 (function (racine) {
   'use strict';
   var FILS = [
+    /* ---------- les cafés du chat et de ses amis, la ville ouverte ---------- */
+    ['s:doubler', 'j:jeu-argent', 'Sur l’échiquier, les grains doublent. À la banque, l’argent grossit plus doucement, mais ses intérêts en gagnent aussi : c’est la boule de neige.', ''],
+    ['s:proportion', 'j:jeu-argent', 'Un pourcentage est une part de quelque chose. Perds la moitié de tes pièces : il faudra doubler le reste pour tout retrouver.', ''],
+    ['j:jeu-argent', 'j:jeu-monnaie', 'Chez la pie, l’argent attend et change ; au marché, il passe de main en main. Il faut savoir compter dans les deux.', ''],
+    ['s:millefois', 'j:jeu-chances', 'Lance mille fois, et les surprises se rangent. Pour les trois portes aussi : joue longtemps, et changer gagne deux fois sur trois.', ''],
+    ['s:memoire', 'j:jeu-chances', 'La pièce ne se souvient de rien. Cinq piles de suite, ce n’est pas une main chaude : le hasard fait souvent des paquets.', ''],
+    ['j:jeu-chances', 'j:jeu-foire', 'Un gâteau pour deux anniversaires le même jour, mille lancers à la foire : on devine d’abord, puis on compte.', ''],
+    ['j:jeu-persuasion', 'j:jeu-philo', 'Le renard montre comment on nous souffle une réponse. Le jardin des questions laisse le temps de trouver la sienne.', ''],
+    ['j:jeu-persuasion', 'j:jeu-enquetes', 'Dix « oui » prouvent peu, un seul « non » apprend beaucoup. Une bonne enquête cherche donc aussi ce qui la contredit.', ''],
+    ['s:fondre', 'j:jeu-saveurs', 'L’eau bout quand ses bulles poussent plus fort que l’air. En haut d’une montagne, l’air appuie moins : les pâtes cuisent moins chaud.', ''],
+    ['s:diffusion', 'j:jeu-saveurs', 'La chaleur avance de couche en couche : pour une patate deux fois plus grosse, il lui faut quatre fois plus de temps.', ''],
+    ['s:montagne', 'j:jeu-saveurs', 'Au sommet, l’air est plus léger. Le grimpeur souffle plus vite, et le cuisinier attend ses pâtes plus longtemps.', ''],
+    ['s:horlogeplante', 'j:jeu-sommeil', 'Une plante garde l’heure dans le noir. Ta tête aussi, à peu près : chaque matin, la lumière du jour la remet à l’heure.', ''],
+    ['s:neurone', 'j:jeu-sommeil', 'Les cellules du cerveau se préviennent sans arrêt. Après une nuit trop courte, il y a des trous d’une seconde ou deux.', ''],
+    ['s:franges', 'j:jeu-quantique', 'Deux lumières peuvent faire du noir. Au café du chat, les électrons laissent les mêmes bandes, et pourtant ils arrivent un par un.', ''],
+    ['s:incertitude', 'j:jeu-quantique', 'Serre la lumière dans une fente très mince : elle s’étale. On ne peut pas fixer à la fois l’endroit et la direction.', ''],
+    ['s:polariseurs', 'j:jeu-quantique', 'Deux lunettes croisées, c’est tout noir. Glisse une troisième lunette au milieu : la lumière revient, car chaque verre la tourne.', ''],
+    ['f:plan', 'j:jeu-ville', 'Ta chambre vue par un oiseau, c’est un plan. Une ville aussi : à toi de retrouver la rue où tu marches.', ''],
+    ['j:jeu-ville', 'j:jeu-3d-tour', 'Dans la ville ouverte, on cherche son chemin entre les maisons. En haut de la tour, on voit d’un coup comment les rues se rejoignent.', ''],
+    ['j:jeu-ville', 'j:jeu-3d-luxembourg', 'Les rues de la ville ouverte et les lieux du Luxembourg viennent de vraies cartes : tu peux les reconnaître en te promenant.', ''],
     /* ---------- écrire, lire, la musique, la lumière et le vivant (E4) ---------- */
     ['s:vingtsix', 'h:alphabet', 'Une tête de bœuf est devenue un A : le dessin a perdu ses yeux, mais le signe sert encore dans presque tous nos mots.', ''],
     ['s:rebus', 'v:boeuf', 'La scie du rébus ne coupe rien, et le bœuf du A ne laboure plus : tous deux ont laissé leur corps et gardé un son.', ''],
