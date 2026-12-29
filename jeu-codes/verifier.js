@@ -183,5 +183,20 @@ Object.keys(D.enquetes).forEach(function (age) {
   dire(!fautes.length, 'séries 1 à ' + SERIES[age] + ' : une seule bonne réponse partout', fautes.slice(0, 5).join(' ; '));
   dire(pareils <= compares * 0.05, 'd’une série à la suivante, les exercices changent (' + pareils + ' identiques sur ' + compares + ')');
 });
+// les autres langues : chaque message traduit se code et se décode comme le français
+(function () {
+  var fs = require('fs'), path = require('path'), dossier = path.join(__dirname, '../joueurs/textes');
+  fs.readdirSync(dossier).forEach(function (l) {
+    var f = path.join(dossier, l, 'jeu-codes.js'), T = null, fautes = [], n = 0; if (!fs.existsSync(f)) return;
+    new Function('Langues', fs.readFileSync(f, 'utf8'))({ textes: function (a, b, mots) { T = mots; } });
+    ['7', '9'].forEach(function (age) { for (var s = 0; s < 6; s++) D.serie(age, s).forEach(function (q) { q.etapes.forEach(function (e) {
+      if (!e.clair) return; var fr = e.clair; n++; if (!T[fr] || e.mot && !T[e.mot]) { fautes.push(fr + ' : pas traduit'); return; }
+      e.clair = T[fr]; if (e.mot) e.mot = T[e.mot]; delete e.legende; e.dit = e.connu || e.dit; if (e.type === 'cesar') { if (e.connu && e.clair.indexOf(e.connu + ' ')) fautes.push(fr + ' : ne commence pas par ' + e.connu); return; }
+      var pb = controler(age, e, true); if (pb) fautes.push(e.clair + ' : ' + pb);
+    }); }); });
+    var k = Object.keys(T).filter(function (x) { return /^AZERTY/.test(x); })[0]; if (k && T[k].replace(/ /g, '').split('').sort().join('') !== 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') fautes.push('le clavier n’a pas les 26 lettres');
+    console.log('\n' + l); dire(!fautes.length, n + ' messages traduits se décodent', fautes.slice(0, 5).join(' ; '));
+  });
+})();
 console.log('\n' + (total - erreurs) + ' / ' + total + ' contrôles réussis' + (erreurs ? ' : ' + erreurs + ' à corriger' : ' : chaque étape de chaque série a une seule bonne réponse'));
 process.exit(erreurs ? 1 : 0);

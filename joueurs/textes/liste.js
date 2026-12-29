@@ -7,7 +7,9 @@ window.LANGUES = {
   pages: {
     en: {
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
+      "jeu-atelier-robot/": ["jeu-atelier-robot"],
       "jeu-chimie/": ["jeu-chimie"],
+      "jeu-codes/": ["jeu-codes"],
       "jeu-cristaux/": ["jeu-cristaux"],
       "jeu-histoires/": ["jeu-histoires"],
       "jeu-mythes/": ["jeu-mythes","jeux"],
@@ -29,7 +31,9 @@ window.LANGUES = {
       "creuser",
       "defis",
       "jeu-3d-cubes",
+      "jeu-atelier-robot",
       "jeu-chimie",
+      "jeu-codes",
       "jeu-cristaux",
       "jeu-histoires",
       "jeu-mythes",
