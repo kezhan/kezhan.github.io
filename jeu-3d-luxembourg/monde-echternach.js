@@ -15,7 +15,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     for (const k in LIEUX) { const r = reperes[k] = repere(); r.s.position.copy(signes[k]); r.s.position.y += 2.7; r.y = r.s.position.y; }
     const objets = [...C.objets, W.cache, ...W.rang, W.canard.g, W.piece.g, ...Object.values(reperes).map(r => r.s)];
     return { signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: .06, tangage: .06, premiere: { oeil: V(-150, 95, 190), regard: V(-40, 0, -30) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
-      recul: k => ({ denzelt: V(5, 0, 5), or: V(-5, 0, -2), eglise: V(-5, 0, -4), saute: V(3, 0, 5), saisons: V(2, 0, 6), pavillon: V(-3, 0, 6), riviere: V(-2, 0, 6) })[k],
+      recul: k => ({ denzelt: V(5, 0, 5), or: V(-5, 0, -2), eglise: V(-5, 0, -4), saute: V(3, 0, 5), saisons: V(2, 0, 6), pavillon: V(-5, 0, 2), riviere: V(-2, 0, 6) })[k],
       chemin: (a, b) => { return C.route(a[0], a[1], b[0], b[1]); }, borner: q => { if (q.y > 200 || libre(q.x, q.z)) return; const p = carte.proche(q.x, q.z); if (p) { q.x = p[0]; q.z = p[1]; } },
       obstacles: (q, dx, dz, p) => { const e = ou ? hypot(q.x - ou[1], q.z - ou[2]) : 9; if (e < 1.1) { const u = e ? (q.x - ou[1]) / e : 1, v = e ? (q.z - ou[2]) / e : 0; if (libre(ou[1] + u * 1.1, ou[2] + v * 1.1)) { q.x = ou[1] + u * 1.1; q.z = ou[2] + v * 1.1; } } /* on ne marche pas sur la souris */ if (libre(q.x, q.z)) return; const x = q.x - dx * p, z = q.z - dz * p; if (libre(q.x, z)) q.z = z; else if (libre(x, q.z)) q.x = x; else { q.x = x; q.z = z; } },
       // rien ne se met entre l'œil et le héros : contre un mur, la caméra se rapproche et monte un peu
