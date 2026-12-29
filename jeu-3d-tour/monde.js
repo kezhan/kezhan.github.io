@@ -1,9 +1,9 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Vrai aussi : la place et le contour des immeubles, des arbres, de la Seine et de ses ponts (ville.js). Arrangé : les façades ; pour voir l'ombre entière, les immeubles se couchent. Les étages où l'on monte : etages.js. */
-import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=6';
-import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=4';
-import { charger } from './ville.js?v=1';
-import { monuments } from './paris.js?v=1';
+import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=7';
+import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=5';
+import { charger } from './ville.js?v=2';
+import { monuments } from './paris.js?v=2';
 export { THREE };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
 export const LIEUX = { ...HAUTS, ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142);
