@@ -352,7 +352,7 @@
     c.innerHTML = exo.options.map(function (o, i) {
       var dedans = o.k === 'image' ? D.image(o.v) + '<em lang="fr">' + echappe(L.mot(o.v)) + '</em>' : o.k === 'scene' ? D.scene(o.v) : '<span' + (o.k === 'idee' && !/^lien/.test(exo.id) ? '' : ' lang="fr"') + '>' + echappe(o.v) + '</span>';
       var nom = o.k === 'image' ? L.mot(o.v) : o.k === 'scene' ? 'image ' + (i + 1) : o.v;
-      return caisse(o.k, dedans, 'data-opt="' + i + '" aria-label="' + echappe(nom) + '"', i);
+      return caisse(o.k, dedans, 'data-opt="' + i + '"' + (o.k === 'scene' || o.k === 'idee' && !/^lien/.test(exo.id) ? '' : ' lang="fr"') + ' aria-label="' + echappe(nom) + '"', i);
     }).join('');
   }
   function toucheChoix(el) {
@@ -398,7 +398,7 @@
   }
   function majCasier(k) {
     var exo = etat.exo, el = $('[data-casier="' + k + '"]'), i = etat.places[k];
-    el.textContent = i < 0 ? '' : exo.tuiles[i]; el.classList.toggle('plein', i >= 0);
+    el.innerHTML = i < 0 ? '' : '<span lang="fr">' + echappe(exo.tuiles[i]) + '</span>'; el.classList.toggle('plein', i >= 0);
     el.setAttribute('aria-label', 'Casier ' + (k + 1) + (i < 0 ? ', vide' : ' : ' + exo.tuiles[i]));
   }
   function toucheTuile(el) {
@@ -440,7 +440,7 @@
     var bacs = exo.bacs || [['s', 'sss', 'le s fait sss'], ['z', 'zzz', 'le s fait zzz']];
     $('#vitrine').innerHTML = exo.cartes.map(function (ca, k) {
       return '<div class="carte arrive" style="--i:' + k + '" data-carte="' + k + '"><b lang="fr">' + (ca.vu ? echappe(ca.vu[0]) + '<u>' + ca.vu[1] + '</u>' + echappe(ca.vu[2]) : echappe(ca.mot).replace(/s+/, '<u>$&</u>')) + '</b><div>' +
-        bacs.map(function (b) { return '<button type="button" data-bac="' + b[0] + '" aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : ' + (b[2] || b[1]) + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
+        bacs.map(function (b) { return '<button type="button" data-bac="' + b[0] + '"' + (exo.bacs ? ' lang="fr"' : '') + ' aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : ' + (b[2] || b[1]) + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
   function toucheBac(el) {
