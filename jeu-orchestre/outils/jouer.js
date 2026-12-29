@@ -175,7 +175,7 @@ async function juste(S, g, ou) {
 async function niveau(S, age, id, n, ou) {
   for (var m = 0; ; m++) {
     var la = ou + ' m' + (m + 1); if (m > 5) return ok(false, la + ' : trop de manches');
-    if (m === 0) { await pause(110); await verifier(S, la + ' écoute'); await photo(S, la + ' ecoute'); if (age === 7) ok(/^Écoute/.test(await S.page.textContent('#ribbon')), la + ' : la consigne n’est pas écrite'); }
+    if (m === 0) { await pause(110); await verifier(S, la + ' écoute'); await photo(S, la + ' ecoute'); if (age === 7) ok(/^Écoute/.test(await S.page.evaluate(function () { return document.querySelector('#ribbon').textContent; })), la + ' : la consigne n’est pas écrite'); }
     if (!await aToi(S, la)) return false; var g = await etat(S); ok(g.niveau === n && g.manche === m, la + ' : niveau ou manche inattendus ' + JSON.stringify(g));
     if (m === 0) { if (age === 4) ok(/touche/.test(await dernier(S)), la + ' : la consigne n’est pas dite'); await verifier(S, la + ' à toi'); await photo(S, la + ' a toi'); }
     for (var e = 0, nb = m === 0 ? (n === 0 ? 3 : S.premiere ? 2 : 0) : m === 1 ? 1 : 0; e < nb; e++) {

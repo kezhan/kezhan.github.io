@@ -1,0 +1,28 @@
+/* L'orchestre des lutins. lutin : elf ; les noms des notes : do → C, ré → D… (comme jeu-notes et jeu-melodies) ; les airs ont leur titre anglais. */
+(function () {
+  var T = {
+  "L’orchestre des lutins": "The elves’ orchestra", "L’orchestre des lutins<1>écouter · mémoriser · composer</1>": "The elves’ orchestra<1>listen · remember · compose</1>", "écouter · mémoriser · composer": "listen · remember · compose", "← Les jeux": "← Games",
+  "Quel âge as-tu ?": "How old are you?", "<1>3-5</1><2>ans</2>": "<1>3–5</1><2>years</2>", "<1>6+</1><2>ans</2>": "<1>6+</1><2>years</2>", "3-5": "3–5", "ans": "years",
+  "Retour au menu": "Back to the menu", "Revenir à l’accueil": "Back to the start", "Tu as gagné un paquet de cartes des sciences : ouvre-le": "You’ve won a pack of science cards: open it", "Un paquet de cartes !": "A pack of cards!",
+  "Voir les sons": "See the sounds", "Voir les sons (activé)": "See the sounds (on)", "Voir les sons (désactivé : avec les oreilles seulement)": "See the sounds (off: use only your ears)",
+  "Le tambour : tape le rythme": "The drum: tap the rhythm", "Mes trois chansons": "My three songs", "Changer d’instrument": "Change instrument", "Changer la vitesse": "Change speed", "Tout effacer (appuie deux fois)": "Clear everything (press twice)", "Jouer ou arrêter": "Play or stop", "Bravo ! Continuer": "Well done! Carry on",
+  "Écoute…": "Listen…", "Écoute": "Listen", "À toi !": "Your turn!", "À toi": "Your turn",
+  "Qui a joué ?": "Who played?", "Aigu ou grave ?": "High or low?", "Refais la suite": "Copy the pattern", "La mélodie": "The melody", "Le rythme": "The rhythm", "Monte ou descend ?": "Up or down?",
+  "L’atelier : compose ta chanson": "The workshop: compose your song", "L’atelier": "The workshop", "Compose ta chanson": "Compose your song",
+  "Le grand concert": "The big concert", "Le grand concert (gagne une étoile dans chaque jeu pour ouvrir le rideau)": "The big concert (win a star in each game to open the curtain)", "Le rideau est ouvert ! Va voir le grand concert.": "The curtain is open! Go and see the big concert.", "Choisis un jeu.": "Choose a game.", "Le rideau est fermé. Pour l’ouvrir, gagne une étoile dans chaque jeu.": "The curtain is closed. To open it, win a star in each game.",
+  "Écoute bien la cloche, puis touche le lutin qui a joué.": "Listen carefully to the bell, then tap the elf that played.", "Un son aigu, tout fin, c’est l’oiseau. Un son grave, tout gros, c’est l’ours. Écoute, puis touche l’oiseau ou l’ours.": "A high, thin little sound is the bird. A low, big, deep sound is the bear. Listen, then tap the bird or the bear.", "Écoute bien les cloches, puis touche les lutins dans le même ordre.": "Listen carefully to the bells, then tap the elves in the same order.", "Écoute, puis rejoue la mélodie": "Listen, then play the melody back", "Écoute, puis tape le même rythme": "Listen, then tap the same rhythm", "Écoute : ça monte ou ça descend ?": "Listen: does it go up or down?",
+  "Ce n’est pas ce lutin. Écoute encore.": "It isn’t that elf. Listen again.", "Non, ce n’est pas ça. Écoute encore : l’oiseau, ou l’ours ?": "No, that’s not it. Listen again: the bird, or the bear?", "Ce n’est pas le bon ordre. Écoute encore.": "That’s not the right order. Listen again.",
+  "Grave, comme l’ours": "Low, like the bear", "Aigu, comme l’oiseau": "High, like the bird", "Pareil": "The same", "Ça monte": "It goes up", "Ça descend": "It goes down",
+  "Bravo ! Tu as {n} étoiles. Touche la grande étoile pour continuer.": "Well done! You have {n} stars. Tap the big star to carry on.", "Bravo ! Tu as une étoile. Touche la grande étoile pour continuer.": "Well done! You have one star. Tap the big star to carry on.",
+  "Ma chanson": "My song", "Voici le grand concert ! Et tu as gagné un paquet de cartes.": "Here comes the big concert! And you’ve won a pack of cards.", "Voici le grand concert !": "Here comes the big concert!", "Bravo les lutins !": "Well played, elves!",
+  "Les grelots": "The jingle bells", "La cloche": "The bell", "Compose ta chanson ! Touche les cases pour poser des notes, puis touche le bouton jaune pour écouter.": "Compose your song! Tap the squares to place notes, then tap the yellow button to listen.", "Appuie encore une fois pour tout effacer.": "Press once more to clear everything.",
+  "Chanson {n} (gardée)": "Song {n} (saved)", "Chanson {n} (vide)": "Song {n} (empty)", "grelots, case {n}": "jingle bells, square {n}"
+  };
+  [["Frère Jacques", "Frère Jacques"], ["Vive le vent", "Jingle Bells"], ["Douce nuit", "Silent Night"], ["Mon beau sapin", "O Christmas Tree"], ["Au clair de la lune", "Au clair de la lune"], ["Ah ! vous dirai-je, maman", "Twinkle, Twinkle, Little Star"]].forEach(function (a) { T[a[0]] = a[1]; T["♪ " + a[0]] = "♪ " + a[1]; });
+  [["do", "C"], ["ré", "D"], ["mi", "E"], ["fa", "F"], ["sol", "G"], ["la", "A"], ["si", "B"]].forEach(function (n) { T[n[0]] = n[1]; T["Le lutin " + n[0]] = "The " + n[1] + " elf"; T["La cloche " + n[0]] = "The " + n[1] + " bell"; T[n[0] + ", case {n}"] = n[1] + ", square {n}"; });
+  T["Le lutin do aigu"] = "The high C elf";
+  ["Qui a joué ?", "Aigu ou grave ?", "Refais la suite", "La mélodie", "Le rythme", "Monte ou descend ?"].forEach(function (j) { T[j + ", {n} étoile sur 3"] = T[j + ", {n} étoiles sur 3"] = T[j] + " {n} {n?star|stars} out of 3"; });
+  var P = Object.keys(T).filter(function (c) { return T[c] === c; });
+  Langues.textes('en', 'jeu-orchestre', T, { composes: ['étoiles? sur 3$', '^♪ ', '^Le lutin ', '^La cloche ', '^Le grand concert \\('], pareil: P,
+    ignore: ['aria-label="Le (lutin|grand concert)$'] });
+})();

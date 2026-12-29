@@ -76,7 +76,7 @@ h1.titre small { display: block; font-size: .36em; font-weight: 600; color: #e9e
 .boule::before { content: ""; position: absolute; left: 50%; top: -9%; width: 26%; height: 14%; transform: translateX(-50%); border-radius: 20% 20% 8% 8%;
   background: linear-gradient(90deg, #b9892a, #ffe39a, #b9892a); }
 .boule::after { content: ""; position: absolute; left: 50%; top: -22%; width: 12%; height: 14%; transform: translateX(-50%); border: 3px solid #ffe39a; border-radius: 50%; }
-.boule b { display: block; font-size: calc(var(--u) * 10); text-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.boule b { display: block; font-size: calc(var(--u) * 7.4); white-space: nowrap; text-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
 .boule span { font-size: calc(var(--u) * 3); }
 .boule:active { transform: scale(.94); }
 @keyframes balance { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
@@ -302,6 +302,10 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
   h1.titre { font-size: calc(var(--u) * 6.4); } } /* le titre ne touche plus les bords du téléphone */
 .scene[data-game="concert"] .ribbon { top: calc(var(--u) * 7); } /* au-dessus des airs, qui le cachaient */
 @media (orientation: portrait) { .ribbon { font-size: calc(var(--u) * 3); padding: calc(var(--u) * .8) calc(var(--u) * 2); } .concertbar { padding: 0 2px; gap: 8px; } }
+/* petits téléphones tenus droits (360 × 640) : les airs ne cachent plus les bonnets, le cœur du cadeau reste entier */
+@media (orientation: portrait) and (max-height: 700px) { #atelier .bar { padding-top: 20px; }
+  .scene[data-game="concert"] .lantern { width: calc(var(--u) * 6); margin-left: calc(var(--u) * -3); top: calc(var(--u) * 4.6); }
+  body[data-age="7"] .concertbar { top: calc(var(--u) * 10.8); gap: 4px; } body[data-age="7"] .scene[data-game="concert"] .ribbon { top: calc(var(--u) * 4.4); } body[data-age="7"] .air { padding: 0 12px 0 6px; min-height: 44px; } body[data-age="7"] .air svg { width: 30px; height: 30px; } }
 /* l'atelier sur téléphone et petite tablette : les cases se touchent (l'écart est dessiné à l'intérieur), chacune fait la largeur d'un doigt */
 @media (max-width: 700px), (max-height: 560px) { .grille-zone { padding: 2px; } .grille { gap: 0; padding: 2px; } .tete, .cell { border: 2px solid transparent; background-clip: padding-box; } .tete svg { width: 80%; } #atelier .bar { padding-block: 7px 3px; min-height: 0; } }
 #b-replay.appel { animation: appel 1.1s ease-in-out infinite; }
@@ -324,8 +328,8 @@ body[data-age="4"] .air { padding: calc(var(--u) * .7); }
   <h1 class="titre">L'orchestre des lutins<small>écouter · mémoriser · composer</small></h1>
   <div class="trio" id="trio"></div>
   <div class="ages" role="group" aria-label="Quel âge as-tu ?">
-    <button class="boule" data-age="4" aria-label="J'ai 4 ans"><b>4</b><span>ans</span></button>
-    <button class="boule v" data-age="7" aria-label="J'ai 7 ans"><b>7</b><span>ans</span></button>
+    <button class="boule" data-age="4" aria-label="3 à 5 ans"><b>3-5</b><span>ans</span></button>
+    <button class="boule v" data-age="7" aria-label="6 ans et plus"><b>6+</b><span>ans</span></button>
   </div>
 </section>
 
@@ -456,7 +460,7 @@ const taire = () => { try { if (window.speechSynthesis) speechSynthesis.cancel()
 function parler(texte, fin = () => {}) { // fin() : quand la voix a fini, ou tout de suite s'il n'y en a pas (une note ne sonne jamais par-dessus la consigne)
   taire(); if (S.age !== 4 || S.muet || !window.speechSynthesis) return fin();
   let fini = false, garde = setTimeout(() => finir(), 1800); const finir = () => { if (!fini) { fini = true; clearTimeout(garde); fin(); } };
-  try { const u = new SpeechSynthesisUtterance(texte); u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; parler.u = u; // gardé : certains navigateurs oublient sinon de dire « fini »
+  try { const u = new SpeechSynthesisUtterance(texte); u.lang = window.Langues && Langues.active && Langues.langue === 'en' ? 'en-GB' : 'fr-FR'; u.rate = .92; u.pitch = 1.08; parler.u = u; // gardé : certains navigateurs oublient sinon de dire « fini »
     u.onstart = () => { clearTimeout(garde); garde = setTimeout(finir, 1500 + texte.length * 110); }; u.onend = u.onerror = finir; speechSynthesis.speak(u); } catch (e) { finir(); }
 }
 const dire = texte => new Promise(r => { const id = run; parler(texte, () => { if (id === run) r(); }); });
