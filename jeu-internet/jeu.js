@@ -77,7 +77,7 @@
     if (txt) jeu.parle = txt;
     if (memo.muet || !synth || !txt || (age !== 4 && !force)) return;          // à 7 ans on lit ; la voix ne vient que si on touche la chouette
     try {
-      synth.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/[«»\u2060]/g, '').replace(/\bHa ha\b/g, 'Ha, ha'));
+      synth.cancel(); var net = String(txt).replace(/[«»\u2060]/g, '').replace(/\bHa ha\b/g, 'Ha, ha'), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(txt, net) : net);      // Langues.dit : une autre langue retrouve la phrase écrite, guillemets compris
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix; synth.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
   }

@@ -350,7 +350,7 @@ async function parcours(nav, taille, age, o) {
       await controler(p, prefixe + ' carte après ' + (mi + 1));
       var faites = await p.evaluate(function () { return document.querySelectorAll('.mission.fait').length; });
       if (faites !== mi + 1) souci(prefixe + ' : ' + faites + ' missions étoilées après ' + (mi + 1) + ' réussies');
-      if (mi === total - 1) { await capture(p, o.dossier, prefixe + '-carte-diplome'); var titre = await p.textContent('#carteTitre'); if (!/Diplôme/.test(titre)) souci(prefixe + ' : pas de diplôme à la fin'); }
+      if (mi === total - 1) { await capture(p, o.dossier, prefixe + '-carte-diplome'); var titre = await p.evaluate(function () { return document.getElementById('carteTitre').textContent; }); if (!/Diplôme/.test(titre)) souci(prefixe + ' : pas de diplôme à la fin'); }
     } else {
       // « Mission suivante » lance directement la mission : on revient à la carte par la maison pour garder un seul chemin de jeu
       await toucher(p, '#suivante', prefixe + ' fête');

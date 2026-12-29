@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var M = typeof module !== 'undefined' && module.exports ? require('./donnees.js') : window.Internet, R = M.R, FAIT = M.FAIT;
+  // les tirages faits de mots français (le mot codé, le nom d'un site) ont leur liste anglaise : on la prend quand l'écran est en anglais
+  function ici(nom) { return typeof window !== 'undefined' && window.Langues && window.Langues.langue === 'en' && R[nom + 'En'] ? nom + 'En' : nom; }
   function e(rnd, a, b) { return a + Math.floor(rnd() * (b - a + 1)); }
   function un(rnd, l) { return l[e(rnd, 0, l.length - 1)]; }
   function nb(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'); }
@@ -74,24 +76,29 @@
   };
   var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; M.ABC = ABC;
   FAIT.cesar = function (d, rnd, vus) {
-    var q = M.piocher('mots9', R.mots9, 1, rnd, vus, function (x) { return x.length === d.n; })[0], c = e(rnd, d.cle[0], d.cle[1]);
+    var L = ici('mots9'), q = M.piocher(L, R[L], 1, rnd, vus, function (x) { return x.length === d.n; })[0], c = e(rnd, d.cle[0], d.cle[1]);
     d.mot9 = q; d.cle9 = c; d.code = undefined; d.lettres = q.split('').map(function (x) { return ABC[(ABC.indexOf(x) + c) % 26]; }); d.melange = [q, c];
     d.txt = 'Chaque lettre a avancé de ' + c + (c > 1 ? ' places' : ' place') + ' dans l’alphabet. Retrouve le mot caché.'; d.savoir = 'C’était « ' + q + ' ». Sans la clé, le message ne veut rien dire : on dit qu’il est chiffré.';
   };
   FAIT.adresse = function (d, rnd, vus) {
-    var q = M.piocher('sites', R.sites, 1, rnd, vus)[0], n = q.nom, f = un(rnd, ['entrer', 'compte', 'accueil']), s = un(rnd, ['mon', 'www', 'aide']);
-    var faux = [{ mot: s + '.' + n + '.example.' + un(rnd, ['bonjour', 'cadeau', 'vite']) + '.test/' + f, aide: 'Le vrai nom est juste avant le premier « / ». Ici, la fin est « .test ».' },
+    var L = ici('sites'), A = L !== 'sites', q = M.piocher(L, R[L], 1, rnd, vus)[0], n = q.nom, f = un(rnd, A ? ['enter', 'account', 'home'] : ['entrer', 'compte', 'accueil']), s = un(rnd, A ? ['my', 'www', 'help'] : ['mon', 'www', 'aide']);
+    var faux = [{ mot: s + '.' + n + '.example.' + un(rnd, A ? ['hello', 'gift', 'quick'] : ['bonjour', 'cadeau', 'vite']) + '.test/' + f, aide: 'Le vrai nom est juste avant le premier « / ». Ici, la fin est « .test ».' },
       { mot: s + '.' + q.sosie + '.example/' + f, aide: 'Regarde lettre par lettre : une lettre a été changée.' },
-      { mot: s + '.' + n + '-' + un(rnd, ['cadeau', 'gratuit', 'gagnant']) + '.example/' + f, aide: 'Un mot a été ajouté au nom : c’est un autre site.' }];
+      { mot: s + '.' + n + '-' + un(rnd, A ? ['gift', 'free', 'winner'] : ['cadeau', 'gratuit', 'gagnant']) + '.example/' + f, aide: 'Un mot a été ajouté au nom : c’est un autre site.' }];
     d.t = 'choix'; d.genre = 'adresse'; d.img = 'loupe'; d.adresse = n; d.txt = 'Le vrai site ' + q.de + ' est « ' + n + '.example ». Quelle adresse y mène ?';
     d.options = M.melange([{ mot: s + '.' + n + '.example/' + f, ok: 1 }].concat(faux), rnd); d.savoir = 'On lit le nom juste avant le premier « / ». Ce qui est écrit devant ou après peut tromper.';
   };
 
   /* ═════════ LES RÉSERVES ═════════ */
   R.mots9 = ['LUNE', 'CHAT', 'PONT', 'ZEBU', 'KIWI', 'VELO', 'RADIO', 'TIGRE', 'PIANO', 'NEIGE', 'FUSEE', 'AVION', 'RENARD', 'JARDIN', 'BATEAU', 'CITRON', 'ORAGES', 'VIOLON'];
+  R.mots9En = ['MOON', 'FROG', 'BIKE', 'LION', 'KIWI', 'DUCK', 'RADIO', 'TIGER', 'PIANO', 'CLOUD', 'TRAIN', 'PLANE', 'RABBIT', 'GARDEN', 'ROCKET', 'VIOLIN', 'CASTLE', 'PARROT'];
   R.sites = [
     { nom: 'biblio-lune', sosie: 'bib1io-lune', de: 'de la bibliothèque' }, { nom: 'ecole-tilleul', sosie: 'ecole-til1eul', de: 'de l’école' }, { nom: 'piscine-soleil', sosie: 'piscine-s0leil', de: 'de la piscine' },
     { nom: 'musee-colibri', sosie: 'musee-col1bri', de: 'du musée' }, { nom: 'jeux-boreal', sosie: 'jeux-b0real', de: 'du jeu' }
+  ];
+  R.sitesEn = [
+    { nom: 'moon-library', sosie: 'moon-1ibrary', de: 'de la bibliothèque' }, { nom: 'limetree-school', sosie: 'limetree-sch0ol', de: 'de l’école' }, { nom: 'sunny-pool', sosie: 'sunny-po0l', de: 'de la piscine' },
+    { nom: 'robin-museum', sosie: 'r0bin-museum', de: 'du musée' }, { nom: 'northern-games', sosie: 'n0rthern-games', de: 'du jeu' }
   ];
   R.chiffrer = [
     { img: 'cadenas', txt: 'À quoi sert le petit cadenas près de l’adresse d’un site ?', ok: 'Le message voyage chiffré, mais le site peut mentir', non: [['Il prouve que le site est honnête', 'Un site piégé peut aussi avoir un cadenas. Il protège seulement le voyage.'], ['Il interdit de copier la page', 'Rien à voir avec la copie : il parle du voyage du message.']] },

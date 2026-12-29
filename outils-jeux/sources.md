@@ -3648,6 +3648,26 @@ Les pages web ont été lues par extraits de recherche, pas ouvertes ; à confir
 - **Arrangé** : le Denzelt porte six statues, nous n’en dessinons que deux ; la danse part d’un air inventé, pas de la vraie mélodie.
 - **Non trouvé, donc pas dit** : des mouchoirs blancs, une règle « pied gauche, pied droit », ce qu’il y a dans l’aire de jeux : la page demande d’aller voir. La guerre tient en une phrase, sans image.
 
+## Le Luxembourg en vrai : les boutiques imaginées d’Echternach (jeu-3d-luxembourg, 29 décembre 2026)
+
+**Rien n’a été lu en entier** : tout vient d’extraits de recherche (deux pages essayées ne s’ouvraient pas, les autres n’ont pas été tentées) ; à confirmer un jour. Les adresses complètes manquent quand on n’a gardé que le site.
+
+| Ce que dit le jeu (`boutiques-echternach.js`) | État | Source (extraits) |
+|---|---|---|
+| Pain : 300 g de pâte, 250 g cuits | l’ordre de grandeur : 15 à 20 % de perte (17 % ici), 25 à 30 % pour une baguette | busbysbakery.com, thefreshloaf.com |
+| Fromage : les trous viennent d’un gaz fait par des bactéries | confirmé ; des poussières de foin aident les bulles à naître (non dit dans le jeu) | communiqué d’Agroscope (admin.ch), popsci.com, Wikipedia (Eyes) |
+| 10 à 12 litres de lait pour un kilo de fromage dur | confirmé pour l’emmental et le comté | myswitzerland.com, davidlebovitz.com |
+| Fleurs : l’eau colorée monte jusqu’aux pétales, visible le lendemain ; tige fendue, deux couleurs | confirmé ; des taches après 2 h environ, la fleur entière vers 24 h ; peut rater, le jeu le dit | sciencebuddies.org, scientificamerican.com, stevespangler.com |
+| Horloge : balancier plus court, plus rapide ; environ 1 m pour un battement par seconde ; le poids n’y change presque rien | confirmé (0,994 m) et recalculé | Wikipedia (Seconds pendulum), NPL, theclockdepot ; `verifier.js` |
+| Lames : deux fois plus courte, environ quatre fois plus vite ; xylon et phônê | confirmé pour une lame de même épaisseur | notes de cours (uconn, rochester), merriam-webster.com |
+| Chaussures : trois pointures pour 2 cm, pointure = 1,5 × la longueur intérieure ; environ 1 cm de place | point de Paris confirmé ; place : de 0,5 à 1,25 cm selon la source | wikiwand (Paris point), Société canadienne de pédiatrie (PMC2851382), Decathlon |
+| Un pied gonfle un peu dans la journée | une source | asics.com |
+| Tomate, concombre, citrouille : fruits pour la botanique ; carotte : racine | confirmé | Wikipedia (Fruit), livescience.com |
+
+- **Prix** : des ordres de grandeur, et la page le dit. Pommes à 3 € le kilo : 2,5 à 2,7 € en France en 2026 (combien-coute.net). **Aucune source trouvée** pour le pain, le fromage, le bouquet et les autres : prix choisis par nous.
+- **Imaginé, et annoncé** à l’accueil, sur le plan, sur la liste et dans la note des sources : les neuf boutiques, leurs marchands, la fête. Les maisons sont les vraies ; aucun nom de vrai commerce, aucune marque.
+- **Calculé** : poids, monnaie, parts, battements et pointures sont refaits par `jeu-3d-luxembourg/verifier.js`.
+
 ## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
 
 Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
@@ -4002,6 +4022,30 @@ Faits lus en **extraits de recherche**, pas page par page : les sites refusaient
 - **Imaginé, et dit dans le jeu** : la gargouille au parapluie, l’entrée de la crypte, Quasimodo, les façades des maisons, les arches des ponts. Le chêne aux anneaux de 2 mm est un nombre pour compter, dit aussi.
 - **Photos** (Wikimedia Commons) : tête de roi, Marie-Lan Nguyen, domaine public ; rose nord, Ibex73, CC BY 4.0, recadrée ; cloche Emmanuel, Jason Riedy, CC BY 2.0, recadrée. Aucun modèle 3D repris : tout est calculé par le jeu.
 - **Reste ouvert** : lire les sources en entier ; essayer sur un vrai téléphone (la fluidité n’a été vue que par des robots sans carte graphique). La crypte est annoncée fermée depuis juin 2026 pour quelques mois : le jeu n’invite donc pas à y entrer. Contrôles : `node jeu-3d-notredame/verifier.js`, puis `node jeu-3d-notredame/outils/jouer.js --taille=390x844 --partie=1/4` (2/4, 3/4, 4/4, `marche`).
+
+## jeu-ville : les voitures en libre-service et le code de la route
+
+Relevé du 29 décembre 2026. **Rien n’a été lu en entier** : le réseau de la séance refusait legifrance.gouv.fr, service-public.gouv.fr, guichet.lu, legilux.public.lu et les sites de la sécurité routière. Tout vient d’**extraits** rendus par la recherche, limitée à ces sites officiels. À relire en entier dès qu’une séance peut les ouvrir. Chaque question garde sa source dans `jeu-ville/lecons.js` (`src`).
+
+| Affirmation | France | Luxembourg | Lu |
+|---|---|---|---|
+| Distance derrière une voiture : 2 secondes au moins | R412-12 (LEGIARTI000051682619) | securite-routiere.lu | extrait |
+| Doubler un cycliste | 1 m en ville, 1,5 m hors agglomération : R414-4 (LEGIARTI000006842216) | 1,5 m partout, article 125, depuis mai 2018 : police.public.lu | extrait |
+| Vitesse sans panneau, hors agglomération | 80 sur une route à double sens sans séparateur, 90 parfois : service-public F19460 | 90 : police.public.lu, transports.public.lu | extrait |
+| Ville 50 ; autoroute 130, et 110 sous la pluie | service-public F19460 | police.public.lu, transports.public.lu | extrait |
+| La personne qui traverse, ou montre qu’elle veut traverser, passe d’abord | R415-11 (LEGIARTI000037411323) | Code de la route, police.public.lu | extrait |
+| À pied, prendre le passage s’il est à moins de… | 50 m : R412-37 (LEGIARTI000023095943) | 30 m : article 162 (legilux, version du 19 juin 2023) | extrait |
+| Stop : arrêt, puis céder | R415-6 (LEGIARTI000006842245) | non cherché à part ; le panneau est le même | extrait |
+| Priorité à droite | R415-5 | article 136 | extrait |
+| Orange : arrêt, sauf si l’on ne peut plus s’arrêter sans danger | R412-31 (LEGIARTI000006842154) | **non confirmé** : la question n’est posée qu’en France | extrait |
+| Siège adapté | moins de 10 ans : Sécurité routière, guide du bon conducteur | de 3 à 17 ans, moins de 1,50 m | extrait |
+| Téléphone tenu en main : interdit | Sécurité routière | securite-routiere.lu | extrait |
+| Alcool : 0,5 g/l | 0,5 ; 0,2 en permis probatoire : service-public F36485 | 0,5 ; le taux des nouveaux conducteurs **n’est pas confirmé**, le jeu ne le dit pas | extrait |
+| Le freinage suit le carré de la vitesse ; une seconde pour réagir | annexe, LEGIARTI000026953445 ; dossier de la Sécurité routière | même physique | extrait |
+
+- **Dans le jeu** : la voiture-école freine à 7 m/s², soit 3,4 m à 25 km/h et 13,8 m à 50 ; les textes officiels donnent environ 15 m à 50 sur route sèche. La réaction mesurée est celle de l’enfant.
+- **Laissé dehors, faute de source claire** : le nombre de questions du vrai examen (le jeu dit « bien plus »), l’orange et la ceinture arrière au Luxembourg.
+- **Les rues** : limites, sens uniques, parkings, feux : © OpenStreetMap contributors (ODbL), par Overture Maps ; calcul : `jeu-ville/outils/code-route.py` puis `code-route.mjs`. Les panneaux des leçons sont posés pour la leçon, sauf où la carte les donne (feu, passage piéton, zone 30, sens interdit). Le jeu dit que les rues sont vraies et que des panneaux ont été posés.
 
 ## Les gens que l’on rencontre dans les vrais lieux (`joueurs/rencontres.js`)
 

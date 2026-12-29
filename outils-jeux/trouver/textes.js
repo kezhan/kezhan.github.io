@@ -146,7 +146,7 @@ module.exports = {
   'jeu-3d-notredame': ['la vraie Notre-Dame de Paris en 3D', 'Visiter Notre-Dame de Paris et son île en vraie grandeur : arcs-boutants, rose de vitrail, gargouilles, charpente, cloches, et l’histoire de l’incendie de 2019.'],
   'jeu-3d-parthenon': ['le vrai Parthénon d’Athènes en 3D', 'Entrer dans le vrai temple d’Athènes, compter ses colonnes, chercher pourquoi il a l’air si droit, et suivre ses vies : temple, église, mosquée, ruine.'],
   'jeu-3d-tour': ['la tour Eiffel, Paris et La Défense en 3D', 'Visiter la tour Eiffel au milieu du vrai Paris, puis La Défense et la Grande Arche : mesurer avec une règle ou une ombre, comprendre un triangle, un plan, un mur de verre.'],
-  'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener librement dans le vrai centre de Luxembourg ou de Paris en 3D, entrer dans les bâtiments, y trouver des jeux de son âge et relever des défis.'],
+  'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener dans le vrai centre de Luxembourg ou de Paris en 3D, y trouver des jeux de son âge, et conduire pour apprendre le code de la route.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],
   'jeu-sports': ['sports du monde, gestes et histoire', 'Huit sports de huit pays à essayer du doigt : l’équilibre, l’élan, la rotation, la glisse ; d’où ils viennent, et ce que veut dire fair-play.'],
   'jeu-karate': ['karaté pour débuter, avec un adulte', 'Le salut, les positions, les coups dans le vide, les blocages et un premier kata, montrés par un personnage en 3D. À faire avec un adulte tout près.'],
