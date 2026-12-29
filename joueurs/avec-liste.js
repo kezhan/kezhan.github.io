@@ -111,6 +111,7 @@ window.AVEC_LISTE = {
 "jeu-poste": {"4":"seul","7":"seul"},
 "jeu-potager": {"4":"seul","7":"seul"},
 "jeu-programme": {"4":"cote","7":"seul"},
+"jeu-quantique": {"4":"ensemble","7":"ensemble","9":"cote"},
 "jeu-raconter": {"5":"cote","7":"seul","9":"seul"},
 "jeu-recits": {"4":"ensemble","7":"cote"},
 "jeu-regards": {"4":"cote","7":"seul"},

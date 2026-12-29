@@ -3807,3 +3807,16 @@ Lu en extraits de recherche, pas page par page.
 - **Les gestes** (marcher, courir, sauter, s’asseoir) : KayKit Adventurers 1.0, de Kay Lousberg, licence CC0.
 - **Les nombres des défis** sont calculés, pas recopiés : 23 personnes, 253 paires, 50,7 % ; un centime doublé vaut 5 368 709,12 € le trentième jour ; une feuille de 0,1 mm pliée 42 fois, 439 805 km ; le test médical, 1,96 %.
 - **Simplifié** : les façades sont dessinées d’après la hauteur et l’usage, ce ne sont pas des photos ; les portes des maisons à jeux, les passants et leurs phrases sont inventés. Les savants qui parlent disent des phrases inventées, jamais des citations.
+
+## Le café quantique (`jeu-quantique/` ; ticket K47)
+
+Lu en extraits de recherche, pas page par page. Tous les nombres sont calculés dans `physique.js` et contrôlés par `outils/verifier.js`.
+
+- **Les électrons un par un** : l’expérience de Tonomura et de ses collègues chez Hitachi (1989) montre les points qui s’accumulent en bandes : [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1257714/), [EPFL](https://documents.epfl.ch/groups/i/ip/ipg/www/2013-2014/Traitement_Quantique_de_l_Information/double-slitexperiment.pdf).
+- **Les trois verres polarisés** : un huitième de la lumière avec le verre à 45 degrés : [UCSB](https://web.physics.ucsb.edu/~lecturedemonstrations/New%20demos/Crossed%20polarizers%20with%20third%20polarizer.htm), [Harvard](https://sciencedemonstrations.fas.harvard.edu/presentations/malus-law).
+- **Le soufflé** est la « bombe » d’Elitzur et Vaidman (1993), essayée en 1995 par Kwiat, Weinfurter, Herzog, Zeilinger et Kasevich : [université de l’Illinois](https://physics.illinois.edu/people/Kwiat/interaction-free-measurements), [arXiv](https://arxiv.org/pdf/quant-ph/9610033).
+- **Les serveurs jumeaux** sont le jeu CHSH : 75 % au mieux avec un plan, environ 85 % avec des particules intriquées. [Prix Nobel de physique 2022](https://www.nobelprize.org/prizes/physics/2022/press-release/Press/).
+- **Le message secret** est le protocole BB84 : un signe comparé sur quatre est faux si un espion lit tout : [arXiv](https://arxiv.org/pdf/2603.27278). La formule 1 − (¾)ⁿ s’en déduit.
+- **L’ordinateur quantique n’essaie pas toutes les réponses pour lire la bonne** : [arXiv, introduction aux algorithmes quantiques](https://arxiv.org/pdf/2212.10734).
+- **Su, non relu en ligne** : l’effet tunnel dans le Soleil et dans les mémoires flash, le spin de l’hydrogène en IRM, les écrans à cristaux liquides, la limite des télescopes. Faits de manuel.
+- **Simplifié** : le mur a une hauteur de 2 électronvolts et l’électron une énergie de 1 ; les échelles de l’écran sont dessinées, pas mesurées ; le contraste des bandes suit S² + N² = 1.
