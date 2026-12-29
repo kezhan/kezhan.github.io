@@ -6,7 +6,7 @@ const verre = new THREE.MeshBasicMaterial({ color: '#dff1fb', transparent: true,
 const poser = (o, x, y, z, k = 1, ry = 0, ou) => { o.position.set(x, y, z); o.scale.multiplyScalar(k); o.rotation.y += ry; ou.add(o); return o; };
 
 /* ---------- ce qu'il y a dans la vitrine : f(g, w) ; le plancher est à y = 0, la profondeur à .5, la largeur à w ; plus gros que nature, pour se voir de loin ---------- */
-const VITRINES = {
+export const VITRINES = {
   pain(g, w) { for (let i = 0; i < 4; i++) poser(O.miche(.13), -w / 2 + .35 + i * .5, 0, .28, 1.55, i, g); un(B(w * .92, .04, .3), BOIS, 0, .72, .16, g); for (let i = 0; i < 5; i++) poser(O.croissant(.07), -w / 2 + .35 + i * (w - .7) / 4, .74, .2, 2.1, 0, g); const p = groupe(w / 2 - .5, 0, .2, g); un(C(.24, .18, .4, 12), '#b98a55', 0, .2, 0, p); for (let i = 0; i < 6; i++) { const o = poser(O.baguette(), sin(i * 2.1) * .1, .55, cos(i * 2.1) * .08, 1.35, 0, p); o.rotation.set(0, i, PI / 2 + sin(i * 5) * .16); } },
   livres(g, w) { for (const y of [0, .62]) { un(B(w * .94, .04, .28), BOIS, 0, y ? y - .02 : .02, .16, g); poser(O.rangee(16, w * .5, y ? 3 : 1), -w / 2 + .12, y + .02, .16, 1.75, 0, g); } ['#d9a02f', '#b8412f', '#345a86'].forEach((c, i) => { const o = poser(O.livre(c), w / 2 - .26 - (i % 2) * .5, i < 2 ? .02 : .64, .3, 1.8, 0, g); o.rotation.x = -.14; }); },
   fleurs(g, w) { [['#c96a3a', ['#e2382e', '#f06a5a', '#e2382e', '#f7a08a']], ['#4f86b5', ['#f6c02f', '#fff3c0', '#f6c02f', '#f29a2f']], ['#e9e2d2', ['#b67be0', '#e6b8f4', '#8a5fd0', '#e6b8f4']], ['#c96a3a', ['#ffffff', '#f7a7c0', '#ffffff', '#f06a98']]].forEach(([c, l], i) => { const x = -w / 2 + .35 + i * (w - .7) / 3; poser(O.pot(c), x, 0, .27, 3, 0, g); poser(O.bouquet(l), x, .22, .27, 2.3, i, g); }); },
