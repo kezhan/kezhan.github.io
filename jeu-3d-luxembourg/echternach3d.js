@@ -1,5 +1,5 @@
 /* The town of Echternach drawn on the page: modeles/echternach.bin.gz (outils/echternach/ville.py), its painted ground and its light, both worked out once.
- * ville({ calme, scene }) gives { objets, sol(x, z), carte (chemin.js), toit(x, z), anime(t, dt, eye, height), geo(name), mVive, eau }. 1 = one metre, x east, z south, 0 = 162 m above the sea. The tools come from campus3d.js. */
+ * ville({ calme, scene }) gives { objets, sol(x, z), carte and route (chemin.js), toit(x, z), anime(t, dt, eye, height), geo(name), mVive, eau }. 1 = one metre, x east, z south, 0 = 162 m above the sea. The tools come from campus3d.js. */
 import { THREE, V } from '../joueurs/promenade3d.js?v=9';
 import { peinture, charger, geometrie, vive, image } from './campus3d.js?v=2';
 const { sin, cos, max, min, floor, hypot, atan2, atan, tan, PI } = Math;
@@ -32,7 +32,7 @@ void main(){ vec2 p = vP.xz, u = (p - cadre.xy) / (cadre.zw - cadre.xy); u.y = 1
   /* ---------- the ground under the feet, the roofs, the ways ---------- */
   const R = T.relief, RD = new Uint16Array(f.tampon, f.base + R.o, R.l * R.h), haut = (i, j) => RD[j * R.l + i] / 200 - 20;
   function sol(x, z) { let u = (x - R.x) / R.pas, v = (z - R.z) / R.pas; const i = max(0, min(R.l - 2, floor(u))), j = max(0, min(R.h - 2, floor(v))); u = max(0, min(1, u - i)); v = max(0, min(1, v - j)); const a = haut(i, j), b = haut(i + 1, j), c = haut(i, j + 1); if (u + v <= 1) return a + (b - a) * u + (c - a) * v; const d = haut(i + 1, j + 1); return d + (c - d) * (1 - u) + (b - d) * (1 - v); }
-  const K = T.toits, KD = new Uint8Array(f.tampon, f.base + K.o, K.l * K.h), toit = (x, z) => { const i = floor(x - K.x), j = floor(z - K.z), v = i < 0 || j < 0 || i >= K.l || j >= K.h ? 0 : KD[j * K.l + i]; return v ? v / 4 - 10 : -99; }, carte = window.Chemin.carte(f);
+  const K = T.toits, KD = new Uint8Array(f.tampon, f.base + K.o, K.l * K.h), toit = (x, z) => { const i = floor(x - K.x), j = floor(z - K.z), v = i < 0 || j < 0 || i >= K.l || j >= K.h ? 0 : KD[j * K.l + i]; return v ? v / 4 - 10 : -99; }, carte = window.Chemin.carte(f), route = window.Chemin.large(f);
 
   /* ---------- trees, roses and grass: fine near, simple far, only in front of the eye ---------- */
   const mFeuille = vive({ emissive: '#4a6330' }), base = mFeuille.onBeforeCompile; mFeuille.onBeforeCompile = s => { base(s); s.uniforms.temps = temps;
@@ -51,5 +51,5 @@ void main(){ vec2 p = vP.xz, u = (p - cadre.xy) / (cadre.zw - cadre.xy); u.y = 1
   }
   const loin = objets[0].material.uniforms.loin.value; loin.set(130, 620);
   function anime(t, dt, ou, h = 0) { loin.set(130 + h * 4, 620 + h * 6); if (scene.fog) { scene.fog.near = loin.x; scene.fog.far = loin.y; } temps.value = calme ? 0 : t; trier(ou.x, ou.z); }
-  return { objets, sol, carte, toit, anime, geo, mVive: vive(), eau: T.eau, jardin: T.jardin, croix: T.croix };
+  return { objets, sol, carte, route, toit, anime, geo, mVive: vive(), eau: T.eau, jardin: T.jardin, croix: T.croix };
 }

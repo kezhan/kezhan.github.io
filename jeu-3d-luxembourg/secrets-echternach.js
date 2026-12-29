@@ -26,7 +26,7 @@
   // où se cache la souris (imaginée) : x, z, et ce qu'elle dit ; chaque phrase dit aussi une chose vraie, ou une mission
   S.CACHES = [
     ['marche', -152, 97, 'Echternach est la plus vieille ville du Luxembourg. Et moi, la plus vieille souris de la ville : j’ai deux ans et demi !'],
-    ['mur', -191.7, 46.8, 'Autrefois, un mur d’environ 2 000 mètres entourait la ville. J’y connaissais toutes les portes. Surtout celles de trois centimètres.'],
+    ['mur', -190.5, 64.5, 'Autrefois, un mur d’environ 2 000 mètres entourait la ville. J’y connaissais toutes les portes. Surtout celles de trois centimètres.'],
     ['tours', -14, 44, 'Cette église a quatre tours : deux grandes devant, deux plus petites derrière. Les vois-tu toutes les quatre d’ici ?'],
     ['pierre', 58, 52, 'Regarde sur la petite butte : une autre église, avec deux tours. Elle s’appelle Saints-Pierre-et-Paul. Moi, je dis : chacun sa tour !'],
     ['cour', -14, -62, 'Aujourd’hui, cette grande abbaye est une école. Je suis très bonne élève : je dévore tous les cahiers.'],
