@@ -642,5 +642,5 @@ Langues.textes('en', 'jeu-3d-tour', {
   // les morceaux de dessins (leurs phrases sont traduites ci-dessus) et les noms gravés sur la tour
   ignore: ['^<svg ', '^pieds sur un sol bosselé', '^" step=', '^" role=', '^[A-Z|\\s-]+$'],
   garde: ["SEGUIN", "LALANDE", "TRESCA", "PONCELET", "BRESSE", "LAGRANGE", "BELANGER", "CUVIER", "LAPLACE", "DULONG", "CHASLES", "LAVOISIER", "AMPERE", "CHEVREUL", "FLACHAT", "NAVIER", "LEGENDRE", "CHAPTAL", "JAMIN", "GAY-LUSSAC", "FIZEAU", "SCHNEIDER", "LE CHATELIER", "BERTHIER", "BARRAL", "DE DION", "GOUIN", "JOUSSELIN", "BROCA", "BECQUEREL", "CORIOLIS", "CAIL", "TRIGER", "GIFFARD", "PERRIER", "STURM", "CAUCHY", "BELGRAND", "REGNAULT", "FRESNEL", "DE PRONY", "VICAT", "EBELMEN", "COULOMB", "POINSOT", "FOUCAULT", "DELAUNAY", "MORIN", "HAUY", "COMBES", "THENARD", "ARAGO", "POISSON", "MONGE", "PETIET", "DAGUERRE", "WURTZ", "LE VERRIER", "PERDONNET", "DELAMBRE", "MALUS", "BREGUET", "POLONCEAU", "DUMAS", "CLAPEYRON", "BORDA", "FOURIER", "BICHAT", "SAUVAGE", "PELOUZE", "CARNOT", "LAME"],
-  avec: ["secrets3d"],
+  avec: ['secrets3d', 'rencontres'],
   pareil: ["La Défense", "Les Invalides", "Arc de Triomphe", "1 cm = 100 m", "Arc", "Arche", "CNIT", "Carrousel", "Concorde", "OK", "↓ Paris", "{n} tonnes", "? tonnes", "{n} minutes", "? minutes", "{n} rivets", "? rivets", "{n} cubes", "? cubes", "{n} · {x}"] });

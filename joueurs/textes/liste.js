@@ -2,7 +2,7 @@
 window.LANGUES = {
   langues: {
     fr: {"nom":"Français","bonjour":"Bonjour ! On joue en français.","voix":"fr-FR","locale":"fr-FR","drapeau":"<svg viewBox=\"0 0 60 40\" aria-hidden=\"true\"><path fill=\"#23408f\" d=\"M0 0h20v40H0z\"/><path fill=\"#fff\" d=\"M20 0h20v40H20z\"/><path fill=\"#d8283c\" d=\"M40 0h20v40H40z\"/></svg>"},
-    en: {"nom":"English","bonjour":"Hello! Let’s play in English.","voix":"en-GB","locale":"en-GB","nombre":[",",".",""],"heure":"{h}:{m}","dit":{" × ":" times "," ÷ ":" divided by "," = ":" equals "," − ":" minus ","½ h":"half an hour"},"drapeau":"<svg viewBox=\"0 0 60 40\" aria-hidden=\"true\"><path fill=\"#012169\" d=\"M0 0h60v40H0z\"/><path d=\"M0 0l60 40M60 0L0 40\" stroke=\"#fff\" stroke-width=\"8\"/><path d=\"M0 0l30 20M60 40L30 20M60 0L30 20M0 40l30-20\" stroke=\"#c8102e\" stroke-width=\"3\"/><path d=\"M30 0v40M0 20h60\" stroke=\"#fff\" stroke-width=\"13\"/><path d=\"M30 0v40M0 20h60\" stroke=\"#c8102e\" stroke-width=\"8\"/></svg>"}
+    en: {"nom":"English","bonjour":"Hello! Let’s play in English.","voix":"en-GB","locale":"en-GB","nombre":[",",".",""],"heure":"{h}:{m}","couple":", ","dit":{" × ":" times "," ÷ ":" divided by "," = ":" equals "," − ":" minus ","½ h":"half an hour"},"drapeau":"<svg viewBox=\"0 0 60 40\" aria-hidden=\"true\"><path fill=\"#012169\" d=\"M0 0h60v40H0z\"/><path d=\"M0 0l60 40M60 0L0 40\" stroke=\"#fff\" stroke-width=\"8\"/><path d=\"M0 0l30 20M60 40L30 20M60 0L30 20M0 40l30-20\" stroke=\"#c8102e\" stroke-width=\"3\"/><path d=\"M30 0v40M0 20h60\" stroke=\"#fff\" stroke-width=\"13\"/><path d=\"M30 0v40M0 20h60\" stroke=\"#c8102e\" stroke-width=\"8\"/></svg>"}
   },
   pages: {
     en: {
@@ -14,10 +14,10 @@ window.LANGUES = {
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
       "jeu-3d-fusee/cabine.html": ["cabine","secrets3d"],
       "jeu-3d-globe/": ["jeu-3d-globe"],
-      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg","secrets3d"],
-      "jeu-3d-parthenon/": ["jeu-3d-parthenon","secrets3d"],
+      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg","secrets3d","rencontres"],
+      "jeu-3d-parthenon/": ["jeu-3d-parthenon","secrets3d","rencontres"],
       "jeu-3d-sentier/": ["jeu-3d-sentier","calcul"],
-      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d"],
+      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d","rencontres"],
       "jeu-3d-volcan/": ["jeu-3d-volcan"],
       "jeu-aeroport/": ["jeu-aeroport"],
       "jeu-algebre/": ["jeu-algebre"],
@@ -85,8 +85,9 @@ window.LANGUES = {
       "jeu-tables/": ["jeu-tables"],
       "jeu-terre/": ["jeu-terre"],
       "jeu-train/": ["jeu-train"],
+      "jeu-tresor/": ["jeu-tresor"],
       "jeu-village/": ["jeu-village"],
-      "jeu-ville/": ["jeu-ville","jeux","accueil"],
+      "jeu-ville/": ["jeu-ville","jeux","accueil","rencontres"],
       "jeu-vivant/": ["jeu-vivant"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
@@ -181,6 +182,7 @@ window.LANGUES = {
       "jeu-tables",
       "jeu-terre",
       "jeu-train",
+      "jeu-tresor",
       "jeu-village",
       "jeu-ville",
       "jeu-vivant",
@@ -189,6 +191,7 @@ window.LANGUES = {
       "page-joueurs",
       "page-missions",
       "page-parents",
+      "rencontres",
       "secrets3d"
     ]
   }
