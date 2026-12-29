@@ -3429,6 +3429,7 @@ Ticket W8, 28 décembre 2026. Aucune page n’a pu être ouverte (le réseau de 
 - **Inventé, et montré comme une maquette** : le nombre de maisons au bout de cent ans, les clients du marché, les heures de soleil des deux versants, les villages de Montclair, Pontclair et Fontclair. Dans la vraie vie, une ville grandit pour bien d’autres raisons : le jeu le dit dans « Pourquoi ici ? ».
 - **Simplifié** : douze heures entre deux marées basses (en vrai, un peu plus de douze heures vingt) ; un seul château d’eau, une seule station.
 - **Sans source cherchée** (connaissances courantes) : fleuve et rivière, la Lune et les marées, adret et ubac, l’air plus rare en altitude, les commerces près des gares, « Mont- » et « Font- » dans les noms, la hauteur de la tour Eiffel.
+- **In English**: Old English “tūn” (enclosure, then farm and estate, then village), often after a person’s name: https://www.snsbi.org.uk/exploring-names/place-names/tun-from-rustic-fence-to-urban-sprawl/, extract. Foxhill, Foxbridge, Foxwell, Newtown and the three street names of the plan are invented.
 
 ## L’œil qui enquête (jeu-internet/image.html), vérifié le 28 décembre 2026
 
