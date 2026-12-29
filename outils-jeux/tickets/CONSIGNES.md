@@ -45,6 +45,7 @@ Certains postes préparent leur travail dans un autre dépôt, puis le publient 
 - Avec un vrai appareil photo : les coins de la feuille sont-ils bien trouvés ?
 - À l'oreille : la voix de « Les sons », les voyelles chantées, les notes graves, la voix du phonographe sont-elles bonnes ?
 - Quels jouets sont à la maison, le nom exact de la boîte Lego, et quel instrument ? La réponse ne s'écrit pas ici si elle dit quelque chose des enfants.
+- « Toutes les matières » (`univers/grandes-cartes.html`) : montrer à un enfant la maison des maths, la frise et l'escalier du calcul sans rien lire. Qu'est-ce que c'est ? Y a-t-il un ordre ? Par où commencerait-il ? Des agents ont bien répondu, aucun enfant n'a encore essayé. Sa réponse ne s'écrit ici que si elle ne dit rien de lui.
 
 ## Ce qui n'est pas ici, exprès
 Rien sur les enfants ni sur l'auteur : ce dépôt est public.

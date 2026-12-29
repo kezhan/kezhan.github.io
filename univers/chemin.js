@@ -59,7 +59,7 @@
   function accueil(muet) {
     var q = question(rang), z = el('div', 'ecran question'), c = el('div', 'carte'), r = el('div', 'rang'); page.textContent = ''; page.dataset.ecran = 'question';
     met(c, astre(q[1]), el('strong', '', q[0]), bouton('gros or', 'Je veux savoir', function () { chemin = []; depart = q[0]; relie = null; aller(q[1]); })); met(z, el('h1', 'surtitre', rang ? 'Une autre question' : 'La question du jour'), c);
-    met(r, bouton('gros', 'Une autre question', function () { rang++; accueil(); }), bouton('gros', 'Les grandes cartes', function () { location.href = 'grandes-cartes.html'; })); if (chemin.length > 1) r.appendChild(bouton('gros', 'Reprendre mon chemin', function () { aller(chemin[chemin.length - 1]); })); met(page, met(z, r));
+    met(r, bouton('gros', 'Une autre question', function () { rang++; accueil(); }), bouton('gros', 'Toutes les matières', function () { location.href = 'grandes-cartes.html'; })); if (chemin.length > 1) r.appendChild(bouton('gros', 'Reprendre mon chemin', function () { aller(chemin[chemin.length - 1]); })); met(page, met(z, r));
     var t = (rang ? '' : 'La question du jour. ') + q[0] + ' Touche « Je veux savoir ».'; if (muet) window.VOIX.suite(t); else dire(t);
   }
 

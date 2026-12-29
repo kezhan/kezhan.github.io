@@ -1,5 +1,7 @@
 /* « Les grandes cartes » : une carte simple par matière. Voir l'ensemble, relier, approfondir. Aucun calcul ici, seulement ce qui se lit.
- * UNE CARTE : { id, nom, forme: 'etoile' | 'ruban' | 'double', coeurs: [[nom, image, couleur]], branches }. Trois à cinq branches par cœur.
+ * UNE CARTE : { id, nom, titre, forme, coeurs: [[nom, image, couleur]], branches }. Trois à cinq branches par cœur. UN DESSIN PAR SENS (E7), jamais mélangés :
+ *   forme 'maison' : ces choses vont ensemble (toits : une couleur, ou deux pour deux maisons) ; 'frise' : ceci est venu avant ; 'monde' : la vraie carte. L'escalier (ESCALIERS) : ceci aide à faire cela.
+ *   dit : comment lire le dessin, écrit et dit ; aussi : ce que la voix ajoute.
  * UNE BRANCHE : [clé, un mot, image, couleur, la phrase, ses idées, cœur (0, 1, ou 2 : les deux)].
  * UNE IDÉE : [clé, son nom, image, la phrase, où l'on fait l'expérience, ses « et pourquoi ? », le pays à montrer].
  * Deux « et pourquoi ? » pour tous, un troisième dès 9 ans.
@@ -11,7 +13,7 @@
   'use strict';
   var N = '../jeu-notions/#', F = '../jeu-frise/#', X = '../jeu-experiences/#', K = '../jeu-chimie/#', S = '../jeu-son/#', P = '../jeu-pomme/#', T = '../jeu-terre/#', O = '../jeu-origines/#', J = '../jeu-';
   var CARTES = [
-    { id: 'geo', nom: 'Le monde', titre: 'Géographie', forme: 'monde', dit: 'Voici le monde entier. Cinq grandes terres habitées. Laquelle ouvres-tu ?', coeurs: [['Le monde', 'm:monde', '#2f8fd0']],
+    { id: 'geo', nom: 'Le monde', titre: 'La carte du monde', forme: 'monde', dit: 'Voici le monde entier. Cinq grandes terres habitées. Laquelle ouvres-tu ?', coeurs: [['Le monde', 'm:monde', '#2f8fd0']],
       plus: ['Pourquoi cinq ?', 'C’est un choix. Ailleurs, on en compte six ou sept. L’Antarctique existe aussi : personne n’y habite toute sa vie.', 'https://en.wikipedia.org/wiki/Continent'], branches: [
       ['amerique', 'Amérique', 'g:Amérique', '#e2643b', 'Une terre toute en longueur, du froid du nord au froid du sud.', [
         ['mexique', 'Mexique', 'f:teosinte', 'Le maïs vient d’ici. Au début, c’était une herbe.', F + 'graine', [
@@ -64,8 +66,8 @@
           ['Pourquoi nulle part ailleurs ?', 'L’île est seule depuis des millions et des millions d’années. Ses animaux ont changé de leur côté.', 'On les a apportés en bateau d’Afrique, puis il n’en est plus resté là-bas.', 'https://evolution.berkeley.edu/evolibrary/news/091001_madagascar'],
           ['Et comment y sont-ils venus ?', 'Sans doute sur des radeaux de plantes, poussés par la mer. Personne ne l’a vu !', '', 'https://www.nationalgeographic.com/animals/article/madagascar-wildlife-lemurs-evolution-rafts']], 'Madagascar']]]] },
 
-    { id: 'hist', nom: 'Le temps', titre: 'Histoire', forme: 'ruban', dit: 'Voici le ruban du temps, du plus ancien à toi. Quelle époque ouvres-tu ?', coeurs: [['Le temps', 'm:ruban', '#a3602c']],
-      plus: ['Qui a coupé le ruban ?', 'Des historiens d’Europe, pour s’y retrouver. En Chine ou au Mexique, on coupe autrement. Et la Préhistoire est de très loin la plus longue !', 'https://laviedesidees.fr/L-histoire-a-la-decoupe'], branches: [
+    { id: 'hist', nom: 'Le temps', titre: 'La frise de l’histoire', forme: 'frise', dit: 'Voici la frise de l’histoire. La flèche va du plus ancien jusqu’à toi. Touche une époque !', coeurs: [['Le temps', 'm:ruban', '#a3602c']],
+      plus: ['Qui a découpé la frise ?', 'Des historiens d’Europe, pour s’y retrouver. En Chine ou au Mexique, on coupe autrement. Et la Préhistoire est de très loin la plus longue !', 'https://laviedesidees.fr/L-histoire-a-la-decoupe'], branches: [
       ['prehistoire', 'Préhistoire', 'f:mains', '#a3602c', 'Avant l’écriture. C’est de très loin la plus longue.', [
         ['foyer', 'Le feu', 't:sapiens', 'Avec le feu, la nuit devient claire et chaude.', F + 'lumiere', [
           ['Qu’est-ce que le feu a changé ?', 'On cuit, on se réchauffe, on éloigne les bêtes. Et le soir, on reste ensemble.', 'On a pu fondre du fer tout de suite, et construire des villes.', 'https://humanorigins.si.edu/evidence/behavior/hearths-shelters'],
@@ -117,7 +119,7 @@
           ['Pourquoi y saute-t-on si haut ?', 'La Lune attire six fois moins fort que la Terre.', 'Sur la Lune, rien ne nous attire du tout.', 'https://www.esa.int/ESA_Multimedia/Images/2021/09/Moon_facts_Gravity'],
           ['Et qui les a aidés ?', 'Des milliers de gens : ils ont calculé, cousu, vissé, vérifié.', '', 'https://www.nasa.gov/mission/apollo-11/']]]]]] },
 
-    { id: 'phys', nom: 'Physique et chimie', titre: 'Physique et chimie', forme: 'double', dit: 'Comment ça marche ? La physique. De quoi c’est fait ? La chimie. Elles se touchent !', coeurs: [['Physique', 's:gravitation', '#3f6fd8'], ['Chimie', 'm:fiole', '#2f9d63']],
+    { id: 'phys', nom: 'Physique et chimie', titre: 'Physique et chimie : deux maisons', forme: 'maison', toits: ['#4a78d6', '#3f9f63'], dit: 'Voici deux maisons. Une pièce est aux deux ! Commence où tu veux.', aussi: 'Comment ça marche ? La physique. De quoi c’est fait ? La chimie.', coeurs: [['Physique', 's:gravitation', '#3f6fd8'], ['Chimie', 'm:fiole', '#2f9d63']],
       plus: ['Pourquoi se touchent-elles ?', 'Une bougie brûle : c’est de la chimie. Elle éclaire et chauffe : c’est de la physique. La chaleur est des deux côtés.', ''], branches: [
       ['bouger', 'Bouger', 'c:levier', '#e2643b', 'Pousser, tirer, tomber, tourner.', [
         ['levier', 'Le levier', 's:levier', 'Avec une planche, un enfant soulève un adulte.', N + 'levier', [
@@ -159,7 +161,7 @@
         ['aimant', 'L’aimant', 'c:aimant', 'Bouger un aimant près d’un fil fabrique du courant.', N + 'induction', [
           ['Où s’en sert-on ?', 'Dans les éoliennes et les barrages : le vent ou l’eau font tourner la machine.', 'Dans les bougies et les feux de bois : la flamme fait bouger un aimant.', 'https://www.eia.gov/energyexplained/electricity/how-electricity-is-generated.php'],
           ['Et qui l’a trouvé ?', 'Faraday. Juste avant, Ørsted avait vu l’inverse : un courant fait bouger une boussole.', '', 'https://aps.org/apsnews/2008/07/1820-oersted-electromagnetism']]]], 0],
-      ['chaleur', 'Chaleur', 'c:pop-corn', '#f07a2a', 'Elle est sur les deux cartes !', [
+      ['chaleur', 'Chaleur', 'c:pop-corn', '#f07a2a', 'Elle est dans les deux maisons !', [
         ['etats', 'La glace fond', 's:fondre', 'La glace, l’eau et la vapeur : la même matière.', K + 'etats', [
           ['Alors, qu’est-ce qui change ?', 'La façon dont ses grains se tiennent : bien serrés, glissants, ou tout à fait libres.', 'Les grains changent. Il y a des grains de glace, des grains d’eau et des grains de vapeur.', 'https://www.nasa.gov/aeronautics/aeronautics-stem/bga/phases-of-matter/'],
           ['Et pourquoi la vapeur soulève-t-elle le couvercle ?', 'Ses grains sont très loin les uns des autres. Il lui faut plus de mille fois plus de place.', '', 'https://van.physics.illinois.edu/ask/listing/30776']]],
@@ -200,8 +202,8 @@
           ['Comment faire tant de choses avec si peu ?', 'Comme des mots avec vingt-six lettres : on les combine.', 'Chaque chose a ses atomes à elle : l’eau en a un, le pain un autre.', 'https://bio.libretexts.org/Courses/Canada_College/Biol_011%3A_Human_Biology/03%3A_Chemistry_of_Life/3.02%3A_Elements_and_Compounds'],
           ['Et d’où viennent-ils ?', 'Les plus simples, du début de l’Univers. Beaucoup d’autres, du cœur des étoiles.', '', 'https://science.nasa.gov/universe/overview/']]]], 1]] },
 
-    { id: 'maths', nom: 'Les nombres et les formes', titre: 'Maths', forme: 'etoile', dit: 'Compter n’est qu’une partie des maths. Par où entres-tu ?', coeurs: [['Les maths', 'm:maths', '#8a5bd0']],
-      plus: ['Et elles servent à quoi ?', 'À toutes les autres cartes ! Mesurer un pays, dater une époque, prévoir une chute : il faut des nombres.', ''], branches: [
+    { id: 'maths', nom: 'Les nombres et les formes', titre: 'La maison des maths', forme: 'maison', toits: ['#8a5bd0'], dit: 'Voici la maison des maths. Chaque pièce est une façon d’en faire. Commence où tu veux !', aussi: 'Compter n’est qu’une partie des maths.', coeurs: [['Les maths', 'm:maths', '#8a5bd0']],
+      plus: ['Et elles servent à quoi ?', 'À toutes les autres matières ! Mesurer un pays, dater une époque, prévoir une chute : il faut des nombres.', ''], branches: [
       ['compter', 'Compter', 'c:objet-boulier', '#e2643b', 'Combien y en a-t-il ?', [
         ['dix', 'Les dizaines', 's:echange', 'Pour compter loin, on fait des paquets de dix.', N + 'echange', [
           ['Pourquoi dix ?', 'Sans doute parce que nous avons dix doigts.', 'Parce que c’est le plus grand des nombres.', 'https://en.wikipedia.org/wiki/10'],
@@ -253,7 +255,7 @@
           ['Pourquoi le 7 ?', 'Il y a six façons de le faire, et une seule de faire 12.', 'Le 7 porte bonheur. Les dés tombent mieux dessus.'],
           ['Et avec un seul dé ?', 'Personne ne gagne : chaque face a une chance sur six.', '']]]]]] },
 
-    { id: 'vie', nom: 'Le vivant', titre: 'Le vivant', forme: 'etoile', dit: 'Une fourmi, un chêne, toi : tout cela vit. Par où entres-tu ?', coeurs: [['Le vivant', 'c:arbres', '#2f9d63']],
+    { id: 'vie', nom: 'Le vivant', titre: 'La maison du vivant', forme: 'maison', toits: ['#4fa860'], dit: 'Voici la maison du vivant. Chaque pièce montre un côté de la vie. Commence où tu veux !', aussi: 'Une fourmi, un chêne, toi : tout cela vit.', coeurs: [['Le vivant', 'c:arbres', '#2f9d63']],
       plus: ['Qu’est-ce qui vit ?', 'Ce qui se nourrit, grandit, et peut faire des petits. Un caillou ne fait rien de cela. Pour les virus, on discute encore !', ''], branches: [
       ['cellules', 'Cellules', 's:troiscellules', '#d23f6b', 'Tout ce qui vit est fait de petites cases.', [
         ['oignon', 'L’oignon', 'c:oignon', 'Une peau d’oignon, au microscope : des cases bien rangées.', N + 'oignon', [
@@ -317,7 +319,7 @@
           ['Et d’où vient cette énergie ?', 'Du Soleil ! L’herbe la prend, la souris mange l’herbe, la buse mange la souris.', '', 'https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/'],
           ['Et s’il y a soudain beaucoup de souris ?', 'Les buses en mangent plus. Dans certains pays, elles ont aussi plus de petits, ces années-là.', '', 'https://munin.uit.no/bitstream/10037/17141/2/article.pdf']]]]]] },
 
-    { id: 'mots', nom: 'Les mots', titre: 'Français et langues', forme: 'etoile', dit: 'On parle, on écrit, et les mots voyagent. Par où entres-tu ?', coeurs: [['Les mots', 'm:bulles', '#c0405a']],
+    { id: 'mots', nom: 'Les mots', titre: 'La maison des mots', forme: 'maison', toits: ['#c0405a'], dit: 'Voici la maison des mots. Chaque pièce montre ce qu’on en fait. Commence où tu veux !', aussi: 'On parle, on écrit, et les mots voyagent.', coeurs: [['Les mots', 'm:bulles', '#c0405a']],
       plus: ['Combien de langues ?', 'Environ sept mille. Mais la moitié des gens en parlent une vingtaine. Beaucoup de petites langues ont besoin qu’on les parle.', 'https://ethnologue.com/insights/how-many-languages'], branches: [
       ['sons', 'Parler', 'm:bouche', '#e2643b', 'Bien avant d’écrire, on a parlé.', [
         ['voix', 'La voix', 'm:bouche', 'Ta voix est un instrument, et tu l’as toujours sur toi.', S + 'voix', [
@@ -374,7 +376,7 @@
           ['Pourquoi tant de langues ici ?', 'Montagnes et forêts séparent les vallées. Et chaque groupe tient à la sienne.', 'Une loi demande à chaque village d’en inventer une nouvelle.', 'https://www.omniglot.com/language/articles/pnglanguages.htm'],
           ['Et si plus aucun enfant ne parle une langue ?', 'Elle se tait. Parfois, on la réveille : l’hébreu est redevenu une langue de tous les jours.', '', 'https://www.nationalgeographic.com/history/article/hebrew-wasnt-spoken-for-2000-years-heres-how-it-was-revived']], 'Papouasie-Nouvelle-Guinée']]]] },
 
-    { id: 'mus', nom: 'La musique', titre: 'Musique', forme: 'etoile', dit: 'Du temps, des sons, et des gens ensemble. Par où entres-tu ?', coeurs: [['La musique', 's:aigu', '#8a5bd0']],
+    { id: 'mus', nom: 'La musique', titre: 'La maison de la musique', forme: 'maison', toits: ['#2f8fd0'], dit: 'Voici la maison de la musique. Chaque pièce a ses sons. Commence où tu veux !', aussi: 'Du temps, des sons, et des gens ensemble.', coeurs: [['La musique', 's:aigu', '#8a5bd0']],
       plus: ['Et partout sur la Terre ?', 'On chante dans tous les peuples que l’on connaît. Mais les notes, les instruments et les gammes changent beaucoup.', ''], branches: [
       ['rythme', 'Rythme', 's:trembler', '#e2643b', 'Le temps, découpé en parts.', [
         ['battement', 'Le battement', 's:pouls', 'Ton pied tape tout seul : c’est le battement.', J + 'regards/#battement', [
@@ -438,7 +440,7 @@
           ['Pourquoi la chanter ?', 'Longtemps, elle n’a pas eu de livre. La musique aide à retenir, de parent en enfant.', 'Il était interdit de parler devant le roi. On pouvait seulement chanter.', 'https://www.metmuseum.org/perspectives/sahel-sunjata-stories-songs'],
           ['Et que raconte-t-elle ?', 'Soundjata a fondé l’empire du Mali. La légende dit qu’enfant, il ne marchait pas.', '', 'https://www.worldhistory.org/trans/fr/1-17936/soundiata-keita/']], 'Mali']]]] },
 
-    { id: 'art', nom: 'Les arts', titre: 'Les arts', forme: 'etoile', dit: 'Peindre, tailler, bâtir, faire bouger. Par où entres-tu ?', coeurs: [['Les arts', 'm:palette', '#e2643b']],
+    { id: 'art', nom: 'Les arts', titre: 'La maison des arts', forme: 'maison', toits: ['#e2743b'], dit: 'Voici la maison des arts. Chaque pièce est un atelier. Commence où tu veux !', aussi: 'Peindre, tailler, bâtir, faire bouger.', coeurs: [['Les arts', 'm:palette', '#e2643b']],
       plus: ['À quoi sert l’art ?', 'À montrer, à se souvenir, à prier, à rêver, à jouer. Il y a plusieurs bonnes réponses. Quelle est la tienne ?', ''], branches: [
       ['couleur', 'Couleur', 'e:nuit-p', '#3f6fd8', 'Une couleur change selon sa voisine.', [
         ['nuit', 'La nuit étoilée', 'v:nuit', 'Van Gogh peint le ciel, et le ciel tourne.', J + 'grandes-oeuvres/#nuit', [
@@ -561,16 +563,35 @@
     ['mus.flute', 'hist.grotte', 'Que faisaient aussi les gens des grottes ?', 'De la musique', 'Du vélo', 'Des flûtes en os ont plus de 35 000 ans, comme de très vieilles peintures. On peignait, et on jouait.']
   ];
 
+  // À RANGER, avant d'ouvrir : [clé (SCENES_MAISON.objet), « le dé », la bonne branche, ce qu'on dit quand c'est trouvé]
+  var PERDUS = {
+    maths: [['de', 'le dé', 'hasard', 'On le lance, et personne ne sait d’avance.'], ['regle', 'la règle', 'mesurer', 'Elle compare tout avec le même centimètre.'], ['cube', 'le cube', 'formes', 'Six carrés, bien emboîtés.']],
+    vie: [['escargot', 'l’escargot', 'animaux', 'Il mange, il grandit, et il avance tout seul.'], ['graine', 'la graine', 'plantes', 'Un peu d’eau, et elle pousse.'], ['stetho', 'le stéthoscope', 'corps', 'Il laisse entendre le cœur.']],
+    mots: [['crayon', 'le crayon', 'ecrire', 'Il garde ce que la voix a dit.'], ['valise', 'la valise', 'voyage', 'Les mots partent, eux aussi.']],
+    mus: [['violon', 'le violon', 'instruments', 'Quatre cordes, une caisse, et l’air tremble.'], ['metronome', 'le métronome', 'rythme', 'Tic, tac : il découpe le temps en parts égales.']],
+    art: [['pinceau', 'le pinceau', 'couleur', 'Il pose la couleur, là où tu veux.'], ['brique', 'la brique', 'batir', 'Une, puis dix, puis un mur.']],
+    phys: [['pile', 'la pile', 'electricite', 'Elle pousse le courant dans le fil.'], ['ballon', 'le ballon', 'bouger', 'On le pousse, il part. On le lâche, il tombe.'], ['sucre', 'le sucre', 'melanger', 'Il disparaît dans l’eau, et il y est toujours.']]
+  };
+  // LA FRISE : où commence chaque époque, et quand se passe chaque idée. Les dates : sources.md, « Un dessin par sens ».
+  var DATES = {
+    antiquite: 'Il y a 5 200 ans', moyenage: '476', modernes: '1492', aujourdhui: '1789',
+    foyer: 'Il y a plus de 400 000 ans', grotte: 'Il y a 36 000 ans', champs: 'Il y a 11 000 ans', ecriture: 'Il y a 5 200 ans', pyramide: 'Il y a 4 600 ans', aqueduc: 'Il y a 2 000 ans', echecs: 'Vers 550', chateau: 'Vers 1100', imprimer: '1377', rencontre: '1492', lunette: '1609', egaux: '1789', vapeur: '1804', sel: '1930', lune: '1969'
+  };
+  // UN ESCALIER, seulement là où c'est vrai : la branche où il se trouve, et ses marches [clé, nom, couleur, ce qu'on dit, où l'essayer]. Les mêmes douze pommes, du bas jusqu'en haut.
+  var ESCALIERS = { calcul: { id: 'calcul', titre: 'L’escalier du calcul', branche: 'maths.calculer', dit: 'Voici l’escalier du calcul. Chaque marche aide à monter la suivante. Touche une marche !', marches: [
+    ['compter', 'Compter', '#e2643b', 'Compter : une pomme, puis une autre. Il y en a douze.', '../jeu-notions/#echange'], ['ajouter', 'Ajouter', '#e0a21b', 'Ajouter : 4, et 4, et encore 4. On compte plus vite.', '../jeu-calcul/'],
+    ['multiplier', 'Multiplier', '#2f9d63', 'Multiplier : 3 fois 4. On ajoute plus vite.', '../jeu-notions/#paniers'], ['partager', 'Partager', '#2f8fd0', 'Partager : 12 en 3 parts. 3 fois 4 font 12, donc 4 chacun.', '../jeu-notions/#fractions']] } };
+
   var par = {}, bra = {}, car = {};
   CARTES.forEach(function (c) {
-    car[c.id] = c; c.branches = c.branches.map(function (b) {
-      var B = { id: c.id + '.' + b[0], carte: c, nom: b[1], img: b[2], coul: b[3], dit: b[4], coeur: b[6] || 0 }; bra[B.id] = B;
-      B.idees = b[5].map(function (i) { var I = { id: c.id + '.' + i[0], carte: c, branche: B, nom: i[1], img: i[2], dit: i[3], lien: i[4], pq: i[5].map(function (q) { return { q: q[0], r: q[1], non: q[2] || '', src: q[3] || '' }; }), pays: i[6] || '' }; if (par[I.id]) throw new Error('idée en double : ' + I.id); par[I.id] = I; var p = PLUS[I.id]; if (p) I.pq.push({ q: p[0], r: p[1], non: p[2], src: p[3] || '' }); return I; });
+    car[c.id] = c; c.perdus = (PERDUS[c.id] || []).map(function (x) { return { id: x[0], nom: x[1], ou: c.id + '.' + x[2], dit: x[3] }; }); c.branches = c.branches.map(function (b) {
+      var B = { id: c.id + '.' + b[0], carte: c, nom: b[1], img: b[2], coul: b[3], dit: b[4], coeur: b[6] || 0, date: c.id === 'hist' ? DATES[b[0]] || '' : '' }; bra[B.id] = B;
+      B.idees = b[5].map(function (i) { var I = { id: c.id + '.' + i[0], carte: c, branche: B, nom: i[1], img: i[2], dit: i[3], lien: i[4], pq: i[5].map(function (q) { return { q: q[0], r: q[1], non: q[2] || '', src: q[3] || '' }; }), pays: i[6] || '', date: c.id === 'hist' ? DATES[i[0]] || '' : '' }; if (par[I.id]) throw new Error('idée en double : ' + I.id); par[I.id] = I; var p = PLUS[I.id]; if (p) I.pq.push({ q: p[0], r: p[1], non: p[2], src: p[3] || '' }); return I; });
       return B;
     });
   });
   // l'étoile du grand réseau (reseau.js) qui correspond au jeu où mène l'idée : c'est la porte entre les deux
   function etoile(i) { var m = /^\.\.\/jeu-(notions|experiences|origines)\/#([\w-]+)$/.exec(i.lien); return m ? { notions: 's:', experiences: 'x:', origines: 'h:' }[m[1]] + m[2] : 'j:' + i.lien.split('/')[1]; }
-  var R = { cartes: CARTES, carte: car, branche: bra, idee: par, etoile: etoile, ponts: PONTS.map(function (p, i) { return { id: 'p' + i, a: p[0], b: p[1], q: p[2], r: p[3], non: p[4], dit: p[5] }; }) };
+  var R = { cartes: CARTES, carte: car, branche: bra, idee: par, escalier: ESCALIERS, rang: function (i) { return Object.keys(DATES).indexOf(i.id.split('.')[1]); }, etoile: etoile, ponts: PONTS.map(function (p, i) { return { id: 'p' + i, a: p[0], b: p[1], q: p[2], r: p[3], non: p[4], dit: p[5] }; }) };
   if (typeof module === 'object' && module.exports) module.exports = R; else racine.GRANDES_CARTES = R;
 })(this);
