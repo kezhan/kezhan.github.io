@@ -86,3 +86,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid 
 @media (min-width: 700px) { #choix.dits { grid-template-columns: 1fr 1fr; } #choix.etagere { grid-template-columns: repeat(3, minmax(0, 1fr)); } #carte:has(#choix.etagere), #carte:has(#choix.dits) { width: min(860px, 92vw); } }
 /* the money: a price in curios, and what it is in life */
 .env { display: block; font-weight: 600; font-size: .82em; opacity: .75; } .devises { flex-wrap: wrap; } .devises button { display: grid; gap: 1px; line-height: 1.15; min-height: 52px; } .devises small { font-weight: 600; font-size: 13px; } .comptes .banque { margin-top: 8px; border-bottom: 0; } .comptes .banque em { color: #2f5d8a; } .comptes + b.note { display: block; }
+.pouls { text-align: center; } .pouls svg { transition: transform .12s; } .pouls.bat svg { transform: scale(1.18); }
+@media (max-width: 345px) { #retour { flex: none; padding: 0 9px; font-size: 15px; } #score { flex: none; padding: 0 8px; } #score svg { width: 18px; height: 18px; } }
