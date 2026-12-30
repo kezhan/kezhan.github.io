@@ -167,5 +167,8 @@ Langues.textes('en', 'jeu-zoom', {
   "Le Kīlauea": "Kīlauea", "À Hawaï, au beau milieu de l’océan, à plus de 3 000 kilomètres du bord de sa plaque.": "In Hawaii, right in the middle of the ocean, more than 3,000 kilometres from the edge of its plate.",
   "L’Erebus": "Erebus", "Un lac de lave au pays de la glace : le volcan actif le plus au sud du monde.": "A lava lake in the land of ice: the southernmost active volcano in the world.",
   /* the level */
-  "Peu de mots, de grands gestes.": "Few words, big gestures.", "Des phrases, et les premiers pourquoi.": "Sentences, and the first whys.", "Des nombres, et les puissances de dix.": "Numbers, and powers of ten.", "Tout dire, même ce qui se discute encore.": "The whole story, even what is still debated."
+  "Peu de mots, de grands gestes.": "Few words, big gestures.", "Des phrases, et les premiers pourquoi.": "Sentences, and the first whys.", "Des nombres, et les puissances de dix.": "Numbers, and powers of ten.", "Tout dire, même ce qui se discute encore.": "The whole story, even what is still debated.",
+  "© <1>OpenStreetMap contributors</1>, Overture Maps · Natural Earth · P. Bird, H. Ahlenius (ODC-BY) · Smithsonian GVP · NASA": "© <1>OpenStreetMap contributors</1>, Overture Maps · Natural Earth · P. Bird, H. Ahlenius (ODC-BY) · Smithsonian GVP · NASA",
+  "© OpenStreetMap contributors": "© OpenStreetMap contributors",
+  "<1>© OpenStreetMap contributors</1>, Overture Maps": "<1>© OpenStreetMap contributors</1>, Overture Maps"
 }, { avec: ['lieux-vrais', 'noms-cartes', 'jeux'], pareil: ["{n} m", "{n} km", "Paris", "Luxembourg", "France", "Mars", "Jupiter", "Uranus", "Neptune", "Voyager 1", "Proxima", "Wolf 359", "Lalande 21185", "Sirius", "Procyon", "Tau Ceti", "Philippines", "3", "10", "30"] });
