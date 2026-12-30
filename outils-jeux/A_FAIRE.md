@@ -58,6 +58,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR62](tickets/GR62.md) Open city: visit the jobs, one real day in each
 - [GR61](tickets/GR61.md) Move the games to the common style, the notebook
 - [H29](tickets/H29.md) The fridge keeper: the shopping receipt, and what to eat first
 - [GR57](tickets/GR57.md) Open city as the frame of all the games
