@@ -62,11 +62,23 @@
   function cleMois(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   function nomMois(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
   function quand(t) { return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  // ce qu'il achète à Curiopolis : le même portrait que dans la ville (jeu-ville/envies.js), avec les questions à poser
+  function envies(j) {
+    $('envies').hidden = true;
+    import('../jeu-ville/envies.js?v=1').then(function (E) {
+      var m = J.partieDe(j.id, 'ville-journal') || {}, p = E.portrait(m, m.bourse && m.bourse.n || 0, 2); if (choisi !== j.id || p.manque) return;
+      $('eTitre').textContent = 'Achats en ville : ' + j.nom; $('eLignes').textContent = ''; $('eMots').textContent = '';
+      p.parts.forEach(function (x) { var l = creer('tr'); l.append(creer('td', E.GENRES[x[0]][0]), creer('td', String(Math.round(x[1] / 100)), 'n'), creer('td', x[2] + ' %', 'n')); $('eLignes').appendChild(l); });
+      p.mots.forEach(function (x) { var l = creer('li'), t = E.MOTS[x[0]]; l.append(creer('b', t[1].replace('{n}', x[1].n).replace('{k}', x[1].k ? E.GENRES[x[1].k][0] : '').replace('{j}', x[1].j ? E.GENRES[x[1].j][0] : '')), document.createTextNode(' '), creer('span', t[2])); $('eMots').appendChild(l); });
+      $('envies').hidden = false;
+    }).catch(function () { /* pas de ville : pas de portrait */ });
+  }
   function montrer() {
     var z = $('liste'); z.textContent = '';
     J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); var nb = M.attente(j.id).length + M.sansPrix(j.id).length; if (nb) b.appendChild(creer('small', nb + ' à vérifier', 'alerte')); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
+    envies(j);
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
     var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0), cautions = c.lignes.reduce(function (s, x) { return x.u === 'caution' && !x.annulee ? s - x.p : s; }, 0); niveaux(j); missions(j);
     t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Dépensés en achats', achats], ['Pénalités', c.moins - achats - cautions]].concat(cautions ? [['Prêtés en caution', cautions]] : [], [['Solde', c.solde]]).forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });

@@ -79,12 +79,13 @@
       <div class="tableau"><table class="cp"><thead><tr><th>Date</th><th>Motif</th><th class="n">Gagné</th><th class="n">Enlevé</th><th class="n">Solde</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div>
       <button type="button" id="encore" style="margin-top:12px" hidden>Voir plus</button>
     </section>
+    <section class="carte" id="envies" hidden><h2 id="eTitre"></h2><p class="note">Ce que ce joueur achète dans la ville du jeu, enfant ou adulte. Ce sont ses achats dans un jeu, pas sa personnalité : une piste pour parler ensemble, rien de plus. Ces chiffres ne quittent pas cet appareil.</p><div class="tableau"><table><thead><tr><th>Dépense</th><th class="n">Curios</th><th class="n">Part</th></tr></thead><tbody id="eLignes"></tbody></table></div><p class="note" style="margin-top:12px">À lire ensemble, puis à discuter :</p><ul id="eMots" style="padding-left:20px"></ul></section>
     <section class="carte"><h2 id="sTitre"></h2><p class="note" id="sTexte"></p><div class="tableau"><table><thead><tr><th>Calcul</th><th>Niveau</th><th class="n">Justes</th><th class="n">Erreurs</th><th class="n">Vaut</th></tr></thead><tbody id="savoirs"></tbody></table></div></section>
     <section class="carte"><h2 id="fTitre"></h2><p class="note" id="fTexte"></p><div class="tableau"><table><thead><tr><th>Français</th><th>Niveau</th><th class="n">Justes</th><th class="n">Erreurs</th><th class="n">Vaut</th></tr></thead><tbody id="francais"></tbody></table></div></section>
     <section class="carte" id="preparer"><h2>Préparer un contrôle de l’école</h2><div id="pCorps"></div></section>
     <section class="carte" id="nosJouets"><h2>Nos jouets</h2><p class="note">Touchez les genres de jouets que vous avez à la maison. La liste sert à tous les enfants et reste dans ce navigateur.</p><p id="jCombien"></p><div class="lesJouets" id="jListe"></div></section>
     <section class="carte" id="quoiAcheter"><h2>Quoi acheter ?</h2><p class="note">Pour vous seulement : l’enfant ne voit pas cette page. D’abord ce que vous avez, puis ce qui est gratuit. Ni marque, ni prix, ni lien vers un magasin.</p><div class="lesSujets" id="aSujets" role="group" aria-label="Choisir un sujet"></div><div id="aCorps"></div><p class="note">Une ludothèque prête des jouets, et l’occasion coûte moins cher. Neuf ou d’occasion, regardez l’âge conseillé, les petites pièces, les aimants et les piles boutons.</p><p><a class="bouton" href="https://www.economie.gouv.fr/dgccrf/Publications/Vie-pratique/Fiches-pratiques/Securite-des-jouets" target="_blank" rel="noopener">La sécurité des jouets (DGCCRF)</a></p></section>
-    <section class="carte" id="officiel"><h2 id="oTitre"></h2><div id="oCorps" lang="fr"></div></section>
+    <section class="carte" id="officiel"><h2 id="oTitre"></h2><div id="oCorps" lang="fr" style="overflow-x:auto"></div></section>
     <section class="carte" id="reperes">
       <h2 id="rTitre"></h2>
       <p class="alerte doux">C’est une indication, pas une évaluation. Elle vient seulement des réponses données dans les jeux. Seul l’enseignant peut dire où en est votre enfant. Ce message n’est montré qu’ici, jamais à l’enfant.</p>
@@ -157,7 +158,7 @@
 <script src="prepares.js"></script>
 <script src="jouets-liste.js"></script>
 <script src="jouets.js"></script>
-<script src="parents.js?v=2"></script>
+<script src="parents.js?v=3"></script>
 <script src="phrases.js"></script>
 <script src="citations.js"></script>
 <script src="parents-questions.js"></script>

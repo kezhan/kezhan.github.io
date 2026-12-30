@@ -110,13 +110,13 @@ window.LANGUES = {
       "jeu-train/": ["jeu-train"],
       "jeu-tresor/": ["jeu-tresor"],
       "jeu-village/": ["jeu-village"],
-      "jeu-ville/": ["jeu-ville","jeux","accueil","rencontres","rues-ville"],
+      "jeu-ville/": ["jeu-ville","envies","jeux","accueil","rencontres","rues-ville"],
       "jeu-vivant/": ["jeu-vivant"],
       "jeu-zoom/": ["jeu-zoom","lieux-vrais","noms-cartes","jeux"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","missions","jeux"]
+      "joueurs/parents.html": ["page-parents","envies","missions","jeux"]
     }
   },
   fichiers: {
@@ -130,6 +130,7 @@ window.LANGUES = {
       "creuser",
       "defis",
       "ecriture",
+      "envies",
       "jeu-3d-abeilles",
       "jeu-3d-chateau",
       "jeu-3d-corps",

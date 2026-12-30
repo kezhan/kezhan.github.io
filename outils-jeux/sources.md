@@ -4168,3 +4168,8 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 - Les gestes (se laver les mains 30 secondes, protéger, alerter, secourir) sont les consignes courantes de santé et de premiers secours. Les gens et les chiffres des journées sont inventés, et le jeu le dit.
 - Pompiers : 78 % de volontaires au 31 décembre 2024 ([ministère de l'Intérieur](https://www.interieur.gouv.fr/documentation/etudes-et-statistiques/statistiques-2024-dgscgc.html)).
 - Première paie, brute, par mois, hors primes, d'après les fiches de l'Onisep lues dans des extraits de recherche le 30 décembre 2026, sans date de mise à jour certaine : [boulanger](https://www.onisep.fr/ressources/univers-metier/metiers/boulanger-boulangere/pdf) 1 867 €, [gardien de la paix](https://www.onisep.fr/ressources/univers-metier/metiers/gardien-gardienne-de-la-paix/pdf) 1 868 €, [pompier](https://www.onisep.fr/ressources/univers-metier/metiers/sapeur-pompier-sapeuse-pompiere/pdf) 1 888 €, [facteur](https://www.onisep.fr/ressources/univers-metier/metiers/facteur-factrice) 1 880 €. Infirmier et cuisinier : sources absentes ou qui ne s'accordent pas, le jeu n'en dit rien.
+
+## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
+
+- **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
+- **Billets et durées** (Londres, Rome, Dakar, New York, Pékin, Tokyo) : ordres de grandeur de connaissance générale, à confirmer ; le jeu dit « prix approximatifs ». Tunnel sous la Manche : 38 km sous la mer. Japon : plus de 14 000 îles (recompte officiel de 2023).
