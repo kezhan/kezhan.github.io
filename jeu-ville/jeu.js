@@ -7,7 +7,7 @@ import { couleur } from './regles.js?v=1';
 import { moment, SAUT, DUREE } from './heure.js?v=1';
 import { salle } from './salle.js?v=1';
 import { passant, moi } from './gens.js?v=1';
-import { foule } from '../joueurs/foule3d.js?v=1'; import { choisir as quiParle } from '../joueurs/rencontres.js?v=1'; import { CREUX, FAIM } from './monnaie.js?v=1'; import { DESSINS } from '../joueurs/rencontres-dessins.js?v=1'; import { ciel } from './ciel.js?v=1'; import { accident, chambre } from './accident.js?v=1';
+import { foule } from '../joueurs/foule3d.js?v=2'; import { choisir as quiParle } from '../joueurs/rencontres.js?v=1'; import { CREUX, FAIM } from './monnaie.js?v=1'; import { DESSINS } from '../joueurs/rencontres-dessins.js?v=1'; import { ciel } from './ciel.js?v=1'; import { accident, chambre } from './accident.js?v=1';
 import { MAISONS, jeuxDe, jeuxIci, convient, pourAge, tousLesJeux as parTheme } from './maisons.js?v=10'; import { LIEUX } from './lieux.js?v=1'; import { lieu } from './lieux3d.js?v=1'; import { chambre as maChambre, lirePlantes } from './chezmoi.js?v=1';
 import { QUESTIONS, NOMS, RUE, ADULTES, COURSE, CHASSE, INDICES, BUS, TROTTOIR } from './defis.js?v=2';
 import { conduite } from './conduite.js?v=5'; import { itineraire } from './code.js?v=1';
