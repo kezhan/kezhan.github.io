@@ -31,8 +31,9 @@ export function Sol(v) {
   const masque = (x, z, X, Z) => { const d = hypot(X - x, Z - z) || 1, u = (X - x) / d, w = (Z - z) / d; for (const k of [-.7, .7]) { let mur = 0; for (let s = 2; s < d - .5 && mur < 2; s += 1) mur = case_(x + u * s - w * k * s / d, z + w * s + u * k * s / d) ? 0 : mur + 1; if (mur < 2) return false; } return true; };
   const ouvert = (x, z) => { const c = case_(x, z); return c > 0 && c < 4; };
   // what stands there and has a width: trunks, posts, benches. As wide as it is drawn, no more
-  const solides = new Map(), carre = (x, z) => floor(x / 4) * 4096 + floor(z / 4); function solide(x, z, r) { const k = carre(x, z); if (!solides.has(k)) solides.set(k, []); solides.get(k).push([x, z, r]); }
+  const solides = new Map(), carre = (x, z) => floor(x / 4) * 4096 + floor(z / 4); let seuils = []; function solide(x, z, r) { if (seuils.some(q => hypot(q[0] - x, q[1] - z) < 1.9 + r)) return; const k = carre(x, z); if (!solides.has(k)) solides.set(k, []); solides.get(k).push([x, z, r]); }
   v.arbres.forEach(a => solide(a[0], a[1], a[3] * .026)); v.lampes.forEach(a => solide(a[0], a[1], .09));
+  function degager(l) { seuils = l; solides.forEach((q, k) => solides.set(k, q.filter(o => !l.some(p => hypot(p[0] - o[0], p[1] - o[1]) < 1.9 + o[2])))); }      // nothing bars a door
   function contre(x, z, X, Z, r) { const i0 = floor(X / 4), j0 = floor(Z / 4), sur0 = x === X && z === Z; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = solides.get((i0 + i) * 4096 + j0 + j); if (l) for (const q of l) { const d = hypot(q[0] - X, q[1] - Z); if (d < q[2] + r && (sur0 || d < hypot(q[0] - x, q[1] - z))) return true; } } return false; }      // one can always step away
   // the edge of a quay or of a bridge: on the squares near water or near a deck, nobody comes nearer than BORD to the drop
   const BORD = .75, pres = new Uint8Array(L * 2 * H); for (let r = 1; r < 2 * H - 1; r++) for (let c = 1; c < L - 1; c++) if (g[r * L + c] === 4) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) pres[(r + i) * L + c + j] = 1;
@@ -57,12 +58,12 @@ export function Sol(v) {
     while (tas.length && vu++ < assez) { const i = prend()[1]; if (clos[i]) continue; clos[i] = 1; const e = est(i); if (e < dp) { dp = e; pres = i; } if (i === B || e < 1.5) { fin = i; break; }
       const cx = i % w, cz = floor(i / w), x = X(i), z = Z(i); for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) { if (!dx && !dz) continue; const q = cx + dx, s = cz + dz; if (q < 0 || s < 0 || q >= w || s >= hh) continue; const k = s * w + q; if (clos[k]) continue; const xk = X(k), zk = Z(k);
         if (!passe(x, z, y[i], (x + xk) / 2, (z + zk) / 2, .5, 1.1) || !passe((x + xk) / 2, (z + zk) / 2, haut((x + xk) / 2, (z + zk) / 2, y[i]), xk, zk, marge, 1.1)) continue;
-        const yk = haut(xk, zk, y[i]), c = cout[i] + hypot(dx, dz) * P * (prix(xk, zk) + prix((x + xk) / 2, (z + zk) / 2)) / 2 + abs(yk - y[i]) * 1.5; if (c < cout[k]) { cout[k] = c; dou[k] = i; y[k] = yk; met(k, c + est(k)); } } }
+        const yk = haut(xk, zk, y[i]), c = cout[i] + hypot(dx, dz) * P * (prix(xk, zk) + prix((x + xk) / 2, (z + zk) / 2)) / 2 + abs(yk - y[i]) * 1.5; if (c < cout[k]) { cout[k] = c; dou[k] = i; y[k] = yk; met(k, c + est(k) * 1.5);      /* straight on first: twice as fast, the way is one percent longer */ } } }
     if (fin < 0) { if (dp > 14) return null; fin = pres; } const l = []; for (let i = fin; i >= 0; i = dou[i]) l.push([X(i), Z(i), y[i]]); l.reverse(); l[0] = [a[0], a[1], y[D]];
     // straight lines where nothing is in the way
     const expose = new Float32Array(l.length); for (let k = 1; k < l.length; k++) expose[k] = expose[k - 1] + ((prix(l[k][0], l[k][1]) + prix((l[k][0] + l[k - 1][0]) / 2, (l[k][1] + l[k - 1][1]) / 2)) / 2 - 1) * hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1]);
     const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true, ex = 0; const libre = expose[j] - expose[i] + 1.5, pasK = hypot(x2 - x, z2 - z) / (n || 1); for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if ((ex += (prix(xx, zz) - 1) * pasK) > libre || !passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
   }
   const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
-  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide };
+  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide, contre, degager };
 }
