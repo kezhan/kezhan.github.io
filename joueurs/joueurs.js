@@ -221,6 +221,7 @@
     if (gage && !(b = mouvement(id, -gage, 'moins', 'Caution de la voiture : elle revient au retour', { u: 'caution', j: JEU }))) { if (a) annuler(id, a.n); return null; }
     return { prix: prix, caution: gage, n: b ? b.n : 0, solde: compte(id).solde };
   }
+  function retirer(id, n) { return louer(id, n, 0, 'Retrait : dans mon porte-monnaie de Curiopolis'); }      // la banque : des points, vers le porte-monnaie de la ville (1 point = 1 curio) ; ce qui a été gagné en tout ne change pas
   function rendreCaution(id, garde, motif) {      // rend ce qui est revenu, ou null s'il n'y avait pas de caution
     var o = caution(id); if (!o) return null; garde = Math.min(Math.max(0, entier(garde)), -o.p);
     if (!annuler(id, o.n, motif || 'Caution rendue : la voiture est bien rentrée')) return null;
@@ -871,7 +872,7 @@
   try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
   try { var seul = actif(); if (seul) cautionOubliee(seul.id); } catch (e) { /* les points ne doivent jamais gêner un jeu */ }
   var MOI = { horsLigne: horsLigne, ton: ton, decor: decor, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, louer: louer, caution: caution, rendreCaution: rendreCaution, niveau: niveau, langue: langue, boutonLangue: boutonLangue, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    compte: compte, mouvement: mouvement, annuler: annuler, louer: louer, retirer: retirer, caution: caution, rendreCaution: rendreCaution, niveau: niveau, langue: langue, boutonLangue: boutonLangue, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // une autre langue que le français : le traducteur et ses textes passent avant tout le reste de la page, rien ne s'affiche en français d'abord
