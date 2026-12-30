@@ -4161,3 +4161,8 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 - **Changes** : taux de référence de la [Banque centrale européenne](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.fr.html), 24 décembre 2026, lus dans un extrait de recherche. À revoir une fois par an.
 - **Prix lus dans un extrait** : baguette de tradition, environ 1,26 € en boulangerie ([Que Choisir](https://www.quechoisir.org/actualite-prix-de-la-baguette-des-ecarts-faramineux-n177006/)) ; pain au chocolat, de 1,20 à 1,60 € en province ; vêtements, 22 € l'achat moyen dans la mode, t-shirt 13 à 16 € (IFM, 2025), article neuf 15,60 € (Kantar, 2024).
 - **Les autres prix** : ordres de grandeur de connaissance générale, arrondis, à confirmer. L'Insee ne publie pas, dans ce que nous avons trouvé, de prix moyens au détail produit par produit pour 2026.
+
+## Les métiers de Curiopolis (`jeu-ville/journees.js`)
+
+- Infirmier (France, trois ans, 4 200 heures dont 2 100 en stage), pompiers volontaires (à peu près quatre sur cinq), Semmelweis à Vienne (1847), premier timbre (Royaume-Uni, 1840), Euler et les sept ponts (1736), cinq litres de sang par minute au repos : connaissance générale, à confirmer par une source datée (ticket GR62).
+- Les gestes (se laver les mains 30 secondes, protéger, alerter, secourir) sont les consignes courantes de santé et de premiers secours. Les gens et les chiffres des journées sont inventés, et le jeu le dit.

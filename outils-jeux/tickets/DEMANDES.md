@@ -143,3 +143,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Link things: zoom out of the city map to the Earth, a button to see inside it, true volcanoes at their true place, then the solar system and the galaxy; show the existing games in the city; several agents if useful (29 December) | GR48, GR57 |
 | A design system by school level: nursery, primary, collège, lycée, university, adult, with equivalences between countries (29 December) | Done: `cahier/` (guide: `cahier/index.html`), used by `jeu-frigo`; ticket to move the other games to it |
 | Purchases linked to real prices, the character eats and earns, the account like a bank account, a money with its own name close to the euro, with a reference country (29 December) | Done: the curio, `jeu-ville/monnaie.js` |
+| Visit the jobs, one of the big projects (30 December) | GR62 ; six days ride along: baker, police, firefighters, nurse, postwoman, cook |
