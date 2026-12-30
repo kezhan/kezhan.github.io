@@ -4,7 +4,15 @@ const { min, max, abs, floor, hypot, sin, PI } = Math;
 export function lire(b) {
   const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; t.b = b; t.o = o;
   t.h = new Uint16Array(b, o + t.sol, t.nx * t.nz); t.g = new Uint8Array(b, o + t.grille, 4 * t.W * t.H); const l = (c, T, k) => { const a = new T(b, o + c[1], c[0] * k), r = []; for (let i = 0; i < c[0]; i++) r.push(Array.from(a.subarray(i * k, i * k + k), T === Int16Array ? x => x / 20 : x => x)); return r; };
-  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = l(t.zebres, Float32Array, 5); return t;
+  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = l(t.zebres, Float32Array, 5); chaussee(t); return t;
+}
+// the squares of 1 m whose middle is nearer than R to the line a-b
+function bande(v, a, b, R, f) { const { W, H } = v, ux = b[0] - a[0], uz = b[1] - a[1], n = ux * ux + uz * uz || 1; for (let z = max(-H, floor(min(a[1], b[1]) - R)); z < min(H, max(a[1], b[1]) + R); z++) for (let x = max(-W, floor(min(a[0], b[0]) - R)); x < min(W, max(a[0], b[0]) + R); x++) { const t = min(1, max(0, ((x + .5 - a[0]) * ux + (z + .5 - a[1]) * uz) / n)); if (hypot(x + .5 - a[0] - ux * t, z + .5 - a[1] - uz * t) < R) f((z + H) * 2 * W + x + W); } }
+// where cars drive is a street, also where a footpath of the map was drawn over it ; zebre: the crossings, on the same squares
+function chaussee(v) {
+  const g = v.g = v.g.slice(); v.rues.forEach(r => { for (let i = 1; i < r.p.length; i++) bande(v, r.p[i - 1], r.p[i], r.l / 2, k => { if (g[k] === 1 || g[k] === 3) g[k] = 2; }); });
+  const q = v.passages = new Uint8Array(g.length); v.zebres.forEach(([x, z, a, l]) => { const n = [-sin(a) * (l * 5 + .6), Math.cos(a) * (l * 5 + .6)]; bande(v, [x - n[0], z - n[1]], [x + n[0], z + n[1]], 1.75, k => { q[k] = 1; }); });
+  const c = (x, z) => g[floor(z + v.H) * 2 * v.W + floor(x + v.W)]; v.arbres = v.arbres.filter(a => c(a[0], a[1]) !== 2); v.lampes = v.lampes.filter(a => c(a[0], a[1]) !== 2);
 }
 export function Sol(v) {
   const { W, H, pas, nx, nz, h, g } = v, L = 2 * W;
@@ -22,24 +30,39 @@ export function Sol(v) {
   // is there a building between two places ? (two lines, so that a corner does not hide somebody by half)
   const masque = (x, z, X, Z) => { const d = hypot(X - x, Z - z) || 1, u = (X - x) / d, w = (Z - z) / d; for (const k of [-.7, .7]) { let mur = 0; for (let s = 2; s < d - .5 && mur < 2; s += 1) mur = case_(x + u * s - w * k * s / d, z + w * s + u * k * s / d) ? 0 : mur + 1; if (mur < 2) return false; } return true; };
   const ouvert = (x, z) => { const c = case_(x, z); return c > 0 && c < 4; };
+  // what stands there and has a width: trunks, posts, benches. As wide as it is drawn, no more
+  const solides = new Map(), carre = (x, z) => floor(x / 4) * 4096 + floor(z / 4); function solide(x, z, r) { const k = carre(x, z); if (!solides.has(k)) solides.set(k, []); solides.get(k).push([x, z, r]); }
+  v.arbres.forEach(a => solide(a[0], a[1], a[3] * .026)); v.lampes.forEach(a => solide(a[0], a[1], .09));
+  function contre(x, z, X, Z, r) { const i0 = floor(X / 4), j0 = floor(Z / 4), sur0 = x === X && z === Z; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = solides.get((i0 + i) * 4096 + j0 + j); if (l) for (const q of l) { const d = hypot(q[0] - X, q[1] - Z); if (d < q[2] + r && (sur0 || d < hypot(q[0] - x, q[1] - z))) return true; } } return false; }      // one can always step away
+  // the edge of a quay or of a bridge: on the squares near water or near a deck, nobody comes nearer than BORD to the drop
+  const BORD = .75, pres = new Uint8Array(L * 2 * H); for (let r = 1; r < 2 * H - 1; r++) for (let c = 1; c < L - 1; c++) if (g[r * L + c] === 4) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) pres[(r + i) * L + c + j] = 1;
+  v.ponts.forEach(p => { for (let i = 0; i < p.p.length; i++) bande(v, p.p[i], p.p[(i + 1) % p.p.length], 2, k => { pres[k] = 1; }); });
+  const eau = (x, z) => v.niveau !== null && (case_(x, z) === 4 || terre(x, z) < v.niveau + .15);      // in Luxembourg the river is level with its banks: the squares are enough
+  function bord(x, z, y) { const c = floor(x + W), r = floor(z + H); if (c < 0 || r < 0 || c >= L || r >= 2 * H || !pres[r * L + c]) return false; if (y === undefined) y = haut(x, z); const pont = sur(x, z, y); for (let i = 0; i < 8; i++) { const X = x + BORD * sin(i * PI / 4), Z = z + BORD * sin(i * PI / 4 + PI / 2); if (sur(X, Z, y)) continue; if (eau(X, Z) || pont && haut(X, Z, y) < y - 1.2) return true; } return false; }
+  const zebre = (x, z) => { const c = floor(x + W), r = floor(z + H); return c >= 0 && r >= 0 && c < L && r < 2 * H && v.passages[r * L + c] === 1; };
+  const danger = (x, z) => case_(x, z) === 2 && !zebre(x, z);      // on the roadway, outside a crossing
   function passe(x, z, y, x2, z2, r = .35, pente = 1.5) {
     if (v.gene && v.gene(x2, z2, min(r, .8))) return false;      // a parked car
     if (!(ouvert(x2 + r, z2) && ouvert(x2 - r, z2) && ouvert(x2, z2 + r) && ouvert(x2, z2 - r))) return false;
-    const d = hypot(x2 - x, z2 - z) || 1e-6, u = (x2 - x) / d, w = (z2 - z) / d, e = max(d, 1.2), y2 = haut(x + u * e, z + w * e, y); if (y === undefined) y = haut(x, z); return abs(y2 - y) <= pente * e + (case_(x2, z2) === 2 ? 1 : .25);
+    if (contre(x, z, x2, z2, min(r, .6) - .05)) return false;
+    const d = hypot(x2 - x, z2 - z) || 1e-6, u = (x2 - x) / d, w = (z2 - z) / d, e = max(d, 1.2), y2 = haut(x + u * e, z + w * e, y); if (y === undefined) y = haut(x, z); if (abs(y2 - y) > pente * e + (case_(x2, z2) === 2 ? 1 : .25)) return false;
+    return !bord(x2, z2, haut(x2, z2, y)) || d > 1e-5 && bord(x, z, y);
   }
-  // the way from a to b on cells of 2 m (A*): a list of [x, z], straightened ; null if there is none within « assez » cells
+  // the way from a to b on cells of 2 m (A*): a list of [x, z], straightened ; null if there is none within « assez » cells. On foot (marge up to 1), the pavement and the crossings: a metre on the roadway counts for five. In a car, the other way round
   function route(a, b, assez = 260000, marge = .8) {
+    const pied = marge <= 1, prix = (x, z) => pied ? danger(x, z) ? 5 : 1 : case_(x, z) === 2 ? 1 : 2.5;
     const P = 2, w = floor(2 * W / P), hh = floor(2 * H / P), N = w * hh, ci = (x, z) => min(max(floor((z + H) / P), 0), hh - 1) * w + min(max(floor((x + W) / P), 0), w - 1), X = i => (i % w + .5) * P - W, Z = i => (floor(i / w) + .5) * P - H, D = ci(a[0], a[1]), B = ci(b[0], b[1]);
     const cout = new Float32Array(N).fill(1e9), dou = new Int32Array(N).fill(-1), y = new Float32Array(N), tas = [], met = (i, f) => { let k = tas.length; tas.push([f, i]); while (k) { const p = k - 1 >> 1; if (tas[p][0] <= tas[k][0]) break; [tas[p], tas[k]] = [tas[k], tas[p]]; k = p; } }, prend = () => { const r = tas[0], q = tas.pop(); if (tas.length) { tas[0] = q; let k = 0; for (;;) { let m = k; for (const s of [2 * k + 1, 2 * k + 2]) if (s < tas.length && tas[s][0] < tas[m][0]) m = s; if (m === k) break; [tas[m], tas[k]] = [tas[k], tas[m]]; k = m; } } return r; };
     const est = i => hypot(X(i) - b[0], Z(i) - b[1]); cout[D] = 0; y[D] = a[2] === undefined ? haut(a[0], a[1]) : a[2]; met(D, est(D)); let fin = -1, vu = 0, pres = D, dp = est(D); const clos = new Uint8Array(N);
     while (tas.length && vu++ < assez) { const i = prend()[1]; if (clos[i]) continue; clos[i] = 1; const e = est(i); if (e < dp) { dp = e; pres = i; } if (i === B || e < 1.5) { fin = i; break; }
       const cx = i % w, cz = floor(i / w), x = X(i), z = Z(i); for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) { if (!dx && !dz) continue; const q = cx + dx, s = cz + dz; if (q < 0 || s < 0 || q >= w || s >= hh) continue; const k = s * w + q; if (clos[k]) continue; const xk = X(k), zk = Z(k);
         if (!passe(x, z, y[i], (x + xk) / 2, (z + zk) / 2, .5, 1.1) || !passe((x + xk) / 2, (z + zk) / 2, haut((x + xk) / 2, (z + zk) / 2, y[i]), xk, zk, marge, 1.1)) continue;
-        const yk = haut(xk, zk, y[i]), c = cout[i] + hypot(dx, dz) * P * (case_(xk, zk) === 2 ? 1.25 : 1) + abs(yk - y[i]) * 1.5; if (c < cout[k]) { cout[k] = c; dou[k] = i; y[k] = yk; met(k, c + est(k)); } } }
+        const yk = haut(xk, zk, y[i]), c = cout[i] + hypot(dx, dz) * P * (prix(xk, zk) + prix((x + xk) / 2, (z + zk) / 2)) / 2 + abs(yk - y[i]) * 1.5; if (c < cout[k]) { cout[k] = c; dou[k] = i; y[k] = yk; met(k, c + est(k)); } } }
     if (fin < 0) { if (dp > 14) return null; fin = pres; } const l = []; for (let i = fin; i >= 0; i = dou[i]) l.push([X(i), Z(i), y[i]]); l.reverse(); l[0] = [a[0], a[1], y[D]];
     // straight lines where nothing is in the way
-    const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true; for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if (!passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
+    const expose = new Float32Array(l.length); for (let k = 1; k < l.length; k++) expose[k] = expose[k - 1] + ((prix(l[k][0], l[k][1]) + prix((l[k][0] + l[k - 1][0]) / 2, (l[k][1] + l[k - 1][1]) / 2)) / 2 - 1) * hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1]);
+    const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true, ex = 0; const libre = expose[j] - expose[i] + 1.5, pasK = hypot(x2 - x, z2 - z) / (n || 1); for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if ((ex += (prix(xx, zz) - 1) * pasK) > libre || !passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
   }
   const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
-  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur };
+  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide };
 }

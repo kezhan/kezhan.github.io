@@ -3,6 +3,7 @@
  *   F.temps(t, dt, pos, cam, plan)   each frame ; pos : the hero ; plan : a secret is being shown, nobody stands in front of it
  *   F.proche(pos, r)   the person to talk to, or null ; F.touche(ray)   the person under the finger ; F.parler(i or null)   stops and looks at the hero ; F.etat()
  * lieu.permis(q) : used in place of borner when borner also remembers where the hero is going (Vianden).
+ * voitures() : the cars that drive by themselves, [{ x, y, z, cap, L }]: people step aside.
  * echelle : the size of people, where the place is built smaller ; chasse() : true while the hero drives: people move aside, and nobody is ever hit.
  * Everybody follows the rules of the place (borner, obstacles, sol): where the hero cannot go, nobody goes. People stay around the hero: those left behind come back further on, never in sight.
  * Nobody appears or disappears in sight: enVue(b) says if the eye could see someone there (opt.cache(x, z, X, Z): a building stands between). Very near the eye, between the eye and the hero, or at 84 to 94 m, people are drawn see-through, by the shader.
@@ -100,6 +101,8 @@ export function foule(lieu, scene, opt = {}) {
   function ecart1(b, pos, dt) { let m = null; const a0 = atan2(b.x - pos.x, b.z - pos.z); for (let k = 0; k < 13; k++) { const a = a0 + (k % 2 ? 1 : -1) * ceil(k / 2) * .5; for (const r of [3, 3.8]) { const x = pos.x + sin(a) * r, z = pos.z + cos(a) * r, e = hypot(x - b.x, z - b.z); if ((!m || e < m[2]) && libre(x, z)) m = [x, z, e]; } if (m && k > 4) break; } if (!m) return; const t = min(1, dt * 13 / (m[2] || 1)); b.x += (m[0] - b.x) * t; b.z += (m[1] - b.z) * t; b.y = hauteur(b.x, b.z); }
   function personneVit(b, dt, pos, cam, t) {
     const dx = pos.x - b.x, dz = pos.z - b.z, d = hypot(dx, dz); let v = 0; b.repos -= dt; b.t += dt; const fuit = O.chasse && O.chasse() && d < 11 && ecoute !== b.i; const chef = b.avec && b.avec.la ? b.avec : null;
+    // a car of the street is about to touch: one step aside, away from it
+    if (O.voitures) for (const c of O.voitures()) { if (abs(c.x - b.x) > 9 || abs(c.z - b.z) > 9 || abs((c.y || 0) - b.y) > 3) continue; const f = (b.x - c.x) * sin(c.cap) + (b.z - c.z) * cos(c.cap), e = (b.x - c.x) * cos(c.cap) - (b.z - c.z) * sin(c.cap), L = c.L || 2; if (f < -L - .4 || f > L + 3 || abs(e) > 1.5) continue; for (const g of e < 0 ? [-1, 1] : [1, -1]) { const x = b.x + cos(c.cap) * g * dt * 3.2, z = b.z - sin(c.cap) * g * dt * 3.2; if (libre(x, z)) { b.x = x; b.z = z; b.y = hauteur(x, z); break; } } b.but = min(b.but, .5); }
     if (fuit) { b.serre = (b.serre || 0) + dt; b.a = tourne(b.a, atan2(-dx, -dz) + (b.i % 2 ? .9 : -.9), dt * 9); v = 3.4; if (d < 2.6) ecart1(b, pos, dt); }
     else if (ecoute === b.i || d < 2.7 && b.mode !== 'poursuit' && b.mode !== 'fuit') { b.a = tourne(b.a, atan2(dx, dz), dt * 7); if (!b.fait && d < 2.7) { b.fait = 14; b.salut = 1.7; } }
     else if (calme) { /* everybody stands still */ }
