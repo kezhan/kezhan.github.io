@@ -1,6 +1,6 @@
 /* The town of Echternach drawn on the page: modeles/echternach.bin.gz (outils/echternach/ville.py), its painted ground and its light, both worked out once.
  * ville({ calme, scene }) gives { objets, sol(x, z), carte and route (chemin.js), toit(x, z), anime(t, dt, eye, height), geo(name), mVive, eau }. 1 = one metre, x east, z south, 0 = 162 m above the sea. The tools come from campus3d.js. */
-import { THREE, V } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V } from '../joueurs/promenade3d.js?v=11';
 import { peinture, charger, geometrie, vive, image } from './campus3d.js?v=2';
 const { sin, cos, max, min, floor, hypot, atan2, atan, tan, PI } = Math;
 const DESSUS = 'gl_FragColor = vec4(mix(c, brume, smoothstep(loin.x, loin.y, vZ) * .9), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
