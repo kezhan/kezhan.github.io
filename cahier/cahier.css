@@ -1,0 +1,85 @@
+/* « Le cahier »: the design system of the games, from nursery school to grown-ups. Guide with every piece: cahier/index.html. Check: node cahier/verifier.js.
+ * Use: <link rel="stylesheet" href="../cahier/cahier.css"> then <body class="cahier" data-niveau="primaire" data-matiere="maths">. cahier/cahier.js gives the level for an age and a country.
+ * The pieces and their names never change. What changes with data-niveau: the paper, the letters, the sizes, the corners. No data-niveau = primaire. */
+@font-face { font-family: Titre; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Lecture; src: url(polices/andika-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Lecture; src: url(polices/andika-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Ecriture; src: url(polices/playwrite-fr-moderne-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+
+@font-face { font-family: Copie; src: url(polices/figtree-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Copie; src: url(polices/figtree-latin-700-normal.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: Livre; src: url(polices/source-serif-4-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Livre; src: url(polices/source-serif-4-latin-600-normal.woff2) format('woff2'); font-weight: 600 800; font-display: swap; }
+
+:root {
+  /* paper and inks */
+  --papier: #fffdf7; --bureau: #e9eef5; --encre: #1d2b4f; --encre-douce: #4c5876; --ligne: #dbe4f3; --ligne-forte: #b7c6e4; --marge: #e58a94;
+  --rouge: #b4232f; --vert: #1f6f3d; --vert-clair: #dff3e3; --jaune: #ffd75e; --jaune-clair: #fff3c9; --orange-clair: #ffe7d3; --ardoise: #2b3540; --craie: #f8f8f2; --bois: #c58f56;
+  /* one colour per subject, like the covers of the notebooks */
+  --francais: #b4232f; --maths: #1f5aa8; --sciences: #1f6f3d; --monde: #8a4f10; --langues: #6b3fa0; --arts: #a82a72; --sport: #a8480d; --vivre: #17697a;
+  --matiere: var(--maths);
+  /* five text sizes, five spaces, three corners: nothing in between */
+  --t1: 15px; --t2: 18px; --t3: 22px; --t4: 28px; --t5: 38px; --e1: 6px; --e2: 12px; --e3: 18px; --e4: 28px; --e5: 44px; --r1: 6px; --r2: 14px; --r3: 24px;
+  --toucher: 48px; --carreau: 32px;
+}
+/* six levels, one family */
+:root { --f-titre: Titre, sans-serif; --f-texte: Lecture, system-ui, sans-serif; --f-main: Ecriture, cursive; --g-titre: 800; --marge-large: 64px;
+  --seyes: linear-gradient(var(--ligne-forte) 1.5px, #0000 1.5px), linear-gradient(var(--ligne) 1px, #0000 1px), linear-gradient(90deg, var(--ligne) 1px, #0000 1px); --seyes-pas: 100% var(--carreau), 100% calc(var(--carreau) / 4), var(--carreau) 100%; --reglure: var(--seyes); --pas: var(--seyes-pas); }
+/* maternelle, 3 to 5: plain coloured paper, big round pieces to touch, almost no text (the voice speaks), no margin line */
+[data-niveau=maternelle] { --t1: 20px; --t2: 24px; --t3: 30px; --t4: 38px; --t5: 50px; --r1: 20px; --r2: 28px; --r3: 40px; --toucher: 76px; --carreau: 44px; --papier: #fff6dd; --bureau: #dff0f7; --f-texte: Titre, sans-serif; --f-main: Titre, sans-serif; --reglure: none; --marge: #0000; --marge-large: 0px; }
+/* collège, 11 to 14: the same ruling, smaller and paler, a binder; easy handwriting only for the date and the corrections */
+[data-niveau=college] { --t2: 17px; --t3: 20px; --t4: 26px; --t5: 34px; --r2: 10px; --r3: 16px; --carreau: 28px; --ligne: #e4ebf6; --ligne-forte: #cbd6ea; --f-texte: Copie, system-ui, sans-serif; }
+/* lycée, 15 to 17: 5 mm squares, one typeface, sober */
+[data-niveau=lycee] { --t2: 17px; --t3: 19px; --t4: 25px; --t5: 32px; --r1: 4px; --r2: 8px; --r3: 12px; --carreau: 36px; --papier: #ffffff; --bureau: #eef0f4; --ligne: #e6eaf2; --f-titre: Copie, system-ui, sans-serif; --f-texte: Copie, system-ui, sans-serif; --f-main: Copie, system-ui, sans-serif; --g-titre: 700; --marge-large: 48px;
+  --reglure: linear-gradient(var(--ligne) 1px, #0000 1px), linear-gradient(90deg, var(--ligne) 1px, #0000 1px); --pas: calc(var(--carreau) / 2) calc(var(--carreau) / 2); }
+/* université, from 18: a printed page; titles like a book, a wide margin for notes, no ruling */
+[data-niveau=universite], [data-niveau=adulte] { --t2: 17px; --t3: 19px; --t4: 27px; --t5: 36px; --r1: 2px; --r2: 6px; --r3: 8px; --carreau: 36px; --papier: #ffffff; --bureau: #f1f1ee; --encre: #1b2233; --f-titre: Livre, Georgia, serif; --f-texte: Livre, Georgia, serif; --f-main: Livre, Georgia, serif; --g-titre: 600; --reglure: none; --marge: #d9d9d4; --marge-large: 48px; }
+/* grown-ups: the same page, on warm paper, a little larger to read in the evening; examples from everyday life */
+[data-niveau=adulte] { --t1: 16px; --t2: 18px; --papier: #fffcf5; --bureau: #efece4; --marge: #0000; --marge-large: 0px; }
+[data-matiere=francais] { --matiere: var(--francais); } [data-matiere=maths] { --matiere: var(--maths); } [data-matiere=sciences] { --matiere: var(--sciences); } [data-matiere=monde] { --matiere: var(--monde); } [data-matiere=langues] { --matiere: var(--langues); } [data-matiere=arts] { --matiere: var(--arts); } [data-matiere=sport] { --matiere: var(--sport); } [data-matiere=vivre] { --matiere: var(--vivre); }
+
+.cahier { margin: 0; background: var(--bureau); color: var(--encre); font: 400 var(--t2)/1.5 var(--f-texte); -webkit-tap-highlight-color: transparent; }
+.cahier *, .cahier *::before, .cahier *::after { box-sizing: border-box; } .cahier [hidden] { display: none !important; }
+.cahier button, .cahier input { font: inherit; color: inherit; } .cahier button { cursor: pointer; touch-action: manipulation; } .cahier :focus-visible { outline: 4px solid var(--jaune); outline-offset: 2px; box-shadow: 0 0 0 2px var(--encre); }
+
+/* the page: French ruling (one strong line, three light ones), the red margin */
+.c-page { position: relative; padding: var(--carreau) var(--e3) var(--carreau) calc(var(--marge-large) + var(--e3)); border-radius: var(--r1) var(--r2) var(--r2) var(--r1); background-color: var(--papier); box-shadow: 0 2px 10px #1d2b4f26; }
+.c-page::before { content: ''; position: absolute; inset: 0 auto 0 var(--marge-large); width: 2px; background: var(--marge); }
+.c-seyes { background-image: var(--reglure); background-size: var(--pas); }
+.c-carreaux { background-image: linear-gradient(var(--ligne) 1px, #0000 1px), linear-gradient(90deg, var(--ligne) 1px, #0000 1px); background-size: calc(var(--carreau) / 2) calc(var(--carreau) / 2); }
+
+/* text */
+.c-date { margin: 0 0 var(--e2); font: 400 var(--t2)/1.9 var(--f-main); }
+.c-titre { display: inline-block; margin: 0 0 var(--e3); font: var(--g-titre) var(--t4)/1.15 var(--f-titre); border-bottom: 3px solid var(--rouge); padding-bottom: 2px; }
+.c-ecrit { font-family: var(--f-main); font-weight: 400; line-height: 1.9; }
+.c-consigne { display: flex; gap: var(--e2); align-items: center; margin: 0 0 var(--e3); font-weight: 700; font-size: var(--t3); line-height: 1.3; } .c-consigne svg, .c-consigne .c-num { flex: none; width: 44px; height: 44px; } .c-num { display: grid; place-items: center; border-radius: 50%; background: var(--matiere); color: #fff; font: 800 22px/1 var(--f-titre); }
+.c-aide { color: var(--encre-douce); font-size: var(--t1); }
+
+/* to touch */
+.c-bouton { display: inline-flex; align-items: center; justify-content: center; gap: var(--e1); min-height: var(--toucher); padding: var(--e1) var(--e4); border: 0; border-radius: var(--r2); background: var(--matiere); color: #fff; font: 700 var(--t3)/1.2 var(--f-titre) !important; text-decoration: none; box-shadow: 0 4px 0 #0000003d; } .cahier .c-bouton { color: #fff; } .c-bouton:active { transform: translateY(3px); box-shadow: 0 1px 0 #0000003d; }
+.c-bouton.second, .cahier .c-bouton.second { background: #fff; color: var(--encre); box-shadow: 0 0 0 2px var(--encre), 0 5px 0 1px var(--encre); } .c-bouton[disabled] { opacity: .45; }
+.c-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: var(--e2); }
+.c-etiquette { min-height: var(--toucher); padding: var(--e2) var(--e3); border: 2px solid var(--encre); border-radius: var(--r1); background: #fff; font-size: var(--t2); font-weight: 700; line-height: 1.25; text-align: center; box-shadow: 2px 3px 0 #1d2b4f2e; } .c-etiquette[aria-pressed=true] { background: var(--jaune-clair); box-shadow: inset 0 0 0 2px var(--encre); }
+/* the answer: corrected in green, never in red; a sign and a word, not the colour alone */
+.c-etiquette.juste { border-color: var(--vert); background: var(--vert-clair); } .c-etiquette.juste::before { content: '✓ '; color: var(--vert); } .c-etiquette.encore { border-style: dashed; border-color: var(--encre-douce); color: var(--encre-douce); box-shadow: none; }
+.c-correction { margin: var(--e2) 0; color: var(--vert); font: 400 var(--t2)/1.8 var(--f-main); }
+
+/* the slate: write, try, wipe */
+.c-ardoise { padding: var(--e3); border: 10px solid var(--bois); border-radius: var(--r2); background: var(--ardoise); color: var(--craie); font: 400 var(--t4)/1.5 var(--f-main); text-align: center; } .c-ardoise input { width: 100%; min-height: var(--toucher); border: 0; border-bottom: 3px dashed #f8f8f280; background: none; color: var(--craie); font: inherit; text-align: center; outline-offset: 4px; }
+[data-niveau=lycee] .c-ardoise, [data-niveau=universite] .c-ardoise, [data-niveau=adulte] .c-ardoise { border: 0; }
+[data-niveau=universite] .c-titre, [data-niveau=adulte] .c-titre, [data-niveau=maternelle] .c-titre { border-bottom: 0; } [data-niveau=universite] .c-retiens, [data-niveau=adulte] .c-retiens { border-width: 0 0 0 4px; } [data-niveau=universite] .c-etiquette, [data-niveau=adulte] .c-etiquette, [data-niveau=lycee] .c-etiquette { font-weight: 400; border-width: 1px; box-shadow: none; }
+/* the ruler of children becomes a thin bar from the lycée on */
+[data-niveau=lycee] .c-regle, [data-niveau=universite] .c-regle, [data-niveau=adulte] .c-regle { height: 10px; border-width: 1px; border-color: #8c93a3; background: #fff; } [data-niveau=lycee] .c-regle li, [data-niveau=universite] .c-regle li, [data-niveau=adulte] .c-regle li { font-size: 0; padding: 0; background-image: none; border-left: 1px solid #8c93a3; }
+/* boxes */
+.c-retiens, .c-savais { position: relative; margin: var(--e4) 0 var(--e3); padding: var(--e4) var(--e3) var(--e2); border-radius: var(--r1); } .c-retiens { border: 3px solid var(--rouge); background: #fff; } .c-savais { background: var(--jaune-clair); border-left: 8px solid var(--jaune); }
+.c-retiens > b:first-child, .c-savais > b:first-child { position: absolute; top: -17px; left: var(--e2); padding: 2px var(--e2); border-radius: var(--r1); font: 800 var(--t2)/1.4 var(--f-titre); } .c-retiens > b:first-child { background: var(--rouge); color: #fff; } .c-savais > b:first-child { background: var(--jaune); } .c-retiens p, .c-savais p { margin: 0 0 var(--e1); }
+/* the index tabs of a binder */
+.c-onglets { display: flex; gap: 4px; overflow-x: auto; padding: 4px 4px 0; } .c-onglets button { flex: none; min-height: var(--toucher); padding: 0 var(--e3); border: 0; border-radius: var(--r2) var(--r2) 0 0; background: #cfd9e8; font: 700 var(--t2)/1.2 var(--f-titre); } .c-onglets [aria-selected=true] { background: var(--matiere); color: #fff; }
+/* progress: a ruler, one centimetre per question */
+.c-regle { display: flex; height: 40px; margin: var(--e2) 0; padding: 0; list-style: none; border-radius: 4px; background: #f6d98a; border: 2px solid #8a6414; overflow: hidden; } .c-regle li { flex: 1; padding: 13px 0 0 3px; border-left: 2px solid #5f4408; font: 700 14px/1 var(--f-titre); color: #4a3505; background: linear-gradient(90deg, #5f4408 1px, #0000 1px) 0 0 / 20% 9px repeat-x; } .c-regle li:first-child { border-left: 0; } .c-regle .fait { background-color: #a9dcb4; } .c-regle .la { background-color: #fff; }
+/* stickers: earned by understanding, all different, never a ranking */
+.c-gommettes { display: flex; flex-wrap: wrap; gap: var(--e2); } .c-gommette { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff; color: #fff; background: var(--matiere); box-shadow: 0 2px 5px #1d2b4f59; transform: rotate(-6deg); } .c-gommette:nth-child(even) { transform: rotate(5deg); border-radius: 16px; } .c-gommette svg { width: 32px; height: 32px; } .c-gommette.vide { background: none; border: 3px dashed var(--ligne-forte); box-shadow: none; }
+
+@media (max-width: 599px) { .c-page { padding-right: var(--e2); padding-left: calc(min(26px, var(--marge-large)) + var(--e2)); } .c-page::before { left: min(26px, var(--marge-large)); } .c-bouton { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cahier * { animation: none !important; transition: none !important; } .c-bouton:active { transform: none; } }
+@media print { .cahier { background: #fff; } .c-page { box-shadow: none; } .c-bouton, .c-onglets { display: none; } }

@@ -58,14 +58,33 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [K51](tickets/K51.md) Earning a living: a salary that grows with what one knows, and starting one's own business
-- [K50](tickets/K50.md) Investing for real: a play portfolio that follows the true stock market
+- [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
 - [GR50](tickets/GR50.md) Open city: a home of one's own, a room, and what a flat really costs
 - [GR51](tickets/GR51.md) Open city: the restaurant, where every meal is real maths
-- [K49](tickets/K49.md) The day's programme: real lessons at real times, set by the parent, with a reminder
-- [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [K48](tickets/K48.md) The collection of real visits: our photos of places, plants, animals and monuments, on the map
+- [K49](tickets/K49.md) The day's programme: real lessons at real times, set by the parent, with a reminder
+- [K50](tickets/K50.md) Investing for real: a play portfolio that follows the true stock market
+- [K51](tickets/K51.md) Earning a living: a salary that grows with what one knows, and starting one's own business
+- [GR66](tickets/GR66.md) Curiopolis : ce qui reste après l'horizon et les ponts
+- [GR64](tickets/GR64.md) Open city: more ways to spend, and tastes that shape the city
+- [GR62](tickets/GR62.md) Open city: visit the jobs, one real day in each
+- [GR61](tickets/GR61.md) Move the games to the common style, the notebook
+- [H29](tickets/H29.md) The fridge keeper: the shopping receipt, and what to eat first
+- [GR57](tickets/GR57.md) Open city as the frame of all the games
+- [GR58](tickets/GR58.md) Real life and the city in step: the plant, reminders, which plant is it
+- [GR59](tickets/GR59.md) Better buildings from the public 3D data
+- [GR60](tickets/GR60.md) Show the real thing, at least on a tap
+- [GR55](tickets/GR55.md) Open city: a real child as the hero, clothes, a purse, gear from the future
+- [GR56](tickets/GR56.md) Open city: a radio, and the styles of music
+- [GR52](tickets/GR52.md) Open city: be driven, the sightseeing tour and a day in somebody's job
+- [GR53](tickets/GR53.md) Open city: an accident, the ambulance, the hospital, and what insurance is for
+- [GR54](tickets/GR54.md) Open city: say how much faster than life the game goes
+- [GR43](tickets/GR43.md) Open city: more great cities of the world
+- [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
+- [GR45](tickets/GR45.md) Open city: something new every day
+- [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
+- [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
 - [C6](tickets/C6.md) Weather game: a tiny graph, and tapping everywhere wins
 - [D14](tickets/D14.md) The island: a real place, one road, a logic

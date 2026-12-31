@@ -1,6 +1,6 @@
 /* Paris autour de la tour : les monuments que l'on reconnaît de loin, et trois secrets de la ville (la règle, les toits, le plan).
  * Vrai : la place des monuments ; le mur de 20 mètres et le toit à 45 degrés de 1859. Arrangé : les monuments sont des volumes simples ; les hauteurs d'étage (4 mètres en bas, 3,20 mètres ensuite). */
-import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=11';
 const { sin, cos, abs, min, max, PI, tan, atan } = Math, S = window.Secrets;
 export const VISEE = { x: 0, y: 23.6 + 4.2, z: -660 };      // l'œil, un peu au-dessus de la terrasse pour voir les pieds : à 660 mètres du milieu de la tour
 

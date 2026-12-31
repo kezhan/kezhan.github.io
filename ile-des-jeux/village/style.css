@@ -112,3 +112,5 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
   #jeux { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; } #jeux .jeu { font-size: 16px; } #jeux.seul { grid-template-columns: 240px; }
 }
 @media (prefers-reduced-motion: reduce) { #main { animation: none !important; } .carte.non { animation: none; } }
+
+.dessinGens { display: block; width: min(100%, 250px); max-height: 26vh; margin: 4px auto 8px; }

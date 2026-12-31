@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 143 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 145 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -40,7 +40,7 @@
 - `jeu-3d-corps` (Sciences) Suivre le sang, l’air et les aliments dans le corps.
 - `jeu-microscope` (Sciences) Du visible à l’invisible : les cellules.
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
-- `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
+- `jeu-zoom` (Sciences) De la rue à la galaxie : cartes, volcans, dedans de la Terre, échelles.
 - `jeu-quantique` (Nombres et calcul) Parier, puis voir : ondes, hasard, effet tunnel, intrication. Au-delà du programme.
 - `cartes` (Sciences) Des cartes à gagner sur les animaux, l’espace et les savants.
 
@@ -118,8 +118,8 @@
 
 - `jeu-patisserie` (Mesurer) Peser, verser, couper en parts.
 - `jeu-cuisine` (Mesurer) Suivre une recette, mesurer, doubler les quantités.
+- `jeu-frigo` (Mesurer) Lire les dates des paquets, cuisiner sans gaspiller, multiplier des quantités.
 - `jeu-saveurs` (Nombres et calcul) Ébullition, chaleur, émulsion, cuisson : la cuisine par la physique.
-- `jeu-emotions` (Vivre et grandir) Nommer une émotion et trouver ce qui apaise.
 - `jeu-pompiers` (Vivre et grandir) Les bons réflexes face au danger.
 - `jeu-maison` (Vivre et grandir) S’habiller, mettre la table, préparer son cartable.
 - `jeu-briques` (Formes et espace) Construire d’après un modèle en 3D, comprendre ce qui tient, compter des assemblages.
@@ -163,7 +163,9 @@
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
+- `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
 - `jeu-sommeil` (Nombres et calcul) Caféine, horloge du corps, siestes, nuits trop courtes : bien dormir.
+- `jeu-emotions` (Vivre et grandir) Nommer une émotion et trouver ce qui apaise.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 
 ## Sortir
@@ -210,6 +212,7 @@
 - **relier** `jeu-persuasion`, `jeu-argent`, `jeu-philo` : Le cabaret du renard montre comment on nous pousse à choisir ; le guichet de la pie, ce que le choix coûte ; les questions de philo prennent le temps qui manque quand on est pressé.
 - **relier** `jeu-argent`, `jeu-monnaie`, `jeu-hasard` : L’épicerie apprend à payer et à rendre la monnaie ; le guichet de la pie commence après : ce que le temps, un taux et des frais font d’une somme. Son casino montre une seule chose, un plan qui gagne souvent et qui ruine.
 - **relier** `jeu-quantique`, `jeu-pomme`, `jeu-hasard` : Le café quantique commence là où le labo de la pomme s’arrête, à l’atome : neuf paris où le hasard fait partie de la nature. Le hasard des dés et des pièces reste à la fête foraine.
+- **relier** `jeu-zoom`, `jeu-ville`, `jeu-3d-globe`, `jeu-planetes`, `jeu-terre` : Le grand zoom tient les échelles ensemble, de la rue à la galaxie, et ouvre sur chacun : la ville se parcourt, le globe se tourne, les planètes se pilotent, le labo de la Terre calcule ce qui bouge dessous.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
 - **relier** `jeu-gazette`, `jeu-foire`, `jeu-hasard` : À la gazette, l’enfant récolte ses propres mesures (réflexe, secondes, visées), démasque des graphiques et sonde un village ; la foire part de données toutes faites et va jusqu’au modèle qui apprend ; Pompon s’adresse aux plus petits. La gazette mène aux stands de la foire.
@@ -228,9 +231,10 @@
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **relier** `jeu-baignade`, `jeu-maison`, `jeu-route`, `jeu-pompiers` : Les dangers de la maison, la rue, le feu et les secours ont leur jeu ; L’eau sans danger ne parle que de l’eau, du bain au bateau, avec une même main de réflexes. Il mène aux pompiers et au labo où l’on voit ce qui flotte.
+- **relier** `jeu-frigo`, `jeu-cuisine`, `jeu-saveurs` : Le frigo part des vraies courses de la famille ; les petits chefs apprennent à mesurer ; la cuisine du poulpe dit pourquoi cela cuit.
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
 - **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : De vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
-- **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : La ville ouverte est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
+- **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : Curiopolis est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
 - **relier** `jeu-3d-notredame`, `jeu-3d-tour`, `jeu-ponts` : Notre-Dame est un seul vrai lieu à l’échelle, avec le moteur de la tour : une église, son île et son histoire. La poussée des arcs mène aux ponts, qui font construire ; la tour, à l’autre bout de Paris, parle de fer.
 - **relier** `jeu-3d-parthenon`, `jeu-3d-tour`, `jeu-mythes` : Le Parthénon est un seul vrai lieu à l’échelle, avec le moteur de la tour : on y cherche ce que le bâtiment cache (courbes, rapport, couleurs, usages). Les récits d’Athéna et des autres dieux restent au théâtre des mythes, où il mène.
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.

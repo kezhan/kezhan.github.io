@@ -1,10 +1,10 @@
 /* The words of the dormouse. One entry per room of the hotel: what he says, the question, three bets, what to do, what one saw, why, how solid it is, what it is for, what to do at home, the number. No diagnosis: when it matters, one is sent to a doctor. */
 window.PLATS = [
   { id: 'cafe', icone: 'cafe', nom: 'Le café de 16 heures',
-    dit: 'Chambre 1. La dame a pris un grand café à 16 heures. « Cela ne me fait rien », m’a-t-elle dit. Il est trois heures du matin, et elle est en train de repeindre ma salle de bains.',
-    question: 'À 22 heures, combien reste-t-il de la caféine de 16 heures ?', choix: ['Presque rien', 'Un peu moins de la moitié', 'Presque tout'], juste: 1,
-    faire: 'Fais tourner l’horloge jusqu’à deux heures du matin, ou plus tard.',
-    vu: 'Un peu moins de la moitié ! Et à deux heures du matin, encore un quart. La salle de bains est maintenant jaune canari.',
+    dit: 'Chambre 1. À 16 heures, la dame a bu un grand café. Dans le café, il y a de la caféine : elle empêche de dormir. Il est trois heures du matin. La dame ne dort pas : elle repeint ma salle de bains.',
+    question: 'Le corps enlève la caféine petit à petit. À 22 heures, à l’heure du lit, combien en reste-t-il ?', choix: ['Presque rien', 'Un peu moins de la moitié', 'Presque tout'], juste: 1,
+    faire: 'Fais avancer l’heure jusqu’à deux heures du matin. La tasse montre la caféine qui reste dans son corps.',
+    vu: 'À 22 heures, il en restait un peu moins de la moitié. À deux heures du matin, encore un quart ! Voilà pourquoi elle ne dort pas, et pourquoi ma salle de bains est jaune.',
     pourquoi: 'Le corps enlève la caféine par moitiés : la moitié en cinq heures environ, puis la moitié du reste, et ainsi de suite. La caféine ne donne pas d’énergie. Elle bouche les oreilles du cerveau quand la fatigue lui parle. La fatigue, elle, continue de parler.',
     solide: 'Solide, mais très variable : de 1 heure et demie à 9 heures et demie selon les gens. Dans une petite étude, 12 personnes ont pris l’équivalent de plusieurs cafés six heures avant le lit. Elles ont perdu plus d’une heure de sommeil, et ne s’en rendaient pas compte.',
     sert: 'Thé, cola, boissons énergisantes, chocolat noir : il y en a aussi. Si tu dors mal, le premier essai, gratuit, c’est de finir la caféine à midi.',

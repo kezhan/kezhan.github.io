@@ -37,6 +37,7 @@
     for (var i = 0; i < t.length; i++) { var l = t[(i + jour) % 3 < t.length && i < 3 ? (i + jour) % 3 : i].jeux.filter(function (d) { return vus.indexOf(d) < 0; }); if (l.length) return l[0]; } return vus[vus.length - 1];
   }
   $('#perso').innerHTML = JR ? JR.dessin(j || { perso: 'renard', couleur: JR.COULEURS[0], tenue: {} }) : '';
+  var corps = j && JR.lire('joueurs-corps', null); if (corps && corps.id === j.id && corps.s === JR.signature(j) && /^data:image\//.test(corps.u)) { var ph = document.createElement('img'); ph.src = corps.u; ph.alt = ''; $('#perso').textContent = ''; $('#perso').appendChild(ph); }      // la 3D de la dernière visite, tout de suite
   if (!j && JR && JR.possible) {
     $('#bonjour').textContent = 'Bonjour ! Et toi, qui es-tu ?'; var moi = el('a', 'carte or'); moi.id = 'choisirMoi'; moi.href = '../joueurs/'; moi.appendChild(document.createTextNode('Choisir mon personnage')); moi.style.paddingLeft = '24px'; $('#propose').appendChild(moi); propose(surprise(), 'Essayer tout de suite');
   } else {
@@ -46,9 +47,9 @@
   $('#versSport').addEventListener('click', function () { aller('#ile-sport'); });
   if ($('#defiJour')) suivre($('#defiJour'), 'jeu-defi');      // le défi du jour : son titre et son image viennent de jeu-defi/jour.js
   $('#perso').addEventListener('click', function () { if (window.Scene3D && Scene3D.pret()) Scene3D.jouer(['saute', 'danse', 'salue'][Math.floor(Math.random() * 3)]); dire($('#bonjour').textContent); });
-  // le personnage en 3D vient ensuite, quand la page est prête ; sans 3D, ou pour économiser les données, le dessin reste
+  // le personnage en 3D vient ensuite, quand la page est prête ; sans 3D, le dessin reste. (Chrome annonce « économiser les données » sur bien des téléphones : on ne s'en sert plus pour refuser la 3D.)
   document.addEventListener('scene3d', function () { Scene3D.montrer($('#perso'), j || { perso: 'renard', couleur: JR.COULEURS[0], tenue: {} }); });
-  window.addEventListener('load', function () { if (!JR || !JR.possible || navigator.connection && navigator.connection.saveData) return; setTimeout(function () { var x = document.createElement('script'); x.type = 'module'; x.src = '../joueurs/scene.js'; document.body.appendChild(x); }, 500); });
+  window.addEventListener('load', function () { if (!JR || !JR.possible) return; setTimeout(function () { var x = document.createElement('script'); x.type = 'module'; x.src = '../joueurs/scene.js'; document.body.appendChild(x); }, 60); });
 
   /* ---------- les îles ---------- */
   var BALLON = '<svg class="signe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="#fff"/><path d="M12 7.800l4 2.900-1.500 4.700h-5L8 10.700z" fill="currentColor"/><path d="M12 7.800V2.800M16 10.700l4.900-1.600M14.500 15.400l3 4M9.500 15.400l-3 4M8 10.700L3.100 9.100"/></svg>';

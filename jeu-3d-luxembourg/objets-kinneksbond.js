@@ -1,6 +1,6 @@
 /* Le campus Kinneksbond : ce qui bouge et ce qui est imaginé (« Et si… »). La balançoire qui s'allonge, le toboggan qui penche, la bascule et son éléphanteau, le filet, les miettes, le grand plan, le théâtre, le renard et son ballon.
  * Chaque objet : { g (à ajouter à la scène), et ses gestes }. Le campus lui-même : campus3d.js. */
-import { THREE, V, toile, tache, fondre } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V, toile, tache, fondre } from '../joueurs/promenade3d.js?v=11';
 const { sin, cos, abs, min, max, PI } = Math, R = PI / 180, memo = {};
 export const mat = (c, o) => o ? new THREE.MeshLambertMaterial(Object.assign({ color: c }, o)) : memo[c] || (memo[c] = new THREE.MeshLambertMaterial({ color: c }));
 const un = (G, m, x, y, z, ou) => { const o = new THREE.Mesh(G, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); if (ou) ou.add(o); return o; }, B = (a, b, c) => new THREE.BoxGeometry(a, b, c), C = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), O = (r, n = 16) => new THREE.SphereGeometry(r, n, n * .75 | 0), groupe = (x = 0, y = 0, z = 0, ou) => { const g = new THREE.Group(); g.position.set(x, y, z); if (ou) ou.add(g); return g; }, barre = (a, b, r, m, ou) => { const o = un(C(r, r, a.distanceTo(b), 10), m, 0, 0, 0, ou); o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return o; };

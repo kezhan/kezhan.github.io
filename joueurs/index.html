@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Qui joue ?</title>
+<title>Qui joue ?</title><meta name="apple-mobile-web-app-title" content="Curiopolis"><meta name="application-name" content="Curiopolis">
 <link rel="manifest" href="../jeux/app.webmanifest"><link rel="apple-touch-icon" href="../jeux/icones/icone-180.png"><link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="../jeu-defi/carte.css">
@@ -36,6 +36,7 @@
     <div id="emotions" hidden><div class="mines" id="mines" role="group" aria-label="Les visages"></div><p class="note" id="signe" aria-live="polite"></p></div></div>
     <div>
       <h2 id="bonjour"></h2>
+      <button type="button" id="sonAge" title="Changer l’âge"></button>
       <div class="solde"><span id="solde"></span> <small id="mot"></small></div>
       <div class="jauge" role="img" id="jauge"><i></i></div><p class="note" id="suite"></p>
       <div class="rang" style="margin-top:14px"><a class="bouton fort" href="../jeux/">Jouer</a><a class="bouton fort" href="../ile-des-jeux/">L’île</a><a class="bouton fort" href="missions.html">Mes points et missions</a><a class="bouton" href="questions.html">J’ai une question&nbsp;!</a><button type="button" id="changer">Changer mon personnage</button></div>
@@ -51,7 +52,7 @@
 </main>
 <script src="phrases.js"></script>
 <script src="citations.js"></script>
-<script src="page.js"></script>
+<script src="page.js?v=2"></script>
 <script src="../jeu-defi/jour.js" defer></script>
 <link fetchpriority="low" rel="modulepreload" href="perso3d.js">
 <link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">

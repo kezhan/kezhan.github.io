@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La ville ouverte</title>
+<title>Curiopolis</title>
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Une vraie ville en 3D, à explorer librement, à pied ou en voiture. Le centre de Luxembourg, puis Paris par le portail. On entre dans les bâtiments, on y découvre les jeux de son âge, et les passants lancent des défis, jusqu’à la physique quantique.">
 <meta name="theme-color" content="#bcdcf2">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=13">
 <link rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
-<link rel="modulepreload" href="monde.js?v=3">
+<link rel="modulepreload" href="monde.js?v=4">
 </head>
 <body data-ecran="attend">
 <canvas id="toile" aria-label="La ville en 3D"></canvas>
@@ -31,9 +31,12 @@
 <div id="chrono" hidden><b id="chronoTemps"></b><span id="chronoTexte"></span><button type="button" id="chronoStop" aria-label="Arrêter">×</button></div>
 <div id="manche" hidden aria-hidden="true"><i></i></div>
 <nav id="gestes" hidden>
+  <button type="button" id="ventre" class="rond ic" aria-label="J’ai un petit creux" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.500C3 8 7 5 12 5s9 3 9 7.500c0 1.700-1.100 2.500-2.500 2.500V19h-13v-4C4.100 15 3 14.200 3 12.500z" fill="#e0a254" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.500l1.500 2.500M13.500 8.500L15 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button type="button" id="saut" class="rond ic" aria-label="Sauter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.500L12 5l6 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" id="engin" class="rond ic" aria-label="Mon engin" aria-pressed="false" hidden><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 13h26c-2 4-5 5-8 5H11c-3 0-6-1-8-5z" fill="#7a5cc4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 22h3M20 22h3" stroke="#2fb9d6" stroke-width="2.6" stroke-linecap="round"/><path d="M16 10V4M12.500 6.500L16 3l3.500 3.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" id="auto" class="rond ic" aria-label="Prendre la voiture" aria-pressed="false"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 17v-5l3-1 3-6h12l5 6 3 1v5z" fill="#e2543b" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.500 11l2-3.500h7l3 3.500z" fill="#dff0fb"/><circle cx="9.500" cy="17.500" r="3.200" fill="#1d2340"/><circle cx="23" cy="17.500" r="3.200" fill="#1d2340"/></svg></button>
 </nav>
+<button type="button" id="toits" class="rond ic" aria-label="Voir les toits" data-n="0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7l4.500-4 4.500 4v7zM12 20v-9l4.500-4 4.500 4v9z" fill="#f0b98f" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><path class="mo" d="M7.500 5.500V1M5.300 3L7.500 .900 9.700 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" id="heure" class="rond ic" aria-label="L’heure" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g class="so" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="12" r="4.300" fill="#ffd23f"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/></g><path class="lu" d="M19.500 14.500A8.200 8.200 0 1 1 10 4.200a6.700 6.700 0 0 0 9.500 10.300z" fill="#ffe9a8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
 <button type="button" id="tableau" aria-label="La vitesse, et les réglages du code de la route" hidden><b id="vitesse">0</b><small>km/h</small><img id="limite" alt=""></button>
 <div id="clignos" hidden>
@@ -49,7 +52,7 @@
 <button type="button" id="agir" class="gros" hidden></button>
 
 <section id="accueil" class="panneau" hidden>
-  <h1>La ville ouverte</h1>
+  <h1>Curiopolis</h1>
   <p id="intro">Promène-toi, entre partout, relève des défis. Rien n’est fermé.</p>
   <div id="figures" role="group" aria-label="Choisis ton personnage"></div>
   <div class="age"><label for="age">Mon âge</label><button type="button" id="moins" class="rond ic" aria-label="Moins">−</button><output id="ageDit" for="age"></output><button type="button" id="plus" class="rond ic" aria-label="Plus">+</button><input type="range" id="age" min="4" max="80" step="1"></div>
@@ -65,16 +68,20 @@
   <div id="suite" class="rang"></div>
 </section>
 <section id="plan" role="dialog" aria-modal="true" aria-label="Le plan de la ville" hidden>
-  <div class="tete"><h2 id="planTitre"></h2><svg id="nord" viewBox="0 0 48 48" role="img" aria-label="Le nord est en haut"><path d="M24 14l8 22-8-5-8 5z" fill="#d2232a" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/><text x="24" y="12" text-anchor="middle">N</text></svg><button type="button" class="croix" id="planFermer" aria-label="Fermer">×</button></div>
-  <div id="planCadre"><canvas id="planToile"></canvas><div id="planLieux"></div></div>
+  <div class="tete"><h2 id="planTitre"></h2><button type="button" class="croix" id="planFermer" aria-label="Fermer">×</button></div>
+  <div id="planThemes" role="group" aria-label="Choisis ce que montre la carte"></div>
+  <div id="planCadre"><canvas id="planToile" aria-label="La carte"></canvas>
+    <div id="planZoom"><button type="button" id="planPlus" class="rond ic" aria-label="Zoomer">+</button><button type="button" id="planMoins" class="rond ic" aria-label="Dézoomer">−</button><button type="button" id="planTout" class="rond ic" aria-label="Voir toute la ville"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="planMoi" class="rond ic" aria-label="Me retrouver"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#e2543b"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button></div>
+    <div id="planFiche" hidden></div></div>
+  <div id="planAussi" class="rang"><button type="button" id="planLoin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.200" fill="#8fc0dc" stroke="currentColor" stroke-width="2.200"/><path d="M5 8c3-1 5 0 6 2s-1 3-2 5-3 0-4-3zM13 5c3-1 5 1 6 3s-1 4-3 3-4-3-3-6zM14 15c2-1 3 0 3 2l-2 2z" fill="#2f8f5b"/></svg>Plus loin…</button><button type="button" id="planConduire">Se laisser conduire</button><button type="button" id="planMoi2">Mes habits, mes engins</button><button type="button" id="planVitesse">Ma vitesse, et la vraie</button><button type="button" id="planChanger">Changer de personnage, d’âge</button></div>
   <div id="planListe"></div>
 </section>
 <p id="dit" role="status" hidden></p>
 <p id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps · ACT Luxembourg (CC0)</p>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../jeux/monde.js"></script>
-<script src="voix.js?v=1"></script>
-<script type="module" src="jeu.js?v=5"></script>
+<script src="voix.js?v=3"></script>
+<script type="module" src="jeu.js?v=15"></script>
 <noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
 </body>
 </html>

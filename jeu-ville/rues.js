@@ -1,8 +1,8 @@
 /* The real streets: which one we stand in, the plate with its name, its story, the four directions on the small map and on the large one.
  * The city is laid out on the real map: x = east, z = south, in metres. So the north of the game is the true north, and « this street goes from west to east » is true in real life too.
- *   const R = rues(o); await R.ville(id) ; R.temps(x, z, surPont) once in a while ; R.rose(g, n, lacet) on the small map ; R.plan(l, W, H, e) on the large one */
+ *   const R = rues(o); await R.ville(id) ; R.temps(x, z, surPont) once in a while ; R.rose(g, n, lacet) on the small map ; the large map (carte.js) takes its names from R.toutes */
 import { HISTOIRES } from './histoires-rues.js?v=1';
-const { hypot, abs, atan2, PI, sin, cos, min, max, round } = Math, $ = i => document.getElementById(i), SVG = 'http://www.w3.org/2000/svg';
+const { hypot, abs, atan2, PI, sin, cos, min, max, round } = Math, $ = i => document.getElementById(i);
 const propre = n => n.replace(/'/g, '’'), PONT = /^(Petit-)?Pont\b|^Passerelle/i, TECHNIQUE = /^(Accès|Entrée|Escalier|Parking|Porte|Dépose|Tunnel|Village|Aqua)\b/i;      // names that are on the map and on no plate
 const SENS = ['Ici, on va d’ouest en est.', 'Ici, on va du nord-ouest au sud-est.', 'Ici, on va du nord au sud.', 'Ici, on va du nord-est au sud-ouest.'];
 
@@ -43,15 +43,6 @@ export function rues({ carte, bouton, fermer, tr, Son, gagner, niveau, lu, peut 
     rose(g, n, lacet) {
       const c = n / 2, r = c - 19; g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
       ['Nord', 'Est', 'Sud', 'Ouest'].forEach((m, i) => { const a = i * PI / 2 - lacet, x = c + r * sin(a), y = c - r * cos(a); g.beginPath(); g.arc(x, y, i ? 15 : 19, 0, 7); g.fillStyle = i ? '#fff8ec' : '#d2232a'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = i ? '#1d2340' : '#fff'; g.stroke(); g.fillStyle = i ? '#1d2340' : '#fff'; g.font = '800 ' + (i ? 23 : 30) + 'px "Baloo 2", sans-serif'; g.fillText(tr(m)[0], x, y + 2); });
-    },
-    // the large map does not turn: the north is up. The names lie along the streets ; the gold ones tell a story
-    plan(l, W, H, e, apres) {
-      const s = document.createElementNS(SVG, 'svg'), pris = []; s.setAttribute('width', 2 * W * e); s.setAttribute('height', 2 * H * e); s.setAttribute('class', 'rues'); s.setAttribute('translate', 'no');
-      [...R].sort((a, b) => !!b.h - !!a.h || b.long - a.long).forEach(r => {
-        const t = 13, w = r.n.length * t * .56, x = (r.x + W) * e, y = (r.z + H) * e; if (!r.h && r.long * e < w * .8) return; let a = mesure(r, r.x, r.z)[1]; if (a > PI / 2) a -= PI; if (a <= -PI / 2) a += PI;
-        const pts = []; for (let k = -w / 2; k <= w / 2 + 1; k += 11) pts.push([x + cos(a) * k, y + sin(a) * k]); if (pts.some(q => pris.some(p => abs(p[0] - q[0]) < 13 && abs(p[1] - q[1]) < 13))) return; pris.push(...pts);
-        const o = document.createElementNS(SVG, 'text'); o.setAttribute('translate', 'no'); o.textContent = r.n; o.setAttribute('transform', `translate(${x} ${y}) rotate(${a * 180 / PI})`); o.setAttribute('font-size', t); if (r.h) { o.setAttribute('class', 'conte'); o.setAttribute('role', 'button'); o.setAttribute('tabindex', '0'); o.onclick = () => { apres(); raconter(r); }; o.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); o.onclick(); } }; } s.appendChild(o);
-      }); l.prepend(s);
     }
   };
 }

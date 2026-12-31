@@ -2,11 +2,12 @@
 # bash outils-jeux/publier.sh            : arbre propre exigé. Réunit origin/pre-prod et origin/master (sans rebase), pousse pre-prod et la branche du moment. Rien ne part en ligne.
 # bash outils-jeux/publier.sh en-ligne   : la même réunion, puis pousse master : le site se déploie. Deux fois par jour au plus : refusé si le dernier déploiement a moins de six heures.
 # bash outils-jeux/publier.sh panne      : comme en-ligne, sans attendre. Seulement si le site en ligne est cassé.
+# bash outils-jeux/publier.sh demande    : comme en-ligne, sans les six heures. Seulement si l'auteur du site a demandé lui-même, ce jour-là, une mise en ligne.
 # bash outils-jeux/publier.sh quand      : dit l'âge du dernier déploiement, et ne touche à rien.
 # N'emploie jamais la force. Demande : git, curl, et gh déjà connecté. Pourquoi : outils-jeux/tickets/roles/coordonner.md, « Le chemin vers le site ».
 cd "$(dirname "$0")/.." || exit 1
 R=repos/kezhan/kezhan.github.io/actions; U=https://kezhan.github.io; B=$(git branch --show-current); MODE=${1:-pre-prod}; ATTENTE=6
-case "$MODE" in pre-prod|en-ligne|panne|quand) ;; *) echo "Inconnu : $MODE. Choix : rien, en-ligne, panne, quand."; exit 1;; esac
+case "$MODE" in pre-prod|en-ligne|demande|panne|quand) ;; *) echo "Inconnu : $MODE. Choix : rien, en-ligne, demande, panne, quand."; exit 1;; esac
 if [ "$MODE" != pre-prod ]; then
   git fetch -q origin master
   D=$(gh api "$R/runs?branch=master&per_page=1" --jq '.workflow_runs[0].created_at' 2>/dev/null); T=$(date -d "${D:-x}" +%s 2>/dev/null) || T=$(git log -1 --format=%ct origin/master)
@@ -14,7 +15,7 @@ if [ "$MODE" != pre-prod ]; then
   [ "$MODE" = quand ] && exit 0
   [ "$MODE" = en-ligne ] && [ $M -lt $((ATTENTE * 60)) ] && { echo "Trop tôt : $ATTENTE heures entre deux déploiements. Le travail attend dans pre-prod (bash outils-jeux/publier.sh)."; exit 1; }
 fi
-if [ "$MODE" = en-ligne ]; then    # ce que l'autre compte a ajouté depuis le contrôle ne part pas en ligne sans avoir été regardé
+if [ "$MODE" = en-ligne ] || [ "$MODE" = demande ]; then    # ce que l'autre compte a ajouté depuis le contrôle ne part pas en ligne sans avoir été regardé
   git fetch -q origin pre-prod
   N=$(git log --no-merges --format='  %h %s' HEAD..origin/pre-prod); [ -n "$N" ] && { printf 'pre-prod a reçu du travail que cette branche n’a pas :\n%s\nLe réunir (bash outils-jeux/publier.sh), contrôler les jeux touchés, puis relancer.\n' "$N"; exit 1; }
 fi

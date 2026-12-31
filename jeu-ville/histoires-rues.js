@@ -1,5 +1,5 @@
 /* Where the names of the streets come from. One entry: the names it is for (as in villes/ID-rues.json), the question, the answers (ok: the right one), what is told after, and one step further.
- * Every fact has been found in a source: outils-jeux/sources.md, « La ville ouverte : les rues ». A street without a source has its name and its direction, and no story. A legend is told as a legend. */
+ * Every fact has been found in a source: outils-jeux/sources.md, « Curiopolis : les rues ». A street without a source has its name and its direction, and no story. A legend is told as a legend. */
 export const HISTOIRES = {
   paris: [
     { r: ['Rue de Rivoli'], q: 'Rivoli, d’où vient ce nom ?', c: ['D’une bataille', 'D’un gâteau', 'D’un fleuve'], ok: 0, d: 'D’une bataille : Bonaparte l’a gagnée à Rivoli, en Italie, en janvier 1797.', p: 'On a commencé à ouvrir la rue en 1802, et elle a reçu son nom en 1804. Beaucoup de rues gardent ainsi le souvenir d’une victoire.' },

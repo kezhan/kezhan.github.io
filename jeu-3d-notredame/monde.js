@@ -1,6 +1,6 @@
 /* Notre-Dame to walk in: cathedrale.js (outside), dedans.js (inside), ile.js (the island and Paris), and what the secrets move. ouvrir(…) gives the walk (joueurs/promenade3d.js) and the views.
  * Two floors: the ground (y = 0, streets and church) and the walk of the chimeras (y = 46). No sol(x, z) is given: the ground is flat, and one goes up by the stairs (monter, descendre) or by the plan. */
-import { THREE, V, promenade, toile, alea } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V, promenade, toile, alea } from '../joueurs/promenade3d.js?v=11';
 import { cathedrale, matieres } from './cathedrale.js?v=1';
 import { dedans } from './dedans.js?v=1';
 import { tas, pareils } from './tas.js?v=1';

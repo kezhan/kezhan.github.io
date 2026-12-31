@@ -45,6 +45,8 @@
   var ORDRE = ['mercure', 'venus', 'terre', 'mars', 'jupiter', 'saturne', 'uranus', 'neptune'];
   var CARNET = ['soleil', 'mercure', 'venus', 'terre', 'lune', 'mars', 'jupiter', 'saturne', 'uranus', 'neptune'];
   var ECH = {
+    choix: 'Trois ou quatre photos à choisir : ce n’est pas une carte du ciel.',
+    vraies: 'Ici, les tailles sont vraies, comparées entre elles. Les distances, non : il faudrait un écran de plusieurs kilomètres.',
     base: 'Dessin pas à l’échelle : en vrai, les astres sont bien plus éloignés les uns des autres.',
     taille: 'Tailles rapprochées pour tenir à l’écran : en vrai, le Soleil est 109 fois plus large que la Terre.',
     taille2: 'Tailles rapprochées pour tenir à l’écran : en vrai, Jupiter est 11 fois plus large que la Terre.',
@@ -80,8 +82,8 @@
         { h: 12, tol: 45, t: 'Fais le jour !', d: 'Tourne la Terre : mets la maison en face du Soleil.', ok: 'Il fait jour ! La maison est en face du Soleil.' },
         { h: 0, tol: 45, t: 'Fais la nuit !', d: 'Tourne encore la Terre : mets la maison dans l’ombre, dos au Soleil.', ok: 'Il fait nuit.' }],
       bravo: 'Bravo ! La Terre tourne comme une toupie. Face au Soleil, il fait jour. Dos au Soleil, il fait nuit.' },
-    { type: 'trouve', cible: 'jupiter', choix: ['mars', 'jupiter', 'terre'], r: { jupiter: 112, terre: 44, mars: 34 }, img: ['fusee', 'jupiter', 'doigt'], ech: 'taille2',
-      t: 'Où est Jupiter ?', d: 'Touche la plus grosse planète.',
+    { type: 'trouve', cible: 'jupiter', choix: ['mars', 'jupiter', 'terre'], img: ['fusee', 'jupiter', 'doigt'],
+      t: 'Où est Jupiter ?', d: 'Touche la planète rayée, avec une tache rouge.',
       bravo: 'Oui, c’est Jupiter, la plus grosse des planètes ! Sa tache rouge est une tempête géante.', visite: ['jupiter'] },
     { type: 'range', critere: 'taille', items: ['lune', 'mars', 'terre', 'jupiter'], r: { lune: 32, mars: 46, terre: 62, jupiter: 96 }, img: ['petitGrand', 'glisse'], ech: 'taille2',
       t: 'Du plus petit au plus grand', d: 'Glisse chaque astre dans le rond à sa taille.',
@@ -357,7 +359,7 @@
     var m = missions[idx];
     document.body.dataset.type = m.type;
     $('#suivant').hidden = true; $('#decollage').hidden = true;
-    $('#echelle').textContent = ECH[m.ech || (m.type === 'jour' ? 'jour' : m.type === 'phases' ? 'phases' : 'base')];
+    $('#echelle').classList.remove('haut'); $('#echelle').textContent = ECH[m.ech || (m.type === 'jour' ? 'jour' : m.type === 'phases' ? 'phases' : m.type === 'trouve' ? 'choix' : 'base')];
     route();
     var e0 = m.etapes ? m.etapes[0] : m.questions ? { t: m.t, d: m.questions[0].q } : m;
     consigne(e0.t, e0.d, m.img);
@@ -430,23 +432,38 @@
   var TYPES = {};
   // un rond à toucher plus grand, là où les astres ont de la place : sur un téléphone tenu debout, tout est trois fois plus petit
   function large(e, r) { var t = e.querySelector('.touche'); if (+t.getAttribute('r') < r) t.setAttribute('r', r); }
+  /* ───────────────────────── les vraies tailles, une fois l'astre trouvé ───────────────────────── */
+  var KM = { soleil: 1392700, mercure: 4879, venus: 12104, terre: 12742, lune: 3475, mars: 6779, jupiter: 139820, saturne: 116460, uranus: 50724, neptune: 49244 };
+  // mean diameters, NASA fact sheets ; the largest takes the room there is, the others follow: a dot stays a dot
+  function vraiesTailles(ids) {
+    var l = ids.slice().sort(function (a, b) { return KM[b] - KM[a]; }), grand = KM[l[0]], d = debout(), R = l[0] === 'saturne' ? 105 : 190, bas = d ? 560 : 500, x;
+    [].slice.call(couches.corps.querySelectorAll('.corps')).forEach(function (e) { e.remove(); }); if (F) F.g.style.display = 'none';
+    $('#echelle').textContent = ECH.vraies; $('#echelle').classList.add('haut'); var g = gr('', couches.corps, { 'class': 'vraies' }), larg = 0, rs = l.map(function (id) { return Math.max(1.3, R * KM[id] / grand); });
+    rs.forEach(function (r, i) { larg += Math.max(2 * r * (l[i] === 'saturne' ? 2.2 : 1), 124) + 14; }); var cx = d ? 315 : 700, k = Math.min(1, (d ? 610 : 900) / larg); x = cx - larg * k / 2;
+    l.forEach(function (id, i) {
+      var r = rs[i] * k, w = Math.max(2 * r * (id === 'saturne' ? 2.2 : 1), 124 * k), e = corps(id, x + w / 2, bas - r - 60, r, g); x += w + 14 * k; e.querySelector('.touche').remove();
+      if (r < 5) el('path', { d: 'M0,-34V' + (-r - 5) + 'M-6,-14L0,' + (-r - 5) + 'L6,-14', 'class': 'fleche' }, e);
+      var t = el('text', { 'class': 'nom petit', y: r + 34, 'text-anchor': 'middle' }, e); t.textContent = A[id].court;
+    });
+    el('text', { 'class': 'nom petit', x: cx, y: bas - 60 - 2 * rs[0] * k - 26, 'text-anchor': 'middle' }, g).textContent = 'Leurs vraies tailles';
+  }
   TYPES.trouve = function (m) {
-    var pos = m.choix.length === 3 ? [[450, 340], [730, 230], [1010, 350]] : [[400, 370], [620, 215], [850, 385], [1060, 225]];
-    var base = { x: 150, y: 500 }, erreurs = 0, bon = null;
-    if (debout()) { pos = m.choix.length === 3 ? [[185, 160], [430, 370], [190, 570]] : [[170, 130], [460, 270], [180, 440], [450, 590]]; base = { x: 330, y: 740 }; cadre(0, 0, 630, 800); }
+    var c = 230, pos = m.choix.length === 3 ? [[460, 300], [715, 300], [970, 300]] : [[560, 185], [830, 185], [560, 440], [830, 440]];
+    var base = { x: 190, y: 480 }, erreurs = 0, bon = null;
+    if (debout()) { c = 250; pos = m.choix.length === 3 ? [[180, 160], [450, 160], [315, 430]] : [[180, 160], [450, 160], [180, 430], [450, 430]]; base = { x: 315, y: 690 }; cadre(0, 0, 630, 800); }
     fusee(base.x, base.y, -35, 1.6);
     sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
     melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
-      var r = (m.r && m.r[id]) || A[id].r, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);
-      e.classList.add('flotte'); large(e, 70);
+      var r = id === 'saturne' ? 44 : id === 'soleil' ? 66 : 80, x = pos[i][0], y = pos[i][1], e = corps(id, x, y, r);      // the same size for all: these are pictures to choose from
+      var k0 = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); [['x', -c / 2], ['y', -c / 2], ['width', c], ['height', c], ['rx', 26], ['class', 'case']].forEach(function (a) { k0.setAttribute(a[0], a[1]); }); e.insertBefore(k0, e.firstChild); large(e, 104);
       if (id === m.cible) bon = e;
       bouton(e, 'Un astre', function () {
         if (occupe) return;
         occupe = true; SON.vol();
         var k = (r + 44) * .72;
         voler(x - k, y - k, function () {
-          nommer(e, A[id].court); e.setAttribute('aria-label', maj(A[id].nom));
-          if (id === m.cible) { e.classList.add('gagne'); reussi(m, x, y); return; }
+          nommer(e, A[id].court, c / 2 - 12); e.setAttribute('aria-label', maj(A[id].nom));
+          if (id === m.cible) { e.classList.add('gagne'); reussi(m, x, y); plusTard(function () { vraiesTailles(m.choix); }, 1100); return; }
           erreurs++; SON.non(); e.classList.remove('non'); void e.getBoundingClientRect(); e.classList.add('non');
           aide('Ça, c’est ' + A[id].nom + '. ' + m.d);
           if (erreurs >= 2) bon.classList.add('indice');

@@ -1,6 +1,6 @@
 /* Notre-Dame seen from inside, as it is since it opened again: pale stone, coloured glass, oak chairs. The light is painted (nothing to compute): warm on the walls, colours from the roses on the floor.
  * True: the plan, the heights, the three storeys, the vaults, where the organ and the roses are. Simplified: the capitals, the drawing of the glass, the furniture. */
-import { THREE, toile } from '../joueurs/promenade3d.js?v=10';
+import { THREE, toile } from '../joueurs/promenade3d.js?v=11';
 import { tas, pan, ogive, cercle, rect, anneau, pareils } from './tas.js?v=1';
 import { peau, rose, lancette, figure } from './cathedrale.js?v=1';
 const P = window.Mesures, { sin, cos, PI, abs, max, min, hypot } = Math;

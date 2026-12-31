@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jeux pour apprendre en jouant</title>
+<title>Curiopolis, des jeux pour apprendre en jouant</title>
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="135 jeux en français pour apprendre en jouant, rangés en quatre terres et douze îles : compter, lire, sciences, nature, musique, langues, voyages…">
-<meta name="theme-color" content="#2d9fd3">
+<meta name="theme-color" content="#2d9fd3"><meta name="apple-mobile-web-app-title" content="Curiopolis"><meta name="application-name" content="Curiopolis">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../joueurs/avec.css">
-<link rel="stylesheet" href="accueil.css?v=10">
+<link rel="stylesheet" href="accueil.css?v=11">
 <link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="retour.js"></script>
-<script src="monde.js?v=28"></script>
+<script src="monde.js?v=29"></script>
 <noscript><style>#monde { display: none; } #tous { display: block !important; position: static; }</style></noscript>
 </head>
 <body>
 <main id="monde">
   <div id="mer" aria-hidden="true"><i class="nuage n1"></i><i class="nuage n2"></i><i class="nuage n3"></i></div>
-  <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="../jeu-ville/" id="versVille">La ville</a><a href="programme.html">Parents</a></nav></header>
+  <header><h1>Curiopolis</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="../jeu-ville/" id="versVille">La ville</a><a href="programme.html">Parents</a></nav></header>
   <div id="ensemble">
     <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a><button type="button" id="versSport" class="carte"><img src="monde/jeu-olympiades.webp" alt="" width="300" height="260" decoding="async"><span>Sport<small>Bouge, joue, comprends</small></span></button></div></section>
     <ul id="terres" aria-label="Les quatre terres"></ul>
   </div>
-  <a id="ville" href="../jeu-ville/"><img src="monde/vue-ville.webp" alt="" width="1600" height="560" loading="lazy" decoding="async"><b>La ville ouverte</b><span>Une vraie ville en 3D, à pied ou en voiture. Chaque maison cache des jeux, pour tous les âges.</span></a>
+  <a id="ville" href="../jeu-ville/"><img src="monde/vue-ville.webp" alt="" width="1600" height="560" loading="lazy" decoding="async"><b>Curiopolis</b><span>Une vraie ville en 3D, à pied ou en voiture. Chaque maison cache des jeux, pour tous les âges.</span></a>
   <section id="fils"><h2>Suis une question jusqu’au fond</h2><p>Quatre jeux qui se répondent, du plus simple au plus profond.</p><ul></ul><button type="button" id="plusFils">D’autres questions</button></section>
   <section id="vues"><h2>Vois comment tout se relie</h2><ul>
     <li><a href="../univers/"><img src="monde/vue-univers.webp" alt="" width="640" height="360" loading="lazy"><b>L’univers des savoirs</b><span>Chaque idée est une étoile, reliée à celles qu’elle ouvre.</span></a></li>
@@ -115,6 +115,11 @@
     <img src="apercus/jeu-corps.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Mon corps, quelle machine !</b>
     <span>Les cinq sens, le squelette, le cœur, les poumons et le voyage des aliments.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-zoom/">
+    <img src="apercus/jeu-zoom.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le grand zoom</b>
+    <span>Reculer, encore et encore : la ville, le pays, la Terre et ses vrais volcans, la Lune, le Système solaire, les étoiles, notre galaxie. On ouvre la Terre pour voir dedans, et chaque lieu mène à son jeu.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-planetes/">
     <img src="apercus/jeu-planetes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -386,9 +391,14 @@
     <b>Ma plante à moi</b>
     <span>S’occuper d’une vraie plante : regarder ses feuilles, toucher la terre, décider s’il faut l’arroser, la photographier et la voir grandir. Avec un docteur des plantes et quatre essais à faire en vrai.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-frigo/">
+    <img src="apercus/jeu-frigo.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le gardien du frigo</b>
+    <span>De vraies courses, de vraies recettes : coller son ticket de caisse, noter les dates des paquets, voir ce qu’il faut manger d’abord, puis cuisiner avec ce que l’on a déjà.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-ville/">
     <img src="apercus/jeu-ville.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
-    <b>La ville ouverte</b>
+    <b>Curiopolis</b>
     <span>Une vraie ville en 3D, à explorer librement, à pied ou en voiture : le centre de Luxembourg, et Paris par le portail. Chaque maison ouvre les jeux de son âge, et les passants lancent des défis, jusqu’à la physique quantique.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-3d-luxembourg/">
@@ -751,7 +761,7 @@
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../joueurs/avec-liste.js"></script>
 <script src="../joueurs/avec.js"></script>
-<script src="accueil.js?v=10"></script>
+<script src="accueil.js?v=11"></script>
 <script src="../jeu-defi/jour.js" defer></script>
 </body>
 </html>

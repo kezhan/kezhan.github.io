@@ -1,7 +1,7 @@
 /* Le Parthénon en vrai : ce que l'on fait dans chacun des huit secrets, les dix petites surprises, le plan. Le lieu en 3D : monde.js ; les lois et les textes : secrets.js ; le déroulé commun : joueurs/secrets3d.js.
  * Gardé : parthenon-v1 { faits: { bille1: 1 } } ; parthenon-v1-journal { muet, trouvailles: { chat: 1 } }. ?essai et ?presse : pour les robots. */
 import { ouvrir, V, LIEUX } from './monde.js?v=1';
-import { jouer } from '../joueurs/secrets3d.js?v=8';
+import { jouer } from '../joueurs/secrets3d.js?v=9';
 const S = window.Secrets, P = window.Mesures, CLE = 'parthenon-v1', $ = id => document.getElementById(id), N = '#1d2340'; let M = null, E = null;
 const T = (d, w = 5) => `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const DESSINS = { compte: T('M6 10h36M6 42h36', 6) + T('M12 14v24M20 14v24M28 14v24M36 14v24', 4), bille: T('M4 38Q24 26 44 38') + `<circle cx="34" cy="21" r="8" fill="${N}"/>`, rapport: T('M5 13h38v22H5zM5 24h38M17.700 13v22M30.300 13v22', 4), grue: T('M12 44L26 6l14 38M17 32h18', 4) + T('M26 8v16', 3) + `<rect x="19" y="22" width="14" height="9" fill="${N}"/>`, couleur: `<path d="M24 5c8 11 13 18 13 25a13 13 0 0 1-26 0C11 23 16 16 24 5z" fill="${N}"/>`, frise: T('M4 12h40M4 36h40', 4) + T('M10 31c0-8 5-9 11-9l5-6 4 3-2 5c4 1 5 3 5 7', 4), athena: T('M14 44l3-18c-3-8 1-12 7-12s10 4 7 12l3 18z', 4) + T('M16 12c2-9 14-9 16 0', 5), vies: T('M12 6h24M12 42h24M14 6c0 12 10 12 10 18S14 30 14 42M34 6c0 12-10 12-10 18s10 6 10 18', 4) };

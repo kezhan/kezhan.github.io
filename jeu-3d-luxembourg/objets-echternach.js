@@ -1,6 +1,6 @@
 /* Echternach : ce qui est imaginé (« Et si… ») ou qui bouge. L'atelier d'écriture d'il y a mille ans, le canard de la rivière, la souris qui copie des livres et ses amies.
  * La ville elle-même : echternach3d.js. */
-import { THREE, V, toile, tache } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V, toile, tache } from '../joueurs/promenade3d.js?v=11';
 import { mat } from './objets-kinneksbond.js?v=2';
 const { sin, cos, PI } = Math, ENCRE = '#1d2340', B = (a, b, c) => new THREE.BoxGeometry(a, b, c), C = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), O = (r, n = 16) => new THREE.SphereGeometry(r, n, n * .75 | 0);
 const un = (G, m, x, y, z, ou) => { const o = new THREE.Mesh(G, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); if (ou) ou.add(o); return o; }, groupe = (x = 0, y = 0, z = 0, ou) => { const g = new THREE.Group(); g.position.set(x, y, z); if (ou) ou.add(g); return g; };

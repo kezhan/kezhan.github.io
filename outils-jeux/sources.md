@@ -4066,3 +4066,112 @@ Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de rech
 - **L’axe de Paris** : la Grande Arche est tournée d’environ 6 degrés, d’où « presque » : [Axe historique](https://en.wikipedia.org/wiki/Axe_historique).
 - **De mémoire, non relu** : les mots de politesse, la tête des pigeons, « shalom » et « salam », la « calligraphie », le ciel bleu.
 - **À Notre-Dame** (`notredame`) : un chantier de près de deux siècles (1163 à 1345, dates habituelles, sues et non relues) ; les verticales qui se rapprochent quand on penche l’appareil photo ; le son qui reste plusieurs secondes sous une grande voûte de pierre.
+
+### La ville ouverte : boutiques, panneaux, grande carte (décembre 2026)
+
+- **La place et le genre des boutiques et des restaurants** (jamais leur nom) : [Overture Maps, thème « places »](https://docs.overturemaps.org/attribution/), licence CDLA Permissive 2.0 ; chacun est posé sur la façade la plus proche, à 7 ou 8 m en moyenne du point de la carte. L'intérieur, les vendeurs et les prix sont inventés, et l'écran le dit.
+- **Les lieux où sont rangés les jeux** (écoles, musées, stations, bibliothèques…, `villes/*-lieux.json`) : même carte des lieux d’Overture Maps, version du 16 décembre 2026, licence CDLA Permissive 2.0 ; la porte est sur la façade libre la plus proche, à 60 m au plus ; calcul : `jeu-ville/outils/lieux.mjs`. Quand la carte n’en montre aucun près de là, le lieu est imaginé, et l’écran le dit ; la maison de l’enfant est toujours imaginée. Les phrases qui mènent aux jeux (`liens-jeux.js`) reprennent des faits déjà vérifiés dans ces jeux ; « on est un peu plus grand le matin que le soir » est su, non relu.
+- **La grande carte** (eau, parcs, grandes rues) : © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL.
+- **Les panneaux d'histoire** : [la tour Saint-Jacques, paris.fr](https://www.paris.fr/pages/sept-choses-a-savoir-sur-la-tour-saint-jacques-23432) ; [le Petit-Pont, Dictionnaire des rues de Paris](https://fr.wikisource.org/wiki/Dictionnaire_administratif_et_historique_des_rues_de_Paris_et_de_ses_monuments/Pont_(Petit)) ; [la Sainte-Chapelle, culture.gouv.fr](https://www.culture.gouv.fr/espace-documentation/Repertoire-des-ressources-documentaires/Monuments-nationaux/Sainte-Chapelle) ; [Champollion, Collège de France](https://www.college-de-france.fr/champollion) ; [la Gëlle Fra, luxembourg.public.lu](https://luxembourg.public.lu/en/society-and-culture/history/gelle-fra.html) ; [le palais grand-ducal, monarchie.lu](https://monarchie.lu/en/residences/grand-ducal-palace).
+- **À confirmer** : les phrases en luxembourgeois, japonais et chinois n'ont pas été relues par une personne dont c'est la langue ; certaines dates des monuments de la grande carte viennent de connaissances générales, sans source relevée.
+- **Les créatures cachées** : modèles d'`academia/assets/3d`, réutilisés tels quels.
+
+## Planètes : les vraies photos (`jeu-planetes/astres/`)
+
+Toutes sont dans le domaine public (NASA), prises sur Wikimedia Commons et détourées (`400 × 400`, fond transparent, la Lune un peu éclaircie). Un astre sans photo garde son dessin.
+
+| Astre | Fichier |
+|---|---|
+| Vénus | [Venus-real color.jpg](https://commons.wikimedia.org/wiki/File:Venus-real_color.jpg) |
+| Mercure | [Mercury in true color.jpg](https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg) |
+| Uranus | [Uranus2.jpg](https://commons.wikimedia.org/wiki/File:Uranus2.jpg) |
+| Terre | [The Earth seen from Apollo 17.jpg](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) |
+| Lune | [Moon nearside LRO.jpg](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg) |
+| Jupiter | [Jupiter and its shrunken Great Red Spot.jpg](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg) |
+| Saturne | [Saturn during Equinox.jpg](https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg) |
+| Neptune | [Neptune Full.jpg](https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg) ; couleurs renforcées : en vrai, Neptune est d'un bleu plus pâle |
+
+Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de connaissances générales (fiches de la NASA), à relire.
+
+## La ville ouverte : le héros, l'accident, le ciel, les moyens de transport (tickets GR52 à GR55)
+
+- **La trottinette électrique en France** (14 ans, 25 km/h) : [service-public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F35470/0_0?idFicheParent=F308), [ministère de l'Écologie](https://www.ecologie.gouv.fr/politiques-publiques/trottinettes-electriques-edpm-reglementation-vigueur).
+- **Qui paie l'hôpital** : [Caisse nationale de santé, Luxembourg](https://cns.public.lu/en/assure/remboursements/prestations-remboursees/hospitalisation-cure-reeducation.html). Aucun montant n'est dit dans le jeu.
+- **Les transports gratuits au Luxembourg** (depuis le 1er mars 2020, sauf la première classe) : [transports.public.lu](https://transports.public.lu/en/se-deplacer/transports-publics/mobilite-gratuite.html).
+- **La journée mondiale du nettoyage** (20 septembre) : [Nations unies](https://www.un.org/en/observances/cleanup-day).
+- **Les martinets** : dix mois sans se poser ; on ne sait pas encore s'ils dorment en volant : [Nature](https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873), [université de Lund](https://www.lunduniversity.lu.se/article/watch-bird-can-stay-ten-months-air-without-landing).
+- **À confirmer** (connaissances générales) : Röntgen et la lettre X (1895), la loi française de 1985, les animaux de la montgolfière de 1783, −6,5 °C par kilomètre, l'histoire des habits.
+- **L'assurance du jeu n'a pas de nom** : aucune marque à l'écran.
+
+## Le gardien du frigo (`jeu-frigo/`)
+
+- **Les deux dates** (« jusqu'au » : santé ; « de préférence avant » : goût) : [economie.gouv.fr](https://www.economie.gouv.fr/particuliers/mes-droits-conso/alimentation/date-limite-de-consommation-dlc-date-de-durabilite), [service-public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F10990?lang=en). Extraits lus.
+- **4 °C dans la zone la plus froide, plats maison au froid avant 2 heures et mangés dans les 3 jours** : [Anses](https://www.anses.fr/fr/content/conseils-dhygiene-dans-la-cuisine-dix-gestes-simples-pour-prevenir-les-risques). Extrait lu.
+- **Règle du jeu** : il ne dit jamais « encore bon ». Sans date écrite, il dit d'aller lire le paquet ; après « jusqu'au », de ne pas manger.
+- **À confirmer** (connaissances générales) : quantités et temps des recettes (à relire par quelqu'un qui cuisine), type de date habituel de chaque aliment, réaction de Maillard, amidon, pectine, sens du mot houmous.
+
+## Le cahier (`cahier/`) : le style commun et les écoles
+
+- **Polices**, licence libre SIL OFL 1.1 (textes dans `cahier/polices/`) : Andika (SIL), Playwrite France moderne (TypeTogether), Figtree, Source Serif 4 ; Baloo 2 déjà dans le site.
+- **Luxembourg** : cycle 1 dès 3 ans, cycles 2, 3, 4 à 6-7, 8-9, 10-11 ans, puis 7e à 1re : [Eurydice](https://eurydice.eacea.ec.europa.eu/fr/eurypedia/luxembourg/organisation-et-structure-du-systeme-educatif), extrait lu. **France et Chine** : comme `joueurs/programmes.js`. **Angleterre** : connaissances générales, à confirmer.
+- **À confirmer** (connaissances générales) : le signe égyptien pour 2/3, John Wallis et le signe de l'infini en 1655.
+
+## Le grand zoom (`jeu-zoom/`, `joueurs/lieux-vrais.js`)
+
+Relu le 29 décembre 2026. « extrait » : lu dans l’extrait d’une recherche, pas la page entière. « su » : connaissance générale, non relue.
+
+| Ce que dit le jeu | Verdict | Source | Lu |
+|---|---|---|---|
+| Pays, fleuves, villes, contours de la carte | données libres ; frontières reprises selon les Nations unies pour la Crimée, Chypre et la Somalie | [Natural Earth](https://www.naturalearthdata.com), domaine public | données |
+| Bords des plaques | données, licence ODC-BY, crédit sur la page | [P. Bird 2003, mis en forme par H. Ahlenius](https://github.com/fraxen/tectonicplates) | données |
+| 1 492 volcans, position des vingt volcans racontés | confirmé ; éruptions depuis la dernière glaciation, cas douteux retirés | [Global Volcanism Program, Smithsonian](https://volcano.si.edu), copie de [plotly/datasets](https://github.com/plotly/datasets) | données |
+| Textures du globe, photos des planètes, plans des deux villes | fichiers déjà dans le dépôt, lus sur place | voir `jeu-3d-globe`, `jeu-planetes`, `jeu-ville` | – |
+| Croûte 5 à 70 km, manteau jusqu’à 2 900 km, noyau interne 1 220 km, noyau externe liquide | confirmé | [USGS](https://pubs.usgs.gov/gip/dynamic/inside.html) | extrait |
+| La croûte, plus fine que la peau d’une pomme | confirmé, et recalculé (35 km sur 6 371) | [Université du Nebraska](https://museum.unl.edu/file_download/inline/Planet%20Apple.pdf) | extrait |
+| Inge Lehmann, 1936 ; le noyau, aimant de la Terre | su | – | – |
+| Forage de Kola, 12 km, sans traverser la croûte | confirmé | [Futura](https://www.futura-sciences.com/en/this-hole-drilled-by-the-soviets-is-still-the-deepest-in-the-world-and-no-one-has-managed-to-do-better-since_29583/) | extrait |
+| L’eau couvre 71 % de la Terre | confirmé | [USGS](https://www.usgs.gov/water-science-school/science/how-much-water-there-earth) | extrait |
+| Huit pays touchent la France en Europe ; plus longue frontière avec le Brésil ; Luxembourg, 82 km sur 57 | su, les voisins se comptent sur la carte | – | – |
+| La Lune à 384 400 km, trente Terres entre les deux | confirmé, et recalculé | [NASA](https://science.nasa.gov/moon/facts/) | extrait |
+| Place des planètes le jour même | calcul, éléments de Kepler du JPL ; contrôlé sur deux oppositions connues | [JPL](https://ssd.jpl.nasa.gov/planets/approx_pos.html), valeurs lues dans [mayakraft/Kepler](https://github.com/mayakraft/Kepler) | données |
+| Lumière du Soleil, un peu plus de 8 minutes | recalculé | – | – |
+| Voyager 1 : un jour de lumière le 18 novembre 2026, 17 km/s | confirmé | [NASA](https://nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth), [EarthSky](https://earthsky.org/space/voyager-1-1-light-day-from-earth-november-17-18-2026/) | extrait |
+| Étoiles voisines et leurs distances | confirmé (Tau Ceti : 11,75 à 11,9 selon les listes) | [RECONS](https://www.astro.gsu.edu/RECONS/TOP100.posted.htm), [Hipparcos, ESA](https://www.cosmos.esa.int/web/hipparcos/closest-stars), [Universe Today](https://www.universetoday.com/25220/nearest-stars/) | extrait |
+| Galaxie : aucune photo de dehors, un dessin | confirmé | [ESA](https://www.esa.int/ESA_Multimedia/Images/2023/12/Top-down_view_of_the_Milky_Way) | extrait |
+| Plus de 100 000 années-lumière, au moins 100 milliards d’étoiles ; Soleil à 26 700 années-lumière du centre | confirmé ; le nombre d’étoiles et les bras se discutent | [NASA](https://www.nasa.gov/image-article/starstruck/), [GRAVITY 2019](https://arxiv.org/abs/1904.05721) | extrait |
+| Hawaï, point chaud, à plus de 3 000 km d’un bord | confirmé, et mesuré sur nos lignes ; l’origine de la chaleur se discute | [USGS](https://pubs.usgs.gov/gip/dynamic/hotspots.html), [Rochester](https://www.rochester.edu/newscenter/researchers-solve-hot-spot-debate-391432/) | extrait |
+| Laacher See : environ 13 000 ans, gaz qui sort encore | confirmé | [Mayence](https://press.uni-mainz.de/eruption-of-the-laacher-see-volcano-redated), [Solid Earth/SD 2026](https://sd.copernicus.org/articles/35/1/2026/) | extrait |
+| Chaîne des Puys, environ 80 volcans, origine discutée | confirmé | [Futura](https://www.futura-sciences.com/planete/actualites/volcanologie-il-y-aurait-magma-sous-volcans-auvergne-123422/) | extrait |
+| Krakatoa entendu à presque 4 800 km | confirmé | [Guinness](https://www.guinnessworldrecords.com/world-records/74129-farthest-distance-from-which-a-volcanic-eruption-has-been-heard) | extrait |
+| Pinatubo refroidit un peu la Terre ; Tambora, l’année sans été | confirmé | [USGS](https://www.usgs.gov/faqs/do-volcanoes-affect-weather) | extrait |
+| Saint Helens, 400 m de moins ; Novarupta, 1912 | confirmé | [USGS](https://usgs.gov/volcanoes/mount-st-helens/1980-cataclysmic-eruption), [USGS](https://pubs.usgs.gov/fs/2019/3023/fs20193023_v1.2.pdf) | extrait |
+| Vésuve, 79, Pompéi | confirmé | [Oregon State University](https://volcano.oregonstate.edu/vesuvius) | extrait |
+| Kilimandjaro : trois cônes, un seul endormi | confirmé | [Geological Society](https://www.geolsoc.org.uk/science-and-policy/plate-tectonic-stories/mount-kilimanjaro/) | extrait |
+| Erebus, le plus au sud, lac de lave ; Villarrica, lac de lave | confirmé ; l’origine de l’Erebus se discute (non relu) | [NASA](https://science.nasa.gov/earth/earth-observatory/mount-erebus-antarctica-87444/), [GVP](https://volcano.si.edu/volcano.cfm?vn=357120) | extrait |
+| Fuji 3 776 m, 1707 ; Klioutchevskoï 4 750 m ; Popocatépetl « la montagne qui fume » | confirmé | [Smithsonian](https://www.smithsonianmag.com/smart-news/its-been-more-than-300-years-since-japans-breathtaking-mount-fuji-last-erupted-180985613/), [Geography Realm](https://www.geographyrealm.com/the-largest-active-volcano-in-eurasia/), [CSMonitor](https://www.csmonitor.com//Science/2012/0419/Mexico-s-smoking-mountain-lives-up-to-its-name) | extrait |
+| Eyjafjallajökull, environ 100 000 vols ; piton de la Fournaise ; Cotopaxi ; Ruapehu | confirmé | [Guinness](https://www.guinnessworldrecords.com/world-records/biggest-climatic-disruption-to-air-travel-), [IPGP](https://www.ipgp.fr/en/observation/ovs/ovpf/), [GVP](https://volcano.si.edu/volcano.cfm?vn=352050), [GVP](https://volcano.si.edu/volcano.cfm?vn=241100) | extrait |
+| Volcan, de Vulcain ; planète, « qui se promène » ; galaxie, le lait | confirmé | Académie française : [volcan](https://dictionnaire-academie.fr/article/A9V1133), [planète](https://dictionnaire-academie.fr/article/A9P2718), [galaxie](https://dictionnaire-academie.fr/article/A9G0092) | extrait |
+| Les vrais lieux des jeux (`lieux-vrais.js`) | l’adresse est à côté de chaque phrase ; Lutèce, plus de deux mille ans : [ministère de la Culture](https://archeologie.culture.gouv.fr/paris/en/gallic-lutetia) ; Parthénon, 447 à 432 av. J.-C. : [World History](https://www.worldhistory.org/parthenon/) ; Notre-Dame : [Paris](https://www.paris.fr/dossiers/notre-dame-de-paris-la-resurrection-207) | – | extrait |
+
+Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoiles sur la carte des distances ; la direction des étoiles, ramenée sur un plan ; les couleurs du dedans de la Terre. Aucune photo de Mars dans le dépôt : elle est peinte.
+
+## L'argent de Curiopolis (`jeu-ville/monnaie.js`)
+
+- **Le curio** : monnaie inventée, 1 point = 1 curio, environ 1 euro ; ne s'achète pas, ne s'échange pas.
+- **Changes** : taux de référence de la [Banque centrale européenne](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.fr.html), 24 décembre 2026, lus dans un extrait de recherche. À revoir une fois par an.
+- **Prix lus dans un extrait** : baguette de tradition, environ 1,26 € en boulangerie ([Que Choisir](https://www.quechoisir.org/actualite-prix-de-la-baguette-des-ecarts-faramineux-n177006/)) ; pain au chocolat, de 1,20 à 1,60 € en province ; vêtements, 22 € l'achat moyen dans la mode, t-shirt 13 à 16 € (IFM, 2025), article neuf 15,60 € (Kantar, 2024).
+- **Les autres prix** : ordres de grandeur de connaissance générale, arrondis, à confirmer. L'Insee ne publie pas, dans ce que nous avons trouvé, de prix moyens au détail produit par produit pour 2026.
+
+## Les métiers de Curiopolis (`jeu-ville/journees.js`)
+
+- Infirmier (France, trois ans, 4 200 heures dont 2 100 en stage), Semmelweis à Vienne (1847), premier timbre (Royaume-Uni, 1840), Euler et les sept ponts (1736), cinq litres de sang par minute au repos : connaissance générale, à confirmer par une source datée (ticket GR62).
+- Les gestes (se laver les mains 30 secondes, protéger, alerter, secourir) sont les consignes courantes de santé et de premiers secours. Les gens et les chiffres des journées sont inventés, et le jeu le dit.
+- Pompiers : 78 % de volontaires au 31 décembre 2024 ([ministère de l'Intérieur](https://www.interieur.gouv.fr/documentation/etudes-et-statistiques/statistiques-2024-dgscgc.html)).
+- Première paie, brute, par mois, hors primes, d'après les fiches de l'Onisep lues dans des extraits de recherche le 30 décembre 2026, sans date de mise à jour certaine : [boulanger](https://www.onisep.fr/ressources/univers-metier/metiers/boulanger-boulangere/pdf) 1 867 €, [gardien de la paix](https://www.onisep.fr/ressources/univers-metier/metiers/gardien-gardienne-de-la-paix/pdf) 1 868 €, [pompier](https://www.onisep.fr/ressources/univers-metier/metiers/sapeur-pompier-sapeuse-pompiere/pdf) 1 888 €, [facteur](https://www.onisep.fr/ressources/univers-metier/metiers/facteur-factrice) 1 880 €. Infirmier et cuisinier : sources absentes ou qui ne s'accordent pas, le jeu n'en dit rien.
+
+- Maîtresse, mécanicienne, jardinier (31 décembre 2026) : pneus, 1,6 mm au moins, [article R314-1 du Code de la route, cité ici](https://www.digischool.fr/articles/auto/equipements-voiture/temoin-usure-pneu/), extrait. Le saule de Van Helmont, 74 kg en cinq ans, conclusion « tout vient de l'eau » ; il est probable qu'il ne l'ait jamais fait lui-même, le jeu dit donc « raconte » ([Wikipedia](https://en.wikipedia.org/wiki/Jan_Baptist_van_Helmont), [IFLScience](https://www.iflscience.com/jan-baptista-van-helmonts-16th-century-willow-tree-experiment-was-one-of-the-first-in-modern-biology-82153)), extraits. Gauss enfant : légende, dite comme telle. Usure d'un pneu, temps de correction, prix du garage : chiffres inventés pour le calcul. Aucune paie montrée : pas de source lue.
+
+## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
+
+- **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
+- **Billets et durées** (Londres, Rome, Dakar, New York, Pékin, Tokyo) : ordres de grandeur de connaissance générale, à confirmer ; le jeu dit « prix approximatifs ». Tunnel sous la Manche : 38 km sous la mer. Japon : plus de 14 000 îles (recompte officiel de 2023).

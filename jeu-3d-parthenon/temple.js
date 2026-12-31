@@ -1,7 +1,7 @@
 /* The Parthenon built from its measures (mesures.js): fluted columns, blocks, walls, roof. One material for the whole temple; its settings (matiere().regles) change it at once:
  *   bosse: how many times the true curves are enlarged (1: true) ; peint: 0 bare marble, 1 painted ; neuf: 0 worn, 1 new ; lampe: 0 day, 1 the lamp that makes the old blue shine.
  * Colours: only where traces were found (triglyphs, mutules, band under the metopes ; red behind and between). See outils-jeux/sources.md. */
-import { THREE, V, alea } from '../joueurs/promenade3d.js?v=10';
+import { THREE, V, alea } from '../joueurs/promenade3d.js?v=11';
 const P = window.Mesures, { sin, cos, PI, abs, max, min, hypot, floor } = Math, sg = Math.sign;
 export function matiere() {
   const regles = { bosse: { value: 1 }, peint: { value: 0 }, neuf: { value: 0 }, lampe: { value: 0 } }, m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .82, metalness: 0 });
