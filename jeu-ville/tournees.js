@@ -49,8 +49,8 @@ export function conduits(o) {
   return { menu, arrets, merci: id => merci(JOURNEES[id]), partir, presenter, finir, comptes, get actif() { return !!A; }, get etat() { return A && { id: A.id, s: A.s, L: A.v.L, reste: A.l.length, nom: A.c.nom }; },
     proche() { return A && !A.la ? { t: 'Arriver tout de suite', f: () => { if (A) A.s = max(A.s, A.v.L - 9); } } : null; },
     pas(dt) {
-      const a = A; if (!a) return; if (a.la) { a.la = 0; a.bloque = 0; return suivant(); }      /* the card was closed: on we go */ let v = o.vit(); const reste = a.v.L - a.s, but = min(10.5, sqrt(max(0, 2 * 2.6 * (reste - .3))) + .25, a.bloque > 6 ? 99 : o.feu(v, dt)); v += min(3 * dt, max(-7 * dt, but - v)); if (v < .3 && reste > 3) a.bloque += dt; else if (v > 3) a.bloque = max(0, a.bloque - dt * .5); v = max(0, v); o.vit(v); a.s = min(a.v.L, a.s + v * dt);
+      const a = A; if (!a) return; if (a.la) { a.la = 0; a.bloque = 0; return suivant(); }      /* the card was closed: on we go */ let v = o.vit(); const reste = a.v.L - a.s, but = min(10.5, sqrt(max(0, 2 * 2.6 * (reste - .3))) + .25, a.bloque > 6 ? 99 : o.feu(v, dt)); v += min(3 * dt, max(-7 * dt, but - v)); if (v < .3) a.bloque += dt; else if (v > 3) a.bloque = max(0, a.bloque - dt * .5); v = max(0, v); o.vit(v); a.s = min(a.v.L, a.s + v * dt);
       const p = a.v.a(a.s), q = a.v.a(min(a.v.L, a.s + 2.5)); pos.x = p[0]; pos.z = p[1]; if (hypot(q[0] - p[0], q[1] - p[1]) > .2) o.cap(atan2(q[0] - p[0], q[1] - p[1]), false, min(1, dt * 5)); o.pose(dt);
-      if (a.v.L - a.s < .5) { a.la = 1; o.vit(0); if (a.c.h !== undefined) o.heure(a.c.h); a.c.f(() => { o.fermer(); a.la = 0; a.bloque = 0; if (A === a) suivant(); }); }
+      if (a.v.L - a.s < .5 || reste < 3.2 && a.bloque > 1) {      /* somebody stands right at the stop: we are there */ a.la = 1; o.vit(0); if (a.c.h !== undefined) o.heure(a.c.h); a.c.f(() => { o.fermer(); a.la = 0; a.bloque = 0; if (A === a) suivant(); }); }
     } };
 }
