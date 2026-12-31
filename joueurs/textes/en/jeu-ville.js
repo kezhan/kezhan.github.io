@@ -1997,10 +1997,10 @@ Langues.textes('en', 'jeu-ville', {
   "{n} curios": "{n} curios",
   "Retirer à la banque": "Take money from the bank",
   "À la banque : mes points": "At the bank: my points",
-  "1 curio, en vrai, c’est à peu près…": "In real life, 1 curio is about…",
+  
   "Tu as des curios ! Quand on en dépense, il en reste moins.": "You have curios! When you spend some, fewer are left.",
-  "Le change dit combien vaut une monnaie dans une autre. Il ne dit pas le prix du pain : chaque pays a le sien.": "The exchange rate says what one money is worth in another. It doesn’t say what bread costs: every country has its own price.",
-  "Chaque pays a sa monnaie. Beaucoup de pays d’Europe partagent la même.": "Every country has its money. Many countries in Europe share the same one.",
+  
+  
   "Une découverte : 1 curio. Une journée de travail : 10 curios. Un point gagné dans les jeux : 1 curio à la banque. Les curios ne s’achètent pas, et ne s’échangent pas contre du vrai argent.": "One discovery: 1 curio. One day of work: 10 curios. One point won in the games: 1 curio at the bank. Curios can’t be bought, and can’t be swapped for real money.",
   "Il n’y a plus de points à la banque. Joue à un jeu, et reviens !": "There are no points left at the bank. Play a game, then come back!",
   "À la banque, tu as {x}. Combien veux-tu retirer ? Ce que tu retires n’y est plus.": "You have {x} at the bank. How much do you want to take out? What you take out is no longer there.",
