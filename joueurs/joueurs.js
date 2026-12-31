@@ -21,6 +21,7 @@
  *   joueurs-liens         { « academia:ID » ou « ile-aux-mots:p7 » : ID } le joueur qui reçoit les points de cet enfant (ailleurs.js)
  *   joueurs-missions-ID   ses missions dans la vraie vie et sa boutique (missions.js)
  *   joueurs-crans-ID      le niveau de l'enfant, jeu par jeu (voir « le niveau »)
+ *   joueurs-agenda-ID     le programme de la journée réglé par un parent, et ses rappels (agenda.js)
  *   joueurs-langue-ID     la langue de l'enfant, { l: 'en' } ; joueurs-langue celle de l'appareil tant que personne n'est choisi ; absente, le français (langues.js)
  *   joueurs-decor-ID      le décor qu'il a choisi pour les jeux, 0, 1 ou 2 ; absent, le décor suit le niveau (ton.js)
  *
@@ -285,7 +286,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === 'joueurs-corps' && (lire(k, null) || {}).id === id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === LANGUE + '-' + id || k === 'joueurs-citations-' + id || k === 'joueurs-briques-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === 'joueurs-corps' && (lire(k, null) || {}).id === id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === LANGUE + '-' + id || k === 'joueurs-citations-' + id || k === 'joueurs-briques-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'joueurs-agenda-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     var u = lire('univers-temps', null); if (u && typeof u === 'object') { [id, 'lueurs ' + id, 'vie ' + id].forEach(function (k) { delete u[k]; }); S.setItem('univers-temps', JSON.stringify(u)); }      // « Le temps » : son niveau, ses lumières, son histoire
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
@@ -852,6 +853,8 @@
   if (S) {
     var reste = lire(TRANSIT, null); if (reste && reste.vers && un(reste.vers)) deplacer(reste);
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); if (window.indexedDB) window.addEventListener('load', function () { var s = document.createElement('script'); s.src = ICI + 'sauvegarde.js'; s.onload = function () { Sauvegarde.noter('jour').catch(function () { /* pas de base : le fichier des parents reste */ }); }; document.head.appendChild(s); }); }     // le cookie repart pour 400 jours
+    // le programme de la journée : un rappel doux par-dessus n'importe quelle page, seulement si un joueur en a un ; jamais dans une page posée dans une autre
+    if (window.top === window && tout().liste.some(function (j) { return S.getItem('joueurs-agenda-' + j.id) !== null; })) window.addEventListener('load', function () { function suite() { if (window.Agenda) window.Agenda.commencer(); } function mots() { if (window.Langues) window.Langues.avec('agenda', suite); else suite(); } if (window.Agenda) return mots(); var s = document.createElement('script'); s.src = ICI + 'agenda.js'; s.onload = mots; document.head.appendChild(s); });
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
   // le graphisme suit le niveau (ton.js) : 0 les dessins, 1 sobre (vers le collège), 2 la nuit et les courbes (vers le lycée). Un choix du joueur passe avant ; la série facile garde ses dessins

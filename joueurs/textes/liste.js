@@ -115,14 +115,15 @@ window.LANGUES = {
       "jeu-vivant/": ["jeu-vivant"],
       "jeu-zoom/": ["jeu-zoom","lieux-vrais","noms-cartes","jeux"],
       "jeux/": ["accueil","jeux","defis"],
-      "joueurs/": ["page-joueurs","missions","defis","jeux"],
+      "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","missions","jeux"]
+      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"]
     }
   },
   fichiers: {
     en: [
       "accueil",
+      "agenda",
       "autre",
       "cabine",
       "calcul",
