@@ -1,0 +1,11 @@
+// node jeu-ville/outils/ponts.mjs : each bridge is one bridge. No wall in the middle of a deck, a parapet on each side, and one can walk from one bank to the other.
+import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const D = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'villes'), { hypot, abs, min } = Math; let mal = 0; const ok = (b, t) => { if (!b) { mal++; console.log('  ! ' + t); } };
+const bord = (x, z, p) => { let d = 1e9; for (let i = 0; i < p.length; i++) { const [a, b] = p[i], [c, e] = p[(i + 1) % p.length], l = (c - a) ** 2 + (e - b) ** 2 || 1, t = Math.max(0, min(1, ((x - a) * (c - a) + (z - b) * (e - b)) / l)); d = min(d, hypot(x - a - t * (c - a), z - b - t * (e - b))); } return d; };
+const dans = (x, z, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
+for (const v of ['paris', 'luxembourg']) { const b = zlib.gunzipSync(fs.readFileSync(path.join(D, v + '.bin.gz'))), T = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)));
+  ok(T.ponts.length >= 5, v + ' has lost its bridges'); ok(T.gardes.length, v + ' has no parapet');
+  T.gardes.forEach(g => { const l = g.p || g.l; for (let i = 1; i < l.length; i++) for (let k = 0; k <= 4; k++) { const x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k / 4, z = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k / 4; T.ponts.forEach((P, n) => { if (dans(x, z, P.p) && bord(x, z, P.p) > 1.5 && !g.i) ok(false, v + ' : a wall on the deck of ' + (P.n || n) + ' at ' + x.toFixed(0) + ',' + z.toFixed(0)); }); } });
+  T.ponts.forEach((P, n) => { ok(T.gardes.some(g => g.k === n), v + ' : ' + (P.n || n) + ' has no parapet'); T.ponts.forEach((Q, m) => { if (m > n) ok(!P.p.some(([x, z]) => dans(x, z, Q.p) && bord(x, z, Q.p) > 2), v + ' : ' + (P.n || n) + ' and ' + (Q.n || m) + ' overlap'); }); });
+  console.log(v, T.ponts.length, 'bridges', T.gardes.length, 'parapets'); if (process.argv[2]) T.ponts.forEach(P => console.log(P.n, P.p.length, P.p[0], 'axis', P.a, P.u, P.l)); }
+console.log(mal ? mal + ' TO REPAIR' : 'ALL GOOD'); process.exit(mal ? 1 : 0);

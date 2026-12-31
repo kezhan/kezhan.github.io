@@ -65,5 +65,5 @@ export function Sol(v) {
     const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true, ex = 0; const libre = expose[j] - expose[i] + 1.5, pasK = hypot(x2 - x, z2 - z) / (n || 1); for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if ((ex += (prix(xx, zz) - 1) * pasK) > libre || !passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
   }
   const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
-  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide, contre, degager };
+  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide, contre, degager, tablier };
 }
