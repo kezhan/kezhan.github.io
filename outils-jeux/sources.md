@@ -4171,6 +4171,8 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 
 - Maîtresse, mécanicienne, jardinier (31 décembre 2026) : pneus, 1,6 mm au moins, [article R314-1 du Code de la route, cité ici](https://www.digischool.fr/articles/auto/equipements-voiture/temoin-usure-pneu/), extrait. Le saule de Van Helmont, 74 kg en cinq ans, conclusion « tout vient de l'eau » ; il est probable qu'il ne l'ait jamais fait lui-même, le jeu dit donc « raconte » ([Wikipedia](https://en.wikipedia.org/wiki/Jan_Baptist_van_Helmont), [IFLScience](https://www.iflscience.com/jan-baptista-van-helmonts-16th-century-willow-tree-experiment-was-one-of-the-first-in-modern-biology-82153)), extraits. Gauss enfant : légende, dite comme telle. Usure d'un pneu, temps de correction, prix du garage : chiffres inventés pour le calcul. Aucune paie montrée : pas de source lue.
 
+- Conductrice de bus, architecte, agricultrice (31 décembre 2026) : durées d'études, 25 litres de lait par vache et par jour, 10 litres pour 1 kg de fromage à pâte dure, lait à près de neuf dixièmes d'eau, azote fixé par les légumineuses, 1,2 personne par voiture : ordres de grandeur de connaissance générale, à confirmer par une source datée (GR62). Le reste se calcule. Aucune paie montrée.
+
 ## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
 
 - **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
