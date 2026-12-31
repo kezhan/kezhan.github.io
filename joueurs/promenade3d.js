@@ -7,7 +7,7 @@
  * dire : { pres(id ou null), touche(id), nom(n), image(t) }. Le sol où l'on marche est plat ; il est à la hauteur 0, ou à celle du signe pour un étage (signes et depart ont leur y). On change d'étage avec poser(signe) ou poser({ p, lacet, tangage }). loin : jusqu'où l'on voit. */
 import { THREE, nouveauRendu, studio, tache } from './perso3d.js';
 import { entier } from './entier3d.js';
-import { foule } from './foule3d.js?v=4';
+import { foule } from './foule3d.js?v=5';
 export { THREE, tache };
 const { sin, cos, tan, abs, min, max, PI, hypot } = Math; export const V = (x, y, z) => new THREE.Vector3(x, y, z), borne = (x, a, b) => max(a, min(b, x)), ECHELLE = .72;
 let g0 = 7; export const alea = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647;
