@@ -139,7 +139,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Share with the GeoVision project the realistic buildings made from the same public data, without overloading the game (29 December) | Ticket: only the public sources, nothing copied from the private project |
 | Synchronise real life and the virtual world: the plant, reminders in the game, photograph a plant and learn which one it is (29 December) | Ticket on the real plant in the city |
 | Shopping: photograph the receipt, know what was bought, remind about what will soon expire; perhaps a photo of the fridge later (29 December) | Ticket on the fridge keeper, category H |
-| A name for the city game that sounds good in every language (29 December) | **Curiopolis**: short, no word of one language only, goes with Curiosîles |
+| A name for the city game that sounds good in every language (29 December) | **Curiopolis**: short, no word of one language only, and since 31 December the name of the whole site too (it was called Curiosîles, two names were confusing) |
 | Link things: zoom out of the city map to the Earth, a button to see inside it, true volcanoes at their true place, then the solar system and the galaxy; show the existing games in the city; several agents if useful (29 December) | GR48, GR57 |
 | A design system by school level: nursery, primary, collège, lycée, university, adult, with equivalences between countries (29 December) | Done: `cahier/` (guide: `cahier/index.html`), used by `jeu-frigo`; ticket to move the other games to it |
 | Purchases linked to real prices, the character eats and earns, the account like a bank account, a money with its own name close to the euro, with a reference country (29 December) | Done: the curio, `jeu-ville/monnaie.js` |

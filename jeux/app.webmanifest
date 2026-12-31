@@ -1,7 +1,7 @@
 {
   "id": "/jeux/",
-  "name": "Curiosîles : jouer pour comprendre le monde",
-  "short_name": "Curiosîles",
+  "name": "Curiopolis : jouer pour comprendre le monde",
+  "short_name": "Curiopolis",
   "description": "Compter, lire, découvrir, dessiner, jouer de la musique : des îles de jeux pour apprendre.",
   "lang": "fr",
   "start_url": "/jeux/",
