@@ -28,5 +28,6 @@ Langues.textes('en', 'page-joueurs', {
   "Impossible de créer ce joueur : la mémoire du navigateur est pleine ou fermée.": "This player can’t be created: the browser’s storage is full or switched off.",
   "À chaque réussite dans un jeu, tu gagnes des points.": "Every time you do well in a game, you win points.",
   "Les joueurs ont été retrouvés avec leurs points.": "The players have been found again, with their points.", "Le joueur a été retrouvé avec ses points.": "The player has been found again, with their points.",
-  "Parents": "Parents"
-}, { sources: ['joueurs/index.html', 'joueurs/page.js'], pages: ['joueurs/'], pareil: ['Simple'], composes: ['à gagner pour', '^(Nœud|Casquette|Lunettes|Écharpe|Cape|Chapeau|Médaille|Ailes|Couronne)'], avec: ['missions', 'defis', 'jeux'] });
+  "Parents": "Parents",
+  "Ma journée": "My day", "{h}": "{h}"
+}, { sources: ['joueurs/index.html', 'joueurs/page.js'], pages: ['joueurs/'], pareil: ['Simple'], composes: ['à gagner pour', '^(Nœud|Casquette|Lunettes|Écharpe|Cape|Chapeau|Médaille|Ailes|Couronne)'], avec: ['missions', 'defis', 'jeux', 'agenda'] });

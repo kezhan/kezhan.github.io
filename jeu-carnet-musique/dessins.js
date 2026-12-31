@@ -89,7 +89,9 @@
     return svg('0 0 ' + L + ' ' + H, s, 'portee');
   }
   // les sept jours, posés sur la portée comme sept notes
-  function semaine(faits, aujourdhui) { return portee({ cle: 'sol', sansCle: true, L: 420, g: 13, haut: 1.4, bas: 2.6, t: 17, notes: ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (l, i) { return { id: {}, place: i + 1, sous: l, cl: (faits[i] ? 'fait' : 'vide') + (i === aujourdhui ? ' ici' : '') }; }) }); }
+  // du lundi au dimanche, dans la langue de la page
+  function initiales() { var L = typeof window !== 'undefined' && window.Langues; if (!L || !L.active) return ['L', 'M', 'M', 'J', 'V', 'S', 'D']; return [1, 2, 3, 4, 5, 6, 7].map(function (j) { return new Date(2024, 0, j, 12).toLocaleDateString(L.langue, { weekday: 'narrow' }); }); }
+  function semaine(faits, aujourdhui) { return portee({ cle: 'sol', sansCle: true, L: 420, g: 13, haut: 1.4, bas: 2.6, t: 17, notes: initiales().map(function (l, i) { return { id: {}, place: i + 1, sous: l, cl: (faits[i] ? 'fait' : 'vide') + (i === aujourdhui ? ' ici' : '') }; }) }); }
 
   /* ---------- le geste du chef ---------- */
   function point(xy) { return [100 + 66 * xy[0], 92 + 62 * xy[1]]; }

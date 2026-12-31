@@ -95,7 +95,7 @@
     if (!b.children.length) { var vide = creer('tr'), d = creer('td', 'Aucun mouvement pour le moment.', 'm'); d.colSpan = 6; vide.appendChild(d); b.appendChild(vide); }
     $('encore').hidden = l.length <= combien;
     // ce que l'enfant sait en calcul et en français : c'est ce qui décide des points
-    officiel(j); Prepares.parent(j, $('pCorps'), message); NosJouets.parent(j);
+    officiel(j); AgendaParents.montrer(j.id); Prepares.parent(j, $('pCorps'), message); NosJouets.parent(j);
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
     reperes(j); papiers(j); maitre(j);

@@ -170,5 +170,13 @@ Langues.textes('en', 'jeu-zoom', {
   "Peu de mots, de grands gestes.": "Few words, big gestures.", "Des phrases, et les premiers pourquoi.": "Sentences, and the first whys.", "Des nombres, et les puissances de dix.": "Numbers, and powers of ten.", "Tout dire, même ce qui se discute encore.": "The whole story, even what is still debated.",
   "© <1>OpenStreetMap contributors</1>, Overture Maps · Natural Earth · P. Bird, H. Ahlenius (ODC-BY) · Smithsonian GVP · NASA": "© <1>OpenStreetMap contributors</1>, Overture Maps · Natural Earth · P. Bird, H. Ahlenius (ODC-BY) · Smithsonian GVP · NASA",
   "© OpenStreetMap contributors": "© OpenStreetMap contributors",
-  "<1>© OpenStreetMap contributors</1>, Overture Maps": "<1>© OpenStreetMap contributors</1>, Overture Maps"
+  "<1>© OpenStreetMap contributors</1>, Overture Maps": "<1>© OpenStreetMap contributors</1>, Overture Maps",
+  "J’essaie !": "I’ll try it!", "Musique, danse, sport": "Music, dance, sport", "La danse": "Dance", "La musique": "Music", "Le sport": "Sport",
+  "Choisis ! Je te montre d’où ça vient.": "Choose one! I’ll show you where it comes from.",
+  "Choisis une danse, une musique ou un sport. Je te montre d’où cela vient, et tu l’essaies.": "Choose a dance, some music or a sport. I’ll show you where it comes from, and you try it.",
+  "Chaque danse, chaque musique vient de quelque part. Beaucoup ont voyagé. Choisis, regarde où, puis essaie.": "Every dance, every kind of music comes from somewhere. Many have travelled. Choose one, see where, then try it.",
+  "Un point sur la carte simplifie toujours : une danse naît de plusieurs peuples, et change en voyageant. Choisis, regarde où, puis essaie.": "A dot on the map always simplifies: a dance is born from several peoples, and changes as it travels. Choose one, see where, then try it.",
+  "À ton avis, d’où vient la danse du lion ?": "Where do you think the lion dance comes from?", "D’Afrique, avec les lions": "From Africa, with the lions", "De Chine": "From China", "D’un cirque": "From a circus",
+  "Attention, il y a un piège : ceux qui l’ont inventée ne vivaient pas à côté des lions.": "Careful, there’s a trap: the people who invented it did not live near lions.",
+  "De Chine ! Pourtant, là-bas, aucun lion ne vit dans la nature. On l’a donc imaginé : grosse tête, grands yeux, et beaucoup de couleurs.": "From China! And yet no lions live in the wild there. So people imagined one: a big head, big eyes, and lots of colours."
 }, { avec: ['lieux-vrais', 'noms-cartes', 'jeux'], pareil: ["{n} m", "{n} km", "Paris", "Luxembourg", "France", "Mars", "Jupiter", "Uranus", "Neptune", "Voyager 1", "Proxima", "Wolf 359", "Lalande 21185", "Sirius", "Procyon", "Tau Ceti", "Philippines", "3", "10", "30"] });

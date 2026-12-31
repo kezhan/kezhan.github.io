@@ -4175,3 +4175,10 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 
 - **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
 - **Billets et durées** (Londres, Rome, Dakar, New York, Pékin, Tokyo) : ordres de grandeur de connaissance générale, à confirmer ; le jeu dit « prix approximatifs ». Tunnel sous la Manche : 38 km sous la mer. Japon : plus de 14 000 îles (recompte officiel de 2023).
+
+## Music, dance and sport on the map (jeu-zoom, joueurs/lieux-vrais.js, 31 December 2026)
+
+Read in search extracts, no page opened in full. Each line of `joueurs/lieux-vrais.js` carries its own source.
+- Confirmed: samba de roda, the Recôncavo of Bahia, African roots, then Rio (ich.unesco.org, 00101) ; flamenco, Triana (Seville), Jerez and Cádiz (andalucia.org) ; gamelan, UNESCO 2021 ; mariachi, UNESCO 2011 ; the waltz, from the Austrian and Bavarian countryside, Vienna (unesco.at) ; silk and bamboo, Shanghai (english.shanghai.gov.cn) ; sabar, drum, dance and party, most found in Dakar.
+- Said with care: the southern lion born in Foshan (“people say”: no document proves it) ; tap dance, New York in the 1840s for its contests, not for its birth, which is disputed ; kathak, Lucknow as one of its cities, its birthplace is debated ; chess, chaturanga in northern India in the 6th century, the point on the map is the middle of a region.
+- From memory: no lions live in the wild in China ; the word gong comes from Malay or Javanese (also in `jeu-ensemble`).

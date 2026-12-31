@@ -1,6 +1,7 @@
 /* The true places behind the games: one shared list, for any game that wants to say « this exists, and it is there » (first reader: jeu-zoom, on the globe).
  * window.LIEUX_VRAIS (or require) → [{ id, jeu: the game's folder, url: what to open from the root of the site, nom, pays, lat, lon: degrees, true,
  *   phrase: one true sentence, short: the same for the youngest, vrai: false when the game shows a place OF THIS KIND and not this very one, source: where the sentence was checked }]
+ *   sorte: 'danse', 'musique' or 'sport' for a lesson one can choose by where it comes from ; then lieu: the town or the region, image: its picture (else the one of the game) ; partout: true when it is also among the other places
  * A new place: add a line, its English in joueurs/textes/en/lieux-vrais.js, then node jeu-zoom/verifier.js. No place invented here, ever. */
 (function (r) {
   'use strict';
@@ -21,7 +22,7 @@
       court: 'Des mineurs y ont trouvé des dinosaures.', phrase: 'En 1878, des mineurs y ont trouvé une trentaine d’iguanodons, à 322 mètres sous terre.', source: 'https://www.naturalsciences.be/en/discover-join/discover/the-bernissart-iguanodons-at-a-glance' },
     { id: 'parthenon', jeu: 'jeu-3d-parthenon', url: 'jeu-3d-parthenon/', nom: 'Le Parthénon', pays: 'Grèce', lat: 37.9715, lon: 23.7267, vrai: true,
       court: 'Un temple très ancien, en marbre.', phrase: 'Un temple d’Athènes, bâti il y a presque 2 500 ans.', source: 'https://www.worldhistory.org/parthenon/' },
-    { id: 'olympie', jeu: 'jeu-olympiades', url: 'jeu-olympiades/', nom: 'Olympie', pays: 'Grèce', lat: 37.638, lon: 21.63, vrai: false,
+    { id: 'olympie', jeu: 'jeu-olympiades', sorte: 'sport', partout: true, url: 'jeu-olympiades/', nom: 'Olympie', pays: 'Grèce', lat: 37.638, lon: 21.63, vrai: false,
       court: 'Ici, on courait il y a très longtemps.', phrase: 'Les Jeux y étaient célébrés dès 776 avant notre ère. Ici, dans le jeu, ce sont des animaux qui courent.', source: 'https://whc.unesco.org/fr/list/517/' },
     { id: 'gizeh', jeu: 'jeu-3d-egypte', url: 'jeu-3d-egypte/', nom: 'La grande pyramide', pays: 'Égypte', lat: 29.9792, lon: 31.1342, vrai: true,
       court: 'Une montagne de pierre, faite par des gens.', phrase: 'Pendant environ 3 800 ans, on n’a rien construit de plus haut.', source: 'https://www.weforum.org/stories/2019/09/tallest-historical-structures/' },
@@ -29,12 +30,39 @@
       court: 'Des lions, des zèbres, des girafes.', phrase: 'Chaque année, plus d’un million de gnous y font un tour de 1 000 kilomètres. Le jeu montre une savane comme celle-ci.', source: 'https://whc.unesco.org/en/list/156/' },
     { id: 'floride', jeu: 'jeu-3d-fusee', url: 'jeu-3d-fusee/', nom: 'Cap Canaveral', pays: 'États-Unis', lat: 28.6083, lon: -80.6041, vrai: false,
       court: 'De là, des fusées partent.', phrase: 'Le 16 juillet 1969, trois hommes sont partis d’ici vers la Lune.', source: 'https://www.nasa.gov/image-article/apollo-11-lifts-off-2/' },
-    { id: 'okinawa', jeu: 'jeu-karate', url: 'jeu-karate/', nom: 'Okinawa', pays: 'Japon', lat: 26.212, lon: 127.68, vrai: false,
+    { id: 'okinawa', jeu: 'jeu-karate', sorte: 'sport', partout: true, url: 'jeu-karate/', nom: 'Okinawa', pays: 'Japon', lat: 26.212, lon: 127.68, vrai: false,
       court: 'Le karaté vient de cette île.', phrase: 'Le karaté est né sur cette île. Il a voyagé jusqu’à Tokyo en 1922, puis partout.', source: 'https://en.wikipedia.org/wiki/Karate' },
     { id: 'anyang', jeu: 'jeu-chinois', url: 'jeu-chinois/', nom: 'Anyang', pays: 'Chine', lat: 36.127, lon: 114.314, vrai: false,
       court: 'De très vieux signes, gravés sur des os.', phrase: 'On y a trouvé des os couverts de signes, vieux de plus de 3 000 ans : la plus ancienne écriture chinoise connue.', source: 'https://whc.unesco.org/en/list/1114' },
     { id: 'mariannes', jeu: 'jeu-3d-ocean', url: 'jeu-3d-ocean/', nom: 'La fosse des Mariannes', pays: 'Océan Pacifique', lat: 11.373, lon: 142.592, vrai: false,
-      court: 'L’endroit le plus profond de la mer.', phrase: 'L’endroit le plus profond de la mer : presque 11 kilomètres. L’Everest y tiendrait tout entier.', source: 'https://oceanservice.noaa.gov/facts/oceandepth.html' }
+      court: 'L’endroit le plus profond de la mer.', phrase: 'L’endroit le plus profond de la mer : presque 11 kilomètres. L’Everest y tiendrait tout entier.', source: 'https://oceanservice.noaa.gov/facts/oceandepth.html' },
+    // the lessons of the whole world: a dance, a music, a game of the mind, and where it comes from
+    { id: 'valse', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#valse', nom: 'La valse', lieu: 'Vienne', pays: 'Autriche', lat: 48.208, lon: 16.373, vrai: false, image: 'jeu-scene/vignettes/valse.webp',
+      court: 'On tourne à deux : un, deux, trois.', phrase: 'La valse vient des campagnes d’Autriche et de Bavière. Vienne l’a fait entrer dans ses grands bals, et on l’y danse encore chaque hiver.', source: 'https://www.unesco.at/en/culture/intangible-cultural-heritage/national-inventory/news-1/article/the-viennese-waltz-played-danced-and-sung' },
+    { id: 'samba', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#samba', nom: 'Le samba de roda', lieu: 'Le Recôncavo', pays: 'Brésil', lat: -12.65, lon: -38.9, vrai: false, image: 'jeu-scene/vignettes/samba.webp',
+      court: 'On danse chacun son tour, dans un cercle.', phrase: 'Il est né ici, près de Salvador de Bahia, avec des danses venues d’Afrique. Plus tard, il a voyagé jusqu’à Rio.', source: 'https://ich.unesco.org/en/RL/samba-de-roda-of-the-reconcavo-of-bahia-00101' },
+    { id: 'flamenco', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#flamenco', nom: 'Le flamenco', lieu: 'L’Andalousie', pays: 'Espagne', lat: 37.386, lon: -5.99, vrai: false, image: 'jeu-scene/vignettes/flamenco.webp',
+      court: 'Les pieds frappent comme un tambour.', phrase: 'Il a grandi dans le sud de l’Espagne, entre Séville, Jerez et Cadix. Les Gitans y ont une grande place.', source: 'https://ich.unesco.org/en/RL/flamenco-00363' },
+    { id: 'sabar', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#sabar', nom: 'Le sabar', lieu: 'Dakar', pays: 'Sénégal', lat: 14.72, lon: -17.44, vrai: false, image: 'jeu-scene/vignettes/sabar.webp',
+      court: 'Le tambour parle, la danse répond.', phrase: 'Sabar, c’est le nom du tambour, de la danse, et aussi de la fête. On le joue beaucoup à Dakar, la capitale.', source: 'https://drumlanguages.sites.uu.nl/senegal-wolof-sabar/' },
+    { id: 'lion', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#lion', nom: 'La danse du lion', lieu: 'Foshan', pays: 'Chine', lat: 23.02, lon: 113.12, vrai: false, image: 'jeu-scene/vignettes/lion.webp',
+      court: 'Deux danseurs, un seul lion !', phrase: 'Ce lion à grosse tête est celui du sud de la Chine. On dit qu’il est né à Foshan. Il souhaite bonne chance au Nouvel An.', source: 'https://culturepaedia.singaporeccc.org.sg/social-practices/southern-lion-dance/' },
+    { id: 'kathak', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#kathak', nom: 'Le kathak', lieu: 'Lucknow', pays: 'Inde', lat: 26.85, lon: 80.95, vrai: false, image: 'jeu-scene/vignettes/kathak.webp',
+      court: 'On tourne, et les grelots chantent.', phrase: 'Son nom vient d’un mot qui veut dire « histoire ». Lucknow est l’une de ses grandes villes, avec Jaipur et Bénarès.', source: 'https://en.wikipedia.org/wiki/Kathak' },
+    { id: 'bharata', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#bharata', nom: 'Le bharatanatyam', lieu: 'Thanjavur', pays: 'Inde', lat: 10.787, lon: 79.138, vrai: false, image: 'jeu-scene/vignettes/bharata.webp',
+      court: 'Les mains racontent des histoires.', phrase: 'Il vient du sud de l’Inde. À Thanjavur, il y a environ deux cents ans, quatre frères musiciens en ont mis les leçons en ordre.', source: 'https://www.sahapedia.org/tanjavur-quartet-brief-introduction' },
+    { id: 'claquettes', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#claquettes', nom: 'Les claquettes', lieu: 'New York', pays: 'États-Unis', lat: 40.714, lon: -74.0, vrai: false, image: 'jeu-scene/vignettes/claquettes.webp',
+      court: 'Des chaussures qui font de la musique.', phrase: 'Des danseurs noirs américains et irlandais ont mêlé leurs pas. À New York, dans les années 1840, on venait voir leurs défis.', source: 'https://en.wikipedia.org/wiki/Master_Juba' },
+    { id: 'soie', jeu: 'jeu-ensemble', sorte: 'musique', url: 'jeu-ensemble/#pays-chine', nom: 'La soie et le bambou', lieu: 'Shanghai', pays: 'Chine', lat: 31.23, lon: 121.47, vrai: false,
+      court: 'Des flûtes en bambou, des cordes en soie.', phrase: 'Le nom de cette musique dit de quoi étaient faits ses instruments : la soie pour les cordes, le bambou pour les flûtes.', source: 'https://english.shanghai.gov.cn/en-CultureHeritage/20240723/40afe6eae26642b88b82a0bba55c756f.html' },
+    { id: 'mariachi', jeu: 'jeu-ensemble', sorte: 'musique', url: 'jeu-ensemble/#pays-mexique', nom: 'Les mariachis', lieu: 'Le Jalisco', pays: 'Mexique', lat: 20.67, lon: -103.35, vrai: false,
+      court: 'Des guitares, des violons, des trompettes.', phrase: 'Dans cette région de l’ouest du Mexique, ils jouent pour toutes les fêtes. Leurs airs s’apprennent souvent à l’oreille, de parent à enfant.', source: 'https://ich.unesco.org/en/RL/mariachi-string-music-song-and-trumpet-00575' },
+    { id: 'agbadza', jeu: 'jeu-ensemble', sorte: 'musique', url: 'jeu-ensemble/#pays-ewe', nom: 'L’Agbadza', lieu: 'Le pays éwé', pays: 'Ghana', lat: 6.4, lon: 0.75, vrai: false,
+      court: 'Tout le monde suit la cloche.', phrase: 'Ici, pas de chef : la cloche refait toujours le même dessin, et chaque tambour s’y accroche. Le pays éwé continue au Togo.', source: 'https://en.wikipedia.org/wiki/Agbadza' },
+    { id: 'gamelan', jeu: 'jeu-ensemble', sorte: 'musique', url: 'jeu-ensemble/#pays-java', nom: 'Le gamelan', lieu: 'Java', pays: 'Indonésie', lat: -7.6, lon: 110.6, vrai: false,
+      court: 'Des gongs, et personne tout seul.', phrase: 'Un orchestre de gongs et de lames de bronze. Le mot gong vient d’ici, et il a voyagé jusqu’au français.', source: 'https://ich.unesco.org/en/RL/gamelan-01607' },
+    { id: 'echecs', jeu: 'jeu-echecs', sorte: 'sport', url: 'jeu-echecs/', nom: 'Les échecs', lieu: 'Le nord de l’Inde', pays: 'Inde', lat: 27.0, lon: 79.0, vrai: false,
+      court: 'Un très vieux jeu, venu de l’Inde.', phrase: 'Vers le 6e siècle, on y jouait au chaturanga, avec des éléphants et des chars. Il est devenu le jeu d’échecs.', source: 'https://en.wikipedia.org/wiki/Chaturanga' }
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = L; else r.LIEUX_VRAIS = L;
 })(typeof window !== 'undefined' ? window : this);

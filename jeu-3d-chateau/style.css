@@ -50,6 +50,7 @@ h1, h2, h3, p { margin: 0; }
 #accueil { background: linear-gradient(180deg, rgba(39, 50, 74, .82), rgba(39, 50, 74, 0) 34%, rgba(39, 50, 74, 0) 62%, rgba(39, 50, 74, .85)); color: var(--papier); justify-content: space-between; pointer-events: none; padding-top: 1.2em; padding-bottom: calc(1.6em + var(--bas)); }
 #accueil .tete, #accueil .pied { display: flex; flex-direction: column; align-items: center; gap: .5em; }
 #accueil .ages { pointer-events: auto; }
+.invente { margin: 0; text-align: center; text-shadow: 0 .08em .3em rgba(0, 0, 0, .6); } .invente a { display: inline-block; padding: .55em .3em; color: inherit; font-weight: 700; text-underline-offset: .2em; pointer-events: auto; }
 #plan { background: rgba(39, 50, 74, .8); color: var(--papier); overflow-y: auto; justify-content: flex-start; padding-top: 5em; }
 #fin { background: radial-gradient(circle at 50% 30%, rgba(68, 85, 122, .92), rgba(39, 50, 74, .95) 75%); }
 h1 { font-size: clamp(2.1em, 8.6vmin, 4.8em); line-height: .95; font-weight: 800; text-shadow: 0 .06em 0 rgba(0, 0, 0, .35); }

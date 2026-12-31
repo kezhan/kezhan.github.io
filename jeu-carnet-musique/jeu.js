@@ -10,6 +10,9 @@
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function objet(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
 
+  // une question choisie devient le texte de l'enfant : elle s'écrit dans sa langue
+  function saLangue(t) { return window.Langues && Langues.active ? Langues.t(t) : t; }
+
   /* ---------- la mémoire ---------- */
   var memo = { faits: objet(lire(CLE).faits) }, J = (function (l) {
     var i = M.INSTRUMENTS.filter(function (x) { return x.id === l.instrument; })[0], n = Array.isArray(l.notes) ? l.notes.map(String).filter(function (x, k, t) { return M.note(x) && t.indexOf(x) === k; }).slice(0, 8) : [];
@@ -199,7 +202,7 @@
   function passage(suite) {
     var bpm = J.tempo || M.borne(J.but * 0.6), depart = bpm, bonnes = 0, tourne = 0, P = point();
     function ou(sans) {
-      page('ou', '<h1>Où est-ce difficile ?</h1>' + (J.morceau ? '<p class="morceau">' + esc(J.morceau) + '</p>' : '') + '<div class="endroits">' + M.ENDROITS.filter(function (x) { return !sans || x[0] !== 'sais'; }).map(function (x) { return '<button type="button" data-o="' + x[0] + '">' + dessinEndroit(x[0]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>', { dit: sans ? 'Joue ton morceau une fois, doucement, et écoute. Où t’arrêtes-tu ? Touche l’endroit.' : 'Où est-ce difficile, dans ton morceau ? Au début, au milieu, à la fin ? Touche l’endroit.', humeur: 'pense' });
+      page('ou', '<h1>Où est-ce difficile ?</h1>' + (J.morceau ? '<p class="morceau" translate="no">' + esc(J.morceau) + '</p>' : '') + '<div class="endroits">' + M.ENDROITS.filter(function (x) { return !sans || x[0] !== 'sais'; }).map(function (x) { return '<button type="button" data-o="' + x[0] + '">' + dessinEndroit(x[0]) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>', { dit: sans ? 'Joue ton morceau une fois, doucement, et écoute. Où t’arrêtes-tu ? Touche l’endroit.' : 'Où est-ce difficile, dans ton morceau ? Au début, au milieu, à la fin ? Touche l’endroit.', humeur: 'pense' });
       clic('[data-o]', function (b) { if (b.dataset.o === 'sais') { ou(true); return; } J.endroit = b.dataset.o; garder(); jouer(); });
     }
     function jouer() {
@@ -242,7 +245,7 @@
   /* ---------- une question, comme au cours ---------- */
   function question() {
     var L = M.questions(niveau(), J.point), a = L.filter(function (q) { return q[2] === J.point; }), l = melange(a).concat(melange(L.filter(function (q) { return a.indexOf(q) < 0; }))), k = 0;
-    (function une() { page('question', '<h1>Une question</h1><p class="grande geante">' + l[k % l.length][0] + '</p><div class="rang">' + gros('autre', 'Une autre question', 'un') + gros('note', 'J’en parle au cours') + '</div>', { dit: l[k % l.length][0], humeur: 'pense' }); vers('#autre', function () { k++; une(); }); vers('#note', function () { J.question = l[k % l.length][0]; garder(); prof(); }); })();
+    (function une() { page('question', '<h1>Une question</h1><p class="grande geante">' + l[k % l.length][0] + '</p><div class="rang">' + gros('autre', 'Une autre question', 'un') + gros('note', 'J’en parle au cours') + '</div>', { dit: l[k % l.length][0], humeur: 'pense' }); vers('#autre', function () { k++; une(); }); vers('#note', function () { J.question = saLangue(l[k % l.length][0]); garder(); prof(); }); })();
   }
 
   /* ---------- mon cours : ce qui change d'une semaine à l'autre ---------- */
@@ -279,9 +282,9 @@
   /* ---------- la page à montrer au cours ---------- */
   function prof() {
     var w = semaine(), sept = M.semaine(), dur = sept.filter(function (d) { return objet(J.jours[d]).h === 'dur'; }).length, ou = M.ENDROITS.filter(function (x) { return x[0] === J.endroit; })[0];
-    page('prof', '<h1>Pour mon professeur</h1><div class="fiche">' + D.semaine(w.faits, w.a) + '<ul><li><b>' + w.n + (w.n > 1 ? ' jours' : ' jour') + '</b> de musique cette semaine' + (dur ? ', dont ' + dur + (dur > 1 ? ' difficiles' : ' difficile') : '') + '</li>' + (J.morceau ? '<li>Mon morceau : <b>' + esc(J.morceau) + '</b></li>' : '') + '<li>Mon point : <b>' + point().nom + '</b></li>' + (ou && ou[0] !== 'sais' ? '<li>L’endroit difficile : <b>' + ou[1].toLowerCase() + '</b></li>' : '') + (J.tempo ? '<li>Je le joue à <b>' + J.tempo + '</b> battements par minute. Le but : ' + J.but + '</li>' : '') + (J.revoir.length ? '<li>Notes à revoir : <b>' + J.revoir.map(function (x) { return M.note(x).nom; }).join(', ') + '</b></li>' : '') + '</ul></div><label for="maq">Ma question</label><textarea id="maq" maxlength="200" rows="2">' + esc(J.question) + '</textarea><div class="demandes">' + M.DEMANDES.map(function (x, i) { return '<button type="button" data-d="' + i + '">' + x + '</button>'; }).join('') + '</div><div class="rang">' + gros('neuf', 'Nouveau cours, nouveau point') + gros('ok', 'C’est noté', 'un') + '</div>',
+    page('prof', '<h1>Pour mon professeur</h1><div class="fiche">' + D.semaine(w.faits, w.a) + '<ul><li><b>' + w.n + (w.n > 1 ? ' jours' : ' jour') + '</b> de musique cette semaine' + (dur ? ', dont ' + dur + (dur > 1 ? ' difficiles' : ' difficile') : '') + '</li>' + (J.morceau ? '<li>Mon morceau : <b>' + esc(J.morceau) + '</b></li>' : '') + '<li>Mon point : <b>' + point().nom + '</b></li>' + (ou && ou[0] !== 'sais' ? '<li>L’endroit difficile : <b>' + ou[1].toLowerCase() + '</b></li>' : '') + (J.tempo ? '<li>Je le joue à <b>' + J.tempo + '</b> battements par minute. Le but : ' + J.but + '</li>' : '') + (J.revoir.length ? '<li>Notes à revoir : <b>' + J.revoir.map(function (x) { return M.note(x).nom; }).join(', ') + '</b></li>' : '') + '</ul></div><label for="maq">Ma question</label><textarea id="maq" translate="no" maxlength="200" rows="2">' + esc(J.question) + '</textarea><div class="demandes">' + M.DEMANDES.map(function (x, i) { return '<button type="button" data-d="' + i + '">' + x + '</button>'; }).join('') + '</div><div class="rang">' + gros('neuf', 'Nouveau cours, nouveau point') + gros('ok', 'C’est noté', 'un') + '</div>',
       { dit: 'Montre cette page à ton professeur. As-tu une question pour lui ou pour elle ? Touche une phrase, ou écris la tienne.', humeur: 'content' });
-    function ecrire(t) { J.question = t.trim().slice(0, 200); garder(); } $('#maq').onchange = function () { ecrire(this.value); }; clic('[data-d]', function (b) { $('#maq').value = M.DEMANDES[+b.dataset.d]; ecrire($('#maq').value); dit('C’est noté : ' + M.DEMANDES[+b.dataset.d]); }); vers('#ok', function () { ecrire($('#maq').value); accueil(); }); vers('#neuf', function () { J.question = ''; garder(); choisirPoint(cours); });
+    function ecrire(t) { J.question = t.trim().slice(0, 200); garder(); } $('#maq').onchange = function () { ecrire(this.value); }; clic('[data-d]', function (b) { $('#maq').value = saLangue(M.DEMANDES[+b.dataset.d]); ecrire($('#maq').value); dit('C’est noté : ' + M.DEMANDES[+b.dataset.d]); }); vers('#ok', function () { ecrire($('#maq').value); accueil(); }); vers('#neuf', function () { J.question = ''; garder(); choisirPoint(cours); });
   }
   S.auDepart = function () { if (metro.marche()) { metro.arreter(); var b = $('#va') || $('#ecoute'); if (b && ecran === 'mesure') b.textContent = 'Commencer'; } if (ecran === 'enregistrer' && $('#rec') && $('#rec').dataset.tourne) enregistrer(); };
 

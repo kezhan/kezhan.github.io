@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Parents : les points</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="missions.css?v=3">
 <link rel="stylesheet" href="../jeu-programme/couverture.css?v=2">
 <script src="joueurs.js"></script>
@@ -56,6 +56,23 @@
         <div class="reglages" id="reglages"></div>
         <div class="rang ajout"><label for="mNouvelle">En plus</label><input id="mNouvelle" maxlength="50" placeholder="Une autre idée" style="flex:1 1 200px"><input id="mPoints" type="number" min="1" max="1000" value="10" inputmode="numeric" aria-label="Points" style="width:100px"><button type="button" id="mAjouter">Ajouter</button></div>
       </details>
+    </section>
+    <section class="carte" id="programme">
+      <h2>Le programme de la journée</h2>
+      <p class="note">De vrais cours à de vraies heures, ou un jeu à heure fixe. Un rappel doux s’affiche par-dessus le jeu ouvert. Rien ne se ferme, un oubli ne coûte rien. Tout reste sur cet appareil.</p>
+      <div id="aListe"></div>
+      <form id="aForme">
+        <div class="rang"><label for="aNom">Le cours</label><input id="aNom" maxlength="40" placeholder="Piano, sport, langue…" autocomplete="off" style="flex:1 1 200px"></div>
+        <div class="rang" id="aJours" role="group" aria-label="Les jours"></div>
+        <div class="rang"><label for="aHeure">À</label><input id="aHeure" type="time"><label for="aAvant">Prévenir</label><select id="aAvant"><option value="0">à l’heure juste</option><option value="5">5 minutes avant</option><option value="10" selected>10 minutes avant</option><option value="15">15 minutes avant</option><option value="30">30 minutes avant</option><option value="60">une heure avant</option></select></div>
+        <div class="rang"><label for="aOu">Où ?</label><select id="aOu" style="flex:1 1 200px;min-width:0"></select></div>
+        <div class="rang"><label for="aPrendre">À prendre</label><input id="aPrendre" maxlength="80" placeholder="Le cahier, une gourde…" autocomplete="off" style="flex:1 1 200px"></div>
+        <div class="rang"><button type="submit" id="aAjouter" class="fort">Ajouter au programme</button><button type="button" id="aAnnuler" hidden>Annuler</button></div>
+      </form>
+      <p id="aDit" class="note" role="status"></p>
+      <label class="voix"><input type="checkbox" id="aVoix" checked> Dire le rappel à voix haute</label>
+      <div class="rang"><button type="button" id="aFichier" hidden>Mettre dans l’agenda du téléphone</button></div>
+      <p class="note">Quand le site est fermé, il ne peut pas sonner. L’agenda du téléphone, lui, le peut.</p>
     </section>
     <form class="carte" id="operation">
       <h2 id="opTitre"></h2>
@@ -158,7 +175,9 @@
 <script src="prepares.js"></script>
 <script src="jouets-liste.js"></script>
 <script src="jouets.js"></script>
-<script src="parents.js?v=3"></script>
+<script src="agenda.js"></script>
+<script src="agenda-parents.js"></script>
+<script src="parents.js?v=4"></script>
 <script src="phrases.js"></script>
 <script src="citations.js"></script>
 <script src="parents-questions.js"></script>

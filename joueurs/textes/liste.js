@@ -32,6 +32,7 @@ window.LANGUES = {
       "jeu-braille/": ["jeu-braille"],
       "jeu-calcul/": ["jeu-calcul","autre"],
       "jeu-calendrier/": ["jeu-calendrier"],
+      "jeu-carnet-musique/": ["jeu-carnet-musique"],
       "jeu-chances/": ["jeu-chances"],
       "jeu-chimie/": ["jeu-chimie"],
       "jeu-circuits/": ["jeu-circuits"],
@@ -60,6 +61,7 @@ window.LANGUES = {
       "jeu-frise/": ["jeu-frise"],
       "jeu-gardiens/": ["jeu-gardiens"],
       "jeu-gazette/": ["jeu-gazette"],
+      "jeu-grandes-musiques/": ["jeu-grandes-musiques"],
       "jeu-habiter/": ["jeu-habiter"],
       "jeu-hasard/": ["jeu-hasard"],
       "jeu-histoire/": ["jeu-histoire"],
@@ -114,14 +116,15 @@ window.LANGUES = {
       "jeu-vivant/": ["jeu-vivant"],
       "jeu-zoom/": ["jeu-zoom","lieux-vrais","noms-cartes","jeux"],
       "jeux/": ["accueil","jeux","defis"],
-      "joueurs/": ["page-joueurs","missions","defis","jeux"],
+      "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","missions","jeux"]
+      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"]
     }
   },
   fichiers: {
     en: [
       "accueil",
+      "agenda",
       "autre",
       "cabine",
       "calcul",
@@ -156,6 +159,7 @@ window.LANGUES = {
       "jeu-braille",
       "jeu-calcul",
       "jeu-calendrier",
+      "jeu-carnet-musique",
       "jeu-chances",
       "jeu-chimie",
       "jeu-circuits",
@@ -183,6 +187,7 @@ window.LANGUES = {
       "jeu-frise",
       "jeu-gardiens",
       "jeu-gazette",
+      "jeu-grandes-musiques",
       "jeu-habiter",
       "jeu-hasard",
       "jeu-histoire",

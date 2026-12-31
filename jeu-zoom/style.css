@@ -38,3 +38,5 @@ button:focus-visible, a:focus-visible { outline: 4px solid #4fb0f5; outline-offs
 @media (max-width: 370px) { #rail { padding: 0; } #rail button { flex-basis: 44px; } #fiche { padding-left: 10px; padding-right: 10px; } .jeu { font-size: 14px; gap: 6px; } body:not(.ample) .jeu img { width: 42px; } }
 @media (max-width: 345px) { #rail { left: 2px; right: 2px; } #haut { gap: 4px; padding-left: 4px; padding-right: 4px; } #haut #retour { padding: 0 8px; flex: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* the round buttons of the card stand beside the title: the text starts under them */
+#titre:has(+ #corps > p:first-child) { min-height: 40px; }

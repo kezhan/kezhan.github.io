@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 144 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 145 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -118,8 +118,8 @@
 
 - `jeu-patisserie` (Mesurer) Peser, verser, couper en parts.
 - `jeu-cuisine` (Mesurer) Suivre une recette, mesurer, doubler les quantités.
+- `jeu-frigo` (Mesurer) Lire les dates des paquets, cuisiner sans gaspiller, multiplier des quantités.
 - `jeu-saveurs` (Nombres et calcul) Ébullition, chaleur, émulsion, cuisson : la cuisine par la physique.
-- `jeu-emotions` (Vivre et grandir) Nommer une émotion et trouver ce qui apaise.
 - `jeu-pompiers` (Vivre et grandir) Les bons réflexes face au danger.
 - `jeu-maison` (Vivre et grandir) S’habiller, mettre la table, préparer son cartable.
 - `jeu-briques` (Formes et espace) Construire d’après un modèle en 3D, comprendre ce qui tient, compter des assemblages.
@@ -165,6 +165,7 @@
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
 - `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
 - `jeu-sommeil` (Nombres et calcul) Caféine, horloge du corps, siestes, nuits trop courtes : bien dormir.
+- `jeu-emotions` (Vivre et grandir) Nommer une émotion et trouver ce qui apaise.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 
 ## Sortir
@@ -230,6 +231,7 @@
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **relier** `jeu-baignade`, `jeu-maison`, `jeu-route`, `jeu-pompiers` : Les dangers de la maison, la rue, le feu et les secours ont leur jeu ; L’eau sans danger ne parle que de l’eau, du bain au bateau, avec une même main de réflexes. Il mène aux pompiers et au labo où l’on voit ce qui flotte.
+- **relier** `jeu-frigo`, `jeu-cuisine`, `jeu-saveurs` : Le frigo part des vraies courses de la famille ; les petits chefs apprennent à mesurer ; la cuisine du poulpe dit pourquoi cela cuit.
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
 - **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : De vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
 - **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : Curiopolis est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
