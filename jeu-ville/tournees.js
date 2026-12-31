@@ -1,6 +1,6 @@
 /* Being driven: the sightseeing tour, and a day in somebody's job (texts in journees.js). The car follows the lanes of the true streets, stops at the lights, and at each stop there is something to look at and a question.
  * conduits(o) → { menu(), partir(id), pas(dt), proche(), finir(), actif, comptes(fin) } ; o: the words of jeu.js, and { R(): the streets, itineraire, feu(v): the speed the light allows, mettre(genre, couleur, id), retirer(), pose(dt), place(x, z) } */
-import { JOURNEES } from './journees.js?v=2';
+import { JOURNEES } from './journees.js?v=3';
 const { hypot, atan2, sin, cos, min, max, sqrt, floor, random, round } = Math, T = (t, v) => { for (const k in v) t = t.split('{' + k + '}').join(v[k]); return t; };
 export function conduits(o) {
   const { $, Son, carte, bouton, pos } = o; let A = null; const melange = l => l.sort(() => random() - .5), nombre = n => String(round(n * 100) / 100).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -45,7 +45,7 @@ export function conduits(o) {
     await o.voile(J ? J.nom : 'La visite guidée', async () => { const a = v.a(0), b = v.a(2); o.mettre(J ? J.v : 'bus', J ? J.c : '#e2543b', id); pos.x = a[0]; pos.z = a[1]; o.cap(atan2(b[0] - a[0], b[1] - a[1]), true); if (J) o.heure(J.l[0][0]); A = { id, l, c, v, s: 0, t: 0, bloque: 0 }; o.pose(.1); }); if (A) o.titre(T('Prochain arrêt : {x}', { x: c.nom }), true);
   }
   const presenter = id => { const J = JOURNEES[id]; carte({ nom: J ? J.nom : 'La visite guidée', portrait: J ? '' : 'stevin', texte: J ? J.mot : 'Assieds-toi, je conduis ! Je m’arrête devant les histoires de la ville. Tu regardes, tu réponds, tu repars.', suite: [['C’est parti !', () => partir(id)], ['Pas maintenant', o.fermer, true]] }); if (J) honnete(); };
-  function menu() { carte({ nom: 'Se laisser conduire', texte: '' }); [['visite', 'La visite guidée'], ...Object.keys(JOURNEES).map(k => [k, JOURNEES[k].nom])].forEach(([k, t]) => bouton($('choix'), t, () => presenter(k))); }
+  function menu() { carte({ nom: 'Se laisser conduire', texte: '', classe: 'jours' }); [['visite', 'La visite guidée'], ...Object.keys(JOURNEES).map(k => [k, JOURNEES[k].nom])].forEach(([k, t]) => bouton($('choix'), t, () => presenter(k))); }
   return { menu, arrets, merci: id => merci(JOURNEES[id]), partir, presenter, finir, comptes, get actif() { return !!A; }, get etat() { return A && { id: A.id, s: A.s, L: A.v.L, reste: A.l.length, nom: A.c.nom }; },
     proche() { return A && !A.la ? { t: 'Arriver tout de suite', f: () => { if (A) A.s = max(A.s, A.v.L - 9); } } : null; },
     pas(dt) {
