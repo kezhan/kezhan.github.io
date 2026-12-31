@@ -3,7 +3,7 @@
  * S: { u: log10 of the width of the view in metres, lat, lon, zone: [x, y, w, h] the free part of the screen, couche: '' | 'lieux' | 'volcans', … } (see jeu.js) */
 import { PAYS, FLEUVES, VILLES, BATI, PLAQUES } from './cartes.js';
 import { TOUS } from './volcans.js?v=1';
-import { AL, UA, RT, DLUNE, GC, MAISONS, PLANETES, ETOILES, COUCHES, SOLEIL_KM, LUNE_KM, position, orbite, longitudeLune, ecliptique, sousSoleil, voyagerUA, VOYAGER } from './donnees.js?v=1';
+import { AL, UA, RT, DLUNE, GC, MAISONS, PLANETES, ETOILES, COUCHES, SOLEIL_KM, LUNE_KM, position, orbite, longitudeLune, ecliptique, sousSoleil, voyagerUA, VOYAGER } from './donnees.js?v=2';
 import { globe, vers, base } from './globe.js?v=1';
 const { PI, min, max, abs, hypot, round, floor, sin, cos, asin, atan2, sqrt, log10 } = Math, RD = PI / 180, TAU = 2 * PI;
 export const doux = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

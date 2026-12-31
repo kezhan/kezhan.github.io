@@ -47,5 +47,6 @@
       .replace(/(\d) (cm|km|kg|t|m|h|min|s)(?![\wÀ-ÿ²³])/g, function (s, n, u) { return n + ' ' + { cm: 'centimetres', km: 'kilometres', kg: 'kilos', t: 'tonnes', m: 'metres', h: 'hours', min: 'minutes', s: 'seconds' }[u]; })
       .replace(/ − /g, ' minus ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' times ').replace(/ ÷ /g, ' divided by ').replace(/ = /g, ' equals ');
   }
+  T['Ce château est inventé. <1>Un vrai, celui de Vianden</1>'] = 'This castle is made up. <1>A real one: Vianden</1>';
   Langues.textes('en', 'jeu-3d-chateau', T, { composes: ['.'], lire: lire, pareil: P });
 })();
