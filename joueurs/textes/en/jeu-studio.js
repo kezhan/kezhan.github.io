@@ -246,6 +246,8 @@ Langues.textes('en', 'jeu-studio', {
   "Total : {n} s": "Total: {n} s",
   "images par s": "frames per s",
   "puis": "then",
+  "Arrêter": "Stop",
+  "Pause": "Pause",
   "la fleur pousse": "the flower is growing",
   "La plante est toute petite, puis elle grandit, et la fleur s’ouvre à la fin.": "The plant is tiny, then it gets bigger, and the flower opens at the end.",
   "le ballon rebondit": "the ball is bouncing",
