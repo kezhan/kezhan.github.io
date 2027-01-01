@@ -175,3 +175,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |
 | The Jardin d'Acclimatation too (1 January 2027) | [GR69](GR69.md), after La Défense |
 | Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](GR67.md) |
+| The great open-city games are only a reference for the style of play; the goal is to learn (1 January 2027) | Rule for [GR40](GR40.md), [GR43](GR43.md) and [D14](D14.md): choose first what the child learns, then build the mission so that it is needed to succeed |
