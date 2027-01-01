@@ -13,3 +13,8 @@
 body.eclair::after { content: ""; position: fixed; inset: 0; z-index: 9; background: #fff; opacity: .85; pointer-events: none; animation: eclair .35s forwards; } @keyframes eclair { to { opacity: 0; } }
 #meteo { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 2s; background: radial-gradient(ellipse at 50% 30%, rgba(60, 80, 110, 0) 40%, rgba(40, 55, 80, .28) 100%); }
 @media (max-width: 480px) { #choix.tel .onglets button { font-size: 13px; padding: 4px 1px; } }
+/* the tune of the day: one dot for each note, higher or lower, lit while it plays */
+#carte .air { position: relative; display: flex; justify-content: center; gap: 14px; height: 92px; margin: 6px auto 2px; padding: 0 16px; width: max-content; max-width: 100%; border-radius: 14px; background: #fff; border: 3px solid var(--encre, #1d2340); }
+#carte .air i { position: relative; width: 22px; height: 100%; }
+#carte .air i::after { content: ""; position: absolute; left: 0; bottom: var(--h, 0%); width: 22px; height: 22px; border-radius: 50%; background: #c9d3e6; border: 3px solid var(--encre, #1d2340); box-sizing: border-box; }
+#carte .air i.joue::after { background: #f6c85f; transform: scale(1.2); }
