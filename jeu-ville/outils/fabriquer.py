@@ -31,6 +31,18 @@ def fabriquer(ident):
     def alt(x, z):
         c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
     nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
+    collines = []      # « collines »: a building whose roof one walks on (the Oslo opera) becomes a white hill of the ground, rising from its edge ([height, metres to reach it, how far its hall stands back]) ; the building itself shrinks to the hall on top
+    for b_ in D['batiments']:
+        if b_.get('n') in V.get('collines', {}) and len(b_['p']) > 3:
+            h_, d_, r_ = V['collines'][b_['n']]; P_ = Polygon(b_['p']).buffer(0)
+            if P_.area < 2000: continue
+            collines.append(P_)
+            for l_ in range(mh):
+                for c_ in range(mw):
+                    q_ = Point((c_ + .5) * px - MW, (l_ + .5) * px - MH)
+                    if P_.contains(q_): t_ = min(1, P_.exterior.distance(q_) / d_); mnt[l_, c_] += h_ * t_ * t_ * (3 - 2 * t_)
+            g_ = P_.buffer(-r_)
+            if not g_.is_empty: b_['p'] = [list(q) for q in max(getattr(g_, 'geoms', [g_]), key=lambda q: q.area).exterior.coords]; b_.pop('trous', None)
     def sol(x, z):      # the same triangles as the page
         a, b = (x + W) / pas, (z + H) / pas; i, j = min(max(int(a), 0), nx - 2), min(max(int(b), 0), nz - 2); u, v = a - i, b - j; A, B, C, E = ht[j, i], ht[j, i + 1], ht[j + 1, i], ht[j + 1, i + 1]
         return A + (B - A) * u + (C - A) * v if u + v <= 1 else E + (C - E) * (1 - u) + (B - E) * (1 - v)
@@ -433,6 +445,7 @@ def fabriquer(ident):
     for c, l, n in rues + peintes: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     for P, c in plus.get('peindre', []): poly(d, P, c, k)
+    for P_ in collines: poly(d, P_, (244, 244, 240), k)      # the white marble of the roof one walks on
     for l in V.get('marques', []):      # a line kept on the ground where something stood (the Berlin Wall): two rows of cobbles, a pale joint between them
         trait(d, l, (136, 78, 62), 2.6, k); trait(d, l, (222, 210, 190), .7, k)
     for q in voies:

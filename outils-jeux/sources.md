@@ -4280,6 +4280,24 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Inventé** : la mission du soigneur (trois pensionnaires qui arrivent), les couleurs des pavillons, les robes des bêtes, la livrée du petit train, les hauteurs des pavillons. Les manèges tournent et le train roule sur la voie de la carte, mais leurs formes sont les nôtres : aucun logo, aucune marque.
 - **De la carte (OpenStreetMap, Overture)** : l’enceinte, les allées, l’eau, les bâtiments et leurs noms, la voie du petit train, la place des manèges, du kiosque, de la volière, du pigeonnier.
 
+## Curiopolis : Oslo (`jeu-ville/villes/oslo.js`, ticket GR69, 1er janvier 2027)
+**Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
+
+| Ce que dit le jeu | Ce que disait l’extrait | Site de l’extrait |
+|---|---|---|
+| Jour le plus long, en juin : « presque 19 heures » de soleil | 18 h 50 (ou 18 h 57) au solstice de juin | timeanddate.com, norwayexplained.com, sunrisesunset.io |
+| Jour le plus court, en décembre : « 6 heures environ » | 5 h 53 ou 5 h 54 ; « approximately 6 hours » | timeanddate.com, norwayexplained.com |
+| Environ 13 heures de jour en plus l’été | « 12 hours, 56 minutes longer than the December solstice » | timeanddate.com |
+| L’opéra : ouvert en 2008, toit de marbre blanc en pente depuis le bord de l’eau, ouvert à tous gratuitement | Snøhetta, 2008 (2007 pour la fin du chantier selon un autre) ; toit public, toujours ouvert, gratuit | visitnorway.com, dezeen.com, snohetta.com |
+| La forteresse d’Akershus : le roi Håkon V la fait bâtir quand Oslo devient capitale, en 1299 | « when Oslo became capital in 1299, King Håkon V ordered the construction of Akershus » | lonelyplanet.com |
+| Le musée Munch : ouvert au bord de l’eau le 22 octobre 2021, treize étages ; Munch, peintre du « Cri » | ouvert le 22 octobre 2021 à Bjørvika ; 13 étages en tout (11 d’expositions) ; « Le Cri » de 1910 y est montré | munch.no, en.wikipedia.org (Munch Museum), royalcourt.no |
+| La mairie : briques, deux tours, ouverte en 1950 ; le prix Nobel de la paix y est remis chaque 10 décembre | ouverte le 15 mai 1950, façades de briques ; cérémonie le 10 décembre ; la tour est a un carillon de 49 cloches | en.wikipedia.org (Oslo City Hall), nobelprize.org |
+
+- **Déduit, pas lu** : « à 4 heures ou à 5 heures de l’après-midi en décembre il fait nuit » et « le soleil se lève en milieu de matinée » viennent des 6 heures de jour autour de midi ; aucun extrait ne donnait les heures de lever et de coucher. « À 5 heures du soir en juin il fait grand jour » vient des 19 heures de jour.
+- **Savoir commun, sans extrait** : la Terre penchée explique les saisons ; un fjord est un bras de mer. Le drapeau est dessiné de mémoire.
+- **Choisi par nous** : l’opéra est une colline blanche du sol (13 m, on y monte de tous les côtés) avec une halle de verre en haut ; le vrai toit ne monte que de deux côtés et plus haut. La mairie est hors de la carte : le panneau le dit.
+- **Non fait** : la neige du plan des villes n’est pas traitée (aucun fait lu) ; le jeu ne montre pas la longueur du jour, elle s’apprend par les plaques et les questions.
+
 ## Curiopolis : Séville (`jeu-ville/villes/seville.js`, ticket GR69, 1er janvier 2027)
 **Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
 
