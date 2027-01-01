@@ -227,7 +227,7 @@ Langues.textes('en', 'jeu-ville', {
   "Où cela ?": "Where?",
   "Dans le fleuve, en pêchant": "In the river, while fishing",
   "Au sommet d’une montagne": "On top of a mountain",
-  "Dans un œuf": "In an egg",
+  "Dans un champ de riz": "In a rice field",
   "La grande salle": "The main hall",
   "La grande salle du temple a été détruite en 1945.": "The main hall of the temple was destroyed in 1945.",
   "En quelle année a-t-elle été rebâtie ?": "In what year was it rebuilt?",
