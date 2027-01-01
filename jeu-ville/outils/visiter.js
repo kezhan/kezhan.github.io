@@ -14,6 +14,7 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
   if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-depart.png' });
   // the level of the river, read in the head of the city: no street may lie under it (it would be seen flooded from above)
   const brut = require('zlib').gunzipSync(require('fs').readFileSync(__dirname + '/../villes/' + id + '.bin.gz')), niveau = JSON.parse(brut.subarray(4, 4 + brut.readUInt32LE(0)).toString()).niveau;
+  ok(await p.evaluate(() => { const e = VILLE.etat, T = VILLE.terrain; return T.case_(e.x, e.z) !== 2 && T.ouvert(e.x, e.z); }), 'on arrive à pied sur le trottoir, pas sur la chaussée');
   const r = await p.evaluate(niveau => {
     const S = VILLE.terrain, E = VILLE.etat, [dx, dz] = VILLE.depart, v = VILLE.S ? null : null, W = 1200, cle = (x, z) => (x + W) * 4096 + (z + W), vu = new Map(), file = [[Math.round(dx), Math.round(dz)]]; vu.set(cle(...file[0]), 1); let trous = 0, pire = 0;
     const haut = (x, z) => S.haut(x, z);

@@ -1,7 +1,7 @@
 /* Tokyo: Asakusa. The gate with the great red lantern, the street of shops, the second gate, the pagoda of five storeys and the main hall of the temple Sensō-ji ; the river Sumida and its bridges ; on the other bank, the very tall broadcasting tower (its name is a trade mark: the game only says « la grande tour »).
  * Here one drives on the left (gauche: true ; the only reader is cote.js). Everything the game says about this city is here. Facts: outils-jeux/sources.md, « Curiopolis : Tokyo ». What is drawn by us (roofs, strokes of the signs) is said in outils/asakusa.py. */
 export default {
-  nom: 'Tokyo', pays: 'Japon', iso: 'jp', langues: ['ja'], gauche: true, centre: [35.71100, 139.80250], arrivee: [35.71081, 139.79629], regard: [35.71113, 139.79637],
+  nom: 'Tokyo', pays: 'Japon', iso: 'jp', langues: ['ja'], gauche: true, centre: [35.71100, 139.80250], arrivee: [35.71097, 139.79639], regard: [35.71113, 139.79637],
   dit: 'la lanterne rouge, la pagode et la très haute tour', hop: 'Hop ! Tokyo. Ici, bonjour se dit こんにちは : « konnichiwa ». Et les voitures roulent à gauche : avant de traverser, regarde d’abord à droite.', portail: 'paris', credit: 'Terrain Tiles',
   // drawn by us: a red disc on white (the disc: three fifths of the height, in the middle)
   drapeau: ['0 0 30 20', '<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>'],
