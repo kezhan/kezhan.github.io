@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-lire-chinois",
+ "vu": "2027-01-01",
+ "ages": [
+  6,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "On lit une phrase sans aide, puis on choisit l’image qui va avec : on ne peut pas deviner sans avoir compris.",
+ "parent": "Écoutez la lecture à voix haute : le jeu ne sait pas l’entendre. Laissez chercher, puis touchez ensemble le mot qui manque.",
+ "ensemble": [
+  "Lire une ligne chacun, puis échanger",
+  "Apprendre un poème, une ligne par jour"
+ ],
+ "defauts": [
+  {
+   "ou": "Écouter le texte",
+   "quoi": "sans voix chinoise sur l’appareil, on n’entend rien",
+   "fait": "le jeu le dit, et propose de demander à quelqu’un"
+  }
+ ]
+}

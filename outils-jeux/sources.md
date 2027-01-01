@@ -4252,3 +4252,10 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Arrangé ou imaginé, et dit dans le jeu pour les ruelles** : les maisons des ruelles (la carte n’en donne que le contour : murs de brique grise, toit gris, porte rouge, toutes de la même hauteur) ; les hauteurs que la carte ne donne pas ; la place et la largeur des passages dans les portes (cinq sous Tian’anmen et la porte du Midi, comme en vrai ; leur largeur est la nôtre) ; le sol, mis à plat ; la profondeur du fossé ; les façades, qui sont des dessins répétés ; au loin, les pâtés de maisons autour de la carte (contours vrais, hauteurs estimées).
 - **Le drapeau** : dessiné par nous d’après la règle de construction du drapeau (une grande étoile et quatre petites tournées vers elle), **de mémoire** : la règle n’a pas été relue sur une page. À vérifier, ou à remplacer par celui de `jeu-pays/drapeaux.js`.
 - **Les boutiques** : la carte n’en donne que 25 dans ce quartier, et 8 trouvent un mur où s’ouvrir (six restaurants, un café, un magasin de vêtements). C’est peu : le palais n’a pas de boutiques, et les ruelles en ont peu sur la carte. Les autres lieux (école de musique, bibliothèque…) sont imaginés, comme à Paris, sauf deux.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
