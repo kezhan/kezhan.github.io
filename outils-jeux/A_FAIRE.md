@@ -57,6 +57,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [C7](tickets/C7.md) Weather game: the small phone held sideways
 - [GR67](tickets/GR67.md) Curiopolis : chaque intérieur est un vrai lieu
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
@@ -86,7 +87,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
 - [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
-- [C6](tickets/C6.md) Weather game: a tiny graph, and tapping everywhere wins
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
