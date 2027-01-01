@@ -729,6 +729,15 @@ export function creerMonde(toile, opt = {}) {
     }
     for (const nom in lots) { lots[nom].instanceMatrix.needsUpdate = true; }
   }
+  /* un rayon sur mesure, sans personne (les grandes enquêtes) : etat(cellule) dit ce qu'il y a dans chaque alvéole */
+  function garnirAvec(etat) {
+    for (const h of habitants) dedans.remove(h.g);
+    habitants.length = 0; danse = null; fleche.visible = false; soleilRayon.visible = false; cotes.visible = false; zoneLibre = null; signauxRuche.forEach(s => { s.visible = false; });
+    for (const nom in lots) lots[nom].count = 0;
+    for (const cel of cellules) cel.lot = null;
+    for (const cel of cellules) figer(cel, etat(cel));
+    for (const nom in lots) lots[nom].instanceMatrix.needsUpdate = true;
+  }
   /* la même chose que poser(), mais pour le décor : la pièce va dans un lot, rien ne bouge ensuite */
   function figer(cel, etat) {
     poser(cel, 'vide'); cel.etat = etat; cel.lot = [];
@@ -920,13 +929,14 @@ export function creerMonde(toile, opt = {}) {
   function allerA(l) { lieu = l; if (l === 'pre') { camera.near = 0.3; camera.far = 420; } else { camera.near = 0.5; camera.far = 120; } camera.updateProjectionMatrix(); }
   function maj(dt) {
     temps += dt;
+    if (monde.releve) { if (!monde.releve.scene) majRuche(dt); monde.releve.maj(dt); return; }      // les grandes enquêtes ont leur propre appareil (releves.js)
     if (lieu === 'pre') majPre(dt); else majRuche(dt);
     const sig = lieu === 'pre' ? signauxPre : signauxRuche;
     for (const s of sig) if (s.visible) { const k = s.userData.taille * (1 + 0.14 * Math.sin(temps * 5)); s.scale.set(k, k, 1); s.material.rotation = temps * 0.6; }
   }
   let nOmbre = 0, lieuOmbre = '';
   soleil.shadow.autoUpdate = lampe.shadow.autoUpdate = false;      // les ombres sont refaites une image sur deux : personne ne le voit, la tablette respire
-  function rendre() { if (lieuOmbre !== lieu || (nOmbre++ & 1) === 0) { lieuOmbre = lieu; soleil.shadow.needsUpdate = lampe.shadow.needsUpdate = true; } rendu.render(lieu === 'pre' ? pre : dedans, camera); }
+  function rendre() { if (lieuOmbre !== lieu || (nOmbre++ & 1) === 0) { lieuOmbre = lieu; soleil.shadow.needsUpdate = lampe.shadow.needsUpdate = true; } rendu.render(monde.releve && monde.releve.scene || (lieu === 'pre' ? pre : dedans), camera); }
   /* des ronds de lumière sur ce qu'il faut toucher : [{pos, taille}] ; liste vide pour les éteindre */
   function signaler(liste) {
     const sig = lieu === 'pre' ? signauxPre : signauxRuche;
@@ -1002,6 +1012,8 @@ export function creerMonde(toile, opt = {}) {
     cellules, habitants, cellule, poser, installer, appeler, allumerCotes, coteTouche, allumerCote, danser, rucheCam, R, PAS, C0, R0,
     montrerFleche(oui) { if (danse) danse.montre = oui; },
     jetRuche: (...a) => etincellesRuche.jet(...a),
+    // les grandes enquêtes
+    T, releve: null, dedans, copie, piece, garnirAvec, PROF, texOmbre, texLueur: texL, get largeur() { return largeur; }, get haut() { return haut; },
     get lieu() { return lieu; }, get ips() { return ips; }, get ratio() { return ratio; }, get niveau() { return niveau; }, get temps() { return temps; }, get info() { return rendu.info.render; }, camera, entree: null
   };
   return monde;
