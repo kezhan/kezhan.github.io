@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Joue « Curiopolis » : marcher, entrer, un défi, la course, la voiture, le plan, le bus, le portail, un jeu et le retour.
  *   python3 -m http.server 8123 &      (depuis la racine du site)
- *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,boutique,resto,rue,rues,trajet,moi,chezmoi,liens,pietons]
+ *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,tablette,tablette2,lecons1,lecons2,fautes,location,copilote,boutique,resto,rue,rues,trajet,moi,chezmoi,liens,pietons]
  * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute et demie environ (en deux fois, avec --parties, dans deux terminaux : une minute). Les règles du code sans navigateur : outils/code.js. Code de sortie 1 au moindre souci. */
 'use strict';
 const { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'haut,gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,foule,regles,retour,boutique,resto,rue,rues,trajet,moi,chezmoi,liens,pietons').split(','), soucis = [];
+const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'haut,gens,maison,auto,plan,petits,tablette,tablette2,lecons1,lecons2,fautes,location,copilote,foule,regles,retour,boutique,resto,rue,rues,trajet,moi,chezmoi,liens,pietons').split(','), soucis = [];
 // le robot touche ce qui est proposé jusqu'à ce que les choix soient finis (n réponses au plus), qu'un bouton de ce nom vienne, ou que la carte se ferme ('fin')
 async function repondre(p, n, arret) { for (let i = 0; i < n; i++) { const e = await p.evaluate(a => { const c = document.getElementById('carte'), v = b => !b.disabled && b.offsetWidth; if (c.hidden) return 'ferme'; const s = [...document.querySelectorAll('#suite button')].filter(v), k = [...document.querySelectorAll('#choix button')].filter(v); if (a && a !== 'fin' && s.some(b => new RegExp(a).test(b.textContent))) return 'la'; if (document.querySelector('#choix.pieces')) { for (let j = 0; j < 3; j++) k[k.length - 1].click(); s[0].click(); return ''; } if (k.length) k[Math.floor(Math.random() * k.length)].click(); else if (s.length) s.find(b => /Continuer/.test(b.textContent) && a === 'fin') ? s.find(b => /Continuer/.test(b.textContent)).click() : s[0].click(); return ''; }, arret instanceof RegExp ? arret.source : arret); if (e) return true; await p.waitForTimeout(350); if (!arret && await p.$('#suite button')) return true; } return false; }
 async function curios(o, age, w, h) {      // les curios : un petit achète et mange, un grand paie au centime ; la banque, c'est le compte des points ; la faim vient, se dit, et se calme, même sans un sou ; une vieille bourse est reprise
@@ -22,6 +22,13 @@ async function metier(o, age, w, h) {      // chaque arrêt de chaque métier, s
     ok(r.n > 2 && !r.mal.length, id + ' : ' + JSON.stringify(r)); if (/hopital|cuisine|ecole|garage|jardin/.test(id)) await cap(id + age);
   }
   await p.evaluate(() => VILLE.tour.merci('hopital')); await cap('merci' + age);
+}
+async function tailles(o, T) {
+  for (const [w, h] of T) {
+    const { p, cap, ok } = await o(w, h, true, 'luxembourg', 16, (q, c) => c('accueil-' + w)); await cap('rue-' + w);
+    await p.evaluate(() => VILLE.parler(VILLE.etat.donneurs[0])); await p.waitForSelector('#choix button'); await cap('defi-' + w);
+    const r = await p.evaluate(() => [...document.querySelectorAll('#choix button')].filter(b => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth + 1 || q.height < 36; }).length); ok(!r, w + ' : un bouton du défi sort de l’écran ou est trop petit'); if (w > 699 && h > 520) { await p.evaluate(() => { VILLE.fermer(); document.getElementById('mini').click(); }); await p.waitForTimeout(500); await cap('plan-' + w); const m = await p.evaluate(() => Math.max(...[...document.querySelectorAll('#plan canvas, #plan svg')].map(c => c.getBoundingClientRect().height)) / innerHeight); ok(m > .5 && m < 1, w + ' : le plan est trop petit, ' + m.toFixed(2)); } await p.context().close();
+  }
 }
 const PARTIES = {
   async pietons(o) {      // les voitures et les gens : on se tient au milieu d'un passage, tout s'arrête ; et pendant deux minutes de rue, aucune voiture ne passe dans quelqu'un ; le mot du trottoir se dit deux fois par jour, pas plus
@@ -135,13 +142,10 @@ const PARTIES = {
     await p.evaluate(() => VILLE.recul(6.2)); await p.click('#toits'); let r = await oeil(); await cap('toits'); ok(r[0] > 40 && r[1] > 22, 'the button does not show the roofs: ' + r); await p.click('#toits'); r = await oeil(); await cap('ville'); ok(r[0] > 200 && r[1] > 60, 'the button does not show the city: ' + r);
     await p.evaluate(() => { VILLE.regard(1, .42); }); r = await oeil(); ok(r[1] > 20, 'the eye goes down into the houses: ' + r); await p.click('#toits'); r = await oeil(); ok(r[0] < 7, 'one does not come down: ' + r); await p.context().close();
   },
-  async petits(o) {
-    for (const [w, h] of [[360, 640], [844, 390]]) {
-      const { p, cap, ok } = await o(w, h, true, 'luxembourg', 16, (q, c) => c('accueil-' + w)); await cap('rue-' + w);
-      await p.evaluate(() => VILLE.parler(VILLE.etat.donneurs[0])); await p.waitForSelector('#choix button'); await cap('defi-' + w);
-      const r = await p.evaluate(() => [...document.querySelectorAll('#choix button')].filter(b => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth + 1 || q.height < 36; }).length); ok(!r, w + ' : un bouton du défi sort de l’écran ou est trop petit'); await p.context().close();
-    }
-  },
+  async petits(o) { await tailles(o, [[360, 640], [844, 390]]); },
+  // la tablette, l'écran principal des joueurs : couchée, puis debout ; et le plan y garde plus de la moitié de la hauteur
+  async tablette(o) { await tailles(o, [[1180, 820]]); },
+  async tablette2(o) { await tailles(o, [[820, 1180]]); },
   // les voitures en libre-service : une leçon après l'autre, bien conduite, un doigt (ici, le robot tient les flèches)
   async lecons1(o) {
     const j = await o(390, 844, true, 'luxembourg', 9), { p, ok } = j; await lecons(j, ['arret', 'feu', 'zebre', 'stop', 'velo']);
