@@ -28,6 +28,11 @@ def aplanir(T, ht, sol):
     pente = np.abs(C[:, 2:] - C[:, :-2]) / (2 * (L[:, None] + 3) / 10); loin = np.abs(np.linspace(-1, 1, 21))[None, 1:-1] + 9 * ((pente > .25) | maison[:, 1:-1]); Y = C[np.arange(len(C)), loin.argmin(1) + 1]
     for q in np.unique(Q): i = np.nonzero(Q == q)[0]; Y[i] = [np.median(Y[i[max(0, k - 10):k + 11]]) for k in range(len(i))]; Y[i] = [np.mean(Y[i[max(0, k - min(k, len(i) - 1 - k, 7)):k + min(k, len(i) - 1 - k, 7) + 1]]) for k in range(len(i))]      # one metre of street that found another terrace: the level of its 20 m of street
     A = cKDTree(np.stack([X, Z], 1))
+    for q in np.unique(Q):      # a street that leaves its crossing down a face (the stub of a viaduct the map cuts, without its deck): it starts at the level of the crossing and comes back to its own no steeper than 1 in 5
+        i = np.nonzero(Q == q)[0]; k = np.arange(len(i))
+        for b in (0, -1):
+            v = [a for a in A.query_ball_point([X[i[b]], Z[i[b]]], 2.5) if Q[a] != q]
+            if len(v) > 1 and abs(np.median(Y[v]) - Y[i[b]]) > 3 and np.ptp(Y[v]) < 1.5: c = float(np.median(Y[v])); e = abs(k - k[b]) * .2; Y[i] = np.maximum(Y[i], c - e) if c > Y[i[b]] else np.minimum(Y[i], c + e)
     for _ in range(2):      # along the street: the mean of the street within 7 m, without the other level of a hairpin bend
         Y2 = Y.copy()
         for i, l in enumerate(A.query_ball_point(np.stack([X, Z], 1), 7)): y = Y[l]; Y2[i] = y[abs(y - Y[i]) < 3].mean()
@@ -46,6 +51,17 @@ def aplanir(T, ht, sol):
     print('   streets laid flat:', fait, 'points of the ground of', len(neuf), ', moved by', round(float(abs(neuf - vieux).mean()), 2), 'm on average,', round(float(abs(neuf - vieux).max()), 1), 'm at most')
     return neuf.reshape(nz, nx)
 
+def peindre(ident, T, ht, dire):
+    """The picture of the ground, where the pavement it shows lies on a slope nobody would pave (more than 0.4 m per metre: a bank, the side of an embankment): grass instead. Those were ragged white heaps beside the streets.
+    Painted pixels are no longer pale, so a second run changes nothing."""
+    from PIL import Image
+    from scipy import ndimage as nd
+    f = ICI + ident + '-sol.webp'; im = Image.open(f); B = np.asarray(im).astype(float); h, w = B.shape[:2]; gz, gx = np.gradient(ht, T['pas']); yy, xx = np.mgrid[0:h, 0:w]; e = w / (2 * T['W']) * T['pas']
+    pente = nd.map_coordinates(np.hypot(gx, gz), [yy / e, xx / e], order=1); r, g, b = B[..., 0], B[..., 1], B[..., 2]; pale = (r > 165) & (abs(r - g) < 22) & (r - b > 6) & (r - b < 50)
+    m = nd.gaussian_filter(((pente > .4) & pale).astype(float), 1.2); m = np.clip(m * 1.6, 0, 1); bruit = nd.gaussian_filter(np.random.default_rng(5).normal(size=(h, w)), 3); bruit /= abs(bruit).max()
+    B[..., :3] = B[..., :3] * (1 - m[..., None]) + (np.array([133., 166., 94.]) * (1 + .12 * bruit[..., None])) * m[..., None]; print('   pavement on a slope painted as grass:', int((m > .5).sum() * (2 * T['W'] / w) ** 2), 'm2')
+    if not dire: Image.fromarray(np.clip(B, 0, 255).astype('uint8'), im.mode).save(f, quality=74, method=6, exact=True)
+
 def poser(ident, dire, plat=False):
     brut = bytearray(gzip.open(ICI + ident + '.bin.gz').read()); n0 = struct.unpack_from('<I', brut)[0]; T = json.loads(brut[4:4 + n0]); O = 4 + n0; W, H, pas, nx, nz = (T[k] for k in ('W', 'H', 'pas', 'nx', 'nz'))
     ht = np.frombuffer(brut, '<u2', nx * nz, O + T['sol']).reshape(nz, nx) / 50
@@ -58,9 +74,23 @@ def poser(ident, dire, plat=False):
         if not dire:
             struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel()); T['plat'] = 1; del T['_g']; tete = json.dumps(T, ensure_ascii=False, separators=(',', ':')).encode(); tete += b' ' * (-len(tete) % 4)
             brut = bytearray(struct.pack('<I', len(tete)) + tete + bytes(brut[O:])); O = 4 + len(tete)
+    if plat: peindre(ident, T, ht, dire)
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--culee=')]:      # --culee=x,z : the banks at both ends of the bridge at that point come up to the street (an abutment). Where a deck stops short of the bank, one walked from the slope beside it to under the deck, below the water
+        from shapely.geometry import Polygon, Point
+        gr = np.frombuffer(bytes(brut[O + T['grille']:O + T['grille'] + 4 * W * H]), 'u1').reshape(2 * H, 2 * W); x0, z0 = map(float, c.split(','));  P = next(Polygon(p['p']) for p in T['ponts'] if Polygon(p['p']).distance(Point(x0, z0)) < 3); ht = ht.copy(); autour = [(j, i) for j in range(nz) for i in range(nx) if P.distance(Point(-W + i * pas, -H + j * pas)) < 7]
+        haut = max(ht[j, i] for j, i in autour); seuil = T['niveau'] + 1.5; n = 0
+        for j, i in autour:
+            x, z = -W + i * pas, -H + j * pas
+            if seuil < ht[j, i] < haut or ht[j, i] < haut and gr[z + H, x + W] == 2 and P.exterior.distance(Point(x, z)) < 4.5: ht[j, i] = haut; n += 1      # and the street itself, where the outline of the deck stops a metre or two before the bank
+        print('   abutments of the bridge at', c, ':', n, 'points of the ground raised to', round(float(haut), 1))
+        if not dire: struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel())
     if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
         n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
         if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--ruelle=')]:      # --ruelle=x,z : the street at that point is narrower between its houses than the map says (Rue des Orfèvres in Paris: 3 to 4 m): it takes 4.5 m, and under 5 m no traffic drives in it. A car passed through the corner of a wall there
+        from shapely.geometry import LineString, Point
+        x0, z0 = map(float, c.split(',')); r = min(T['rues'], key=lambda r: LineString(r['p']).distance(Point(x0, z0)) if len(r['p']) > 1 else 1e9); print('   a lane now, no traffic:', r['n'], r['l'], '-> 4.5'); r['l'] = 4.5
+        if not dire: tete = json.dumps(T, ensure_ascii=False, separators=(',', ':')).encode(); tete += b' ' * (-len(tete) % 4); brut = bytearray(struct.pack('<I', len(tete)) + tete + bytes(brut[O:])); O = 4 + len(tete)
     trous, enterres, murs, pire = 0, 0, 0, 0; reste = 0
     for t in T['tuiles']:
         P = np.frombuffer(brut, '<i2', t['n'] * 3, O + t['p']).reshape(-1, 3).astype(float) / 20; U = np.frombuffer(brut, '<i2', t['n'] * 2, O + t['u']).reshape(-1, 2).astype(float); U[:, 1] /= 50
