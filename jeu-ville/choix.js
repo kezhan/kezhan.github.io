@@ -1,5 +1,5 @@
 /* The map where one chooses a city: the true lands, and on each city its famous monument, its flag and its name. One touch and one is there: nothing to read.
- *   carteDuMonde(el, { ici, choisir })   fills el ; choisir(id) is called on a touch. The button of the city one is in has no class « pale ».
+ *   carteDuMonde(el, { ici, choisir })   fills el ; choisir(id) is called on a touch. Under the drawing: the short name « court » of villes/ID.js when there is one (a long name would cover its neighbour), else « nom ». The button of the city one is in has no class « pale ».
  *   ouvrirMonde({ ici, choisir, titre })  the same, on the whole screen, with a cross ; returns a function that closes it.
  * The cities come from villes/liste.js ; the lands from villes/terres.js (Natural Earth, public domain), loaded only here. Medallions that would hide each other move apart, and a line shows where each city really is. */
 import { VILLES, ids, km } from './villes/liste.js?v=3';
@@ -8,7 +8,7 @@ let terres = null; const lireTerres = () => terres || (terres = import('./villes
 
 export function carteDuMonde(hote, { ici, choisir, survol }) {
   hote.textContent = ''; hote.classList.add('monde'); const L = ids(), fond = document.createElementNS(NS, 'svg'); fond.setAttribute('aria-hidden', 'true'); hote.appendChild(fond);
-  const B = L.map(id => { const v = VILLES[id], b = el('button', 'gros ville' + (id === ici ? '' : ' pale')); b.type = 'button'; b.dataset.ville = id; b.setAttribute('aria-label', v.nom + ', ' + v.pays); b.innerHTML = '<svg class="dessin" viewBox="0 0 64 64" aria-hidden="true">' + v.dessin + '</svg><svg class="drapeau" viewBox="' + v.drapeau[0] + '" aria-hidden="true">' + v.drapeau[1] + '</svg>'; b.appendChild(el('span', '', v.nom)); b.onclick = () => choisir(id); if (survol) { b.onpointerenter = b.onfocus = () => survol(id); } hote.appendChild(b); return b; });
+  const B = L.map(id => { const v = VILLES[id], b = el('button', 'gros ville' + (id === ici ? '' : ' pale')); b.type = 'button'; b.dataset.ville = id; b.setAttribute('aria-label', v.nom + ', ' + v.pays); b.innerHTML = '<svg class="dessin" viewBox="0 0 64 64" aria-hidden="true">' + v.dessin + '</svg><svg class="drapeau" viewBox="' + v.drapeau[0] + '" aria-hidden="true">' + v.drapeau[1] + '</svg>'; b.appendChild(el('span', '', v.court || v.nom)); b.onclick = () => choisir(id); if (survol) { b.onpointerenter = b.onfocus = () => survol(id); } hote.appendChild(b); return b; });
   let T = []; lireTerres().then(t => { T = t; dessiner(); });
   function dessiner() {
     const w = hote.clientWidth, h = hote.clientHeight; if (!w || !h) return; const C = L.map(id => VILLES[id].centre), la0 = min(...C.map(c => c[0])), la1 = max(...C.map(c => c[0])), lo0 = min(...C.map(c => c[1])), lo1 = max(...C.map(c => c[1])), lam = (la0 + la1) / 2, k = cos(lam * PI / 180);

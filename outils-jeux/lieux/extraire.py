@@ -5,7 +5,7 @@
   python3 outils-jeux/lieux/extraire.py 6.0265,49.6272,6.0375,49.6345 campus.json     (west,south,east,north; two or three minutes)
 
 Reads the public files by pieces over https, no account. In the result: x = east, z = south, in metres from the middle of the area.
-{centre, source, batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...], part 1 and min for a piece of a building, toit the shape of the roof, td th to tc tm fc fm: its direction, height, ridge, colour, material, and those of the walls}], chemins (t: 1 when under the ground or under a roof), terrains, eau, points}
+{centre, source, rails (the tracks: c narrow_gauge, subway…, t: 1 in a tunnel), batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...], part 1 and min for a piece of a building, toit the shape of the roof, td th to tc tm fc fm: its direction, height, ridge, colour, material, and those of the walls}], chemins (t: 1 when under the ground or under a roof), terrains, eau, points}
 `h` null means that nobody measured it: a height chosen by us must never be told as a fact.
 Licence of the data: ODbL. The page that shows them says « © OpenStreetMap contributors » (Overture's own additions: CDLA Permissive 2.0 / ODbL)."""
 import sys, json, re, io, math, urllib.request, urllib.parse, concurrent.futures as F
@@ -63,7 +63,7 @@ def sous(p):      # a road under the ground or under a roof: a tunnel, a covered
 def main():
     B, sortie = tuple(map(float, sys.argv[1].split(','))), sys.argv[2]; version = lister('release/', 'dossier')[-1]; X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kx, kz = 111320 * math.cos(math.radians(Z0)), 111195
     pt = lambda c: [round((c[0] - X0) * kx, 1), round((Z0 - c[1]) * kz, 1)]; nom = lambda p: (p.get('names') or {}).get('primary') if p.get('names') else None; cadre = box(*B)
-    R = {'centre': [X0, Z0], 'source': 'Overture Maps ' + version.split('/')[1] + ', © OpenStreetMap contributors, ODbL', 'batiments': [], 'terrains': [], 'eau': [], 'chemins': [], 'points': []}
+    R = {'centre': [X0, Z0], 'source': 'Overture Maps ' + version.split('/')[1] + ', © OpenStreetMap contributors, ODbL', 'batiments': [], 'terrains': [], 'eau': [], 'chemins': [], 'rails': [], 'points': []}
     def anneaux(g): return [g] if g.geom_type == 'Polygon' else [x for x in getattr(g, 'geoms', []) if x.geom_type == 'Polygon']
     for t in TYPES:
         with F.ThreadPoolExecutor(12) as e: L = [x for l in e.map(lambda a: lire(a[0], a[1], B), lister(version + 'theme=' + t.split('/')[0] + '/type=' + t.split('/')[1] + '/')) for x in l]
@@ -76,6 +76,7 @@ def main():
                 continue
             if g.geom_type in ('LineString', 'MultiLineString'):
                 if u == 'segment' and p.get('subtype') == 'road': R['chemins'].append({**o, 'p': [pt(c) for c in g.coords], **({'t': 1} if sous(p) else {})})
+                elif u == 'segment' and p.get('subtype') == 'rail': R['rails'].append({**o, 'p': [pt(c) for x in getattr(g, 'geoms', [g]) for c in x.coords], **({'t': 1} if any(v in ('is_tunnel', 'is_covered') for f in p.get('rail_flags') or [] for v in f.get('values') or []) or any((f.get('value') or 0) < 0 for f in p.get('level_rules') or []) else {})})
                 elif u in ('water', 'infrastructure', 'land') and o.get('c') in ('stream', 'river', 'fence', 'hedge', 'retaining_wall', 'wall', 'tree_row'): R['points'].append({'c': o['c'], 'l': [pt(c) for x in getattr(g, 'geoms', [g]) for c in x.coords]})
                 continue
             for a in anneaux(g):

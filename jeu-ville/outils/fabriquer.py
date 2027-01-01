@@ -37,6 +37,7 @@ def fabriquer(ident):
     cadre = box(-W, -H, W, H); dans = lambda p: abs(p[0]) < W - 3 and abs(p[1]) < H - 3
 
     fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') in FLEUVE and not lux]
+    enclos = next((Polygon(t['p']).buffer(0) for t in D['terrains'] if V.get('enclos') and t.get('n') == V['enclos'] and t.get('c') != 'fence' and len(t['p']) > 2), None)      # a fenced garden (the Jardin d'Acclimatation): one walks inside only, and no car runs anywhere on the map
     # ---------- the buildings: vertices are (x, y, z, u in bays, v in metres above the foot, style, tint)
     tuiles = {}; empreintes = []; noms = {}; marches = []
     def tuile(x, z): return tuiles.setdefault((int((x + W) // 160), int((z + H) // 160)), dict(v={}, i=[]))
@@ -85,7 +86,7 @@ def fabriquer(ident):
         def bloc(P, b, bas, haut, mur, toit, t, tt, pied, retrait, monte):
             if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda g: g.area)
             P = P if fin[0] else P.simplify(.35)      # fin: a column, a statue, drawn as it is given
-            if P.is_empty or P.geom_type != 'Polygon' or P.area < (.3 if fin[0] else 6): return
+            if P.is_empty or P.geom_type != 'Polygon' or P.area < (.03 if fin[0] == 2 else .3 if fin[0] else 6): return
             T = tuile(P.centroid.x, P.centroid.y); rings = [list(P.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in P.interiors if Polygon(r).area > 9]
             aire = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])); rings = [r if (aire(r) > 0) == (i == 0) else r[::-1] for i, r in enumerate(rings)]
             def rentrer(r, d):
@@ -203,6 +204,25 @@ def fabriquer(ident):
             bloc(E, b, y1, haut, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); toit_ = E.buffer(-1.4, join_style=2)
             if toit_.geom_type == 'Polygon' and not toit_.is_empty: bloc(toit_, b, haut, haut + .9, PLAT, PLAT, (196, 112, 76), (196, 112, 76), ref, 0, 0)
             empreintes.append(E); noms.setdefault(n, []).append((E, ref, haut))
+        voies = []      # the little train: its track is drawn on the ground (ballast, sleepers, two rails), and kept in the heading for the train that runs on it
+        for r in D.get('rails', []):
+            if V.get('train') and r.get('n') == V['train'] and not r.get('t'):
+                for q in getattr(LineString(r['p']).intersection(cadre.buffer(-4)), 'geoms', [LineString(r['p']).intersection(cadre.buffer(-4))]):
+                    if q.geom_type == 'LineString' and q.length > 3: voies.append(q)
+        couloir = __import__("shapely.ops").ops.unary_union([q.buffer(2.3, cap_style=2) for q in voies]) if voies else None      # a building the track runs through (the station hall) is left open along the track: a roof only
+        ronds = plus.setdefault('ronds', [])
+        def tente(E, b, n, haut, raye):      # a merry-go-round or a bandstand: a round floor, thin posts, a pointed roof (striped for a ride), a mast in the middle
+            c = E.centroid; r = max(2.5, math.sqrt(E.area / math.pi)); ref = sol(c.x, c.y) - .1; k = max(8, min(16, round(r * 1.6) * 2)); T = tuile(c.x, c.y); rond = lambda rr, kk=k, d=0: [(c.x + rr * math.cos((i + d) * 2 * math.pi / kk), c.y + rr * math.sin((i + d) * 2 * math.pi / kk)) for i in range(kk)]
+            clair, vif = ((250, 244, 228), hasard.choice([(206, 64, 56), (52, 120, 178), (226, 158, 40), (62, 150, 110)])) if raye else ((150, 156, 150), (132, 140, 136)); bois_ = (238, 226, 196) if raye else (92, 110, 96)
+            bloc(Polygon(rond(r)), b, 0, .35, PLAT, PLAT, (206, 192, 168), (206, 192, 168), ref, 0, 0); fin[0] = 1
+            fin[0] = 2
+            for q in rond(r * .9)[::2]: bloc(Polygon([(q[0] + .13 * math.cos(j * math.pi / 3), q[1] + .13 * math.sin(j * math.pi / 3)) for j in range(6)]), b, .35, haut * .58, PLAT, PLAT, bois_, bois_, ref, 0, 0)
+            fin[0] = 1; bloc(Polygon(rond(.45, 8)), b, .35, haut + .6, PLAT, PLAT, (226, 186, 70) if raye else bois_, (226, 186, 70), ref, 0, 0); fin[0] = 0
+            y0, y1 = ref + haut * .58, ref + haut; B = rond(r * 1.06)
+            for i in range(k):
+                p, q = B[i], B[(i + 1) % k]; ids = face(T, [(p[0], y0, p[1], 0, 0), (q[0], y0, q[1], 0, 0), (c.x, y1, c.y, 0, 0)], PLAT, clair if i % 2 else vif); T['i'] += ids
+                ids = face(T, [(p[0], y0, p[1], 0, 0), (q[0], y0, q[1], 0, 0), (q[0], y0 - .5, q[1], 0, 0), (p[0], y0 - .5, p[1], 0, 0)], PLAT, vif if i % 2 else clair); T['i'] += [ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]]      # the frill under the roof
+            empreintes.append(Polygon(rond(r))); noms.setdefault(n, []).append((Polygon(rond(r)), ref, haut)); ronds.append([round(c.x, 1), round(c.y, 1), round(r, 1), round(haut * .58, 1), round(ref + .35 - base, 2), int(raye) + (n in V.get('chaises', ()))])
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
         vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
@@ -217,6 +237,15 @@ def fabriquer(ident):
             if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
             if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
             if n in V.get('temples', {}): temple(E, b, n, V['temples'][n]); continue
+            auparc = bool(V.get('parc') and enclos is not None and enclos.contains(E.centroid))
+            if n in V.get('maneges', {}): tente(E, b, n, V['maneges'][n], True); continue
+            if n in V.get('kiosques', {}): tente(E, b, n, V['kiosques'][n], False); continue
+            if n in V.get('serres', {}):      # a house of glass and iron: an aviary, a greenhouse
+                h_ = V['serres'][n]; verre_ = (206, 230, 222); bloc(E, b, 0, h_ - 2.2, CRISTAL, CRISTAL, verre_, verre_, pied, 2.4, 2.2); empreintes.append(E); noms.setdefault(n, []).append((E, pied, h_)); continue
+            if n in V.get('tours', {}):      # a thin tower with a pointed roof: a dovecote, a clock tower
+                h_ = V['tours'][n]; t_ = (236, 224, 200); g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, (112, 124, 136), pied, 1.4, 3); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_)); continue
+            if n in V.get('verres', {}): bloc(E, b, 0, V['verres'][n] - 8, CRISTAL, CRISTAL, (214, 226, 232), (214, 226, 232), pied, 9, 8); empreintes.append(E); noms.setdefault(n, []).append((E, pied, V['verres'][n])); continue      # a landmark of glass next door, its height chosen by us
+            if auparc and not haut: haut = hasard.uniform(3.2, 4.4) if P.area < 90 else hasard.uniform(5, 6.5) if P.area < 600 else 8      # pavilions and stables of a garden: low, a height chosen by us
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
@@ -227,8 +256,16 @@ def fabriquer(ident):
                 for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
             elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
             else:
-                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
-                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.6, 1.5) if V.get('toits') else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
+                mur = VIEUX if auparc else PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') and (auparc or not V.get('parc')) else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') and (auparc or not V.get('parc')) else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                r, m = (1.6, 1.3) if auparc and P.area >= 14 else (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.6, 1.5) if V.get('toits') and not V.get('parc') else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
+                if auparc and couloir is not None and couloir.intersects(E):
+                    reste = [g for g in getattr(E.difference(couloir), 'geoms', [E.difference(couloir)]) if g.geom_type == 'Polygon' and g.area > 12]; dessous = E.intersection(couloir.buffer(.4))
+                    for g in reste: bloc(g, b, 0, corps, mur, COMBLE, t, tt, pied, 0, 0)
+                    for g in getattr(dessous, 'geoms', [dessous]):
+                        if g.geom_type == 'Polygon' and g.area > 6: bloc(g, b, corps - .45, corps, PLAT, PLAT, tt, tt, pied, 0, 0)
+                    empreintes.extend(reste)
+                    if n and reste: noms.setdefault(n, []).append((max(reste, key=lambda g: g.area), pied, haut))
+                    continue
                 bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
                 for p, q in parts:
                     h = q.get('h') or (q['e'] * 3.2 + 1.2 if q.get('e') else 0)
@@ -274,6 +311,18 @@ def fabriquer(ident):
         for dy, st in ((.04, PLAT), (-1.2, PONT)): ids = face(T, [(x, tablier(s(x, z)) + dy, z, 0, 1) for x, z in R], st, (176, 174, 170) if dy > 0 else (120, 112, 100)); T['i'] += [ids[i] for i in tri(R).ravel()]
 
     ponts += plus.get('ponts', [])
+    if enclos is not None:      # the hedge of the garden, all around
+        B = list(enclos.simplify(1.2).exterior.coords); vert = (74, 132, 66); clair_ = (98, 158, 80)
+        for p, q in zip(B, B[1:]):
+            L = math.dist(p, q); n_ = max(1, round(L / 24))
+            for i in range(n_):
+                a = (p[0] + (q[0] - p[0]) * i / n_, p[1] + (q[1] - p[1]) * i / n_); b = (p[0] + (q[0] - p[0]) * (i + 1) / n_, p[1] + (q[1] - p[1]) * (i + 1) / n_)
+                if not (dans(a) and dans(b)): continue
+                ya, yb = sol(*a), sol(*b); T = tuile((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ux, uz = (b[1] - a[1]) / (L / n_) * .35, -(b[0] - a[0]) / (L / n_) * .35
+                for k_, (s_, c_) in enumerate(((1, vert), (-1, vert), (0, clair_))):      # a hedge: two sides and the top
+                    Q = [(a[0] + ux * s_, ya - .2, a[1] + uz * s_, 0, 0), (b[0] + ux * s_, yb - .2, b[1] + uz * s_, 0, 0), (b[0] + ux * s_, yb + 1.2, b[1] + uz * s_, 0, 0), (a[0] + ux * s_, ya + 1.2, a[1] + uz * s_, 0, 0)] if s_ else [(a[0] - ux, ya + 1.2, a[1] - uz, 0, 0), (b[0] - ux, yb + 1.2, b[1] - uz, 0, 0), (b[0] + ux, yb + 1.2, b[1] + uz, 0, 0), (a[0] + ux, ya + 1.2, a[1] + uz, 0, 0)]
+                    if k_ == 1: Q = Q[::-1]
+                    ids = face(T, Q, PLAT, c_); T['i'] += [ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]]
     # ---------- where one can walk (1 m): 0 nothing, 1 on foot, 2 a street for cars, 3 grass
     gw, gh = 2 * W, 2 * H; gr = Image.new('L', (gw, gh), 1); g = ImageDraw.Draw(gr); pt = lambda p, k=1: ((p[0] + W) * k, (p[1] + H) * k)
     def poly(dr, P, c, k=1, trou=None):
@@ -285,16 +334,19 @@ def fabriquer(ident):
     HERBE = {'grass', 'wood', 'scrub', 'park', 'village_green', 'garden', 'forest', 'flowerbed', 'meadow'}
     for t in D['terrains']:
         if t.get('c') in HERBE and len(t['p']) > 2: poly(g, Polygon(t['p'], t.get('trous')).buffer(0), 3, trou=1)
-    bati = STRtree(empreintes); tous = [(c['c'], c['p'], c.get('n')) for c in D['chemins'] if c.get('c') and not c.get('t')]; rues = []
+    bati = STRtree(empreintes); tous = [(c['c'], c['p'], c.get('n')) for c in D['chemins'] if c.get('c') and not c.get('t')]; rues = []; peintes = []; allee = 2 if enclos is not None else 0      # the alleys of a garden are wider than a pavement: room for a panel, for people, for a pram
     for c, l, n in tous:
         if c in VOITURES:
             S = LineString(l); dessous = sum(S.intersection(empreintes[i]).length for i in bati.query(S))
             if dessous > .12 * S.length + 2: continue
             surleau = sum(S.intersection(e).length for e in riviere); surpont = sum(S.intersection(p['P'].buffer(2)).length for p in ponts)
             if surleau > surpont + 3: continue
+            if enclos is not None: peintes.append((c, l, n)); continue      # the streets around a fenced garden are drawn, nobody drives there
             rues.append((c, l, n)); trait(g, l, 2, LARGE[c])
     for c, l, n in tous:
-        if c not in VOITURES: trait(g, l, 1, max(2, LARGE.get(c, 2.5) - .5))
+        if c not in VOITURES: trait(g, l, 1, max(2, LARGE.get(c, 2.5) - .5) + allee)
+    if enclos is not None:
+        dehors_ = Image.new('L', (gw, gh), 0); poly(ImageDraw.Draw(dehors_), cadre.difference(enclos.buffer(-1.5)), 1, trou=0); g.bitmap((0, 0), dehors_.point(lambda v: 255 * v).convert('1'), fill=0)
     for e in eau: poly(g, e, 0, trou=1)
     if lux:
         for c, l, n in tous: trait(g, [p for p in l], 1 if c not in VOITURES else 2, max(3, LARGE.get(c, 2.5))) if any(LineString(l).intersects(e) for e in eau) else None
@@ -329,7 +381,7 @@ def fabriquer(ident):
         E, pied, haut = max(noms[nom], key=lambda x: -math.dist(x[0].centroid.coords[0], ici) if ici else x[0].area); o = list(E.exterior.coords); mieux = None; centre = E.centroid
         for a, b in zip(o, o[1:]):
             L = math.dist(a, b)
-            if L < 3.4 and nom != 'Tour Saint-Jacques' or L < 1.5: continue
+            if L < 3.4 and nom != 'Tour Saint-Jacques' and not any(nom in V.get(k_, ()) for k_ in ('maneges', 'kiosques', 'tours')) or L < 1.5: continue      # a round ride, a thin tower: short walls all around
             for k in ([.5] if L < 9 else [.25, .5, .75]):
                 m = (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); n = ((b[1] - a[1]) / L, -(b[0] - a[0]) / L)
                 if E.contains(Point(m[0] + n[0] * .5, m[1] + n[1] * .5)): n = (-n[0], -n[1])
@@ -346,11 +398,15 @@ def fabriquer(ident):
     for t in sorted(D['terrains'], key=lambda t: -Polygon(t['p']).area if len(t['p']) > 2 else 0):
         if t.get('c') in C and len(t['p']) > 2: poly(d, Polygon(t['p'], t.get('trous')).buffer(0), C[t['c']], k)
     for c, l, n in tous:
-        if c not in VOITURES: trait(d, l, (216, 204, 180) if c in ('path', 'track') else (222, 213, 195) if c != 'cycleway' else (190, 140, 120), LARGE.get(c, 2.5), k)
-    for c, l, n in rues: trait(d, l, (232, 226, 214), LARGE[c] + 3.4, k)
-    for c, l, n in rues: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
+        if c not in VOITURES: trait(d, l, (216, 204, 180) if c in ('path', 'track') else (222, 213, 195) if c != 'cycleway' else (190, 140, 120), LARGE.get(c, 2.5) + allee, k)
+    for c, l, n in rues + peintes: trait(d, l, (232, 226, 214), LARGE[c] + 3.4, k)
+    for c, l, n in rues + peintes: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     for P, c in plus.get('peindre', []): poly(d, P, c, k)
+    for q in voies:
+        l = list(q.coords); trait(d, l, (176, 160, 136), 1.9, k)
+        for m in np.arange(.4, q.length, .8): a, b = q.interpolate(m - .2), q.interpolate(m + .2); u = (-(b.y - a.y) / .4 * .62, (b.x - a.x) / .4 * .62); c0 = q.interpolate(m); d.line([pt((c0.x - u[0], c0.y - u[1]), k), pt((c0.x + u[0], c0.y + u[1]), k)], fill=(104, 82, 62), width=1)
+        for o in (-.36, .36): d.line([pt(p, k) for p in q.offset_curve(o).coords], fill=(70, 72, 78), width=1)
     for p in marches: poly(d, p, (236, 234, 228), k); [d.line([pt(q, k) for q in g.exterior.coords], fill=(186, 184, 178), width=1) for g in getattr(p, 'geoms', [p]) if g.geom_type == 'Polygon']      # white steps, one line per step
     if lux:
         for c, l, n in tous:
@@ -369,6 +425,11 @@ def fabriquer(ident):
             for _ in range(int(P.area / 70)):
                 q = (hasard.uniform(x0, x1), hasard.uniform(y0, y1))
                 if P.contains(Point(q)) and dans(q): arbres.append(list(q))
+    if V.get('parc') and enclos is not None:      # a garden is full of trees that the map does not count one by one: some on its lawns, never on a path (their places are ours)
+        x0, y0, x1, y1 = enclos.bounds; dedans_ = enclos.buffer(-4)
+        for _ in range(int(enclos.area / 110)):
+            q = (hasard.uniform(x0, x1), hasard.uniform(y0, y1)); c, r = int(q[0] + W), int(q[1] + H)
+            if dedans_.contains(Point(q)) and G[r, c] == 3 and dist[r, c] > 2.2 and (G[max(0, r - 3):r + 4, max(0, c - 3):c + 4] == 3).all(): arbres.append(list(q))
     def libre(p): c, r = int(p[0] + W), int(p[1] + H); return dans(p) and dist[r, c] > .9 and G[r, c] != 2 or dans(p) and G[r, c] in (0,) and not any(empreintes[i].buffer(1).contains(Point(p)) for i in bati.query(Point(p).buffer(1))) and not any(e.contains(Point(p)) for e in riviere)
     pris = set(); A2 = []
     for p in arbres:
@@ -384,7 +445,7 @@ def fabriquer(ident):
                 if libre(p): lampes.append((*p, sol(*p) - base))
     zebres = []; Srues = [(LineString(l), c) for c, l, n in rues]; Tr = STRtree([s for s, _ in Srues])
     for p in D['points']:
-        if p['c'] != 'crossing' or not dans(p['p']): continue
+        if p['c'] != 'crossing' or not dans(p['p']) or not Srues: continue
         i = Tr.nearest(Point(p['p'])); S, c = Srues[i]
         if S.distance(Point(p['p'])) > 1.5 or c == 'living_street': continue
         q = S.project(Point(p['p'])); a, b = S.interpolate(max(0, q - 1)), S.interpolate(min(S.length, q + 1)); zebres.append((*p['p'], math.atan2(b.y - a.y, b.x - a.x), LARGE[c] / 10, sol(*p['p']) - base))
@@ -403,6 +464,9 @@ def fabriquer(ident):
 
     # ---------- one file: a heading in JSON, then numbers
     blocs, tete = [], dict(nom=V['nom'], W=W, H=H, base=round(base, 1), pas=pas, nx=nx, nz=nz, depart=V['depart'], portail=V['portail'], ponts=[{k: v for k, v in p.items() if k != 'P'} for p in ponts], lieux=lieux, rues=rues2, niveau=round(niveau - base, 1) if riviere else None, source=D['source'], tuiles=[]); o = 0
+    if voies: tete['voies'] = [[[round(x, 1), round(z, 1)] for x, z in q.simplify(.3).coords] for q in voies]
+    if plus.get('ronds'): tete['ronds'] = plus['ronds']      # the rides: x, z, radius, height under the roof, floor, 1 for a ride with horses, 2 for flying chairs (« chaises » in villes.json), 0 for a bandstand
+    if enclos is not None: tete['enclos'] = [[round(x, 1), round(z, 1)] for x, z in enclos.simplify(.5).exterior.coords]
     def mets(a):
         nonlocal o; b = a.tobytes(); b += b'\0' * (-len(b) % 4); blocs.append(b); r = o; o += len(b); return r
     for (i, j), T in sorted(tuiles.items()):

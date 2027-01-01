@@ -1,6 +1,6 @@
 // node jeu-ville/outils/visiter.js ID [--captures DIR] : a robot walks a city that came later (villes/ID.js) and says what is wrong.
 // The start is free ; every door to a game, every panel and the portal can be reached on foot from the start ; nobody stands in a wall ;
-// the ground under the feet has no hole (no step of more than 4 m between two neighbours on foot) ; a car can be taken and moves ; the three views draw.
+// the ground under the feet has no hole (no step of more than 4 m between two neighbours on foot) ; a car can be taken and moves (or, in a garden without a street, the car button says so, the train runs, the rides turn and the animals walk) ; the three views draw.
 // Needs the site served: python3 -m http.server 8123 (from the root of the repository).
 const { chromium } = require('playwright'); const A = process.argv.slice(2), id = A.find(a => a[0] !== '-') || 'defense', CAPT = A.includes('--captures') ? A[A.indexOf('--captures') + 1] : '';
 (async () => {
@@ -35,6 +35,15 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
   // the three views
   for (const v of [0, 1, 2]) { await p.evaluate(v => { VILLE.vue(v); }, v); await p.waitForTimeout(700); const t = await p.evaluate(() => VILLE.etat.info.triangles); ok(t > 1000, 'vue ' + v + ' : ' + t + ' triangles dessinés'); if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-vue' + v + '.png' }); }
   await p.evaluate(() => VILLE.vue(2));
+  // a garden without cars: the button says so and nobody drives ; the train runs, the rides turn, the animals walk with steps as long as their way (they never slide)
+  const tete = JSON.parse(brut.subarray(4, 4 + brut.readUInt32LE(0)).toString());
+  if (!(tete.rues && tete.rues.length)) {
+    await p.click('#auto'); await p.waitForTimeout(600); const dit = await p.evaluate(() => [VILLE.etat.enAuto, document.getElementById('dit').hidden ? '' : document.getElementById('dit').textContent]);
+    ok(!dit[0] && /pas de rue|no roads/i.test(dit[1]), 'sans rue, le bouton de la voiture le dit et l’on reste à pied (« ' + dit[1] + ' »)');
+    const P = await p.evaluate(async () => { if (!VILLE.parc) return null; while (VILLE.parc.train && VILLE.parc.train.dehors > 0) await new Promise(f => setTimeout(f, 500)); const t = VILLE.parc.train; if (t) t.attend = 99; const b0 = VILLE.parc.betes[0]; if (b0) { const k = [0, 1, 2, 3, 4, 5].find(k => VILLE.terrain.ouvert(b0.x + 5 * Math.sin(k), b0.z + 5 * Math.cos(k))) || 0; VILLE.poser(b0.x + 5 * Math.sin(k), b0.z + 5 * Math.cos(k), k + Math.PI); } await new Promise(f => setTimeout(f, 1500)); const A = VILLE.parc; await new Promise(f => setTimeout(f, 12000)); const B = VILLE.parc; let glisse = 0, bouge = 0; B.betes.forEach((q, i) => { const d = Math.hypot(q.x - A.betes[i].x, q.z - A.betes[i].z), ph = Math.abs(q.ph - A.betes[i].ph); if (d > .5) { bouge++; if (ph < d * .8) glisse++; } }); return { betes: B.betes.length, sortes: new Set(B.betes.map(q => q.sorte)).size, bouge, glisse, maneges: B.maneges.filter(m => m.vu).length, tourne: B.maneges.filter((m, i) => m.vu && Math.abs(m.a - A.maneges[i].a) > .5).length, train: t ? Math.round(Math.abs(B.train.s - A.train.s) * 10) / 10 : null, L: t && Math.round(t.L) }; });
+    if (P) { ok(P.betes >= 8 && P.bouge >= 2 && P.glisse === 0, P.betes + ' bêtes de ' + P.sortes + ' sortes, ' + P.bouge + ' ont marché, ' + P.glisse + ' ont glissé sans faire de pas'); ok(P.maneges > 0 && P.tourne === P.maneges, P.maneges + ' manèges en vue, ' + P.tourne + ' tournent'); ok(P.train === null || P.train > 8, 'le petit train avance sur sa voie (' + P.train + ' m en douze secondes, une voie de ' + P.L + ' m)'); if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-parc.png' }); }
+    await b.close(); console.log(soucis.length ? soucis.length + ' souci(s) :\n' + soucis.join('\n') : 'Aucun souci à ' + id + '.'); process.exit(soucis.length ? 1 : 0);
+  }
   // a car
   const a = await p.evaluate(async () => { const [x, z, c] = VILLE.rueLarge(); VILLE.poser(x, z, c); return [x, z]; }); await p.waitForTimeout(400);
   const bouton = await p.$('#auto:not([hidden]), #voiture:not([hidden])'); if (bouton) { await bouton.click().catch(() => {}); await p.waitForTimeout(1500); }

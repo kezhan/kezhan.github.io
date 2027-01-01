@@ -18,6 +18,7 @@ HERBE = {'grass', 'garden', 'park', 'pitch', 'flowerbed', 'meadow', 'village_gre
 def loin(ident):
     cx, cz, R = CENTRE[ident]; kx, kz = 111320 * math.cos(math.radians(cz)), 111195; lux = ident == 'luxembourg'; vers = lambda g: shapely.transform(g, lambda q: np.column_stack([(q[:, 0] - cx) * kx, (cz - q[:, 1]) * kz]))
     brut = gzip.open(ICI + ident + '.bin.gz').read(); n0 = struct.unpack_from('<I', brut)[0]; T = json.loads(brut[4:4 + n0]); O = 4 + n0; W, H, pas, nx, nz, base = (T[k] for k in ('W', 'H', 'pas', 'nx', 'nz', 'base')); ht = np.frombuffer(brut, '<u2', nx * nz, O + T['sol']).reshape(nz, nx) / 50.
+    if T.get('niveau') is None: T['niveau'] = VJ[ident].get('niveau', 26.6) - base      # no river on the map itself (a garden), but one further away: its level comes from villes.json
     mnt = np.load(D + ident + '-mnt.npy'); r0 = (mnt.shape[0] - 1) * 10; mnt = nd.gaussian_filter(mnt, 1.2)
     # the relief of the city itself at its edge, the other one further: they are measured differently, so the difference is spread over 500 m
     ville = lambda x, z: nd.map_coordinates(ht, [(np.clip(z, -H, H) + H) / pas, (np.clip(x, -W, W) + W) / pas], order=1, mode='nearest'); autre = lambda x, z: nd.map_coordinates(mnt, [(z + r0) / 20, (x + r0) / 20], order=1, mode='nearest') - base
