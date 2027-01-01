@@ -48,3 +48,9 @@ Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine d
 
     node outils-jeux/partager-glb.js jeu-3d-abeilles
     node outils-jeux/partager-glb.js --verifier
+
+## Les grandes enquêtes (série difficile)
+
+- `enquetes.js [--taille=1180x820] [--de=1] [--a=10] [--niveau=3]` : joue les dix enquêtes au doigt, une erreur à chaque question. Pour aller vite, les lancer en quatre morceaux à la fois (1 à 2, 3 à 5, 6 à 7, 8 à 10) : un peu plus d'une minute. `../verifier.js` refait tous les comptes depuis la scène.
+- `../grands.js` : les tirages et les textes, sans écran. `../releves.js` : la scène, avec les modèles du jeu. `../enquetes.js` : l'écran et les façons de répondre.
+- `index.html?enquetes` : la carte des enquêtes ; `?enquete=4&n=3` : l'enquête 4 au niveau 3.
