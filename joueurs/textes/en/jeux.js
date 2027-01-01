@@ -2,7 +2,7 @@
 Langues.textes('en', 'jeux', {
   "Compter": "Count", "Langues": "Languages", "Sciences": "Sciences", "Nature": "Nature", "Voyager": "Travel", "Musique": "Music", "Comment sortir partout sans danger ?": "How do you stay safe wherever you go?",
   "Seul": "On your own", "Un parent pas loin": "A parent nearby", "Ensemble": "Together",
-  "L’île des jeux": "The island of games", "Académia": "Academia", "L’Île aux Mots": "Word Island", "Cartes des sciences": "Science cards", "Calendriers de l’avent": "Advent calendars", "Partitions de piano": "Piano music",
+  "Le gardien du frigo": "The fridge keeper", "L’île des jeux": "The island of games", "Académia": "Academia", "L’Île aux Mots": "Word Island", "Cartes des sciences": "Science cards", "Calendriers de l’avent": "Advent calendars", "Partitions de piano": "Piano music",
   "Le labo des couleurs": "The colour lab", "La petite pâtisserie": "The little cake shop", "L’atelier du robot": "The robot workshop", "L’atelier des guirlandes": "The fairy-light workshop", "Le petit train des nombres": "The little number train",
   "L’école des lettres": "Letter school", "Mon corps, quelle machine !": "My amazing body", "Mission planètes": "Mission: planets", "L’agence des codes secrets": "The secret code agency", "Les détectives de la forêt": "Forest detectives", "Les bâtisseurs de ponts": "Bridge builders",
   "La grande plongée": "The deep dive", "Le musée des dinosaures": "The dinosaur museum", "Le sentier des calculs": "The number trail", "Les cubes de l’architecte": "The architect’s cubes", "Le royaume des échecs": "The chess kingdom", "Le robot explorateur": "The explorer robot",
