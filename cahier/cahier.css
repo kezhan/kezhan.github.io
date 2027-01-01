@@ -80,6 +80,7 @@
 /* stickers: earned by understanding, all different, never a ranking */
 .c-gommettes { display: flex; flex-wrap: wrap; gap: var(--e2); } .c-gommette { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff; color: #fff; background: var(--matiere); box-shadow: 0 2px 5px #1d2b4f59; transform: rotate(-6deg); } .c-gommette:nth-child(even) { transform: rotate(5deg); border-radius: 16px; } .c-gommette svg { width: 32px; height: 32px; } .c-gommette.vide { background: none; border: 3px dashed var(--ligne-forte); box-shadow: none; }
 
-@media (max-width: 599px) { .c-page { padding-right: var(--e2); padding-left: calc(min(26px, var(--marge-large)) + var(--e2)); } .c-page::before { left: min(26px, var(--marge-large)); } .c-bouton { width: 100%; } }
+/* nursery on a telephone: still big, but the pictures to touch stay on the screen */
+@media (max-width: 599px) { [data-niveau=maternelle] { --t1: 18px; --t2: 21px; --t3: 25px; --t4: 30px; --t5: 42px; --toucher: 64px; --carreau: 30px; } .c-page { padding-right: var(--e2); padding-left: calc(min(26px, var(--marge-large)) + var(--e2)); } .c-page::before { left: min(26px, var(--marge-large)); } .c-bouton { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .cahier * { animation: none !important; transition: none !important; } .c-bouton:active { transform: none; } }
 @media print { .cahier { background: #fff; } .c-page { box-shadow: none; } .c-bouton, .c-onglets { display: none; } }

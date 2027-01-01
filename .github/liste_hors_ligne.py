@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-JEUX = re.compile(r"^(jeu-[^/]+|jeux|joueurs|cartes|univers|ecriture|ile-des-jeux|calendriers-avent|videos)/|^academia/donnees/|^mesure\.js$")
+JEUX = re.compile(r"^(jeu-[^/]+|jeux|joueurs|cartes|univers|ecriture|cahier|ile-des-jeux|calendriers-avent|videos)/|^academia/donnees/|^mesure\.js$")
 AILLEURS = re.compile(r"\.\./((?:academia|partitions)/[A-Za-z0-9_./-]+\.[a-z0-9]+)")   # ce que les jeux empruntent à leurs voisins
 SANS = re.compile(r"/outils/|/\.|(^|/)verifier\.js$|\.essai\.|\.(md|py|sh|txt|map)$|/apercu\.jpg$|^jeux/hors-ligne\.json$")
 

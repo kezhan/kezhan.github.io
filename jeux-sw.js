@@ -3,7 +3,7 @@
  * La règle : le réseau d'abord, toujours, donc jamais un vieux jeu quand on est connecté. La copie ne sert que si le réseau manque, ou s'il met plus de quatre secondes.
  * Ce qui a été ouvert une fois est gardé ; la page jeux/hors-ligne.html peut tout garder d'avance, dans la même réserve, sous la même clé : le chemin sans « ?… » ni « index.html ». */
 'use strict';
-const RESERVE = 'jeux-hors-ligne', ATTENTE = 4000, A_GARDER = /^\/(jeu-[^/]+|jeux|joueurs|cartes|univers|ecriture|ile-des-jeux|calendriers-avent|videos|partitions|academia)\/|^\/mesure\.js$/;
+const RESERVE = 'jeux-hors-ligne', ATTENTE = 4000, A_GARDER = /^\/(jeu-[^/]+|jeux|joueurs|cartes|univers|ecriture|cahier|ile-des-jeux|calendriers-avent|videos|partitions|academia)\/|^\/mesure\.js$/;
 const cle = u => new URL(u.pathname.replace(/\/index\.html$/, '/'), u.origin).href;
 
 self.addEventListener('install', () => self.skipWaiting());
