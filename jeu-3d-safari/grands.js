@@ -143,7 +143,7 @@ function pistes(n, al) {
     for (const q of P) traces.push({ qui: ids[i], u: p[0] + (p[2] - p[0]) * q.s - Math.sin(r) * q.cote, v: p[1] + (p[3] - p[1]) * q.s + Math.cos(r) * q.cote, r, z: i, e: .95 });
   });
   const s = { lieu: 'berge', traces, loupes: X.map(x => [x.u, x.v]), qui: ids };
-  const [pas, k] = un(al, n < 3 ? [[50, 8], [50, 12], [50, 16]] : [[60, 10], [75, 8], [60, 15], [75, 12]]), lg = pas * k / 100, K = un(al, n < 3 ? [20, 40, 60] : [40, 60, 80, 100]), loin = pas * K / 100;
+  const [pas, k] = un(al, n < 3 ? [[50, 8], [50, 12], [40, 10], [40, 15]] : [[60, 10], [75, 8], [60, 15], [75, 12]]), lg = pas * k / 100, K = un(al, n < 3 ? [20, 30, 50, 60] : [40, 60, 80, 100]), loin = pas * K / 100;
   const droite = Array.from({ length: k + 1 }, (_, i) => ({ qui: 'jaguar', u: -lg / 2 + i * pas / 100, v: -.3 + (i % 2 ? .17 : -.17), r: 0, z: 0, e: .42 })), s2 = { lieu: 'berge', serre: [lg + 1.6, 4.4], traces: droite, regles: [[-lg / 2, .55, lg / 2, .55]], qui: ['jaguar'] };
   const h = ent(al, 5, 8), d = ent(al, 1, 3), s3 = { lieu: 'berge', serre: [11, 7], qui: ['caiman', 'jaguar'], traces: [[-1.6, 'caiman', true], [1.6, 'jaguar', false]].flatMap(([v, qui, pluie], z) => Array.from({ length: 8 }, (_, i) => ({ qui, u: -4.4 + i * 1.25, v: v + (i % 2 ? .24 : -.24), r: 0, z, e: .95, pluie }))) };
   return [
@@ -184,10 +184,10 @@ function mare(n, al) {
 }
 
 // ------------------------------------------------------------------ 9. sans les lions : une chaîne qui se dérègle (le modèle est equilibre.js)
-/** Les zèbres, l'herbe (en centièmes) et les lions, année par année, avec autant de zèbres et de lions au départ. */
-export function histoireSavane(Eq, lions, zebres, ans = 15) { const e = Eq.depart(), L = []; e.l = lions; e.z = zebres; for (let a = 0; a <= ans; a++) { L.push({ an: a, z: Math.round(e.z), h: Math.round(e.h * 100), l: Math.round(e.l) }); Eq.vivre(e, 1); } return L; }
+/** Les zèbres, l'herbe (en centièmes) et les lions, année par année, avec autant de zèbres, de lions et d'herbe au départ. */
+export function histoireSavane(Eq, lions, zebres, herbe = .6, ans = 15) { const e = Eq.depart(), L = []; e.h = herbe; e.l = lions; e.z = zebres; for (let a = 0; a <= ans; a++) { L.push({ an: a, z: Math.round(e.z), h: Math.round(e.h * 100), l: Math.round(e.l) }); Eq.vivre(e, 1); } return L; }
 function sanslions(n, al, Eq) {
-  const dep = ent(al, 16, 24), H = histoireSavane(Eq, 0, dep), avec = histoireSavane(Eq, 7, dep), haut = H.reduce((a, b) => b.z > a.z ? b : a), bas = H.filter(p => p.an > haut.an).reduce((a, b) => b.z < a.z ? b : a);
+  const dep = ent(al, 16, 24), vert = ent(al, 9, 12) / 20, H = histoireSavane(Eq, 0, dep, vert), avec = histoireSavane(Eq, 7, dep, vert), haut = H.reduce((a, b) => b.z > a.z ? b : a), bas = H.filter(p => p.an > haut.an).reduce((a, b) => b.z < a.z ? b : a);
   const s = plus => ({ lieu: 'troupe', savane: H, avec, an: 0, ...plus });
   return [
     choix({ k: 'avant' }, 'L’herbe nourrit les zèbres, les zèbres nourrissent les lions. Et si tous les lions disparaissaient ? Que penses-tu qu’il arrivera aux zèbres ?', s({ cachee: true }), [['Ils seront de plus en plus nombreux, pour toujours', ''], ['Ils seront plus nombreux, puis moins', ''], ['Rien ne changera', '']], 'Ton idée est notée. Maintenant, fais passer les années et regarde.', { libre: true }),

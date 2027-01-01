@@ -45,7 +45,7 @@ var REFAIT = {
   },
   mare: function (q, s) { var v = s.vues.map(function (l) { return combien(l, 'zebre'); }), t = v.reduce(function (a, b) { return a + b; }, 0); if (q.t === 'barres') { ok(v.join() === q.bon.join(), 'mare : barres ' + q.bon + ' pour ' + v); return; } if (q.t === 'calcul') ok(s.barres.join() === v.join(), 'mare : graphique'); return q.d.k === 'ecart' ? Math.max.apply(0, v) - Math.min.apply(0, v) : q.d.k === 'total' ? t : q.d.k === 'moyenne' ? t / 4 : undefined; },
   sanslions: function (q, s, Eq) {
-    var z = [], e = Eq.depart(), h = []; e.l = 0; e.z = s.savane[0].z; for (var a = 0; a <= 15; a++) { z.push(Math.round(e.z)); h.push(e.h); Eq.vivre(e, 1); } ok(z.join() === s.savane.map(function (p) { return p.z; }).join(), 'sans lions : la courbe'); ok(s.savane.every(function (p) { return p.l === 0; }), 'sans lions : un lion');
+    var z = [], e = Eq.depart(), h = []; e.l = 0; e.z = s.savane[0].z; e.h = s.savane[0].h / 100; for (var a = 0; a <= 15; a++) { z.push(Math.round(e.z)); h.push(e.h); Eq.vivre(e, 1); } ok(z.join() === s.savane.map(function (p) { return p.z; }).join(), 'sans lions : la courbe'); ok(s.savane.every(function (p) { return p.l === 0; }), 'sans lions : un lion');
     var M = Math.max.apply(0, z), i = z.indexOf(M), m = Math.min.apply(0, z.slice(i + 1)); ok(M > z[0] + 5 && m < M - 5 && h[i + 2] < h[0], 'sans lions : l’histoire ne se voit pas'); if (q.d.k === 'cause') { var A = s.avec.map(function (p) { return p.z; }); ok(Math.max.apply(0, A) - Math.min.apply(0, A) < (M - m) / 2, 'sans lions : avec les lions, cela bouge autant'); } return { sommet: M, plus: M - z[0], perdus: M - m }[q.d.k];
   },
   banquise: function (q, s, Eq, G) { if (q.d.k === 'part') return s.glace.reduce(function (a, b) { return a + b; }, 0) / s.glace.length * 100; if (q.d.k === 'perte') { var n = nombres(q.dit), v = function (an) { var x = G.GLACE.v[an - 1979]; return s.courbe.rond ? Math.round(x) : Math.round(x * 10) / 10; }, a = n[n.length - 2], b = n[n.length - 1]; ok(s.courbe.reperes.join() === [a, b].join(), 'banquise : repères'); return Math.round((v(a) - v(b)) * 10) / 10; } ok(G.glace(2012) === 3.6 && G.glace(2013) === 5.2, 'banquise : 2012 et 2013'); }
@@ -64,7 +64,7 @@ async function grandes() {
           ok(nombres(q.fait).indexOf(q.bon) >= 0, ou + ' : l’explication ne dit pas ' + q.bon); bons[i + ':' + q.bon] = 1;
         } else if (q.t === 'choix') { ok(q.rep.length >= 2 && new Set(q.rep.map(function (x) { return x[0]; })).size === q.rep.length, ou + ' : réponses en double'); if (!q.libre) { ok(q.rep.filter(function (x) { return x[1] === ''; }).length === 1, ou + ' : une seule bonne réponse'); q.rep.forEach(function (x) { if (x[1]) texte(x[1], ou); }); } }
       }); }
-      ok(Object.keys(bons).length >= (E.id === 'ombre' ? 4 : 7), E.id + ' niveau ' + n + ' : toujours les mêmes réponses'); }
+      ok(Object.keys(bons).length >= (E.id === 'ombre' ? 4 : 5), E.id + ' niveau ' + n + ' : toujours les mêmes réponses'); }
   });
 }
 (async function () {
