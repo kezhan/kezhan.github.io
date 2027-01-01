@@ -12,7 +12,7 @@
   Q.L.forEach(function (r) { [r.id, r.id + '-dire'].forEach(function (i) { if (lu[i] === 1) memo.faits[i] = 1; }); if (lj.lus && lj.lus[r.id] === 1) carnet.lus[r.id] = 1; }); S.muet = carnet.muet;
   function insec(t) { return String(t).replace(/ ([?!:;»%…])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/— /g, '—\u00a0'); }
   function el(b, cl, t) { var x = document.createElement(b); if (cl) x.className = cl; if (t !== undefined) x.textContent = insec(t); return x; }
-  function bouton(t, cl, f, id) { var b = el('button', 'gros ' + (cl || ''), t); b.type = 'button'; b.onclick = f; if (id) b.id = id; return b; }
+  function bouton(t, cl, f, id) { var b = el('button', 'c-bouton gros ' + (/\bun\b/.test(cl || '') ? '' : 'second ') + (cl || ''), t); b.type = 'button'; b.onclick = f; if (id) b.id = id; return b; }
   function gagner(i) { if (!memo.faits[i]) { memo.faits[i] = 1; garder(CLE, memo); } }
   function niveau() { try { return J && J.difficulte ? J.difficulte() : null; } catch (e) { return null; } }
   function court() { var n = niveau(); return n === null || n === undefined || n <= 6; }
@@ -36,7 +36,8 @@
 
   /* ---------- les écrans ---------- */
   var x = null, m = null, k = 0, place = 0, ici = '';
-  function ecran(nom, titre, ton) { clearTimeout(chrono); S.taire(); ici = nom; document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#histoire').hidden = nom !== 'histoire'; $('#page').hidden = nom !== 'page'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre b').textContent = insec(titre); document.body.style.setProperty('--ton', ton || '#7a2f45'); }
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and paper follow the age
+  function ecran(nom, titre, ton) { clearTimeout(chrono); S.taire(); ici = nom; document.body.className = 'cahier e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#histoire').hidden = nom !== 'histoire'; $('#page').hidden = nom !== 'page'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre b').textContent = insec(titre); document.body.style.setProperty('--ton', ton || '#7a2f45'); }
   // où l'on en est : un point par moment, puis le livre, la voix, et derrière
   function pas(i) { var n = x ? x.moments.length + 3 : 0, p = $('#pas'); p.innerHTML = ''; for (var j = 0; j < n; j++) { var q = el('i', (j < i ? 'fait' : j === i ? 'la' : '') + (j >= n - 3 ? ' page' : '')); p.appendChild(q); } p.setAttribute('aria-label', n ? 'Étape ' + (i + 1) + ' sur ' + n : ''); }
 
