@@ -1,10 +1,10 @@
 /* The large map: a real one, to pull with a finger, from one street to the whole city. Themes to choose; one touches a place, reads, and goes there.
  * carte(o) → { ouvrir(), fermer() } ; o: { $, tr, ville(): the city, raster(): one dot a metre, pos, cap(), points(): [{ g: theme, x, z, nom, c, i: drawing, texte, f }], aller(p, bus), visiter(url), couleurRue, garder, M } */
-import { MONUMENTS, LOIN } from './monuments.js?v=1';
-const { min, max, abs, hypot, PI, round, atan2, cos, sin, floor, sqrt } = Math, CENTRE = { paris: [48.85725, 2.342], luxembourg: [49.61065, 6.13025] };
+import { MONUMENTS as M0, LOIN as L0 } from './monuments.js?v=1'; import { VILLES, metres as metres0 } from './villes/liste.js?v=1';
+const { min, max, abs, hypot, PI, round, atan2, cos, sin, floor, sqrt } = Math, MONUMENTS = new Proxy(M0, { get: (o, k) => o[k] || (VILLES[k] || {}).monuments || [] }), LOIN = new Proxy(L0, { get: (o, k) => o[k] || (VILLES[k] || {}).loin || [] });      // a city that came later holds its monuments in its own file, villes/ID.js
 export const THEMES = [['tout', 'Tout', '#1d2340'], ['monuments', 'Monuments', '#8a5a12'], ['histoires', 'Histoires', '#6b4630'], ['rues', 'Noms des rues', '#17458f'], ['tables', 'Restaurants', '#a8452a'], ['boutiques', 'Boutiques', '#c43b7a'], ['jeux', 'Jeux', '#3f78cf'], ['dehors', 'Jouer dehors', '#2f8f5b'], ['maisons', 'Maisons des jeux', '#7657c4'], ['voitures', 'Voitures', '#1456a6']];
 const DIR = ['le nord', 'le nord-est', 'l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest'];
-export const metres = (v, la, lo) => { const c = CENTRE[v]; return [(lo - c[1]) * 111320 * cos(c[0] * PI / 180), (c[0] - la) * 111195]; };
+export const metres = metres0;
 // small drawings, in a square of 2 × 2 around 0
 const D = {
   tour: 'M-.75 .85 Q-.2 .3 -.12 -.85 L.12 -.85 Q.2 .3 .75 .85 L.42 .85 Q.3 .45 0 .45 Q-.3 .45 -.42 .85Z M-.42 .22 H.42 V.34 H-.42Z', eglise: 'M-.7 .85 V-.5 H-.62 V-.75 H-.18 V-.5 H-.12 V-.25 L0 -.4 L.12 -.25 V-.5 H.18 V-.75 H.62 V-.5 H.7 V.85 H.2 V.55 A.2 .2 0 0 0 -.2 .55 V.85Z', arche: 'M-.8 .8 V-.8 H.8 V.8 H.45 V-.45 H-.45 V.8Z', arc: 'M-.8 .8 V-.7 H.8 V.8 H.35 V.15 A.35 .4 0 0 0 -.35 .15 V.8Z', dome: 'M-.8 .8 V.2 H-.5 Q-.5 -.55 0 -.62 Q.5 -.55 .5 .2 H.8 V.8Z M-.05 -.92 H.05 V-.6 H-.05Z', pyramide: 'M-.85 .7 L0 -.7 L.85 .7Z', obelisque: 'M-.14 .6 L-.1 -.6 L0 -.85 L.1 -.6 L.14 .6 H.4 V.85 H-.4 V.6Z', colonne: 'M-.12 .6 V-.5 H-.25 V-.65 H.25 V-.5 H.12 V.6 H.4 V.85 H-.4 V.6Z M0 -.95 L.1 -.68 H-.1Z',

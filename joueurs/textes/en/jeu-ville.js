@@ -1,6 +1,8 @@
 /* The open city (jeu-ville) in English. */
 Langues.textes('en', 'jeu-ville', {
   "Luxembourg": "Luxembourg", "Paris": "Paris", "Curiopolis": "Curiopolis", "La ville en 3D": "The city in 3D", "La ville arrive…": "The city is on its way…", "Le plan de la ville": "The map of the city",
+  // the map where one chooses a city (choix.js, villes/)
+  "Où veux-tu aller ?": "Where do you want to go?", "Le monde": "The world", "Toutes les villes, sur la carte du monde": "Every city, on the map of the world",
   // the voyage to Paris around 1330 (voyage.js)
   "Revenir à aujourd’hui": "Back to today",
   "Remonter le temps": "Go back in time",
