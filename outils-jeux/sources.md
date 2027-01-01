@@ -4204,5 +4204,6 @@ Wikipedia could not be opened from this session: everything comes from **extract
 
 - The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
 - The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
-- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Poets: birth and death years are uncertain in the sources (Luo Binwang about 619/640–684, Meng Haoran 689/691–740), so the game says « about so many years ago »; Luo Binwang at seven is a tradition, told as « on raconte ». The years of Li Shen and Wang Zhihuan were not found in the search of 1 January 2027.
+- The Stork Tower (鹳雀楼, Yongji): burnt in 1222, building works from December 1997, opened 26 September 2002, 73.9 m. https://en.wikipedia.org/wiki/Stork_Tower and https://m.thepaper.cn/baijiahao_17682258
 - Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
