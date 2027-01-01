@@ -196,3 +196,4 @@ img.tresor { object-fit: contain; border-radius: 10px; background: #fff6e0; } .m
 .autre-objet { color: inherit; text-decoration: none; justify-content: center; } .autre-objet .vide { font-size: 38px; font-weight: 800; }
 @media (max-height: 460px) { .mon-objet { min-height: 44px; } }
 .rang-choix:has(.autre-objet) .choix-carte b { white-space: normal; line-height: 1.05; }
+.tete-defi { display: flex; align-items: center; justify-content: center; gap: 18px; }

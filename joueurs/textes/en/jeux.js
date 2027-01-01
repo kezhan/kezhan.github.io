@@ -1,6 +1,6 @@
 /* Les titres des jeux, les terres, les îles, les fils et les suites (jeux/monde.js). Un jeu dont le titre change ici change aussi dans son propre fichier. */
 Langues.textes('en', 'jeux', {
-  "Compter": "Count", "Langues": "Languages", "Sciences": "Sciences", "Nature": "Nature", "Voyager": "Travel", "Musique": "Music", "Comment sortir partout sans danger ?": "How do you stay safe wherever you go?",
+  "Compter": "Count", "Langues": "Languages", "Sciences": "Science", "Nature": "Nature", "Voyager": "Travel", "Musique": "Music", "Comment sortir partout sans danger ?": "How do you stay safe wherever you go?",
   "Seul": "On your own", "Un parent pas loin": "A parent nearby", "Ensemble": "Together",
   "Le gardien du frigo": "The fridge keeper", "L’île des jeux": "The island of games", "Académia": "Academia", "L’Île aux Mots": "Word Island", "Cartes des sciences": "Science cards", "Calendriers de l’avent": "Advent calendars", "Partitions de piano": "Piano music",
   "Le labo des couleurs": "The colour lab", "La petite pâtisserie": "The little cake shop", "L’atelier du robot": "The robot workshop", "L’atelier des guirlandes": "The fairy-light workshop", "Le petit train des nombres": "The little number train",

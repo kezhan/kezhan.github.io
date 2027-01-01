@@ -29,16 +29,16 @@
   function suivante() { if (++rang < questions.length) poser(); else finir(); }
   function poser() {
     var q = questions[rang], partie = questions;
-    var fait = '<div class="points">' + questions.map(function (x, k) { return '<i class="' + (k < rang ? (resultats[k] ? 'juste' : 'faux') : k === rang ? 'ici' : '') + '"></i>'; }).join('') + '</div>';
+    var fait = '<div class="tete-defi"><div class="points">' + questions.map(function (x, k) { return '<i class="' + (k < rang ? (resultats[k] ? 'juste' : 'faux') : k === rang ? 'ici' : '') + '"></i>'; }).join('') + '</div></div>', drapeau = function () { if (Joueurs.boutonLangue) A.un('.tete-defi', zone).append(Joueurs.boutonLangue()); };
     if (q.savoir) {
-      zone.innerHTML = fait + '<div class="q-place"></div>';
+      zone.innerHTML = fait + '<div class="q-place"></div>'; drapeau();
       Question.poser(A.un('.q-place', zone), q.savoir, { titre: q.titre, mecanique: q.mecanique }).then(function (r) { if (partie === questions) { resultats[rang] = r.juste; suivante(); } });
       return;
     }
     zone.innerHTML = fait + '<p class="enonce"><span>' + A.echappe(q.enonce) + '</span><button type="button" class="rond ecoute" aria-label="Écouter la question">🔊</button></p>' +
       (q.indice ? '<p class="indice">' + A.echappe(q.indice) + '</p>' : '') +
       '<div class="choix">' + q.choix.map(function (c, k) { return '<button type="button" data-k="' + k + '"' + (c.image ? ' class="image">' + c.image : '>' + A.echappe(c.texte)) + '</button>'; }).join('') + '</div>' +
-      '<p class="apres"></p>';
+      '<p class="apres"></p>'; drapeau();
     if (A.age() === '4') A.dire(q.voix || q.enonce);
   }
   function repondre(k) {
