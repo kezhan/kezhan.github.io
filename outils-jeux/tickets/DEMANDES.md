@@ -169,5 +169,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | There is so much left to improve: look carefully, work in parallel with several sessions, on a schedule, without stopping (1 January 2027) | In progress: the queue is in [coordonner](roles/coordonner.md), four sessions at a time |
 | First-person view on foot and in the car, and a way to change view (1 January 2027) | In the city: done the same day by another session (`#vue` button: from behind, through the eyes, free; in a car, at the wheel). In the village of the island: [D14](D14.md) |
 | The island and its village work like the city (Paris, Luxembourg): walk, drive, change view (1 January 2027) | [D14](D14.md) |
-| La Défense (1 January 2027) | Exists in `jeu-3d-tour`, not in the city: ticket GR68, understood as the district of Paris |
+| La Défense (1 January 2027) | Exists in `jeu-3d-tour`, not in the city: [GR69](GR69.md), understood as the business district |
 | It must be truly interesting: take the best of what the great open-city games offer; more sessions (1 January 2027) | [GR40](GR40.md), [GR45](GR45.md), [GR56](GR56.md). Ideas only: never a name, an image, a sound or a character from those games, and nothing violent |
+| Several cities to choose from: Luxembourg, Paris, La Défense, Rome, Oslo, Seville, Beijing, Shanghai, Wenzhou, London, Berlin, Tokyo; one may begin with the famous monuments (1 January 2027) | [GR43](GR43.md) and [GR69](GR69.md), two sessions: the west with the city chooser, and the east |
+| Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |

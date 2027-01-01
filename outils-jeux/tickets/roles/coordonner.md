@@ -32,8 +32,8 @@ Une tâche planifiée, dans la même session, une heure environ après le dernie
 
 ## La file du 1er janvier 2027
 Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les heures ; quatre sessions au plus, portées à sept le même jour à la demande de la personne qui l'a lancée (« lancer plus de sessions »), tant que la limite d'usage est loin. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
-- Au travail : D14 (`claude/ticket-d14-2`), K52 (`claude/ticket-k52`), C1 (`claude/ticket-c1`), B5 puis le début de B12 (`claude/ticket-b5-2`). C7 : la session de coordination. Dans la ville, chacune dans ses propres fichiers : GR68 (`claude/ticket-gr68`), GR40 (`claude/ticket-gr40`), GR45 puis GR56 (`claude/ticket-gr45`).
-- Ensuite, dans cet ordre, une à la fois quand une place se libère : C2, C3, E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
+- Au travail : D14 (`claude/ticket-d14-2`), K52 (`claude/ticket-k52`), C1 (`claude/ticket-c1`), B5 puis le début de B12 (`claude/ticket-b5-2`). C7 : la session de coordination. Dans la ville, chacune dans ses propres fichiers : GR69 et l'ouest de GR43 (`claude/ticket-gr69`), l'est de GR43 (`claude/ticket-gr43`), GR40 puis GR45 (`claude/ticket-gr40`). D14, GR69, GR43 et GR40 tournent sur Fable, à sa demande.
+- Ensuite, dans cet ordre, une à la fois quand une place se libère : C2, C3, GR56, E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
 - Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
 
 Le texte du suivi : lire les notifications et l'état des sessions ; réunir, recontrôler et archiver celles qui ont fini ; aider une fois celle qui bloque ; lancer le ticket suivant s'il y en a moins de sept et si la limite d'usage est loin ; ne rien dire si rien n'a changé ; s'arrêter quand la file est vide, ou sur « stop » ou « pause ».
