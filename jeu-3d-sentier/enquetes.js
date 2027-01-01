@@ -49,13 +49,14 @@ function commence(i, direct) {
 /** Deux questions de suite sur la même scène : elle reste comme l'enfant l'a laissée. */
 const cle = s => JSON.stringify(s);
 function tour(n) {
-  const q = E.tours[n], avant = E.q; Object.assign(E, { n, q, erreurs: 0, saisie: '', dits: new Set(), attend: null }); E.jeton++; points(); pose(q.dit, q.t); if (q.t === 'tous') q.scene = { ...q.scene, touche: true }; if (!avant || cle(avant.scene) !== cle(q.scene)) F.montre(q.scene, !!avant);
+  const q = E.tours[n], avant = E.q; Object.assign(E, { n, q, erreurs: 0, saisie: '', dits: new Set(), attend: null }); E.jeton++; points(); pose(q.dit, q.t); cadre(); if (q.t === 'tous') q.scene = { ...q.scene, touche: true }; if (!avant || cle(avant.scene) !== cle(q.scene)) F.montre(q.scene, !!avant);
   if (q.lignes && q.lignes.length) { const z = $('eqLignes'); z.textContent = ''; for (const [a, b] of q.lignes) { const l = el('p'); l.append(el('span', '', typo(a)), el('b', '', b)); z.append(l); } z.hidden = false; }
   outils(q); const r = $('eqRep'); r.textContent = ''; r.className = q.t; r.hidden = false; POSE[q.t](q, r); E.attend = q.t; cadre();
 }
 /** Les boutons qui agissent sur la scène : tout ce qu'un doigt peut glisser se fait aussi avec un bouton. */
 function outils(q) {
   const s = q.scene, z = $('eqOutils'), L = []; z.textContent = ''; const o = (t, f) => { const b = bouton('', t, () => { Son.toc(); f(b); }); L.push(b); return b; };
+  if (s.traces && F.defile()) { o('← Le début', () => F.suis(-4)); o('La suite →', () => F.suis(4)); }
   if (s.lieu === 'clairiere') { o('↶ À gauche', () => F.T.tourne(-15)); o('À droite ↷', () => F.T.tourne(15)); }
   if (s.lieu === 'colline') { const a = [['Du ciel', 'ciel'], ['De côté', 'cote']].map(([t, v]) => o(t, () => { F.T.vue(v); mis(); })), mis = () => { a[0].classList.toggle('mis', F.T.ciel); a[1].classList.toggle('mis', !F.T.ciel); }; mis(); }
   if (s.vue === 'deroule') o('Poser une baguette', b => { F.T.poser(); b.disabled = F.T.baguettes > 3; });

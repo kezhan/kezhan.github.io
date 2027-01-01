@@ -21,6 +21,7 @@ window.LANGUES = {
       "jeu-3d-parthenon/": ["jeu-3d-parthenon","secrets3d","rencontres"],
       "jeu-3d-safari/": ["jeu-3d-safari"],
       "jeu-3d-sentier/": ["jeu-3d-sentier","calcul"],
+      "jeu-3d-sentier/foret.html": ["sentier-foret"],
       "jeu-3d-tour/": ["jeu-3d-tour","secrets3d","rencontres"],
       "jeu-3d-volcan/": ["jeu-3d-volcan"],
       "jeu-aeroport/": ["jeu-aeroport"],
@@ -257,7 +258,8 @@ window.LANGUES = {
       "page-parents",
       "rencontres",
       "rues-ville",
-      "secrets3d"
+      "secrets3d",
+      "sentier-foret"
     ]
   }
 };
