@@ -9,7 +9,10 @@ from shapely.ops import unary_union, linemerge
 ICI = os.path.dirname(os.path.abspath(__file__)) + '/../villes/'; PLAT, PONT = 6, 10; TABLE = (176, 174, 170)
 # what is known of the real ones: (a piece of the name or a point on it) -> kind of parapet, number of arches, metal arches or stone
 VRAIS = {'paris': [((-650, -230), 'pierre', 3, 0, 'Pont du Carrousel'), ('Arts', 'fer', 7, 1), ('Double', 'fer', 1, 1), ('Petit-Pont', 'pierre', 1, 0), ('Saint-Michel', 'balustre', 3, 0), ((-90, 110), 'pierre', 5, 0, 'Pont Neuf'), ((0, 0), 'pierre', 7, 0, 'Pont Neuf'), ('Change', 'balustre', 3, 0), ('Notre-Dame', 'fer', 3, 1), ('Arcole', 'fer', 1, 1), ('Saint-Louis', 'fer', 1, 1)],
-         'luxembourg': [('Adolphe', 'balustre', 0, 0), ('Schlass', 'pierre', 2, 0), ('Viaduc', 'fer', 0, 0)]}
+         'luxembourg': [('Adolphe', 'balustre', 0, 0), ('Schlass', 'pierre', 2, 0), ('Viaduc', 'fer', 0, 0)],
+         'londres': [('Westminster', 'fer', 7, 1), ('Hungerford', 'fer', 0, 1), ('Jubilee', 'fer', 0, 1)]}
+
+SEC = {'londres': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
 
 def axe(P):
     R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c, d = R[:4]
@@ -151,7 +154,13 @@ def ponts(ident):
         TU.append(dict(n=len(us), i=I.size, p=mets(P[us].tobytes()), u=mets(U[us].tobytes()), s=mets(Q[us].tobytes()), x=mets(I.astype('<u4' if gr else '<u2').tobytes()), g=gr))
     for t in tuiles:
         K = np.array(t['v'], dtype=float); I = np.array(t['i']); TU.append(dict(n=len(K), i=len(I), p=mets(np.round(K[:, :3] * 20).astype('<i2').tobytes()), u=mets(K[:, 3:5].astype('<i2').tobytes()), s=mets(K[:, 5:9].astype('u1').tobytes()), x=mets(I.astype('<u2').tobytes()), g=0, pont=1))
-    N = {k: v for k, v in T.items() if k not in ('tuiles', 'ponts', 'gardes')}; tailles = dict(sol=(nx * nz * 2, 'sol'), grille=(4 * W * H, 'grille')); N['sol'] = mets(brut[O + T['sol']:O + T['sol'] + nx * nz * 2]); N['grille'] = mets(brut[O + T['grille']:O + T['grille'] + 4 * W * H])
+    grille = brut[O + T['grille']:O + T['grille'] + 4 * W * H]
+    if ident in SEC and niv is not None:      # a square open to the feet, lower than the water and on no deck, is shut: the fringe along a bridge, where the deck ends before the opening of the map does
+        import shapely; tabliers = unary_union([Polygon(q['p']).buffer(-.2) for q in neufs]) if neufs else Polygon(); shapely.prepare(tabliers); g2 = g.copy(); zz, xx = np.nonzero(g2 > 0); noye = np.zeros(len(xx), bool)
+        for ex in (0, .5, 1):      # the corners and the middle of the square: the page rounds where this file counts from the corner
+            for ez in (0, .5, 1): noye |= (np.array([sol(x - W + ex, z - H + ez) for x, z in zip(xx, zz)]) < niv + SEC[ident]) & ~shapely.contains_xy(tabliers, xx - W + ex, zz - H + ez)
+        g2[zz[noye], xx[noye]] = 0; grille = g2.astype('u1').tobytes(); print('   squares under water shut:', int(noye.sum()))
+    N = {k: v for k, v in T.items() if k not in ('tuiles', 'ponts', 'gardes')}; tailles = dict(sol=(nx * nz * 2, 'sol'), grille=(4 * W * H, 'grille')); N['sol'] = mets(brut[O + T['sol']:O + T['sol'] + nx * nz * 2]); N['grille'] = mets(grille)
     for k, oct in (('arbres', 8), ('lampes', 6), ('zebres', 20)): n, d = T[k]; N[k] = [n, mets(brut[O + d:O + d + max(1, n) * oct])]
     N.update(ponts=neufs, gardes=gardes, tuiles=TU); j = json.dumps(N, ensure_ascii=False, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
     open(ICI + ident + '.bin.gz', 'wb').write(gzip.compress(struct.pack('<I', len(j)) + j + b''.join(blocs), 9, mtime=0))

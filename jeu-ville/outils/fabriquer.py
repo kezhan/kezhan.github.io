@@ -193,6 +193,35 @@ def fabriquer(ident):
             c = E.centroid; ref = sol(c.x, c.y) - .2; marbre = (238, 232, 220); carre = Polygon([(c.x - large / 2, c.y - large / 2), (c.x + large / 2, c.y - large / 2), (c.x + large / 2, c.y + large / 2), (c.x - large / 2, c.y + large / 2)]); rond = lambda r, k=14: Polygon([(c.x + r * math.cos(i * 2 * math.pi / k), c.y + r * math.sin(i * 2 * math.pi / k)) for i in range(k)])
             bloc(carre, b, 0, socle, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2), b, socle, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2 + .7, 8), b, haut - 5.4, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); fin[0] = 1; bloc(rond(.75, 8), b, haut - 4.4, haut, PLAT, PLAT, (92, 110, 96), (92, 110, 96), ref, 0, 0); fin[0] = 0
             empreintes.append(carre); noms.setdefault(n, []).append((carre, ref, haut))
+        def roue(E, b, n, haut, diam):      # a great observation wheel (the London Eye): a thin rim standing in the plane of its long outline, spokes, one cabin per segment, two legs on one side ; one walks under it
+            c = np.array(E.centroid.coords[0]); R4 = np.array(E.minimum_rotated_rectangle.exterior.coords[:4]); e1, e2 = R4[1] - R4[0], R4[2] - R4[1]; ua = e1 if np.linalg.norm(e1) > np.linalg.norm(e2) else e2; ua = ua / np.linalg.norm(ua); ub = np.array([-ua[1], ua[0]])
+            if sol(*(c - ub * 34)) > sol(*(c + ub * 34)): ub = -ub      # the legs stand on the bank, the wheel hangs over the water
+            ref = sol(*(c + ub * 34)) - .2; R = diam / 2; hy = ref + haut - R; T = tuile(*c); blanc, verre, N = (236, 238, 240), (150, 190, 214), V.get('roue_cabines', 32)
+            pt = lambda r, a_, w=0: (c[0] + ua[0] * r * math.cos(a_) + ub[0] * w, hy + r * math.sin(a_), c[1] + ua[1] * r * math.cos(a_) + ub[1] * w); d3 = lambda v, y=0: (v[0], y, v[1])
+            def barre(p, q, e, t):      # a beam of square section between two points
+                p, q = np.array(p, float), np.array(q, float); u = (q - p) / np.linalg.norm(q - p); k = np.cross(u, (0, 1, 0)); k = k / np.linalg.norm(k) if np.linalg.norm(k) > .01 else np.array((1., 0, 0)); m = np.cross(u, k)
+                for x_, y_ in ((k, m), (m, -k), (-k, -m), (-m, k)): quad(T, [tuple(p + (x_ + y_) * e / 2), tuple(q + (x_ + y_) * e / 2), tuple(q + (x_ - y_) * e / 2), tuple(p + (x_ - y_) * e / 2)], t, tuple(x_))
+            for i in range(N):
+                a0, a1 = i * 2 * math.pi / N, (i + 1) * 2 * math.pi / N; barre(pt(R, a0, -1.1), pt(R, a1, -1.1), .8, blanc); barre(pt(R, a0, 1.1), pt(R, a1, 1.1), .8, blanc); barre(pt(R, a0, -1.1), pt(R, a0, 1.1), .5, blanc)
+                if i % 2 == 0: barre(pt(2, a0), pt(R, a0), .3, blanc)
+                o = np.array(pt(R + 3.2, a0)); [quad(T, [tuple(o + g * 2 * np.array(q_)) for q_ in Q], verre, tuple(g * np.array(D_))) for D_, Q in (((0, 1, 0), [(-1, 1, -1), (1, 1, -1), (1, 1, 1), (-1, 1, 1)]), ((1, 0, 0), [(1, -1, -1), (1, 1, -1), (1, 1, 1), (1, -1, 1)]), ((0, 0, 1), [(-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)])) for g in (1, -1)]
+            barre(pt(0, 0, -4), pt(0, 0, 14), 2.4, blanc)
+            for s_ in (-1, 1):
+                pied = c + ub * 34 + ua * s_ * 16; barre((c[0] + ub[0] * 13, hy, c[1] + ub[1] * 13), (pied[0], sol(*pied) - .2, pied[1]), 2.2, blanc); P_ = Point(*pied).buffer(2.2, 2); empreintes.append(P_); noms.setdefault(n, []).append((P_, ref, haut))
+        def horloge(E, b, n, haut):      # a clock tower (the Elizabeth Tower): a plain stone shaft, a wider stage with one dial on each of its four faces, a pointed roof
+            c = np.array(E.centroid.coords[0]); R4 = np.array(E.minimum_rotated_rectangle.exterior.coords[:4]); ua = (R4[1] - R4[0]) / np.linalg.norm(R4[1] - R4[0]); ub = np.array([-ua[1], ua[0]]); r = (np.linalg.norm(R4[1] - R4[0]) + np.linalg.norm(R4[2] - R4[1])) / 4
+            ref = min(sol(*p) for p in E.exterior.coords) - .2; T = tuile(*c); pierre_, toit_, cadran, or_, noir = (208, 188, 142), (86, 92, 102), (246, 243, 232), (198, 162, 72), (40, 42, 52); carre = lambda k: Polygon([tuple(c + ua * k * i + ub * k * j) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            y1, y2, y3 = haut * .57, haut * .72, haut * .79; bloc(carre(r), b, 0, y1, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); bloc(carre(r + .9), b, y1, y2, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); bloc(carre(r * .8), b, y2, y3, PLAT, PLAT, toit_, toit_, ref, 0, 0)
+            som = (c[0], ref + haut, c[1]); coin = [tuple(c + ua * r * i + ub * r * j) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            for i in range(4):
+                p, q = coin[i], coin[(i + 1) % 4]; P3 = [(p[0], ref + y3, p[1]), (q[0], ref + y3, q[1]), som]; m = ((p[0] + q[0]) / 2 - c[0], 0, (p[1] + q[1]) / 2 - c[1]); devant(T, face(T, [(x, y, z, 0, 0) for x, y, z in P3], PLAT, toit_), P3, [(0, 1, 2)], (m[0], r, m[2]))
+            for u, w in ((ua, ub), (ub, -ua), (-ua, -ub), (-ub, ua)):      # u: the way the dial looks, w: along the wall
+                o = np.array((c[0] + u[0] * (r + .9), ref + (y1 + y2) / 2, c[1] + u[1] * (r + .9))); U, W_ = np.array((u[0], 0, u[1])), np.array((w[0], 0, w[1])); Y = np.array((0, 1., 0)); rd = min(r * .82, (y2 - y1) * .42)
+                for k, (ray, t) in enumerate(((rd, or_), (rd * .88, cadran))):
+                    P3 = [tuple(o + U * (.08 + .08 * k) + (W_ * math.cos(a_ * math.pi / 8) + Y * math.sin(a_ * math.pi / 8)) * ray) for a_ in range(16)]; devant(T, face(T, [(x, y, z, 0, 0) for x, y, z in P3], PLAT, t), P3, [(0, j, j + 1) for j in range(1, 15)], tuple(U))
+                for ang, lon_, ep in ((math.pi / 2 - .5, rd * .78, .22), (math.pi / 2 + 2.2, rd * .5, .3)):      # the two hands: a little after ten to one, a time chosen by us
+                    d_ = W_ * math.cos(ang) + Y * math.sin(ang); e_ = W_ * -math.sin(ang) + Y * math.cos(ang); quad(T, [tuple(o + U * .24 + e_ * ep), tuple(o + U * .24 + d_ * lon_ + e_ * ep * .5), tuple(o + U * .24 + d_ * lon_ - e_ * ep * .5), tuple(o + U * .24 - e_ * ep)], noir, tuple(U))
+            empreintes.append(carre(r)); noms.setdefault(n, []).append((carre(r), ref, haut))
         def temple(E, b, n, haut):      # an ancient temple: a base, a room of plain stone, columns all around (as many as the outline allows, one every 3 m or so), a beam and a low roof
             c = E.centroid; ref = min(sol(*p) for p in list(E.exterior.coords)[::2]) - .2; pierre_ = (226, 214, 190); ombre_ = (186, 170, 142); haut = haut or b.get('h') or 14; y0, y1 = 1.5, haut - 1.6
             bloc(E, b, 0, y0, PLAT, PLAT, ombre_, ombre_, ref, 0, 0); piece = E.buffer(-2.4, join_style=2); piece = piece if piece.geom_type == 'Polygon' and piece.area > 12 else E.buffer(-1.2, join_style=2)
@@ -206,7 +235,7 @@ def fabriquer(ident):
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
         vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
-            if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
+            if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve) and b.get('n') not in V.get('roues', {}): continue      # the boats (a wheel hangs over the river: it stays)
             n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
             if n in sans: continue
             if n not in creux and any(E.intersection(q).area > .5 * E.area for q in vides): continue      # the map draws the same arch two or three times, once with no name
@@ -216,6 +245,8 @@ def fabriquer(ident):
             if n in V.get('arenes', ()): arene(E, b, n); continue
             if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
             if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
+            if n in V.get('roues', {}): roue(E, b, n, *V['roues'][n]); continue
+            if n in V.get('horloges', {}): horloge(E, b, n, V['horloges'][n]); continue
             if n in V.get('temples', {}): temple(E, b, n, V['temples'][n]); continue
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52

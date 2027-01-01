@@ -30,7 +30,7 @@ for nom, B in [(sys.argv[1], LIEUX[sys.argv[1]])]:
             elif c in ('traffic_signals', 'stop', 'give_way', 'stop_sign'): m = g.centroid; q['signes'].append([*pt((m.x, m.y)), c])
     for g, p in prendre('transportation/segment', B):
         if p.get('subtype') != 'road' or g.geom_type != 'LineString': continue
-        v = next((round(s['max_speed']['value']) for s in p.get('speed_limits') or [] if s.get('max_speed')), 0)
+        v = next((round(s['max_speed']['value'] * 1.609 / 10) * 10 if s['max_speed'].get('unit') == 'mph' else round(s['max_speed']['value']) for s in p.get('speed_limits') or [] if s.get('max_speed')), 0)      # miles per hour (United Kingdom): the game counts in km/h, to the nearest ten (20 mph, 32 km/h, is shown as 30)
         sens = next((1 if (w.get('heading') == 'backward') else -1 for a in p.get('access_restrictions') or [] for w in [a.get('when') or {}] if a.get('access_type') == 'denied' and w.get('heading') and not w.get('mode')), 0)
         if v or sens: q['rues'].append({'v': v, 's': sens, 'p': [pt(c) for c in g.coords], 'n': ((p.get('names') or {}).get('primary') or '')})
     print(nom, {k: len(v) for k, v in q.items()}, collections.Counter(a[2] for a in q['parkings']), collections.Counter(a[2] for a in q['signes']), collections.Counter(r['v'] for r in q['rues']), collections.Counter(r['s'] for r in q['rues'])); sortie.update(q)
