@@ -166,3 +166,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
 | Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
 | The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
+| The island and its village must work like the open city: walk freely with the same stick, one button for the view (from behind, through the eyes, free), get into a car and drive it with the view from the wheel, « vraiment intéressant »; and the goal stays to learn: going somewhere leads to something to understand or to do (1 January, passed on by the coordinating session) | Ticket [D27](D27.md) |
