@@ -206,4 +206,4 @@ Langues.textes('en', 'jeu-3d-abeilles', {
   "Ton tour : {n} mètres": "Your round: {n} metres", "Fleurs visitées : {n} sur {n2}": "Flowers visited: {n} out of {n2}", "Touche la première fleur.": "Tap the first flower.", "Ton tour fait {n} mètres.": "Your round is {n} metres.", "Il en existe un plus court !": "There is a shorter one!",
   "Regarde, en voici un : il fait {n} mètres, et il n’y en a pas de plus court.": "Look, here is one: it’s {n} metres, and there isn’t a shorter one.", "Reculer": "Go back", "Recommencer": "Start again", "Touche une alvéole.": "Tap a cell.", "Ici, il fait {n} °C.": "It’s {n} °C here.", "Essaie ailleurs.": "Try somewhere else.", "Plus chaud !": "Warmer!", "Continue par là.": "Carry on that way.",
   "Moins chaud.": "Cooler.", "Ce n’est pas par là.": "Not that way.", "Pareil.": "The same.", "Essaie une autre direction.": "Try another direction."
-}, { composes: ['.'], pareil: ["mm", "Triangles", "Pollen", "Question", "Mission {n} / {n2}", "Mission {n} / {n2} · {x}"] });
+}, { composes: ['.'], pareil: ["mm", "OK", "Triangles", "Pollen", "Question", "Mission {n} / {n2}", "Mission {n} / {n2} · {x}"] });
