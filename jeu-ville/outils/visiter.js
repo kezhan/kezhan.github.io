@@ -9,16 +9,19 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
   await p.goto('http://localhost:8123/jeu-ville/?essai'); await p.waitForSelector('#villes button[data-ville="' + id + '"]', { state: 'visible', timeout: 60000 }); ok(true, 'la ville est sur la carte du choix');
   await p.click('#villes button[data-ville="' + id + '"]'); await p.waitForFunction(v => window.VILLE && VILLE.etat.ecran === 'rue' && VILLE.etat.ville === v && document.getElementById('voile').classList.contains('parti'), id, { timeout: 120000 }); await p.waitForTimeout(2000);
   if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-depart.png' });
-  const r = await p.evaluate(() => {
+  // the level of the river, read in the head of the city: no street may lie under it (it would be seen flooded from above)
+  const brut = require('zlib').gunzipSync(require('fs').readFileSync(__dirname + '/../villes/' + id + '.bin.gz')), niveau = JSON.parse(brut.subarray(4, 4 + brut.readUInt32LE(0)).toString()).niveau;
+  const r = await p.evaluate(niveau => {
     const S = VILLE.terrain, E = VILLE.etat, [dx, dz] = VILLE.depart, v = VILLE.S ? null : null, W = 1200, cle = (x, z) => (x + W) * 4096 + (z + W), vu = new Map(), file = [[Math.round(dx), Math.round(dz)]]; vu.set(cle(...file[0]), 1); let trous = 0, pire = 0;
     const haut = (x, z) => S.haut(x, z);
     while (file.length) { const [x, z] = file.pop(), y = haut(x, z); for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + c; if (Math.abs(X) > W - 2 || Math.abs(Z) > W - 2 || vu.has(cle(X, Z)) || !S.ouvert(X, Z)) continue; const y2 = haut(X, Z); if (Math.abs(y2 - y) > 4) { trous++; pire = Math.max(pire, Math.abs(y2 - y)); } vu.set(cle(X, Z), 1); file.push([X, Z]); } }
+    let noyes = 0; if (niveau != null) for (const k of vu.keys()) { const x = Math.floor(k / 4096) - W, z = k % 4096 - W; if (haut(x, z) < niveau - .5) noyes++; }
     const pres = (x, z, r) => { for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) if (vu.has(cle(Math.round(x) + a, Math.round(z) + c))) return true; return false; };
     const gens = VILLE.acteurs().filter(q => /^p/.test(q.id) && isFinite(q.x));
-    return { depart: S.ouvert(dx, dz), cases: vu.size, trous, pire: Math.round(pire * 10) / 10, portes: E.portes.map(q => [q.id, pres(q.x, q.z, 4)]), portail: E.portail ? pres(E.portail.x, E.portail.z, 5) : null, panneaux: (VILLE.rue.panneaux || []).map(q => [q.id, pres(q.x, q.z, 3)]), boutiques: VILLE.boutiques.length, boutiquesLoin: VILLE.boutiques.filter(q => !pres(q.x, q.z, 6)).length, gens: gens.length, gensMur: gens.filter(q => !S.ouvert(q.x, q.z)).length, credit: document.querySelector('#credit p').textContent, rue: document.querySelector('#rueNom, .rueNom') ? 1 : 0 };
-  });
+    return { noyes, depart: S.ouvert(dx, dz), cases: vu.size, trous, pire: Math.round(pire * 10) / 10, portes: E.portes.map(q => [q.id, pres(q.x, q.z, 4)]), portail: E.portail ? pres(E.portail.x, E.portail.z, 5) : null, panneaux: (VILLE.rue.panneaux || []).map(q => [q.id, pres(q.x, q.z, 3)]), boutiques: VILLE.boutiques.length, boutiquesLoin: VILLE.boutiques.filter(q => !pres(q.x, q.z, 6)).length, gens: gens.length, gensMur: gens.filter(q => !S.ouvert(q.x, q.z)).length, credit: document.querySelector('#credit p').textContent, rue: document.querySelector('#rueNom, .rueNom') ? 1 : 0 };
+  }, niveau == null ? null : niveau);
   ok(r.depart, 'le départ est libre'); ok(r.cases > 5000, r.cases + ' mètres carrés où marcher depuis le départ'); ok(r.trous === 0, 'pas de marche de plus de 4 m sous les pieds (' + r.trous + ', la pire ' + r.pire + ' m)');
-  ok(r.portes.length > 0 && r.portes.every(q => q[1]), r.portes.length + ' portes de jeux, toutes rejointes à pied' + (r.portes.every(q => q[1]) ? '' : ' sauf ' + r.portes.filter(q => !q[1]).map(q => q[0]).join(', ')));
+  ok(r.noyes === 0, 'aucune rue sous l’eau (' + r.noyes + ' mètres carrés sous le niveau ' + niveau + ')'); ok(r.portes.length > 0 && r.portes.every(q => q[1]), r.portes.length + ' portes de jeux, toutes rejointes à pied' + (r.portes.every(q => q[1]) ? '' : ' sauf ' + r.portes.filter(q => !q[1]).map(q => q[0]).join(', ')));
   ok(r.portail !== false, 'le portail se rejoint à pied'); ok(r.panneaux.every(q => q[1]), r.panneaux.length + ' panneaux d’histoire, tous rejoints' + (r.panneaux.every(q => q[1]) ? '' : ' sauf ' + r.panneaux.filter(q => !q[1]).map(q => q[0]).join(', ')));
   ok(r.boutiques > 0 && r.boutiquesLoin === 0, r.boutiques + ' boutiques, ' + r.boutiquesLoin + ' hors d’atteinte'); ok(r.gensMur === 0, r.gens + ' passants, ' + r.gensMur + ' dans un mur'); console.log('   crédit : ' + r.credit);
   // the three views
