@@ -268,7 +268,11 @@ def fabriquer(ident):
             if n in V.get('serres', {}):      # a house of glass and iron: an aviary, a greenhouse
                 h_ = V['serres'][n]; verre_ = (206, 230, 222); bloc(E, b, 0, h_ - 2.2, CRISTAL, CRISTAL, verre_, verre_, pied, 2.4, 2.2); empreintes.append(E); noms.setdefault(n, []).append((E, pied, h_)); continue
             if n in V.get('tours', {}):      # a thin tower with a pointed roof: a dovecote, a clock tower
-                h_ = V['tours'][n]; t_ = (236, 224, 200); g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, (112, 124, 136), pied, 1.4, 3); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_)); continue
+                h_ = V['tours'][n]; t_, c_ = [tuple(x) for x in V.get('teintes', {}).get(n, [(236, 224, 200), (112, 124, 136)])]; g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_))
+                if h_ > 30:      # a tall tower in three stages: the shaft, a narrower belfry, a lantern and its cap (the Giralda, the Torre del Oro)
+                    k1, k2 = (.7, .9) if h_ > 50 else (.56, .8); r_ = math.sqrt(g_.area) / 2; fin[0] = 1; bloc(g_, b, 0, h_ * k1, PLAT, PLAT, t_, t_, pied, 0, 0); bloc(g_.buffer(-r_ * .22, join_style=2), b, h_ * k1, h_ * k2, PLAT, PLAT, c_, c_, pied, 0, 0); bloc(g_.buffer(-r_ * .5, join_style=2), b, h_ * k2, h_ - 2.5, PLAT, ARDOISE, c_, t_, pied, r_ * .3, 2.5); fin[0] = 0
+                else: bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, c_, pied, 1.4, 3)
+                continue
             if n in V.get('verres', {}): bloc(E, b, 0, V['verres'][n] - 8, CRISTAL, CRISTAL, (214, 226, 232), (214, 226, 232), pied, 9, 8); empreintes.append(E); noms.setdefault(n, []).append((E, pied, V['verres'][n])); continue      # a landmark of glass next door, its height chosen by us
             if auparc and not haut: haut = hasard.uniform(3.2, 4.4) if P.area < 90 else hasard.uniform(5, 6.5) if P.area < 600 else 8      # pavilions and stables of a garden: low, a height chosen by us
             if n in V.get('hauts', {}): haut = V['hauts'][n]      # a height chosen by us, when the map gives none or counts a dome in it
