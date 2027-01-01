@@ -1,6 +1,6 @@
 /* Les coulisses (Behind the scenes) : Pokémon derrière le jeu, et les livres de l’enfant. Bulbizarre reste le nom français : la question porte sur lui. */
 Langues.textes('en', 'jeu-coulisses', {
-  "Un pré": "A meadow", "Il fait beau dans le pré.": "It’s a sunny day in the meadow.",
+  "Un pré": "A meadow", "Miroir": "Mirror", "Il fait beau dans le pré.": "It’s a sunny day in the meadow.",
   "soulève, puis touche-les pour les regarder.": "lift things up, then touch the creatures to look at them.",
   "Compte ses pattes avant de la toucher.": "Count its legs before you touch it.", "Une araignée n’est pas un insecte :": "A spider isn’t an insect:",
   "un insecte en a six.": "an insect has six.", "On la laisse tranquille.": "We leave it in peace.", "Six pattes, à chaque fois !": "Six legs, every time!",
