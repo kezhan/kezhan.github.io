@@ -6,9 +6,10 @@
  *   and, for a city that came after Paris and Luxembourg: monuments, loin (monuments.js), panneaux (histoire.js), rues (histoires-rues.js), credit. */
 import luxembourg from './luxembourg.js';
 import paris from './paris.js';
+import pekin from './pekin.js';
 import defense from './defense.js';
 import rome from './rome.js';
-export const VILLES = { luxembourg, paris, defense, rome };
+export const VILLES = { luxembourg, paris, defense, rome, pekin };
 Object.keys(VILLES).forEach(id => { VILLES[id].id = id; });
 export const ids = () => Object.keys(VILLES);
 // where the portal of a city leads: the city it names, or the next one of the list

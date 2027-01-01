@@ -17,17 +17,17 @@ from scipy import ndimage as nd
 
 ICI = os.path.dirname(os.path.abspath(__file__)); VILLES = json.load(open(ICI + '/villes.json', encoding='utf8'))
 VIEUX, HAUSS, VERRE, PIERRE, ARDOISE, ZINC, PLAT, TUBES, CRISTAL, COMBLE, PONT = range(11)
-LARGE = dict(primary=11, secondary=10, tertiary=8, residential=6.5, unclassified=6.5, living_street=6, service=4, motorway=9, cycleway=2.2, footway=2.6, path=2, steps=3, pedestrian=6, track=2.5, unknown=3)
-VOITURES = {'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
+LARGE = dict(trunk=15, primary=11, secondary=10, tertiary=8, residential=6.5, unclassified=6.5, living_street=6, service=4, motorway=9, cycleway=2.2, footway=2.6, path=2, steps=3, pedestrian=6, track=2.5, unknown=3)
+VOITURES = {'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
 PASTEL = [(236, 222, 196), (242, 232, 214), (229, 205, 170), (240, 214, 186), (222, 214, 200), (236, 226, 186), (216, 204, 190), (240, 224, 206), (206, 190, 168), (232, 200, 176)]
 CREME = [(234, 222, 198), (226, 214, 190), (240, 230, 208), (222, 208, 182), (230, 220, 202)]
 VERRES = [(176, 204, 224), (150, 186, 214), (196, 214, 222), (134, 170, 200), (206, 220, 214), (168, 196, 206), (120, 150, 176), (214, 222, 228)]      # the towers of a business district: glass, from pale to deep blue
 
 
 def fabriquer(ident):
-    V = VILLES[ident]; f = V['fichier']; D = json.load(open(f + '.json', encoding='utf8')); W, H = V['demi']; pas = V['pas']; hasard = random.Random(5); lux = ident == 'luxembourg'
+    V = VILLES[ident]; f = V['fichier']; FLEUVE = V.get('fleuve', ['river']); plus = {}; D = json.load(open(f + '.json', encoding='utf8')); W, H = V['demi']; pas = V['pas']; hasard = random.Random(5); lux = ident == 'luxembourg'
     # ---------- the ground
-    mnt = np.load(f + '-mnt.npy').astype(float); mw, mh = mnt.shape[1], mnt.shape[0]; MW, MH = (700, 520) if lux else (mw * 2, mh * 2); px = 2 * MW / mw
+    mnt = np.load(f + '-mnt.npy').astype(float); mw, mh = mnt.shape[1], mnt.shape[0]; MW, MH = V.get('mnt') or ((700, 520) if lux else (mw * 2, mh * 2)); px = 2 * MW / mw
     def alt(x, z):
         c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
     nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
@@ -36,7 +36,7 @@ def fabriquer(ident):
         return A + (B - A) * u + (C - A) * v if u + v <= 1 else E + (C - E) * (1 - u) + (B - E) * (1 - v)
     cadre = box(-W, -H, W, H); dans = lambda p: abs(p[0]) < W - 3 and abs(p[1]) < H - 3
 
-    fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') == 'river' and not lux]
+    fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') in FLEUVE and not lux]
     # ---------- the buildings: vertices are (x, y, z, u in bays, v in metres above the foot, style, tint)
     tuiles = {}; empreintes = []; noms = {}; marches = []
     def tuile(x, z): return tuiles.setdefault((int((x + W) // 160), int((z + H) // 160)), dict(v={}, i=[]))
@@ -77,6 +77,8 @@ def fabriquer(ident):
                 plat = max(p[1] for p in q) - min(p[1] for p in q) < .15; ids = face(T, [(p[0], p[1], p[2], 0, 0) for r in [q] + trous for p in r], PLAT if plat else ARDOISE, (176, 172, 166) if plat else tt); T['i'] += [ids[i] for i in tri([(p[0], p[2]) for p in q], [[(p[0], p[2]) for p in r] for r in trous]).ravel()]
             empreintes.append(E)
             if info.get('n'): noms.setdefault(info['n'], []).append((E, pied, haut))
+    elif V.get('batir'):      # a city whose buildings are made elsewhere, from what the mappers wrote about each roof (outils/orient.py)
+        plus = __import__(V['batir']).batir(dict(V=V, D=D, W=W, H=H, base=base, sol=sol, dans=dans, hasard=hasard, over=over, tuile=tuile, face=face, tri=tri, empreintes=empreintes, noms=noms))
     else:
         entiers = [(p, b) for p, b in over if not b.get('part')]; morceaux = [(p, b) for p, b in over if b.get('part')]; dedans = STRtree([p for p, _ in morceaux])
         fin = [0]
@@ -235,7 +237,7 @@ def fabriquer(ident):
             if n: noms.setdefault(n, []).append((E, pied, haut))
 
     # ---------- bridges: a deck between two banks, and arches underneath
-    ponts = []; eau = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if len(e['p']) > 2]; riviere = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') == 'river'] if not lux else []; niveau = V.get('niveau', 26.6)
+    ponts = []; eau = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if len(e['p']) > 2]; riviere = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') in FLEUVE] if not lux else []; niveau = V.get('niveau', 26.6)
     for t in D['terrains']:
         if t.get('c') != 'bridge': continue
         P = Polygon(t['p']).buffer(0)
@@ -271,6 +273,7 @@ def fabriquer(ident):
         R = list(P.segmentize(9).exterior.coords)[:-1]
         for dy, st in ((.04, PLAT), (-1.2, PONT)): ids = face(T, [(x, tablier(s(x, z)) + dy, z, 0, 1) for x, z in R], st, (176, 174, 170) if dy > 0 else (120, 112, 100)); T['i'] += [ids[i] for i in tri(R).ravel()]
 
+    ponts += plus.get('ponts', [])
     # ---------- where one can walk (1 m): 0 nothing, 1 on foot, 2 a street for cars, 3 grass
     gw, gh = 2 * W, 2 * H; gr = Image.new('L', (gw, gh), 1); g = ImageDraw.Draw(gr); pt = lambda p, k=1: ((p[0] + W) * k, (p[1] + H) * k)
     def poly(dr, P, c, k=1, trou=None):
@@ -302,8 +305,15 @@ def fabriquer(ident):
             for k in getattr(q, 'geoms', [q]):
                 if k.geom_type == 'LineString' and k.length > 2: trait(g, list(k.coords), 2, LARGE[c])
     for E in empreintes: poly(g, E.buffer(.35), 0, trou=1)
+    for P, c in plus.get('cases', []): poly(g, P, c)
     G = np.array(gr); G[:3] = G[-3:] = 0; G[:, :3] = G[:, -3:] = 0
+    if plus.get('hauts'):      # a raised terrace is entered by its stairs only: the ground that touches it from the side is shut (nobody walks in under it). Measured at the very point the page asks about, with the outlines as the file holds them
+        import shapely; decks_ = shapely.ops.unary_union([Polygon(q['p']).buffer(0) for q in plus['ponts']]); shapely.prepare(decks_)
+        for h_ in plus['hauts']:
+            b_ = h_.buffer(1.5); x0, z0, x1, z1 = (int(math.floor(v)) for v in b_.bounds); X_, Z_ = np.meshgrid(np.arange(max(x0, -W), min(x1 + 2, W)), np.arange(max(z0, -H), min(z1 + 2, H)))
+            sol_ = shapely.contains_xy(b_, X_, Z_) & ~shapely.contains_xy(decks_, X_, Z_); G[Z_[sol_] + H, X_[sol_] + W] = 0
     # only what can be reached from the start is open
+    if os.environ.get('GRILLE'): Image.fromarray((G * 60).astype('uint8')).save(os.environ['GRILLE'])      # to look at what shuts a court: the squares before that choice
     pieces, _ = nd.label(G > 0); l0 = np.bincount(pieces[pieces > 0]).argmax(); ouvert = pieces == l0; print(ident, 'open', round(ouvert.mean(), 2), 'closed courts', round(((G > 0) & ~ouvert).mean(), 3)); G[~ouvert] = 0; onde = Image.new('L', (gw, gh), 0); do = ImageDraw.Draw(onde); [poly(do, e, 1, trou=0) for e in eau]; G[(np.array(onde) > 0) & (G == 0)] = 4      # water: closed to feet, open to the eye
     dist = nd.distance_transform_edt((G > 0) & (G < 4))
     def recaler(p): r, c = np.nonzero(dist > 4); i = np.argmin((c - p[0] - W) ** 2 + (r - p[1] - H) ** 2); return [int(c[i] - W), int(r[i] - H)]
@@ -337,6 +347,7 @@ def fabriquer(ident):
     for c, l, n in rues: trait(d, l, (232, 226, 214), LARGE[c] + 3.4, k)
     for c, l, n in rues: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
+    for P, c in plus.get('peindre', []): poly(d, P, c, k)
     for p in marches: poly(d, p, (236, 234, 228), k); [d.line([pt(q, k) for q in g.exterior.coords], fill=(186, 184, 178), width=1) for g in getattr(p, 'geoms', [p]) if g.geom_type == 'Polygon']      # white steps, one line per step
     if lux:
         for c, l, n in tous:
@@ -392,6 +403,7 @@ def fabriquer(ident):
     def mets(a):
         nonlocal o; b = a.tobytes(); b += b'\0' * (-len(b) % 4); blocs.append(b); r = o; o += len(b); return r
     for (i, j), T in sorted(tuiles.items()):
+        if not T['v']: continue      # a square where nothing was built after all
         K = np.array(list(T['v']), dtype=np.int32); tete['tuiles'].append(dict(n=len(K), i=len(T['i']), p=mets(K[:, :3].astype('<i2')), u=mets(K[:, 3:5].astype('<i2')), s=mets(K[:, 5:9].astype('u1')), x=mets(np.array(T['i'], dtype='<u4' if len(K) > 65535 else '<u2')), g=int(len(K) > 65535)))
     tete['sol'] = mets(np.round((ht - base) * 50).astype('<u2')); tete['grille'] = mets(G.astype('u1')); f1 = lambda L, n: mets(np.round(np.array(L or [[0] * n]).reshape(-1, n) * 20).astype('<i2'))
     tete['arbres'] = [len(A2), f1(A2, 4)]; tete['lampes'] = [len(lampes), f1(lampes, 3)]; tete['zebres'] = [len(zebres), mets(np.array(zebres or [[0] * 5], dtype='<f4'))]

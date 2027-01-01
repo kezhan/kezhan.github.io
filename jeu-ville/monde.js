@@ -5,7 +5,7 @@ import { lire, Sol } from './sol.js?v=3';
 import { voiture, refleter } from './autos.js?v=1';
 import { parapets } from './ponts.js?v=1';
 import { loin } from './loin.js?v=2';
-import { cielVivant, heures } from './heure.js?v=2';
+import { cielVivant, heures } from './heure.js?v=2'; import { ORIENT } from './orient.js?v=1';
 export { voiture };
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random } = Math;
 const BRUME = new THREE.Color('#c9dff0');
@@ -41,6 +41,7 @@ const PEINT = `float lueur = 0.;
   else if (st == 7) { float y = v / 7., f = floor(y); y = fract(y); c = mix(vec3(.32,.42,.50), vec3(.85,.88,.90), bo(fract(u * .33), .0, .06, w.x) + bo(y, .0, .07, w.y / 7.)); float b = h1(floor(u * .66) * 3.1); vec3 t = b < .25 ? vec3(.03,.16,.52) : b < .5 ? vec3(.02,.36,.16) : b < .7 ? vec3(.82,.60,.02) : vec3(.62,.03,.04); c = mix(c, t, bo(fract(u * .66), .3, .62, w.x) * step(.28, h1(floor(u * .66) + 8.)) ); float es = abs(fract(v / 14. - u * .06) - .5); c = mix(c, vec3(.75,.05,.05), step(es, .045) * .9); c = mix(c, vec3(.9), .35 * bo(fract(u * 2.), .0, .06, w.x * 2.)); }
   else if (st == 8) { float a = u, b = v / 1.5, k1 = fract(a + b), k2 = fract(a - b), k = max(w.x, w.y); c = mix(vec3(.30,.44,.52), vec3(.88), clamp(bo(k1, .0, .07, k) + bo(k2, .0, .07, k), 0., 1.) * .8); }
   else if (st == 9) { c = mix(c, vive(h1(g * 2.3 + 1.)) * 1.15 + .03, .5); float fe = bo(x, .3, .7, w.x) * bo(v, .45, 2.3, w.y), ca = bo(x, .23, .77, w.x) * bo(v, .3, 2.65, w.y); c *= .92 + .12 * h2(floor(vec2(u * 6., v * 3.5))); c = mix(c, vec3(.74,.70,.60), ca * step(.5, w.x + .5)); c = mix(c, mix(vec3(.07,.10,.14), vec3(.45,.58,.70), .35 + .4 * h2(vec2(col, g))), fe); }
+  ${ORIENT}
   else { float r = floor(vP.y / .55), q = (abs(vP.x) + abs(vP.z)) * .55 + mod(r, 2.) * .5, k = clamp(fwidth(vP.y) / .55, .02, .5); c *= (.93 + .14 * h2(vec2(floor(q), r)) * (1. - k)) * (1. - .2 * bo(fract(vP.y / .55), .0, .07, k)); }
   if (st == 0 || st == 1 || st == 2 || st == 8 || st == 9) { }
   diffuseColor.rgb = c; }`;

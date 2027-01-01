@@ -166,6 +166,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
 | Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
 | The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
+
 | There is so much left to improve: look carefully, work in parallel with several sessions, on a schedule, without stopping (1 January 2027) | In progress: the queue is in [coordonner](roles/coordonner.md), four sessions at a time |
 | First-person view on foot and in the car, and a way to change view (1 January 2027) | In the city: done the same day by another session (`#vue` button: from behind, through the eyes, free; in a car, at the wheel). In the village of the island: [D14](FAIT.md) |
 | The island and its village work like the city (Paris, Luxembourg): walk, drive, change view (1 January 2027) | [D14](FAIT.md) |
