@@ -32,9 +32,9 @@ Une tâche planifiée, dans la même session, une heure environ après le dernie
 
 ## La file du 1er janvier 2027
 Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les heures ; quatre sessions au plus, portées à sept le même jour à la demande de la personne qui l'a lancée (« lancer plus de sessions »), tant que la limite d'usage est loin. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
-- Au travail : B15 (`claude/ticket-b15`), B14 (`claude/ticket-b14`), GR60 (`claude/ticket-gr60`, attend une permission : l'accès à Wikimedia), la suite de K52 (`claude/ticket-k52-2`). Dans la ville, sur Fable, à la demande de l'auteur : Jardin d'Acclimatation, Berlin, Séville, Oslo (`claude/ticket-gr69-2`) ; Shanghai, Wenzhou (`claude/ticket-gr43-2`) ; GR71, rouler à gauche, puis Londres (`claude/ticket-gr71`). Tokyo après GR71.
-- Réunis : C1, C2, C3, B5, B12, les monuments de K52, D14, D27, La Défense, Rome, Pékin, GR40, GR45.
-- Ensuite, dans cet ordre, une à la fois quand une place se libère : GR61, GR56 (quand la ville sera moins occupée), E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies).
+- Au travail : B15 (`claude/ticket-b15`), B14 (`claude/ticket-b14`), GR61 (`claude/ticket-gr61`), GR60 (`claude/ticket-gr60`, attend une permission : l'accès à Wikimedia). Dans la ville, sur Fable, à la demande de l'auteur : Berlin, Séville, Oslo (`claude/ticket-gr69-2`) ; Shanghai, Wenzhou (`claude/ticket-gr43-2`) ; GR71, rouler à gauche, puis Londres (`claude/ticket-gr71`). Tokyo après GR71.
+- Réunis : C1, C2, C3, B5, B12, K52 (les monuments, puis Égypte, château, mythes, frise, village, habiter), D14, D27, La Défense, Rome, Pékin, le Jardin d'Acclimatation, GR40, GR45.
+- Ensuite, dans cet ordre, une à la fois quand une place se libère : la suite de K52 (des situations de CM2 au village et à habiter, puis les autres matières), E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies).
 - Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
 
 L'ordre des villes et de l'île, et ce qu'il faut voir avant de passer à l'étape suivante : `outils-jeux/tickets/PLAN-VILLES.md`.
