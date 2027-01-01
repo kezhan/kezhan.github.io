@@ -223,11 +223,12 @@ def batir(o):
         if surleau < .3 * P.area: continue
         rive = sorted(sol(x, z) for x, z in list(P.buffer(3).exterior.coords) if not any(e.contains(Point(x, z)) for e in creuse)) or [V.get('niveau', 0) + .5]
         sec = [v for v in rive if v > V.get('niveau', 0) + .8] or rive; y1 = max(sec[len(sec) // 2], V.get('niveau', 0) + .5); c = P.representative_point(); T = tuile(c.x, c.y); print('   bridge over the moat', [round(v) for v in c.coords[0]], 'banks', [round(v - base, 1) for v in rive[::max(1, len(rive) // 6)]], 'deck', round(y1 - base, 1))
-        murs(P, y1 - 3, y1, MARBRE, BLANC, y1 - 3, T, travee=2.4); plat(P, y1, MARBRE, (226, 222, 212), T, v=-1); pont(P.buffer(.6, join_style=2), y1); stats['ponts'] = stats.get('ponts', 0) + 1; t['c'] = 'pont-fait'      # so that fabriquer.py does not build its own arched bridge on top
+        murs(P, y1 - 3, y1, MARBRE, BLANC, y1 - 3, T, travee=2.4); plat(P, y1, MARBRE, (226, 222, 212), T, v=-1); n0 = len(ponts); pont(P.buffer(.6, join_style=2), y1); [q.update(rive=True) for q in ponts[n0:]]; stats['ponts'] = stats.get('ponts', 0) + 1; t['c'] = 'pont-fait'      # so that fabriquer.py does not build its own arched bridge on top
     print('  ', V['nom'], stats, len(ponts), 'decks')
     ponts.sort(key=lambda q: max(q['y']))      # the lowest first: where terraces stand one on another, sol.js then finds the one under the feet
     hauts = []      # what stands more than a step above its ground: a flat terrace whole, a stair from the place where it is that high
     for q in ponts:
+        if q.pop('rive', None): continue      # a bridge between two banks is entered from its ends: shutting the ground around it would put an invisible wall across the street
         c = q['P'].representative_point(); t = sol(c.x, c.y) - base + 1.5; y = q['y']
         if min(y) > t: hauts.append(q['P'])
         elif max(y) > t and y[0] != y[1]:

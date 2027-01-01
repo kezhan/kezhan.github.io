@@ -11,7 +11,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
-- [B12](tickets/B12.md) English, games 11: art, making, trades
 - [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
 - [B14](tickets/B14.md) English, games 13: the ten games other sessions held on 28 December
 - [B15](tickets/B15.md) English, the remaining shared pages
