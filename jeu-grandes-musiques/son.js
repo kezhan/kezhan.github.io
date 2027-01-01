@@ -63,10 +63,10 @@
   if (N) { module.exports = F; return; }
 
   /* ---------- la sortie ---------- */
-  var S = { muet: false }, ctx = null, maitre = null, voixFr = null, tampons = {}, ondes = {}, jeu = null, minuteur = 0;
+  var S = { muet: false, niveau: 0.84 }, ctx = null, maitre = null, voixFr = null, tampons = {}, ondes = {}, jeu = null, minuteur = 0;
   function table(c, dest) {      // une salle, et un limiteur doux au bout
     var e = c.createGain(), l = c.createDynamicsCompressor(), r = c.createConvolver(), p = c.createGain(), n = c.sampleRate * 1.3 | 0, b = c.createBuffer(2, n, c.sampleRate), k, i; for (k = 0; k < 2; k++) { var d = b.getChannelData(k), h = hasard(31 + k), y = 0; for (i = 0; i < n; i++) { y += 0.4 * (h() - y); d[i] = y * Math.pow(1 - i / n, 3); } }
-    r.buffer = b; p.gain.value = 0.16; l.threshold.value = -10; l.knee.value = 10; l.ratio.value = 12; l.attack.value = 0.004; l.release.value = 0.22; e.gain.value = 0.5; e.connect(l); e.connect(r); r.connect(p); p.connect(l); var f = c.createGain(); f.gain.value = 0.84; l.connect(f); f.connect(dest); return { e: e, f: f };
+    r.buffer = b; p.gain.value = 0.16; l.threshold.value = -10; l.knee.value = 10; l.ratio.value = 12; l.attack.value = 0.004; l.release.value = 0.22; e.gain.value = 0.5; e.connect(l); e.connect(r); r.connect(p); p.connect(l); var f = c.createGain(); f.gain.value = c === ctx ? S.niveau : 0.84; l.connect(f); f.connect(dest); return { e: e, f: f };
   }
   function tampon(c, t, m) { var k = t + '/' + m + '/' + c.sampleRate; if (!tampons[k]) { var d = F[t](c.sampleRate, m), b = c.createBuffer(1, d.length, c.sampleRate); b.getChannelData(0).set(d); tampons[k] = b; } return tampons[k]; }
   function onde(c, t) { var k = t; if (!ondes[k] || ondes[k].c !== c) { var h = TENUS[t].h, r = new Float32Array(h.length + 1), i = new Float32Array(h.length + 1); h.forEach(function (x, j) { i[j + 1] = x; }); ondes[k] = { c: c, o: c.createPeriodicWave(r, i) }; } return ondes[k].o; }
@@ -113,7 +113,7 @@
   // une note seule, pour le clavier
   S.note = function (timbre, m, d, v) { if (S.muet || !pret()) return; try { if (!S.libre) { S.libre = ctx.createGain(); S.libre.connect(maitre.e); } S.pose(ctx, S.libre, timbre, m, ctx.currentTime + 0.01, d || 0.6, v || 0.6); } catch (e) { /* sans son */ } };
   S.bruit = function (b) { var l = { oui: [[72, 0], [76, 0.08], [79, 0.16], [84, 0.24]], non: [[50, 0], [48, 0.12]], goutte: [[79, 0]] }[b]; if (S.muet || !l || !pret()) return; l.forEach(function (x) { S.pose(ctx, maitre.e, 'pizz', x[0], ctx.currentTime + 0.01 + x[1], 0.3, 0.3); }); };
-  S.preparer = function (P) { if (S.muet || !pret()) return; var l = []; P.voix.forEach(function (v) { if (F.FRAPPES.indexOf(v.timbre) >= 0) v.ev.forEach(function (e) { e.n.forEach(function (h) { l.push([v.timbre, h]); }); }); }); (function suite() { var t = performance.now(); while (l.length && performance.now() - t < 8) { var x = l.shift(); tampon(ctx, x[0], x[1]); } if (l.length) setTimeout(suite, 12); })(); };
+  S.preparer = function (P, fini) { if (S.muet || !pret()) { if (fini) fini(); return; } var l = []; P.voix.forEach(function (v) { if (F.FRAPPES.indexOf(v.timbre) >= 0) v.ev.forEach(function (e) { e.n.forEach(function (h) { l.push([v.timbre, h]); }); }); }); (function suite() { var t = performance.now(); while (l.length && performance.now() - t < 8) { var x = l.shift(); tampon(ctx, x[0], x[1]); } if (l.length) setTimeout(suite, 12); else if (fini) fini(); })(); };
   // tout le morceau d'un coup, pour l'analyse (outils/ecouter.js) : rend les deux canaux
   S.rendre = function (P, m, sr, a, b, seule) { a = a || 0; b = b === undefined ? P.fin : b; var dur = G.duree(m, a, b) + 2, c = new OfflineAudioContext(2, dur * sr | 0, sr), M = seule ? { e: c.createGain() } : table(c, c.destination); if (seule) { M.e.gain.value = 0.5; M.e.connect(c.destination); } var vo = ondes; ondes = {}; P.voix.forEach(function (v) { if (seule && seule !== v.id) return; v.ev.forEach(function (e) { if (e.t < a || e.t >= b) return; e.n.forEach(function (h) { S.pose(c, M.e, v.timbre, h, 0.05 + G.duree(m, a, Math.floor(e.t)) + (e.t % 1) * G.pas(m, e.t), G.tenue(m, e.t, e.d), Math.min(1, v.vol * G.force(m, e.t) * G.poids(m, e.t) / Math.pow(e.n.length, 0.35))); }); }); }); return c.startRendering().then(function (r) { ondes = vo; return r; }); };
 
@@ -122,8 +122,10 @@
   choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   S.dire = function (t) { S.taire(); if (S.muet || document.hidden || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voixFr) u.voice = voixFr; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } };
+  // plus ou moins fort, sans à-coup : la radio de la ville baisse quand quelqu'un parle
+  S.volume = function (v) { S.niveau = v; if (maitre && !S.muet) maitre.f.gain.setTargetAtTime(v, ctx.currentTime, 0.15); };
   // couper ou remettre pendant que ça joue : la musique ne perd pas sa place
-  S.couper = function (oui) { S.muet = oui; if (oui) { S.taire(); if (maitre) maitre.f.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } else { if (pret()) maitre.f.gain.setTargetAtTime(0.84, ctx.currentTime, 0.02); if (jeu && jeu.vif && VITE === 1) brancher(jeu); } };
+  S.couper = function (oui) { S.muet = oui; if (oui) { S.taire(); if (maitre) maitre.f.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } else { if (pret()) maitre.f.gain.setTargetAtTime(S.niveau, ctx.currentTime, 0.02); if (jeu && jeu.vif && VITE === 1) brancher(jeu); } };
   function partir() { S.taire(); var v = jeu && jeu.vif; S.stop(); if (v && S.auDepart) S.auDepart(); }
   window.addEventListener('pagehide', partir); document.addEventListener('visibilitychange', function () { if (document.hidden) partir(); });
   racine.Son = S;

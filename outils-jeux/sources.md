@@ -4207,3 +4207,10 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - Poets: birth and death years are uncertain in the sources (Luo Binwang about 619/640–684, Meng Haoran 689/691–740), so the game says « about so many years ago »; Luo Binwang at seven is a tradition, told as « on raconte ». The years of Li Shen and Wang Zhihuan were not found in the search of 1 January 2027.
 - The Stork Tower (鹳雀楼, Yongji): burnt in 1222, building works from December 1997, opened 26 September 2002, 73.9 m. https://en.wikipedia.org/wiki/Stork_Tower and https://m.thepaper.cn/baijiahao_17682258
 - Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
+
+## The radio of the city (`jeu-ville/radio.js`), 1 January 2027
+
+- Thirteen pieces come from `jeu-grandes-musiques` (notes, instruments, listening questions, sources: see its chapter). All in the public domain, all played by our own synthesiser.
+- The blues was written for the game, on the usual twelve-bar pattern (C C C C, F F C C, G F C G): it is not an old song, and the card says so. Level and length measured (no clipping, 69 seconds); nobody has listened to it yet.
+- Written from general knowledge, not looked up that day: the age of each style (baroque about 1600 to 1750, Mozart 1756 to 1791, romantic music in the 19th century, ragtime in the 1890s, the blues at the end of the 19th century in the south of the United States).
+- The monthly prices (10, 11 and 18 curios) are round numbers invented for the calculation, not those of a company.
