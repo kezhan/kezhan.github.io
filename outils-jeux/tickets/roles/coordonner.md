@@ -11,8 +11,8 @@ Départ : `pre-prod` ; arrivée : `claude/ticket-xx`. Sa consigne dit : lire REG
 ## Quand une session finit
 1. `bash outils-jeux/reunion/reunir.sh claude/ticket-xx`, puis `pre-prod` et `master` de même.
 2. `bash outils-jeux/reunion/controles.sh BASE` avec, en plus, les robots du jeu à quatre tailles ; `joueurs/outils/ton.js` si le jeu ou son accueil est nouveau ; `outils-jeux/archipel.js 1024x768`, seul, si les îles changent. Attendre la fin avant de publier : une commande coupée n'a rien prouvé.
-3. Regarder les captures. Relire les corrections de faits. Vérifier la licence de chaque image sur sa page.
-4. `bash outils-jeux/publier.sh` : le travail est dans `pre-prod`, rien n'est en ligne.
+3. Regarder les captures. Relire les corrections de faits. Vérifier la licence de chaque image sur sa page. Pour une ville : son arrivée, à 1180x820 et 390x844, le monument entier.
+4. Juste avant : `python3 outils-jeux/reunion/versions.py --corriger` (un fichier changé doit changer de numéro `?v=`, sinon un navigateur garde l'ancien), puis recontrôler. `bash outils-jeux/publier.sh` : le travail est dans `pre-prod`, rien n'est en ligne.
 5. Archiver la session. Dire à l'auteur, en quelques lignes, ce que l'enfant peut faire de nouveau et ce qui n'est pas vérifié.
 
 ## Le chemin vers le site
@@ -32,8 +32,8 @@ Une tâche planifiée, dans la même session, une heure environ après le dernie
 
 ## La file du 1er janvier 2027
 Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les heures ; quatre sessions au plus, portées à sept le même jour à la demande de la personne qui l'a lancée (« lancer plus de sessions »), tant que la limite d'usage est loin. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
-- Au travail : B15 (`claude/ticket-b15`), B14 (`claude/ticket-b14`), GR61 (`claude/ticket-gr61`), GR60 (`claude/ticket-gr60`, attend une permission : l'accès à Wikimedia). Dans la ville, sur Fable, à la demande de l'auteur : Berlin, Séville, Oslo (`claude/ticket-gr69-2`) ; Shanghai, Wenzhou (`claude/ticket-gr43-2`) ; GR71, rouler à gauche, puis Londres (`claude/ticket-gr71`). Tokyo après GR71.
-- Réunis : C1, C2, C3, B5, B12, K52 (les monuments, puis Égypte, château, mythes, frise, village, habiter), D14, D27, La Défense, Rome, Pékin, le Jardin d'Acclimatation, GR40, GR45.
+- Au travail : B15, deuxième partie (`claude/ticket-b15-2` : univers, idées, questions, objets), B14 (`claude/ticket-b14` : reste « pays »), GR61 (`claude/ticket-gr61`), GR60 (`claude/ticket-gr60`, attend une permission : l'accès à Wikimedia). Dans la ville, sur Fable, à la demande de l'auteur : Séville, Oslo (`claude/ticket-gr69-2`) ; Wenzhou (`claude/ticket-gr43-2`) ; Tokyo (`claude/ticket-gr43-tokyo`).
+- Réunis : C1, C2, C3, B5, B12, K52 (les monuments, puis Égypte, château, mythes, frise, village, habiter), D14, D27, La Défense, Rome, Pékin, le Jardin d'Acclimatation, GR40, GR45, Berlin, Shanghai, GR71 et Londres, B15 (première partie), B14 (huit jeux), GR67 (une salle par métier).
 - Ensuite, dans cet ordre, une à la fois quand une place se libère : la suite de K52 (des situations de CM2 au village et à habiter, puis les autres matières), E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies).
 - Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
 
