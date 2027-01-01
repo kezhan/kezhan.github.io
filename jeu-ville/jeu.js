@@ -4,7 +4,7 @@ import { voyage } from './voyage.js?v=1'; import { VILLES, autre as suivante } f
 import { police } from './police.js?v=1'; import { cockpit } from './volant.js?v=1';
 import { THREE, V, borne, toile } from '../joueurs/promenade3d.js';
 import { nouveauRendu } from '../joueurs/perso3d.js';
-import { monde, voiture } from './monde.js?v=8';
+import { monde, voiture } from './monde.js?v=9';
 import { couleur } from './regles.js?v=1';
 import { moment, SAUT, DUREE } from './heure.js?v=2';
 import { salle } from './salle.js?v=1';

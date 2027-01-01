@@ -166,3 +166,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
 | Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
 | The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
+| Several cities to choose from in the open city; one may begin with the famous monuments; it must be truly interesting. To the east: Beijing, Shanghai, Tokyo, Wenzhou (1 January) | Beijing done (Forbidden City, Tian’anmen, lanes): [GR43](GR43.md); Shanghai, Tokyo, Wenzhou not begun. The map where one chooses: GR69 |
