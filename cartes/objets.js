@@ -8,12 +8,12 @@ import algebre from './objets/algebre.js?v=13';
 import moteur from './objets/moteur.js?v=13';
 import lumiere from './objets/lumiere.js?v=13';
 import loin from './objets/loin.js?v=13';
-import ecrire from './objets/ecrire.js?v=13';
+import ecrire from './objets/ecrire.js?v=14';
 import petit from './objets/petit.js?v=13';
-import orienter from './objets/orienter.js?v=13';
+import orienter from './objets/orienter.js?v=14';
 import naviguer from './objets/naviguer.js?v=13';
 import musique from './objets/musique.js?v=13';
-import voler from './objets/voler.js?v=13';
+import voler from './objets/voler.js?v=14';
 import rouler from './objets/rouler.js?v=13';
 const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin, ...petit, ...orienter, ...naviguer, ...musique, ...voler, ...rouler, ...ecrire }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
 let S = null, pret = false, tour = 0;
@@ -33,6 +33,7 @@ const fermer = () => { tour++; if (S) { S.fermer(); S = null; } A.taire(); };
 function accueil() {
   fermer(); zone.className = 'obj collection';
   zone.innerHTML = L.map(l => '<section><h2>' + T(l.nom) + '</h2>' + (l.note ? '<p class="note">' + T(l.note) + '</p>' : '') + '<div class="lignee">' + TOUS.filter(e => e.ligne === l).map(e => '<button type="button" data-id="' + e.id + '" aria-label="' + T(e.nom) + '">' + carte(e, !trouve(e.id)) + '</button>').join('') + '</div></section>').join('');
+  if (Joueurs.boutonLangue) { const d = document.createElement('div'); d.className = 'langues'; d.append(Joueurs.boutonLangue()); A.un('section', zone).prepend(d); }
   A.tous('.lignee button', zone).forEach(b => { b.onclick = () => aller(b.dataset.id); });
   A.ecran('Les objets. Touche une carte pour essayer l’objet.');
 }
