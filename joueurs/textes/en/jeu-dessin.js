@@ -546,7 +546,7 @@ Langues.textes('en', 'jeu-dessin', {
   "Choisis un des deux pots de peinture, en bas.": "Choose one of the two paint pots, at the bottom.",
   "Cette couleur est foncée : la montagne aurait l’air toute proche. L’air entre elle et nous la fait paraître plus pâle.": "This colour is dark: the mountain would look very close. The air between it and us makes it look paler.",
   "Oui : plus c’est loin, plus la couleur paraît pâle.": "Yes: the further away it is, the paler the colour looks.",
-  "Au milieu, une colline ronde. Elle passe devant les montagnes : elle cache leur pied.": "In the middle, a round hill. It goes in front of the mountains: it hides their feet.",
+  "Au milieu, une colline ronde. Elle passe devant les montagnes : elle cache leur pied.": "In the middle, a round hill. It goes in front of the mountains: it hides the bottom of them.",
   "Sur la colline, une maison lointaine : toute petite !": "On the hill, a faraway house: really tiny!",
   "Au premier plan, l’herbe tout près de nous : une grande vague douce.": "In the foreground, the grass close to us: a big gentle wave.",
   "Et un arbre tout proche : il est grand et il cache un bout du paysage.": "And a tree very close: it’s big and it hides a bit of the landscape.",
