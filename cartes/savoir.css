@@ -197,3 +197,5 @@ img.tresor { object-fit: contain; border-radius: 10px; background: #fff6e0; } .m
 @media (max-height: 460px) { .mon-objet { min-height: 44px; } }
 .rang-choix:has(.autre-objet) .choix-carte b { white-space: normal; line-height: 1.05; }
 .tete-defi { display: flex; align-items: center; justify-content: center; gap: 18px; }
+/* téléphone debout : les deux boutons et le drapeau tiennent sur une ligne */
+@media (max-width: 420px) { .prepa .pied { gap: 8px; } .prepa .pied .gros { padding-left: 14px; padding-right: 14px; font-size: 18px; } }
