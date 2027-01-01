@@ -1,6 +1,7 @@
 /* The cities of Curiopolis. To add one: its small file villes/ID.js (copy defense.js), and its two lines here. A city is shown as soon as it is here: add it only when its files are in villes/ and checked.
  * The game, the map where one chooses, the tools (node) all read this list. How to build the files of a city: outils-jeux/tickets/GR43.md.
  * One entry: nom, pays, iso (country, two letters: road rules, emergency numbers), langues (spoken there, the first one first), gauche (true where one drives on the left), centre [latitude, longitude] of the 3D map (the same as in outils/villes.json),
+ *   regard [latitude, longitude] of what one sees first on arrival,
  *   dit (a few words under the name), hop (said when one arrives), drapeau [viewBox, svg], dessin (its famous monument, svg 64 × 64), portail (where its portal leads when there are only two cities),
  *   and, for a city that came after Paris and Luxembourg: monuments, loin (monuments.js), panneaux (histoire.js), rues (histoires-rues.js), credit. */
 import luxembourg from './luxembourg.js';

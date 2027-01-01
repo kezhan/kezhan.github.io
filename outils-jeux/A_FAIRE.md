@@ -45,8 +45,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [X3](tickets/X3.md) Vidéos de Khan Academy
-- [C2](tickets/C2.md) Abeilles : série difficile
-- [C3](tickets/C3.md) Sentier : série difficile
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E3](tickets/E3.md) La voix du système
@@ -55,8 +53,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR71](tickets/GR71.md) Open city: drive on the left (London, Tokyo)
+- [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
+- [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
+- [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
+
 - [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
-- [C7](tickets/C7.md) Weather game: the small phone held sideways
+
+- [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
@@ -85,10 +89,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR54](tickets/GR54.md) Open city: say how much faster than life the game goes
 - [GR43](tickets/GR43.md) Open city: more great cities of the world
 - [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
-- [GR45](tickets/GR45.md) Open city: something new every day
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
 - [GR47](tickets/GR47.md) Open city: hide the other games in real life
-- [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde

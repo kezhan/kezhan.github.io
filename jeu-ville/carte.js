@@ -1,6 +1,6 @@
 /* The large map: a real one, to pull with a finger, from one street to the whole city. Themes to choose; one touches a place, reads, and goes there.
  * carte(o) → { ouvrir(), fermer() } ; o: { $, tr, ville(): the city, raster(): one dot a metre, pos, cap(), points(): [{ g: theme, x, z, nom, c, i: drawing, texte, f }], aller(p, bus), visiter(url), couleurRue, garder, M } */
-import { MONUMENTS as M0, LOIN as L0 } from './monuments.js?v=1'; import { VILLES, metres as metres0 } from './villes/liste.js?v=1';
+import { MONUMENTS as M0, LOIN as L0 } from './monuments.js?v=1'; import { VILLES, metres as metres0 } from './villes/liste.js?v=3';
 const { min, max, abs, hypot, PI, round, atan2, cos, sin, floor, sqrt } = Math, MONUMENTS = new Proxy(M0, { get: (o, k) => o[k] || (VILLES[k] || {}).monuments || [] }), LOIN = new Proxy(L0, { get: (o, k) => o[k] || (VILLES[k] || {}).loin || [] });      // a city that came later holds its monuments in its own file, villes/ID.js
 export const THEMES = [['tout', 'Tout', '#1d2340'], ['monuments', 'Monuments', '#8a5a12'], ['histoires', 'Histoires', '#6b4630'], ['rues', 'Noms des rues', '#17458f'], ['tables', 'Restaurants', '#a8452a'], ['boutiques', 'Boutiques', '#c43b7a'], ['jeux', 'Jeux', '#3f78cf'], ['dehors', 'Jouer dehors', '#2f8f5b'], ['maisons', 'Maisons des jeux', '#7657c4'], ['voitures', 'Voitures', '#1456a6']];
 const DIR = ['le nord', 'le nord-est', 'l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest'];

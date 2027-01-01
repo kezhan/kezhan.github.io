@@ -10,10 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="modulepreload" href="../jeu-3d-globe/moteur/three.min.js">
 <link rel="modulepreload" href="jeu.js">
 <link rel="modulepreload" href="monde.js">
+<link rel="modulepreload" href="grands.js">
+<link rel="modulepreload" href="enquetes.js">
+<link rel="modulepreload" href="releves.js">
 <link rel="preload" href="modeles/ruche.entree.glb.gz" as="fetch" crossorigin>
 </head>
 <body data-ecran="charge">
@@ -51,6 +54,7 @@
         <b>7 ans</b><span class="quoi">Je perce les secrets de la ruche</span>
       </button>
     </div>
+    <button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l17 10v20L24 44 7 34V14z" fill="none"/><path d="M24 24V13M24 24l10 6" fill="none"/></svg><span>Les grandes enquêtes</span></button>
   </section>
 
   <section id="rayon" class="panneau" hidden>
@@ -58,7 +62,7 @@
     <h2>Le rayon des <span>missions</span></h2>
     <div id="rAlveoles"></div>
     <p class="histoire" id="rTexte"></p>
-    <div class="choix"><button type="button" id="rAge">Changer d’âge</button></div>
+    <div class="choix"><button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l17 10v20L24 44 7 34V14z" fill="none"/><path d="M24 24V13M24 24l10 6" fill="none"/></svg><span>Les grandes enquêtes</span></button><button type="button" id="rAge">Changer d’âge</button></div>
     <details id="rSavoir" hidden><summary>Ce que je sais déjà</summary><ul id="rFaits"></ul></details>
   </section>
 
@@ -92,6 +96,29 @@
       <div id="dBoutons"></div>
     </div>
   </div>
+
+  <section id="enquetes" hidden>
+    <h2>Les grandes enquêtes</h2>
+    <p class="eqSur">Mesurer, compter, calculer comme un savant des abeilles.</p>
+    <div id="eqFamilles"></div>
+    <button type="button" id="eqMissions">Les missions de la ruche</button>
+  </section>
+
+  <section id="enquete" hidden>
+    <div id="eqMarques"></div>
+    <div id="eqPanneau">
+      <div id="eqTete"><h3 id="eqTitre"></h3><span id="eqPas" aria-hidden="true"></span></div>
+      <div id="eqCorps">
+        <p id="eqDit" aria-live="polite"></p>
+        <div id="eqLignes" hidden></div>
+        <div id="eqZone" hidden></div>
+        <p id="eqAide" role="status" hidden></p>
+        <div id="eqRep" hidden></div>
+        <button type="button" id="eqSuite" class="eqGros" hidden></button>
+      </div>
+      <div id="eqNiveau"><button type="button" id="eqMoins">Plus facile</button><span id="eqCrans" role="img"><i></i><i></i><i></i><i></i></span><button type="button" id="eqPlus">Plus difficile</button></div>
+    </div>
+  </section>
 
   <section id="bravo" class="fenetre" role="dialog" aria-modal="true" aria-labelledby="bTitre" hidden>
     <div class="carte">
@@ -141,6 +168,6 @@
 
 <script src="../cartes/paquet.js"></script>
 <script nomodule>document.getElementById('charge').hidden = true; document.getElementById('sansgl').hidden = false; document.body.setAttribute('data-ecran', 'sansgl');</script>
-<script type="module" src="jeu.js?v=3"></script>
+<script type="module" src="jeu.js?v=4"></script>
 </body>
 </html>

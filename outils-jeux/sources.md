@@ -222,6 +222,18 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
 | La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
 | Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
+| Grandes enquêtes : l’angle de la danse avec le haut est l’angle des fleurs avec le soleil ; la danse change quand le soleil tourne | confirmé | [Honey bee dance language, NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) ; [PMC43807](https://pmc.ncbi.nlm.nih.gov/articles/PMC43807) | extrait |
+| Une seconde de frétillement : environ 1 000 m | confirmé (à peu près ; cela varie) | [Dance language, université du Sussex](https://www.sussex.ac.uk/lasi/documents/pamphlet-dancelanguage-a4-1page-2011.pdf) ; [NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) | extrait |
+| Le premier et le dernier frétillement sont les moins réguliers ; on garde les quatre du milieu | confirmé | [Couvillon et autres, 2012, Virginia Tech](https://vtechworks.lib.vt.edu/items/241a9acb-71a7-44f3-a47f-35f7dcff9145) | extrait |
+| Une butineuse vole à environ 7 m par seconde | confirmé : 7,5 m/s à vide, 6,5 m/s chargée ; d’autres mesures vont de 4 à plus de 11 m/s | [Wenner 1963, BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=107550) | extrait |
+| Reine 16 jours, ouvrière 21, faux bourdon 24 ; alvéole fermée vers le 9ᵉ jour | confirmé | [Bee biology, SARE](https://projects.sare.org/wp-content/uploads/BeeBiology.pdf) ; [Queen development, Penn State](https://extension.psu.edu/an-introduction-to-queen-honey-bee-development) | extrait |
+| Le faux bourdon n’a qu’une mère ; ses ancêtres suivent la suite de Fibonacci | confirmé, si tous les ancêtres sont différents : le jeu le dit | [Drone, Wikipedia](https://en.wikipedia.org/wiki/Drone_(bee)) ; [Springer 1972](https://www.springerprofessional.de/en/biological-illustrations-of-fibonacci-sequences/6734212) | extrait |
+| Le miel est fermé à environ un cinquième d’eau ; l’eau part quand les abeilles ventilent | confirmé | [FAO](https://www.fao.org/4/y5110e/y5110e05.htm) ; [NC State News](https://news.ncsu.edu/2013/06/how-do-bees-make-honey) | extrait |
+| Le nectar contient de 20 à 60 % de sucre | confirmé | [Scientific Reports 2022](https://www.nature.com/articles/s41598-022-20626-5.pdf) | extrait |
+| Le couvain est gardé entre 33 et 36 °C, par les muscles des ailes | confirmé ; les mesures du jeu sont des exemples, il le dit | [PMC5971834](https://pmc.ncbi.nlm.nih.gov/articles/PMC5971834) ; [PeerJ 4801](https://peerj.com/articles/4801) | extrait |
+| Des bourdons raccourcissent leur tour de 80 %, sans essayer tous les ordres | confirmé | [PLoS Biology 2012](https://journals.plos.org/plosbiology/article/info:doi/10.1371/journal.pbio.1001392) | extrait |
+| Karl von Frisch, il y a plus de cent ans : la carte bleue parmi des grises | confirmé ; les nombres d’abeilles du jeu sont un exemple, il le dit | [Scientific American](https://www.scientificamerican.com/blog/not-bad-science/inside-the-wonderful-world-of-bee-cognition-how-it-all-began/) ; [CSIRO, RS15006](https://publish.csiro.au/rs/RS15006) | extrait |
+| L’hexagone : le moins de mur pour la même surface, prouvé par Thomas Hales en 1999 | confirmé | [The honeycomb conjecture, arXiv](https://arxiv.org/abs/math/9906042) | extrait |
 
 ## jeu-3d-chateau
 
@@ -4213,6 +4225,10 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
 
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
 ## Curiopolis : la carte où l’on choisit sa ville (`jeu-ville/choix.js`, `jeu-ville/villes/` ; tickets GR69, GR43)
 - **Les terres** (`villes/terres.js`) : contours des pays de Natural Earth (domaine public), repris de `jeu-zoom/cartes.js` et allégés par `jeu-ville/outils/terres.mjs` (un point tous les 0,35 degré environ, rien de plus petit qu’un degré).
 - **Les drapeaux** : ceux de `jeu-pays/drapeaux.js` (github.com/hampusborgos/country-flags, d’après Wikimedia Commons, domaine public).
@@ -4290,6 +4306,9 @@ Pages lues en entier cette fois (outil de lecture), et non en extraits.
 - The Stork Tower (鹳雀楼, Yongji): burnt in 1222, building works from December 1997, opened 26 September 2002, 73.9 m. https://en.wikipedia.org/wiki/Stork_Tower and https://m.thepaper.cn/baijiahao_17682258
 - Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
 
+### La mission de La Défense (`def-mission`, la hauteur d’une tour par ses étages ; 1er janvier 2027)
+Les étages et les hauteurs sont **ceux de la carte** (© OpenStreetMap contributors, par Overture Maps 2026-12-16.0, champs `num_floors` et `height`), et le jeu dit « la plaque dit » ou « la carte dit » : tour Trinity 33 étages et 151 m, tour Légende 41 étages et 165 m, tour Atlantique 27 étages et 106 m. Une seule source, non recoupée. « Un étage fait environ 4 mètres » est une moyenne arrondie de ces mêmes nombres (4,6 ; 4,0 ; 3,9 m) ; le résultat est toujours dit « environ ». Les plaques au pied des tours sont inventées pour le jeu. La Grande Arche, 110 m : page Arche de la Défense, plus haut.
+
 ## Curiopolis : Rome (`jeu-ville/villes/rome.js`, ticket GR69, 1er janvier 2027)
 Six pages de Wikipédia en français ont été **lues en entier** ce jour-là (texte complet, par un outil de lecture) : [Colisée](https://fr.wikipedia.org/wiki/Colis%C3%A9e), [Forum romain](https://fr.wikipedia.org/wiki/Forum_Romain), [Arc de Constantin](https://fr.wikipedia.org/wiki/Arc_de_Constantin), [Arc de Titus](https://fr.wikipedia.org/wiki/Arc_de_Titus), [Colonne Trajane](https://fr.wikipedia.org/wiki/Colonne_Trajane), [Monument à Victor-Emmanuel II](https://fr.wikipedia.org/wiki/Monument_%C3%A0_Victor-Emmanuel_II). Une seule source par fait : rien n’a été recoupé ailleurs.
 
@@ -4310,7 +4329,10 @@ Six pages de Wikipédia en français ont été **lues en entier** ce jour-là (t
 
 - **La carte** : © OpenStreetMap contributors, licence ODbL, par [Overture Maps](https://overturemaps.org/), lue par `outils-jeux/lieux/extraire.py` ; le crédit est écrit sous la rue. **Le relief** : [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - **Arrangé, fait par nous** (`jeu-ville/outils/fabriquer.py`) : le Colisée est calculé sur son contour vrai : un anneau d’arcades de trois étages, l’attique en plus sur les 31 arches les plus au nord (sur 80), les gradins en pente jusqu’à l’arène (86 m sur 54, mur de 4,5 m : page Colisée). Les hauteurs de chaque étage (10,5 ; 11,8 ; 11,7 ; 14 m) sont **choisies par nous** pour arriver à 48 m ; seules les arches (4,20 m de large, 7,05 m de haut en bas, 6,45 m aux étages) viennent de la page. Le mur intérieur du côté sud est dessiné à 34 m : ce n’est pas une mesure, le jeu ne le dit pas. Les trois arcs ont leurs passages vrais pour Constantin et Titus ; ceux de l’arc de Septime Sévère et sa hauteur sont **estimés** (le jeu n’en dit rien). La colonne Trajane est un fût lisse de 40 m, sans sa frise. Trois temples ont leurs colonnes (temple d’Antonin et Faustine, temple de Portunus, temple rond d’Hercule Vainqueur) : une base, une salle de pierre, des colonnes **tout autour, une tous les 3 m environ, leur nombre n’est pas le vrai**, et la hauteur du premier (17 m) est estimée ; le jeu n’en dit rien. Les autres ruines du Forum (temple de Saturne, des Dioscures…) ne sont pas sur la carte comme bâtiments : elles ne sont pas dessinées. Le niveau du Tibre est le sol le plus bas que voient les tuiles de relief (12 m). Les façades et les toits de tuiles sont des dessins répétés, aux couleurs choisies par nous.
+- **La mission de Rome** (`rom-mission`, lire un nombre romain) : les entrées numérotées, les billets en morceaux de poterie numérotés et les arches XXIII à LIV viennent de la page Colisée (« Les spectateurs recevaient des billets sous forme de fragments de poterie numérotés ») ; le billet du joueur et son numéro sont **imaginés**, et la question commence par « Imagine ». La valeur des chiffres (I, V, X, L, le petit chiffre devant qui se retire) est de l’arithmétique, sans source.
 - **Le code de la route** : en voiture, les questions sont celles du code français ; à Rome, leur titre ne dit plus « En France ». **Des sens uniques arrangés** : une ville coupée dans un cadre perd le tour de beaucoup de ses sens uniques, et la voiture restait enfermée dans quelques rues. `jeu-ville/outils/code-route.mjs` rend donc à double sens le moins possible de rues à sens unique (19 à Rome, 25 à La Défense, les plus courtes d’abord) pour que l’on puisse aller partout et revenir. Dans ces rues, le jeu ne montre pas le sens vrai. Les règles propres à l’Italie ne sont pas dans le jeu.
+
+
 
 ## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
 Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
@@ -4322,3 +4344,45 @@ Un nombre inventé pour compter commence par « Imagine » dans la question : le
 - The blues was written for the game, on the usual twelve-bar pattern (C C C C, F F C C, G F C G): it is not an old song, and the card says so. Level and length measured (no clipping, 69 seconds); nobody has listened to it yet.
 - Written from general knowledge, not looked up that day: the age of each style (baroque about 1600 to 1750, Mozart 1756 to 1791, romantic music in the 19th century, ragtime in the 1890s, the blues at the end of the 19th century in the south of the United States).
 - The monthly prices (10, 11 and 18 curios) are round numbers invented for the calculation, not those of a company.
+
+## The stories of the passers-by (`jeu-ville/histoires.js`; ticket GR40, 1 January 2027)
+
+No page could be opened in full from this session. What is new comes from **extracts returned by the search**; the rest is taken from files of this repository that already carry their source.
+
+- **Already in the repository, reused as written there**: the Pont Neuf, finished in 1607, the oldest bridge of Paris still standing; place Dauphine, named by Henri IV after the dauphin born in 1601, later Louis XIII (`jeu-ville/histoires-rues.js`, sources above under the street names of Paris) ; Notre-Dame, first stone 1163, fire of 2019, reopened in December 2024 (`jeu-ville/monuments.js`) ; the Knuedler, from the knotted cord of the Franciscan monks whose convent stood there ; the grand-ducal palace, built about 1573, first the town hall, home of the grand-ducal family since 1890 ; the Gëlle Fra, "the golden lady" ; "Moien" (`jeu-ville/histoires-rues.js`, `jeu-ville/monuments.js`, `jeu-ville/cachees.js`, and their sections above). The Luxembourgish word is written on a slate and never said by the device voice.
+- **The sun at midday is in the south** (north of the tropic of Cancer, which covers Paris and Luxembourg): search extracts from timeanddate.com ("solar noon") and Wikipedia, "Noon". The game says "chez nous, à midi", never "everywhere".
+- **A tiny hole in an inner tube is found under water, by the bubbles**: search extracts from rei.com (how to fix a flat bike tyre) and instructables.com. The order in the game (take the tyre off, find the hole, stick the patch, pump) is the one of these pages, simplified: roughening the tube and waiting for the glue are left out.
+- **Arithmetic and map reading** (change, scale of one centimetre for one hundred metres, years between two dates counted from 2027, compass points on a map with north at the top): computed, checked by hand. The distances said in the stories are round figures, not measured on the ground: "about".
+- **Imagined, and said so where it could mislead**: every person (the bookseller, the gentleman with the atlas, Léo and his cat, the granny, the stallholder, the visitor from Italy, Mia, the repair man) ; the market on place Guillaume II in this story (a note on the last card says the market is made up and the square is real) ; the prices in curios.
+
+## Rain, the wet road and the rainbow (`jeu-ville/pluie.js`; ticket GR40, 1 January 2027)
+
+Search extracts only, no page opened in full.
+
+- **Braking on a wet road takes at least twice the distance**: The Highway Code (United Kingdom), rule 126, "in wet weather, stopping distances will be at least double those required for stopping on dry roads" ; a table of the Queensland government (Australia) gives longer figures in the wet at every speed. In the game the car slows down half as fast once the road is wet, so the distance doubles ; the sentence says "au moins deux fois", with no figure in metres.
+- **The rainbow** is a circle of about 42 degrees around the point opposite the sun (red outside, violet inside, 40 to 42 degrees), so it is seen with the sun behind one's back, and only when the sun is lower than about 42 degrees above the horizon: World Meteorological Organization, International Cloud Atlas ("rainbow") ; US National Weather Service (weather.gov, "rainbows") ; atoptics.co.uk. The game draws the band between 40.2 and 42.6 degrees around the point opposite its own sun, and draws none when its sun stands higher than 41 degrees: at midday, no rainbow.
+- **Imagined**: how often it rains (a shower of one to two minutes every few minutes of play), how fast the road dries, who carries an umbrella.
+
+## Something new every day (`jeu-ville/surprises.js`; ticket GR45, 1 January 2027)
+
+Nothing here is taken from a source, because nothing here is a fact about the world: the five surprises (a busker, something carried off by the wind, a market day, a balloon seller, a traveller) are **made up**, and what they ask is true by construction. The tune is drawn from the date, then counted and compared by the program (how many notes, higher or lower, up or down, faster or slower) ; the prices, the change, the balloons are computed ; the day of the week is the real one of the device. The market card says that the market is made up and the square is real. No melody is copied from anywhere: three to five notes on a five-note scale, picked by the date.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
+
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
+## Le sentier : les enquêtes de la forêt (`jeu-3d-sentier/foret.html`, ticket C3, 1er janvier 2027)
+
+Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'est donc présenté à l'enfant comme un fait mesuré ou daté. Ce qui est dit vient de trois endroits.
+
+- **Calcul ou géométrie, refait par `verifier.js` à partir de la scène** : pas et intervalles, caps et demi-tours, croisement de deux directions, produits de choix, courbes de niveau de la colline dessinée, pentes, triangles de même forme, tour = pi × largeur (3,14 est un arrondi), suite où chaque nombre est la somme des deux d'avant.
+- **Règles du jeu, annoncées comme telles** : 1 h pour 300 m de montée, 1 h pour 4 km, le plus long des deux temps plus la moitié du plus court ; la pente permise par le garde ; les centimètres que prend un tronc par an (« dans cette forêt » ; « ailleurs, les arbres peuvent grossir plus vite ou moins vite »). En vrai, ces nombres varient : ne pas les citer ailleurs.
+- **Connaissance générale, lue seulement dans des extraits de recherche, à relire en entier** : la croix du bûcheron (déjà notée plus haut dans ce fichier) ; un arbre des régions à saisons ajoute en général un anneau par an, sous l'écorce, et deux bois d'une même forêt se datent en superposant leurs largeurs (le jeu ne parle que de ses deux bois à lui) ; les écailles d'une pomme de pin dessinent des spirales dans les deux sens, souvent 5 et 8 ou 8 et 13 (le jeu ne l'affirme que de la pomme de pin dessinée, et fait compter une vraie).
+- Inventés : la forêt, sa carte, ses altitudes, la cabane et les années de ses bois.

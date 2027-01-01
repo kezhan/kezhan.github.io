@@ -171,13 +171,15 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | First-person view on foot and in the car, and a way to change view (1 January 2027) | In the city: done the same day by another session (`#vue` button: from behind, through the eyes, free; in a car, at the wheel). In the village of the island: [D14](FAIT.md) |
 | The island and its village work like the city (Paris, Luxembourg): walk, drive, change view (1 January 2027) | [D14](FAIT.md) |
 | La Défense (1 January 2027) | Exists in `jeu-3d-tour`, not in the city: [GR69](GR69.md), understood as the business district |
-| It must be truly interesting: take the best of what the great open-city games offer; more sessions (1 January 2027) | [GR40](GR40.md), [GR45](GR45.md), [GR56](GR56.md). Ideas only: never a name, an image, a sound or a character from those games, and nothing violent |
+| It must be truly interesting: take the best of what the great open-city games offer; more sessions (1 January 2027) | [GR40](FAIT.md), [GR45](FAIT.md), [GR56](GR56.md). Ideas only: never a name, an image, a sound or a character from those games, and nothing violent |
 | Several cities to choose from: Luxembourg, Paris, La Défense, Rome, Oslo, Seville, Beijing, Shanghai, Wenzhou, London, Berlin, Tokyo; one may begin with the famous monuments (1 January 2027) | [GR43](GR43.md) and [GR69](GR69.md), two sessions: the west with the city chooser, and the east |
 | Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |
 | The Jardin d'Acclimatation too (1 January 2027) | [GR69](GR69.md), after La Défense |
 | Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](GR67.md) |
-| The great open-city games are only a reference for the style of play; the goal is to learn (1 January 2027) | Rule for [GR40](GR40.md), [GR43](GR43.md) and [D14](FAIT.md): choose first what the child learns, then build the mission so that it is needed to succeed |
+| The great open-city games are only a reference for the style of play; the goal is to learn (1 January 2027) | Rule for [GR40](FAIT.md), [GR43](GR43.md) and [D14](FAIT.md): choose first what the child learns, then build the mission so that it is needed to succeed |
 | « Planifie bien » (1 January 2027) | [PLAN-VILLES.md](PLAN-VILLES.md): what each city teaches, the order, the gates, who touches what |
-| No cars that drive over each other (1 January 2027) | Open city, traffic: measured and fixed in `jeu-ville/autos.js` by the coordinating session, see [GR40](GR40.md) |
+| No cars that drive over each other (1 January 2027) | Open city, traffic: measured and fixed in `jeu-ville/autos.js` by the coordinating session, see [GR40](FAIT.md) |
 
 | The island and its village must work like the open city: walk freely with the same stick, one button for the view (from behind, through the eyes, free), get into a car and drive it with the view from the wheel, « vraiment intéressant »; and the goal stays to learn: going somewhere leads to something to understand or to do (1 January, passed on by the coordinating session) | Done on the branch `claude/ticket-d14-2`, not yet in `pre-prod`: the stick, the three views, the baker's round in a van with the view from the wheel; [D27](FAIT.md) says what was not verified |
+
+| The open city truly interesting: stories given by passers-by, rain, a softer driving camera, then something new every day (1 January) | Done in `jeu-ville`: stories and phone (`histoires.js`, `missions.js`, `telephone.js`), rain and rainbow (`pluie.js`), driving camera, one surprise a day (`surprises.js`). What is left: [GR40](FAIT.md), [GR45](FAIT.md) |
