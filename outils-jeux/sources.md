@@ -335,6 +335,15 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Fennec : poils sous les pattes | confirmé | [National Zoo, Smithsonian](https://nationalzoo.si.edu/animals/fennec-fox) ; [National Geographic](https://www.nationalgeographic.com/animals/mammals/f/fennec-fox/) | extrait |
 | Dromadaire : deux rangs de cils contre le sable | confirmé | [Natural History Museum](https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html) | extrait |
 | Serpents : pas de paupières mobiles, une écaille transparente | confirmé pour les serpents, vipères comprises | [NOVA, PBS](https://www.pbs.org/wgbh/nova/article/frightened-snakes-and-their-blood-filled-spectacles) ; [CORDIS](https://cordis.europa.eu/article/id/436488-why-can-t-snakes-blink) | extrait |
+| Les grandes enquêtes : gnous de Tanzanie comptés sur des photos prises d’avion, un échantillon puis un calcul | confirmé | [recensement 2023, TAWIRI](https://www.tawiri.or.tz/wp-content/uploads/2024/04/Wildebeest-Census-2023-FinaL.pdf) ; [Université d’Oxford](https://www.ox.ac.uk/news/2025-09-10-ai-satellite-survey-challenges-long-standing-estimates-serengeti-wildebeest-numbers) | début du rapport, extrait |
+| Zèbres de Grévy du Kenya : 500 volontaires, deux jours de photos, chaque zèbre reconnu à ses rayures | confirmé | [Université de Princeton](https://www.princeton.edu/news/2016/09/15/bringing-people-together-scientists-save-zebra-species) | page |
+| Éléphant de savane adulte : 150 à 200 L d’eau par jour | confirmé (la part des jeunes est une règle du jeu) | [zoo de San Diego](https://ielc.libguides.com/sdzg/factsheets/african_elephant/diet) | page |
+| Le soir, les zèbres s’éloignent des mares de quelques kilomètres ; les lions, actifs la nuit, restent près de l’eau | confirmé | [Courbin et coll., 2018](https://ora.ox.ac.uk/objects/uuid:aa9c52f2-0ec9-4af9-b692-2a4e1dc2c761) | résumé |
+| Le lion court environ 38 % plus vite que le zèbre ; la proie s’échappe en tournant | confirmé (les vitesses en mètres par seconde sont des exemples, dit dans le jeu) | [Science News Explores](https://www.snexplores.org/article/tricky-turns-give-prey-chance-against-lions-and-cheetahs) | page |
+| Banquise arctique de septembre, 1979 à 2026 | confirmé, chiffres repris tels quels | [NSIDC, N_09_extent_v4.0.csv](https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_09_extent_v4.0.csv) ; [NASA](https://science.nasa.gov/earth/explore/earth-indicators/arctic-sea-ice-minimum-extent/) | fichier, page |
+| Thalès et la pyramide | « on raconte » | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Thales/) | extrait |
+| Une caravane : environ 4 km par heure | peu sûr, pris comme règle du calcul | [World History Encyclopedia](https://worldhistory.org/article/1344) | extrait |
+| Les visites à la mare, la taille des troupeaux, les pas du jaguar | exemples inventés | — | — |
 
 ## jeu-3d-volcan
 
