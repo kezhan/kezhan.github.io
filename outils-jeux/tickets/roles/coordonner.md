@@ -32,8 +32,8 @@ Une tâche planifiée, dans la même session, une heure environ après le dernie
 
 ## La file du 1er janvier 2027
 Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les heures ; quatre sessions au plus, portées à sept le même jour à la demande de la personne qui l'a lancée (« lancer plus de sessions »), tant que la limite d'usage est loin. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
-- Au travail : D14 (`claude/ticket-d14-2`), K52 (`claude/ticket-k52`), C2 (`claude/ticket-c2`, après C1, réuni), B5 puis le début de B12 (`claude/ticket-b5-2`). C7 : la session de coordination. Dans la ville, chacune dans ses propres fichiers : GR69 et l'ouest de GR43 (`claude/ticket-gr69`), l'est de GR43 (`claude/ticket-gr43`), GR40 puis GR45 (`claude/ticket-gr40`). D14, GR69, GR43 et GR40 tournent sur Fable, à sa demande.
-- Ensuite, dans cet ordre, une à la fois quand une place se libère : C3, GR56, E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
+- Au travail : D14 (`claude/ticket-d14-2`), K52 (`claude/ticket-k52`), C2 (`claude/ticket-c2`, après C1, réuni), C3 (`claude/ticket-c3`). Réunis : C1, B5 et le début de B12. Dans la ville, chacune dans ses propres fichiers : GR69 et l'ouest de GR43 (`claude/ticket-gr69`), l'est de GR43 (`claude/ticket-gr43`), GR40 puis GR45 (`claude/ticket-gr40`). D14, GR69, GR43 et GR40 tournent sur Fable, à sa demande.
+- Ensuite, dans cet ordre, une à la fois quand une place se libère : GR56, la suite de B12 (à partir de jeu-artistes), E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
 - Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
 
 L'ordre des villes et de l'île, et ce qu'il faut voir avant de passer à l'étape suivante : `outils-jeux/tickets/PLAN-VILLES.md`.
