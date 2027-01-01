@@ -1,0 +1,26 @@
+/* The gesture of each shop of the open city (jeu-ville/gestes.js) in English. */
+Langues.textes('en', 'gestes-ville', {
+  "Pétrir la pâte": "Knead the dough",
+  "Pétris les deux pâtes avec ton doigt. Une seule a de la levure. Regarde bien ce qui arrive ensuite.": "Knead both doughs with your finger. Only one has yeast in it. Watch what happens next.",
+  "La pâte avec la levure a gonflé : la levure est vivante, elle fait des bulles de gaz. L’autre, sans levure, reste plate.": "The dough with yeast has risen: yeast is alive, and it makes bubbles of gas. The other one, without yeast, stays flat.",
+  "Avec levure": "With yeast", "Sans levure": "No yeast",
+  "Peser les pommes": "Weigh the apples",
+  "Combien pèsent les pommes ? Pose des poids sur l’autre plateau avec ton doigt, jusqu’à ce que la balance soit bien droite.": "How heavy are the apples? Put weights on the other pan with your finger, until the scales are quite level.",
+  "La balance est droite : les pommes pèsent autant que tes poids. Additionne ce qui est écrit dessus !": "The scales are level: the apples are as heavy as your weights. Add up what is written on them!",
+  "Tourner le caillé": "Stir the curd",
+  "Grâce à la présure, le lait tiède a pris comme un flan. Tourne avec ton doigt dans la cuve, pour le couper en petits grains.": "Rennet has made the warm milk set, like a custard. Stir round the vat with your finger, to cut it into small grains.",
+  "Les grains blancs se serrent : c’est le fromage. Le reste, presque de l’eau, s’en va. Dix litres de lait donnent à peu près un kilo de fromage comme le comté.": "The white grains press together: that is the cheese. The rest, nearly all water, drains away. Ten litres of milk make about one kilo of a cheese like Comté.",
+  "Faire fondre le chocolat": "Melt the chocolate",
+  "Pose ton doigt sur un carré de chocolat, et ne bouge plus. Ton doigt est chaud !": "Put your finger on a square of chocolate, and keep still. Your finger is warm!",
+  "Le chocolat fond juste sous la température de ta bouche, et ton doigt est presque aussi chaud. Enlève ton doigt : le chocolat refroidit et durcit de nouveau.": "Chocolate melts just below the warmth of your mouth, and your finger is nearly as warm. Take your finger away: the chocolate cools and hardens again.",
+  "Trinquer": "Clink glasses",
+  "Fais trinquer les verres : glisse ton doigt d’un verre à un autre. Chaque verre doit toucher tous les autres, une seule fois.": "Make the glasses clink: slide your finger from one glass to another. Each glass must touch all the others, once only.",
+  "Six « ting » ! Chacun des 4 verres en touche 3, et chaque « ting » compte pour deux verres : 4 × 3 ÷ 2 = 6.": "Six clinks! Each of the 4 glasses touches 3 others, and each clink counts for two glasses: 4 × 3 ÷ 2 = 6.",
+  "Composer un repas": "Make up a meal",
+  "Compose des repas : glisse une entrée, à gauche, sur un plat, en haut. Combien de repas différents peux-tu faire ?": "Make up meals: slide a starter, on the left, onto a main dish, at the top. How many different meals can you make?",
+  "Six repas ! Chacune des 2 entrées va avec chacun des 3 plats : 2 × 3 = 6.": "Six meals! Each of the 2 starters goes with each of the 3 main dishes: 2 × 3 = 6.",
+  "LIVRE": "BOOK", "LIRE": "READ", "MOT": "WORD", "ENCRE": "PRINT",
+  "Saler les glaçons": "Salt the ice",
+  "La crème est dans le pot, au milieu des glaçons. Le thermomètre montre 0 degré. Secoue le sel au-dessus des glaçons avec ton doigt, et regarde le thermomètre.": "The cream is in the pot, in the middle of the ice. The thermometer shows 0 degrees. Shake the salt over the ice with your finger, and watch the thermometer.",
+  "Le sel fait fondre les glaçons, et fondre prend de la chaleur : le mélange descend jusqu’à −10 degrés, et la crème gèle !": "Salt makes the ice melt, and melting takes heat: the mix drops to −10 degrees, and the cream freezes!"
+}, { pareil: ["1 kg", "500 g", "10 L"] });
