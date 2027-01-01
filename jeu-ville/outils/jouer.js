@@ -139,6 +139,7 @@ const PARTIES = {
   async gauche(o) { await trafic(o, 'paris&cote=gauche', true); },      // GR71: Paris driven on the left, for the robot only (cote.js, ?cote=gauche): everything changes side, nothing else breaks
   async lecons3(o) { const j = await o(844, 390, true, 'paris&cote=gauche', 14); await j.p.evaluate(() => { window.GAUCHE = true; }); await lecons(j, ['feu', 'cedez', 'droite', 'sens', 'velo']); },
   async trafic8(o) { await trafic(o, 'shanghai'); },
+  async trafic9(o) { await trafic(o, 'tokyo', true); },      // Tokyo: everybody on the left
   async bac(o) {      // the ferry of Shanghai: nobody of the crowd stands on its lane ; the boat waits at the quay where one is ; one walks aboard, is carried over the river without falling in, is told so, and steps off on the other bank ; and back
     const { p, cap, ok } = await o(1180, 820, false, 'shanghai', 9); await p.waitForFunction(() => VILLE.foule, null, { timeout: 20000 }); await p.evaluate(() => VILLE.avance(8));
     const e = await p.evaluate(() => VILLE.bac.etat()[0]); ok(!!e, 'Shanghai n’a pas de bac'); if (!e) return;

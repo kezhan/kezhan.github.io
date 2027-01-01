@@ -1,7 +1,7 @@
 /* Tokyo: Asakusa. The gate with the great red lantern, the street of shops, the second gate, the pagoda of five storeys and the main hall of the temple Sensō-ji ; the river Sumida and its bridges ; on the other bank, the very tall broadcasting tower (its name is a trade mark: the game only says « la grande tour »).
  * Here one drives on the left (gauche: true ; the only reader is cote.js). Everything the game says about this city is here. Facts: outils-jeux/sources.md, « Curiopolis : Tokyo ». What is drawn by us (roofs, strokes of the signs) is said in outils/asakusa.py. */
 export default {
-  nom: 'Tokyo', pays: 'Japon', iso: 'jp', langues: ['ja'], gauche: true, centre: [35.71100, 139.80250], arrivee: [35.71078, 139.79627], regard: [35.71113, 139.79637],
+  nom: 'Tokyo', pays: 'Japon', iso: 'jp', langues: ['ja'], gauche: true, centre: [35.71100, 139.80250], arrivee: [35.71081, 139.79629], regard: [35.71113, 139.79637],
   dit: 'la lanterne rouge, la pagode et la très haute tour', hop: 'Hop ! Tokyo. Ici, bonjour se dit こんにちは : « konnichiwa ». Et les voitures roulent à gauche : avant de traverser, regarde d’abord à droite.', portail: 'paris', credit: 'Terrain Tiles',
   // drawn by us: a red disc on white (the disc: three fifths of the height, in the middle)
   drapeau: ['0 0 30 20', '<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>'],
@@ -33,7 +33,7 @@ export default {
     'tok-nom': { ou: [35.71080, 139.79617], t: 'La capitale de l’est', q: 'Tokyo s’écrit 東京. Que veut dire ce nom ?', c: ['La capitale de l’est', 'La ville des mille ponts', 'Le port du soleil'], ok: 0, r: 'La capitale de l’est. Avant 1868, la ville s’appelait Edo. Et Pékin, en Chine, s’écrit 北京 : « la capitale du nord ». Le second signe est le même !' }
   },
   // what this city teaches best: a few signs one can read (門 a gate, 川 a river), and why a tower with a pillar in its middle stands when the earth shakes. The mission is walked with the compass: no arrow is drawn (axe.js)
-  mission: { qui: 'galilee', nom: 'Galilée', fait: 'tokyo-pilier', depart: [35.71082, 139.79624],
+  mission: { qui: 'galilee', nom: 'Galilée', fait: 'tokyo-pilier', depart: [35.71078, 139.79622],
     dit: 'Regarde la grande lanterne : deux signes y sont écrits, 雷門. Celui du bas, 門, c’est une porte : on voit ses deux battants. Celui du haut, 雷, c’est le tonnerre. Viens, je t’emmène voir une tour qui danse quand la terre tremble. Pas de flèche : lis les signes, et regarde la boussole autour de la carte ronde. D’abord, passe sous la lanterne.', oui: 'Je passe sous la lanterne',
     etapes: [
       { ou: [35.71113, 139.79637], r: 5, titre: 'Passe sous la lanterne 雷門', faux: 'Pas par là ! Cherche la lanterne rouge et ses deux signes : 雷門.', la: 'Tu es juste sous la lanterne : elle pèse environ 700 kilos ! Continue tout droit vers le nord, entre les boutiques, jusqu’à la deuxième porte. Elle aussi est une 門.' },
