@@ -222,6 +222,18 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
 | La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
 | Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
+| Grandes enquêtes : l’angle de la danse avec le haut est l’angle des fleurs avec le soleil ; la danse change quand le soleil tourne | confirmé | [Honey bee dance language, NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) ; [PMC43807](https://pmc.ncbi.nlm.nih.gov/articles/PMC43807) | extrait |
+| Une seconde de frétillement : environ 1 000 m | confirmé (à peu près ; cela varie) | [Dance language, université du Sussex](https://www.sussex.ac.uk/lasi/documents/pamphlet-dancelanguage-a4-1page-2011.pdf) ; [NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) | extrait |
+| Le premier et le dernier frétillement sont les moins réguliers ; on garde les quatre du milieu | confirmé | [Couvillon et autres, 2012, Virginia Tech](https://vtechworks.lib.vt.edu/items/241a9acb-71a7-44f3-a47f-35f7dcff9145) | extrait |
+| Une butineuse vole à environ 7 m par seconde | confirmé : 7,5 m/s à vide, 6,5 m/s chargée ; d’autres mesures vont de 4 à plus de 11 m/s | [Wenner 1963, BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=107550) | extrait |
+| Reine 16 jours, ouvrière 21, faux bourdon 24 ; alvéole fermée vers le 9ᵉ jour | confirmé | [Bee biology, SARE](https://projects.sare.org/wp-content/uploads/BeeBiology.pdf) ; [Queen development, Penn State](https://extension.psu.edu/an-introduction-to-queen-honey-bee-development) | extrait |
+| Le faux bourdon n’a qu’une mère ; ses ancêtres suivent la suite de Fibonacci | confirmé, si tous les ancêtres sont différents : le jeu le dit | [Drone, Wikipedia](https://en.wikipedia.org/wiki/Drone_(bee)) ; [Springer 1972](https://www.springerprofessional.de/en/biological-illustrations-of-fibonacci-sequences/6734212) | extrait |
+| Le miel est fermé à environ un cinquième d’eau ; l’eau part quand les abeilles ventilent | confirmé | [FAO](https://www.fao.org/4/y5110e/y5110e05.htm) ; [NC State News](https://news.ncsu.edu/2013/06/how-do-bees-make-honey) | extrait |
+| Le nectar contient de 20 à 60 % de sucre | confirmé | [Scientific Reports 2022](https://www.nature.com/articles/s41598-022-20626-5.pdf) | extrait |
+| Le couvain est gardé entre 33 et 36 °C, par les muscles des ailes | confirmé ; les mesures du jeu sont des exemples, il le dit | [PMC5971834](https://pmc.ncbi.nlm.nih.gov/articles/PMC5971834) ; [PeerJ 4801](https://peerj.com/articles/4801) | extrait |
+| Des bourdons raccourcissent leur tour de 80 %, sans essayer tous les ordres | confirmé | [PLoS Biology 2012](https://journals.plos.org/plosbiology/article/info:doi/10.1371/journal.pbio.1001392) | extrait |
+| Karl von Frisch, il y a plus de cent ans : la carte bleue parmi des grises | confirmé ; les nombres d’abeilles du jeu sont un exemple, il le dit | [Scientific American](https://www.scientificamerican.com/blog/not-bad-science/inside-the-wonderful-world-of-bee-cognition-how-it-all-began/) ; [CSIRO, RS15006](https://publish.csiro.au/rs/RS15006) | extrait |
+| L’hexagone : le moins de mur pour la même surface, prouvé par Thomas Hales en 1999 | confirmé | [The honeycomb conjecture, arXiv](https://arxiv.org/abs/math/9906042) | extrait |
 
 ## jeu-3d-chateau
 
@@ -3872,12 +3884,16 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 
 Lu en extraits de recherche, pas page par page.
 
+- **La camionnette de la tournée** (ticket D27) : aucun modèle ni image ajouté ; c’est la voiture dessinée par le code de la ville ouverte (`jeu-ville/autos.js`, `jeu-ville/volant.js`), importée telle quelle.
+- **Le code de la route de la tournée** : 30 km/h en agglomération dans une zone 30, arrêt au feu rouge avant le passage pour piétons, priorité au piéton qui traverse, arrêt au passage à niveau fermé : règles générales du code de la route français, dites de mémoire, sans chiffre autre que le 30 du panneau déjà posé dans le village.
+
 - **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
 - **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
 - **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+- **Le plan de l’île qui se joue** (`ile-des-jeux/plan/`, 1er janvier 2027) : le dessin `ile.svg` est découpé dans notre propre plan, `creation/idees/ile-plan.svg`, sans ses légendes ; rien ne vient d’ailleurs. Les images des jeux sont les aperçus du site. Les lieux, leurs bâtiments et leurs phrases sont inventés ici.
 
 ## La ville ouverte (`jeu-ville/` ; ticket D18)
 
@@ -4209,6 +4225,10 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
 
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
 ## Curiopolis : la carte où l’on choisit sa ville (`jeu-ville/choix.js`, `jeu-ville/villes/` ; tickets GR69, GR43)
 - **Les terres** (`villes/terres.js`) : contours des pays de Natural Earth (domaine public), repris de `jeu-zoom/cartes.js` et allégés par `jeu-ville/outils/terres.mjs` (un point tous les 0,35 degré environ, rien de plus petit qu’un degré).
 - **Les drapeaux** : ceux de `jeu-pays/drapeaux.js` (github.com/hampusborgos/country-flags, d’après Wikimedia Commons, domaine public).
@@ -4238,6 +4258,37 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Les œuvres d’art** : aucune n’est recopiée en volume (elles sont récentes, leurs auteurs ou leurs ayants droit en gardent les droits) ; un panneau le dit. La statue de Barrias (1883, domaine public) a un panneau à sa place vraie, pas de volume.
 - **Les boutiques** : leur métier vient de la carte ; aucune marque, aucun nom d’enseigne.
 
+
+## Curiopolis : Pékin (`jeu-ville/villes/pekin.js`, ticket GR43, 1er janvier 2027)
+**Comment ces faits ont été lus.** Les pages elles-mêmes (Wikipédia, UNESCO, Britannica, le musée du Palais) ne s’ouvraient pas depuis la session. Chaque fait ci-dessous a été lu dans les **extraits rendus par une recherche sur le web**, et cherché deux fois (deux recherches séparées, le 1er janvier 2027). Aucune page n’a été lue en entier : à relire sur les pages quand on le peut.
+
+| Ce que dit le jeu | Ce que disent les extraits | Pages |
+|---|---|---|
+| La Cité interdite, bâtie de 1406 à 1420 ; 24 empereurs (14 Ming, 10 Qing) ; musée depuis 1925 | « built from 1406 to 1420 » ; « the home of 24 emperors, 14 of the Ming dynasty and 10 of the Qing dynasty » ; « The Palace Museum was formally established in 1925 » | en.wikipedia.org/wiki/Forbidden_City ; nationalgeographic.com (emperors ruled from China’s Forbidden City for nearly 5 centuries) |
+| Le fossé : 52 m de large ; le mur : presque 8 m | « the moat measures 6 m deep by 52 m wide » ; « a wall measuring 7.9 m high ». **Écart** : d’autres pages disent un mur de 10 m (« a wall 32 feet (10 meters) high »). Le jeu dit « presque 8 mètres » | en.wikipedia.org/wiki/Forbidden_City ; designingbuildings.co.uk/wiki/Forbidden_City |
+| Tian’anmen, 1417 ; nommée ainsi vers 1651 ; « porte de la Paix céleste » | « originally built in 1417 » (d’autres : 1415, 1420) ; « the Qing began rebuilding the gate in 1645 and completed it in 1651, naming it Tiananmen » (une page dit 1652 : le jeu dit « vers 1651 ») ; « Gate of Heavenly Peace » est la traduction courante, qu’un auteur juge trompeuse | en.wikipedia.org/wiki/Tiananmen ; govt.chinadaily.com.cn (Tian’an Men, Gate of Heavenly Peace) |
+| Devant la porte, des ponts de marbre blanc ; celui du milieu réservé à l’empereur | « 7 white marble bridges », dont cinq devant les cinq passages ; « The emperors exclusively used the central bridge » | r.visitbeijing.com.cn/attraction/796 (Outer Jinshui Bridges) ; travelchinaguide.com (Tiananmen Tower) |
+| La porte du Midi, entrée sud ; cinq pavillons, « les cinq tours du phénix » | « the southern entrance to the imperial palace » ; « called the Five-Phoenix Tower (Wufeng lou) because of the five pavilions on top » | en.wikipedia.org/wiki/Meridian_Gate ; artsandculture.google.com (Meridian Gate: The Entrance to the Forbidden City) |
+| La salle de l’Harmonie suprême : en bois, la plus grande qui reste en Chine ; trois étages de marbre blanc ; Nouvel An, arrivée d’un empereur | « the largest surviving wooden structure in China » ; « a three-tiered balustraded terrace of white marble » ; « enthronements, New Year celebrations and other major state ceremonies » | en.wikipedia.org/wiki/Hall_of_Supreme_Harmony ; govt.chinadaily.com.cn (Hall of Supreme Harmony) |
+| Les tuiles jaunes, réservées à l’empereur | « Only the imperial buildings of the Forbidden City were permitted to have yellow tiles: yellow was the emperor’s color » | chinahighlights.com (Forbidden City architecture) ; en.wikipedia.org/wiki/Forbidden_City |
+| 9 999 pièces : une légende ; ceux qui ont compté en trouvent moins de 9 000 | « experts have shown in recent years that the number only amounts to 8,886 » ; « 980 surviving buildings with 8,886 bays of rooms » ; une autre page : 8 707. **Écart** : une page dit 9 371 ; une travée n’est pas une pièce. Le jeu dit seulement « moins de 9 000 » pour ceux qui ont compté | en.wikipedia.org/wiki/Forbidden_City ; travelchinaguide.com (how many rooms in Forbidden City) |
+| Hutong : une ruelle ; les maisons autour d’une cour, siheyuan ; plus de sept cents ans | « alleys formed by lines of siheyuan, traditional courtyard residences » ; siheyuan : « a courtyard enclosed by buildings on every side » ; « hutongs came into being when Beijing became the capital in the 13th century » (1271) | en.wikipedia.org/wiki/Hutong ; en.wikipedia.org/wiki/Siheyuan |
+| Le mot hutong vient peut-être du mongol, d’un mot proche de « puits » ; les savants en discutent | « the term comes from Mongolian and means water well » ; « the traditional Mongolian-loan view […] has been challenged by scholars who argue for internal Chinese development ». Le jeu dit « peut-être » | en.wikipedia.org/wiki/Hutong ; ese-journals.unisalento.it/index.php/linguelinguaggi/article/view/32442 ; languagelog.ldc.upenn.edu/nll/?p=36689 |
+| 你好, « ni hao », bonjour | salutation courante du chinois, déjà dans `joueurs/langues` | — |
+
+- **La carte** : bâtiments, rues, eau, jardins, boutiques, panneaux de la route : © OpenStreetMap contributors, licence ODbL, par [Overture Maps](https://overturemaps.org/) (version 2026-12-16.0), lue par `outils-jeux/lieux/extraire.py` ; les lieux (boutiques) d’Overture : CDLA Permissive 2.0. Le crédit est écrit sous la rue. **Le relief** : [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Dans OpenStreetMap, Pékin est placée en coordonnées ordinaires (WGS84) : pas de décalage à corriger.
+- **Vrai, tiré de la carte** : le contour de chaque bâtiment ; pour la Cité interdite, les pièces décrites par les contributeurs (hauteur, forme et couleur du toit, matière des murs, terrasses de pierre, escaliers) ; les noms des rues, en chinois, suivis du nom anglais que la carte donne quand elle en donne un.
+- **Arrangé ou imaginé, et dit dans le jeu pour les ruelles** : les maisons des ruelles (la carte n’en donne que le contour : murs de brique grise, toit gris, porte rouge, toutes de la même hauteur) ; les hauteurs que la carte ne donne pas ; la place et la largeur des passages dans les portes (cinq sous Tian’anmen et la porte du Midi, comme en vrai ; leur largeur est la nôtre) ; le sol, mis à plat ; la profondeur du fossé ; les façades, qui sont des dessins répétés ; au loin, les pâtés de maisons autour de la carte (contours vrais, hauteurs estimées).
+- **Le drapeau** : dessiné par nous d’après la règle de construction du drapeau (une grande étoile et quatre petites tournées vers elle), **de mémoire** : la règle n’a pas été relue sur une page. À vérifier, ou à remplacer par celui de `jeu-pays/drapeaux.js`.
+- **Les boutiques** : la carte n’en donne que 25 dans ce quartier, et 8 trouvent un mur où s’ouvrir (six restaurants, un café, un magasin de vêtements). C’est peu : le palais n’a pas de boutiques, et les ruelles en ont peu sur la carte. Les autres lieux (école de musique, bibliothèque…) sont imaginés, comme à Paris, sauf deux.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
+
 ### La mission de La Défense (`def-mission`, la hauteur d’une tour par ses étages ; 1er janvier 2027)
 Les étages et les hauteurs sont **ceux de la carte** (© OpenStreetMap contributors, par Overture Maps 2026-12-16.0, champs `num_floors` et `height`), et le jeu dit « la plaque dit » ou « la carte dit » : tour Trinity 33 étages et 151 m, tour Légende 41 étages et 165 m, tour Atlantique 27 étages et 106 m. Une seule source, non recoupée. « Un étage fait environ 4 mètres » est une moyenne arrondie de ces mêmes nombres (4,6 ; 4,0 ; 3,9 m) ; le résultat est toujours dit « environ ». Les plaques au pied des tours sont inventées pour le jeu. La Grande Arche, 110 m : page Arche de la Défense, plus haut.
 
@@ -4264,6 +4315,50 @@ Six pages de Wikipédia en français ont été **lues en entier** ce jour-là (t
 - **La mission de Rome** (`rom-mission`, lire un nombre romain) : les entrées numérotées, les billets en morceaux de poterie numérotés et les arches XXIII à LIV viennent de la page Colisée (« Les spectateurs recevaient des billets sous forme de fragments de poterie numérotés ») ; le billet du joueur et son numéro sont **imaginés**, et la question commence par « Imagine ». La valeur des chiffres (I, V, X, L, le petit chiffre devant qui se retire) est de l’arithmétique, sans source.
 - **Le code de la route** : en voiture, les questions sont celles du code français ; à Rome, leur titre ne dit plus « En France ». **Des sens uniques arrangés** : une ville coupée dans un cadre perd le tour de beaucoup de ses sens uniques, et la voiture restait enfermée dans quelques rues. `jeu-ville/outils/code-route.mjs` rend donc à double sens le moins possible de rues à sens unique (19 à Rome, 25 à La Défense, les plus courtes d’abord) pour que l’on puisse aller partout et revenir. Dans ces rues, le jeu ne montre pas le sens vrai. Les règles propres à l’Italie ne sont pas dans le jeu.
 
+
+
 ## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
 Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
 Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
+## The stories of the passers-by (`jeu-ville/histoires.js`; ticket GR40, 1 January 2027)
+
+No page could be opened in full from this session. What is new comes from **extracts returned by the search**; the rest is taken from files of this repository that already carry their source.
+
+- **Already in the repository, reused as written there**: the Pont Neuf, finished in 1607, the oldest bridge of Paris still standing; place Dauphine, named by Henri IV after the dauphin born in 1601, later Louis XIII (`jeu-ville/histoires-rues.js`, sources above under the street names of Paris) ; Notre-Dame, first stone 1163, fire of 2019, reopened in December 2024 (`jeu-ville/monuments.js`) ; the Knuedler, from the knotted cord of the Franciscan monks whose convent stood there ; the grand-ducal palace, built about 1573, first the town hall, home of the grand-ducal family since 1890 ; the Gëlle Fra, "the golden lady" ; "Moien" (`jeu-ville/histoires-rues.js`, `jeu-ville/monuments.js`, `jeu-ville/cachees.js`, and their sections above). The Luxembourgish word is written on a slate and never said by the device voice.
+- **The sun at midday is in the south** (north of the tropic of Cancer, which covers Paris and Luxembourg): search extracts from timeanddate.com ("solar noon") and Wikipedia, "Noon". The game says "chez nous, à midi", never "everywhere".
+- **A tiny hole in an inner tube is found under water, by the bubbles**: search extracts from rei.com (how to fix a flat bike tyre) and instructables.com. The order in the game (take the tyre off, find the hole, stick the patch, pump) is the one of these pages, simplified: roughening the tube and waiting for the glue are left out.
+- **Arithmetic and map reading** (change, scale of one centimetre for one hundred metres, years between two dates counted from 2027, compass points on a map with north at the top): computed, checked by hand. The distances said in the stories are round figures, not measured on the ground: "about".
+- **Imagined, and said so where it could mislead**: every person (the bookseller, the gentleman with the atlas, Léo and his cat, the granny, the stallholder, the visitor from Italy, Mia, the repair man) ; the market on place Guillaume II in this story (a note on the last card says the market is made up and the square is real) ; the prices in curios.
+
+## Rain, the wet road and the rainbow (`jeu-ville/pluie.js`; ticket GR40, 1 January 2027)
+
+Search extracts only, no page opened in full.
+
+- **Braking on a wet road takes at least twice the distance**: The Highway Code (United Kingdom), rule 126, "in wet weather, stopping distances will be at least double those required for stopping on dry roads" ; a table of the Queensland government (Australia) gives longer figures in the wet at every speed. In the game the car slows down half as fast once the road is wet, so the distance doubles ; the sentence says "au moins deux fois", with no figure in metres.
+- **The rainbow** is a circle of about 42 degrees around the point opposite the sun (red outside, violet inside, 40 to 42 degrees), so it is seen with the sun behind one's back, and only when the sun is lower than about 42 degrees above the horizon: World Meteorological Organization, International Cloud Atlas ("rainbow") ; US National Weather Service (weather.gov, "rainbows") ; atoptics.co.uk. The game draws the band between 40.2 and 42.6 degrees around the point opposite its own sun, and draws none when its sun stands higher than 41 degrees: at midday, no rainbow.
+- **Imagined**: how often it rains (a shower of one to two minutes every few minutes of play), how fast the road dries, who carries an umbrella.
+
+## Something new every day (`jeu-ville/surprises.js`; ticket GR45, 1 January 2027)
+
+Nothing here is taken from a source, because nothing here is a fact about the world: the five surprises (a busker, something carried off by the wind, a market day, a balloon seller, a traveller) are **made up**, and what they ask is true by construction. The tune is drawn from the date, then counted and compared by the program (how many notes, higher or lower, up or down, faster or slower) ; the prices, the change, the balloons are computed ; the day of the week is the real one of the device. The market card says that the market is made up and the square is real. No melody is copied from anywhere: three to five notes on a five-note scale, picked by the date.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
+
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
+## Le sentier : les enquêtes de la forêt (`jeu-3d-sentier/foret.html`, ticket C3, 1er janvier 2027)
+
+Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'est donc présenté à l'enfant comme un fait mesuré ou daté. Ce qui est dit vient de trois endroits.
+
+- **Calcul ou géométrie, refait par `verifier.js` à partir de la scène** : pas et intervalles, caps et demi-tours, croisement de deux directions, produits de choix, courbes de niveau de la colline dessinée, pentes, triangles de même forme, tour = pi × largeur (3,14 est un arrondi), suite où chaque nombre est la somme des deux d'avant.
+- **Règles du jeu, annoncées comme telles** : 1 h pour 300 m de montée, 1 h pour 4 km, le plus long des deux temps plus la moitié du plus court ; la pente permise par le garde ; les centimètres que prend un tronc par an (« dans cette forêt » ; « ailleurs, les arbres peuvent grossir plus vite ou moins vite »). En vrai, ces nombres varient : ne pas les citer ailleurs.
+- **Connaissance générale, lue seulement dans des extraits de recherche, à relire en entier** : la croix du bûcheron (déjà notée plus haut dans ce fichier) ; un arbre des régions à saisons ajoute en général un anneau par an, sous l'écorce, et deux bois d'une même forêt se datent en superposant leurs largeurs (le jeu ne parle que de ses deux bois à lui) ; les écailles d'une pomme de pin dessinent des spirales dans les deux sens, souvent 5 et 8 ou 8 et 13 (le jeu ne l'affirme que de la pomme de pin dessinée, et fait compter une vraie).
+- Inventés : la forêt, sa carte, ses altitudes, la cabane et les années de ses bois.

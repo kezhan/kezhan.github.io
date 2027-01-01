@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le plan de l’île</title>
+<script src="../../joueurs/joueurs.js"></script>
+<meta name="description" content="Le plan de l’île des jeux : une seule route, du port à la montagne. Huit lieux, de vrais bâtiments, et dans chacun les jeux qui vont avec.">
+<meta name="theme-color" content="#7fc8e8">
+<link rel="preload" href="../lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="../../jeux/retour.js"></script>
+</head>
+<body>
+<header id="barre" data-langue>
+  <a id="retour" class="bouton rond" href="../" aria-label="Retour à l’île"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></a>
+  <h1>Le plan de l’île</h1>
+  <button type="button" id="redire" class="bouton rond" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" stroke-width="3"/></svg></button>
+  <button type="button" id="son" class="bouton rond" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+</header>
+<main id="page">
+  <div id="carte"><img src="ile.svg?v=1" alt="" width="1180" height="800"><div id="points"></div></div>
+  <section id="cote">
+    <p id="dit" aria-live="polite">Voici l’île. Une seule route va du port à la montagne. Où veux-tu aller ?</p>
+    <nav id="lieux" aria-label="Les lieux de l’île"></nav>
+    <article id="fiche" hidden>
+      <button type="button" id="fermer" class="bouton rond petit" aria-label="Revoir toute l’île"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="nom"></h2><p id="quoi"></p><a id="entrer" class="bouton" hidden><img src="../village/images/porte.webp" width="46" height="46" alt=""><span>Entrer dans le village</span></a>
+      <div id="maisons"></div>
+    </article>
+  </section>
+</main>
+<noscript><p id="sansjs">Cette page a besoin de JavaScript. Tous les jeux sont aussi sur <a href="../../jeux/">le sommaire des jeux</a>.</p></noscript>
+<script src="../jeux.js"></script>
+<script src="../village/voix.js?v=1"></script>
+<script src="lieux.js?v=1"></script>
+<script src="plan.js?v=1"></script>
+</body>
+</html>

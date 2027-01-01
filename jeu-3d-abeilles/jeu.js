@@ -8,6 +8,8 @@
  */
 import { creerMonde, webglPossible } from './monde.js';
 import { FLEURS, BETES, MISSIONS } from './donnees.js';
+import { ENQUETES } from './grands.js';
+import { creeEnquetes } from './enquetes.js';
 
 const $ = id => document.getElementById(id);
 const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,19 +21,20 @@ const DEPART = {'4:voler': [3, 6], '4:butiner': [-7, 8.5], '4:ruche': [5, 8], '4
   '7:nectar': [0, 5.5], '7:pollinisation': [0, 8], '7:insectes': [0, 9.5], '7:proteger': [0, 17]};
 
 /* ---- ce qui est gardé dans le navigateur ---- */
-let garde = {fait: {4: {}, 7: {}}, muet: false};
+let garde = {fait: {4: {}, 7: {}}, muet: false, grandes: {faites: [], niveau: ''}};      // grandes : les grandes enquêtes réussies, et la difficulté choisie
 try {      // on ne reprend que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
   const g = JSON.parse(localStorage.getItem(CLE) || '{}');
   if (g && typeof g === 'object') {
     garde.muet = g.muet === true;
     for (const a of [4, 7]) { const f = g.fait && g.fait[a]; if (f && typeof f === 'object') for (const m of MISSIONS[a]) if (f[m.id]) garde.fait[a][m.id] = 1; }
+    const q = g.grandes; if (q && typeof q === 'object') { if (Array.isArray(q.faites)) garde.grandes.faites = ENQUETES.map(x => x.id).filter(id => q.faites.includes(id)); if (/^[1-4]$/.test(q.niveau)) garde.grandes.niveau = String(q.niveau); }
   }
 } catch (e) { /* navigation privée : on joue sans mémoire */ }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
 
 /* ---- l'état ---- */
 const opt = {calme, large: false, adapte: !params.has('beau')};   // ?beau : garder toute la qualité, même si c'est lent (pour les captures)
-let monde = null, portraits = {};
+let monde = null, portraits = {}, grandes = null;
 let age = null, iMission = 0, mission = null, e = {}, ecran = 'charge';
 let bloque = false;            // une fenêtre est ouverte ou une animation se joue : on attend
 let aideActive = false, erreurs = 0, tCalme = 0, vite = 1;
@@ -115,18 +118,21 @@ function taire() { if (window.speechSynthesis) speechSynthesis.cancel(); }
 function montrer(nom) {
   ecran = nom;
   document.body.setAttribute('data-ecran', nom);
-  ['charge', 'sansgl', 'accueil', 'rayon', 'final'].forEach(n => { $(n).hidden = n !== nom; });
+  ['charge', 'sansgl', 'accueil', 'rayon', 'final', 'enquetes', 'enquete'].forEach(n => { $(n).hidden = n !== nom; });
   $('hud').hidden = nom !== 'jeu';
-  $('maison').hidden = !(nom === 'jeu' || nom === 'final');
+  $('maison').hidden = !(nom === 'jeu' || nom === 'final' || nom === 'enquetes' || nom === 'enquete');
   if (nom !== 'jeu') { $('bravo').hidden = true; $('quiz').hidden = true; bloque = false; }
 }
 function toutArreter() {
   tour++; minuteries.forEach(clearTimeout); minuteries.length = 0; taire(); bloque = false; mission = null;
+  if (grandes) grandes.ferme();
   if (monde) { monde.arreter(); monde.signaler([]); }
   $('fleche').hidden = true; $('dChoix').hidden = true; $('etiquettes').textContent = ''; cacherAide(); document.body.classList.remove('aideEnBas');
 }
 /* le pré sert de décor aux panneaux : on y revient quand on quitte une mission */
 function decor() { $('voile').classList.remove('ferme'); if (monde.lieu !== 'pre') monde.allerA('pre'); monde.rafraichirPre(); monde.placer(0.5, 4.5); }
+/* la série difficile : sa carte s'ouvre par-dessus le pré ; une enquête prend tout l'écran */
+function ouvrirEnquetes() { toutArreter(); decor(); grandes.carte(); }
 function fondu(pendant) {
   if (calme) { pendant(); return; }
   const f = ++nFondu;
@@ -588,11 +594,12 @@ function image(maintenant) {
   if (!enMarche) return;
   idImage = requestAnimationFrame(image);
   // derrière un panneau ou une fenêtre, le pré n'est qu'un décor : une image sur deux suffit, la tablette chauffe moins
-  const decorSeul = ecran !== 'jeu' || !$('bravo').hidden || !$('quiz').hidden;
+  const decorSeul = ecran !== 'jeu' && ecran !== 'enquete' || !$('bravo').hidden || !$('quiz').hidden;
   monde.mesure(decorSeul);
   if (decorSeul && (++nImage & 1)) return;
   const dt = Math.min(0.05, Math.max(0.001, (maintenant - dernier) / 1000)); dernier = maintenant;
   for (let k = 0; k < vite; k++) { if (bloque && monde.lieu === 'pre' && monde.abeille.mode === 'vol' && monde.abeille.action <= 0) monde.arreter(); monde.maj(dt); if (mission && !bloque && TYPES[mission.type].tic) TYPES[mission.type].tic(dt); }
+  if (grandes) grandes.tic();
   monde.rendre();
   // les sons de fond : le vent et les oiseaux dehors, le ronron de la ruche dedans
   if (ctx && bzz) {
@@ -641,6 +648,7 @@ function brancher() {
   const toile = $('toile');
   const onde = (x, y) => { const t = $('touche'); t.style.transform = 'translate(' + x + 'px,' + y + 'px)'; t.classList.remove('onde'); void t.offsetWidth; t.classList.add('onde'); };
   toile.addEventListener('pointerdown', ev => {
+    if (ecran === 'enquete') { onde(ev.clientX, ev.clientY); if (grandes.touche(ev.clientX, ev.clientY)) { glisse = true; idDoigt = ev.pointerId; } ev.preventDefault(); return; }
     if (ecran !== 'jeu' || bloque || !mission) return;
     audio();
     const v = monde.viser(ev.clientX, ev.clientY);
@@ -651,6 +659,7 @@ function brancher() {
     ev.preventDefault();
   });
   toile.addEventListener('pointermove', ev => {
+    if (glisse && ev.pointerId === idDoigt && ecran === 'enquete') { grandes.touche(ev.clientX, ev.clientY, true); return; }
     if (!glisse || ev.pointerId !== idDoigt || ecran !== 'jeu' || bloque || monde.lieu !== 'pre') return;
     const v = monde.viser(ev.clientX, ev.clientY); if (v.type === 'sol') monde.volerVers(v.pos.x, v.pos.z);
   });
@@ -678,7 +687,9 @@ function brancher() {
   $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(mission ? e.dit : derniereParole); };
   $('bAide').onclick = demanderAide;
-  $('maison').onclick = () => { if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };
+  document.querySelectorAll('.versEnquetes').forEach(b => { b.onclick = () => { audio(); sons.touche(); ouvrirEnquetes(); }; });
+  $('eqMissions').onclick = () => { audio(); if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };
+  $('maison').onclick = () => { if (ecran === 'enquete') ouvrirEnquetes(); else if (age) ouvrirRayon(); else { toutArreter(); montrer('accueil'); } };
   $('rejouer').onclick = () => ouvrirRayon();
   $('changer').onclick = () => { toutArreter(); montrer('accueil'); };
   $('rAge').onclick = () => { toutArreter(); montrer('accueil'); };
@@ -688,7 +699,7 @@ function brancher() {
   majSon();
 
   let tRedim = 0;
-  const redim = () => { monde.taille(); clearTimeout(tRedim); tRedim = setTimeout(() => { if (ecran === 'rayon') ouvrirRayon(false); }, 250); };
+  const redim = () => { monde.taille(); grandes.cadre(); clearTimeout(tRedim); tRedim = setTimeout(() => { if (ecran === 'rayon') ouvrirRayon(false); }, 250); };
   addEventListener('resize', redim);
   addEventListener('orientationchange', () => setTimeout(redim, 200));
   document.addEventListener('visibilitychange', () => marche(!document.hidden));   // onglet caché : tout s'arrête
@@ -724,15 +735,17 @@ function rate(err) {
     $('imgAge4').src = portraits.abeille; $('imgAge7').src = portraits.reine;
     monde.placer(0.5, 4.5);
     for (let i = 0; i < 10; i++) monde.maj(0.05);
+    grandes = creeEnquetes({$, monde, sons, dire, taire, audio, montrer, garde, sauver, calme});
     brancher();
-    window.__ruche = {monde, TYPES, etat: () => ({age, iMission, id: mission && mission.id, e, ecran, bloque, erreurs, aideActive, lieu: monde.lieu, ips: monde.ips, ratio: monde.ratio, niveau: monde.niveau}),
+    window.__ruche = {monde, TYPES, grandes, etat: () => ({age, iMission, id: mission && mission.id, e, ecran, bloque, erreurs, aideActive, lieu: monde.lieu, ips: monde.ips, ratio: monde.ratio, niveau: monde.niveau}),
       cibles: () => mission ? TYPES[mission.type].cibles().map(c => Object.assign({}, monde.ecran(c.pos))) : [], vite: k => { vite = k; }};
-    const a = +params.get('age');
+    const a = +params.get('age'), q = +params.get('enquete');      // ?enquete=3&n=2 : droit à une enquête, pour la regarder
     if (a === 4 || a === 7) {
       choisirAge(a);
       const k = +params.get('m');
       if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancerMission(); } else ouvrirRayon(false);
     } else montrer('accueil');
+    if (q >= 1 && q <= ENQUETES.length) { ouvrirEnquetes(); if (/^[1-4]$/.test(params.get('n'))) grandes.niveau(+params.get('n')); grandes.commence(q - 1); } else if (params.has('enquetes')) ouvrirEnquetes();
     marche(!document.hidden);
   }).catch(rate);
 })();

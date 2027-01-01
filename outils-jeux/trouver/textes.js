@@ -101,6 +101,7 @@ module.exports = {
   'jeu-anglais': ['premiers mots d’anglais', 'Écouter un mot d’anglais et toucher la bonne image, puis lire, écrire et faire de petites phrases, au fil d’un voyage en montgolfière.'],
   'jeu-allemand': ['premiers mots d’allemand', 'Écouter et charger les wagons d’un petit train : les premiers mots d’allemand, puis der, die, das, les nombres et de courts dialogues.'],
   'jeu-espagnol': ['premiers mots d’espagnol', 'Écouter, toucher l’image et chanter à la fête du village : les premiers mots d’espagnol, puis lire, écrire, compter et commander au marché.'],
+  'jeu-lire-chinois': ['lire de petits textes en chinois', 'Lire seul dix-huit textes courts en chinois, du niveau des deux premières années d’école : six poèmes célèbres, le pinyin et le sens d’un doigt, et des images à retrouver.'],
   'jeu-chinois': ['écrire les caractères chinois', 'Tracer soixante caractères chinois au pinceau, trait après trait, comprendre leur sens, et découvrir le pinyin et les quatre tons.'],
   'jeu-origines': ['l’origine des mots', 'Pourquoi septembre n’est-il pas le septième mois ? D’où viennent le sandwich, la poubelle ou OK ? Trente-huit petites enquêtes sur les mots.'],
   'jeu-raconter': ['blagues, devinettes et citations célèbres', 'Préparer une blague, une devinette ou une histoire vraie, apprendre par cœur une citation célèbre ou un proverbe, puis aller le raconter à quelqu’un.'],

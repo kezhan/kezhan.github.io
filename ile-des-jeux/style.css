@@ -215,6 +215,10 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 /* la porte du village : à droite au-dessus des quartiers ; au milieu, sur la mer, quand l'écran est debout */
 #vers-village { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 92px; min-height: 58px; padding: 0 18px 0 6px; gap: 10px; border-radius: 32px; background: #ffd23f; text-decoration: none; }
 #vers-village img { display: block; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
-#scene.choisi #vers-village { display: none; }
+#vers-plan { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 160px; min-height: 54px; padding: 0 18px 0 14px; gap: 8px; border-radius: 32px; text-decoration: none; }
+#scene.choisi #vers-village, #scene.choisi #vers-plan { display: none; }
+@media (max-width: 620px) and (orientation: portrait) { #vers-plan { right: 50%; transform: translateX(50%); bottom: 262px; white-space: nowrap; } }
+@media (orientation: landscape) and (max-height: 540px) { #vers-plan { bottom: 136px; } }
+@media (min-width: 621px) and (orientation: portrait) { #vers-village { bottom: 172px; } #vers-plan { bottom: 240px; } }      /* standing tablet: above the hint, which is centred and wide */
 @media (max-width: 620px) and (orientation: portrait) { #vers-village { right: 50%; transform: translateX(50%); bottom: 196px; } }
 @media (orientation: landscape) and (max-height: 540px) { #vers-village { bottom: 72px; } }

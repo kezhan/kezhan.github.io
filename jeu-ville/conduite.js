@@ -1,13 +1,13 @@
 /* The self-service cars and the driving school of the open city: what one sees and touches. The rules and the judge are in code.js, the words in lecons.js.
  *   const auto = conduite(h)      h: what jeu.js lends (its place, its car, its card, its voice)
  * mode: '' not driving here ; 'libre' ; 'lecon' ; 'frein' (the braking trial) ; 'copilote' (Agathe drives, the child tells her what it sees) */
-import { VILLES } from './villes/liste.js?v=1'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
+import { VILLES } from './villes/liste.js?v=3'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
 import { voiture } from './autos.js?v=1';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote } from './code.js?v=1';
 import { VOITURES, LECONS, VELO, FAUTES, DITS, RUE, ZONE, MOTIFS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=2';
 import { carrefours, gendarme, arret, compte as enZone } from './regles.js?v=1';
-import { decor as rueVivante } from './decor.js?v=4';
+import { decor as rueVivante } from './decor.js?v=5';
 const { sin, cos, abs, min, max, round, floor, hypot, atan2, PI, random } = Math, $ = i => document.getElementById(i), hasard = l => l[floor(random() * l.length)];
 const script = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = s.onerror = () => r(); document.head.appendChild(s); });
 const adresse = (s, w = 256, h = 256) => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));

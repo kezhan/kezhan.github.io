@@ -5,7 +5,7 @@
   python3 outils-jeux/lieux/extraire.py 6.0265,49.6272,6.0375,49.6345 campus.json     (west,south,east,north; two or three minutes)
 
 Reads the public files by pieces over https, no account. In the result: x = east, z = south, in metres from the middle of the area.
-{centre, source, batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...]}], chemins (t: 1 when under the ground or under a roof), terrains, eau, points}
+{centre, source, batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...], part 1 and min for a piece of a building, toit the shape of the roof, td th to tc tm fc fm: its direction, height, ridge, colour, material, and those of the walls}], chemins (t: 1 when under the ground or under a roof), terrains, eau, points}
 `h` null means that nobody measured it: a height chosen by us must never be told as a fact.
 Licence of the data: ODbL. The page that shows them says « © OpenStreetMap contributors » (Overture's own additions: CDLA Permissive 2.0 / ODbL)."""
 import sys, json, re, io, math, urllib.request, urllib.parse, concurrent.futures as F
@@ -13,6 +13,7 @@ import pyarrow as pa, pyarrow.parquet as pq, shapely.wkb as W
 from shapely.geometry import box
 
 HOTE = 'https://overturemaps-us-west-2.s3.amazonaws.com/'
+PLUS = dict(td='roof_direction', th='roof_height', to='roof_orientation', tc='roof_color', tm='roof_material', fc='facade_color', fm='facade_material', niv='level', sous='is_underground')      # what a mapper wrote about the roof and the walls, when somebody did
 TYPES = ['buildings/building', 'buildings/building_part', 'base/land_use', 'base/infrastructure', 'base/land', 'base/water', 'transportation/segment']
 
 
@@ -80,7 +81,7 @@ def main():
             for a in anneaux(g):
                 q = {**o, 'p': [pt(c) for c in a.exterior.coords[:-1]]}
                 if a.interiors: q['trous'] = [[pt(c) for c in i.coords[:-1]] for i in a.interiors]
-                if u.startswith('building'): R['batiments'].append({**q, 'h': p.get('height'), 'e': p.get('num_floors'), **({'part': 1, 'min': p.get('min_height') or 0} if u == 'building_part' else {}), **({'toit': p['roof_shape']} if p.get('roof_shape') else {})})
+                if u.startswith('building'): R['batiments'].append({**q, 'h': p.get('height'), 'e': p.get('num_floors'), **({'part': 1, 'min': p.get('min_height') or 0} if u == 'building_part' else {}), **({'toit': p['roof_shape']} if p.get('roof_shape') else {}), **{k: p[c] for k, c in PLUS.items() if p.get(c) is not None}})
                 elif u == 'water': R['eau'].append(q)
                 else: R['terrains'].append(q)
         print(t, len(L), flush=True)
