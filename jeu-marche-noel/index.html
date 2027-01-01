@@ -832,7 +832,7 @@ async function reussite() {
 }
 function fin() {
   jeu.dataset.ecran = 'fin'; jeu.classList.add('fete'); $('#fin').hidden = false; $("#btnAccueil").hidden = true; montrer(null);
-  $('#bravo').innerHTML = [...'Bravo !'].map((l, i) => `<span style="--i:${i}">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
+  $('#bravo').innerHTML = [...(window.Langues ? Langues.t('Bravo !') : 'Bravo !')].map((l, i) => `<span style="--i:${i}">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
   /* les étoiles : 3 si tout est juste du premier coup, 2 avec une ou deux hésitations, 1 sinon */
   const { age, n, premier } = etat, etoiles = premier === n ? 3 : premier >= n - 2 ? 2 : 1;
   garde.parties[age]++; garde.etoiles[age] = Math.max(garde.etoiles[age], etoiles); sauver();
