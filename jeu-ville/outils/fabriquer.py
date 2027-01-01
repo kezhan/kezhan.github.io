@@ -307,6 +307,9 @@ def fabriquer(ident):
     for E in empreintes: poly(g, E.buffer(.35), 0, trou=1)
     for P, c in plus.get('cases', []): poly(g, P, c)
     G = np.array(gr); G[:3] = G[-3:] = 0; G[:, :3] = G[:, -3:] = 0
+    if riviere:      # nobody may walk or drive under the water (seen in Beijing: a causeway over the moat that the map gives as plain ground, and a level set above the banks). Said loudly here, so that no city is sent like this: lower `niveau` in villes.json, or give the crossing a deck
+        zs_, xs_ = np.nonzero(G[::2, ::2] > 0); noyes_ = [(int(x) * 2 - W, int(z) * 2 - H) for x, z in zip(xs_, zs_) if sol(int(x) * 2 - W, int(z) * 2 - H) < niveau - .5]; noyes_ = [p for p in noyes_ if not any(q['P'].buffer(1.5).contains(Point(p)) for q in ponts)]
+        if noyes_: print('!!', ident, ': about', len(noyes_) * 4, 'square metres where one walks are UNDER THE WATER (level', round(niveau - base, 1), ') ; for instance', noyes_[::max(1, len(noyes_) // 6)][:6])
     if plus.get('hauts'):      # a raised terrace is entered by its stairs only: the ground that touches it from the side is shut (nobody walks in under it). Measured at the very point the page asks about, with the outlines as the file holds them
         import shapely; decks_ = shapely.ops.unary_union([Polygon(q['p']).buffer(0) for q in plus['ponts']]); shapely.prepare(decks_)
         for h_ in plus['hauts']:
