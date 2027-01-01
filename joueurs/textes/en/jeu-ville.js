@@ -309,6 +309,7 @@ Langues.textes('en', 'jeu-ville', {
   // the map where one chooses a city (choix.js, villes/)
   "Europe": "Europe",
   "Asie": "Asia",
+  "Berlin": "Berlin",
   "France, Luxembourg": "France, Luxembourg",
   "Amérique": "America",
   "Afrique": "Africa",
