@@ -204,6 +204,7 @@ def fabriquer(ident):
             if toit_.geom_type == 'Polygon' and not toit_.is_empty: bloc(toit_, b, haut, haut + .9, PLAT, PLAT, (196, 112, 76), (196, 112, 76), ref, 0, 0)
             empreintes.append(E); noms.setdefault(n, []).append((E, ref, haut))
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
+        formes = __import__(V['formes']).formes(dict(V=V, base=base, sol=sol, tuile=tuile, face=face, tri=tri, bloc=bloc, empreintes=empreintes, noms=noms, hasard=hasard)) if V.get('formes') else {}      # famous buildings drawn one by one, in a module of their city (outils/tours.py for Shanghai)
         vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
             if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
@@ -213,6 +214,7 @@ def fabriquer(ident):
             if moderne and b.get('e') and haut < b['e'] * 2.6: haut = b['e'] * (3.9 if b['e'] > 20 else 3.1)      # a height that contradicts the floors: the floors win (a floor of a tower is about 3.9 m here, sources.md)
             if n in creux: creuser(E, b, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area], n); continue
             if n in voutes: vouter(E, b, n, pied, haut); empreintes.append(E); noms.setdefault(n, []).append((E, pied, haut)); continue
+            if n in formes: formes[n](E, b, n, pied, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]); continue
             if n in V.get('arenes', ()): arene(E, b, n); continue
             if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
             if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
@@ -220,6 +222,8 @@ def fabriquer(ident):
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
+            ancien = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('anciens', ()))      # an old quarter inside a modern city (the Bund of Shanghai): stone, not glass
+            if not haut and not ancien and V.get('tours_sans') and P.area > 700 and (c in ('commercial', 'office') or n and any(m_ in n for m_ in V['tours_sans'][2:])): haut = hasard.uniform(*V['tours_sans'][:2])      # a tower whose height nobody wrote: a common one, a landscape and never a fact
             if not haut: haut = hasard.uniform(13, 19) if P.area > 90 else hasard.uniform(4, 9)
             parts = [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]; total = sum(p.area for p, _ in parts)
             if n == 'Pyramide du Louvre':
@@ -227,7 +231,7 @@ def fabriquer(ident):
                 for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
             elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
             else:
-                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else HAUSS if ancien and haut < 60 else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
                 r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.6, 1.5) if V.get('toits') else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
                 bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
                 for p, q in parts:
@@ -274,6 +278,9 @@ def fabriquer(ident):
         for dy, st in ((.04, PLAT), (-1.2, PONT)): ids = face(T, [(x, tablier(s(x, z)) + dy, z, 0, 1) for x, z in R], st, (176, 174, 170) if dy > 0 else (120, 112, 100)); T['i'] += [ids[i] for i in tri(R).ravel()]
 
     ponts += plus.get('ponts', [])
+    for x0, z0, x1, z1, l_ in V.get('bacs', []):      # a ferry: a deck from quay to quay, drawn by no wall here: the page puts a boat under the feet (bac.js). Both banks stay one city: the ways, the robots and the people need no other rule
+        L_ = math.dist((x0, z0), (x1, z1)); u_ = ((x1 - x0) / L_, (z1 - z0) / L_); w_ = (-u_[1] * l_ / 2, u_[0] * l_ / 2); P_ = Polygon([(x0 + w_[0], z0 + w_[1]), (x1 + w_[0], z1 + w_[1]), (x1 - w_[0], z1 - w_[1]), (x0 - w_[0], z0 - w_[1])])
+        ponts.append(dict(p=[[round(x, 1), round(z, 1)] for x, z in list(P_.exterior.coords)[:-1]], a=[x0, z0], u=[round(u_[0], 4), round(u_[1], 4)], l=round(L_, 1), y=[round(sol(x0, z0) - base, 2), round(sol(x1, z1) - base, 2)], c=0, n='bac', P=P_))
     # ---------- where one can walk (1 m): 0 nothing, 1 on foot, 2 a street for cars, 3 grass
     gw, gh = 2 * W, 2 * H; gr = Image.new('L', (gw, gh), 1); g = ImageDraw.Draw(gr); pt = lambda p, k=1: ((p[0] + W) * k, (p[1] + H) * k)
     def poly(dr, P, c, k=1, trou=None):
@@ -299,7 +306,7 @@ def fabriquer(ident):
     if lux:
         for c, l, n in tous: trait(g, [p for p in l], 1 if c not in VOITURES else 2, max(3, LARGE.get(c, 2.5))) if any(LineString(l).intersects(e) for e in eau) else None
     for p in ponts:
-        poly(g, p['P'].buffer(.5), 1)
+        poly(g, p['P'].buffer(-1.5 if p['n'] == 'bac' else .5), 1)      # the ferry lane is open a little narrower than its deck: no open cell may hang over the river bed
         for c, l, n in rues:
             q = LineString(l).intersection(p['P'].buffer(1))
             for k in getattr(q, 'geoms', [q]):

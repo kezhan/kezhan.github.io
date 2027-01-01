@@ -2,7 +2,7 @@
  * Tested alone, in both cities, by outils/regles.js. The posts are drawn by decor.js, the words are in lecons.js, conduite.js puts them together.
  *   const C = carrefours(R, S) ; C.arrivees: every way to arrive at a crossing ; couleur(a, t): 'vert' | 'orange' | 'rouge' ; const g = gendarme(C) ; g.pas(dt, t, moi, autos)
  * What is true: the crossings that have lights, the one-way streets and the speed limits come from the map. The map gives almost no stop and give-way sign: those are ours (arrivee.vrai says which). */
-import { ligne, ecart, borne } from './code.js?v=1';
+import { ligne, ecart, borne } from './code.js?v=2';
 const { min, max, abs, hypot, sin, cos, round, PI } = Math;
 export const VERT = 9, ORANGE = 2.5, TOUS = 1.3, TOUR = 2 * (VERT + ORANGE + TOUS);
 export const CONTROLE = { feu: 1, stop: 1, cedez: 1 };
