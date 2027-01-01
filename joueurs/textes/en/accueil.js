@@ -149,5 +149,21 @@ Langues.textes('en', 'accueil', {
   "Réparer la boîte à musique de Picot à l’oreille, puis inventer ses propres mélodies.": "Mend Picot’s music box by ear, then make up your own tunes.",
   "Double les quantités, comme un chef": "Double the amounts, like a chef", "Range l’assiette de la journée": "Sort out the day’s plate", "Le gardien du frigo": "The fridge keeper",
   "De vraies courses, de vraies recettes : coller son ticket de caisse, noter les dates des paquets, voir ce qu’il faut manger d’abord, puis cuisiner avec ce que l’on a déjà.": "Real shopping, real recipes: paste the till receipt, note the dates on the packets, see what to eat first, then cook with what you already have.",
+  "La vraie cathédrale Notre-Dame de Paris, sur son île, en 3D et en vraie grandeur. On entre sous les voûtes, on monte 424 marches jusqu’aux chimères, et on trouve huit secrets : des arcs, une rose de verre, des gargouilles, un toit-forêt, une cloche géante. Plus dix petites surprises.": "The real cathedral of Notre-Dame in Paris, on its island, in 3D and life-size. Walk in under the vaults, climb 424 steps to the chimeras, and find eight secrets: arches, a rose made of glass, gargoyles, a roof like a forest, a giant bell. Plus ten little surprises.",
+  "Le vrai temple du Parthénon, à Athènes, en 3D et en vraie grandeur. On marche entre ses colonnes, on entre dedans et on trouve huit secrets : un sol bombé, un bleu invisible, une géante disparue, des poulies, cinq vies. Plus dix petites surprises.": "The real temple of the Parthenon, in Athens, in 3D and life-size. Walk among its columns, go inside and find eight secrets: a floor that curves, a blue nobody can see, a giant who vanished, pulleys, five lives. Plus ten little surprises.",
+  "programmer programmation coder codage code moteur capteur boucle bug": "program programming code coding coder motor sensor loop bug",
+  "sport muscle bouger squelette": "sport muscle muscles move skeleton bones body",
+  "terre volcan volcans planete lune soleil etoile etoiles galaxie espace univers carte pays globe zoom loin plan": "earth volcano volcanoes planet moon sun star stars galaxy space universe map country globe zoom far",
+  "programmer programmation coder codage code boucle bug": "program programming code coding coder loop bug",
+  "sport dormir sommeil sieste repos nuit rêve": "sport sleep sleeping nap rest night dream bed",
+  "vélo trottinette marcher casque": "bike bicycle scooter walk walking helmet road",
+  "sport nager nage natation piscine mer plage plonger eau bouée": "sport swim swimming pool sea beach dive diving water armbands",
+  "marcher randonnée balade bouger": "walk walking hike hiking stroll move",
+  "sport bouger": "sport move moving",
+  "danser": "dance dancing",
+  "sport foot football ballon but match équipe judo karaté basket handisport fauteuil capoeira patin patinage glace natation nager course courir marathon arbitre": "sport football soccer ball goal match team judo karate basketball disability wheelchair capoeira skate skating ice swim swimming run running race marathon referee",
+  "sport karaté judo combat dojo kimono ceinture kata lutte escrime surf bouger": "sport karate judo fight fighting dojo kimono belt kata wrestling fencing surf surfing move",
+  "sport danse danser ballet hip-hop gym bouger musique": "sport dance dancing ballet hip-hop gym move music",
+  "sport courir course vitesse sauter saut lancer javelot athlétisme gym stade médaille champion record jeux olympiques paralympiques handisport fauteuil muscle foot football ballon tennis vélo cycliste marathon basket rugby bouger": "sport run running race speed jump jumping throw javelin athletics gym gymnastics stadium medal champion record olympics olympic paralympics paralympic games wheelchair muscle football ball tennis bike cycling marathon basketball rugby move",
   "foot, chat, piano…": "football, cat, piano…"
-}, { pages: ['jeux/'], avec: ['jeux', 'defis'], sources: ['jeux/monde.js', 'jeux/index.html', 'jeux/accueil.js', 'ile-des-jeux/jeux.js'], ignore: ['^L[ae’]|^Les ', '^Monde$', '^(sport|vélo|marcher|danser) '], pareil: ["Parents", "Sport", "Curiopolis"], composes: ['jeux?', '^Bonjour'] });
+}, { pages: ['jeux/'], avec: ['jeux', 'defis'], sources: ['jeux/monde.js', 'jeux/index.html', 'jeux/accueil.js', 'ile-des-jeux/jeux.js'], ignore: ['^L[ae’]|^Les ', '^Monde$'], pareil: ["Parents", "Sport", "Curiopolis"], composes: ['jeux?', '^Bonjour'] });
