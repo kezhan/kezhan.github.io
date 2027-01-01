@@ -126,7 +126,7 @@ export function parc(THREE, o) {
   return {
     objet: G,
     temps(t, dt, pos) { dt = min(dt, .1); for (const b of betes) vivre(b, dt, pos); for (const m of maneges) { const pres = hypot(m.x - pos.x, m.z - pos.z) < 160; m.g.visible = pres; if (!pres) continue; m.a += dt * (m.sorte === 2 ? .8 : .42); m.g.rotation.y = m.a; for (const q of m.l) { if (m.sorte === 2) q.p.rotation.z = 0, q.p.rotation.x = -.42 - sin(t * .7 + q.a) * .05; else q.p.position.y = .5 + sin(t * 1.6 + q.a * 2) * .16; } } if (train) rouler(dt, pos); },
-    etat: () => ({ betes: betes.map(b => ({ sorte: b.sorte, x: b.x, z: b.z, cap: b.cap, v: b.v, ph: b.ph, vu: b.o.visible })), maneges: maneges.map(m => ({ x: m.x, z: m.z, a: m.a, n: m.l.length, sorte: m.sorte })), train: train && { get attend() { return train.attend; }, set attend(v) { train.attend = v; }, s: train.s, L: train.L, arret: train.arret, vit: train.vit, dehors: train.dehors, ou: train.v[0].m.visible ? [train.v[0].m.position.x, train.v[0].m.position.z] : null } }),
+    etat: () => ({ betes: betes.map(b => ({ sorte: b.sorte, x: b.x, z: b.z, cap: b.cap, v: b.v, ph: b.ph, vu: b.o.visible })), maneges: maneges.map(m => ({ x: m.x, z: m.z, a: m.a, n: m.l.length, sorte: m.sorte, vu: m.g.visible })), train: train && { get attend() { return train.attend; }, set attend(v) { train.attend = v; }, s: train.s, L: train.L, arret: train.arret, vit: train.vit, dehors: train.dehors, ou: train.v[0].m.visible ? [train.v[0].m.position.x, train.v[0].m.position.z] : null } }),
     fin() { G.removeFromParent(); }
   };
 }

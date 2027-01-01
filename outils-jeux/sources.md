@@ -4259,6 +4259,27 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Les boutiques** : leur métier vient de la carte ; aucune marque, aucun nom d’enseigne.
 
 
+## Curiopolis : le Jardin d’Acclimatation (`jeu-ville/villes/jardin.js`, `jeu-ville/parc.js`, ticket GR69, 1er janvier 2027)
+**Aucune page n’a pu être lue en entier** : le réseau de la séance refuse Wikipédia, le site du jardin, paris.fr et napoleon.org. Tout ce qui suit vient **d’extraits de recherche seulement** (quelques phrases de la page, rendues par l’outil de recherche). À relire en entier avant de s’y fier davantage ; quand deux sites donnaient deux chiffres, le fait n’a pas été dit (la longueur de la ligne du petit train, la surface du jardin : 18 ou 20 hectares).
+
+| Ce que dit le jeu | Ce que disait l’extrait | Site de l’extrait |
+|---|---|---|
+| Ouvert le 6 octobre 1860 par Napoléon III et l’impératrice Eugénie | inauguré le 6 octobre 1860 en présence de l’empereur et de l’impératrice (un autre site dit : ouvert au public le 9) | napoleon.org |
+| 1854 : Isidore Geoffroy Saint-Hilaire fonde une société pour faire venir des animaux utiles ; on voyait des lamas et des yacks ; une magnanerie | la Société impériale zoologique d’acclimatation, fondée en 1854 par le zoologiste, pour introduire et acclimater des espèces utiles ; lamas, yacks ; une magnanerie | napoleon.org |
+| La Grande Volière : 1860, architecte Gabriel Davioud, verre et fonte ; des loris | volière de 1860 dessinée par Davioud ; on y voit des loris | jardindacclimatation.fr |
+| Le petit train : 1878, rails écartés de 50 cm, tiré par des poneys, des tracteurs en 1910 ; il vient de la porte Maillot | Decauville, voie de 50 cm, 1878, traction par poneys puis tracteurs en 1910 | en.wikipedia.org (Jardin d’Acclimatation railway), fdelaitre.org |
+| « presque trois fois moins que ceux d’un grand train » | voie normale : 1 435 mm (143,5 / 50 = 2,87) | Wikipédia (écartement des rails) |
+| La Rivière enchantée : depuis 1927, mécanisme venu du Luna Park de la porte Maillot | ouverte en 1927, mécanisme racheté au Luna Park | paris.fr |
+| À la petite ferme : chèvres naines, moutons, ânes, cochons, poules, dindons, lapins, paons, canards, abeilles ; des alpagas | la liste « Rencontrez les animaux » | jardindacclimatation.fr |
+| L’alpaga vient des Andes, entre 3 500 et 5 000 m | Andes, 3 500 à 5 000 m d’altitude | en.wikipedia.org (Alpaca), manuel vétérinaire Merck |
+| Le lori : petit perroquet d’Australie et des îles voisines, langue en pinceau, nectar, pollen, fruits | Australasie ; langue à papilles en brosse ; nectar et pollen | Wikipédia (Lory), pages de zoos |
+| Le ver à soie ne grandit bien qu’avec la feuille de mûrier | se nourrit presque seulement de feuilles de mûrier | Wikipédia (Bombyx mori), une revue sur PubMed Central |
+| « Ce jardin est à 40 mètres environ » | le sol de notre carte (Terrain Tiles) : de 36 à 45 m dans le jardin | notre fichier `villes/jardin.bin.gz` |
+
+- **Laissé de côté exprès** : les expositions d’êtres humains que ce jardin a tenues au XIXe siècle et au début du XXe, et les animaux mangés pendant le siège de 1870. Rien n’en est dit ni montré, à aucun âge : il aurait fallu une source lue en entier pour en parler sobrement aux grands.
+- **Inventé** : la mission du soigneur (trois pensionnaires qui arrivent), les couleurs des pavillons, les robes des bêtes, la livrée du petit train, les hauteurs des pavillons. Les manèges tournent et le train roule sur la voie de la carte, mais leurs formes sont les nôtres : aucun logo, aucune marque.
+- **De la carte (OpenStreetMap, Overture)** : l’enceinte, les allées, l’eau, les bâtiments et leurs noms, la voie du petit train, la place des manèges, du kiosque, de la volière, du pigeonnier.
+
 ## Curiopolis : Pékin (`jeu-ville/villes/pekin.js`, ticket GR43, 1er janvier 2027)
 **Comment ces faits ont été lus.** Les pages elles-mêmes (Wikipédia, UNESCO, Britannica, le musée du Palais) ne s’ouvraient pas depuis la session. Chaque fait ci-dessous a été lu dans les **extraits rendus par une recherche sur le web**, et cherché deux fois (deux recherches séparées, le 1er janvier 2027). Aucune page n’a été lue en entier : à relire sur les pages quand on le peut.
 
