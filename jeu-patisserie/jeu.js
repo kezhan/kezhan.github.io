@@ -817,7 +817,7 @@
       var ecran = document.body.dataset.ecran;
       audio();
       if (ecran === 'vitrine' || ecran === 'fete') { if (ecran === 'vitrine' || $('#fete').classList.contains('sorti')) dire(ecran === 'vitrine' ? ditVitrine : ditFete); return; }
-      dire(jeu.dit + (a && !a.hidden ? ' ' + a.innerHTML : '')); pop($('.carton', fiche));
+      dire(jeu.dit + (a && !a.hidden ? ' ' + a.textContent : '')); pop($('.carton', fiche));
     }
     else if (b.id === 'son') {
       memo.muet = !memo.muet; noter(); majSon();
