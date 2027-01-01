@@ -29,3 +29,11 @@ Un déploiement en échec : GitHub perd parfois le paquet envoyé (8 passages ro
 Une tâche planifiée, dans la même session, une heure environ après le dernier passage. Son texte :
 
 > Lire les notifications. Pour chaque ticket fini, suivre « Quand une session finit » de ce fichier. S'il y a moins de quatre sessions au travail, lancer le ticket suivant.
+
+## La file du 1er janvier 2027
+Session de coordination sur `claude/keen-pasteur-ngbxib`, quatre sessions au plus, un suivi toutes les heures. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
+- Au travail : D14 (`claude/ticket-d14-2`), K52 (`claude/ticket-k52`), C1 (`claude/ticket-c1`), B5 puis le début de B12 (`claude/ticket-b5-2`). C7 : la session de coordination.
+- Ensuite, dans cet ordre, une à la fois quand une place se libère : C2, C3, E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
+- Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
+
+Le texte du suivi : lire les notifications et l'état des sessions ; réunir, recontrôler et archiver celles qui ont fini ; aider une fois celle qui bloque ; lancer le ticket suivant s'il y en a moins de quatre et si la limite d'usage est loin ; ne rien dire si rien n'a changé ; s'arrêter quand la file est vide, ou sur « stop » ou « pause ».
