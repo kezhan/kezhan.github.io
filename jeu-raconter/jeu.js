@@ -38,7 +38,7 @@
   var dernier = '', langue = '', humeur = '', tour = 0;
   function visage(h) { if (h !== humeur) { humeur = h; $('#ami').innerHTML = T.toucan(h); } }
   // o : lg, vite, haut, fin (voir voix.js) ; plus : dit, sans être écrit dans la bulle
-  function dit(t, h, plus, o) { dernier = t + (plus ? ' ' + plus : ''); langue = o && o.lg || ''; $('#bulle').textContent = insec(t); visage(h || 'content'); S.dire(dernier, o); }
+  function dit(t, h, plus, o) { dernier = t + (plus ? ' ' + plus : ''); langue = o && o.lg || ''; var B = $('#bulle'); if (langue) B.lang = langue.slice(0, 2); else B.removeAttribute('lang'); B.textContent = insec(t); visage(h || 'content'); S.dire(dernier, o); }
   $('#redire').onclick = function () { S.dire(dernier, langue ? { lg: langue } : null); };
   function boutonSon() { $('#son').setAttribute('aria-pressed', S.muet); $('#son').setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); } boutonSon();
   $('#son').onclick = function () { S.muet = livre.muet = !S.muet; if (S.muet) S.taire(); noter(); boutonSon(); };
@@ -114,7 +114,7 @@
   function points() { var z = $('#points'); z.setAttribute('aria-label', 'Étape ' + Math.min(k + 1, etapes.length) + ' sur ' + etapes.length); z.innerHTML = etapes.map(function (_, i) { return '<i class="' + (i < k ? 'fait' : i === k ? 'ici' : '') + '"></i>'; }).join(''); }
   function entrer(oui) { tour++; etat = { e: etapes[k] }; points(); E[etapes[k]](oui ? oui + ' ' : ''); }
   function suivre(oui, ms) { etat.verrou = true; k++; points(); visage('bravo'); var o = oui; apres(ms === undefined ? 700 : ms, function () { if (k < etapes.length) entrer(o); else fin(); }); }
-  function au(l) { return 'Au choix : ' + l.join(' ; ou : ') + (/[.?!»…]$/.test(l[l.length - 1]) ? '' : '.'); }
+  function au(l) { return 'Au choix : ' + l.join(' ; ou : ') + (/[.?!…]$/.test(l[l.length - 1]) ? '' : '.'); }
   var CONSIGNE = { blague: 'Pourquoi c’est drôle ?', devinette: 'Quel est le secret de cette devinette ?', vrai: 'Alors, qu’est-ce qui est vrai ?', virelangue: 'Pourquoi c’est difficile à dire ?', tour: 'Comment ça marche ?', appris: 'Comment en faire une bonne histoire ?' };
   function rire(n) { return n.g === 'vrai' || n.g === 'tour' || n.g === 'appris' ? 'etonne' : 'rit'; }
   function bruitRire(n) { S.bruit(rire(n) === 'rit' ? 'rit' : 'oh'); }
@@ -170,11 +170,11 @@
       }
       etat.touche = function () { if (etat.phase === 'souffle') lache(); };
     },
-    /* 5. la voix qui monte, perle après perle, puis la chute */
+    /* 5. la voix qui monte, perle après perle, puis la chute. Dans une autre langue, c'est la phrase traduite que l'on coupe (tr), marquée de sa langue pour que personne ne la retraduise */
     voix: function (oui) {
-      var n = x, l = textes(n), m = groupes(courte(n.m[n.m.length - 2])), i = 0, dessine = function () { scene(T.perles(m, i, n.im[2]), 'Des perles qui montent'); }; dessine(); outils();
+      var n = x, l = textes(n), tr = !n.lg && window.Langues && Langues.active ? Langues.langue : '', q = n.m[n.m.length - 2], m = groupes(courte(tr ? Langues.t(q) : q)), i = 0, dessine = function () { scene(T.perles(m, i, n.im[2], tr || n.lg), 'Des perles qui montent'); }; dessine(); outils();
       dit(oui + 'Maintenant, ta voix monte ! Dis chaque morceau un peu plus haut, et touche sa perle.', 'parle');
-      etat.touche = function (p) { if (etat.verrou || p !== i) return; i++; etat.i = i; S.perle(i); dessine(); if (p < m.length) return dit(m[p], 'parle', '', { lg: n.lg, haut: 0.9 + 0.5 * p / m.length }); etat.verrou = true; dit(l[l.length - 1], 'bravo', '', { lg: n.lg, haut: 0.9, fin: function () { suivre('Ta voix a grimpé, puis hop !', 300); } }); };
+      etat.touche = function (p) { if (etat.verrou || p !== i) return; i++; etat.i = i; S.perle(i); dessine(); if (p < m.length) return dit(m[p], 'parle', '', { lg: n.lg || tr, haut: 0.9 + 0.5 * p / m.length }); etat.verrou = true; dit(l[l.length - 1], 'bravo', '', { lg: n.lg, haut: 0.9, fin: function () { suivre('Ta voix a grimpé, puis hop !', 300); } }); };
     },
     /* 5 bis. le virelangue, trois fois : tout doux, normal, très vite */
     vitesse: function (oui) {
@@ -268,7 +268,7 @@
     V.onpointerdown = function (ev) { if (d.length >= 40) return; ev.preventDefault(); try { V.setPointerCapture(ev.pointerId); } catch (e) { /* rien */ } var q = ici(ev); cours = q.join(' '); nb = 1; if (cours.length < 3) cours += ' ' + cours; G.innerHTML = traits(d.concat([cours])); };
     V.onpointermove = function (ev) { if (cours === null || nb > 140) return; var q = ici(ev), a = cours.split(' '), n = a.length; if (Math.abs(+a[n - 2] - q[0]) + Math.abs(+a[n - 1] - q[1]) < 2) return; cours += ' ' + q.join(' '); nb++; G.innerHTML = traits(d.concat([cours])); };
     V.onpointerup = V.onpointercancel = function () { if (cours === null) return; d.push(cours); cours = null; etat.traits = d.length; };
-    var l = document.createElement('label'); l.className = 'phrase'; l.innerHTML = '<span>' + insec('Mon histoire, si je veux l’écrire') + '</span><textarea id="phrase" maxlength="160" rows="3" autocomplete="off"></textarea>'; var A = l.querySelector('textarea'); A.value = insec(debut || '');
+    var l = document.createElement('label'); l.className = 'phrase'; l.innerHTML = '<span>' + insec('Mon histoire, si je veux l’écrire') + '</span><textarea id="phrase" maxlength="160" rows="3" autocomplete="off"></textarea>'; var A = l.querySelector('textarea'); A.value = insec(debut ? window.Langues ? Langues.t(debut) : debut : '');
     outils(l, rang(bouton('Je la garde', 'un', function () { var q = A.value.replace(/\s+/g, ' ').trim(); if (!d.length && !q) return dit('Dessine un trait, ou écris un mot !', 'pense'); inventee(poser({ q: q, a: -1, c: 0, d: d })); }), bouton('Reprendre', '', function () { d.pop(); etat.traits = d.length; G.innerHTML = traits(d); }))).className = 'libre';
     dit('Ta page à toi ! Dessine avec ton doigt, ou écris ton histoire.', 'content');
   }

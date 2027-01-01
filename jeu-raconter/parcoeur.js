@@ -10,8 +10,11 @@ window.ParCoeur = function (B) {
   function su(p) { return !!B.faits()['phrase-' + p.id]; }
   function mem(p) { var j = joueur(); return j && C ? C.memoire(j.id, p.id) : null; }
   function attend() { return P.L.filter(function (p) { var m = mem(p); return m && m.attend; }); }
-  function el(t, cl, x) { var n = document.createElement(t); if (cl) n.className = cl; if (x) n.textContent = insec(x); return n; }
+  function el(t, cl, x, lg) { var n = document.createElement(t); if (cl) n.className = cl; if (lg) n.lang = lg; if (x) n.textContent = insec(x); return n; }
   function guil(t) { return '« ' + t + ' »'; }
+  // la phrase se coupe en mots et se recolle morceau par morceau : dans une autre langue, on coupe et on recolle sa traduction, marquée de sa langue pour que personne ne la retraduise
+  function autre() { var L = window.Langues; return L && L.active ? L.langue : ''; }
+  function traduit(t) { return autre() ? Langues.t(t) : t; }
   function source(p) { var f = P.fiche(p); return f.qui + ', ' + f.ou + '.'; }
   function apres(ms, f) { var ici = tour; B.apres(ms, function () { if (ici === tour) f(); }); }
   function entrer(nom, titre) { B.quitter(); tour++; e = { e: nom }; B.ecran('phrase', titre, true); document.body.style.setProperty('--ton', '#c0762a'); }
@@ -64,20 +67,20 @@ window.ParCoeur = function (B) {
     }); b.dataset.juste = i ? 0 : 1; return b; })); z.className = 'lignes'; B.dit('Que veut dire cette phrase ?', 'pense', P.texte(p) + ' ' + B.au(o.map(function (i) { return p.sens[i]; })));
   }
   // 3. les mots s'effacent : un sur trois, deux sur trois, puis tous. Un mot effacé se touche pour le revoir
-  function mots(p) { return P.texte(p).split(' ').reduce(function (l, m) { if (/^[;:!?»]$/.test(m) && l.length) l[l.length - 1] += ' ' + m; else l.push(m); return l; }, []); }
+  function mots(p) { return traduit(P.texte(p)).split(' ').reduce(function (l, m) { if (/^[;:!?»]$/.test(m) && l.length) l[l.length - 1] += ' ' + m; else l.push(m); return l; }, []); }
   var EFFACE = ['Des mots se cachent ! Dis la phrase entière, tout haut.', 'Encore moins de mots ! Dis-la tout haut.', 'Plus un seul mot ! Et pourtant, tu la sais. Dis-la !'];
   function efface(p, i) {
-    var l = mots(p), r = B.melange(l.map(function (_, k) { return k; })), n = i === 2 ? l.length : Math.max(1, Math.round(l.length * (i + 1) / 3)), part = r.slice(0, n), d = el('div', 'dite'), c = el('p', 'cite trous'); e.i = i; points(2); B.scene(T.numero(p.im[i], i === 2 ? 'chut' : 'parle'), p.t);
-    l.forEach(function (m, k) { if (part.indexOf(k) < 0) c.appendChild(el('span', '', m)); else { var b = el('button', 'trou', m); b.type = 'button'; b.setAttribute('aria-label', 'Mot caché ' + (k + 1) + ' : le montrer'); b.onclick = function () { b.classList.add('vu'); b.setAttribute('aria-label', m); S.dire(m); }; c.appendChild(b); } c.appendChild(document.createTextNode(' ')); }); d.appendChild(c);
+    var l = mots(p), r = B.melange(l.map(function (_, k) { return k; })), n = i === 2 ? l.length : Math.max(1, Math.round(l.length * (i + 1) / 3)), part = r.slice(0, n), d = el('div', 'dite'), c = el('p', 'cite trous'), lg = autre(); if (lg) c.lang = lg; e.i = i; points(2); B.scene(T.numero(p.im[i], i === 2 ? 'chut' : 'parle'), p.t);
+    l.forEach(function (m, k) { if (part.indexOf(k) < 0) c.appendChild(el('span', '', m, lg)); else { var b = el('button', 'trou', m, lg); b.type = 'button'; b.setAttribute('aria-label', traduit('Mot caché ' + (k + 1) + ' : le montrer')); b.onclick = function () { b.classList.add('vu'); b.setAttribute('aria-label', m); S.dire(m, lg ? { lg: lg } : null); }; c.appendChild(b); } c.appendChild(document.createTextNode(' ')); }); d.appendChild(c);
     B.outils(d, B.rang(B.bouton('Je l’ai dite !', 'un', function () { S.perle(i + 1); if (i < 2) { tour++; efface(p, i + 1); } else { passer('ordre'); ordre(p); } }), B.bouton('Souffle-moi', '', function () { S.dire(P.texte(p)); }))); B.dit(EFFACE[i], i === 2 ? 'chut' : 'parle', i ? '' : 'Touche un mot caché pour le revoir.');
   }
   // 4. remettre les morceaux dans l'ordre. Très courte, une phrase se coupe plus fin
-  function morceaux(p) { return p.m.length > 2 ? p.m : p.id === 'king' ? ['Je', 'fais', 'un', 'rêve.'] : p.id === 'tous' ? ['Tous', 'pour un,', 'un', 'pour tous.'] : ['Tomber', 'sept fois,', 'se relever', 'huit.']; }
+  function morceaux(p) { return p.m.length > 2 ? p.m : p.id === 'king' ? ['Je', 'fais', 'un', 'rêve.'] : p.id === 'tous' ? ['Tous', 'pour un,', 'un pour', 'tous.'] : ['Tomber', 'sept fois,', 'se relever', 'huit.']; }
   function ordre(p) {
-    var l = morceaux(p), o = B.melange(l.map(function (_, i) { return i; })), k = 0, d = el('div', 'dite'), c = el('p', 'cite', '…'), z = el('div', 'puces'); if (o.every(function (v, i) { return v === i; })) o.push(o.shift()); points(3); B.scene(T.trois(p.im, 0, 0), p.t); d.appendChild(c);
+    var l = morceaux(p), o = B.melange(l.map(function (_, i) { return i; })), k = 0, d = el('div', 'dite'), c = el('p', 'cite', '…'), z = el('div', 'puces'); if (autre()) c.lang = autre(); if (o.every(function (v, i) { return v === i; })) o.push(o.shift()); points(3); B.scene(T.trois(p.im, 0, 0), p.t); d.appendChild(c);
     o.forEach(function (v) { var b = el('button', 'puce', l[v]); b.type = 'button'; b.dataset.v = v; b.onclick = function () {
       if (e.verrou || b.disabled) return; if (l[v] !== l[k]) { S.bruit('non'); b.classList.add('bouge'); B.apres(500, function () { b.classList.remove('bouge'); }); return B.dit(k ? 'Pas encore celui-là. Qu’est-ce qui vient après ?' : 'Par quoi commence la phrase ?', 'pense', l[v]); }
-      b.disabled = true; k++; e.i = k; c.textContent = insec(l.slice(0, k).join(' ') + (k < l.length ? ' …' : '')); S.perle(k); B.scene(T.trois(p.im, Math.ceil(3 * k / l.length), 0), p.t); if (k < l.length) return S.dire(l[v]);
+      b.disabled = true; k++; e.i = k; c.textContent = insec(l.slice(0, k).map(traduit).join(' ') + (k < l.length ? ' …' : '')); S.perle(k); B.scene(T.trois(p.im, Math.ceil(3 * k / l.length), 0), p.t); if (k < l.length) return S.dire(l[v]);
       e.verrou = true; z.hidden = true; B.dit('La voilà, tout entière !', 'bravo', P.texte(p)); document.querySelector('#outils').appendChild(B.rang(B.bouton('Continuer', 'un', function () { S.bruit('pose'); passer('finir'); finir(p); })));
     }; z.appendChild(b); }); B.outils(d, z); B.dit('Tout s’est mélangé ! Remets la phrase dans l’ordre.', 'pense', B.au(o.map(function (v) { return l[v].replace(/[,;.]$/, ''); })));
   }

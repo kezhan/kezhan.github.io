@@ -11,8 +11,11 @@
   D.t = function (x, y, h, txt, f, plus) { return '<text x="' + n(x) + '" y="' + n(y) + '" font-size="' + h + '" text-anchor="middle" fill="' + (f || E) + '"' + (plus || '') + '>' + String(txt).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'; };
   D.a = function (x, y, d, k, plus) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')' + (k && k !== 1 ? ' scale(' + k + ')' : '') + '"' + (plus || '') + '>' + d + '</g>'; };
   // un texte sur plusieurs lignes, coupé aux espaces ; l : lettres par ligne
-  D.lignes = function (t, l) { var r = [''], m = String(t).split(' '); m.forEach(function (x) { var k = r.length - 1; if (r[k] && (r[k] + ' ' + x).length > l) r.push(x); else r[k] += (r[k] ? ' ' : '') + x; }); return r; };
-  D.bloc = function (x, y, h, t, l, f, plus) { var a = D.lignes(t, l); return a.map(function (u, i) { return D.t(x, y + (i - (a.length - 1) / 2) * h * 1.12 + h * 0.35, h, u, f, plus); }).join(''); };
+  // dans une autre langue, on mesure et on coupe la phrase traduite, marquée de sa langue (D.lg) pour que personne ne la retraduise
+  D.dans = function (t) { return typeof window !== 'undefined' && window.Langues && Langues.active ? Langues.t(String(t)) : String(t); };
+  D.lg = function () { return typeof window !== 'undefined' && window.Langues && Langues.active ? ' lang="' + Langues.langue + '"' : ''; };
+  D.lignes = function (t, l) { var r = [''], m = D.dans(t).split(' '); m.forEach(function (x) { var k = r.length - 1; if (r[k] && (r[k] + ' ' + x).length > l) r.push(x); else r[k] += (r[k] ? ' ' : '') + x; }); return r; };
+  D.bloc = function (x, y, h, t, l, f, plus) { var a = D.lignes(t, l); return a.map(function (u, i) { return D.t(x, y + (i - (a.length - 1) / 2) * h * 1.12 + h * 0.35, h, u, f, (plus || '') + D.lg()); }).join(''); };
 
   /* ---------- les drapeaux ---------- */
   D.ratio = function (k) { var v = F[k][0].split(' '); return v[2] / v[3]; };

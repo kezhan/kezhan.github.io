@@ -13,5 +13,34 @@ Langues.textes('en', 'briques', {
   "Des pierres sans colle peuvent-elles faire un pont ? Quatre ou cinq livres suffisent pour comprendre !": "Can stones make a bridge without glue? Four or five books are enough to see how!", "Deux grands livres pareils, et des livres lourds pour les caler.": "Two big books the same size, and heavy books to hold them in place.",
   "Une boîte et un élastique, et voilà un instrument. Tu veux le fabriquer avec un grand ?": "A box and a rubber band, and there’s an instrument. Do you want to make it with a grown-up?", "Une boîte à chaussures sans couvercle, et un gros crayon à la place des briques.": "A shoebox without its lid, and a fat pencil instead of bricks.",
   "Fais construire quelqu’un avec tes mots seulement, dos à dos. Tu veux essayer ?": "Get someone to build using only your words, back to back. Do you want to try?", "Du papier et des crayons : fais dessiner des ronds et des carrés.": "Paper and pencils: get them to draw circles and squares.",
-  "Un grand joue le robot, et tes briques sont ses ordres. Vous essayez ensemble ?": "A grown-up plays the robot, and your bricks are the orders. Shall you try it together?", "Des bouts de papier de couleur, avec une flèche dessinée dessus.": "Bits of coloured paper, with an arrow drawn on each."
-}, { sources: ['joueurs/briques.js'], avec: ['jeux'], pages: [], sansManques: true });
+  "Un grand joue le robot, et tes briques sont ses ordres. Vous essayez ensemble ?": "A grown-up plays the robot, and your bricks are the orders. Shall you try it together?", "Des bouts de papier de couleur, avec une flèche dessinée dessus.": "Bits of coloured paper, with an arrow drawn on each.",
+  /* the list of jeu-briques (B14) */
+  "Pas de briques ?": "No bricks?",
+  "Physique": "Physics",
+  "Physique, sans briques": "Physics, no bricks",
+  "Habiter, avec un grand": "Home, with a grown-up",
+  "Programmer, avec un grand": "Coding, with a grown-up",
+  "Nombres": "Numbers",
+  "Calcul": "Sums",
+  "Fractions": "Fractions",
+  "Géométrie": "Shapes",
+  "Histoire": "History",
+  "Musique": "Music",
+  "Français": "Words",
+  "Jusqu’où une pile peut-elle pencher ?": "How far can a stack lean?",
+  "Ma petite maison": "My little house",
+  "Un nombre avec peu de briques": "A number with few bricks",
+  "Dix paquets, moins un": "Ten lots, take away one",
+  "Le rectangle qui tourne": "The turning rectangle",
+  "Une brique en morceaux": "A brick in pieces",
+  "Deux petites pour une grande": "Two small ones for a big one",
+  "La maison à moitié": "Half a house",
+  "Combien de briques pour une pyramide ?": "How many bricks for a pyramid?",
+  "Qui soulève qui ?": "Who can lift who?",
+  "Quand est-ce que ça glisse ?": "When does it slide?",
+  "Un pont sans colle": "A bridge without glue",
+  "Une boîte qui chante": "A box that sings",
+  "Dos à dos": "Back to back",
+  "Le robot, c’est un grand": "The robot is a grown-up"
+}, { sources: ['joueurs/briques.js'], avec: ['jeux'], pages: [], sansManques: true
+});
