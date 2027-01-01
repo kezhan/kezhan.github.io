@@ -13,7 +13,7 @@ const nb = n => String(n).replace('.', ',').replace(/(\d)(?=(\d{3})+$)/g, '$1 ')
 const VAL = { tetard: 100000, doigt: 10000, lotus: 1000, corde: 100, anse: 10, baton: 1 };
 const NOM = { tetard: ['têtard', 'têtards'], doigt: ['doigt', 'doigts'], lotus: ['fleur de lotus', 'fleurs de lotus'], corde: ['corde', 'cordes'], anse: ['anse', 'anses'], baton: ['bâton', 'bâtons'] };
 const detail = n => Object.keys(VAL).map(s => [Math.floor(n / VAL[s]) % 10, s]).filter(x => x[0]).map(([k, s]) => `${k} ${NOM[s][k > 1 ? 1 : 0]}, donc ${nb(k * VAL[s])}`).join(' ; ');
-const mot = (x, t, u, v, taille = 60, couleur = '#5a3a1c', cote = 'center') => { x.fillStyle = couleur; x.textAlign = cote; x.font = `800 ${taille}px "Baloo 2", sans-serif`; x.fillText(String(t).replace(/(\d) (?=\d{3})/g, '$1\u202f'), u, v); };
+export const mot = (x, t, u, v, taille = 60, couleur = '#5a3a1c', cote = 'center') => { x.fillStyle = couleur; x.textAlign = cote; x.font = `800 ${taille}px "Baloo 2", sans-serif`; x.fillText(String(t).replace(/(\d) (?=\d{3})/g, '$1\u202f'), u, v); };
 const file = (x, l, u, v, t) => l.forEach((s, i) => peintSigne(x, s, u + i * t, v, t * .92, ENC, FO));      // des signes à la suite, à partir de la gauche
 /** Un nombre au milieu de la feuille, en lignes de neuf signes au plus. */
 const dessine = (n, titre) => peintFeuille((x, l, h) => {
@@ -21,9 +21,9 @@ const dessine = (n, titre) => peintFeuille((x, l, h) => {
   s.forEach((q, i) => { const r = Math.floor(i / par), k = Math.min(par, s.length - r * par); peintSigne(x, q, l / 2 + (i % par - k / 2) * t + t * .05, y0 + r * t + t * .05, t * .9, ENC, FO); });
 });
 const feuille = async (c, t) => { M.petits.calame.visible = false; c.fin(() => { M.petits.calame.visible = true; peintFeuille(null); }); c.ecris(t); await c.vue(TABLE, 0); await c.suite(t); };
-const lit = async (c, n, faux, txt = 'Quel est ce nombre ?') => { dessine(n); await c.choix({ txt, options: [{ l: nb(n), ok: true }, ...faux.map(f => ({ l: nb(f), aide: `Compte chaque sorte de signe : ${detail(n)}. Puis ajoute tout.` }))], oui: `Oui ! ${detail(n)}.` }); };
+export const lit = async (c, n, faux, txt = 'Quel est ce nombre ?') => { dessine(n); await c.choix({ txt, options: [{ l: nb(n), ok: true }, ...faux.map(f => ({ l: nb(f), aide: `Compte chaque sorte de signe : ${detail(n)}. Puis ajoute tout.` }))], oui: `Oui ! ${detail(n)}.` }); };
 /** Écrire n avec les signes. `aide` : une phrase pour ceux qui se trompent ; `titre` : ce qui reste écrit en haut de la feuille. */
-async function ecrit(c, n, o) {
+export async function ecrit(c, n, o) {
   let l = []; const tri = () => { l.sort((a, b) => VAL[b] - VAL[a]); dessine(l, o.titre); }; tri(); c.ecris(o.txt);
   for (const s of Object.keys(VAL).reverse()) { if (VAL[s] > (o.max || 1000)) continue; const b = c.outil('', 'clair signe1', s); b.dataset.signe = s; b.setAttribute('aria-label', NOM[s][0]); b.onclick = () => { if (l.length >= 36) return; l.push(s); Son.clic(); c.sansAide(); tri(); }; }
   const e = c.outil('Effacer', ''), v = c.outil('Vérifier', 'or'); v.dataset.nombre = n; e.onclick = () => { l.pop(); Son.clic(); tri(); };
@@ -35,7 +35,7 @@ async function ecrit(c, n, o) {
 /** Une maquette de pyramide posée sur le sable : `demi` = demi-côté, `haut` = hauteur. */
 function maquette(demi, haut) { const p = M.proto.pyramide.clone(); p.scale.set(demi / 28, haut / 35.7, demi / 28); p.position.set(0, 0, 0); return p; }
 const baton = (l, h, p, couleur) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), new THREE.MeshStandardMaterial({ color: couleur, roughness: .8 })); m.castShadow = true; m.userData.aMoi = m.userData.mat = true; return m; };
-const pain = (x, u, v, r, parts, pris = 0) => { x.beginPath(); x.arc(u, v, r, 0, 7); x.fillStyle = '#d9974a'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#8a4a1c'; x.stroke(); if (pris) { x.beginPath(); x.moveTo(u, v); x.arc(u, v, r, -Math.PI / 2, -Math.PI / 2 + pris * 6.2832 / parts); x.closePath(); x.fillStyle = '#f7d06a'; x.fill(); } if (parts > 1) for (let i = 0; i < parts; i++) { const a = -Math.PI / 2 + i * 6.2832 / parts; x.beginPath(); x.moveTo(u, v); x.lineTo(u + Math.cos(a) * r, v + Math.sin(a) * r); x.stroke(); } };
+export const pain = (x, u, v, r, parts, pris = 0) => { x.beginPath(); x.arc(u, v, r, 0, 7); x.fillStyle = '#d9974a'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#8a4a1c'; x.stroke(); if (pris) { x.beginPath(); x.moveTo(u, v); x.arc(u, v, r, -Math.PI / 2, -Math.PI / 2 + pris * 6.2832 / parts); x.closePath(); x.fillStyle = '#f7d06a'; x.fill(); } if (parts > 1) for (let i = 0; i < parts; i++) { const a = -Math.PI / 2 + i * 6.2832 / parts; x.beginPath(); x.moveTo(u, v); x.lineTo(u + Math.cos(a) * r, v + Math.sin(a) * r); x.stroke(); } };
 
 export const M9 = [
   { titre: 'Jusqu’au million', s: 'tetard', co: '#1f7a4a', bravo: 'Les grands nombres ne te font pas peur !',
