@@ -4600,3 +4600,9 @@ Aucun texte officiel n'a pu être ouvert : tout vient des lignes de `jeu-program
 | 5, CM2 | fois 10, 100 et 1 000, jusqu'au nombre entier, fois 0,5 et fois 0,1 | `cm2/decifois`, `cm2/foistete`, à relire ; « jusqu'au nombre entier » n'a pas de ligne à lui : notre choix |
 
 La place des îles d'avant (soustraire en avançant au CE1, les pourcentages au CM2…) est notre lecture de ces lignes, pas une citation.
+
+## `jeu-train`, six étapes (K52, 1er janvier 2027)
+Ce que chaque étape demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel ».
+- 1 (CP) : compléments à 7, 8 et 10, dizaines et unités, suite des nombres jusqu’à 100, sommes et différences jusqu’à 20, paquets égaux. 2 (CE1) : centaines, sommes de deux chiffres, tables de 2, 3, 4, 5 et 10. 3 (CE2) : tables de 6 à 9, partages justes, sommes jusqu’à 500, minutes qui passent l’heure. 4 (CM1) : fois un nombre de deux chiffres, dixièmes, problèmes à deux calculs, restes, même vitesse pendant plusieurs heures. 5 (CM2) : centièmes, décimal fois entier, fraction d’un nombre, prix par l’unité, longues durées.
+- À relire : « Pour cent » et « À toute vitesse » (étape 5, une demi-heure) sont peut-être un peu plus loin que le CM2, selon les lignes du dépôt.
+- Inventé pour le jeu : les poids des wagons, les vitesses, les prix des billets, le nombre des voyageurs.

@@ -7,17 +7,23 @@
 'use strict';
 
 var DONNEES = window.TRAIN_CALCULS, PLUS = window.TRAIN_PLUS, JR = window.Joueurs;
-// Avec un joueur choisi, le voyage suit son âge exact : toujours dix gares, prises plus ou moins loin dans une suite plus longue que celle de 4 ou de 7 ans.
+// Six étapes (★ 1 2 3 4 5), un voyage de dix gares chacune : ★ sans lecture, puis une par année d'école (TRAIN_VOYAGES : les rangs dans SUITES['7']).
+// Le niveau du joueur choisit la première étape ; toutes restent ouvertes dans le plan du voyage. Dans ★, le départ glisse aussi avec le niveau.
 function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
-var SUITES = { '4': PLUS.petits.concat(DONNEES['4'], PLUS.moyens), '7': DONNEES['7'].concat(PLUS.grands) }, BASE = { '4': PLUS.petits.length, '7': 0 };
-var DES = { '4': [3.2, 3.4, 3.6, 4, 4.2, 4.4, 4.6, 4.8, 5, 5.2], '7': [6.1, 6.4, 6.6, 6.8, 7.1, 7.3, 7.6, 7.9, 8.2, 8.5] };      // l'âge où les étapes d'origine deviennent naturelles
-var SAVOIRS = { '7': ['fois2', 'apres100', 'apres100', 'fois2', 'fois510', 'fois510', 'fois510', 'fois34', 'fois34', 'fois34', 'fois69', 'fois69', 'fois69', 'fois69', 'fois69', 'divise', 'fois21'] };      // ceux de joueurs/calcul.js
-function debutDe(age) {        // la première des dix étapes, dans la suite
-  if (!joueur()) return BASE[age];
-  var ages = SUITES[age].map(function (e, i) { var k = i - BASE[age]; return e.des || DES[age][k]; });
-  return JR.avance(ages.slice(0, ages.length - 9), SAVOIRS[age]);
+var SUITES = { '4': PLUS.petits.concat(DONNEES['4'], PLUS.moyens), '7': DONNEES['7'].concat(PLUS.grands, PLUS.ecole) }, VOYAGES = window.TRAIN_VOYAGES, BASE = { '4': PLUS.petits.length, '7': 0 };
+var DES = [3.2, 3.4, 3.6, 4, 4.2, 4.4, 4.6, 4.8, 5, 5.2];      // l'âge où les gares d'origine de ★ deviennent naturelles
+function debutPetits() {        // la première des dix gares de ★, dans la suite « petits, 4 ans »
+  if (!joueur()) return BASE['4'];
+  return Math.min(BASE['4'], JR.avance(SUITES['4'].map(function (e, i) { return e.des || DES[i - BASE['4']]; }).slice(0, BASE['4'] + 1)));
 }
-function etapeEnCours() { return SUITES[J.age][J.debut + J.etape]; }
+function voyage(m) { var d = m ? 0 : debutPetits(); return { m: m, age: m ? '7' : '4', rangs: m ? VOYAGES[m] : suite(d, d + 9) }; }
+function finie(m) { return !!PLAN && reste(voyage(m)) < 0 && trouvees(voyage(m)).length > 9; }
+function marche0(age) {         // l'étape proposée : d'après le niveau, puis la suivante quand elle est finie
+  var c = joueur() ? JR.difficulte() : age === '4' ? 4 : 6, k;
+  if (age === '4' && (c < 5 || c < 6 && !finie(0)) && (joueur() || !finie(0))) return 0;
+  k = c >= 10.5 ? 5 : c >= 9 ? 4 : c >= 8 ? 3 : c >= 7 ? 2 : 1; while (k < 5 && finie(k)) k++; return k;
+}
+function etapeEnCours() { return SUITES[J.age][J.v.rangs[J.etape]]; }
 var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
 var $ = function (id) { return document.getElementById(id); };
 var corps = document.body, decor = $('decor'), rame = $('rame'), pieces = $('pieces'), carte = $('carte');
@@ -84,12 +90,12 @@ function dessinWagonNum(n) {
   return chassis() + '<rect x="10" y="28" width="130" height="70" rx="12" fill="' + c + '"/><rect x="10" y="84" width="130" height="14" rx="6" fill="rgba(0,0,0,.14)"/>' +
     '<rect x="4" y="21" width="142" height="13" rx="6.5" fill="#2b3350"/>' +
     '<circle cx="42" cy="60" r="24" fill="#fff6e3"/><text x="42" y="' + (n > 9 ? 72 : 74) + '" text-anchor="middle" font-size="' + (n > 9 ? 32 : 40) + '" font-weight="800" fill="' + ENCRE + '">' + n + '</text>' +
-    points(n, 80, n > 5 ? 52 : 60, 12.5, 5, '#fff', 'rgba(255,255,255,.22)') + roue(40, 116, 13) + roue(110, 116, 13);
+    (n > 10 ? '' : points(n, 80, n > 5 ? 52 : 60, 12.5, 5, '#fff', 'rgba(255,255,255,.22)')) + roue(40, 116, 13) + roue(110, 116, 13);
 }
 function dessinFantome(n) {
   return '<rect class="trou" x="12" y="24" width="126" height="74" rx="14" fill="rgba(255,246,227,.55)" stroke="' + ENCRE + '" stroke-width="4" stroke-dasharray="10 9"/>' +
     '<text x="42" y="76" text-anchor="middle" font-size="44" font-weight="800" fill="#e2533b">?</text>' +
-    '<g class="indice-points">' + points(n, 80, n > 5 ? 52 : 60, 12.5, 5, '#e2533b', '') + '</g>' +
+    '<g class="indice-points">' + (n > 10 ? '' : points(n, 80, n > 5 ? 52 : 60, 12.5, 5, '#e2533b', '')) + '</g>' +
     '<circle cx="40" cy="116" r="12" fill="none" stroke="' + ENCRE + '" stroke-width="3" stroke-dasharray="6 6" opacity=".5"/><circle cx="110" cy="116" r="12" fill="none" stroke="' + ENCRE + '" stroke-width="3" stroke-dasharray="6 6" opacity=".5"/>';
 }
 function caisses(n, cx, bas, large, max, delai) {      // n caisses empilées par rangées, la rangée du bas d'abord
@@ -106,7 +112,7 @@ function dessinPlat(n, ferme, delai) {
     '<g class="tas">' + (ferme && !(n <= 12) ? '' : caisses(n, 75, 88, 116, 32, delai)) + '</g>';
   if (ferme) h += '<g class="capot"><rect x="10" y="24" width="130" height="72" rx="12" fill="#2f8fa0"/><rect x="4" y="18" width="142" height="13" rx="6.5" fill="#2b3350"/>' +
     '<path d="M75 34v58M40 34v58M110 34v58" stroke="rgba(0,0,0,.14)" stroke-width="3"/><rect x="10" y="84" width="130" height="12" rx="6" fill="rgba(0,0,0,.14)"/>' +
-    '<circle cx="75" cy="60" r="23" fill="#fff6e3"/><text x="75" y="' + (n > 9 ? 71 : 73) + '" text-anchor="middle" font-size="' + (String(n).length > 2 ? 24 : n > 9 ? 30 : 38) + '" font-weight="800" fill="' + ENCRE + '">' + n + '</text></g>';
+    '<circle cx="75" cy="60" r="23" fill="#fff6e3"/><text x="75" y="' + (n > 9 ? 71 : 73) + '" text-anchor="middle" font-size="' + (String(n).length > 4 ? 16 : String(n).length > 3 ? 20 : String(n).length > 2 ? 24 : n > 9 ? 30 : 38) + '" font-weight="800" fill="' + ENCRE + '">' + n + '</text></g>';
   return h + roue(40, 116, 13) + roue(110, 116, 13);
 }
 function dessinVoiture(total, la, avant) {       // la voiture des voyageurs : 5 fenêtres par étage (6 places : deux étages de 3, comme sur un dé)
@@ -375,7 +381,7 @@ function dire(txt) {
 
 /* ───────────────────────── l'état et les outils du jeu ───────────────────────── */
 
-var J = { age: '4', etape: 0, debut: BASE['4'], file: [], qi: 0, q: null, err: 0, revoir: [], gen: 0, occupe: true, agir: null, consigne: '' };
+var J = { age: '4', etape: 0, v: { m: 0, age: '4', rangs: [] }, file: [], qi: 0, q: null, err: 0, revoir: [], gen: 0, occupe: true, agir: null, consigne: '' };
 var minuteries = [], tchous = null, prise = null;
 function apres(ms, f) { var g = J.gen; minuteries.push(setTimeout(function () { if (g === J.gen) f(); }, ms)); }
 function toutArreter() { J.gen++; prise = null; corps.classList.remove('roule', 'glisse'); minuteries.forEach(clearTimeout); minuteries = []; clearInterval(tchous); J.occupe = true; if (window.speechSynthesis) speechSynthesis.cancel();
@@ -431,6 +437,7 @@ function oteBulles() { [].forEach.call(rame.querySelectorAll('.bulle'), function
 function defile(vehs, textes, pas, fin) {      // les bulles apparaissent wagon après wagon : c'est le comptage de b en b
   oteBulles();
   var dernier = -1; textes.forEach(function (t, i) { if (t != null) dernier = i; });
+  rame.classList.toggle('serre', vehs.length > 7 && textes.some(function (t) { return String(t).length > 2; }));      // un long train et de grands nombres : des bulles plus petites
   vehs.forEach(function (v, i) { apres(i * pas, function () {
     if (textes[i] != null) bulle(v, textes[i], i === dernier ? (textes[i] === '?' ? 'q' : 'total') : '');
     v.classList.add('allume'); sons.pose(i + 1); apres(pas * .9, function () { v.classList.remove('allume'); });
@@ -448,9 +455,9 @@ function etoiles(e) {
 /* ───────────────────────── la carte de consigne ───────────────────────── */
 
 function ecrire(etiq, phrase, eq, pourquoi) { $('etiq').textContent = etiq || ''; $('phrase').innerHTML = phrase || ''; $('eq').innerHTML = eq || ''; $('pourquoi').innerHTML = pourquoi || ''; }
-function picto(quoi) {
-  var c = function (n) { return '<span style="--c:' + COULEURS[n - 1] + '">' + n + '</span>'; }, q = '<span class="q">?</span>';
-  $('phrase').innerHTML = '<span class="picto">' + (quoi === 'ordre' ? c(1) + c(2) + q : quoi === 'manque' ? c(1) + q + c(3) :
+function picto(quoi, de) {
+  var c = function (n) { return '<span style="--c:' + COULEURS[(n - 1) % COULEURS.length] + '">' + n + '</span>'; }, q = '<span class="q">?</span>';
+  $('phrase').innerHTML = '<span class="picto">' + (quoi === 'ordre' ? c(1) + c(2) + q : quoi === 'manque' ? c(de || 1) + q + c((de || 1) + 2) :
     '<span class="rond"></span><span class="rond"></span><span class="rond"></span><span class="rond q"></span><span class="rond q"></span>') + '</span>';
 }
 function majPips() { var h = ''; J.file.forEach(function (q, i) { h += '<i class="' + (i < J.qi ? 'ok' : i === J.qi ? 'la' : '') + '"></i>'; }); $('pips').innerHTML = h; }
@@ -485,15 +492,16 @@ TYPES.ordre = function (q) {
 // 4 ans : trouver le wagon qui manque
 TYPES.manque = function (q) {
   var trous = [], t = 0, rates = 0, mis = [];
-  montrerRame([loco()].concat(suite(1, q.a).map(function (n) { if (q.trous.indexOf(n) < 0) return wagonNum(n); var f = fantome(n); f.classList.remove('actif'); trous.push(f); return f; })), true);
+  var de = q.de || 1;
+  montrerRame([loco()].concat(suite(de, de + q.a - 1).map(function (n) { if (q.trous.indexOf(n) < 0) return wagonNum(n); var f = fantome(n); f.classList.remove('actif'); trous.push(f); return f; })), true);
   trous[0].classList.add('actif');
-  poserPieces(q.choix.map(pieceWagon)); picto('manque');
-  J.consigne = q.trous.length > 1 ? 'Il manque deux wagons. Touche-les\u00a0!' : 'Il manque un wagon. Touche-le\u00a0!';
+  poserPieces(q.choix.map(pieceWagon)); picto('manque', q.de && q.trous[0] - 1);
+  J.consigne = q.trous.length > 2 ? 'Il manque trois wagons. Touche-les\u00a0!' : q.trous.length > 1 ? 'Il manque deux wagons. Touche-les\u00a0!' : 'Il manque un wagon. Touche-le\u00a0!';
   J.agir = function (p, n, depuis) {
     var ici = q.trous.indexOf(n), trou = trous[ici < 0 ? t : ici];      // deux wagons manquent : l'un ou l'autre d'abord, les deux sont justes
     if (ici < 0) {
       faux(p); trou.classList.add('aide'); rates++;
-      if (rates === 1) { J.occupe = true; dire('Ça, c’est le ' + n + '. Compte les wagons depuis le début.'); var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t]);   // on recompte depuis 1 jusqu'au trou
+      if (rates === 1) { J.occupe = true; dire('Ça, c’est le ' + n + '. Compte les wagons depuis le début.'); var avant = [].slice.call(rame.querySelectorAll('.veh.num, .veh.fantome')).slice(0, q.trous[t] - de + 1);   // on recompte depuis 1 jusqu'au trou
         defile(avant, avant.map(function () { return null; }), 300, function () { J.occupe = false; }); }
       else { indice(q.trous[t]); dire('C’est le ' + q.trous[t] + '. Touche le wagon qui brille.'); pause(700); }
       return;
@@ -659,15 +667,16 @@ TYPES.lis = function (q) {
 // Pour les grands (un joueur de 9 ans et plus). Toutes ces questions marchent pareil : quatre réponses, et une aide qui compte
 // au-dessus des wagons, une fois jusqu'à l'avant-dernier, puis jusqu'au bout.
 function nb(x) { return String(x).replace('.', ','); }
+function pieceMot(n, m) { var p = piece('nombre', m, n, m); if (String(m).length > 2) p.classList.add(String(m).length > 3 ? 'long' : 'trois'); return p; }
 function demander(q, o) {      // o : wagons() (à compter), textes, aide, juste, egal(rep), mot(n)
   var rates = 0, mot = o.mot || function (n) { return n; };
-  poserPieces(q.choix.map(function (n) { return piece('nombre', mot(n), n, mot(n)); }));
+  poserPieces(q.choix.map(function (n) { return pieceMot(n, mot(n)); }));
   J.agir = function (p, n) {
     var ws = o.wagons(), t = o.textes, tout, i;
     if (n !== q.rep) {
       faux(p); p.classList.add('essaye'); p.disabled = true; J.occupe = true; rates++; tout = rates >= 2;
       $('pourquoi').textContent = o.aide;
-      defile(ws, tout ? t : t.map(function (x, i) { return i === t.length - 1 ? '?' : x; }), 420, function () { if (tout) indice(q.rep); J.occupe = false; });
+      defile(ws, tout ? t : t.map(function (x, i) { return i === t.length - 1 || o.cache ? '?' : x; }), 420, function () { if (tout) indice(q.rep); J.occupe = false; });
       return;
     }
     J.occupe = true; p.classList.add('juste'); [].forEach.call(pieces.children, function (x) { x.classList.remove('indice'); });
@@ -727,10 +736,70 @@ TYPES.tonnes = function (q) {      // des nombres à virgule (gardés en dixièm
 TYPES.vitesse = function (q) {     // tant de kilomètres en une heure : un wagon par demi-heure
   var ws = suite(1, q.demis).map(function () { return plat('½\u00a0h', 1); }), h = Math.floor(q.demis / 2), d = heure(h, q.demis % 2 ? 30 : 0), m = q.v / 2;
   montrerRame([loco()].concat(ws), true);
-  ecrire(etiquette(q), '<b>' + q.v + ' km</b> en une heure', 'En ' + d + '\u00a0: <i>?</i> km', 'Un wagon = une demi-heure.');
+  ecrire(etiquette(q), '<b>' + q.v + ' km</b> en une heure', 'En ' + d + '\u00a0:\u00a0<i>?</i> km', 'Un wagon = une demi-heure.');
   J.consigne = 'Le train fait ' + q.v + ' kilomètres en une heure. Combien de kilomètres en ' + d + '\u00a0?';
   demander(q, { wagons: function () { return ws; }, textes: suite(1, q.demis).map(function (i) { return i * m; }), aide: 'En une demi-heure, il fait ' + m + ' km.',
     egal: function (r) { return 'En ' + d + '\u00a0: ' + r + ' km'; }, juste: q.demis % 2 ? (h > 1 ? h + ' × ' + q.v + ' + ' : q.v + ' + ') + m + ' = ' + q.rep : h + ' × ' + q.v + ' = ' + q.rep });
+};
+
+
+// Les sortes venues avec les six étapes (ticket K52) ; même façon de répondre et d'aider que ci-dessus.
+function bond(a, b, s) {       // le premier pas d'une addition ou d'une soustraction de tête
+  var u = a % 10, v = b % 10, op = s > 0 ? ' + ' : ' − ', n = s > 0 ? 10 - u : u, gros = b >= 10 ? b - v : 0;
+  if (a < 10 && b < 10 && a + s * b <= 10) return s > 0 ? 'Pars de ' + Math.max(a, b) + ', et compte encore ' + Math.min(a, b) + '.' : 'Pars de ' + a + ', et recule de ' + b + '.';
+  if (gros && v) return 'D’abord ' + a + op + gros + ' = ' + (a + s * gros) + '. Et après\u00a0?';
+  if (!gros && u && n < b) return 'D’abord ' + a + op + n + ' = ' + (a + s * n) + '. Et après\u00a0?';
+  return s > 0 ? 'Pars de ' + a + ', et ajoute ' + b + '.' : 'Pars de ' + a + ', et enlève ' + b + '.';
+}
+TYPES.ajoute = function (q) {      // deux wagons ensemble, ou un chargement dont on enlève des caisses
+  var op = q.s > 0 ? ' + ' : ' − ', petit = q.a <= 10 && q.b <= 10, ws = q.s > 0 ? [plat(q.a, petit ? 0 : 1, 250), plat(q.b, petit ? 0 : 1, 360)] : q.a <= 10 ? [plat(q.a, 0, 250)] : q.a <= 20 ? [plat(10, 0, 250), plat(q.a - 10, 0, 360)] : [plat(q.a, 1)];
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), q.s > 0 ? '<b>' + q.a + '</b> caisses, et encore <b>' + q.b + '</b>' : '<b>' + q.a + '</b> caisses, on en enlève <b>' + q.b + '</b>', q.a + op + q.b + ' = <i>?</i>');
+  J.consigne = q.s > 0 ? 'Il y a ' + q.a + ' caisses dans un wagon, et ' + q.b + ' dans l’autre. Combien de caisses en tout\u00a0?' : 'Le train porte ' + q.a + ' caisses. On en enlève ' + q.b + '. Combien en reste-t-il\u00a0?';
+  demander(q, { wagons: function () { return ws; }, textes: q.s > 0 ? [q.a, q.rep] : ws.length > 1 ? [null, q.rep] : [q.rep], aide: bond(q.a, q.b, q.s), egal: function (r) { return q.a + op + q.b + ' = ' + r; }, juste: q.s > 0 ? '' : q.rep + ' + ' + q.b + ' = ' + q.a });
+};
+TYPES.cent = function (q) {        // des wagons de cent, de dix, et des caisses seules
+  var ws = suite(1, q.c).map(function () { var v = plat(100, 1); v.classList.add('autre'); return v; }).concat(suite(1, q.d).map(function (i) { return plat(10, 0, 250 + i * 60); }), q.u ? [plat(q.u, 0, 600)] : []), cu = 0;
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), 'Combien de caisses dans le train\u00a0?', '<i>?</i>', 'Un wagon orange = 100 caisses. Un wagon ouvert plein = 10 caisses.');
+  J.consigne = 'Combien de caisses dans le train\u00a0? Un wagon orange porte cent caisses, un wagon ouvert plein en porte dix.';
+  demander(q, { wagons: function () { return ws; }, textes: ws.map(function (w, i) { return cu += i < q.c ? 100 : i < q.c + q.d ? 10 : q.u; }), aide: 'De 100 en 100, de 10 en 10, puis une par une.', egal: function (r) { return r + ' caisses'; }, juste: q.c * 100 + ' + ' + q.d * 10 + ' + ' + q.u + ' = ' + q.rep });
+};
+TYPES.partage = function (q) {     // n caisses, a wagons pareils : combien dans chacun ?
+  var ws = suite(1, q.a).map(function () { return plat('?', 1); });
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), '<b>' + q.n + '</b> caisses dans <b>' + q.a + '</b> wagons pareils', q.n + ' ÷ ' + q.a + ' = <i>?</i>');
+  J.consigne = 'On partage ' + q.n + ' caisses entre ' + q.a + ' wagons, pareil dans chacun. Combien de caisses dans un wagon\u00a0?';
+  demander(q, { wagons: function () { return ws; }, textes: suite(1, q.a).map(function (i) { return i * q.rep; }), cache: true, aide: 'Cherche dans la table de ' + q.a + '\u00a0: ' + q.a + ' × ? = ' + q.n + '.', egal: function (r) { return q.n + ' ÷ ' + q.a + ' = ' + r; }, juste: q.a + ' × ' + q.rep + ' = ' + q.n });
+};
+TYPES.poids = function (q) {       // des tonnes à virgule, gardées en dixièmes ou en centièmes (r)
+  var mot = function (x) { return nb(x / q.r); }, op = q.s > 0 ? ' + ' : ' − ', ws = q.s > 0 ? [plat(mot(q.a), 1), plat(mot(q.b), 1)] : [plat(mot(q.a), 1)], e = q.b - q.b % q.r, x = q.a + q.s * e;
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), q.s > 0 ? 'Un wagon de <b>' + mot(q.a) + '\u00a0t</b>, un autre de <b>' + mot(q.b) + '\u00a0t</b>' : 'Un wagon de <b>' + mot(q.a) + '\u00a0t</b>, on enlève <b>' + mot(q.b) + '\u00a0t</b>', mot(q.a) + op + mot(q.b) + ' = <i>?</i>', 't = tonne');
+  J.consigne = q.s > 0 ? 'Un wagon pèse ' + mot(q.a) + ' tonnes, l’autre ' + mot(q.b) + '. Combien de tonnes en tout\u00a0?' : 'Le wagon porte ' + mot(q.a) + ' tonnes. On en enlève ' + mot(q.b) + '. Combien de tonnes reste-t-il\u00a0?';
+  demander(q, { mot: mot, wagons: function () { return ws; }, textes: q.s > 0 ? [mot(q.a), mot(q.rep)] : [mot(q.rep)], aide: e && e !== q.b ? 'D’abord ' + mot(q.a) + op + mot(e) + ' = ' + mot(x) + '. Et après\u00a0?' : 'Les unités avec les unités, les dixièmes avec les dixièmes.',
+    egal: function (r) { return mot(q.a) + op + mot(q.b) + ' = ' + r; }, juste: q.s > 0 ? '' : mot(q.rep) + ' + ' + mot(q.b) + ' = ' + mot(q.a) });
+};
+TYPES.heures = function (q) {      // toujours la même vitesse : un wagon par heure
+  var ws = suite(1, q.h).map(function () { return plat('1\u00a0h', 1); }), d = heure(q.h, 0);
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), '<b>' + q.v + ' km</b> en une heure', 'En ' + d + '\u00a0:\u00a0<i>?</i> km', 'Un wagon = une heure.');
+  J.consigne = 'Le train fait ' + q.v + ' kilomètres en une heure. Combien de kilomètres en ' + d + '\u00a0?';
+  demander(q, { wagons: function () { return ws; }, textes: suite(1, q.h).map(function (i) { return i * q.v; }), aide: q.h > 2 ? 'En 2 heures, il fait ' + q.v + ' + ' + q.v + ' = ' + 2 * q.v + ' km.' : 'La deuxième heure, il fait encore ' + q.v + ' km.', egal: function (r) { return 'En ' + d + '\u00a0: ' + r + ' km'; }, juste: q.h + ' × ' + q.v + ' = ' + q.rep });
+};
+TYPES.etapes = function (q) {      // on descend, puis on monte : deux calculs à la suite (r : 1, ou 10 pour des tonnes à virgule)
+  var mot = function (x) { return nb(x / q.r); }, t = q.r > 1, ws = [plat(mot(q.n), 1), plat('−' + mot(q.m), 1), plat('+' + mot(q.p), 1)], x = q.n - q.m; ws[2].classList.add('autre');
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), t ? '<b>' + mot(q.n) + '\u00a0t</b>. On enlève <b>' + mot(q.m) + '\u00a0t</b>, on ajoute <b>' + mot(q.p) + '\u00a0t</b>' : '<b>' + q.n + '</b> voyageurs. <b>' + q.m + '</b> descendent, <b>' + q.p + '</b> montent', mot(q.n) + ' − ' + mot(q.m) + ' + ' + mot(q.p) + ' = <i>?</i>');
+  J.consigne = t ? 'Le train porte ' + mot(q.n) + ' tonnes. On enlève ' + mot(q.m) + ' tonnes, puis on ajoute ' + mot(q.p) + ' tonnes. Combien porte-t-il maintenant\u00a0?' : 'Il y a ' + q.n + ' voyageurs dans le train. À la gare, ' + q.m + ' descendent et ' + q.p + ' montent. Combien sont-ils maintenant\u00a0?';
+  demander(q, { mot: mot, wagons: function () { return ws; }, textes: [mot(q.n), mot(x), mot(q.rep)], aide: 'D’abord ' + mot(q.n) + ' − ' + mot(q.m) + ' = ' + mot(x) + '. Et après\u00a0?', egal: function (r) { return mot(q.n) + ' − ' + mot(q.m) + ' + ' + mot(q.p) + ' = ' + r; }, juste: mot(x) + ' + ' + mot(q.p) + ' = ' + mot(q.rep) });
+};
+TYPES.billets = function (q) {     // k billets coûtent p euros : et m billets ? On passe par le prix d'un seul.
+  var u = q.p / q.k, ws = suite(1, q.m).map(function () { return plat('?', 1); });
+  montrerRame([loco()].concat(ws), true);
+  ecrire(etiquette(q), '<b>' + q.k + '</b> billets coutent <b>' + q.p + '\u00a0€</b>', q.m + ' billets\u00a0:\u00a0<i>?</i>\u00a0€', 'Un wagon = un billet.');
+  J.consigne = q.k + ' billets coutent ' + q.p + ' euros. Combien coutent ' + q.m + ' billets\u00a0?';
+  demander(q, { wagons: function () { return ws; }, textes: suite(1, q.m).map(function (i) { return i * u; }), aide: 'Un seul billet\u00a0: ' + q.p + ' ÷ ' + q.k + ' = ' + u + '\u00a0€.', egal: function (r) { return q.m + ' billets\u00a0: ' + r + '\u00a0€'; }, juste: q.m + ' × ' + u + ' = ' + q.rep });
 };
 
 /* ───────────────────────── le fil du voyage ───────────────────────── */
@@ -746,7 +815,7 @@ function varier(q) {       // d'une partie à l'autre, les réponses ne sont pas
   if (q.tas && q.tas.length > 1) do { q.tas = melange(q.tas); } while (q.tas.every(function (x, i) { return x === q.poses + 1 + i; }));
   return q;
 }
-function meme(q) { return JSON.stringify([q.t, q.a, q.b, q.poses, q.trous, q.total, q.la, q.n, q.d, q.u, q.ferme, q.c, q.k, q.den, q.h, q.m, q.v, q.demis]); }      // la même question, quel que soit l'ordre des réponses
+function meme(q) { return JSON.stringify([q.t, q.a, q.b, q.poses, q.trous, q.total, q.la, q.n, q.d, q.u, q.ferme, q.de, q.s, q.r, q.p, q.c, q.k, q.den, q.h, q.m, q.v, q.demis]); }      // la même question, quel que soit l'ordre des réponses
 function tirer(pool, nb) {
   var vus = {}, t = [];
   melange(pool).forEach(function (q) { var c = meme(q); if (!vus[c] && t.length < nb) { vus[c] = 1; t.push(varier(copie(q))); } });
@@ -765,15 +834,17 @@ function poser() {
   var q = J.q = J.file[J.qi]; J.err = 0; J.toucheWagon = null; J.occupe = false;
   ecrire(etiquette(q)); majPips();
   TYPES[q.t](q);
-  if (J.age === '4') dire(J.consigne);
+  if (J.v.m <= 2) dire(J.consigne);      // jusqu'à la deuxième étape, la question est dite : on ne lit pas encore bien
 }
 // Le voyage en cours est gardé dans le navigateur (l'âge et la gare) : après un rechargement, on peut le continuer.
-function garder() { try { if (J.etape > 0) localStorage.setItem('train-voyage', JSON.stringify({ age: J.age, etape: J.etape, debut: J.debut, vus: 1 })); } catch (e) { /* pas de mémoire : on repartira du début */ } }
+function garder() { try { if (J.etape > 0) localStorage.setItem('train-voyage', JSON.stringify({ age: J.age, etape: J.etape, m: J.v.m, rangs: J.v.rangs, vus: 1 })); } catch (e) { /* pas de mémoire : on repartira du début */ } }
 function oublier() { try { localStorage.removeItem('train-voyage'); } catch (e) { /* rien à oublier */ } }
 function garde() {
   try { var v = JSON.parse(localStorage.getItem('train-voyage') || 'null');
     if (v && (v.age === '4' || v.age === '7') && v.etape === Math.floor(v.etape) && v.etape >= 1 && v.etape <= 9) {
-      if (v.debut !== Math.floor(v.debut) || v.debut < 0 || v.debut > SUITES[v.age].length - 10) v.debut = BASE[v.age];      // un voyage gardé par l'ancienne version : ses étapes d'origine
+      var n = SUITES[v.age].length, d = v.debut, bons = Array.isArray(v.rangs) && v.rangs.length === 10 && v.rangs.every(function (x) { return x === Math.floor(x) && x >= 0 && x < n; });
+      if (!bons) { if (d !== Math.floor(d) || d < 0 || d > 18) d = BASE[v.age]; if (v.age === '4') d = Math.min(d, 8); v.rangs = suite(d, d + 9); v.m = v.age === '4' ? 0 : d < 1 ? 2 : d < 6 ? 3 : d < 9 ? 4 : 5; }      // un voyage gardé avant les six étapes : il se finit tel quel
+      if (!(v.m === Math.floor(v.m) && v.m >= 0 && v.m <= 5) || (v.m === 0) !== (v.age === '4')) v.m = v.age === '4' ? 0 : 2;
       return v; }      // même si l'enfant a changé de niveau en route : un voyage commencé se finit
   } catch (e) { /* illisible : comme s'il n'y avait rien */ }
   return null;
@@ -823,7 +894,7 @@ function confettis(n) {
 function arrivee(i) {
   var g = GARES[i], li = $('ligne').children[i - 1], timbre = $('timbre'), gare = $('gare' + i);
   cam = i * D; placerPays();
-  if (PLAN) { if (!PLAN.direct()) trouvees(J.age, J.debut); PLAN.noter('jeu-train', J.age, J.debut + i - 1, 0); }
+  if (PLAN) { if (!PLAN.direct()) trouvees(J.v); PLAN.noter('jeu-train', J.age, J.v.rangs[i - 1], 0); }
   sons.sifflet(); apres(500, function () { sons.fanfare(); dire(g.nom + '\u00a0!'); });
   if (gare) gare.classList.add('fete-gare'); confettis(i === 10 ? 60 : 32);
   timbre.className = ''; timbre.style.transform = ''; timbre.firstElementChild.innerHTML = medaillon(i); timbre.lastElementChild.innerHTML = '<span>' + g.nom + '</span>'; timbre.hidden = false;
@@ -834,7 +905,7 @@ function arrivee(i) {
   });
   apres(3300, function () {
     timbre.hidden = true; if (gare) gare.classList.remove('fete-gare');
-    if (i === 10) { var m = reste(J.age, J.debut); if (m < 0) { fin(); return; } J.etape = m; if (m) garder(); else oublier(); voirPlan(J.age, J.debut); return; }
+    if (i === 10) { var m = reste(J.v); if (m < 0) { fin(); return; } J.etape = m; if (m) garder(); else oublier(); voirPlan(J.v); return; }
     J.etape = i; preparerEtape();
   });
 }
@@ -848,6 +919,7 @@ function fin() {
     if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(J.age, 'train-voyage-' + J.age + '-' + jour) || '';
   } catch (e) { adr = ''; }
   $('cadeau').hidden = !adr; if (adr) $('paquet').href = adr;
+  $('suivant').hidden = J.v.m > 4;
   $('final').hidden = false; if ($('gare10')) $('gare10').classList.add('fete-gare');
   sons.fanfare(); confettis(60); apres(1800, function () { confettis(40); });
   J.consigne = 'Terminus\u00a0! Bravo, tu as découvert tout le pays.' + (adr ? ' Touche le bouton jaune pour ouvrir ton paquet de cartes.' : ' Touche le bouton bleu pour refaire le voyage.');
@@ -856,30 +928,29 @@ function fin() {
 /* Le plan du voyage (../joueurs/plan.js) : les dix gares, leur trésor et ce qu'on y compte. Les gares réussies sont notées par leur rang dans SUITES, pour qu'un voyage qui
  * commence plus loin les retrouve. Le voyage finit quand les dix gares sont réussies. */
 var PLAN = window.PlanDuJeu;
-function trouvees(age, debut) {
+function memes(a, b) { return a.age === b.age && a.rangs.join() === b.rangs.join(); }
+function trouvees(w) {      // les gares déjà réussies de ce voyage, de 0 à 9
   if (!PLAN) return suite(0, J.etape - 1);
-  var v = garde(), i; if (v && !v.vus && v.age === age && v.debut === debut) for (i = 0; i < v.etape; i++) PLAN.noter('jeu-train', age, debut + i, 0);      // un voyage gardé avant le plan
-  return PLAN.faits('jeu-train', age, 0).map(function (k) { return k - debut; }).filter(function (k) { return k >= 0 && k < 10; });
+  var v = garde(), i; if (v && !v.vus && memes(v, w)) for (i = 0; i < v.etape; i++) PLAN.noter('jeu-train', w.age, w.rangs[i], 0);      // un voyage gardé avant le plan
+  return PLAN.faits('jeu-train', w.age, 0).map(function (k) { return w.rangs.indexOf(k); }).filter(function (k) { return k >= 0; });
 }
-function reste(age, debut) { return PLAN && !PLAN.direct() ? PLAN.manque(trouvees(age, debut), 10) : -1; }
+function reste(w) { return PLAN && !PLAN.direct() ? PLAN.manque(trouvees(w), 10) : -1; }
 function nomEtape(e) { var q = e.pool[e.pool.length - 1], n = q.total || q.a; return e.titre || (q.t === 'ordre' ? 'Ranger de 1 à ' + n : q.t === 'manque' ? 'Le wagon perdu, jusqu’à ' + n : 'Compléter à ' + n); }
-function voirPlan(age, debut) {
-  toutArreter(); if (debut == null) { var g = garde(); debut = g && g.age === age ? g.debut : debutDe(age); }
-  var v = garde(), l = trouvees(age, debut), mot = 'Voici le voyage. Touche une gare\u00a0: celle qui brille est la prochaine.', s = [['4', BASE['4'], 'Premiers nombres'], ['7', 0, 'Tables et dizaines'], ['7', SUITES['7'].length - 10, 'Grands calculs']], prochaine = PLAN.manque(l, 10);
-  if (v && v.age === age && v.debut === debut && l.indexOf(v.etape) < 0) prochaine = v.etape;
-  if (!s.some(function (x) { return x[0] === age && x[1] === debut; })) s.unshift([age, debut, 'Mon voyage']);
+function voirPlan(w) {
+  toutArreter(); var v = garde(), l = trouvees(w), mot = 'Voici le voyage. Touche une gare\u00a0: celle qui brille est la prochaine.', prochaine = PLAN.manque(l, 10);
+  if (v && memes(v, w) && l.indexOf(v.etape) < 0) prochaine = v.etape;
   PLAN.ouvrir({ titre: 'Le plan du voyage', phrase: mot, fond: 'linear-gradient(#1f6f86,#2f7f58)', faits: l, suite: prochaine,
-    series: s.map(function (x) { return { nom: x[2], ici: x[0] === age && x[1] === debut, ouvrir: function () { voirPlan(x[0], x[1]); } }; }),
-    missions: suite(0, 9).map(function (i) { return { nom: nomEtape(SUITES[age][debut + i]), quoi: 'vers la ' + GARES[i + 1].nom.replace('Gare', 'gare'), image: medaillon(i + 1).replace('<svg ', '<svg class="c" ') }; }),
-    choisir: function (i) { demarrer(age, i, debut); }, retour: accueil });
-  if (age === '4') dire(mot);
+    series: suite(0, 5).map(function (m) { return { nom: m ? String(m) : '★', ici: m === w.m, ouvrir: function () { voirPlan(voyage(m)); } }; }),
+    missions: suite(0, 9).map(function (i) { return { nom: nomEtape(SUITES[w.age][w.rangs[i]]), quoi: 'vers la ' + GARES[i + 1].nom.replace('Gare', 'gare'), image: medaillon(i + 1).replace('<svg ', '<svg class="c" ') }; }),
+    choisir: function (i) { demarrer(w, i); }, retour: accueil });
+  if (w.m <= 2) dire(mot);
 }
-function demarrer(age, etape, debut) {
-  toutArreter();
-  J.age = age; J.etape = etape || 0; J.debut = debut == null ? debutDe(age) : debut; J.revoir = []; cam = J.etape * D; placerPays();
+function demarrer(w, etape) {
+  toutArreter(); var age = w.age;
+  J.age = age; J.v = w; J.etape = etape || 0; J.revoir = []; cam = J.etape * D; placerPays();
   corps.dataset.age = age; corps.dataset.ecran = 'jeu';
   $('accueil').hidden = true; $('final').hidden = true; $('maison').hidden = false;
-  var l = trouvees(J.age, J.debut); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < J.etape && l.indexOf(i) >= 0); });
+  var l = trouvees(J.v); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < J.etape && l.indexOf(i) >= 0); });
   [].forEach.call(decor.querySelectorAll('.fete-gare'), function (x) { x.classList.remove('fete-gare'); });
   audio(); sons.sifflet();
   preparerEtape();
@@ -890,7 +961,7 @@ function accueil() {
   $('accueil').hidden = false; $('final').hidden = true; carte.hidden = true; $('maison').hidden = true; pieces.innerHTML = '';
   var v = garde(), b = $('reprendre');
   b.hidden = !v;
-  if (v) { b.firstElementChild.innerHTML = medaillon(v.etape); b.lastElementChild.innerHTML = 'Continuer le voyage<small>' + (joueur() ? '' : v.age + ' ans · ') + GARES[v.etape].nom + '</small>'; }
+  if (v) { b.firstElementChild.innerHTML = medaillon(v.etape); b.lastElementChild.innerHTML = 'Continuer le voyage<small>' + (v.m ? 'Étape ' + v.m + ' · ' : '★ · ') + GARES[v.etape].nom + '</small>'; }
   montrerRame([loco(), wagonNum(1), wagonNum(2), wagonNum(3)]);
 }
 
@@ -930,11 +1001,12 @@ rame.addEventListener('click', function (e) { var w = e.target.closest('.veh.tou
 
 $('redire').addEventListener('click', function () { audio(); dire(J.consigne); });
 $('redire-fin').addEventListener('click', function () { audio(); dire(J.consigne); });
-$('maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && corps.dataset.ecran === 'jeu') { carte.hidden = true; voirPlan(J.age, J.debut); } else accueil(); });
-$('rejouer').addEventListener('click', function () { demarrer(J.age); });
+$('maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && corps.dataset.ecran === 'jeu') { carte.hidden = true; voirPlan(J.v); } else accueil(); });
+$('rejouer').addEventListener('click', function () { demarrer(J.v); });
+$('suivant').addEventListener('click', function () { var w = voyage(Math.min(5, J.v.m + 1)); if (PLAN && !PLAN.direct()) voirPlan(w); else demarrer(w); });
 $('changer').addEventListener('click', accueil);
-$('reprendre').addEventListener('click', function () { var v = garde(); if (v) demarrer(v.age, v.etape, v.debut); else accueil(); });
-[].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (PLAN && !PLAN.direct()) { audio(); voirPlan(b.dataset.age); } else demarrer(b.dataset.age); }); });
+$('reprendre').addEventListener('click', function () { var v = garde(); if (v) demarrer({ m: v.m, age: v.age, rangs: v.rangs }, v.etape); else accueil(); });
+[].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (PLAN && !PLAN.direct()) { audio(); var g = garde(); voirPlan(g && g.age === b.dataset.age && g.m >= marche0(g.age) ? { m: g.m, age: g.age, rangs: g.rangs } : voyage(marche0(b.dataset.age))); } else demarrer(voyage(marche0(b.dataset.age))); }); });
 function majSon() { $('son').setAttribute('aria-pressed', muet ? 'true' : 'false'); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }
 $('son').addEventListener('click', function () {
   muet = !muet; majSon();
@@ -946,7 +1018,7 @@ $('son').addEventListener('click', function () {
 
 construireDecor();
 if (joueur()) { $('maison').setAttribute('aria-label', 'Revenir à l’accueil'); $('changer').textContent = 'Accueil';
-  if (debutDe('7') >= 8) document.querySelector('.age[data-age="7"] .quoi').textContent = 'Tables, partages, horaires et grands convois'; }
+  var m7 = marche0('7'); if (m7 > 1) document.querySelector('.age[data-age="7"] .quoi').textContent = m7 > 2 ? 'Tables, partages, horaires et grands convois' : 'Groupes égaux, tables et dizaines'; }
 var h = ''; for (var i = 1; i <= 10; i++) h += '<li title="' + GARES[i].nom + '">' + medaillon(i) + '</li>';
 $('ligne').innerHTML = h;
 document.querySelector('[data-dessin="4"]').innerHTML = '<svg viewBox="0 0 500 134"><g transform="translate(10 2)">' + dessinLoco() + '</g><g transform="translate(184 2)">' + dessinWagonNum(1) + '</g><g transform="translate(338 2)">' + dessinWagonNum(2) + '</g></svg>';
@@ -963,5 +1035,5 @@ document.addEventListener('visibilitychange', function () {      // onglet cach�
 setInterval(function () { if (document.hidden) return; if (corps.dataset.ecran !== 'jeu' || !rame.classList.contains('roule')) fumer(); }, 1700);
 
 // pour les essais automatiques (aucune donnée ne sort de la page)
-window.__train = { etat: J, aller: function (etape, seule) { toutArreter(); if (PLAN) suite(0, etape - 1).forEach(function (i) { PLAN.noter('jeu-train', J.age, J.debut + i, 0); }); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(seule); } };
+window.__train = { etat: J, voyage: voyage, marche0: marche0, demarrer: demarrer, aller: function (etape, seule) { toutArreter(); if (PLAN) suite(0, etape - 1).forEach(function (i) { PLAN.noter('jeu-train', J.age, J.v.rangs[i], 0); }); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(seule); } };
 })();
