@@ -60,7 +60,7 @@
     if (!mem.son || !window.speechSynthesis || !texte || document.hidden) return;
     try {
       speechSynthesis.cancel();
-      var lu = lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/%/g, 'pour cent').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'), L = window.Langues;
+      var lu = lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/≈/g, ', c’est à peu près ').replace(/%/g, 'pour cent').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'), L = window.Langues;
       var u = new SpeechSynthesisUtterance(L && L.dit ? L.dit(texte, lu) : lu);
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
@@ -83,13 +83,18 @@
   // le joueur choisi (joueurs.js) : son cran, les îles ouvertes d'avance, et les grandes îles dès 9 ans ou quand les autres sont réussies. Sans joueur, rien ne change.
   var JR = window.Joueurs || {}, joueur = JR.actif ? JR.actif() : null;
   function cran() { return joueur && JR.difficulte ? JR.difficulte() : undefined; }
-  function premieres(age) { return Q[age].filter(function (m) { return !m.grand; }); }
-  function grands(age) { return !!joueur && age === 7 && (+joueur.age >= 9 || !!mem[7].faits.vol || Q[7].some(function (m) { return m.grand && mem[7].faits[m.id]; })); }
-  function missions(age) { return grands(age) ? Q[age] : premieres(age); }
-  function avance(age) { var l = missions(age); return joueur && JR.avance ? JR.avance(l.map(function (m) { return m.des; }), l.map(function (m) { return m.connu; })) : 0; }
+  function missions(age) { return Q[age]; }
+  // dans une marche, l'île qui brille est la première pas encore réussie ; celles dont le joueur sait déjà le calcul (joueurs/calcul.js) sont passées
+  function prochaineIle(k) {
+    var age = k ? 7 : 4, l = missions(age), ici = l.map(function (m, i) { return i; }).filter(function (i) { return l[i].marche === k; }), reste = ici.filter(function (i) { return !mem[age].faits[l[i].id]; }), vise = reste;
+    if (!k && joueur && JR.avance) { var n = JR.avance(l.map(function (m) { return m.des; }), l.map(function (m) { return m.connu; })); vise = reste.filter(function (i) { return i >= n; }); }
+    else if (joueur && window.Calcul && Calcul.sait) vise = reste.filter(function (i) { return !(l[i].connu && Calcul.sait(l[i].connu) >= 0.8); });
+    return vise.length ? vise[0] : reste.length ? reste[0] : -1;
+  }
+  function finie(k) { var age = k ? 7 : 4; return missions(age).every(function (m) { return m.marche !== k || mem[age].faits[m.id]; }); }
   function nbFaits(age) { return Q[age].filter(function (m) { return mem[age].faits[m.id]; }).length; }
   // le dragon grandit avec les missions réussies : cinq tailles
-  function taille(n, age) { return n >= premieres(age).length ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1; }
+  function taille(n, age) { return n >= (age === 4 ? 10 : 11) ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1; }
   function robe() { return mem[etat.age].robe || 'braise'; }
   function nomDragon() { return D.ROBES[robe()].nom; }
   function monDragon(humeur) { return D.dragon(robe(), taille(nbFaits(etat.age), etat.age), humeur); }
@@ -108,11 +113,19 @@
 
   /* ───────────── accueil, œuf ───────────── */
   function accueil() { toutArreter(); etat.course = null; montrer('accueil'); ciel(0.15); battre($('#heros .grand')); }
-  function entrer(age) { etat.age = age; document.body.dataset.age = age; if (mem[age].robe) carte(); else choisirOeuf(); }
+  function entrer(age) { allerMarche(Q.marche0(age, cran(), finie)); }
+  // les six marches ont deux dragons : celui des œufs à compter (★) et celui des calculs ; le second naît de la même couleur que le premier
+  function allerMarche(k) {
+    var age = k ? 7 : 4, autre = mem[k ? 4 : 7].robe; etat.marche = k; etat.age = age; document.body.dataset.age = age;
+    if (!mem[age].robe && autre) { mem[age].robe = autre; noter(); }
+    if (mem[age].robe) carte(); else choisirOeuf();
+  }
+  // tout est dit à voix haute jusqu'à la marche 2 : à six ans, on ne lit pas encore bien
+  function oral() { return etat.age === 4 || etat.marche <= 2; }
   function choisirOeuf() {
     toutArreter(); montrer('oeufs'); $('#couvee').hidden = false; $('#oeufsTitre').hidden = false; $('#naissance').hidden = true;
     $('#couvee').innerHTML = Object.keys(D.ROBES).map(function (r) { return '<button type="button" class="couve" data-r="' + r + '">' + D.oeufQuiEclot(r) + '<span>' + D.ROBES[r].nom + '</span></button>'; }).join('');
-    etat.dit = 'Choisis ton œuf de dragon.'; if (etat.age === 4) plusTard(function () { dire(etat.dit); }, 300);
+    etat.dit = 'Choisis ton œuf de dragon.'; if (oral()) plusTard(function () { dire(etat.dit); }, 300);
   }
   function naitre(r) {
     if (etat.verrou) return; etat.verrou = true;
@@ -128,29 +141,27 @@
 
   /* ───────────── la carte des îles ───────────── */
   function medailles(age, m) { var n = mem[age].faits[m.id], h = ''; if (n) for (var i = 0; i < (age === 4 ? 1 : n); i++) h += D.etoile(); return h; }
-  function carte(loin) {
-    toutArreter(); etat.mission = null; etat.course = null;
-    var age = etat.age, liste = missions(age), nb1 = premieres(age).length, faits = nbFaits(age), avant = avance(age), prochaine = avant;
-    while (prochaine < liste.length && mem[age].faits[liste[prochaine].id]) prochaine++;
-    if (prochaine === liste.length) { prochaine = 0; while (prochaine < liste.length && mem[age].faits[liste[prochaine].id]) prochaine++; }
-    // deux archipels : les premières îles, et les grandes ; on arrive sur celui de la prochaine mission
-    var deux = liste.length > nb1; if (loin === undefined) loin = deux && Math.min(prochaine, liste.length - 1) >= nb1; etat.loin = loin = deux && loin;
-    $('#versIles').hidden = !deux; $('#versIles').textContent = loin ? 'Premières îles' : 'Grandes îles';
+  function carte() {
+    toutArreter(); etat.course = null;
+    if (etat.mission && etat.mission.marche !== undefined) etat.marche = etat.mission.marche;      // « Mission suivante » a pu passer à la marche d'après
+    etat.mission = null;
+    var age = etat.age, liste = missions(age), faits = nbFaits(age), prochaine = prochaineIle(etat.marche), debut = liste.map(function (m) { return m.marche; }).indexOf(etat.marche), pose = prochaine < 0 ? debut : prochaine;
+    $('#marches').innerHTML = [0, 1, 2, 3, 4, 5].map(function (k) { return '<button type="button" class="marche' + (k === etat.marche ? ' ici' : '') + (finie(k) ? ' faite' : '') + '" data-k="' + k + '" aria-pressed="' + (k === etat.marche) + '" aria-label="' + (k ? 'Étape ' + k : 'Première marche') + '">' + (k || '★') + '</button>'; }).join('');
     $('#carteDragon').innerHTML = monDragon();
     $('#carteTitre').textContent = nomDragon();
-    etat.dit = faits >= liste.length ? 'Ton dragon est grand ! Tu peux rejouer où tu veux.' : faits ? 'Il a déjà volé ' + distance(mem[age].metres) + '. Choisis une île !' : prochaine ? 'Touche l’île dorée pour partir.' : 'Touche la première île pour partir.';
+    etat.dit = faits >= liste.length ? 'Ton dragon est grand ! Tu peux rejouer où tu veux.' : faits ? 'Il a déjà volé ' + distance(mem[age].metres) + '. Choisis une île !' : 'Touche l’île dorée pour partir.';
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
-      if (i >= nb1 !== loin) return '';
-      var fait = !!mem[age].faits[m.id], ouvert = true, ici = i === Math.min(prochaine, liste.length - 1);
-      return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === prochaine ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '">'
+      if (m.marche !== etat.marche) return '';
+      var fait = !!mem[age].faits[m.id], ouvert = true, ici = i === pose;
+      return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === prochaine ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i - debut + 1) + ' : ' + m.titre + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '">'
         + D.ile(i, m.icone) + '<span>' + (age === 4 ? m.court : m.titre) + '</span>' + (fait ? '<i class="med">' + medailles(age, m) + '</i>' : ouvert ? '' : '<i class="verrou">' + D.cadenas() + '</i>') + (ici ? '<i class="pose">' + monDragon() + '</i>' : '') + '</button></li>';
     }).join('');
     $('#versCourse').disabled = faits < 2; $('#versCourse').textContent = 'La course';
     $('#versCourse').setAttribute('aria-label', faits < 2 ? 'La course, ouverte après deux missions' : 'La course');
     $('#versCarnet').hidden = !faits;
     montrer('carte'); ciel(Math.min(1, faits / liste.length)); disposerCarte();
-    if (age === 4) plusTard(function () { dire(etat.dit); }, 350);
+    if (oral()) plusTard(function () { dire(etat.dit); }, 350);
   }
   // le chemin en serpentin : une ligne vers la droite, la suivante vers la gauche
   function disposerCarte() {
@@ -305,12 +316,13 @@
     bulle(p.dire, aide || ''); battre($('#dragon'));
     ajuster();
     if (etat.age === 4 && p.bouton) etat.dit += ' Quand tu as fini, touche le bouton.';   // le bouton n'est écrit qu'en lettres
-    if (etat.age === 4 || aide) { var t = etat.dit; if (etat.age === 4) plusTard(function () { dire(t); }, 250); }
+    if (p.t === 'clavier' && p.calc) etat.dit += ' ' + p.calc;      // le bouton « écouter » dit aussi le calcul
+    if (oral()) { var t = etat.dit; plusTard(function () { dire(t); }, 250); }
   }
   function nommer(id) { return { pre: 'la réserve', nid: 'le nid', boite: 'la boîte de 10', part: 'à part', g: 'à gauche', d: 'à droite', x: 'premier groupe', y: 'deuxième groupe', z: 'troisième groupe' }[id] || id; }
   function calcul(juste) {
     var p = pasActuel(), c = $('#calc'), t = (p && p.calc) || (etat.age === 7 && (p.forme !== 'calcul') && etat.q.calc) || '';
-    c.hidden = !t; if (!t) return;
+    c.hidden = !t; if (!t) return; c.classList.toggle('long', t.length > 17);
     var v = p.t === 'clavier' ? (juste !== undefined ? juste : etat.saisie) : '';
     c.innerHTML = t.replace(/ /g, '\u00a0').replace('?', '<span class="trou' + (v === '' ? ' vide' : '') + '">' + (v === '' ? '?' : v) + '</span>');
   }
@@ -318,7 +330,7 @@
   function erreur(el, texte, reponse) {
     etat.rate = true; etat.essais++; son.aide(); secoue(el);
     if (etat.essais > 1 && reponse !== undefined) texte = (etat.age === 7 ? texte + ' ' : '') + 'La réponse est ' + reponse + '.';
-    bulle(null, texte); if (etat.age === 4) dire(texte);
+    bulle(null, texte); if (oral()) dire(texte);
   }
   function pasFait() {
     lacherTout(); etat.verrou = true;
@@ -567,7 +579,7 @@
   /* ───────────── le carnet de ruses ───────────── */
   function carnet() {
     toutArreter(); var age = etat.age;
-    $('#ruses').innerHTML = missions(age).map(function (m, i) { var ok = mem[age].faits[m.id]; return '<li><button type="button" class="ruse' + (ok ? '' : ' cachee') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + D.ile(i, m.icone) + '<span><b>' + m.titre + '</b>' + (ok ? typo(m.savoir) : 'À découvrir') + '</span></button></li>'; }).join('');
+    $('#ruses').innerHTML = missions(age).map(function (m, i) { var ok = mem[age].faits[m.id]; if (!ok && m.marche !== etat.marche) return ''; return '<li><button type="button" class="ruse' + (ok ? '' : ' cachee') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '>' + D.ile(i, m.icone) + '<span><b>' + m.titre + '</b>' + (ok ? typo(m.savoir) : 'À découvrir') + '</span></button></li>'; }).join('');
     etat.dit = 'Touche une ruse pour l’écouter.'; montrer('carnet'); $('#ruses').scrollTop = 0;
   }
 
@@ -602,7 +614,7 @@
   $('#versCarte2').addEventListener('click', function () { son.clic(); carte(); });
   $('#missions').addEventListener('click', function (e) { var b = e.target.closest('.tuile'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.i); } });
   $('#versCourse').addEventListener('click', function () { son.clic(); courir(); });
-  $('#versIles').addEventListener('click', function () { son.clic(); carte(!etat.loin); });
+  $('#marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (b) { son.clic(); allerMarche(+b.dataset.k); } });
   $('#versCarnet').addEventListener('click', function () { son.clic(); carnet(); });
   $('#ruses').addEventListener('click', function (e) { var b = e.target.closest('.ruse'); if (b && !b.disabled) { son.clic(); dire(missions(etat.age)[+b.dataset.i].savoir); } });
   $('#encore').addEventListener('click', function () { son.clic(); if (this.dataset.i === 'course') courir(); else lancer(+this.dataset.i); });
@@ -652,7 +664,7 @@
 
   // pour les essais automatiques : où en est-on, et quelle est la bonne réponse
   window.Dragons = { etat: function () {
-    var p = etat.pas, q = etat.q; return { ecran: etat.ecran, a: q && q.a, b: q && q.b, age: etat.age, mission: etat.mission && etat.mission.id, i: etat.i, n: etat.file.length, cle: q && q.cle, propres: etat.propres, gagnes: etat.gagnes, rate: etat.rate, verrou: etat.verrou, attend: !!etat.attend, ip: etat.ip, secours: etat.secours, nb: etat.liste && etat.liste.length,
+    var p = etat.pas, q = etat.q; return { ecran: etat.ecran, a: q && q.a, b: q && q.b, age: etat.age, mission: etat.mission && etat.mission.id, marche: etat.marche, i: etat.i, n: etat.file.length, cle: q && q.cle, propres: etat.propres, gagnes: etat.gagnes, rate: etat.rate, verrou: etat.verrou, attend: !!etat.attend, ip: etat.ip, secours: etat.secours, nb: etat.liste && etat.liste.length,
       pas: p && { t: p.t, bon: p.bon, de: p.de, vers: p.vers, but: p.but, bouton: p.bouton, bonne: p.bonne, quoi: p.quoi }, z: comptes(), position: etat.position, saisie: etat.saisie, total: etat.course && etat.course.total };
   } };
   accueil();

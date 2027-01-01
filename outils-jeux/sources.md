@@ -3242,6 +3242,9 @@ Ticket W1, 28 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 | « République », du latin « res publica », chose publique | confirmé ; le jeu dit « la chose de tous » | [Académie](https://www.dictionnaire-academie.fr/article/A9R1979) |
 | Loi du 9 décembre 1905, articles 1 et 2 ; à l’école publique, chacun est libre de croire ou de ne pas croire, et le personnel reste neutre | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/271400) ; [charte de la laïcité](https://eduscol.education.fr/document/22438) |
 | Le roi est à la tête de l’Église d’Angleterre | confirmé (« Supreme Governor ») | [royal.uk](https://royal.uk/the-king-and-faith) |
+| « Le grand pré » (K52, 1er janvier 2027), CM2 : « Vivre en République », citoyenneté et vote ; une séance « croyance ou savoir ? » dans le livret du CM2 | par extraits : le texte du programme et le livret n'ont pas pu être ouverts ; seule la page de l'arrêté l'a été, qui fixe l'entrée en application au CM2 à la rentrée 2025 | [arrêté du 29 mai 2024](https://www.education.gouv.fr/bo/2024/Hebdo24/MENE2413934A) ; [livret CM2](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementemccm2-127538.pdf) |
+| « Compromis », du latin « compromittere », promettre ensemble, s'en remettre à un tiers | confirmé, par extrait | [Académie, « compromettre »](https://dictionnaire-academie.fr/article/A9C3309) ; [Etymonline](https://www.etymonline.com/fr/word/compromise) |
+| La concertation : les habitants participent, la décision finale revient aux élus | confirmé, par extrait | [Collectivités locales](https://www.collectivites-locales.gouv.fr/connaitre-les-acteurs-et-les-institutions/democratie-locale/les-enquetes-publiques) |
 
 Pour [matieres.md](matieres.md), par extraits aussi : la maternelle, https://www.education.gouv.fr/programmes-l-ecole-maternelle-4193 ; la vie affective et relationnelle, https://www.education.gouv.fr/evars ; le savoir-nager, Bulletin officiel n° 9 du 3 mars 2022.
 
@@ -3456,7 +3459,12 @@ Ticket W8, 28 décembre 2026. Aucune page n’a pu être ouverte (le réseau de 
 | Le château d’eau : l’eau ne monte pas plus haut que lui sans pompe | confirmé | [eduscol](https://eduscol.education.fr/document/37244/download), [La main à la pâte](https://fondation-lamap.org/sites/default/files/pdf/Comment-l-eau-arrive-t-elle-au-robinet-fiche-explication-eleve.pdf) |
 | La station d’épuration nettoie l’eau avant le fleuve ; cette eau n’est pas à boire | confirmé | [Eaufrance](https://www.eaufrance.fr/sites/default/files/2018-08/fiche-10-epuration-eaux-usees-agences-de-l-eau-onema-2012.pdf), [Veolia](https://www.veolia.com/fr/planetlive/stations-depuration-cles-dune-gestion-durable-eaux-usees.md) |
 | Programme : « Découvrir le(s) lieu(x) où j’habite » au CM1, « Habiter » en 6e, dans l’ancien texte ; un nouveau texte (Bulletin officiel n° 22 du 28 mai 2026) arrive au CM1 à la rentrée 2026, au CM2 et en 6e à la rentrée 2027 | par extraits ; **le texte officiel lui-même reste à relire** | [eduscol](https://eduscol.education.gouv.fr/4356/enseigner-au-cycle-3), [académie de Bordeaux](https://ent2d.ac-bordeaux.fr/disciplines/histoire-geographie/wp-content/uploads/sites/18/2017/06/Programme-HG-6%C3%A8me.pdf) |
+| « La rue trop chaude » (K52, 1er janvier 2027), CM2, « Mieux habiter » : la nature en ville, recycler, habiter un écoquartier | par extraits ; c'est l'ancien programme, encore celui du CM2 jusqu'à la rentrée 2027 | [académie de Nancy-Metz](https://sites.ac-nancy-metz.fr/culture-humaniste-57/IMG/pdf/geographie_cm2_-_theme_3_-_mieux_habiter.pdf) ; [eduscol](https://eduscol.education.fr/document/16774/download) |
+| Le bitume et les murs gardent la chaleur du jour et la rendent la nuit ; l'arbre fait de l'ombre et rafraîchit l'air avec son eau | confirmé, par extrait | [Météo-France](https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Brochure_ICU_web_V11.pdf) ; [DRIEAT](https://www.drieat.ile-de-france.developpement-durable.gouv.fr/IMG/pdf/94_fiche_confort_d_ete_num_2025.pdf) |
+| Une noue : fossé large et peu profond, où l'eau de pluie s'arrête et s'infiltre | confirmé, par extrait | [Pays de la Loire](https://www.pays-de-la-loire.developpement-durable.gouv.fr/IMG/pdf/A4_techniques_alternatives.pdf) ; [Genève](https://www.ge.ch/document/noue) |
+| Écoquartier : label depuis 2012, vingt engagements | confirmé, par extrait | [Banque des Territoires](https://www.banquedesterritoires.fr/questions-reponses/ecoquartiers) |
 
+- **Inventé, et dit dans le jeu** : les seaux, les pièces et les 18 carrés de la rue trop chaude.
 - **Inventé, et montré comme une maquette** : le nombre de maisons au bout de cent ans, les clients du marché, les heures de soleil des deux versants, les villages de Montclair, Pontclair et Fontclair. Dans la vraie vie, une ville grandit pour bien d’autres raisons : le jeu le dit dans « Pourquoi ici ? ».
 - **Simplifié** : douze heures entre deux marées basses (en vrai, un peu plus de douze heures vingt) ; un seul château d’eau, une seule station.
 - **Sans source cherchée** (connaissances courantes) : fleuve et rivière, la Lune et les marées, adret et ubac, l’air plus rare en altitude, les commerces près des gares, « Mont- » et « Font- » dans les noms, la hauteur de la tour Eiffel.
@@ -4565,3 +4573,30 @@ Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'
 **Not found, so not said.** The Japanese rule at a junction with no sign (who goes first): the lesson for Japan only says to slow down and look both ways. The colours and the number of arches of the Sumida bridges: drawn as plain iron bridges (three arches for Azuma and Komagata are our choice, unread). The size of the sandals and the length of the river: not said.
 
 **What is drawn by us.** The shapes of the two gates, the pagoda, the main hall, the east gate and the tower (`jeu-ville/outils/asakusa.py`) are drawn on the outlines of the map from their well-known silhouettes: the curve of the roofs, the strokes of the two signs on the lantern, the heights (east gate 8.5 m, low houses of the temple quarter 4 to 6.5 m, the river dug 6 m) are ours. The second gate shows one lantern, the panel says three. The tower is called « la grande tour »: its true name is a trade mark and is never written. The houses around are the game's usual festive houses, not Japanese ones. Names of real shops in the map are never shown.
+
+## L’horloge du réveillon, six marches (`jeu-horloge/marches.js`, ticket K52, 1er janvier 2027)
+Ce que chaque année apprend vient de `jeu-programme/programmes/fr-*-maths.js`. Aucun texte officiel n’a été ouvert pour ce jeu : le réseau de la séance refusait les sites du ministère.
+
+| Marche | Ce que le jeu demande | D’où cela vient |
+|---|---|---|
+| ★ maternelle | faire venir un moment de la journée, ranger deux, trois puis quatre moments ; ni nombre ni lecture | choix du jeu : se repérer dans la journée, sans lire l’heure |
+| 1, CP | lire et placer les heures entières ; relier une heure à un moment | les trois lignes « mot à mot » de `fr-cp-maths.js` |
+| 2, CE1 | les demies et les quarts, matin et après-midi, la durée entre deux de ces instants | `fr-ce1-maths.js`, par extrait |
+| 3, CE2 | l’heure à la minute, 1 h = 60 min, ½ h = 30, ¼ h = 15, des durées, un problème à une ou deux étapes | `fr-ce2-maths.js`, **à relire dans le texte officiel** |
+| 4, CM1 | à la minute, changer d’unité, une durée entre deux instants, des problèmes | `fr-cm1-maths.js`, **à relire dans le texte officiel** |
+| 5, CM2 | les secondes, heures, minutes et secondes, des horaires, des problèmes à plusieurs étapes | `fr-cm2-maths.js`, **à relire dans le texte officiel** |
+
+Les histoires (trains, villages du Père Noël, lanternes) sont inventées ; chaque calcul est refait à partir de la phrase par `jeu-horloge/outils/solution.js`.
+
+## `jeu-calcul`, six étapes (K52, 1er janvier 2027)
+
+Aucun texte officiel n'a pu être ouvert : tout vient des lignes de `jeu-programme/programmes/fr-*-maths.js` (source donnée en tête de chaque fichier) et d'extraits de recherche. Les lignes du CM1 et du CM2 y sont marquées « à relire dans le texte officiel ».
+
+| Étape | Îles nouvelles | Ligne du programme suivie |
+|---|---|---|
+| 1, CP | un ou deux pas, jusqu'à la dizaine, ajouter ou enlever | `cp/complement` (« Trouver le complément d'un nombre à la dizaine supérieure »), `cp/doubles` |
+| 3, CE2 | fois 4 et fois 8 | `ce2/fois48` (« Multiplier un nombre entier par 4 ou par 8 ») |
+| 4, CM1 | le quart et les trois quarts, à peu près combien | `cm1/doubles`, `cm1/arrondi`, à relire |
+| 5, CM2 | fois 10, 100 et 1 000, jusqu'au nombre entier, fois 0,5 et fois 0,1 | `cm2/decifois`, `cm2/foistete`, à relire ; « jusqu'au nombre entier » n'a pas de ligne à lui : notre choix |
+
+La place des îles d'avant (soustraire en avançant au CE1, les pourcentages au CM2…) est notre lecture de ces lignes, pas une citation.
