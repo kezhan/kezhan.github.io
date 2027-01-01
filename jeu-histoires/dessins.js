@@ -3,7 +3,7 @@
  * Lieux : cadre 400 x 300. Une scène = un lieu, un ciel, des objets et des personnages posés dessus. */
 (function () {
   'use strict';
-  var ENCRE = '#2b2540', PEAU = '#f8d3b0';
+  var ENCRE = '#1d2b4f', PEAU = '#f8d3b0';
 
   /* ---------- Le visage : les mêmes yeux et la même bouche pour tout le monde ---------- */
   function visage(h, f) {
@@ -120,7 +120,7 @@
   P.lutin = function (h) {
     return '<ellipse cx="40" cy="94" rx="10" ry="4.800" fill="#3f8f4d"/><ellipse cx="60" cy="94" rx="10" ry="4.800" fill="#3f8f4d"/>' +
       '<path d="M37 62 26 78M63 62 74 78" stroke="#e8504a" stroke-width="9" stroke-linecap="round"/><circle cx="25" cy="79" r="4.800" fill="' + PEAU + '"/><circle cx="75" cy="79" r="4.800" fill="' + PEAU + '"/>' +
-      '<path d="M36 57H64L70 90H30Z" fill="#e8504a"/><rect x="33" y="74" width="34" height="5.500" fill="#2b2540"/><rect x="46" y="72.500" width="8" height="8.500" rx="2" fill="#f2c14e"/>' +
+      '<path d="M36 57H64L70 90H30Z" fill="#e8504a"/><rect x="33" y="74" width="34" height="5.500" fill="#1d2b4f"/><rect x="46" y="72.500" width="8" height="8.500" rx="2" fill="#f2c14e"/>' +
       '<path d="M32 40 20 34l10 13ZM68 40l12-6-10 13Z" fill="' + PEAU + '"/><circle cx="50" cy="42" r="18" fill="' + PEAU + '"/>' +
       '<path d="M31 34Q46-8 74 8 62 14 69 34 50 24 31 34Z" fill="#4aa55a"/><circle cx="75" cy="8" r="5" fill="#f2c14e"/><path d="M30 34q20-10 40 0l1 5q-21-10-42 0Z" fill="#3f8f4d"/>' +
       visage(h, { x1: 43, x2: 57, y: 44, r: 2.8, bx: 50, by: 52, w: 4.200 });
