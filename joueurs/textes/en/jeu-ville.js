@@ -1726,7 +1726,7 @@ Langues.textes('en', 'jeu-ville', {
   "La trottinette électrique": "The electric scooter",
   "D’où viennent les cartes": "Where the maps come from",
   "Ici, pas de rue pour les voitures.": "There’s no road for cars here.",
-  "Approche-toi d’une rue.": "Get closer to a road.",
+  "Ici, pas de rue pour les voitures : on se promène à pied.": "No roads for cars here: this is a place to walk.", "Les voitures à louer sont à {n} mètres, au panneau bleu.": "The cars for hire are {n} metres away, at the blue sign.",
   "La voiture t’attend au bord de la rue.": "The car is waiting for you by the roadside.",
   "Conduite accompagnée :": "Accompanied driving:",
   "en France, dès 15 ans, on apprend à conduire avec un adulte à côté.": "in France, from the age of 15, you learn to drive with an adult beside you.",

@@ -5,14 +5,14 @@ import { police } from './police.js?v=1'; import { cockpit } from './volant.js?v
 import { THREE, V, borne, toile } from '../joueurs/promenade3d.js';
 import { nouveauRendu } from '../joueurs/perso3d.js';
 import { monde, voiture } from './monde.js?v=10';
-import { couleur } from './regles.js?v=1';
+import { couleur } from './regles.js?v=2';
 import { moment, SAUT, DUREE } from './heure.js?v=2';
 import { salle } from './salle.js?v=1';
 import { passant, moi } from './gens.js?v=1';
 import { foule } from '../joueurs/foule3d.js?v=7'; import { choisir as quiParle } from '../joueurs/rencontres.js?v=1'; import { CREUX, FAIM } from './monnaie.js?v=1'; import { DESSINS } from '../joueurs/rencontres-dessins.js?v=1'; import { ciel } from './ciel.js?v=2'; import { accident, chambre } from './accident.js?v=3';
 import { MAISONS, jeuxDe, jeuxIci, convient, pourAge, tousLesJeux as parTheme } from './maisons.js?v=10'; import { LIEUX } from './lieux.js?v=1'; import { lieu } from './lieux3d.js?v=1'; import { chambre as maChambre, lirePlantes } from './chezmoi.js?v=1';
 import { QUESTIONS, NOMS, RUE, ADULTES, COURSE, CHASSE, INDICES, BUS, TROTTOIR } from './defis.js?v=2';
-import { conduite } from './conduite.js?v=10'; import { itineraire } from './code.js?v=1';
+import { conduite } from './conduite.js?v=11'; import { itineraire } from './code.js?v=2';
 import { rues } from './rues.js?v=2'; import { cachees, CREATURES, jour as aujourdhui } from './cachees.js?v=3'; import { conduits } from './tournees.js?v=4'; import { compagnon } from './compagnon.js?v=1'; import { dechets } from './dechets.js?v=1'; import { enfant } from './enfant.js?v=2'; import { dessin } from './icones.js?v=1'; import { garderobe } from './garderobe.js?v=6'; import { vitesses } from './grandeurs.js?v=2'; import { devantures, boutique, vendeur, oublier } from './boutiques.js?v=4'; import { COMMERCES } from './commerces.js?v=2'; import { rue as laRue } from './rue.js?v=6'; import { vie as laVie, LANGUES } from './vie.js?v=4'; import { carte as laCarte, metres } from './carte.js?v=4';
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random, round } = Math, $ = i => document.getElementById(i), J = window.Joueurs, Son = window.Son, tr = t => window.Langues && window.Langues.t ? window.Langues.t(t) : t;
 const CLE = 'ville-journal', lireM = () => { try { const o = JSON.parse(localStorage.getItem(CLE)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }, FAITS = 'ville-v1', M = lireM(); try { M.faits = (JSON.parse(localStorage.getItem(FAITS)) || {}).faits || {}; } catch (e) { M.faits = {}; } const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(Object.assign({}, M, { faits: undefined }))); } catch (e) { /* nothing kept */ } };
@@ -203,7 +203,7 @@ function monter() {
   if (enAuto && code.conduit && ecran === 'rue') return code.bouton(); if (enAuto) return sortirAuto(); if (ecran !== 'rue' || air) return; if (code.pris) return code.monte();
   // a car belongs on the road: it waits at the nearest right lane, and one is taken there
   if (S.case_(pos.x, pos.z) === 2 && S.passe(pos.x, pos.z, pos.y, pos.x, pos.z, 1.05)) { const v = code.voiePres(pos.x, pos.z); if (v && hypot(v[0] - pos.x, v[1] - pos.z) < 7) poser(v[0], v[1], v[2]); return prendreAuto(); }      // in its lane, turned the right way
-  const proches = [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9], [16, 0], [-16, 0], [0, 16], [0, -16]].map(([x, z]) => code.voiePres(pos.x + x, pos.z + z)).filter(Boolean), net = q => ville.autos.every(a => !a.o.visible || hypot(a.x - q[0], a.z - q[1]) > 9) && !S.zebre(q[0], q[1]), q = proches.find(net) || proches[0], d = q ? hypot(q[0] - pos.x, q[1] - pos.z) : 999; if (d > 160) return dire('Ici, pas de rue pour les voitures. Approche-toi d’une rue.');
+  const proches = [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9], [16, 0], [-16, 0], [0, 16], [0, -16]].map(([x, z]) => code.voiePres(pos.x + x, pos.z + z)).filter(Boolean), net = q => ville.autos.every(a => !a.o.visible || hypot(a.x - q[0], a.z - q[1]) > 9) && !S.zebre(q[0], q[1]), q = proches.find(net) || proches[0], d = q ? hypot(q[0] - pos.x, q[1] - pos.z) : 999; if (d > 160) { const st = code.lieux().map(p => [hypot(p.x - pos.x, p.z - pos.z), p]).sort((a, b) => a[0] - b[0])[0]; if (!st) return dire('Ici, pas de rue pour les voitures : on se promène à pied.'); return carte({ nom: 'La voiture', texte: 'Ici, pas de rue pour les voitures. Les voitures à louer sont à ' + Math.round(st[0] / 10) * 10 + ' mètres, au panneau bleu.', suite: [['Montre-moi le chemin', () => { fermer(); guiderVers({ x: st[1].x, z: st[1].z, nx: 0, nz: 0, g: 1 }); }], ['Plus tard', fermer]] }); }      // far from any street (a slab, a garden): the way to the nearest hire station, on foot
   if (d < 7) { poser(q[0], q[1], q[2]); return prendreAuto(); } voile('La voiture t’attend au bord de la rue.', async () => { poser(q[0], q[1], q[2]); ville.revoirOmbre(); prendreAuto(); });
 }
 // too young to drive: a parent is at the wheel, and the child says where to go
