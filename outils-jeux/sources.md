@@ -4525,3 +4525,16 @@ Ce que chaque année apprend vient de `jeu-programme/programmes/fr-*-maths.js`. 
 | 5, CM2 | les secondes, heures, minutes et secondes, des horaires, des problèmes à plusieurs étapes | `fr-cm2-maths.js`, **à relire dans le texte officiel** |
 
 Les histoires (trains, villages du Père Noël, lanternes) sont inventées ; chaque calcul est refait à partir de la phrase par `jeu-horloge/outils/solution.js`.
+
+## `jeu-calcul`, six étapes (K52, 1er janvier 2027)
+
+Aucun texte officiel n'a pu être ouvert : tout vient des lignes de `jeu-programme/programmes/fr-*-maths.js` (source donnée en tête de chaque fichier) et d'extraits de recherche. Les lignes du CM1 et du CM2 y sont marquées « à relire dans le texte officiel ».
+
+| Étape | Îles nouvelles | Ligne du programme suivie |
+|---|---|---|
+| 1, CP | un ou deux pas, jusqu'à la dizaine, ajouter ou enlever | `cp/complement` (« Trouver le complément d'un nombre à la dizaine supérieure »), `cp/doubles` |
+| 3, CE2 | fois 4 et fois 8 | `ce2/fois48` (« Multiplier un nombre entier par 4 ou par 8 ») |
+| 4, CM1 | le quart et les trois quarts, à peu près combien | `cm1/doubles`, `cm1/arrondi`, à relire |
+| 5, CM2 | fois 10, 100 et 1 000, jusqu'au nombre entier, fois 0,5 et fois 0,1 | `cm2/decifois`, `cm2/foistete`, à relire ; « jusqu'au nombre entier » n'a pas de ligne à lui : notre choix |
+
+La place des îles d'avant (soustraire en avançant au CE1, les pourcentages au CM2…) est notre lecture de ces lignes, pas une citation.

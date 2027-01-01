@@ -9,16 +9,19 @@ var MOINS = '−';
 
 // calcule « 8 + 5 », « 13 − 4 − 1 », sans eval
 function calcule(e) {
-  return (e.replace(/ /g, '').match(/[+−]?\d+(?:[×÷]\d+)*/g) || []).reduce(function (s, x) {      // les × et ÷ d'abord, de gauche à droite
-    var v = (x.replace(/^[+−]/, '').match(/[×÷]?\d+/g)).reduce(function (p, f) { return f[0] === '×' ? p * +f.slice(1) : f[0] === '÷' ? p / +f.slice(1) : +f; }, 0);
+  return Math.round(1e6 * (e.replace(/ /g, '').replace(/,/g, '.').match(/[+−]?[\d.]+(?:[×÷][\d.]+)*/g) || []).reduce(function (s, x) {      // les × et ÷ d'abord, de gauche à droite
+    var v = (x.replace(/^[+−]/, '').match(/[×÷]?[\d.]+/g)).reduce(function (p, f) { return f[0] === '×' ? p * +f.slice(1) : f[0] === '÷' ? p / +f.slice(1) : +f; }, 0);
     return s + (x[0] === MOINS ? -v : v);
-  }, 0);
+  }, 0)) / 1e6;
 }
 // tous les nombres de 0 à 999 (trois chiffres au clavier) qui rendent l'égalité vraie quand on les met à la place du « ? »
 var DEJA = {};
 function solutions(calc) {
   if (DEJA[calc]) return DEJA[calc];
   var l = DEJA[calc] = [], m = calc.match(/^(double|moitié) de (\d+) = \?$/), pc = calc.match(/^(\d+) % de (\d+) = \?$/);
+  var qt = calc.match(/^(trois quarts|quart) de (\d+) = \?$/), pr = calc.match(/^(\d+)(?: ([+−]) (\d+))? ≈ \?$/), un = calc.match(/^([\d,]+) = \? (dixièmes|centièmes|millièmes)$/), co = calc.match(/^([\d,]+) \+ \? (dixième|centième)s = (\d+)$/), R = { dixième: 10, dixièmes: 10, centième: 100, centièmes: 100, millièmes: 1000 }, dec = function (t) { return +t.replace(',', '.'); }, rond = function (n) { return Math.floor((+n + 50) / 100) * 100; };
+  if (qt) return DEJA[calc] = [qt[2] / 4 * (qt[1] === 'quart' ? 1 : 3)]; if (pr) return DEJA[calc] = [pr[2] ? rond(pr[1]) + (pr[2] === '+' ? 1 : -1) * rond(pr[3]) : rond(pr[1])];
+  if (un) return DEJA[calc] = [Math.round(dec(un[1]) * R[un[2]])]; if (co) return DEJA[calc] = [Math.round((co[3] - dec(co[1])) * R[co[2]])];
   for (var x = 0; x <= 999; x++) {
     if (pc ? x * 100 === pc[1] * pc[2] : m ? (m[1] === 'double' ? x === 2 * m[2] : 2 * x === +m[2]) : (function () { var c = calc.replace('?', x).split('='); return c.length === 2 && calcule(c[0]) === calcule(c[1]); })()) l.push(x);
   }
@@ -32,7 +35,9 @@ function attendu(id, q) {
     case 'dix': return 10 - q.a; case 'double': return q.genre === 'moitie' ? q.n : 2 * q.n; case 'presque': case 'passer': return q.a + q.b;
     case 'trois': return q.v[0] + q.v[1] + q.v[2]; case 'reculer': case 'avancer': return q.a - q.b; case 'neuf': return q.a + 9;
     case 'cent': return 100 - q.a; case 'proche': case 'colonne': return q.a + q.b; case 'ecart': return q.a - q.b; case 'multi': case 'presque10': return q.a * q.b; case 'cinq': return q.a * 5; case 'divise': return q.a / q.b; case 'pourcent': return q.p * q.n / 100;
-    case 'dizaines': case 'probleme': return q.op === '+' ? q.a + q.b : q.a - q.b;
+    case 'pas2': return q.a + q.n; case 'jusque': return 10 - q.a % 10; case 'quatre': return q.a * q.b; case 'quart': return q.k * q.n / 4; case 'demi': return q.dix ? q.a / 10 : q.a / 2;
+    case 'arrondi': return 100 * (Math.round(q.a / 100) + (q.op === '+' ? 1 : -1) * Math.round(q.b / 100)); case 'mille': return q.n * Math.pow(10, q.z - q.d); case 'virgule': return Math.round((q.e + 1 - +q.x.replace(',', '.')) * Math.pow(10, q.d));
+    case 'dizaines': case 'probleme': case 'histoires': return q.op === '+' ? q.a + q.b : q.a - q.b;
   }
 }
 var OPERATION = { pond: '+', vole: '+', avant: '+', deplus: '+', eclot: '-', donne: '-', ecart: '-', manque: '-' };   // écrit une seconde fois, à la main
@@ -65,14 +70,14 @@ function deplacements(q, p, z0) {
   veut(Object.keys(vu).every(function (k) { return ok[k]; }), q, 'impasse possible dans « ' + p.dire + ' »');
   return fin || z0;
 }
-function phrase(q, t, ou) { veut(typeof t === 'string' && t.length > 3 && !/undefined|NaN|null/.test(t) && /[.!?]$/.test(t) && !/\b1 (œufs|perles|sauts|points|doigts|dizaines|unités)\b/.test(t) && !/ [,.]|  /.test(t), q, ou + ' : « ' + t + ' »'); }
+function phrase(q, t, ou) { veut(typeof t === 'string' && t.length > 3 && !/undefined|NaN|null/.test(t) && /[.!?]$/.test(t) && !/\b1 (œufs|perles|sauts|points|doigts|dizaines|unités|dixièmes|centièmes)\b/.test(t) && !/ [,.]|  /.test(t), q, ou + ' : « ' + t + ' »'); }
 function aides(q, p) {
   if (p.t === 'choix') p.o.forEach(function (v) { if (v !== p.bon) phrase(q, p.aide(v), 'aide'); });
   else if (p.t === 'clavier') for (var x = 0; x < 100; x++) { if (x !== p.bon) phrase(q, p.aide(x), 'aide'); }
   else if (p.t === 'touche' || p.t === 'pierre') phrase(q, p.aide(0), 'aide');
 }
 // « 8 + 5 = 8 + 2 + 3 = 10 + 3 = 13 » : chaque égalité écrite dans une phrase doit être vraie
-function egalites(q, t) { (t.match(/\d+(?: [+−×÷] \d+)*(?: = \d+(?: [+−×÷] \d+)*)+/g) || []).forEach(function (e) { var v = e.split(' = ').map(calcule); veut(v.every(function (x) { return x === v[0]; }), q, 'égalité fausse : ' + e); }); }
+function egalites(q, t) { (t.match(/\d+(?:,\d+)?(?: [+−×÷] \d+(?: 000)?(?:,\d+)?)*(?: = \d+(?:,\d+)?(?: [+−×÷] \d+(?:,\d+)?)*)+/g) || []).forEach(function (e) { var v = e.split(' = ').map(calcule); veut(v.every(function (x) { return x === v[0]; }), q, 'égalité fausse : ' + e); }); }
 
 function derouler(id, q, source, pas, exp) {
   var z = depart(source.zones || []), dernier = null;
@@ -124,7 +129,7 @@ function derouler(id, q, source, pas, exp) {
   // deux parties de suite ne se ressemblent pas, et une partie ne pose jamais deux fois le même défi
   D[age].forEach(function (m) {
     // un problème ne démarre jamais par les œufs : l'énoncé et le choix du calcul seraient sautés
-    if (m.id === 'probleme') { D.partie(age, m.id).forEach(function (q) { veut(!q.guide && q.pas[0].dire === q.texte, q, 'énoncé jamais montré'); }); m.reserve(Math.random).forEach(function (q) { veut(q.pas[1].aide(99).indexOf(q.perles ? 'perles' : 'œufs') > 0, q, 'aide qui ne parle pas des bons objets'); }); }
+    if (m.id === 'probleme' || m.id === 'histoires') { D.partie(age, m.id).forEach(function (q) { veut(!q.guide && q.pas[0].dire === q.texte, q, 'énoncé jamais montré'); }); m.reserve(Math.random).forEach(function (q) { veut(q.pas[1].aide(99).indexOf(q.perles ? 'perles' : 'œufs') > 0, q, 'aide qui ne parle pas des bons objets'); }); }
     var parties = {}, i; for (i = 0; i < 60; i++) { var l = D.partie(age, m.id).map(function (q) { return q.cle; }); if (new Set(l).size !== l.length) souci({ cle: m.id }, 'défi répété dans une partie'); parties[l.join()] = 1; }
     veut(Object.keys(parties).length > 20, { cle: m.id }, 'parties trop semblables (' + Object.keys(parties).length + ' sur 60)');
   });
@@ -132,7 +137,7 @@ function derouler(id, q, source, pas, exp) {
 // la plus grande réponse de chaque mission, aux niveaux 1, 2 et 3 : une borne franchie, ou un niveau 3 plus petit que le 1, est un souci
 var BORNES = {
   4: { compter: [4, 7, 10], coup: [3, 5, 6], plus: [4, 7, 10], moins: [3, 6, 9], comparer: [8, 8, 8], reunir: [5, 7, 10], partager: [2, 4, 5], piste: [10, 10, 10], mains: [7, 9, 10] },
-  7: { cent: [85, 49, 89], proche: [97, 117, 933], colonne: [728, 990, 999], ecart: [34, 34, 115], multi: [114, 294, 801], cinq: [500, 290, 480], divise: [26, 39, 39], presque10: [495, 351, 891], pourcent: [240, 120, 360], dix: [5, 9, 9], double: [10, 20, 18], presque: [9, 13, 19], passer: [17, 15, 17], trois: [19, 19, 19], reculer: [12, 11, 10], dizaines: [90, 70, 96], avancer: [3, 4, 5], neuf: [18, 38, 77], probleme: [20, 20, 20] }
+  7: { pas2: [11, 21, 51], jusque: [5, 9, 9], histoires: [10, 16, 16], quatre: [100, 236, 280], quart: [25, 125, 375], arrondi: [900, 900, 500], mille: [97, 999, 970], virgule: [9, 75, 99], demi: [49, 49, 353], cent: [85, 49, 89], proche: [97, 117, 933], colonne: [728, 990, 999], ecart: [34, 34, 115], multi: [114, 294, 801], cinq: [500, 290, 480], divise: [26, 39, 39], presque10: [495, 351, 891], pourcent: [240, 120, 360], dix: [5, 9, 9], double: [10, 20, 18], presque: [9, 13, 19], passer: [17, 15, 17], trois: [19, 19, 19], reculer: [12, 11, 10], dizaines: [90, 70, 96], avancer: [3, 4, 5], neuf: [18, 38, 77], probleme: [20, 20, 20] }
 };
 [4, 7].forEach(function (age) {
   D[age].forEach(function (m) {
@@ -151,6 +156,14 @@ var BORNES = {
   if (petit) veut(l.length === 4, { cle: m.id }, 'trois défis à 3 ans');
 } }); }); });
 [4, 7].forEach(function (age) { D[age].forEach(function (m, i, l) { veut(m.des >= 3 && m.des <= 12 && (!i || m.des >= l[i - 1].des), { cle: m.id }, 'les âges doivent monter le long de la carte'); veut(D.plan(m) === m.plan, { cle: m.id }, 'sans joueur, le plan ne change pas'); }); });
+// les six marches : chaque mission en a une, elles se suivent, et le niveau mène à la bonne
+(function () {
+  var nb = [0, 0, 0, 0, 0, 0], F = function (l) { return function (k) { return l.indexOf(k) >= 0; }; }; D[4].concat(D[7]).forEach(function (m, i, l) { veut(m.marche >= 0 && m.marche <= 5 && (!i || m.marche >= l[i - 1].marche), { cle: m.id }, 'marche ' + m.marche); nb[m.marche]++; });
+  veut(nb.every(function (n) { return n >= 5 && n <= 11; }) && D[7].length === 30, { cle: 'marches' }, nb.join());
+  [[4, undefined, [], 0], [4, undefined, [0], 1], [4, 3, [0], 0], [4, 5.2, [], 0], [4, 5.2, [0], 1], [7, undefined, [], 1], [7, undefined, [1], 2], [7, 6, [], 1], [7, 7.4, [], 2], [7, 7.4, [2], 3], [7, 8, [], 3], [7, 9, [], 4], [7, 10.4, [], 4], [7, 10.5, [], 5], [7, 12, [1, 2, 3, 4, 5], 5]].forEach(function (x) { veut(D.marche0(x[0], x[1], F(x[2])) === x[3], { cle: 'marche0' }, JSON.stringify(x) + ' donne ' + D.marche0(x[0], x[1], F(x[2]))); });
+  // ce que l'école de l'année demande : au CP, rien au-delà de 100 ni de comparaison dans les problèmes ; jamais de × ni de ÷ avant la marche 3, jamais de virgule avant la 5
+  D[7].forEach(function (m) { if (m.reserve) m.reserve(Math.random).forEach(function (q) { var t = q.calc; veut(m.marche > 2 || !/[×÷%,≈]/.test(t), q, 'trop tôt : ' + t); veut(m.marche > 4 || !/,|%/.test(t), q, 'virgule trop tôt : ' + t); veut(m.marche > 1 || (t.match(/\d+/g) || []).every(function (n) { return +n <= 100; }) && !/ecart|deplus|manque/.test(q.histoire || ''), q, 'trop dur au CP'); }); });
+})();
 // le moment « comprendre l'autre » (autre.html)
 require('../joueurs/outils/autre-verifier.js')(__dirname).forEach(function (t) { souci({ cle: 'autre' }, t); });
 (function () {   // Mousse ôte toujours le petit chiffre du grand : chaque opération montrée est juste, ou fausse exactement comme cela
