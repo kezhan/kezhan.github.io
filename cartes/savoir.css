@@ -199,3 +199,4 @@ img.tresor { object-fit: contain; border-radius: 10px; background: #fff6e0; } .m
 .tete-defi { display: flex; align-items: center; justify-content: center; gap: 18px; }
 /* téléphone debout : les deux boutons et le drapeau tiennent sur une ligne */
 @media (max-width: 420px) { .prepa .pied { gap: 8px; } .prepa .pied .gros { padding-left: 14px; padding-right: 14px; font-size: 18px; } }
+@media (max-width: 375px) { .prepa .pied { gap: 6px; } .prepa .pied .gros { padding-left: 10px; padding-right: 10px; font-size: 17px; } }
