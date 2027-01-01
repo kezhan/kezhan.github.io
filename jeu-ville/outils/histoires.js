@@ -64,7 +64,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
   await p.setViewportSize({ width: Math.round(W / 4), height: Math.round(H / 4) }); await p.evaluate(v => document.querySelector('#villes button[data-ville="' + v + '"]').click(), id); await p.waitForFunction(v => window.VILLE && VILLE.etat.ecran === 'rue' && VILLE.etat.ville === v && document.getElementById('voile').classList.contains('parti'), id, { timeout: 150000 }); await p.setViewportSize({ width: W, height: H }); await att(1500);
   dire('== ' + nom + ' (level ' + (AGE < 7 ? 0 : AGE < 11 ? 1 : 2) + ')'); let e = await noter('arrival'); francais(e.dit, 'arrival');
   const V = await p.evaluate(async id => { const v = (await import('../jeu-ville/villes/' + id + '.js')).default, t = s => window.Langues ? Langues.t(s) : s, niv = VILLE.journal.age < 7 ? 0 : VILLE.journal.age < 11 ? 1 : 2, P = VILLE.rue.panneaux;
-    const m = P.find(q => q.p.faut), un = q => ({ id: q.id, x: q.x, z: q.z, t: t(q.p.t), juste: t(q.p.c[q.p.ok]) });
+    const m = P.find(q => q.p.faut), un = q => { const p = q.p.petits && niv === 0 ? { ...q.p, ...q.p.petits } : q.p; return { id: q.id, x: q.x, z: q.z, t: t(p.t), juste: t(p.c[p.ok]) }; };
     return { faut: m ? { ...un({ ...m, p: { ...m.p, c: ['?'], ok: 0 } }), juste: t(m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].c[m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].ok]), plaques: m.p.faut.map(k => un(P.find(q => q.id === k))) } : null,
       axe: v.mission ? { points: VILLE.mission.points, juste: t(v.mission.fin.c[v.mission.fin.ok]), depart: (VILLE.etat.donneurs || []).filter(q => q.sorte === 'mission').map(q => [q.x, q.z])[0] } : null, depart: VILLE.depart }; }, id);
   ok(!!(V.faut || V.axe), 'the city has a mission of its own');
