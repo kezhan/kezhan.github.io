@@ -3,7 +3,7 @@
  * lirePlantes() → [{ nom, n }], the thirstiest first ; only read, on this device.
  * The house is imagined, and the game says so. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { G, fondre, VIF, CHOSES } from './boutiques.js?v=4';
+import { G, fondre, VIF, CHOSES } from './boutiques.js?v=5';
 const { PI, sin, cos, abs, max, min, floor } = Math, BOIS = '#c08a52', BOIS2 = '#9a6a3c', BLANC = '#fffaf0', NOIR = '#2b2f3c', v = i => VIF[(i * 5 + 1) % 8], N = (n, f) => Array.from({ length: n }, (_, i) => f(i)), b = (w, h, d, c, ...p) => [G.b(w, h, d), c, ...p], c = (r0, r1, h, k, ...p) => [G.c(r0, r1, h, 20), k, ...p], s = (r, k, ...p) => [G.s(r), k, ...p];
 export function lirePlantes() { try { const l = JSON.parse(localStorage.getItem('plante-v1-journal')), t = Date.now(); return (l && Array.isArray(l.plantes) ? l.plantes : []).map(p => ({ nom: String(p.nom || 'Ma plante').slice(0, 24), n: max(0, floor((t - max(+p.d || +p.id || 0, ...(p.visites || []).map(q => +q.d || 0))) / 864e5)) })).filter(p => isFinite(p.n)).sort((a, q) => q.n - a.n); } catch (e) { return []; } }
 

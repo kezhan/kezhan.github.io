@@ -2,12 +2,12 @@
  * INTERIEURS[genre](o) furnishes the room and returns { bloque: [[x, z, half width, half depth]], table: { x, z } the thing to look at, temps(dt) } ; o: { s (scene), met, P, G, place, CHOSES, K, W, L, H, zc, clair, doux, fonce, BOIS, bois2, tr }.
  * SOLS[genre](g, n): the drawing of the floor, n pixels for a square metre ; MURS[genre]: [wall, foot of the wall]. A kind of shop that is not here keeps the common room. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { enfant } from './enfant.js?v=2';
+import { enfant } from './enfant.js?v=2'; import { SUITE, SOLS2, MURS2 } from './interieurs2.js?v=1'; import { SUITE3, SOLS3, MURS3 } from './interieurs3.js?v=1';
 const { PI, sin, cos, floor } = Math, SOIE = ['#e2543b', '#3f78cf', '#f0b429', '#2f8f83', '#e98bab', '#7a5cc4', '#fff6e6', '#33456e', '#58a65c', '#f28a3c'];
 const damier = (a, b) => (g, n) => { for (let i = 0; i < 16; i++) { g.fillStyle = (i + floor(i / 4)) % 2 ? a : b; g.fillRect(i % 4 * n / 2, floor(i / 4) * n / 2, n / 2, n / 2); } g.strokeStyle = 'rgba(40,25,10,.16)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.strokeRect(i * n / 2, -4, n / 2, 9 * n); g.strokeRect(-4, i * n / 2, 9 * n, n / 2); } };
 const lames = l => (g, n) => { const h = n / 4; for (let r = 0; r < 8; r++) for (let k = -1; k < 2; k++) { g.fillStyle = l[(r * 3 + k * 5 + 7) % l.length]; const x = k * n * 1.3 + r % 3 * n * .43; g.fillRect(x, r * h, n * 1.3, h); g.strokeStyle = 'rgba(60,30,10,.28)'; g.lineWidth = 1.500; g.strokeRect(x, r * h, n * 1.3, h); } };
-export const SOLS = { pain: damier('#e9dcc4', '#b5573a'), resto: lames(['#9a6338', '#a86f42', '#8d5830', '#b27a4b']), habits: lames(['#e3cfae', '#dcc49e', '#ead9bd', '#d8be96']), cafe: damier('#f4efe6', '#3d4552'), epicerie: damier('#efe6cf', '#c9d8b4'), livres: lames(['#8a5a34', '#96643b', '#7d502d', '#a06c40']), coiffeur: damier('#ffffff', '#f0c9d8') };
-export const MURS = { pain: ['#fbf1dc', '#f3dcae'], resto: ['#f6e2c6', '#7c2f2a'], habits: ['#f7efe8', '#ecd9de'], cafe: ['#f3dfc0', '#4f7a6c'], epicerie: ['#f3f5e2', '#a9cf8e'], livres: ['#efe3cb', '#4a6a72'], coiffeur: ['#fdf3f6', '#f3cfdd'] };
+export const SOLS = { pain: damier('#e9dcc4', '#b5573a'), resto: lames(['#9a6338', '#a86f42', '#8d5830', '#b27a4b']), habits: lames(['#e3cfae', '#dcc49e', '#ead9bd', '#d8be96']), cafe: damier('#f4efe6', '#3d4552'), epicerie: damier('#efe6cf', '#c9d8b4'), livres: lames(['#8a5a34', '#96643b', '#7d502d', '#a06c40']), coiffeur: damier('#ffffff', '#f0c9d8'), ...SOLS2, ...SOLS3 };
+export const MURS = { pain: ['#fbf1dc', '#f3dcae'], resto: ['#f6e2c6', '#7c2f2a'], habits: ['#f7efe8', '#ecd9de'], cafe: ['#f3dfc0', '#4f7a6c'], epicerie: ['#f3f5e2', '#a9cf8e'], livres: ['#efe3cb', '#4a6a72'], coiffeur: ['#fdf3f6', '#f3cfdd'], ...MURS2, ...MURS3 };
 const verre = (s, w, h, d, x, y, z, a = .2) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: '#d8f0fa', transparent: true, opacity: a, depthWrite: false })); m.position.set(x, y, z); s.add(m); return m; };
 const affiche = (s, w, h, x, y, z, ry, f) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: toile(512, Math.round(512 * h / w), f) })); m.position.set(x, y, z); m.rotation.y = ry; s.add(m); };
 const ecrit = (g, t, x, y, p, c, max) => { g.fillStyle = c; do { g.font = '800 ' + p + 'px "Baloo 2", system-ui, sans-serif'; p -= 2; } while (g.measureText(t).width > max); g.fillText(t, x, y); };
@@ -149,4 +149,4 @@ function coiffeur(o) {
   for (let i = 0; i < 9; i++) met(G.t(.05 + i % 3 * .015, .008, 9), '#c98a3c', -W + 1.7 + cos(i * 2.4) * .3, .012, Z[1] + sin(i * 2.4) * .34, PI / 2); met(G.c(.018, .018, 1.4, 8), BOIS, -W + .5, .75, -6.35, .12); met(G.b(.4, .12, .08), '#f0b429', -W + .5, .07, -6.26);
   return { bloque: [[-W + .75, -3.8, .8, 2.1], [W - .6, -2.95, .6, .95], [W - .4, -5.2, .4, .55], [T.x, T.z, 1.05, .45], [.4, zc, 2, .45]], table: T, temps(dt) { gens.forEach((p, i) => p.temps(dt * (.8 + i * .1))); } };
 }
-export const INTERIEURS = { pain, resto, habits, cafe, epicerie, livres, coiffeur };
+export const INTERIEURS = { pain, resto, habits, cafe, epicerie, livres, coiffeur, ...SUITE, ...SUITE3 };

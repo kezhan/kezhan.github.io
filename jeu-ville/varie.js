@@ -28,7 +28,7 @@ export function varie(id) {
     sol: (dessin, a, b) => sol === 0 ? dessin : (g, q) => SOLS2[sol - 1](g, q, a, b),
     decor({ met, G, s, W, L, H, couleur }) {
       // the lamps: cones, paper balls, a rail of small ones, wide bells
-      const lampes = lampe === 2 ? [-1.5, -2.6, -3.7, -4.8, -5.9].map(z => [0, z]) : [[-1.9, -2.8], [1.9, -2.8], [0, -5.6]]; if (lampe === 2) met(G.b(.05, .05, 5), '#33384a', 0, H - .25, -3.7);
+      const lampes = lampe === 2 ? [-1.5, -2.6, -3.7, -4.8, -5.9].map(z => [0, z]) : [[-1.9, -2.8], [1.9, -2.8], [-2.3, -5.6]]; if (lampe === 2) met(G.b(.05, .05, 5), '#33384a', 0, H - .25, -3.7);
       lampes.forEach(([x, z], i) => { const fil = lampe === 2 ? .45 : 1; met(G.c(.012, .012, fil, 5), '#33384a', x, H - fil / 2, z); const y = H - fil;
         if (lampe === 0) { met(G.k(.34, .26, 20), couleur, x, y - .05, z); met(G.s(.11), '#fff3c4', x, y - .2, z); } else if (lampe === 1) { met(G.s(.3), ['#fff6dc', C[0], '#fff6dc'][i % 3], x, y - .28, z); [-.12, 0, .12].forEach(d => met(G.t(.29, .008, 20), '#e6d6b0', x, y - .28 + d, z, PI / 2)); } else if (lampe === 2) { met(G.c(.05, .13, .2, 14), C[i % 3], x, y - .1, z); met(G.s(.075), '#fff3c4', x, y - .2, z); } else { met(G.c(.1, .46, .2, 24), C[1], x, y - .1, z); met(G.s(.12), '#fff3c4', x, y - .2, z); } });
       // a rug at the door
