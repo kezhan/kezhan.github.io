@@ -125,8 +125,8 @@
     b.onclick = function () { avecLangues(function (L) { L.choisir(); }); }; return b;
   }
 
-  // une page qui écrit <header data-langue> reçoit le drapeau au bout de son en-tête
-  document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-langue]'), function (e) { e.appendChild(boutonLangue()); }); });
+  // une page qui écrit <header data-langue> reçoit le drapeau au bout de son en-tête (data-langue="fr", les paroles d'une chanson, n'en veut pas)
+  document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('[data-langue=""]'), function (e) { e.appendChild(boutonLangue()); }); });
 
   /* ---------- la liste ---------- */
   function propre(nom) { return String(nom == null ? '' : nom).replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }

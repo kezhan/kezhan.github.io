@@ -16,7 +16,7 @@
 </head>
 <body class="accueil">
 <main>
-<header><a class="retour" href="../jeux/">← Les jeux</a><h1>Choisis ta chanson</h1><button type="button" class="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><p class="promesse">10 niveaux, des premières notes au concert · paroles en 6 langues</p></header>
+<header data-langue><a class="retour" href="../jeux/">← Les jeux</a><h1>Choisis ta chanson</h1><button type="button" class="redire" aria-label="Réécouter la consigne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button><p class="promesse">10 niveaux, des premières notes au concert · paroles en 6 langues</p></header>
 <div class="rayons" role="group" aria-label="Langue ou Noël">
 <button type="button" data-rayon="francais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#1f3fa0" d="M0 0h10v20H0z"/><path fill="#d8232f" d="M20 0h10v20H20z"/></svg>En français</button>
 <button type="button" data-rayon="anglais"><svg class="drapeau" viewBox="0 0 30 20" aria-hidden="true"><path fill="#1f3072" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#d8232f" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path fill="#fff" d="M11.5 0h7v20h-7zM0 6.5h30v7H0z"/><path fill="#d8232f" d="M13 0h4v20h-4zM0 8h30v4H0z"/></svg>En anglais</button>
@@ -90,6 +90,7 @@
 <li data-rayon="noel"><a class="tuile noel" href="schneefloeckchen.html"><span class="dessin" aria-hidden="true">❄️</span>Schneeflöckchen, Weißröckchen</a></li>
 </ul>
 </main>
+<script src="../joueurs/joueurs.js"></script>
 <script>
 (function () {
   // le rayon (les tuiles montrées) est gardé d'une visite à l'autre ; chaque chanson s'ouvre au dernier niveau joué
@@ -110,10 +111,9 @@
   document.querySelector('.redire').addEventListener('click', function () { dire(RAYONS[ici] + ' Choisis ta chanson : touche une image.'); });
   document.querySelector('.rayons').addEventListener('click', function (e) { if (e.target.closest('[data-rayon]')) dire(RAYONS[ici]); });
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
-  choix('rayon', 'francais', function (r) { ici = r; document.querySelectorAll('.tuiles li').forEach(function (l) { l.hidden = l.getAttribute('data-rayon') !== r; }); });
+  choix('rayon', window.Joueurs && Joueurs.langue && { en: 'anglais', de: 'allemand' }[Joueurs.langue()] || 'francais', function (r) { ici = r; document.querySelectorAll('.tuiles li').forEach(function (l) { l.hidden = l.getAttribute('data-rayon') !== r; }); });
 })();
 </script>
-<script src="../joueurs/joueurs.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="points.js?v=n13"></script>
 </body>
