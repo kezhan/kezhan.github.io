@@ -79,10 +79,11 @@ def fabriquer(ident):
             if info.get('n'): noms.setdefault(info['n'], []).append((E, pied, haut))
     else:
         entiers = [(p, b) for p, b in over if not b.get('part')]; morceaux = [(p, b) for p, b in over if b.get('part')]; dedans = STRtree([p for p, _ in morceaux])
+        fin = [0]
         def bloc(P, b, bas, haut, mur, toit, t, tt, pied, retrait, monte):
             if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda g: g.area)
-            P = P.simplify(.35)
-            if P.is_empty or P.geom_type != 'Polygon' or P.area < 6: return
+            P = P if fin[0] else P.simplify(.35)      # fin: a column, a statue, drawn as it is given
+            if P.is_empty or P.geom_type != 'Polygon' or P.area < (.3 if fin[0] else 6): return
             T = tuile(P.centroid.x, P.centroid.y); rings = [list(P.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in P.interiors if Polygon(r).area > 9]
             aire = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])); rings = [r if (aire(r) > 0) == (i == 0) else r[::-1] for i, r in enumerate(rings)]
             def rentrer(r, d):
@@ -188,8 +189,18 @@ def fabriquer(ident):
             noms.setdefault(n, []).append((E, ref, haut))
         def fut(E, b, n, haut, diam, large, socle):      # a column alone on its base, a statue at the top
             c = E.centroid; ref = sol(c.x, c.y) - .2; marbre = (238, 232, 220); carre = Polygon([(c.x - large / 2, c.y - large / 2), (c.x + large / 2, c.y - large / 2), (c.x + large / 2, c.y + large / 2), (c.x - large / 2, c.y + large / 2)]); rond = lambda r, k=14: Polygon([(c.x + r * math.cos(i * 2 * math.pi / k), c.y + r * math.sin(i * 2 * math.pi / k)) for i in range(k)])
-            bloc(carre, b, 0, socle, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2), b, socle, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2 + .7, 8), b, haut - 5.4, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(.75, 8), b, haut - 4.4, haut, PLAT, PLAT, (92, 110, 96), (92, 110, 96), ref, 0, 0)
+            bloc(carre, b, 0, socle, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2), b, socle, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2 + .7, 8), b, haut - 5.4, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); fin[0] = 1; bloc(rond(.75, 8), b, haut - 4.4, haut, PLAT, PLAT, (92, 110, 96), (92, 110, 96), ref, 0, 0); fin[0] = 0
             empreintes.append(carre); noms.setdefault(n, []).append((carre, ref, haut))
+        def temple(E, b, n, haut):      # an ancient temple: a base, a room of plain stone, columns all around (as many as the outline allows, one every 3 m or so), a beam and a low roof
+            c = E.centroid; ref = min(sol(*p) for p in list(E.exterior.coords)[::2]) - .2; pierre_ = (226, 214, 190); ombre_ = (186, 170, 142); haut = haut or b.get('h') or 14; y0, y1 = 1.5, haut - 1.6
+            bloc(E, b, 0, y0, PLAT, PLAT, ombre_, ombre_, ref, 0, 0); piece = E.buffer(-2.4, join_style=2); piece = piece if piece.geom_type == 'Polygon' and piece.area > 12 else E.buffer(-1.2, join_style=2)
+            if piece.geom_type == 'Polygon' and not piece.is_empty: bloc(piece, b, y0, y1, PLAT, PLAT, ombre_, ombre_, ref, 0, 0)
+            tour = E.buffer(-.75, join_style=2).exterior if E.buffer(-.75).geom_type == 'Polygon' else E.exterior; k = max(6, round(tour.length / 3.1))
+            for i in range(k):
+                q = tour.interpolate(i * tour.length / k); fin[0] = 1; bloc(Polygon([(q.x + .55 * math.cos(j * math.pi / 4), q.y + .55 * math.sin(j * math.pi / 4)) for j in range(8)]), b, y0, y1, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); fin[0] = 0
+            bloc(E, b, y1, haut, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); toit_ = E.buffer(-1.4, join_style=2)
+            if toit_.geom_type == 'Polygon' and not toit_.is_empty: bloc(toit_, b, haut, haut + .9, PLAT, PLAT, (196, 112, 76), (196, 112, 76), ref, 0, 0)
+            empreintes.append(E); noms.setdefault(n, []).append((E, ref, haut))
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
         vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
@@ -203,6 +214,7 @@ def fabriquer(ident):
             if n in V.get('arenes', ()): arene(E, b, n); continue
             if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
             if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
+            if n in V.get('temples', {}): temple(E, b, n, V['temples'][n]); continue
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
