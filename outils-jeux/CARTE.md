@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 145 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 146 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -108,6 +108,7 @@
 - `jeu-allemand` (Langues) Premiers mots d’allemand.
 - `jeu-espagnol` (Langues) Premiers mots d’espagnol.
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
+- `jeu-lire-chinois` (Histoire et géographie) Lire seul de petits textes en chinois, et les comprendre.
 - `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
@@ -194,7 +195,7 @@
 - **relier** `jeu-corps`, `jeu-3d-corps` : Le voyage en 3D fait voir le dedans du corps, le jeu plat le fait remonter et mesurer : chacun mène à l’autre.
 - **relier** `jeu-vivant`, `jeu-microscope`, `jeu-3d-dinos` : Le labo du vivant relie les étages, de la Terre à l’ADN, et fait voir la sélection et les parentés ; le microscope montre les cellules, les dinosaures le passé.
 - **relier** `jeu-lettres`, `jeu-ecriture` : D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.
-- **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
+- **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `jeu-lire-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
 - **relier** `jeu-defi`, `jeu-son`, `jeu-matiere`, `jeu-experiences` : Le défi du jour se fait en vrai, court et de tous les domaines, et change chaque matin ; le labo à la maison garde les grandes expériences, avec leurs recettes. Le défi mène ensuite au jeu qui creuse l’idée. Les missions du jour d’Académia sont des exercices choisis pour l’enfant : rien ne se répète.

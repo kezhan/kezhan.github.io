@@ -4285,3 +4285,32 @@ Six pages de Wikipédia en français ont été **lues en entier** ce jour-là (t
 ## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
 Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
 Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
+## The stories of the passers-by (`jeu-ville/histoires.js`; ticket GR40, 1 January 2027)
+
+No page could be opened in full from this session. What is new comes from **extracts returned by the search**; the rest is taken from files of this repository that already carry their source.
+
+- **Already in the repository, reused as written there**: the Pont Neuf, finished in 1607, the oldest bridge of Paris still standing; place Dauphine, named by Henri IV after the dauphin born in 1601, later Louis XIII (`jeu-ville/histoires-rues.js`, sources above under the street names of Paris) ; Notre-Dame, first stone 1163, fire of 2019, reopened in December 2024 (`jeu-ville/monuments.js`) ; the Knuedler, from the knotted cord of the Franciscan monks whose convent stood there ; the grand-ducal palace, built about 1573, first the town hall, home of the grand-ducal family since 1890 ; the Gëlle Fra, "the golden lady" ; "Moien" (`jeu-ville/histoires-rues.js`, `jeu-ville/monuments.js`, `jeu-ville/cachees.js`, and their sections above). The Luxembourgish word is written on a slate and never said by the device voice.
+- **The sun at midday is in the south** (north of the tropic of Cancer, which covers Paris and Luxembourg): search extracts from timeanddate.com ("solar noon") and Wikipedia, "Noon". The game says "chez nous, à midi", never "everywhere".
+- **A tiny hole in an inner tube is found under water, by the bubbles**: search extracts from rei.com (how to fix a flat bike tyre) and instructables.com. The order in the game (take the tyre off, find the hole, stick the patch, pump) is the one of these pages, simplified: roughening the tube and waiting for the glue are left out.
+- **Arithmetic and map reading** (change, scale of one centimetre for one hundred metres, years between two dates counted from 2027, compass points on a map with north at the top): computed, checked by hand. The distances said in the stories are round figures, not measured on the ground: "about".
+- **Imagined, and said so where it could mislead**: every person (the bookseller, the gentleman with the atlas, Léo and his cat, the granny, the stallholder, the visitor from Italy, Mia, the repair man) ; the market on place Guillaume II in this story (a note on the last card says the market is made up and the square is real) ; the prices in curios.
+
+## Rain, the wet road and the rainbow (`jeu-ville/pluie.js`; ticket GR40, 1 January 2027)
+
+Search extracts only, no page opened in full.
+
+- **Braking on a wet road takes at least twice the distance**: The Highway Code (United Kingdom), rule 126, "in wet weather, stopping distances will be at least double those required for stopping on dry roads" ; a table of the Queensland government (Australia) gives longer figures in the wet at every speed. In the game the car slows down half as fast once the road is wet, so the distance doubles ; the sentence says "au moins deux fois", with no figure in metres.
+- **The rainbow** is a circle of about 42 degrees around the point opposite the sun (red outside, violet inside, 40 to 42 degrees), so it is seen with the sun behind one's back, and only when the sun is lower than about 42 degrees above the horizon: World Meteorological Organization, International Cloud Atlas ("rainbow") ; US National Weather Service (weather.gov, "rainbows") ; atoptics.co.uk. The game draws the band between 40.2 and 42.6 degrees around the point opposite its own sun, and draws none when its sun stands higher than 41 degrees: at midday, no rainbow.
+- **Imagined**: how often it rains (a shower of one to two minutes every few minutes of play), how fast the road dries, who carries an umbrella.
+
+## Something new every day (`jeu-ville/surprises.js`; ticket GR45, 1 January 2027)
+
+Nothing here is taken from a source, because nothing here is a fact about the world: the five surprises (a busker, something carried off by the wind, a market day, a balloon seller, a traveller) are **made up**, and what they ask is true by construction. The tune is drawn from the date, then counted and compared by the program (how many notes, higher or lower, up or down, faster or slower) ; the prices, the change, the balloons are computed ; the day of the week is the real one of the device. The market card says that the market is made up and the square is real. No melody is copied from anywhere: three to five notes on a five-note scale, picked by the date.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.

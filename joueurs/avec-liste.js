@@ -82,6 +82,7 @@ window.AVEC_LISTE = {
 "jeu-langues": {"4":"cote","7":"seul"},
 "jeu-lecture": {"4":"cote","7":"seul"},
 "jeu-lettres": {"4":"seul","7":"seul"},
+"jeu-lire-chinois": {"4":"ensemble","7":"cote"},
 "jeu-logique": {"4":"seul","7":"seul"},
 "jeu-ludotheque": {"4":"ensemble","7":"ensemble"},
 "jeu-lumiere": {"4":"seul","7":"seul"},

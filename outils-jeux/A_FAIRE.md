@@ -58,6 +58,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
 - [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
+
+- [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
+- [C7](tickets/C7.md) Weather game: the small phone held sideways
 - [GR67](tickets/GR67.md) Curiopolis : chaque intérieur est un vrai lieu
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world

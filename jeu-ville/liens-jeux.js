@@ -241,6 +241,7 @@ export const LIENS = {
     'jeu-allemand': '« Guten Tag! » Le petit train de la forêt part avec tes premiers mots.',
     'jeu-espagnol': '« ¡Hola! » À la table du fond, c’est la fête. Tu es invité.',
     'jeu-chinois': 'Un panda écrit « montagne », et on dirait une montagne. Prends le pinceau.',
+    'jeu-lire-chinois': 'Le panda tient un livre ouvert, sans images. À toi de lire, et de trouver la bonne.',
     'ile-aux-mots': 'Quatre langues sur la même île. Écoute, puis répète tout haut.',
     'jeu-langues': 'Du luxembourgeois, de l’allemand, de l’anglais, du chinois : quatre amis t’attendent.',
     'jeu-origines': '« OK » : tout le monde le dit, et presque personne ne sait d’où il vient.'
