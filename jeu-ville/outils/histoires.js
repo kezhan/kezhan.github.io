@@ -91,7 +91,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
   } else if (V.axe) {
     const m = V.axe; if (ok(!!m.depart, 'somebody gives the mission at the arrival')) { total += await marcher(m.depart[0], m.depart[1], 2.6, 'giver'); e = await noter('giver-there'); ok(!!e.agir, 'giver : a button to talk (« ' + e.agir + ' »)'); if (e.agir) await p.click('#agir'); await att(600); e = await noter('giver-says'); francais(e.texte, 'giver'); await toucher(''); await att(400); }
     ok(await p.evaluate(() => VILLE.mission.actif), 'the mission has begun');
-    for (let i = 0; i < m.points.length; i++) { e = await noter('step' + (i + 1) + '-asked'); francais(e.titre, 'step' + (i + 1)); total += await marcher(m.points[i][0], m.points[i][1], 9, 'step' + (i + 1)); await att(500); if (i < m.points.length - 1) { e = await noter('step' + (i + 1) + '-there'); francais(e.dit, 'step' + (i + 1) + '-there'); ok(await p.evaluate(i => VILLE.mission.etape === i + 1, i), 'step ' + (i + 1) + ' is counted'); } }
+    for (let i = 0; i < m.points.length; i++) { e = await noter('step' + (i + 1) + '-asked'); francais(e.titre, 'step' + (i + 1)); total += await marcher(m.points[i][0], m.points[i][1], 13, 'step' + (i + 1)); await att(500); if (i < m.points.length - 1) { e = await noter('step' + (i + 1) + '-there'); francais(e.dit, 'step' + (i + 1) + '-there'); ok(await p.evaluate(i => VILLE.mission.etape === i + 1, i), 'step ' + (i + 1) + ' is counted'); } }
     e = await repondre(m.juste, 'end'); francais(e.texte, 'end'); await toucher(''); await att(500); await noter('after');
   }
   dire('-- ' + Math.round(total) + ' m walked in all');

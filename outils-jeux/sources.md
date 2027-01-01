@@ -4525,6 +4525,13 @@ Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'
 - **Why one looks right first**: not a quotation; it follows from rule 160. Where cars keep left, the nearest lane brings them from the right of the person on the kerb. The words « LOOK RIGHT » and « LOOK LEFT » painted at London crossings were seen in search extracts only.
 - **Not said to the child, because not confirmed**: the rule of roundabouts (rule 185), anything about speed in miles.
 
+## Curiopolis : the missions walked (`jeu-ville/outils/histoires.js`, ticket GR72, 1 January 2027)
+
+**Nothing here was read on a page**: the hosts of the sources (en.wikipedia.org, www.gov.uk, www.parliament.uk) are refused by the network of the session; it was tried once, and nothing was worked around. Every city section below and above stays « search extracts only », to be read in full when a session can.
+- **No new fact was added to the game.** The wrong answers of the plates were rewritten to be plausible instead of funny: a wrong answer is not a claim, and none is presented as true. Where a wrong answer is a real number or name of the same page, it was chosen on purpose (London: 1245 and 1859, 96 m; Oslo: Olav V and Harald V, kings of the twentieth century; the Nobel Prize in Physics, given in Stockholm: both from general knowledge, **not checked**, and only ever shown as wrong answers).
+- **Calculated here, from facts already in these sections**: Nelson's Column (about 52 m) is « a little more than half » of the clock tower (96 m): 52 / 96 = 0.54. Oslo, for the youngest: with almost 19 hours of daylight in June, it is still daylight at a child's bedtime. La Défense, for the youngest: one floor of about 4 m is « two grown-ups, one on top of the other » (two people of about 1.8 to 2 m: our comparison). Berlin, for the youngest: a baby born in 1961 is an adult in 1989 (28 years). Rome, for the youngest: III = 3, VI = 6, XI = 11 (the same rule as the three stones). London's mission: 10:40 + 15 minutes = 10:55, ten minutes before 11:05; the boat and its hour are **invented**, and told as a problem.
+- **Said by the game about itself**: « one arrives at the foot of Westminster Bridge » is a choice of ours (the deck of the bridge cannot be left on foot in our model: a defect of the model, not a fact about London).
+
 ## Curiopolis : London (`jeu-ville/villes/londres.js`, ticket GR43, 1 January 2027)
 
 **Search extracts only, no page opened in full**: the hosts of these pages are outside the network this session may reach (two fetch helpers were refused; nothing was worked around). Every line is to be read again on its page. What could not be confirmed is not told to the child.
