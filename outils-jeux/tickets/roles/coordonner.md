@@ -36,4 +36,6 @@ Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les he
 - Ensuite, dans cet ordre, une à la fois quand une place se libère : C2, C3, GR56, E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), GR60, B14, la suite de K52, B15, GR61.
 - Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
 
+L'ordre des villes et de l'île, et ce qu'il faut voir avant de passer à l'étape suivante : `outils-jeux/tickets/PLAN-VILLES.md`.
+
 Le texte du suivi : lire les notifications et l'état des sessions ; réunir, recontrôler et archiver celles qui ont fini ; aider une fois celle qui bloque ; lancer le ticket suivant s'il y en a moins de sept et si la limite d'usage est loin ; ne rien dire si rien n'a changé ; s'arrêter quand la file est vide, ou sur « stop » ou « pause ».
