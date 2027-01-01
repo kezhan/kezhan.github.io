@@ -87,7 +87,7 @@ export function missions(THREE, o) {
     if (E.porte) porter(E.porte); if (E.qui && !E.retour) mettre(E.qui, [x, z]); if (E.chose && !choses.some(c => c.k === E.chose)) chose(E.chose, x + .9, z + .4, { etape: 1 });
     if (E.avec === 'chat') { const c = choses.find(q => q.ok) || chose('chat', pos.x + 1, pos.z + 1, { ok: 1 }, '#26222a', '#fffaf0'); suit = { c }; } else if (E.avec) suit = { g: gens[E.avec] };
     if (E.t === 'trouver') E.choses.forEach(c => chose(c.k, x + c.d[0], z + c.d[1], { ok: c.ok, oui: c.oui, non: c.non, etape: 1, a: c.d[0] }, ...c.c));
-    if (E.t === 'photo') { const p = o.portes().find(q => q.id === E.vers); actif.vers = p ? [p.x - p.nx * 14, p.z - p.nz * 14] : [x + 60, z]; }
+    if (E.t === 'photo') actif.vers = E.vers;
     if (o.niveau() < 1 || M.age < 7) o.guider(actif.cible);
   }
   function suivant() { o.fermer(); const E = actif.E; if (E && E.porte && E.t === 'aller') porter(null); if (E && E.avec) suit = null; if (E && E.t === 'aller' && E.chose) oter(c => c.k === E.chose); actif.e++; etape(); }
@@ -98,17 +98,18 @@ export function missions(THREE, o) {
   }
   function regarder(c) { if (c.ok) { o.Son.bruit('juste'); oter(q => q.etape && !q.ok); carteDe({}, c.oui, [['Continuer', suivant]]); $('qui').textContent = 'Réglisse'; c.etape = 0; } else { c.saut = .5; o.dire(c.non, 5500); } }
   function photo() {
-    const E = actif.E, v = actif.vers, a = atan2(v[0] - pos.x, -(v[1] - pos.z)), e = atan2(sin(a - o.lacet()), cos(a - o.lacet())); if (abs(e) > .55) { o.regarder(v[0], v[1]); if (o.niveau() > 0) return o.dire('La voilà ! Quand elle est bien dans l’image, appuie encore.', 5000); }
+    const E = actif.E, v = actif.vers, a = atan2(v[0] - pos.x, -(v[1] - pos.z)), e = atan2(sin(a - o.lacet()), cos(a - o.lacet())); if (abs(e) > .55) { o.regarder(v[0], v[1], E.leve); if (o.niveau() > 0) return o.dire('La voilà ! Quand elle est bien dans l’image, appuie encore.', 5000); }
     const prendre = () => { const u = o.photo(); o.Son.bruit('portiere'); document.body.classList.add('eclair'); setTimeout(() => document.body.classList.remove('eclair'), 350); if (u) o.tel.photo(u, E.titre || 'Notre-Dame de Paris'); actif.cible = null; o.carte({ nom: 'Clic !', texte: 'La photo est dans ton téléphone. Rapporte-la vite !', image: u || undefined, suite: [['Continuer', suivant]] }); }; if (abs(e) > .55) setTimeout(prendre, 700); else prendre();
   }
   function finir() {
-    const h = actif.h, k = actif.id, g = gens[h.qui], n = (H()[k] = (H()[k] || 0) + 1), bien = actif.bien > 0 && !actif.hors; o.fermer(); porter(null); suit = null; oter(c => c.etape !== undefined); delete M.fil; o.gagner('histoire-' + k, o.niveau()); if (n === 1) o.piece(bien ? 4 : 3); o.garder(); actif = null; o.Son.bruit('fete'); if (g && g.p) { g.p.fete(); voir(g); }
+    const h = actif.h, k = actif.id, g = gens[h.qui], n = (H()[k] = (H()[k] || 0) + 1), bien = actif.bien > 0 && !actif.hors; o.fermer(); porter(null); suit = null; oter(c => c.etape !== undefined); delete M.fil; o.gagner('histoire-' + k, o.niveau()); if (n === 1) o.piece(bien ? 4 : 3); o.garder(); actif = null; o.Son.bruit('fete'); if (g && g.p) g.p.fete(); signer();
     o.carte({ nom: GENS[h.fin || h.qui].nom, texte: h.merci + (bien ? ' Et tu as traversé sur les passages piétons : bravo !' : ''), suite: [['Continuer', o.fermer]] }); if (h.note) note($('texte'), h.note, 'note vrai');
     if (n === 1 && h.message) o.tel.message(GENS[h.qui].nom, h.message, h.suite ? { h: h.suite } : { onglet: 'photos' }, 25);
     if (faites(h.v) === 3 && !(M.fetes || {})[h.v]) { o.tel.message(GENS[FETES[h.v].qui[0]].nom, FETES[h.v].message, { fete: h.v }, 50); setTimeout(reunir, 50000); }
   }
-  function arreter() { if (!actif) return; porter(null); suit = null; oter(c => c.etape !== undefined); o.finGuide(); actif = null; delete M.fil; o.garder(); barre.hidden = true; }
-  function lancer(k, e = 0) { arreter(); const h = HISTOIRES[k]; actif = { id: k, h, e, bien: 0, hors: 0 }; if (!(M.connus || (M.connus = {}))[k]) { M.connus[k] = 1; } etape(); }
+  function arreter() { if (!actif) return; porter(null); suit = null; oter(c => c.etape !== undefined); o.finGuide(); actif = null; delete M.fil; o.garder(); barre.hidden = true; signer(); }
+  function lancer(k, e = 0) { arreter(); const h = HISTOIRES[k]; actif = { id: k, h, e, bien: 0, hors: 0 }; (M.connus || (M.connus = {}))[k] = 1; etape(); signer(); }
+  const signer = () => { for (const k in gens) voir(gens[k]); };
 
   // ---------- talking to somebody of a story
   function parler(g) {
@@ -129,7 +130,7 @@ export function missions(THREE, o) {
   function voir(g) { if (!g.p) return; const k = g.h && H()[g.h] ? 1 : 0, la = !!g.h && !(actif && actif.id === g.h); if (!g.s) { g.s = new THREE.Sprite(signe(k)); g.s.scale.set(.62, .62, 1); g.s.position.y = g.p.haut + .55; g.p.objet.add(g.s); } g.s.material = signe(k); g.s.visible = la; }
   function vivre(g, dt) {
     const d = loin(g); if (d < 110 && !g.p) { const q = GENS[g.k]; g.p = o.enfant(q.t, q.taille); g.p.objet.position.set(g.x, g.y, g.z); g.p.objet.userData.garde = false; o.scene().add(g.p.objet); if (g.assise) g.p.assis(true); voir(g); } if (!g.p) return;
-    const ob = g.p.objet; ob.visible = d < 100; if (!ob.visible) return; if (suit && suit.g === g) { suivre(g, dt, 1.5, g.p); } else { g.p.va(0); if (d < 9) g.a = g.a + atan2(sin(atan2(pos.x - g.x, pos.z - g.z) - g.a), cos(atan2(pos.x - g.x, pos.z - g.z) - g.a)) * min(1, dt * 5); }
+    const ob = g.p.objet, mene = suit && suit.g === g; if (mene) suivre(g, dt, 1.5, g.p); ob.visible = d < 100 || !!mene; if (!ob.visible) return; if (!mene) { g.p.va(0); if (d < 9) g.a = g.a + atan2(sin(atan2(pos.x - g.x, pos.z - g.z) - g.a), cos(atan2(pos.x - g.x, pos.z - g.z) - g.a)) * min(1, dt * 5); }
     ob.position.set(g.x, g.y + (g.assise ? .12 : 0), g.z); ob.rotation.y = g.a; g.p.temps(dt); if (g.s) g.s.position.y = g.p.haut + .55 + .05 * sin(performance.now() / 400);
     // somebody one has helped says hello when one walks by
     if (g.h && H()[g.h] && d < 6.5 && !salue[g.k] && !actif && o.libre() && !o.enAuto()) { salue[g.k] = 1; g.p.geste(); o.dire(GENS[g.k].nom + ' te fait signe !', 3500); }
