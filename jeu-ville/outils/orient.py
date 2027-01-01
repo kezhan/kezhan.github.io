@@ -215,6 +215,15 @@ def batir(o):
     # the small bridges over a stream level with its banks: open, and painted
     for t in D['terrains']:
         if t.get('c') == 'bridge' and len(t['p']) > 2: P = Polygon(t['p']).buffer(0); cases.append((P.buffer(.6), 1)); peindre.append((P.buffer(.4), (226, 220, 206)))
+    # the bridges over the moat or a lake: that water is dug and filled, so the bridge is a stone deck level with the banks (without it one walked on the bed, under the water)
+    creuse = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') in V.get('fleuve', ['river']) and len(e['p']) > 2]
+    for t in D['terrains']:
+        if t.get('c') != 'bridge' or len(t['p']) < 3: continue
+        P = Polygon(t['p']).buffer(0); surleau = sum(P.intersection(e).area for e in creuse)
+        if surleau < .3 * P.area: continue
+        rive = sorted(sol(x, z) for x, z in list(P.buffer(3).exterior.coords) if not any(e.contains(Point(x, z)) for e in creuse)) or [V.get('niveau', 0) + .5]
+        sec = [v for v in rive if v > V.get('niveau', 0) + .8] or rive; y1 = max(sec[len(sec) // 2], V.get('niveau', 0) + .5); c = P.representative_point(); T = tuile(c.x, c.y); print('   bridge over the moat', [round(v) for v in c.coords[0]], 'banks', [round(v - base, 1) for v in rive[::max(1, len(rive) // 6)]], 'deck', round(y1 - base, 1))
+        murs(P, y1 - 3, y1, MARBRE, BLANC, y1 - 3, T, travee=2.4); plat(P, y1, MARBRE, (226, 222, 212), T, v=-1); pont(P.buffer(.6, join_style=2), y1); stats['ponts'] = stats.get('ponts', 0) + 1; t['c'] = 'pont-fait'      # so that fabriquer.py does not build its own arched bridge on top
     print('  ', V['nom'], stats, len(ponts), 'decks')
     ponts.sort(key=lambda q: max(q['y']))      # the lowest first: where terraces stand one on another, sol.js then finds the one under the feet
     hauts = []      # what stands more than a step above its ground: a flat terrace whole, a stair from the place where it is that high

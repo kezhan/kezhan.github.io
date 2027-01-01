@@ -1,6 +1,6 @@
 /* What the hero wears and rides, and the purse. The purse holds curios (monnaie.js), in cents: earned by finding things out and by days of work, or taken out of the player's account, where one point is one curio. They are never bought.
  * garderobe(o) → { ouvrir(), sac(), bourse(), laver(), gagne(n), engin: the thing one rides or null, bascule(), tenue } ; o: { $, M, carte, bouton, fermer, garder, dire, Son, niveau, age, gagner, change(): the hero is dressed again, tr } */
-import { dessin } from './icones.js?v=1';
+import { dessin } from './icones.js?v=2';
 import { dit, chiffre, vrai, MONNAIES, VIVRES, CREUX } from './monnaie.js?v=1';
 import { GENRES, MOTS, VOYAGES, noter as noterAchat, portrait } from './envies.js?v=1';
 import { PEAUX, POILS, COUPES, nu } from './enfant.js?v=2';

@@ -408,7 +408,7 @@ async function avancer(page, age, i, k, ou) { for (var j = 0; j < k; j++) { awai
 async function taperPartout(page, ou, sauf) {
   // une grille de touchers sur tout ce qui n'est pas une réponse : rien ne doit être gagné
   var pts = await page.evaluate(function (sauf) {
-    var W = innerWidth, H = innerHeight, p = [], x, y, e, B = Array.prototype.map.call(document.querySelectorAll('#options .opt'), function (b) { return b.getBoundingClientRect(); });
+    var W = innerWidth, H = innerHeight, p = [], x, y, e, B = Array.prototype.map.call(document.querySelectorAll('#options .opt' + (sauf ? ', ' + sauf : '')), function (b) { return b.getBoundingClientRect(); });
     // au doigt, le navigateur donne un toucher tombé juste à côté d'un bouton à ce bouton : c'est une réponse, pas un toucher au hasard
     function frole(x, y) { return B.some(function (r) { return x > r.left - 16 && x < r.right + 16 && y > r.top - 16 && y < r.bottom + 16; }); }
     for (y = 70; y < H - 6; y += Math.max(38, H / 14)) for (x = 12; x < W - 6; x += Math.max(38, W / 14)) {
@@ -441,7 +441,7 @@ async function scenes(nav, base) {
     ['4', 0, 4, 'pluie à fabriquer'], ['4', 1, 4, 'thermomètre à glisser'], ['4', 4, 1, 'arc à colorier'], ['7', 3, 0, 'bocal'], ['7', 0, 6, 'courbe'], ['7', 6, 4, 'bulletin libre']];
   for (var h = 0; h < hasard.length; h++) await scene('taper partout, ' + hasard[h][3], { memo: TOUT }, async function () {
     var x = hasard[h]; await entrer(page, x[0], x[1], ou); await avancer(page, x[0], x[1], x[2], ou);
-    await taperPartout(page, ou, x[3] === 'orbite' ? '.terre' : x[3] === 'carte' || x[3] === 'regle' ? '#valider' : x[3] === 'cycle' ? '[data-c="soleil"]' : '');
+    await taperPartout(page, ou, x[3] === 'orbite' ? '.terre' : x[3] === 'carte' || x[3] === 'regle' ? '#valider' : x[3] === 'cycle' || x[3] === 'pluie à fabriquer' ? '[data-c="soleil"]' : '');
     if (x[3] === 'carte') { await toucher(page, '#valider', ou); await attendre(300); e = await etat(page); ok(!e.savoir, ou, 'une carte remplie au hasard est acceptée'); }
     if (x[3] === 'regle') { await toucher(page, '#valider', ou); await attendre(300); e = await etat(page); ok(!e.savoir, ou, 'valider sans régler est accepté'); }
   });

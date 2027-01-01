@@ -4282,11 +4282,28 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Le drapeau** : dessiné par nous d’après la règle de construction du drapeau (une grande étoile et quatre petites tournées vers elle), **de mémoire** : la règle n’a pas été relue sur une page. À vérifier, ou à remplacer par celui de `jeu-pays/drapeaux.js`.
 - **Les boutiques** : la carte n’en donne que 25 dans ce quartier, et 8 trouvent un mur où s’ouvrir (six restaurants, un café, un magasin de vêtements). C’est peu : le palais n’a pas de boutiques, et les ruelles en ont peu sur la carte. Les autres lieux (école de musique, bibliothèque…) sont imaginés, comme à Paris, sauf deux.
 
+### Pékin : la mission de la boussole (`jeu-ville/villes/pekin.js`, `mission`), 1er janvier 2027
+
+Pages lues en entier cette fois (outil de lecture), et non en extraits.
+
+| Ce que dit le jeu | Ce que dit la source | Source |
+|---|---|---|
+| Une ligne droite passe au milieu, du sud au nord ; les deux côtés sont pareils (symétrie) | « Beijing Central Axis runs from north to south through the heart of historical Beijing » ; « symmetry and balance in the urban layout » ; la Cité interdite est citée parmi ses éléments | [UNESCO, liste du patrimoine mondial, n° 1714](https://whc.unesco.org/en/list/1714/) |
+| Pékin s’écrit 北京, « la capitale du nord » ; 南京, Nankin, « la capitale du sud » | « Běijīng, which means “The Northern Capital” » ; « Nanjing (“The Southern Capital”) » ; « written 北京 » ; « written 南京 » | [Simple Wikipedia, Beijing](https://simple.wikipedia.org/wiki/Beijing), [Nanjing](https://simple.wikipedia.org/wiki/Nanjing) |
+| 北, « bei », le nord ; 南, « nan », le sud | « north; northern » avec l’exemple 北京, Běijīng ; « south; southern » | [Wiktionary 北](https://en.wiktionary.org/wiki/%E5%8C%97), [南](https://en.wiktionary.org/wiki/%E5%8D%97) |
+| 门, « men », une porte | lu dans le nom 天安门, Tian’anmen, « porte de la Paix céleste » (ligne plus haut) ; Wiktionary dit seulement que 门 est la forme simple de 門. **Le sens « porte » n’a pas été relu dans un dictionnaire.** | — |
+| La plus grande salle, en haut des marches | déjà plus haut : salle de l’Harmonie suprême | — |
+
+- Les prononciations sont écrites sans les tons (« bei », « nan », « men »), pour des enfants.
+- **Dans le jeu et pas dans une source** : l’endroit exact des étapes (la porte de l’est, la cour, la porte, la terrasse) vient de la carte ; « les mêmes toits à gauche et à droite » se voit dans la ville dessinée d’après la carte.
+- Le personnage qui donne la mission (Al-Khwarizmi) est un des savants du site : le jeu ne dit rien de vrai sur lui ici.
+
 ## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
 
 - The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
 - The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
-- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Poets: birth and death years are uncertain in the sources (Luo Binwang about 619/640–684, Meng Haoran 689/691–740), so the game says « about so many years ago »; Luo Binwang at seven is a tradition, told as « on raconte ». The years of Li Shen and Wang Zhihuan were not found in the search of 1 January 2027.
+- The Stork Tower (鹳雀楼, Yongji): burnt in 1222, building works from December 1997, opened 26 September 2002, 73.9 m. https://en.wikipedia.org/wiki/Stork_Tower and https://m.thepaper.cn/baijiahao_17682258
 - Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
 
 ### La mission de La Défense (`def-mission`, la hauteur d’une tour par ses étages ; 1er janvier 2027)
@@ -4320,6 +4337,13 @@ Six pages de Wikipédia en français ont été **lues en entier** ce jour-là (t
 ## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
 Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
 Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.
+
+## The radio of the city (`jeu-ville/radio.js`), 1 January 2027
+
+- Thirteen pieces come from `jeu-grandes-musiques` (notes, instruments, listening questions, sources: see its chapter). All in the public domain, all played by our own synthesiser.
+- The blues was written for the game, on the usual twelve-bar pattern (C C C C, F F C C, G F C G): it is not an old song, and the card says so. Level and length measured (no clipping, 69 seconds); nobody has listened to it yet.
+- Written from general knowledge, not looked up that day: the age of each style (baroque about 1600 to 1750, Mozart 1756 to 1791, romantic music in the 19th century, ragtime in the 1890s, the blues at the end of the 19th century in the south of the United States).
+- The monthly prices (10, 11 and 18 curios) are round numbers invented for the calculation, not those of a company.
 
 ## The stories of the passers-by (`jeu-ville/histoires.js`; ticket GR40, 1 January 2027)
 

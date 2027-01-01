@@ -211,7 +211,7 @@ Langues.textes('en', 'jeu-lire-chinois', {
   "L’air grossit les choses": "Air makes things bigger",
   "On est plus près du soleil": "You are closer to the sun",
   "À la plage, debout, un enfant voit la mer jusqu’à {n} kilomètres environ. Du haut d’une tour de {n2} mètres, jusqu’à {n3} kilomètres ! La Terre s’arrondit, et cache la suite.": "At the beach, standing, a child sees the sea as far as about {n} kilometres. From the top of a {n2}-metre tower, as far as {n3} kilometres! The Earth curves, and hides the rest.",
-  "On dit encore « 更上一层楼 » à quelqu’un pour lui souhaiter de faire encore mieux : monte encore un étage !": "People still say “更上一层楼” to somebody to wish them to do even better: climb one more storey!",
+  "On dit encore « 更上一层楼 » à quelqu’un pour lui souhaiter de faire encore mieux : monte encore un étage ! Et la tour existe : brûlée il y a 800 ans, elle a été rebâtie près du fleuve Jaune, et on y monte depuis 2002.": "People still say “更上一层楼” to somebody to wish them to do even better: climb one more storey! And the tower is real: burnt down 800 years ago, it was built again near the Yellow River, and people have been climbing it since 2002.",
   "petit chat": "little cat",
   "être (à un endroit), être en train de": "to be (somewhere), to be doing",
   "sous l’arbre": "under the tree",
