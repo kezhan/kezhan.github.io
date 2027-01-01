@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1180, height: 820 } }), soucis = [], ok = (v, t) => { if (!v) soucis.push(t); console.log((v ? '  ✓ ' : '  ✗ ') + t); };
   p.on('pageerror', e => soucis.push('erreur : ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ').slice(0, 260))); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) soucis.push('console : ' + m.text().slice(0, 200)); });
-  await p.goto('http://localhost:8123/jeu-ville/?essai'); await p.waitForSelector('#villes button[data-ville="' + id + '"]', { state: 'visible', timeout: 60000 }); ok(true, 'la ville est sur la carte du choix');
+  await p.goto((process.env.SITE || 'http://localhost:8123') + '/jeu-ville/?essai'); await p.waitForSelector('#villes button[data-ville="' + id + '"]', { state: 'visible', timeout: 60000 }); ok(true, 'la ville est sur la carte du choix');
   await p.click('#villes button[data-ville="' + id + '"]'); await p.waitForFunction(v => window.VILLE && VILLE.etat.ecran === 'rue' && VILLE.etat.ville === v && document.getElementById('voile').classList.contains('parti'), id, { timeout: 120000 }); await p.waitForTimeout(2000);
   if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-depart.png' });
   // the level of the river, read in the head of the city: no street may lie under it (it would be seen flooded from above)
