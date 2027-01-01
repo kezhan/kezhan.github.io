@@ -75,6 +75,15 @@ def poser(ident, dire, plat=False):
             struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel()); T['plat'] = 1; del T['_g']; tete = json.dumps(T, ensure_ascii=False, separators=(',', ':')).encode(); tete += b' ' * (-len(tete) % 4)
             brut = bytearray(struct.pack('<I', len(tete)) + tete + bytes(brut[O:])); O = 4 + len(tete)
     if plat: peindre(ident, T, ht, dire)
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--culee=')]:      # --culee=x,z : the banks at both ends of the bridge at that point come up to the street (an abutment). Where a deck stops short of the bank, one walked from the slope beside it to under the deck, below the water
+        from shapely.geometry import Polygon, Point
+        gr = np.frombuffer(bytes(brut[O + T['grille']:O + T['grille'] + 4 * W * H]), 'u1').reshape(2 * H, 2 * W); x0, z0 = map(float, c.split(','));  P = next(Polygon(p['p']) for p in T['ponts'] if Polygon(p['p']).distance(Point(x0, z0)) < 3); ht = ht.copy(); autour = [(j, i) for j in range(nz) for i in range(nx) if P.distance(Point(-W + i * pas, -H + j * pas)) < 7]
+        haut = max(ht[j, i] for j, i in autour); seuil = T['niveau'] + 1.5; n = 0
+        for j, i in autour:
+            x, z = -W + i * pas, -H + j * pas
+            if seuil < ht[j, i] < haut or ht[j, i] < haut and gr[z + H, x + W] == 2 and P.exterior.distance(Point(x, z)) < 4.5: ht[j, i] = haut; n += 1      # and the street itself, where the outline of the deck stops a metre or two before the bank
+        print('   abutments of the bridge at', c, ':', n, 'points of the ground raised to', round(float(haut), 1))
+        if not dire: struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel())
     if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
         n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
         if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
