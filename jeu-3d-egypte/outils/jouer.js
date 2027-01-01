@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// node jeu-3d-egypte/outils/jouer.js [--age=4|7|9] [--taille=390x844] …   (options et principe : outils-jeux/robot.js)
-// Joue toutes les missions des deux âges au doigt. Le robot regarde ce que la mission attend (un objet à toucher, une réponse, un ordre, un geste) et le fait,
-// après s'être trompé exprès une fois par question. Rechargement dans la mission 3, autre âge après la mission 5, fins et retour.
+// node jeu-3d-egypte/outils/jouer.js [--age=4|6|7|8|9|11] [--taille=390x844] …   (options et principe : outils-jeux/robot.js)
+// Joue toutes les missions d'une marche au doigt (sans --age : 4 et 7). Le robot regarde ce que la mission attend (un objet à toucher, une réponse, un ordre, un geste) et le fait,
+// après s'être trompé exprès une fois par question. Rechargement dans la mission 3, autre marche après la mission 3, fins et retour.
 // (jouer.cjs et cas.cjs, plus anciens, essaient aussi les pannes et les cas limites.)
 'use strict';
 var R = require('../../outils-jeux/robot.js'), V = require('../../outils-jeux/voix.js');
 var aideVue = function (J, quoi) { return J.attendre(function () { return !document.getElementById('aide').hidden; }, null, quoi + ' : l’aide', 15000); };
 
-// à 4 ans, tout ce qui s'écrit doit s'entendre
+// jusqu'à la marche 7, tout ce qui s'écrit doit s'entendre
 async function entendu(J, t, quoi) {
-  if (J.age !== 4) return; var ok = false, fin = Date.now() + 1500;
+  if (J.age > 7) return; var ok = false, fin = Date.now() + 1500;
   do { ok = (await J.eval(function () { return __voix.dit.slice(-14).map(function (d) { return d.texte; }); })).some(function (d) { return V.partage(t, d) >= .8; }); if (!ok) await J.pause(100); } while (!ok && Date.now() < fin);
   J.verifie(ok, quoi + ' écrit mais pas dit : « ' + t.slice(0, 90) + ' »');
 }
@@ -17,7 +17,7 @@ async function faute(J, ou, faire) { J.fautes++; await faire(); await aideVue(J,
 // ce que la mission attend ; pour un objet, le point où le doigt le touche vraiment
 var lire = function (J) { return J.eval(function () {
   var q = __jeu.etat, a = q.attend, v = document.getElementById('voile'), r = { ecran: q.ecran, texte: document.getElementById('texte').textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim(), attend: !!__jeu.vue.vol || v.classList.contains('vu') || getComputedStyle(v).opacity > .1 }; if (q.ecran !== 'jeu' || r.attend || !a) return r;
-  r.suite = a.suite; r.choix = a.choix; r.ordre = a.ordre; r.regle = a.regle; r.lignes = a.lignes; if (!a.bon) return r; r.bon = a.bon; r.c = {};
+  r.suite = a.suite; r.choix = a.choix; r.libre = a.libre; r.ordre = a.ordre; r.regle = a.regle; r.lignes = a.lignes; if (!a.bon) return r; r.bon = a.bon; r.c = {};
   for (var n in a.parmi) { var e = __jeu.enveloppe(a.parmi[n]); r.c[n] = null; if (!e) continue; var pts = [[.5, .5], [.5, .3], [.5, .7], [.3, .5], [.7, .5], [.2, .2], [.8, .8], [.2, .8], [.8, .2], [.5, .1], [.5, .9]];
     for (var p of pts) { var x = e.x0 + e.l * p[0], y = e.y0 + e.t * p[1]; if (x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y) === document.getElementById('toile') && __jeu.vise(a.parmi, x, y) === n) { r.c[n] = { x: x, y: y }; break; } } }
   return r; }); };
@@ -50,7 +50,7 @@ async function geste(J, s, t, ou, vus) {
     if (une) { vus.geste = 1; await faute(J, ou, function () { return J.touche('#outils .outil.or'); }); await fois(J, '#outils .outil', 9); await J.touche('#outils .outil.or'); await J.pause(2500); await J.touche('#outils .outil.clair'); await J.pause(230); }
     await fois(J, '#outils .outil', 5 - await J.eval(function () { return __jeu.etat.course.sonde.eau(); })); await J.touche('#outils .outil.or'); return J.pause(600);
   }
-  if (s.boutons.indexOf('lotus') >= 0) {
+  if (s.boutons.indexOf('baton') >= 0) {
     var n = await J.eval(function () { return +document.querySelector('#outils .or').dataset.nombre || 0; }) || +t.replace(/[^\d]/g, ''); if (une) { vus.geste = 1; await faute(J, ou, async function () { await J.touche('[data-signe="baton"]'); await J.touche('#outils .or'); }); await J.touche('#outils .outil:not(.or):not(.clair)'); }
     for (var q of [[100000, 'tetard'], [10000, 'doigt'], [1000, 'lotus'], [100, 'corde'], [10, 'anse'], [1, 'baton']]) for (var k = Math.floor(n / q[0]) % 10; k > 0; k--) await J.touche('[data-signe="' + q[1] + '"]'); await J.touche('#outils .or'); return J.pause(300);
   }
@@ -70,6 +70,7 @@ async function mission(J, m) {
       J.verifie(await J.eval(function () { return document.querySelectorAll('.rep').length < 2 || document.querySelectorAll('.rep[data-ok]').length === 1; }), ou + ' : il faut une seule bonne réponse');
       while (await J.voit('.rep:not([data-ok]):not(:disabled)')) await faute(J, ou, function () { return J.touche('.rep:not([data-ok]):not(:disabled)'); }); await J.touche('.rep[data-ok]:not(:disabled)', true); await J.pause(250); continue;
     }
+    if (e.libre) { await J.touche('.rep[data-libre]:not(:disabled)', true); await J.pause(250); continue; }       // un avis : aucune réponse n'est fausse
     if (e.ordre !== undefined && e.ordre !== null) { if (!erreurs[e.texte] && await J.voit('.rep[data-rang="' + (e.ordre + 1) + '"]:not(:disabled)')) { erreurs[e.texte] = 1; await faute(J, ou, function () { return J.touche('.rep[data-rang="' + (e.ordre + 1) + '"]'); }); } await J.touche('.rep[data-rang="' + e.ordre + '"]'); await J.pause(250); continue; }
     if (e.regle !== undefined) {                        // vérifier tout de suite (faux), régler au doigt sur la barre, finir avec − et +
       await faute(J, ou, function () { return J.touche('#outils .or'); }); var b = await J.eval(function () { var q = document.querySelector('#outils input'), r = q.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, l: r.width, a: +q.min, z: +q.max }; }); await J.point(b.x + 9 + (b.l - 18) * (e.regle - b.a) / (b.z - b.a), b.y); await J.pause(250);
@@ -84,14 +85,14 @@ async function mission(J, m) {
     var s = await sonder(J); if (s.dir) bouge = Date.now(); await geste(J, s, e.texte, ou, vus);
   }
 }
-async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); await J.attendre(function () { return __jeu.etat.ecran === 'plan'; }, null, 'les missions'); for (var k = 0; k < 2; k++) { var s = +(await J.eval(function () { return document.body.dataset.serie; })); if (s !== age) await J.touche(s < age ? '.plusDifficile' : '.plusFacile'); } J.verifie(await J.eval(function (a) { return +document.body.dataset.serie === a; }, age), 'la série ' + age + ' ne s’ouvre pas'); if (age === 4) { await J.pause(200); J.verifie((await J.dit()).length > 10, 'la liste des missions n’est pas annoncée'); } }
+async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); await J.attendre(function () { return __jeu.etat.ecran === 'plan'; }, null, 'les missions'); J.verifie(await J.eval(function () { return [].map.call(document.querySelectorAll('.marche'), function (b) { return b.textContent; }).join(''); }) === '★12345', 'les six marches ne sont pas montrées'); await J.touche('.marche[data-marche="' + age + '"]'); J.verifie(await J.eval(function (a) { return +document.body.dataset.serie === a; }, age), 'la série ' + age + ' ne s’ouvre pas'); if (age <= 7) { await J.pause(200); J.verifie((await J.dit()).length > 10, 'la liste des missions n’est pas annoncée'); } }
 async function partie(J, age) {
   await J.controle('accueil'); await choisir(J, age); await J.controle('missions'); var N = await J.eval(function (a) { return __jeu.MISSIONS[a].length; }, age); await J.touche('.carte[data-i="0"]');
   for (var m = 0; m < N; m++) {
     if (m === 2) { await J.attendre(function () { return __jeu.etat.ecran === 'jeu' && document.getElementById('texte').textContent; }, null, 'la mission 3'); await J.recharger(); J.verifie(await J.eval(function (a) { var e = __jeu.etat; return e.ecran === 'jeu' && e.i === 2 && e.age === a; }, age), 'le rechargement ne reprend pas dans la mission en cours'); await J.pause(400); await J.reecoute('#redire', 'après rechargement'); await J.touche('#versPlan'); J.verifie(await J.eval(function () { return document.querySelectorAll('.carte .ok').length; }) === 2, 'les missions réussies ne sont pas retrouvées après rechargement'); await J.touche('.carte[data-i="2"]'); }
     await J.marque(); await mission(J, m); J.defis++; await J.pause(300); await J.consigne('#finTxt', 'fin m' + (m + 1), .6); await J.controle('fin m' + (m + 1)); J.verifie(await J.voit('#paquet'), 'pas de paquet de cartes');
     if (!m && age === 4) await J.reecoute('#redire', 'fin de mission');
-    if (m === 4) { await J.touche('#finPlan'); await J.touche('#changerAge'); await choisir(J, age === 9 ? 7 : 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.carte .ok').length; }) === 0, 'les missions d’un âge passent à l’autre'); await J.touche('.carte[data-i="0"]'); await J.pause(1500); await J.touche('#versPlan'); await J.touche('#changerAge'); await choisir(J, age); await J.touche('.carte[data-i="5"]'); }
+    if (m === 2) { await J.touche('#finPlan'); await J.touche('#changerAge'); await choisir(J, age === 4 ? 7 : 4); J.verifie(await J.eval(function () { return document.querySelectorAll('.carte .ok').length; }) === 0, 'les missions d’un âge passent à l’autre'); await J.touche('.carte[data-i="0"]'); await J.pause(1500); await J.touche('#versPlan'); await J.touche('#changerAge'); await choisir(J, age); await J.touche('.carte[data-i="3"]'); }
     else if (m < N - 1) await J.touche('#finSuite');
   }
   J.verifie(/toutes les missions/.test(await J.texte('#finTitre')), 'la fin de toutes les missions n’est pas fêtée'); await J.touche('#finPlan'); J.verifie(await J.eval(function () { return document.querySelectorAll('.carte .ok').length; }) === N, 'des missions réussies ne sont pas gardées'); await J.controle('missions faites'); await J.retour();

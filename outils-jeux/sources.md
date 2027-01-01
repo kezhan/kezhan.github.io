@@ -248,6 +248,9 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | De la motte en bois au château de pierre | confirmé | [Motte castrale, World History Encyclopedia](https://www.worldhistory.org/trans/fr/1-17039/motte-castrale/) | extrait |
 | Neuf personnes sur dix sont paysans | confirmé | [Paysans au Moyen Âge, Futura](https://www.futura-sciences.com/sciences/questions-reponses/moyen-age-vivaient-paysans-moyen-age-5471/) | extrait |
 | Tranchoir de pain rassis ; fourchette tardive en France | confirmé | [La fourchette, Alimentarium](https://www.alimentarium.org/fr/story/la-fourchette) ; [Mémoire sur l’alimentation médiévale](https://www.memoireonline.com/04/23/14072/m_LEurope-et-lItalie-au-Moyen-Age-Socit-et-gots-alimentaires13.html) | extrait |
+| Vianden : vendu en 1820, tuiles, portes et fenêtres revendues, ruine, travaux terminés en 1990 | confirmé | [Vianden Castle, Wikipédia en anglais](https://en.wikipedia.org/wiki/Vianden_Castle) | en entier |
+| Pierrefonds : Viollet-le-Duc relève la ruine à partir de 1857, invente à l’intérieur, connaît très bien l’architecture militaire du XIVe siècle | confirmé | [Château de Pierrefonds, Wikipédia en anglais](https://en.wikipedia.org/wiki/Ch%C3%A2teau_de_Pierrefonds) | en entier |
+| Ruskin : restaurer, c’est détruire ; bien entretenir un monument évite de le refaire | confirmé (résumé par le jeu, pas cité mot à mot) | [The Seven Lamps of Architecture, « The Lamp of Memory », pages 242 à 244, université de Lancaster](https://www.lancaster.ac.uk/fass/ruskin/eSoV/texts/vol08/vol08p242.html) | ces trois pages |
 
 ## jeu-3d-fusee
 
@@ -415,6 +418,12 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Pas encore de dromadaires au temps des pyramides | confirmé (arrivés surtout au Ier millénaire av. J.-C. ; l’UCL signale de rares traces plus anciennes) | [Camel, UCL](https://www.ucl.ac.uk/museums-static/digitalegypt//foodproduction/camel.html) ; [Les vaisseaux du désert, OpenEdition](https://books.openedition.org/momeditions/8457) | extrait |
 | Kémet, « la terre noire » | confirmé | [Kemet, History Collection](https://historycollection.com/kemet-ancient-egypt-real-name-black-land/) | extrait |
 | Djéser : six étages | non confirmé | pas cherché plus loin | — |
+| Pierre de Rosette : accord signé en 1801, à Londres depuis 1802 | confirmé | [Rosetta Stone, Wikipédia en anglais](https://en.wikipedia.org/wiki/Rosetta_Stone) ; [Egyptians call on British Museum to return the Rosetta Stone, AP et PBS, 30 novembre 2022](https://www.pbs.org/newshour/world/egyptians-call-on-british-museum-to-return-the-rosetta-stone) | en entier |
+| En 2022, des milliers d’Égyptiens ont demandé son retour | confirmé (deux pétitions : 4 200 signatures, et plus de 100 000) | [Egyptians call on British Museum to return the Rosetta Stone, AP et PBS, 30 novembre 2022](https://www.pbs.org/newshour/world/egyptians-call-on-british-museum-to-return-the-rosetta-stone) | en entier |
+| L’accord de 1801 : un représentant de l’Égypte a signé, dit le musée ; c’était un amiral ottoman | confirmé | [Egyptians call on British Museum to return the Rosetta Stone, AP et PBS, 30 novembre 2022](https://www.pbs.org/newshour/world/egyptians-call-on-british-museum-to-return-the-rosetta-stone) | en entier |
+| 28 exemplaires du texte, dont 21 en Égypte | confirmé (chiffres du musée) | [Egyptians call on British Museum to return the Rosetta Stone, AP et PBS, 30 novembre 2022](https://www.pbs.org/newshour/world/egyptians-call-on-british-museum-to-return-the-rosetta-stone) | en entier |
+| Monica Hanna : peu d’Égyptiens peuvent aller à Londres | confirmé | [Egyptians call on British Museum to return the Rosetta Stone, AP et PBS, 30 novembre 2022](https://www.pbs.org/newshour/world/egyptians-call-on-british-museum-to-return-the-rosetta-stone) | en entier |
+| Zahi Hawass a proposé un prêt de trois mois en 2009 | confirmé | [Rosetta Stone, Wikipédia en anglais](https://en.wikipedia.org/wiki/Rosetta_Stone) | en entier |
 
 ## jeu-3d-globe
 

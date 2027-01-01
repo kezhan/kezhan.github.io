@@ -3,8 +3,8 @@
 // Une mission est une suite d'étapes ; chaque type d'étape a sa petite fonction (touche, perso, choix, pont…).
 import { M, THREE, V3, calme, creeRendu, construis, image as imageMonde, taille, posePont, poseHerse, soir, habille, brille, eteins, vise, ecran, regleQualite } from './monde.js';
 import { cherche, repos, petiteImage, apresAppui } from './chargeur.js';
-import { NOMS, GENS, VUES, MISSIONS } from './donnees.js';
-import { M9 } from './donnees9.js';
+import { NOMS, GENS, VUES } from './donnees.js';
+import { MISSIONS, SERIES, marche0 } from './marches.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -265,15 +265,16 @@ function montre(nom) {
   $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
   $('num').hidden = nom !== 'jeu';
   if (nom !== 'jeu' && nom !== 'fin' && M.soir) soir(0);
-  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));   // les petits réécoutent aussi la carte et le bravo
+  $('redire').hidden = nom !== 'jeu' && !(etat.age <= DITE && (nom === 'plan' || nom === 'fin'));   // les petits réécoutent aussi la carte et le bravo
 }
-function consigne(txt, img, parle = etat.age === 4) {
+const DITE = 7;      // jusqu'à la marche 7, tout ce qui s'écrit se dit
+function consigne(txt, img, parle = etat.age <= DITE) {
   $('texte').innerHTML = typo(txt);
-  $('images').innerHTML = img ? `<img src="${img}" alt="">` : '';
+  $('images').innerHTML = img ? (img[0] === '=' ? `<b class="motlu">${typo(img.slice(1))}</b>` : `<img src="${img}" alt="">`) : '';      // « =mot » : un mot à lire, jamais dit
   dernierDit = txt;
   if (parle) dire(txt);
 }
-function aide(txt, bravo = false, parle = etat.age === 4) {
+function aide(txt, bravo = false, parle = etat.age <= DITE) {
   const a = $('aide');
   a.hidden = true; void a.offsetWidth;
   a.innerHTML = typo(txt); a.classList.toggle('bravo', bravo); a.hidden = false;
@@ -286,6 +287,7 @@ function options(liste, surChoix, classe = '') {
   liste.forEach((o, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'option'; b.dataset.i = i;
+    if (o.alt && !o.txt) b.setAttribute('aria-label', o.alt);
     b.innerHTML = (o.rang ? '<span class="rang"></span>' : '') + (o.img ? `<img src="${o.img}" alt="${o.alt || ''}">` : '') + (o.txt ? `<span>${typo(o.txt)}</span>` : '');
     b.addEventListener('click', () => { Son.pret(); surChoix(o, b, i); });
     c.appendChild(b);
@@ -295,9 +297,9 @@ function fiche(txt, bouton = 'Continuer', info = false) {
   cacheAide();
   const f = $('fiche'), j = etat.jeton;
   $('ficheTxt').innerHTML = typo(txt); $('suite').innerHTML = typo(bouton); f.classList.toggle('info', info);
-  $('choix').hidden = true; f.hidden = false; dernierDit = txt;
+  $('choix').hidden = true; f.hidden = false; dernierDit = txt; if (etat.age <= DITE) dire(txt);
   return new Promise(fin => {
-    const clic = () => { $('suite').removeEventListener('click', clic); f.hidden = true; fiche.annule = null; Son.toc(); fin(); };
+    const clic = () => { $('suite').removeEventListener('click', clic); f.hidden = true; fiche.annule = null; tais(); Son.toc(); fin(); };
     fiche.annule = () => { $('suite').removeEventListener('click', clic); f.hidden = true; fin(); };
     $('suite').addEventListener('click', clic);
     if (j !== etat.jeton) fiche.annule();
@@ -332,14 +334,15 @@ function placeEtiquettes() {
 function sauve() {      // une sauvegarde abîmée (autre chose qu'un objet) vaut une sauvegarde vide
   try { const s = JSON.parse(localStorage.getItem('chateau-fort') || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return {}; }
 }
-function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age].filter(i => Number.isInteger(i) && i >= 0 && i < 8) : []; }
-function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem('chateau-fort', JSON.stringify(s)); } catch (e) {} }
+// Une marche montre des missions de plusieurs listes : chacune se note sous sa clé d'origine, [liste, rang] (marches.js).
+const reussie = m => { const l = sauve()[m.cle[0]]; return Array.isArray(l) && l.includes(m.cle[1]); };
+function faites(age) { return MISSIONS[age].map((m, i) => reussie(m) ? i : -1).filter(i => i >= 0); }
+function note(age, i) { try { const [k, n] = MISSIONS[age][i].cle, s = sauve(), f = Array.isArray(s[k]) ? s[k].filter(x => Number.isInteger(x) && x >= 0) : []; if (!f.includes(n)) f.push(n); s[k] = f; localStorage.setItem('chateau-fort', JSON.stringify(s)); } catch (e) {} }
 
-// La série de l'enfant : deux portes, trois séries. La seconde porte ouvre la difficile quand le niveau (joueurs.js) le permet, ou que la série 7 est finie.
-MISSIONS[9] = M9;
-const JR = window.Joueurs, SERIES = [4, 7, 9];
+// Deux portes, six marches : le niveau (joueurs.js) choisit seulement où l'on commence ; tout reste ouvert.
+const JR = window.Joueurs, finie = a => faites(a).length >= MISSIONS[a].length;
 const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
-const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serieDe = p => marche0(p, cran(), finie);
 const serie = a => { etat.age = a; document.body.dataset.serie = a; };
 let faute = false;      // un seul avis par question : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
 function avis(juste) {
@@ -374,6 +377,7 @@ const CHANTIER = {
   portes: ['herse', 'pont', 'pont_dormant'],
   fin: ['puits', 'cour']
 };
+const RUINE = [...CHANTIER.toits, 'tourjeu_2', 'tour_no'];      // un château abandonné : plus de toits, des tours ouvertes
 let flottant = null, couvercle = null, solFrise = null;
 function remetMonde() {
   const P = M.pieces;
@@ -407,6 +411,8 @@ function installe(decor = {}) {
     }
     couvercle.visible = true; couvercle.position.y = .86; couvercle.scale.set(1, 1, 1);
   }
+  for (const n of decor.sans || []) P[n].visible = false;
+  if (decor.ruine) { M.fumee.visible = false; M.drapeaux.forEach(d => d.visible = false); for (const n of RUINE) P[n].visible = false; }
   if (decor.frise) installeFrise();
   for (const d of decor.persos || []) creePerso(d);
   viser(decor.vue || 'general', true);
@@ -560,7 +566,7 @@ const ETAPES = {
   choix(E) {
     return new Promise(fin => {
       let fautes = 0;
-      options(E.options, (o, b) => {
+      options(E.options.map(o => o.img ? Object.assign({}, o, { img: imageDe(o.img) }) : o), (o, b) => {
         if (b.classList.contains('non') || b.classList.contains('oui')) return;
         if (o.ok) {
           b.classList.add('oui');
@@ -570,7 +576,16 @@ const ETAPES = {
           b.classList.add('non'); fautes++;
           erreur(o.aide || 'Pas tout à fait. Regarde bien et essaie encore.');
         }
-      }, E.options.some(o => o.txt.length > 30) ? 'liste' : '');
+      }, E.options[0].img ? 'dessins' : E.options.some(o => o.txt.length > 30) ? 'liste' : '');
+    });
+  },
+  libre(E) {      // un avis : ni bonne ni mauvaise réponse, rien n'est compté
+    return new Promise(fin => {
+      options(E.options, async (o, b) => {
+        $('choix').querySelectorAll('.option').forEach(x => { x.disabled = true; }); b.classList.add('oui'); Son.oui();
+        if (o.effet) { $('choix').hidden = true; await EFFETS[o.effet](); }
+        await fiche(o.fait); fin();
+      }, 'liste');
     });
   },
   manoeuvre(E, quoi) {       // le pont-levis ou la herse : chaque toucher les fait bouger d'un cran
@@ -765,6 +780,16 @@ const EFFETS = {
     await marche(p, [[0, 37], [0, 19], but], 15);
     p.rotation.y = 0;
   },
+  async numero(id, reste) {      // on compte du doigt : un numéro au-dessus de chacun, dit à voix haute
+    const p = persos[id], n = Object.keys(persos).filter(k => persos[k].userData.numero).length + 1; if (!p) return;
+    p.userData.numero = n; etiquette(`<b class="seul">${n}</b>`, p.position.clone().setY(p.position.y + 5.2)); placeEtiquettes(); dire(String(n), false); await saute(p); if (!reste) await attends(700);
+  },
+  async rentrent(...ids) { await Promise.all(ids.map(id => EFFETS.refuge(id))); },
+  async pose(n) { const p = M.pieces[n]; p.visible = true; await anime(.9, k => { p.position.y = (1 - k * k) * 26; M.ombreSale = 2; }, droit); p.position.y = 0; Son.pierre(); },
+  async releve() {
+    viser('general'); RUINE.forEach(n => { M.pieces[n].visible = true; }); M.drapeaux.forEach(d => d.visible = true); Son.bois();
+    await anime(1.6, k => { RUINE.forEach(n => { M.pieces[n].position.y = (1 - k) * 28; }); M.ombreSale = 2; }); Son.pierre(); etincelles(60, new V3(0, 16, 0), 20);
+  },
   async refugeTous() {
     Son.trompe(); viser('alerte');
     await Promise.all(Object.keys(persos).map(id => EFFETS.refuge(id)));
@@ -832,7 +857,7 @@ function accueil() {
   etat.jeton++; etat.geste = null; finIndice(); tais();
   if (fiche.annule) fiche.annule();
   cacheAide(); videChoix(); $('fiche').hidden = true;
-  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Je mesure, je calcule, j’explique' : 'Je lis, je bâtis, je défends';
+  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) >= 9 ? 'Je mesure, je calcule, j’explique' : 'Je lis, je bâtis, je défends';
   installe({ vue: 'accueil' });
   montre('accueil');
 }
@@ -850,7 +875,8 @@ function plan() {
   cacheAide(); videChoix(); $('fiche').hidden = true;
   if (etat.ecran !== 'accueil' && etat.ecran !== 'plan') installe({ vue: 'accueil' });
   const age = etat.age, f = faites(age), liste = MISSIONS[age], c = $('missions');
-  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9;
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 11;
+  $('marches').innerHTML = SERIES.map((a, k) => `<button type="button" class="marche${finie(a) ? ' fait' : ''}" data-marche="${a}"${a === age ? ' aria-current="step"' : ''} aria-label="${k ? 'Étape ' + k : 'Première marche'}${finie(a) ? ', réussie' : ''}">${k || '★'}</button>`).join('');
   c.innerHTML = '';
   const vides = [];
   const suivante = liste.findIndex((_, i) => !f.includes(i));
@@ -866,11 +892,11 @@ function plan() {
   });
   montre('plan');
   (async () => { for (const [img, v] of vides) { await souffle(30); if (img.isConnected) img.src = imageDe(v); } })();      // une vignette à la fois : le doigt n'attend pas
-  if (age === 4) dire(suivante < 0 ? 'Tu as tout réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui brille.');
+  if (age <= DITE) dire(suivante < 0 ? 'Tu as tout réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui brille.');
 }
 function majNum() {
   const n = MISSIONS[etat.age][etat.mi].etapes.length;
-  $('num').innerHTML = `Mission ${etat.mi + 1}<span>` + Array.from({ length: n }, (_, i) => `<i class="${i < etat.ei ? 'fait' : ''}"></i>`).join('') + '</span>';
+  $('num').innerHTML = (etat.age === 4 ? '<span>' : `Mission ${etat.mi + 1}<span>`) + Array.from({ length: n }, (_, i) => `<i class="${i < etat.ei ? 'fait' : ''}"></i>`).join('') + '</span>';
   { const r = $('num').getBoundingClientRect(), u = parseFloat(getComputedStyle(document.body).fontSize) || 16; if (r.width) document.documentElement.style.setProperty('--gauche', ((r.right + 8) / u).toFixed(2) + 'em'); }
 }
 async function joue(i) {
@@ -902,13 +928,14 @@ async function etape(E, j) {
     setTimeout(() => { if (j === etat.jeton && marqueur.position.distanceTo(p.position) < 1) marqueur.visible = false; }, 2600);
     img = imageDe(['@' + E.montre]);
   }
+  if (E.mot) img = '=' + E.mot;
   if (E.t === 'range') img = imageDe(['#' + E.objet]);
   if (E.dessine) E.dessine(TRACE);
   if (E.t !== 'info') consigne(E.dis, img); else consigne(MISSIONS[etat.age][etat.mi].titre, null, false);
   await ETAPES[E.t](E);
   if (j !== etat.jeton) return;
   finIndice();
-  if (E.t !== 'info' && E.t !== 'fin4') avis(true);
+  if (!['info', 'fin4', 'libre'].includes(E.t)) avis(true);
   if (E.resout) { TRACE.vide(); E.resout(TRACE); }
   if (E.apresOk) effet(E.apresOk);
   if (E.fait) { Son.oui(); await fait(E.fait); }
@@ -916,14 +943,14 @@ async function etape(E, j) {
   if (E.apres) await effet(E.apres);
 }
 function reussi(i) {
-  const age = etat.age, deja = faites(age).includes(i), liste = MISSIONS[age];
+  const age = etat.age, [liste0, rang0] = MISSIONS[age][i].cle, deja = faites(age).includes(i), liste = MISSIONS[age];
   note(age, i);
   let adresse = '';
   // un paquet de cartes pour l'album, une seule fois par mission (le jeu marche aussi sans cartes/paquet.js)
-  try { if (!deja && window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'chateau-fort-' + age + '-mission-' + (i + 1)) || ''; } catch (e) {}
+  try { if (!deja && window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', `chateau-fort-${liste0}-mission-${rang0 + 1}`) || ''; } catch (e) {}
   const tout = liste.every((_, k) => faites(age).includes(k));
   const reste = liste.findIndex((_, k) => !faites(age).includes(k));
-  $('finSur').innerHTML = typo(`Mission ${i + 1} réussie !`);
+  $('finSur').hidden = age === 4; $('finSur').innerHTML = typo(`Mission ${i + 1} réussie !`);
   $('finTitre').innerHTML = typo(liste[i].titre);
   // ce qu'on garde de la mission : une phrase, dite aux petits
   const retiens = liste[i].retiens || '';
@@ -934,7 +961,7 @@ function reussi(i) {
   s.onclick = () => { Son.toc(); joue(reste >= 0 ? reste : i); };
   montre('fin');
   Son.bravo();
-  if (age === 4) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens + (reste >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
+  if (age <= DITE) dire((tout ? 'Bravo ! Tu as réussi toutes les missions ! ' : 'Bravo ! Mission réussie ! ') + retiens + (reste >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
   else dernierDit = retiens;
 }
 
@@ -981,7 +1008,8 @@ function branche() {
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
   document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); apresAppui(b, () => ouvre(plan), Son.actif); }));
-  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).addEventListener('click', () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); $('plan').scrollTop = 0; });
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).addEventListener('click', () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, SERIES.length - 1)]); plan(); $('plan').scrollTop = 0; });
+  $('marches').addEventListener('click', e => { const b = e.target.closest('.marche'); if (b) { Son.pret(); Son.toc(); serie(+b.dataset.marche); plan(); $('plan').scrollTop = 0; } });
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });
@@ -1047,7 +1075,7 @@ function chargeSuite() {
   suite.catch(() => {});                                    // le message ne vient que si l'enfant en a besoin : voir « ouvre »
   // les vignettes se dessinent d'avance, sans se presser ; le plan fait lui-même celles qui lui manquent
   suite.then(async () => {
-    const images = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
+    const images = SERIES.flatMap(a => MISSIONS[a]).map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
     for (const v of images) { do await souffle(400); while (document.hidden); imageDe(v); }
   }, () => {});
 }
@@ -1062,7 +1090,7 @@ async function demarre() {
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
-  if (SERIES.includes(age)) { serie(age); installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }); }
+  if (SERIES.includes(age)) { serie(age); installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= MISSIONS[age].length) joue(mi - 1); else plan(); }); }
   else accueil();
   reprise();
 }

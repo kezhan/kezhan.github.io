@@ -1,7 +1,7 @@
-// Essai automatique du « château fort » (Playwright) : part de l'accueil, choisit l'âge, joue les huit missions
+// Essai automatique du « château fort » (Playwright) : part de l'accueil, choisit l'âge, joue les missions de la marche
 // jusqu'au bout AU DOIGT (écran tactile simulé), en touchant la vraie scène et les vrais boutons.
 //   python3 -m http.server 8803        (à la racine du site)
-//   node jeu-3d-chateau/outils/essai.js <série 4|7|9> <largeur> <hauteur> [dossier des captures] [vite|lent] [port]
+//   [PART=1/3] node jeu-3d-chateau/outils/essai.js <marche 4|6|7|8|9|11> <largeur> <hauteur> [dossier des captures] [vite|lent] [port]
 // À chaque étape il fait exprès toutes les erreurs possibles (mauvaise zone, mauvais personnage, toutes les mauvaises
 // réponses) pour voir chaque aide, puis donne la bonne réponse. Il échoue (code 1) s'il voit : une erreur ou un
 // avertissement dans la console, une requête ratée ou externe (hors polices), un bouton ou une bulle qui dépasse de
@@ -129,6 +129,7 @@ const souci = (ou, quoi) => { const s = `[${ou}] ${quoi}`; if (!soucis.includes(
       await attendsQue(() => window.chateauTest.etat().attend);
       await calme(); await verifie(ou); await capture('etape');
       const bonnes = E.zones || [E.zone];
+      if (E.mot && !(await page.locator('.motlu').isVisible())) souci(ou, 'le mot à lire ne se voit pas');
       await trompeZone(E.t === 'range' ? [E.zone] : bonnes, ou);
       let p = null; for (const z of bonnes) { p = await pointDe('zone', z, ou, z === bonnes[bonnes.length - 1] || true); if (p) break; }
       if (!p) throw new Error(ou + ' : cible introuvable');
@@ -156,6 +157,10 @@ const souci = (ou, quoi) => { const s = `[${ou}] ${quoi}`; if (!soucis.includes(
         await verifie(ou + ' aide ' + (i + 1)); await capture('aide');
       }
       await tapeSur(`#choix .option[data-i="${E.options.findIndex(o => o.ok)}"]`);
+    } else if (E.t === 'libre') {
+      await page.locator('#choix .option').first().waitFor({ state: 'visible' });
+      await calme(); await verifie(ou); await capture('libre');
+      await tapeSur(`#choix .option[data-i="${W > H ? 0 : 2}"]`);
     } else if (E.t === 'pont' || E.t === 'herse') {
       await attendsQue(() => window.chateauTest.etat().attend);
       await calme(); await verifie(ou); await capture('etape');
@@ -230,48 +235,55 @@ const souci = (ou, quoi) => { const s = `[${ou}] ${quoi}`; if (!soucis.includes(
 
   // ------------------------------------------------------------ le parcours
   const debut = Date.now();
-  const porte = async () => { await tapeSur(`.age[data-age="${age === 4 ? 4 : 7}"]`); if (age === 9) { await attendsQue(() => window.chateauTest.etat().ecran === 'plan'); await page.waitForTimeout(200); await verifie('plan 7'); await tapeSur('.plusDifficile'); } };
+  const porte = async () => { await tapeSur(`.age[data-age="${age === 4 ? 4 : 7}"]`); await attendsQue(() => window.chateauTest.etat().ecran === 'plan'); await page.waitForTimeout(200); await tapeSur(`.marche[data-marche="${age}"]`); await page.waitForTimeout(200); };
+  
   await page.goto(URL);
   await attendsQue(() => window.chateauTest && window.chateauTest.etat().ecran === 'accueil', null, 120000);
   await page.waitForTimeout(600);
   await verifie('accueil'); await capture('accueil');
   await porte();
   await attendsQue(() => window.chateauTest.etat().ecran === 'plan');
-  for (let mi = 0; mi < 8; mi++) {
+  const NB = await page.evaluate(() => document.querySelectorAll('.mission').length), fait = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('chateau-fort') || '{}'); return Object.values(s).reduce((n, l) => n + l.length, 0); });
+  const paquets = () => page.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + (a === 4 ? 4 : 7)) || '{}').paquets || 0), age);
+  // PART=1/3 : une mission sur trois seulement, pour jouer une marche en plusieurs robots à la fois
+  const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number), J = [...Array(NB).keys()].filter(i => i % PARTS === PART - 1);
+  for (let n = 0; n < J.length; n++) {
+    const mi = J[n];
     const ou = `${age} ans, mission ${mi + 1}`;
     const tm = Date.now();
     if ((await T()).ecran === 'plan') {
-      await page.waitForTimeout(150); await verifie(ou + ' plan'); if (mi === 0 || mi === 7) await capture('plan');
+      await page.waitForTimeout(150); await verifie(ou + ' plan'); if (n === 0) await capture('plan');
       const ouvertes = await page.evaluate(() => [...document.querySelectorAll('.mission')].map(b => !b.disabled));
-      if (ouvertes.filter(Boolean).length !== 8) souci(ou, 'missions ouvertes : ' + ouvertes.filter(Boolean).length + ' au lieu de 8 : rien n’est fermé');
-      await page.evaluate(() => document.querySelector('.mission.suivante').scrollIntoView({ block: 'center' })); await page.waitForTimeout(100); await tapeSur('.mission.suivante');
+      if (ouvertes.filter(Boolean).length !== NB) souci(ou, 'missions ouvertes : ' + ouvertes.filter(Boolean).length + ' au lieu de ' + NB + ' : rien n’est fermé');
+      const carte = `.mission:nth-child(${mi + 1})`; await page.evaluate(c => document.querySelector(c).scrollIntoView({ block: 'center' }), carte); await page.waitForTimeout(100); await tapeSur(carte);
     }
     await attendsQue(i => { const e = window.chateauTest.etat(); return e.ecran === 'jeu' && e.mission === i + 1; }, mi);
     while (await joueEtape(mi, ou));
     await attendsQue(() => window.chateauTest.etat().ecran === 'fin');
     await page.waitForTimeout(250); await verifie(ou + ' fin'); await capture('fin');
-    const s = await page.evaluate(a => ({ faites: (JSON.parse(localStorage.getItem('chateau-fort') || '{}')[a] || []).length, paquets: (JSON.parse(localStorage.getItem('cartes-album-' + (a === 4 ? 4 : 7)) || '{}').paquets || 0), lien: !document.getElementById('paquet').hidden }), age);
-    if (s.faites !== mi + 1) souci(ou, 'progression non gardée (' + s.faites + ')');
-    if (s.paquets !== mi + 1 || !s.lien) souci(ou, 'paquet de cartes : ' + s.paquets + ' donné(s), lien ' + (s.lien ? 'montré' : 'caché'));
+    const nf = await fait(), np = await paquets(), lien = await page.evaluate(() => !document.getElementById('paquet').hidden);
+    if (nf !== n + 1) souci(ou, 'progression non gardée (' + nf + ')');
+    if (np !== n + 1 || !lien) souci(ou, 'paquet de cartes : ' + np + ' donné(s), lien ' + (lien ? 'montré' : 'caché'));
     console.log(`  mission ${mi + 1} jouée en ${((Date.now() - tm) / 1000).toFixed(0)} s`);
-    if (mi < 7) { if (mi % 2) { await tapeSur('#finPlan'); await attendsQue(() => window.chateauTest.etat().ecran === 'plan'); } else await tapeSur('#finSuite'); }
+    if (n < J.length - 1) { if (n % 2 || PARTS > 1) { await tapeSur('#finPlan'); await attendsQue(() => window.chateauTest.etat().ecran === 'plan'); } else await tapeSur('#finSuite'); }
   }
+  if (PART === 1) {
   // rejouer la dernière : pas de second paquet ; puis recharger : tout est gardé
   await tapeSur('#finPlan'); await attendsQue(() => window.chateauTest.etat().ecran === 'plan');
   await verifie('plan final'); await capture('plan-final');
   await page.reload();
   await attendsQue(() => window.chateauTest && window.chateauTest.etat().ecran === 'accueil', null, 120000);
   await porte(); await attendsQue(() => window.chateauTest.etat().ecran === 'plan');
-  if (age === 7) { if (await page.evaluate(() => document.body.dataset.serie) !== '9') souci('série', 'les huit missions réussies n’ouvrent pas la série difficile'); await tapeSur('.plusFacile'); await page.waitForTimeout(200); }      // tout est réussi : la porte ouvre la série suivante
   const etoiles = await page.evaluate(() => document.querySelectorAll('.mission.faite').length);
-  if (etoiles !== 8) souci('rechargement', etoiles + ' missions gardées au lieu de 8');
-  await page.evaluate(() => document.querySelector('.mission').scrollIntoView({ block: 'center' })); await page.waitForTimeout(100); await tapeSur('.mission');
+  if (etoiles !== J.length) souci('rechargement', etoiles + ' missions gardées au lieu de ' + J.length);
+  await page.evaluate(() => document.querySelector('.mission.faite').scrollIntoView({ block: 'center' })); await page.waitForTimeout(100); await tapeSur('.mission.faite');
   await attendsQue(() => window.chateauTest.etat().ecran === 'jeu');
-  while (await joueEtape(0, `${age} ans, mission 1 rejouée`));
+  while (await joueEtape(J[0], `${age} ans, mission ${J[0] + 1} rejouée`));
   await attendsQue(() => window.chateauTest.etat().ecran === 'fin');
   const p2 = await page.evaluate(a => ({ paquets: JSON.parse(localStorage.getItem('cartes-album-' + (a === 4 ? 4 : 7)) || '{}').paquets, lien: !document.getElementById('paquet').hidden }), age);
-  if (p2.paquets !== 8 || p2.lien) souci('rejouer', 'un paquet de cartes a été donné deux fois');
+  if (p2.paquets !== J.length || p2.lien) souci('rejouer', 'un paquet de cartes a été donné deux fois');
 
+  }
   const petites = cibles.slice().sort((a, b) => a.aire - b.aire).slice(0, 6).map(c => `${c.cible} ${c.aire} px² (${c.ou.replace(/^\d ans, /, '')})`);
   console.log(`${age} ans ${W}×${H} : ${soucis.length ? soucis.length + ' souci(s)' : 'tout est bon'} — ${((Date.now() - debut) / 1000).toFixed(0)} s, qualité finale ${(await T()).qualite}`);
   console.log('  plus petites cibles : ' + petites.join(' ; '));

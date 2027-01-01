@@ -23,6 +23,17 @@ for (const r of L) {
 }
 const niv = L.map(r => r.niv); ok(Math.min(...niv) <= 4 && Math.max(...niv) >= 6, 'des récits pour commencer, d’autres pour plus tard');
 
+/* ---------- les six marches ---------- */
+const X = require('./etapes.js'), court = (t, max, ou) => { ok(typeof t === 'string' && t.length > 2 && t.length <= max, ou + ' : longueur « ' + t + ' »'); ok(!/['"]|\.\.\.|undefined|  /.test(t) && !/[^ ][?!:;»]/.test(t.replace(/[’a-zé]…[?!]/g, '')) && !/\b\d+ ans\b/.test(t), ou + ' : signe à revoir « ' + t + ' »'); };
+ok(X.MARCHES.map(m => m[0]).join() === '4,6,7,8,9,11', 'six marches'); for (const [n, fin, m] of [[0, false, 4], [4.9, true, 4], [5.5, false, 4], [5.5, true, 6], [6.5, false, 6], [7.2, false, 7], [8.5, false, 8], [10, false, 9], [10.5, false, 11]]) ok(X.marche0(n, fin) === m, 'première marche, niveau ' + n);
+for (const r of L) {
+  const e = X.de[r.id], t = r.id, c = e.compte, bon = c.n + (c.plus || 0) - (c.moins || 0), N = (c.q.match(/\d+/g) || []).map(Number), F = /^(.+) = (\d+) /.exec(e.calcul.dit);
+  ok(e.petit.length === 4 && e.lis.length === 4 && new Set(e.lis).size === 4, t + ' : quatre scènes'); e.petit.forEach(p => { court(p[0], 56, t); court(p[1], 46, t); ok(!/\d/.test(p.join()), t + ' : pas de nombre pour les petits'); }); e.lis.forEach(x => court(x, 46, t));
+  ok(V.noms.includes(c.img) && N[0] === c.n && N[1] === (c.plus || c.moins) && c.choix.length === 3 && c.choix.includes(bon) && new Set(c.choix).size === 3 && c.n + (c.plus || 0) <= 10 && new RegExp('fait ' + bon + '\\.').test(c.dit), t + ' : compter'); court(c.q, 90, t);
+  ok(F && Function('return ' + F[1].replace('×', '*').replace('−', '-'))() === e.calcul.bon && +F[2] === e.calcul.bon && !new RegExp('\\b' + e.calcul.bon + '\\b').test(e.calcul.q + e.calcul.aide), t + ' : calcul'); court(e.calcul.q, 110, t); court(e.calcul.aide, 80, t);
+  ok(new Set([e.cause.bon, ...e.cause.faux]).size === 3 && /\?$/.test(e.cause.q), t + ' : pourquoi'); [e.cause.q, e.cause.bon, ...e.cause.faux, e.cause.dit].forEach(x => court(x, 95, t)); ok(e.tri.length === 4 && e.tri.filter(x => x[1]).length === 2, t + ' : tri'); e.tri.forEach(x => court(x[0], 60, t));
+}
+
 /* ---------- les dessins ---------- */
 const net = (s, t) => ok(s.length > 60 && !/NaN|undefined|null|Infinity/.test(s) && (s.match(/<g[ >]/g) || []).length === (s.match(/<\/g>/g) || []).length, 'dessin abîmé : ' + t);
 V.noms.forEach(k => net(V.image(k), k)); L.forEach(r => net(V.affiche(r.id), 'affiche ' + r.id)); net(D.defs(), 'defs');
@@ -37,6 +48,6 @@ for (let i = 0; i < 400; i++) {
 ok(formes.size > 300, 'des labyrinthes différents : ' + formes.size);
 
 /* ---------- la page ---------- */
-const page = lire('jeu-mythes/index.html'); (page.match(/(?:src|href)="([^"#:]+)"/g) || []).forEach(x => { const f = /"([^"]+)"/.exec(x)[1]; ok(fs.existsSync(path.join(__dirname, f)), 'fichier absent : ' + f); });
+const page = lire('jeu-mythes/index.html'); (page.match(/(?:src|href)="([^"#:]+)"/g) || []).forEach(x => { const f = /"([^"]+)"/.exec(x)[1].split('?')[0]; ok(fs.existsSync(path.join(__dirname, f)), 'fichier absent : ' + f); });
 for (const f of ['jeux/apercus/jeu-mythes.jpg', 'jeux/monde/jeu-mythes.webp']) ok(fs.existsSync(path.join(R, f)), 'image absente : ' + f);
 console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);

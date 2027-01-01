@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-frise/outils/jouer.js [LxH | temps | memoire] [--captures=DOSSIER] [--seul=id,id] : un robot fait les dix-huit étapes avec de vrais gestes, se trompe exprès, et regarde chaque écran.
+// node jeu-frise/outils/jouer.js [LxH | temps | memoire] [etoile : la marche ★] [--captures=DOSSIER] [--seul=id,id] : un robot fait les dix-huit étapes avec de vrais gestes, se trompe exprès, et regarde chaque écran.
 // Puis : animations en vrai temps, son coupé, page quittée, clavier, mémoire abîmée, mémoire refusée, points du joueur (jamais pour un pari ni un geste). Les tailles vont ensemble : une minute environ.
 'use strict';
 const path = require('path'), C = require('../../outils-jeux/tous.js'), X = require('../etapes.js'), A0 = require('../ailleurs.js'), G = require('./solutions.js'), D = (process.argv.find(a => /^--captures=/.test(a)) || '').slice(11), SEUL = (process.argv.find(a => /^--seul=/.test(a)) || '').slice(7), Q = process.argv.find(a => /^\d+x\d+$/.test(a)); let n = 0, ko = 0;
@@ -7,7 +7,7 @@ const LISTE = X.liste.filter(x => !SEUL || SEUL.split(',').includes(x.id)), ok =
 async function ouvrir(nav, l, h, base, o = {}) {
   const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: true }), p = await c.newPage(), t = l + 'x' + h + ' ' + (o.nom || ''); p.setDefaultTimeout(12000);
   p.on('pageerror', e => ok(false, t + e.message)); p.on('response', r => { if (r.status() >= 400) ok(false, t + r.status() + ' ' + r.url()); }); p.on('request', r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) ok(false, t + 'sort du site : ' + r.url()); });
-  await p.addInitScript(() => { window.__dit = []; window.__tu = 0; if (window.speechSynthesis) { speechSynthesis.speak = u => __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } }); if (o.avant) await p.addInitScript(o.avant);
+  await p.addInitScript(() => { window.__dit = []; window.__tu = 0; if (window.speechSynthesis) { speechSynthesis.speak = u => /^(Tu gagnes|You (get|win|earn))/.test(u.text) || __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } }); if (o.avant) await p.addInitScript(o.avant);
   if (o.joueur) { await p.goto(base + 'joueurs/'); await p.evaluate(a => { Joueurs.choisir(Joueurs.creer({ nom: 'Léo', perso: 'renard', couleur: Joueurs.COULEURS[0], age: String(a) }).id); }, o.joueur); }
   await p.goto(base + 'jeu-frise/?graine=' + (o.graine || l) + (o.lent ? '' : '&presse')); await p.waitForFunction('window.Frise');
   const A = { p, t, c, clic: s => p.locator(s).first().click(), etat: () => p.evaluate(() => { const e = Frise.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e, (k, v) => k === 'img' ? undefined : v)) }; }) };
@@ -28,9 +28,9 @@ async function ouvrir(nav, l, h, base, o = {}) {
 }
 const glisser = async (A, g, x, y) => { const q = await A.p.evaluate(([g, x, y]) => { const r = document.querySelector('#scene [data-g="' + g + '"]').getBoundingClientRect(), s = document.querySelector('#dessin svg').getBoundingClientRect(), k = Math.min(s.width / 360, s.height / 300); return [r.left + r.width / 2, r.top + r.height / 2, s.left + (s.width - 360 * k) / 2 + x * k, s.top + (s.height - 300 * k) / 2 + y * k]; }, [g, x, y]); await A.p.mouse.move(q[0], q[1]); await A.p.mouse.down(); await A.p.mouse.move(q[2], q[3], { steps: 6 }); await A.p.mouse.up(); await A.p.waitForTimeout(80); await A.repos(); };
 const geste = async (A, q) => { if (q[0] === 'c') await A.regler(q[1], q[2]); else if (q[0] === 'b') await A.bouton(q[1]); else if (q[0] === 't') await A.toucher(q[1]); else await glisser(A, q[1], q[2], q[3]); };
-async function agir(A, x, i) {      // les gestes de solutions.js, avec de vrais boutons et de vrais touchers
+async function agir(A, x, i, ici = i) {      // les gestes de solutions.js, avec de vrais boutons et de vrais touchers
   const na = x.etapes.slice(0, i).filter(q => q.si).length, r = G.rate[x.id]; if (r && r[0] === na) { const k = (await A.etat()).k; await geste(A, r[1]); ok((await A.etat()).k === k && (await A.p.evaluate(() => document.querySelector('#bulle').textContent)).includes(r[2]), A.t + x.id + ' : un essai raté donne une aide'); }
-  for (const g of G[x.id][na]) { if (typeof g === 'function') { for (let j = 0, h; j < 90 && (await A.etat()).i === i && (h = g((await A.etat()).e)); j++) await geste(A, h); } else await geste(A, g); }
+  for (const g of G[x.id][na]) { if (typeof g === 'function') { for (let j = 0, h; j < 90 && (await A.etat()).i === ici && (h = g((await A.etat()).e)); j++) await geste(A, h); } else await geste(A, g); }
 }
 async function stand(A, x, regarder = true) {
   let rate = false; for (let k = 0; k < 30; k++) {
@@ -51,6 +51,17 @@ async function partie(nav, l, h, base) {
   for (const [i, x] of X.chemin.entries()) { ok((await A.etat()).id === x.id, t + 'Continuer mène à ' + x.id); await stand(A, x); if (!i || x.id === 'libres') { await clic('#plusloin'); ok((await p.evaluate(() => __dit.at(-1))) === x.loin, t + 'plus loin est lu'); await A.regarder(x.id + '-loin'); } await clic('#suite'); }
   ok((await A.etat()).faits.length === 18 && await p.locator('.etoile').count() === 18, t + 'dix-huit étoiles'); await A.regarder('accueil-fini'); await p.reload(); await p.waitForFunction('window.Frise'); ok(await p.locator('.etoile').count() === 18, t + 'les étoiles restent');
   await p.evaluate(() => Frise.ouvrir('vote')); await p.setViewportSize({ width: h, height: l }); await p.waitForTimeout(80); await A.regarder('vote-tourne'); await A.c.close();
+}
+/* la marche ★ : un enfant de trois ans ; quatre étapes, une erreur à chaque question, et le bouton qui la met et l'enlève */
+async function etoile(nav, l, h, base) {
+  const PE = require('../petits.js'), A = await ouvrir(nav, l, h, base, { nom: 'étoile ', joueur: 3 }), { p, t } = A, dit = () => p.evaluate(() => __dit.at(-1)), ids = X.chemin.filter(x => PE.liste[x.id]).map(x => x.id); await A.regarder('accueil-etoile'); ok(await p.evaluate(() => Frise.etat().petit) && await p.locator('.carte.ici').count() === 1, t + 'la marche ★ est proposée');
+  for (const [n, id] of ids.entries()) {
+    if (n) await A.clic('#suite'); else await A.clic('.carte.ici'); const x = X.liste.find(y => y.id === id), q = PE.etape(x); ok((await A.etat()).id === id, t + 'étoile : ' + id);
+    for (const [i, s] of q.etapes.entries()) { await A.regarder('etoile-' + id + i); if (s.duo) { await A.clic('.reponse[data-n="1"]'); await A.regarder('etoile-' + id + i + '-rate'); await A.clic('.reponse[data-n="0"]'); } else if (s.de === undefined && id === 'graine') { await A.toucher('e0'); ok(/petit/.test(await A.p.evaluate(() => document.querySelector('#bulle').textContent)) || /en/.test(await p.evaluate(() => document.documentElement.lang)), t + 'un petit épi : on le dit'); for (const g of ['e1', 'e4', 'e6']) await A.toucher(g); } else await agir(A, { id, etapes: x.etapes }, PE.liste[id].etapes[i].de, i); if (i < q.etapes.length - 1) await A.attendre(i + 1, id); }
+    await p.waitForFunction(() => Frise.etat().fin && /^Bravo/.test(__dit.at(-1))).catch(() => ok(false, t + id + ' : pas de fin')); await A.regarder('etoile-' + id + '-fin');
+  }
+  ok(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('frise-v1')).petits).length) === ids.length && !(await A.etat()).faits.length, t + 'gardé à part'); await A.clic('#suite'); ok(/rejouer/.test(await dit()) && await p.locator('.etoile').count() === ids.length, t + 'tout est joué');
+  await A.clic('#etoile'); ok(!(await p.evaluate(() => Frise.etat().petit)) && await p.locator('.etoile').count() === 0, t + 'le bouton enlève ★'); await p.evaluate(() => Frise.ouvrir('lumiere')); ok(/Lascaux/.test(await dit()), t + 'la vraie étape revient'); await A.c.close();
 }
 /* en vrai temps : on attend que le doigt se pose, un geste ne se relance pas par-dessus, partir au milieu ne casse rien */
 async function vrai_temps(nav, base) {
@@ -73,6 +84,6 @@ async function memoire(nav, base) {
 }
 (async () => {
   const s = await C.serveur(), base = 'http://127.0.0.1:' + s.address().port + '/', nav = await require('playwright').chromium.launch(), T = Q ? [Q] : ['360x640', '390x844', '667x375', '1024x768']; if (D) require('fs').mkdirSync(D, { recursive: true });
-  const V = process.argv.includes('temps'), M = process.argv.includes('memoire'), l = V || M ? [] : T.map(q => () => partie(nav, ...q.split('x').map(Number), base)); if (V || !Q && !SEUL && !M) l.push(() => vrai_temps(nav, base)); if (M || !Q && !SEUL && !V) l.push(() => memoire(nav, base)); await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); }));
+  const PET = process.argv.includes('etoile'), V = process.argv.includes('temps'), M = process.argv.includes('memoire'), l = V || M ? [] : T.map(q => () => (PET ? etoile : partie)(nav, ...q.split('x').map(Number), base)); if (V || !Q && !SEUL && !M && !PET) l.push(() => vrai_temps(nav, base)); if (M || !Q && !SEUL && !V && !PET) l.push(() => memoire(nav, base)); await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); }));
   await nav.close(); s.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 })();

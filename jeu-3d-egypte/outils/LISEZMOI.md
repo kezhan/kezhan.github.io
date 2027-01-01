@@ -20,11 +20,12 @@ Fabriqués par des scripts Python pour Blender (module `bpy`), sans fichier `.bl
 ## Où est quoi
 
 `monde.js` : les lieux, l'eau, la lumière, la caméra. `scenes.js` : les décors propres à une mission.
-`jeu.js` : les écrans, les doigts, le son, la progression. `missions.js` : les missions et tous les textes, `missions9.js` : la série difficile.
+`jeu.js` : les écrans, les doigts, le son, la progression. `missions.js`, `missions9.js`, `missions-neuves.js` : les missions et leurs textes.
+`marches.js` : l’ordre des missions, de la plus facile à la plus difficile.
 
 ## Options d'adresse
 
-`?age=4|7|9` ouvre la liste de cette série, `&m=3` une mission, `&q=0…3` fixe la qualité (0 la plus belle),
+`?age=4|6|7|8|9|11` ouvre la liste de cette marche, `&m=3` une mission, `&q=0…3` fixe la qualité (0 la plus belle),
 `&pr=.5` fixe la finesse de l'image, `&sansgl=1` montre le message affiché sans WebGL.
 
 ## Essais (Playwright, Chromium en rendu logiciel)
@@ -32,7 +33,7 @@ Fabriqués par des scripts Python pour Blender (module `bpy`), sans fichier `.bl
     python3 -m http.server 8765                              # à la racine du site
     cd jeu-3d-egypte
     node outils/jouer.cjs 1180x820 4 tout                    # taille, âge, missions (« 1,2,3 » ou « tout »)
-    node outils/jouer.cjs 390x844 7 7,8 captures/ "q=0&pr=1" # dossier de captures, options d'adresse
+    node outils/jouer.cjs 390x844 7 2,3 captures/ "q=0&pr=1" # dossier de captures, options d'adresse
     node outils/cas.cjs                                      # tous les cas tordus
     node outils/cas.cjs doigts,rotation                      # ou quelques-uns
 
@@ -47,15 +48,26 @@ rien faire, quitter chaque mission, tourner l'écran, souris et clavier, paquet 
 
 ## Sans navigateur
 
-`node verifier.js` déroule les vingt-sept missions avec un joueur automatique et contrôle textes, questions, labyrinthes, nombres et signes.
+`node verifier.js` déroule les trente-trois missions avec un joueur automatique et contrôle textes, questions, labyrinthes, nombres et signes.
 
-## La série difficile (`missions9.js`)
+## Les six marches (`marches.js`)
 
-La seconde porte l'ouvre quand le niveau du joueur (`../joueurs/joueurs.js`) le permet, ou quand la série 7 est finie ; « Plus facile » et « Plus difficile »
-sont sur la liste des missions. `verifier.js` recalcule chaque réponse. Essais au doigt :
+L’enfant voit ★ 1 2 3 4 5 ; dans le code et dans l’adresse, ce sont 4, 6, 7, 8, 9 et 11. Tout est ouvert ; le niveau du joueur choisit seulement la marche où l’on commence (`marche0`).
 
-    node jeu-3d-egypte/outils/jouer.js --age=9 --taille=390x844    # les huit missions (--age=4 et --age=7 pour les autres séries)
-    node outils-jeux/ages.js jeu-3d-egypte                         # la série ouverte à chaque âge
+| Marche | Missions |
+|---|---|
+| ★ (rien à lire, aucun nombre) | les neuf premières, et « Avant, après » |
+| 1 | des rangées de blocs, à chacun ses pains, des bâtons et des anses, lis le mot du scribe |
+| 2 | tirer les blocs, le prénom, les dieux, la fouille |
+| 3 | la crue, le cœur de la pyramide, les bâtisseurs, compter, le labyrinthe du scribe |
+| 4 | la pierre de Rosette, le million, les échanges, doubler, le temps |
+| 5 | les pains, mesurer, l’ombre, vingt ans, faut-il rendre la pierre |
+
+Une mission garde sa place d’origine dans la sauvegarde (`cle : [liste, rang]`, listes 4, 6, 7, 9 et 11) et dans le nom de son paquet de cartes : on peut la changer de marche sans effacer ce qui est réussi.
+Dans « Faut-il rendre la pierre ? », la dernière question n’a ni bonne ni mauvaise réponse (`c.libre`). `verifier.js` recalcule chaque réponse chiffrée. Essais au doigt :
+
+    node jeu-3d-egypte/outils/jouer.js --age=9 --taille=390x844    # une marche entière (4, 6, 7, 8, 9 ou 11)
+    node outils-jeux/ages.js jeu-3d-egypte                         # la marche ouverte à chaque âge
 
 Les robots suspendent le dessin entre deux photos : pour voir les ombres, ouvrir la page ou ajouter `--dessin`.
 

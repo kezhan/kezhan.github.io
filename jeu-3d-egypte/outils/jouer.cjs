@@ -1,5 +1,6 @@
 // Joue vraiment les missions, au doigt, dans Chromium, et vérifie l'écran à chaque pas.
 // node outils/jouer.cjs <largeur>x<hauteur> <age> <missions : 1,2,3 ou tout> [dossier de captures] [options d'adresse]
+// Les missions de missions-neuves.js (blocs, partage, deux avis) se jouent avec jouer.js, pas avec ce robot-ci.
 // Il faut un serveur à la racine du site : python3 -m http.server 8765
 const { chromium } = require('playwright');
 const [taille = '1180x820', age = '4', liste = 'tout', dossier = '', opts = 'q=3&pr=.5'] = process.argv.slice(2), [W, H] = taille.split('x').map(Number);

@@ -4,8 +4,7 @@ import { THREE, V3, M, calme, borne, vue, creeRendu, construis, construisSuite, 
 import { bougeEclats, chauffe, eclats, vignette } from './scenes.js';
 import { repos, apresAppui } from './chargeur.js';
 import { svgSigne } from './signes.js';
-import { MISSIONS } from './missions.js';
-import { M9 } from './missions9.js';
+import { MISSIONS, SERIES, marche0 } from './marches.js';
 
 window.__parti = true;
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -48,14 +47,15 @@ const typo = t => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a
 // ------------------------------------------------------------------ la progression
 const CLE = 'jeu-3d-egypte';
 function lis() { let s = null; try { s = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) {} return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
-const memoire = { 4: new Set(), 7: new Set(), 9: new Set() };             // si rien ne peut être gardé, la partie en cours se souvient quand même
-function faites(age) { const f = lis()[age], n = MISSIONS[age].length, l = [...memoire[age], ...(Array.isArray(f) ? f : [])]; return [...new Set(l.filter(i => Number.isInteger(i) && i >= 0 && i < n))]; }
-function note(age, i) { memoire[age].add(i); try { const s = lis(); s[age] = faites(age).sort((a, b) => a - b); localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
-// La série de l'enfant : deux portes, trois séries. La seconde porte ouvre la difficile quand le niveau (joueurs.js) le permet, ou que la série 7 est finie.
-MISSIONS[9] = M9;
-const JR = window.Joueurs, SERIES = [4, 7, 9];
+const memoire = new Set();                                   // si rien ne peut être gardé, la partie en cours se souvient quand même
+// Une marche montre des missions de plusieurs listes : chacune se note sous sa clé d'origine, [liste, rang] (marches.js).
+const reussi = ([k, n]) => { const l = lis()[k]; return memoire.has(k + '-' + n) || Array.isArray(l) && l.includes(n); };
+const faites = age => MISSIONS[age].map((m, i) => reussi(m.cle) ? i : -1).filter(i => i >= 0);
+function note(age, i) { const [k, n] = MISSIONS[age][i].cle; memoire.add(k + '-' + n); try { const s = lis(), l = Array.isArray(s[k]) ? s[k].filter(x => Number.isInteger(x) && x >= 0 && x < 20) : []; s[k] = [...new Set([...l, n])].sort((a, b) => a - b); localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
+// Deux portes, six marches : le niveau (joueurs.js) choisit seulement où l'on commence ; tout reste ouvert.
+const JR = window.Joueurs, finie = a => faites(a).length >= MISSIONS[a].length, DITE = 7;      // jusqu'à la marche 7, tout ce qui s'écrit se dit
 const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
-const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serieDe = p => marche0(p, cran(), finie);
 const serie = a => { etat.age = a; document.body.dataset.age = document.body.dataset.serie = a; };
 let faute = false;                                           // un seul avis par question : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
 function avis(juste) {
@@ -69,7 +69,7 @@ function retiens(age, m) { try { const u = new URL(location.href); age ? u.searc
 const ECRANS = ['charge', 'sansgl', 'accueil', 'plan', 'jeu', 'fin'];
 function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom); for (const s of ECRANS) $(s).hidden = s !== nom;
-  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu'; $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin')); mesure(); marche();
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin'); $('num').hidden = nom !== 'jeu' || etat.age === 4; $('redire').hidden = nom !== 'jeu' && !(etat.age <= DITE && (nom === 'plan' || nom === 'fin')); mesure(); marche();
 }
 // La place que prend l'interface : la caméra cadre la scène dans ce qui reste libre.
 export function mesure() {
@@ -154,8 +154,8 @@ class Course {
   ombre(v) { if (v.ombre) ombreVers([v.c[0], 0, v.c[2]], v.ombre); else if (v.l === 'dehors') ombreVers([-12, 0, 20], 78); }
 
   // --- dire, montrer, aider
-  ecris(t, oui = false) { $('texte').textContent = typo(t); $('consigne').classList.toggle('oui', oui); dernierDit = t; mesure(); if (this.age === 4) dire(t); }
-  aide(t, simple) { const a = $('aide'); if (!simple) avis(false); a.hidden = true; void a.offsetWidth; a.textContent = typo(t); a.hidden = false; Son.oups(); dernierDit = t; mesure(); if (this.age === 4) dire(t); }
+  ecris(t, oui = false) { $('texte').textContent = typo(t); $('consigne').classList.toggle('oui', oui); dernierDit = t; mesure(); if (this.age <= DITE) dire(t); }
+  aide(t, simple) { const a = $('aide'); if (!simple) avis(false); a.hidden = true; void a.offsetWidth; a.textContent = typo(t); a.hidden = false; Son.oups(); dernierDit = t; mesure(); if (this.age <= DITE) dire(t); }
   sansAide() { $('aide').hidden = true; mesure(); }
   pointe(p) { pointe(p && (p instanceof V3 || typeof p === 'function' ? p : (() => { const l = dans(p), b = new THREE.Box3().setFromPoints(l); return b.getCenter(new V3()); }))); }
   points(n, total) { const p = $('points'); p.hidden = !total; if (total) p.innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'fait' : ''}"></i>`).join(''); mesure(); }
@@ -192,6 +192,12 @@ class Course {
       b.onclick = () => { if (p.ok) { b.classList.add('bon'); z.querySelectorAll('button').forEach(x => { x.disabled = true; }); ok(p); } else { b.classList.add('essaye'); b.disabled = true; this.aide(p.aide); } }; z.append(b);
     } mesure(); })); rep(); etat.attend = null; this.pointe(null); if (o.fait) await this.att(o.fait()); await this.bravo(b.oui || o.oui); z.hidden = true; z.innerHTML = ''; mesure();
   }
+  // --- demander un avis : aucune réponse n'est fausse, rien n'est noté. Rend l'option choisie ; `oui` lui répond
+  async libre(o) {
+    this.ecris(o.txt); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = ''; etat.attend = { libre: true };
+    const p = await this.att(new Promise(ok => { for (const p of o.options) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rep'; b.dataset.libre = '1'; b.textContent = typo(p.l); b.onclick = () => { b.classList.add('bon'); z.querySelectorAll('button').forEach(x => { x.disabled = true; }); ok(p); }; z.append(b); } mesure(); }));
+    etat.attend = null; Son.clic(); this.ecris(p.oui); await this.suite(p.oui); z.hidden = true; z.innerHTML = ''; mesure(); return p;
+  }
   // --- remettre des étapes dans l'ordre : suite = [{ l, s, im }], aide(attendu, touché)
   async ordre(o) {
     this.ecris(o.txt); const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = o.images ? 'images' : o.suite.length === 4 ? 'deux' : ''; let n = 0; this.points(0, o.suite.length); etat.attend = { ordre: 0 };
@@ -227,7 +233,7 @@ function quitte() {
 
 // ------------------------------------------------------------------ l'accueil, la liste, la mission, la fin
 const ACCUEIL = { l: 'dehors', c: [-20, 6, 4], az: 1.0, el: .17, r: 48, d: { c: [-26, 6, -8], r: 40, az: .95 } };
-function accueil() { quitte(); document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Je calcule, je mesure, je raisonne' : 'Je lis, je cherche, je comprends'; retiens(null); va('dehors'); const debout = innerHeight > innerWidth; montre('accueil'); ombreVers([-12, 0, 20], 78); regarde(debout ? { ...ACCUEIL, ...ACCUEIL.d } : ACCUEIL, 0); }
+function accueil() { quitte(); document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) >= 9 ? 'Je calcule, je mesure, je raisonne' : 'Je lis, je cherche, je comprends'; retiens(null); va('dehors'); const debout = innerHeight > innerWidth; montre('accueil'); ombreVers([-12, 0, 20], 78); regarde(debout ? { ...ACCUEIL, ...ACCUEIL.d } : ACCUEIL, 0); }
 // les images du plan : celles qui ne sont pas encore prêtes arrivent une à une, juste après les cartes
 const vues = new Set();
 async function completeVignettes() {
@@ -236,7 +242,9 @@ async function completeVignettes() {
 function plan() {
   quitte(); const age = etat.age; retiens(age); const f = faites(age), l = MISSIONS[age], prochaine = l.findIndex((_, i) => !f.includes(i));
   $('cartes').innerHTML = l.map((m, i) => `<button type="button" class="carte${i === prochaine ? ' suivante' : ''}" data-i="${i}"><span class="im">${m.im ? `<img alt="" data-im="${m.im}"${vues.has(m.im) ? ` src="${vignette(m.im)}"` : ''}>` : svgSigne(m.s, m.co || '#8a4a1c', '#f7d28e')}</span><b>${typo(m.titre)}</b><span class="n">${i + 1}</span>${f.includes(i) ? '<svg class="ok" viewBox="0 0 48 48" role="img" aria-label="réussie"><circle cx="24" cy="24" r="21" fill="#3f9a62" stroke="#fff" stroke-width="3"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button>`).join('');
-  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9; montre('plan'); $('plan').scrollTop = 0; completeVignettes(); if (age === 4) dire(dernierDit = prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission entourée d’or !');
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 11; montre('plan'); $('plan').scrollTop = 0; completeVignettes(); 
+  $('marches').innerHTML = SERIES.map((a, k) => `<button type="button" class="marche${finie(a) ? ' fait' : ''}" data-marche="${a}"${a === age ? ' aria-current="step"' : ''} aria-label="${k ? 'Étape ' + k : 'Première marche'}${finie(a) ? ', réussie' : ''}">${k || '★'}</button>`).join('');
+  if (age <= DITE) dire(dernierDit = prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission entourée d’or !');
 }
 async function lance(i) {
   quitte(); const age = etat.age, m = MISSIONS[age][i], c = etat.course = new Course(age); etat.i = i; faute = false; retiens(age, i + 1);
@@ -246,11 +254,11 @@ async function lance(i) {
 }
 function reussie(i) {
   const age = etat.age, m = MISSIONS[age][i], deja = faites(age).includes(i); quitte(); retiens(age); note(age, i); let adresse = '';
-  if (!deja) { try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'egypte-' + age + '-mission-' + (i + 1)) || ''; } catch (e) {} }
+  if (!deja) { try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'egypte-' + m.cle[0] + '-mission-' + (m.cle[1] + 1)) || ''; } catch (e) {} }
   const n = MISSIONS[age].length, f = faites(age), tout = f.length === n; let s = -1; for (let k = 1; k < n; k++) { const j = (i + k) % n; if (!f.includes(j)) { s = j; break; } }
-  $('finSur').textContent = `Mission ${i + 1} réussie`; $('finTitre').textContent = typo(tout ? 'Bravo, toutes les missions sont réussies !' : m.bravo || 'Bravo !'); $('finTxt').textContent = typo(m.retenir);
+  $('finSur').hidden = age === 4; $('finSur').textContent = `Mission ${i + 1} réussie`; $('finTitre').textContent = typo(tout ? 'Bravo, toutes les missions sont réussies !' : m.bravo || 'Bravo !'); $('finTxt').textContent = typo(m.retenir);
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
-  $('finSuite').textContent = s >= 0 ? 'Mission suivante' : 'Recommencer'; $('finSuite').onclick = () => { Son.clic(); lance(s >= 0 ? s : i); }; montre('fin'); Son.bravo(); dernierDit = m.retenir; if (age === 4) dire((tout ? 'Bravo, toutes les missions sont réussies ! ' : 'Bravo ! ') + m.retenir + (s >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
+  $('finSuite').textContent = s >= 0 ? 'Mission suivante' : 'Recommencer'; $('finSuite').onclick = () => { Son.clic(); lance(s >= 0 ? s : i); }; montre('fin'); Son.bravo(); dernierDit = m.retenir; if (age <= DITE) dire((tout ? 'Bravo, toutes les missions sont réussies ! ' : 'Bravo ! ') + m.retenir + (s >= 0 ? ' Touche le gros bouton pour continuer.' : ''));
 }
 
 // ------------------------------------------------------------------ la boucle des images, et la qualité qui baisse si l'appareil peine
@@ -277,7 +285,7 @@ function chargeSuite() {
   // les vignettes du plan se dessinent d'avance, une à la fois, tant que l'accueil est là ; le plan fait lui-même celles qui lui manquent
   const accueilVu = () => etat.ecran === 'accueil' && !document.hidden;
   suite.then(async () => {
-    for (const m of [...MISSIONS[4], ...MISSIONS[7]]) {
+    for (const m of SERIES.flatMap(a => MISSIONS[a])) {
       if (!m.im || vues.has(m.im)) continue;
       await repos(); if (!accueilVu()) return; await chauffe(m.im); await repos(); if (!accueilVu()) return;
       vues.add(m.im); vignette(m.im);
@@ -300,7 +308,8 @@ async function depart() {
   chargeSuite();
   const toile = $('toile'); ecouteDoigts(toile);
   document.querySelectorAll('.age').forEach(b => { b.onclick = () => { serie(serieDe(+b.dataset.age)); Son.clic(); apresAppui(b, () => ouvre(plan), Son.actif); }; });
-  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); Son.clic(); plan(); };
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, SERIES.length - 1)]); Son.clic(); plan(); };
+  $('marches').addEventListener('click', e => { const b = e.target.closest('.marche'); if (b) { serie(+b.dataset.marche); Son.clic(); plan(); } });
   $('cartes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); }; $('versPlan').onclick = $('finPlan').onclick = () => { Son.clic(); plan(); }; $('redire').onclick = () => { if (dernierDit) { Son.pret(); dire(dernierDit); } };
   const bouton = () => { $('son').setAttribute('aria-pressed', String(Son.actif)); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son'); }; Son.actif = lis().muet !== true; bouton();
