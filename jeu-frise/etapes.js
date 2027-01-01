@@ -73,7 +73,7 @@
   L.push({ id: 'graine', an: -7000, quand: 'Il y a 9 000 ans', fil: 0, ou: 3, niv: 5, titre: 'L’herbe qui grossit', init: function () { return { l: P.depart(), garde: {}, gen: 0, o: {} }; },
     scene: function (e) {
       var s = D.fond('url(#fJour)', 'url(#fHerbe)', 60), i; s += r(-600, 60, 1560, 120, 0, '#a5744a') + r(-600, 180, 1560, 700, 0, '#94643e'); for (i = -6; i < 12; i++) s += t('M' + (i * 60) + ' 172q30-8 60 0M' + (i * 60) + ' 288q30-8 60 0', 4, 'rgba(60,30,15,.3)');
-      e.l.forEach(function (v, i) { var q = placeEpi(i), g = e.garde[i]; s += D.g('e' + i, 'Épi de ' + Math.round(v) + ' centimètres' + (g ? ', gardé' : ''), r(q[0] - 39, q[1] - 50, 78, 104, 16, g ? '#fff0b8' : 'rgba(255,250,240,.35)', g ? S2 : '') + a(q[0], q[1] - 6, D.epi(v), 1.150) + mot(q[0], q[1] + 46, Math.round(v) + ' cm', { s: 13 })); });
+      e.l.forEach(function (v, i) { var q = placeEpi(i), g = e.garde[i]; s += D.g('e' + i, 'Épi de ' + Math.round(v) + ' centimètres' + (g ? ', gardé' : ''), r(q[0] - 39, q[1] - 50, 78, 104, 16, g ? '#fff0b8' : 'rgba(255,250,240,.35)', g ? S2 : '') + a(q[0], q[1] - 6, D.epi(v), 1.150) + (e.simple ? '' : mot(q[0], q[1] + 46, Math.round(v) + ' cm', { s: 13 }))); });
       return s;
     },
     lire: function (e) { return 'Récolte ' + (e.gen + 1) + ' : ' + Math.round(P.moyenne(e.l)) + ' cm en moyenne'; },

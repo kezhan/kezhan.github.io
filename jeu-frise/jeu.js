@@ -1,15 +1,15 @@
 /* La grande frise du monde : la frise à cinq bandes, les cinq fils, et chaque étape. Les fiches sont dans etapes.js, « ailleurs » dans ailleurs.js, les calculs dans calculs.js, les dessins dans dessins.js, les vraies images dans images.js, la voix dans voix.js.
- * Gardé sur l'appareil : frise-v1 { faits: { étape: 1 } } (joueurs.js en fait des points) ; frise-v1-journal { muet }.
+ * Gardé sur l'appareil : frise-v1 { faits: { étape: 1 }, petits: { étape faite en ★ : 1 } } (joueurs.js en fait des points) ; frise-v1-journal { muet }.
  * Tout est ouvert, rien n'est à finir avant. La carte qui brille suit le niveau (Joueurs.difficulte), jamais affiché. La bulle et la voix sont le même texte.
  * Un pari ne donne ni tort ni point. Une question ratée revient avant « ailleurs ». */
 (function () {
   'use strict';
-  var P = window.Calculs, D = window.Dessins, S = window.Son, X = window.Etapes, I = window.Images, A = window.Ailleurs, J = window.Joueurs, CLE = 'frise-v1', JOURNAL = 'frise-v1-journal', VITE = /[?&]presse/.test(location.search), CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, graine = /[?&]graine=(\d+)/.exec(location.search);
+  var P = window.Calculs, D = window.Dessins, S = window.Son, X = window.Etapes, I = window.Images, A = window.Ailleurs, Q = window.Petits, J = window.Joueurs, CLE = 'frise-v1', JOURNAL = 'frise-v1-journal', VITE = /[?&]presse/.test(location.search), CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, graine = /[?&]graine=(\d+)/.exec(location.search);
   if (graine) P.source = P.alea(+graine[1]);      // pour les essais : mêmes tirages à chaque fois
   var $ = function (s) { return document.querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
-  var memo = { faits: {} }, lu = lire(CLE).faits; X.liste.forEach(function (x) { if (lu && lu[x.id] === 1) memo.faits[x.id] = 1; }); S.muet = lire(JOURNAL).muet === true;
+  var memo = { faits: {}, petits: {} }, lu = lire(CLE); X.liste.forEach(function (x) { if (lu.faits && lu.faits[x.id] === 1) memo.faits[x.id] = 1; if (Q.liste[x.id] && lu.petits && lu.petits[x.id] === 1) memo.petits[x.id] = 1; }); S.muet = lire(JOURNAL).muet === true;
   function insec(t) { return t.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})/g, '$1\u202f$2'); }
   function dire(v, e) { return typeof v === 'function' ? v(e) : v; }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
@@ -23,7 +23,12 @@
   $('#son').onclick = function () { S.muet = !S.muet; if (S.muet) S.taire(); garder(JOURNAL, { muet: S.muet }); boutonSon(); };
 
   /* ---------- la frise : cinq bandes, dix-huit moments ---------- */
+  // la marche ★ : sans lire, sans nombre ; le niveau la propose, un bouton la met et l'enlève
+  var petit = (function () { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return n !== null && n !== undefined && (n < 5 || n < 6 && Object.keys(memo.petits).length < Object.keys(Q.liste).length); })();
+  function petits() { return X.chemin.filter(function (x) { return Q.liste[x.id]; }); }
+  $('#etoile').onclick = function () { petit = !petit; S.bruit('pose'); accueil(); };
   function conseil() {
+    if (petit) return petits().filter(function (x) { return !memo.petits[x.id]; })[0] || null;
     var n = null, l = X.chemin.filter(function (x) { return !memo.faits[x.id]; }); try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } if (n === null || n === undefined) return l[0] || null;
     return l.filter(function (x) { return x.niv >= n - 2; }).sort(function (a, b) { return a.niv - b.niv; })[0] || l[l.length - 1] || null;
   }
@@ -39,7 +44,7 @@
       var s = X.liste[i + 1], g = GAUCHE + i * CO, e = s ? s.an - x.an : 0;
       return '<div class="date" style="left:' + g + 'px"><b>' + insec(x.quand) + '</b>' + (s ? '<small>' + insec('puis ' + (e >= 1000 ? ans(e) : e >= 200 ? Math.round(e / 100) * 100 : e) + (e > 1 ? ' ans' : ' an')) + ' ›</small>' : '<small>…et la suite est à toi</small>') + '</div>'
         + X.BANDES.map(function (b, k) { var st = 'left:' + g + 'px;top:' + (HAUT + k * LI) + 'px'; if (k !== x.ou) { var q = A[x.id][k]; return '<button type="button" class="case" data-a="' + x.id + '/' + k + '" style="' + st + '">' + D.petit(q[0]) + '<span>' + insec(q[1]) + '</span></button>'; }
-          return '<button type="button" class="carte' + (x === ici ? ' ici' : '') + (memo.faits[x.id] ? ' faite' : '') + '" data-va="' + x.id + '" data-fil="' + x.fil + '" style="' + st + ';--t:' + D.FILS[x.fil] + '">' + D.icone(x.id) + '<b>' + insec(x.titre) + '</b>' + (memo.faits[x.id] ? '<span class="etoile" role="img" aria-label="Réussie"></span>' : '') + '</button>'; }).join('');
+          return '<button type="button" class="carte' + (x === ici ? ' ici' : '') + ((petit ? memo.petits : memo.faits)[x.id] ? ' faite' : '') + (petit && !Q.liste[x.id] ? ' plustard' : '') + '" data-va="' + x.id + '" data-fil="' + x.fil + '" style="' + st + ';--t:' + D.FILS[x.fil] + '">' + D.icone(x.id) + '<b>' + insec(x.titre) + '</b>' + ((petit ? memo.petits : memo.faits)[x.id] ? '<span class="etoile" role="img" aria-label="Réussie"></span>' : '') + '</button>'; }).join('');
     }).join('');
     $('#frise').innerHTML = '<div class="cadre"><div class="noms">' + X.BANDES.map(function (b, i) { return '<b style="background:' + D.BANDES[i] + '"><span>' + b + '</span></b>'; }).join('') + '</div><div class="large" style="width:' + L + 'px;height:' + H + 'px">' + h + '</div></div>';
     qsa('[data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; });
@@ -55,7 +60,8 @@
     var avant = x && x.id; quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); derniere = avant || derniere; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La grande frise du monde'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     frise(); montrer(ici ? ici.id : derniere || X.liste[0].id); scrollTo(0, 0);
-    dit(!ici ? 'Tu as parcouru toute la frise ! Rejoue ce que tu veux, ou touche les petites images.' : fait ? 'Te revoilà ! La carte qui brille est pour toi, mais tu peux choisir celle que tu veux.' : 'Bonjour, je suis Pelote ! Je déroule le fil du temps. Chaque ligne est un morceau du monde, et tous avancent ensemble. Touche la carte qui brille !');
+    $('#etoile').setAttribute('aria-pressed', petit);
+    dit(petit ? ici ? 'Touche la carte qui brille !' : 'Bravo ! Touche une carte pour rejouer.' : !ici ? 'Tu as parcouru toute la frise ! Rejoue ce que tu veux, ou touche les petites images.' : fait ? 'Te revoilà ! La carte qui brille est pour toi, mais tu peux choisir celle que tu veux.' : 'Bonjour, je suis Pelote ! Je déroule le fil du temps. Chaque ligne est un morceau du monde, et tous avancent ensemble. Touche la carte qui brille !');
   }
   $('#maison').onclick = accueil;
 
@@ -76,13 +82,13 @@
   function posee() { var i = ordre[k], q = etape(); if (!posees[i]) posees[i] = { dit: dire(q.dit, e), choix: dire(q.choix, e), oui: dire(q.oui, e), non: dire(q.non, e) }; return posees[i]; }
   function consigne() { return etape().ailleurs ? 'Et au même moment, ailleurs dans le monde ? Touche au moins deux images.' : etape().choix ? posee().dit : dire(etape().dit, e); }
   function ouvrir(id) {
-    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.FILS[x.fil]);
+    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = petit && Q.liste[id] ? Q.etape(y) : y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.FILS[x.fil]);
     $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); scrollTo(0, 0); dit(consigne(), 'cherche');
   }
   function entrer() { var q = etape(); essais = 0; if (posees[ordre[k]]) return; if (q.ailleurs) { e.vues = {}; e.lue = -1; } if (q.ouvre) e.o[q.ouvre] = 1; if (q.debut) q.debut(e); }
   function points() { var z = $('#points'); z.setAttribute('aria-label', 'Étape ' + Math.min(k + 1, ordre.length) + ' sur ' + ordre.length); z.innerHTML = ordre.map(function (_, i) { return '<i class="' + (i < k ? 'fait' : i === k ? 'ici' : '') + '"></i>'; }).join(''); }
   function scene() {
-    var z = $('#dessin'), a = document.activeElement, f = a && z.contains(a) && a.dataset.g, q = etape(), m; if (q && q.ailleurs || !q && e.vues) { monde(z); return; } if (q && q.photo) { photo(z, q.photo); return; } m = x.lire(e); $('#scene').className = ''; z.innerHTML = '<svg viewBox="0 0 360 300" role="group" aria-label="' + insec(x.titre) + '">' + x.scene(e) + (m ? D.mot(180, 24, insec(m), { s: 15, t: 1 }) : '') + '</svg>'; if (f) { f = z.querySelector('[data-g="' + f + '"]'); if (f) f.focus({ preventScroll: true }); }
+    var z = $('#dessin'), a = document.activeElement, f = a && z.contains(a) && a.dataset.g, q = etape(), m; if (q && q.ailleurs || !q && e.vues) { monde(z); return; } if (q && q.photo) { photo(z, q.photo); return; } m = !x.petit && x.lire(e); $('#scene').className = ''; z.innerHTML = '<svg viewBox="0 0 360 300" role="group" aria-label="' + insec(x.titre) + '">' + x.scene(e) + (m ? D.mot(180, 24, insec(m), { s: 15, t: 1 }) : '') + '</svg>'; if (f) { f = z.querySelector('[data-g="' + f + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
   // une vraie image, avec son auteur et sa licence à côté
   function photo(z, k) { var i = I[k]; $('#scene').className = 'photo'; if (z.dataset.vue === k && z.querySelector('img')) return; z.dataset.vue = k; z.innerHTML = '<figure><img src="images/' + k + '.webp" width="' + i.l + '" height="' + i.h + '" alt="' + i.alt + '"><figcaption><b>' + insec(i.titre) + '</b> <small>' + insec(i.credit) + '</small></figcaption></figure>'; }
@@ -96,7 +102,7 @@
     var z = $('#outils'), q = etape(), a = document.activeElement, ici = a && z.contains(a) ? a.dataset.k || a.textContent : '', i, j, w; z.innerHTML = ''; z.className = ''; if (!q) return;
     if (q.ailleurs) { var vu = Object.keys(e.vues).length; if (vu < 2) { z.innerHTML = '<p class="reste">' + (vu ? 'Encore une, au choix.' : 'Touche deux images, ou les quatre.') + '</p>'; return; } var ok = bouton('Continuer', 'un', function () { if (!verrou) suivre('Et voilà : pendant ce temps, partout, des gens vivaient leur propre histoire.', true); }); ok.id = 'assez'; z.appendChild(ok); return; }
     if (q.pari) { z.className = 'question pari' + (q.pari.length > 3 ? ' beaucoup' : ''); q.pari.forEach(function (t, i) { var b = bouton(t, 'parier', function () { parier(i, b); }); b.dataset.n = i; z.appendChild(b); }); return; }
-    if (q.choix) { z.className = 'question'; var l = posee().choix, o = l.map(function (_, i) { return i; }); for (i = o.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); w = o[i]; o[i] = o[j]; o[j] = w; } o.forEach(function (n) { var b = bouton(l[n], 'reponse', function () { repondre(n, b); }); b.dataset.n = n; z.appendChild(b); }); return; }
+    if (q.choix) { z.className = 'question'; var l = posee().choix, o = l.map(function (_, i) { return i; }); for (i = o.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); w = o[i]; o[i] = o[j]; o[j] = w; } o.forEach(function (n) { var b = bouton(l[n], 'reponse' + (q.duo ? ' image' : ''), function () { repondre(n, b); }); if (q.duo) { b.innerHTML = q.duo[n]; b.setAttribute('aria-label', l[n]); } b.dataset.n = n; z.appendChild(b); }); return; }
     var rang = document.createElement('div'); rang.className = 'rang';
     (x.outils ? x.outils(e) : []).forEach(function (q) {
       if (q.k) {
@@ -113,15 +119,19 @@
   function repondre(n, b) {
     if (verrou) return; var q = posee(); essais++; if (essais === 1 && J && J.resultat && ordre.indexOf(ordre[k]) === k) try { J.resultat(n === 0); } catch (z) { /* sans joueur */ }
     if (n === 0) { b.classList.add('bon'); qsa('#outils .gros').forEach(function (y) { y.disabled = true; }); S.bruit('juste'); suivre(q.oui); return; }
-    b.classList.add('faux'); b.disabled = true; S.bruit('non'); if (ordre.indexOf(ordre[k], k + 1) < 0) { ordre.splice(ordre.length - 1, 0, ordre[k]); points(); } dit(q.non, 'cherche');
+    b.classList.add('faux'); b.disabled = true; S.bruit('non'); if (!x.petit && ordre.indexOf(ordre[k], k + 1) < 0) { ordre.splice(ordre.length - 1, 0, ordre[k]); points(); } dit(q.non, 'cherche');
   }
   function suivre(oui, vite) {
     verrou = true; k++; points(); visage('bravo');
     if (k < ordre.length) { if (vite) avancer(oui); else apres(750, function () { avancer(oui); }); return; }
-    var neuve = !memo.faits[x.id]; memo.faits[x.id] = 1; if (neuve) garder(CLE, memo); outils(); scene(); dit(oui, 'bravo'); apres(Math.max(1800, 900 + oui.length * 75), fin);
+    var m = x.petit ? memo.petits : memo.faits, neuve = !m[x.id]; m[x.id] = 1; if (neuve) garder(CLE, memo); outils(); scene(); dit(oui, 'bravo'); apres(Math.max(1800, 900 + oui.length * 75), fin);
   }
   function avancer(oui) { verrou = false; var revient = !!posees[ordre[k]]; entrer(); tout(); dit(oui + (revient ? ' Reprenons une question. ' : ' ') + consigne(), etape().si ? 'bravo' : 'cherche'); }
   function fin() {
+    if (x.petit) {
+      var id = x.id, apres = conseil(), C = $('#feuille'), b1 = bouton(apres ? 'Continuer' : 'La frise', 'un', function () { if (apres) ouvrir(apres.id); else accueil(); }), b2 = bouton('Encore', '', function () { ouvrir(id); }); C.hidden = false;
+      C.innerHTML = '<div class="carton"><div class="haut">' + D.pelote('bravo') + D.icone(id) + '<h2>Bravo !</h2></div><p class="idee">' + insec(x.petit.idee) + '</p><div class="rang" id="fbs"></div></div>'; b1.id = 'suite'; b2.id = 'encore'; $('#fbs').appendChild(b1); $('#fbs').appendChild(b2); b1.focus({ preventScroll: true }); S.bruit('juste'); dernier = 'Bravo ! ' + x.petit.idee; S.dire(dernier); return;
+    }
     var y = x, i = X.chemin.indexOf(x), suite = X.chemin.slice(i + 1).concat(X.chemin.slice(0, i)).filter(function (q) { return !memo.faits[q.id]; })[0], F = $('#feuille'); F.hidden = false;
     F.innerHTML = '<div class="carton"><div class="haut">' + D.pelote('bravo') + D.icone(x.id) + '<h2>Tu as compris !</h2></div><p class="idee">' + insec(x.idee) + '</p><div class="balance"><p class="gagne"><b>Comment on le sait</b>' + insec(x.sait) + '</p><p class="perd"><b>Et aujourd’hui</b>' + insec(x.reste) + '</p></div><p class="loin" hidden>' + insec(x.loin) + '</p><div class="rang" id="fbs"></div><div class="liens">' + x.liens.map(function (l) { return '<a href="' + l[0] + '">' + insec(l[1]) + '</a>'; }).join('') + '</div></div>';
     var z = $('#fbs'), a = bouton(suite ? 'Continuer' : 'La frise', 'un', function () { if (suite) ouvrir(suite.id); else accueil(); }), b = bouton('Plus loin', '', function () { $('.loin').hidden = false; b.hidden = true; dernier = y.loin; S.dire(y.loin); }), c = bouton('Encore', '', function () { ouvrir(y.id); }), r = bouton('Réécouter', '', function () { S.dire(dernier); }); a.id = 'suite'; b.id = 'plusloin'; c.id = 'encore'; [a, b, c, r].forEach(function (q) { z.appendChild(q); }); a.focus({ preventScroll: true });
@@ -140,6 +150,6 @@
   zone.addEventListener('keydown', function (ev) { var g = ev.target.closest('[data-g]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); toucher(g); } });
 
   window.addEventListener('hashchange', function () { var i = location.hash.slice(1); if (i && (!x || x.id !== i)) ouvrir(i); });
-  window.Frise = { ouvrir: ouvrir, accueil: accueil, conseil: conseil, etat: function () { return { id: x && x.id, k: k, n: ordre.length, i: ordre[k], e: e, verrou: verrou, occupe: occupe, faits: memo.faits, fin: !$('#feuille').hidden }; } };
+  window.Frise = { ouvrir: ouvrir, accueil: accueil, conseil: conseil, etat: function () { return { id: x && x.id, k: k, n: ordre.length, i: ordre[k], e: e, verrou: verrou, occupe: occupe, faits: memo.faits, petit: petit, petits: memo.petits, fin: !$('#feuille').hidden }; } };
   if (X.liste.some(function (q) { return q.id === location.hash.slice(1); })) ouvrir(location.hash.slice(1)); else accueil();
 })();

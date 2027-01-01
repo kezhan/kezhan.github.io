@@ -63,3 +63,9 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; m
 #versAnnees { flex: none; align-self: center; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; padding: 6px 20px; border-radius: 24px; background: #1f2a4d; color: #fff; box-shadow: 0 3px 0 rgba(31, 42, 77, .4); text-decoration: none; text-align: center; line-height: 1.1; } #versAnnees b { font-weight: 800; color: #ffd98a; }
 @media (max-width: 480px) { #versAnnees { font-size: 15px; } }
 @media (max-height: 480px) { #versAnnees { min-height: 44px; font-size: 15px; padding: 3px 16px; } }
+
+/* la marche ★ : deux grands dessins, et les autres cartes en retrait (elles restent ouvertes) */
+#haut2 { flex: none; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; } #etoile { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--papier); border: 3px solid #cdbfa0; font-size: 24px; line-height: 1; color: inherit; } #haut2 #versAnnees { flex: 0 1 auto; min-width: 0; } #etoile[aria-pressed="true"] { background: #ffc93c; border-color: #2c2430; }
+.carte.plustard { opacity: .5; }
+.question .gros.image { flex: 1 0 130px; min-height: calc(clamp(84px, 20vh, 220px) + 18px) !important; padding: 6px; display: grid; place-items: center; } .gros.image svg { display: block; width: 100%; height: clamp(84px, 20vh, 220px); }
+@media (max-width: 480px) { #haut2 #versAnnees { padding: 6px 12px; text-align: center; gap: 0; line-height: 1.15; } }
