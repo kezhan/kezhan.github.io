@@ -153,6 +153,14 @@ async function mission(p, ou, fauter, cap, vues) {
   if (reunis) { var mi = Math.min(reunis[0], reunis[1]), ma = Math.max(reunis[0], reunis[1]), du = mi === ma ? mi > 1 && ma < 7 && 'p-papillon' : mi < 4 && ma > 3 && 'p-panier'; if (du ? !ru || ru.h.slice(-du.length) !== du : ru) souci(ou + ' : ruse attendue pour ' + reunis.join(' et ') + ' : ' + (du || 'aucune') + ', proposée : ' + (ru && ru.h)); }
   if (ru) { p.ruses = p.ruses || {}; p.ruses[ru.h] = ru.t; if (!fauter) souci(ou + ' : une ruse est proposée sans aucune erreur'); }
 }
+// une île se rejoint par le bouton de son étape ; i : son rang dans la liste, ou son nom
+const JEU = require('../defis.js');
+// --etapes=12 : seulement les îles des étapes 1 et 2 (pour jouer les cinq étapes en plusieurs fois, côte à côte)
+const ETAPES = (/--etapes=(\d+)/.exec(process.argv.join(' ')) || [])[1], voulue = function (m) { return !ETAPES || !m.marche || ETAPES.indexOf(m.marche) >= 0; };
+async function ile(p, age, i, ou) {
+  if (typeof i === 'string') i = JEU[age].findIndex(function (m) { return m.id === i; });
+  await toucher(p, '.marche[data-k="' + JEU[age][i].marche + '"]', ou); await pause(60); await toucher(p, '.tuile[data-i="' + i + '"]', ou);
+}
 async function parcours(nav, w, h, age) {
   var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h, vite: !a('lent') }), vues = {};
   function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
@@ -161,12 +169,15 @@ async function parcours(nav, w, h, age) {
     await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(100); await inspecter(p, ou0 + ' œufs'); await cap('oeufs');
     await toucher(p, '.couve[data-r="' + (age === 4 ? 'mousse' : 'prune') + '"]', ou0); await p.locator('#versCarte1').waitFor({ state: 'visible' }); await pause(80); await inspecter(p, ou0 + ' naissance'); await cap('naissance');
     await toucher(p, '#versCarte1', ou0); await pause(100); await inspecter(p, ou0 + ' carte'); await cap('carte');
-    var nb = await p.locator('#missions .tuile').count();
-    for (var i = 0; i < nb; i++) {
+    var nb = JEU[age].length, vus = 0;
+    for (var k of age === 4 ? [0] : [1, 2, 3, 4, 5]) { await toucher(p, '.marche[data-k="' + k + '"]', ou0); await pause(60); await inspecter(p, ou0 + ' étape ' + k); await cap('etape' + k); vus += await p.locator('#missions .tuile').count(); }
+    if (vus !== nb) souci(ou0 + ' : ' + vus + ' îles sur ' + nb);
+    var aJouer = JEU[age].map(function (m, i) { return i; }).filter(function (i) { return voulue(JEU[age][i]); }), premiere = aJouer[0]; nb = aJouer.length;
+    for (var i of aJouer) {
       var ou = ou0 + ' mission ' + (i + 1);
-      await toucher(p, '.tuile[data-i="' + i + '"]', ou);
+      await ile(p, age, i, ou);
       await mission(p, ou, true, (function (i) { return function (n) { return cap('m' + (i + 1) + '-' + n); }; })(i), vues);
-      if (i === 1 || i === nb - 1) await cap('fin' + (i + 1));
+      if (i === premiere + 1 || i === aJouer[nb - 1]) await cap('fin' + (i + 1));
       if (!(await p.locator('#paquet').isVisible())) souci(ou + ' : pas de paquet de cartes offert');
       await toucher(p, '#versCarte2', ou); await pause(70);
     }
@@ -180,14 +191,15 @@ async function parcours(nav, w, h, age) {
     var adr = Object.keys(p.ruses || {}); if (!adr.length && age === 7) souci(ou0 + ' : aucune ruse proposée après les erreurs');
     for (var ad of adr) {
       var q = await p.context().newPage(), m = /calcul=(\d+)([pmx])(\d+)/.exec(ad); await q.goto(new URL(ad, URL_JEU).href); await q.waitForSelector('#page button'); var tx = (await q.locator('body').textContent()).replace(/\u00a0/g, ' ');
-      if (!(await q.locator('#maison').isVisible()) || m && (tx.indexOf(m[1]) < 0 || p.ruses[ad].replace(/\u00a0/g, ' ') !== 'Une ruse pour ' + m[1] + { p: ' + ', m: ' − ', x: ' × ' }[m[2]] + m[3])) souci(ou0 + ' : la ruse ne va pas avec le calcul (' + p.ruses[ad] + ', ' + ad + ')');
+      if (!(await q.locator('#maison').isVisible()) || m && (tx.indexOf(m[1]) < 0 && !(function (r) { return r && !r.image; })(require('../../jeu-tables/ruses.js').sert(ad.split('#')[1], +m[1], { p: '+', m: '−', x: '×' }[m[2]], +m[3])) || p.ruses[ad].replace(/\u00a0/g, ' ') !== 'Une ruse pour ' + m[1] + { p: ' + ', m: ' − ', x: ' × ' }[m[2]] + m[3])) souci(ou0 + ' : la ruse ne va pas avec le calcul (' + p.ruses[ad] + ', ' + ad + ')');
       if (await q.locator('#retour').getAttribute('href') !== '../jeu-calcul/') souci(ou0 + ' : la ruse ne ramène pas au jeu'); await q.close();
     }
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('course-dragons-1')); });
     if (Object.keys(mem[age].faits).length !== nb) souci(ou0 + ' : sauvegarde incomplète');
     await p.reload(); await pause(150); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(100);
-    if (await p.locator('.tuile.faite').count() !== nb) souci(ou0 + ' : étoiles perdues au rechargement');
-    await toucher(p, '.tuile[data-i="0"]', ou0); await mission(p, ou0 + ' rejouée', false);
+    vus = 0; for (k of age === 4 ? [0] : [1, 2, 3, 4, 5]) { await toucher(p, '.marche[data-k="' + k + '"]', ou0); await pause(60); vus += await p.locator('.tuile.faite').count(); }
+    if (vus !== nb || await p.locator('.marche.faite').count() !== (age === 4 ? 1 : ETAPES ? ETAPES.length : 5)) souci(ou0 + ' : étoiles perdues au rechargement');
+    await ile(p, age, premiere, ou0); await mission(p, ou0 + ' rejouée', false);
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
     var paquets = await p.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a)).paquets; }, age); if (paquets !== nb) souci(ou0 + ' : ' + paquets + ' paquets pour ' + nb + ' missions');
   } catch (e) { if (!/bloqué/.test(e.message)) souci(ou0 + ' : ' + e.message); await cap('ECHEC'); }
@@ -196,7 +208,7 @@ async function parcours(nav, w, h, age) {
 
 /* ───────────── épreuves, à vitesse réelle ───────────── */
 function plein(age, sauf) { return { avant: function (o) { if (localStorage.getItem('course-dragons-1')) return; var f = {}; o.ids.forEach(function (k) { f[k] = 3; }); var m = {}; m[o.age] = { robe: 'azur', faits: f, metres: 100, record: [] }; localStorage.setItem('course-dragons-1', JSON.stringify(m)); }, arg: { age: age, ids: require('../defis.js')[age].map(function (m) { return m.id; }) } }; }
-async function entrer(nav, age, i, o) { var p = await ouvrir(nav, Object.assign(plein(age), o || {})); await toucher(p, '.age[data-age="' + age + '"]', 'entrée'); await toucher(p, '.tuile[data-i="' + i + '"]', 'entrée'); await pause(200); return p; }
+async function entrer(nav, age, i, o) { var p = await ouvrir(nav, Object.assign(plein(age), o || {})); await toucher(p, '.age[data-age="' + age + '"]', 'entrée'); await ile(p, age, i, 'entrée'); await pause(200); return p; }
 var EPREUVES = {
   doigts: async function (nav) {
     var p = await entrer(nav, 4, 0), e = await etat(p), n = e.z.pre, b = await p.locator('.zone[data-z="pre"] .jeton').first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
@@ -204,7 +216,7 @@ var EPREUVES = {
     e = await etat(p); if (e.z.nid !== 1) souci('double toucher : ' + e.z.nid + ' œufs partis au lieu d’un');
     // deux doigts posés ensemble : un seul œuf bouge ; et le jeu continue ensuite
     p = (await fermer(p, 'double toucher'), await entrer(nav, 4, 9)); // le grand vol, puis une mission simple
-    await toucher(p, '#maison', 'deux doigts'); await toucher(p, '.tuile[data-i="5"]', 'deux doigts'); await pause(250);
+    await toucher(p, '#maison', 'deux doigts'); await ile(p, 4, 5, 'deux doigts'); await pause(250);
     var c = await p.context().newCDPSession(p), r = await p.locator('.zone[data-z="x"]').boundingBox(), s = await p.locator('.zone[data-z="y"]').boundingBox();
     function pt(z, id, d) { return { x: z.x + z.width / 2 + (d || 0), y: z.y + z.height / 2, id: id }; }
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(r, 1), pt(s, 2)] });
@@ -220,7 +232,7 @@ var EPREUVES = {
     await mission(p, 'après les doigts', false); await fermer(p, 'deux doigts');
   },
   reponse: async function (nav) {
-    var p = await entrer(nav, 7, 10), e, k; await pause(200);   // double toucher sur OK puis sur Continuer
+    var p = await entrer(nav, 7, 'vol'), e, k; await pause(200);   // double toucher sur OK puis sur Continuer
     for (k = 0; k < 12; k++) { e = await etat(p); if (e.pas.t === 'clavier' && e.ip === e.nb - 1) break; await etape(p, e, 'double OK', false); await attendre(p, function (x) { return !x.verrou || x.attend; }, 'double OK', 'bloqué'); if ((await etat(p)).attend) { await toucher(p, '#suite', 'double OK'); await pause(320); } }
     await pause(320);   // la question vient d'arriver : le jeu n'écoute rien pendant 260 ms (garde contre le double toucher), un robot irait plus vite que lui
     e = await etat(p); for (var c of String(e.pas.bon)) await toucher(p, '#clavier [data-t="' + c + '"]', 'double OK');
@@ -236,7 +248,7 @@ var EPREUVES = {
     if (await p.locator('#retour').getAttribute('href') !== '../jeux/') souci('lien retour changé'); await fermer(p, 'réponses');
   },
   droite: async function (nav) {   // glisser le dragon sur la droite, trembler, dépasser les bouts ; tourner l'écran en plein défi
-    var p = await entrer(nav, 7, 5), e = await etat(p), r = await p.locator('.regle').boundingBox();
+    var p = await entrer(nav, 7, 'reculer'), e = await etat(p), r = await p.locator('.regle').boundingBox();
     await p.mouse.move(r.x + r.width * 0.6, r.y + r.height * 0.6); await p.mouse.down(); await p.mouse.move(r.x - 80, r.y + 20, { steps: 6 }); await p.mouse.up();
     e = await etat(p); if (e.position !== 3) souci('droite : le dragon devrait buter à 3, il est à ' + e.position);
     await p.setViewportSize({ width: 820, height: 1180 }); await pause(400); await inspecter(p, 'écran tourné 820×1180');

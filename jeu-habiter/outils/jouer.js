@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-habiter/outils/jouer.js [LxH] [etoile : la marche ★] [--captures=DOSSIER] [--seul=id,id] : un robot joue les seize situations avec de vrais gestes (glisser, toucher puis toucher), se trompe exprès, et regarde chaque écran.
+// node jeu-habiter/outils/jouer.js [LxH] [etoile : la marche ★] [--captures=DOSSIER] [--seul=id,id] : un robot joue les dix-sept situations avec de vrais gestes (glisser, toucher puis toucher), se trompe exprès, et regarde chaque écran.
 // Puis, sans taille donnée : temps réel, son, clavier, mémoire abîmée ou refusée, points du joueur. Donner une taille par commande pour rester sous la minute.
 'use strict';
 const path = require('path'), C = require('../../outils-jeux/tous.js'), V = require('../situations.js'), S = require('./solution.js'), arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3), D = arg('captures'), SEUL = arg('seul'), Q = process.argv.find(a => /^\d+x\d+$/.test(a)), NB = V.liste.length; let n = 0, ko = 0;

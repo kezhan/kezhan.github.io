@@ -1,4 +1,4 @@
-/* Le village qui décide : cinq lieux et quinze situations. Tout y est inventé, sauf les petites histoires, sourcées dans outils-jeux/sources.md.
+/* Le village qui décide : cinq lieux et seize situations. Tout y est inventé, sauf les petites histoires, sourcées dans outils-jeux/sources.md.
  * Une situation : { id, lieu (0 à 4 ; 5 : toute la carte), niv (jamais affiché), titre, ico, init(n), scene(e), etapes, retenir, cartes: [[question, réponse]], methode, maison, jeux }
  *   poser(e, pièce, endroit, Z) : ce que fait une pièce posée ; elle rend un conseil si ce n'est pas là (la pièce revient, rien n'est perdu). toucher : { partie: f }. outils(e) : les boutons.
  *   une étape : { dit, pari } (on dit ce qu'on croit, sans note), { dit, ouvre, si, oui } (on agit), ou { dit, choix, oui, non } (la première réponse est la bonne ; elles sont mélangées à l'écran). aussi : ce que la voix ajoute. */
@@ -229,6 +229,49 @@
     cartes: [['Qui a étudié ce piège ?', 'Condorcet, un mathématicien français, y a consacré tout un livre en 1785. Il a même trouvé pire : parfois, chaque choix est battu par un autre, comme à pierre, feuille, ciseaux.'], ['Et pour élire le président, en France ?', 'On vote en deux tours. Si personne n’a plus de la moitié des voix au premier, les deux premiers se retrouvent au second.'], ['Pourquoi la forêt gagnait-elle tous ses duels ?', 'Presque personne ne la mettait en premier, mais presque tous la mettaient en deuxième. Elle plaît un peu à tout le monde.']],
     methode: 'Devant un résultat, demande toujours : comment a-t-on compté ?', maison: 'Chacun range trois desserts, du préféré au moins aimé. Comptez des trois façons.', jeux: [['jeu-frise', 'Un vote de 1789'], ['jeu-foire', 'Des données et du hasard']] });
 
+  /* le grand pré : cinq envies, six carrés, douze pièces. Trois plans contentent tout le monde (verifier.js les compte) */
+  function manege() { return e0(0, 16, 20, 4) + r(-17, 8, 34, 7, 2, '#7657c4', S2) + t('M-12 8V-6M0 8V-6M12 8V-6', 2.600, '#8a5a30') + p('M-20-5L0-20L20-5Z', '#e8607a', S2) + p('M-7-5L0-20L7-5Z', '#fff'); }
+  function e0(X, Y, l, h) { return el(X, Y, l, h, 'rgba(30,20,60,.18)'); }
+  function potager() { return r(-20, -3, 40, 17, 4, '#9a6236', S2) + [-12, 0, 12].map(function (X) { return t('M' + X + ' 6V-6', 2.400, '#3f9150') + p('M' + X + '-4Q' + (X - 8) + '-6 ' + (X - 6) + '-13Q' + X + '-12 ' + X + '-4Q' + X + '-12 ' + (X + 6) + '-13Q' + (X + 8) + '-6 ' + X + '-4Z', '#5fae57', S2); }).join(''); }
+  function banc() { return t('M-14 4V15M14 4V15', 3.400) + r(-19, 1, 38, 6, 2, 'url(#vBois)', S2) + r(-19, -12, 38, 7, 2, 'url(#vBois)', S2) + t('M-12-5V1M12-5V1', 3); }
+  function mare() { return el(0, 5, 20, 11, 'url(#vEau)', S2) + el(-7, 4, 5, 2.600, '#5fae57', S2) + t('M12 2V-15M17 4V-9', 2.600, '#3f9150') + el(12, -13, 2.400, 5, '#94602f', S2); }
+  var PROJETS = [['Le terrain de ballon', 5, 3, D.O.ballon], ['Le potager', 3, 2, potager], ['Les bancs', 2, 1, banc], ['La mare', 4, 2, mare], ['Le manège', 6, 3, manege]], ENVIES = [['lapin', 0, 3], ['poule', 1, 2], ['ours', 2, 4], ['grenouille', 1, 3], ['loup', 0, 4]], BOURSE = 12, CARRES = 6;
+  V.PROJETS = PROJETS; V.ENVIES = ENVIES; V.BOURSE = BOURSE; V.CARRES = CARRES;
+  V.prix = function (l) { return P.somme(l.map(function (i) { return PROJETS[i][1]; })); }; V.carres = function (l) { return P.somme(l.map(function (i) { return PROJETS[i][2]; })); };
+  V.contents = function (l) { return ENVIES.map(function (q) { return l.indexOf(q[1]) >= 0 || l.indexOf(q[2]) >= 0; }); };
+  var AVIS = trieur({ carte: { x: 180, y: 76, l: 270, h: 92, max: 20, t: 17 }, fond: function () { return D.dehors(150); },
+    endroits: [{ nom: 'On peut vérifier', x: 14, y: 156, l: 160, h: 128, ty: 24, t: 17, f: '#dcecfb', dy: 12, dessin: function () { return c(-4, -4, 17, '#fff', S3) + t('M9 9L22 22', 6) + t('M-11-4l5 6 9-12', 3.400, '#2c9a55'); } }, { nom: 'C’est un avis', x: 186, y: 156, l: 160, h: 128, ty: 24, t: 17, f: '#fff0c9', dy: 12, dessin: ico('parole', 1.800) }],
+    cartes: [['Le terrain de ballon coûte 5 pièces.', 0, 'Un prix se lit sur un devis : tout le monde trouvera le même.', 'lapin'], ['Un potager, c’est plus beau qu’un manège.', 1, 'Peut-on mesurer « plus beau » ? Un autre peut trouver le contraire.', 'poule'], ['Le pré fait six carrés.', 0, 'Il suffit de les compter. Chacun trouvera six.', 'ours'], ['Il y a déjà une mare au village d’à côté.', 0, 'On peut aller voir si c’est vrai.', 'grenouille'], ['Les bancs, personne n’aime ça.', 1, 'Personne ? Loup parle surtout pour lui.', 'loup'], ['On devrait penser aux plus vieux d’abord.', 1, '« On devrait » : c’est une idée à discuter, avec des raisons.', 'souris']] });
+  L.push({ id: 'pre', lieu: 2, niv: 10.5, titre: 'Le grand pré', ico: function () { return a(-15, -12, D.O.ballon(), 0.800) + a(17, -10, manege(), 0.800) + a(0, 18, potager(), 0.900); },
+    init: function (n) { var e = AVIS.init(n); e.pre = []; return e; },
+    scene: function (e) {
+      if (e.o.trier && !e.o.plan) return AVIS.dessin(e);
+      var s = D.dehors(104), ok = V.contents(e.pre), X0 = 18, fige = e.o.plan !== 1;
+      s += ENVIES.map(function (q, i) { var X = 38 + i * 71; return r(X - 33, 5, 66, 92, 14, ok[i] ? '#d3f3d6' : '#fffaf0', S2) + a(X, 34, D.tete(q[0], ok[i] ? 'bravo' : 'content', 0.420)) + a(X - 15, 78, PROJETS[q[1]][3](), 0.620) + a(X + 15, 78, PROJETS[q[2]][3](), 0.620) + (ok[i] ? D.coche(X + 24, 14, 1, 9) : ''); }).join('');
+      s += D.zone('pre', 'Le pré', 10, 104, 340, 92, r(10, 104, 340, 92, 14, '#8ccb68', S3) + [0, 1, 2, 3, 4, 5].map(function (i) { return r(X0 + i * 54 + 2, 112, 50, 50, 8, '#a8dc78', ' stroke="#fff" stroke-width="2" stroke-dasharray="5 5"'); }).join(''));
+      s += a(36, 179, D.piecette(0.900)) + x(64, 185, 17, BOURSE - V.prix(e.pre));
+      var x0 = X0; s += e.pre.map(function (i) { var q = PROJETS[i], l = q[2] * 54, X = x0 + l / 2, d = r(-l / 2 + 3, -24, l - 6, 48, 9, '#fffaf0', S2) + a(0, 0, q[3](), 1.050); x0 += l; return fige ? a(X, 137, d) : D.piece('p' + i, q[0], X, 137, d, l - 4, 50); }).join('');
+      if (fige) return s;
+      s += D.zone('res', 'Les projets', 4, 204, 352, 94, r(4, 204, 352, 94, 14, 'rgba(255,250,236,.94)', S2));
+      return s + PROJETS.map(function (q, i) { var X = 38 + i * 70.500, k, m = ''; if (e.pre.indexOf(i) >= 0) return ''; for (k = 0; k < q[2]; k++) m += r(-q[2] * 6.500 + k * 13, 29, 11, 11, 2, '#a8dc78', S2); return D.piece('p' + i, q[0], X, 250, r(-32, -42, 64, 86, 11, '#fff', S2) + a(0, -19, q[3](), 1) + a(-9, 15, D.piecette(0.720)) + x(11, 21, 17, q[1]) + m, 64, 86); }).join('');
+    },
+    poser: function (e, q, z, Z) {
+      if (e.o.trier && !e.o.plan) return AVIS.poser(e, q, z, Z);
+      var i = +q.slice(1), k = e.pre.indexOf(i); if (z === 'res') { if (k >= 0) { e.pre.splice(k, 1); Z.bruit('enleve'); } return; } if (k >= 0) return;
+      if (V.prix(e.pre) + PROJETS[i][1] > BOURSE) return 'Le village n’a que 12 pièces. Retire un projet du pré, ou prends-en un moins cher.';
+      if (V.carres(e.pre) + PROJETS[i][2] > CARRES) return 'Il n’y a plus assez de carrés. Retire un projet du pré.';
+      e.pre.push(i); Z.bruit('pose');
+    },
+    etapes: [{ dit: 'Le village a un grand pré vide, et cinq habitants ont des envies différentes. Peut-on les contenter tous ?', pari: ['Oui, en cherchant bien', 'Non, il faut choisir un camp'] },
+      AVIS.etape('À la réunion, chacun parle. Ce qu’il dit, peut-on le vérifier, ou est-ce un avis ?', 'Un fait se vérifie, un avis se discute. Les deux sont utiles, mais on ne les mélange pas.'),
+      { dit: 'Fais un plan : 12 pièces, 6 carrés. Chacun est content s’il a au moins une de ses deux envies.', debut: function (e) { e.o.plan = 1; }, si: function (e) { return V.contents(e.pre).every(Boolean); }, oui: 'Tous les cinq ont quelque chose ! Il existe trois plans qui marchent : tu en as trouvé un.', aussi: function () { return 'Sous chaque projet : son prix, et le nombre de carrés qu’il prend.'; } },
+      { dit: 'Ours défend les bancs devant tout le village. Quelle raison peut convaincre les autres ?', debut: function (e) { e.o.plan = 2; }, choix: ['Chacun pourra s’y reposer, même les plus vieux', 'J’en ai envie depuis très longtemps', 'Mon cousin en a dans son village'], oui: 'Oui ! Cette raison parle de tous, pas seulement d’Ours. C’est l’intérêt général.', non: 'Cette raison ne parle que d’Ours. Que gagnent les autres ?' },
+      { dit: 'La mairie a deux plans possibles. Quand doit-elle écouter les habitants ?', choix: ['Avant le vote, pour pouvoir changer le plan', 'Après le vote, pour expliquer le plan', 'Pendant les travaux, pour voir le plan'], oui: 'Oui. Un avis ne sert que si le plan peut encore changer.', non: 'À ce moment-là, le plan est déjà choisi. Leur avis peut-il encore compter ?' },
+      { dit: 'Deux idées s’opposent. Laquelle défendrais-tu, et avec quelle raison ?', pari: ['Un plan qui plaît un peu à tout le monde', 'Un plan qui plaît beaucoup au plus grand nombre'] }],
+    retenir: 'Un compromis : chacun renonce à une envie, pour que tous y gagnent quelque chose.',
+    cartes: [['D’où vient le mot « compromis » ?', 'Du latin « compromittere » : promettre ensemble. Deux personnes fâchées promettaient d’accepter la décision d’une troisième.'], ['Dans une vraie commune, qui décide ?', 'Les élus du conseil municipal. Avant un projet, ils peuvent réunir les habitants pour en parler : c’est une concertation. La décision finale reste aux élus.'], ['Et si je ne suis pas d’accord avec toi ?', 'Alors dis ta raison, puis redis la mienne avec tes mots. Si je réponds « oui, c’est bien cela », nous pouvons vraiment discuter.']],
+    methode: 'Pour défendre une idée, donne une raison qui compte aussi pour les autres.', maison: 'Choisissez une sortie en famille. Chacun dit deux envies, puis cherchez ce qui contente tout le monde.', jeux: [['jeu-philo', 'Donner ses raisons'], ['jeu-gazette', 'Un fait ou un avis ?']] });
+
   /* ════════ 4. PARTAGER ════════ */
   var DONS = [['ours', 8], ['lapin', 4], ['canard', 3], ['souris', 1]], PRIX = 10;
   V.DONS = DONS; V.PRIX = PRIX;
@@ -333,6 +376,6 @@
     cartes: [['Pourquoi est-ce plus facile à retenir ainsi ?', 'Dix idées en vrac, c’est beaucoup. Cinq lieux avec deux idées chacun, c’est simple : on retrouve le lieu, et l’idée revient.']],
     methode: 'Pour apprendre une leçon : trouve d’abord ses trois à cinq grandes idées, puis range les détails dessous.', maison: 'Raconte ta journée en quatre grands moments. Dessine-les et montre-les à quelqu’un.', jeux: [['univers', 'La grande carte des savoirs'], ['jeu-notions', 'Une idée qui grandit']] });
 
-  V.QUI = QUI; V.trieurs = { BONNE: BONNE, QUI: QUI, SYMB: SYMB, CROIRE: CROIRE, CARTE: CARTE }; V.ETAPES = ETAPES; V.CHOSES = CHOSES; V.DROITS = DROITS; V.un = function (id) { return L.filter(function (q) { return q.id === id; })[0]; };
+  V.QUI = QUI; V.trieurs = { BONNE: BONNE, QUI: QUI, SYMB: SYMB, CROIRE: CROIRE, CARTE: CARTE, AVIS: AVIS }; V.ETAPES = ETAPES; V.CHOSES = CHOSES; V.DROITS = DROITS; V.un = function (id) { return L.filter(function (q) { return q.id === id; })[0]; };
   R.Village = V; if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);
