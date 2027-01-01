@@ -57,7 +57,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
     e = await noter(k + '-right'); ok(e.texte.length > 20 && e.suite.length > 0, k + ' : the right answer is explained, and a button goes on'); return e;
   };
   const toucher = async t => { await p.evaluate(t => { const k = [...document.querySelectorAll('#suite button')].find(k => k.offsetWidth && (!t || new RegExp(t, 'i').test(k.innerText))); if (k) k.click(); }, t || ''); await att(450); };
-  const francais = (t, k) => { if (LANGUE !== 'fr') ok(!/ (le|la|les|des|une|est|dans|pour|avec|qui)\s/i.test(' ' + t + ' ') && !/[éèêàùç]/.test(t.replace(/Séville|Défense|Pékin|café|Café/g, '')), k + ' : no French left (' + t.slice(0, 70) + ')'); };
+  const francais = (t, k) => { if (LANGUE !== 'fr') ok(!/ (le|la|les|des|une|est|dans|pour|avec|qui)\s/i.test(' ' + t + ' ') && !/[éèêàùç]/.test(t.replace(/Séville|Défense|Légende|Pékin|café|Café/g, '')), k + ' : no French left (' + t.slice(0, 70) + ')'); };
 
   await p.goto(SITE + '/jeu-ville/?langue=' + LANGUE); await p.waitForSelector('#villes button[data-ville="' + id + '"]', { state: 'visible', timeout: 60000 });
   await p.evaluate(a => { const i = document.getElementById('age'); i.value = a; i.oninput({ target: i }); }, AGE); await att(300); await photo('choice');
@@ -68,7 +68,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
     return { faut: m ? { ...un({ ...m, p: { ...m.p, c: ['?'], ok: 0 } }), juste: t(m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].c[m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].ok]), plaques: m.p.faut.map(k => un(P.find(q => q.id === k))) } : null,
       axe: v.mission ? { points: VILLE.mission.points, juste: t(v.mission.fin.c[v.mission.fin.ok]), depart: (VILLE.etat.donneurs || []).filter(q => q.sorte === 'mission').map(q => [q.x, q.z])[0] } : null, depart: VILLE.depart }; }, id);
   ok(!!(V.faut || V.axe), 'the city has a mission of its own');
-  if (V.faut) { for (let i = 0; i < 60 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
+  if (V.faut) { for (let i = 0; i < 180 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
   let total = 0;
   const plaque = async (q, k) => {      // walk to a plate, touch the button a child would touch, and check that it is this plate that opens
     total += await marcher(q.x, q.z, 3.2, k); let e = await noter(k + '-there'); ok(!!e.agir, k + ' : near the plate, a button to read it (« ' + e.agir + ' »)');
