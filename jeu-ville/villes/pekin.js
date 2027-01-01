@@ -23,8 +23,8 @@ export default {
     hutong: { ou: [39.91086, 116.39849], t: 'Les hutongs', q: 'À Pékin, un hutong, c’est…', c: ['Une ruelle entre des maisons basses', 'Un gâteau à la vapeur', 'Un chapeau d’hiver'], ok: 0, r: 'Une ruelle étroite. Les maisons y sont rangées autour d’une cour carrée : on les appelle siheyuan, « la cour entourée des quatre côtés ». Dans le jeu, les maisons des ruelles sont imaginées : la carte n’en donne que le contour.' }
   },
   // what this city teaches best: north and south, the straight line of the palace and its two like sides, three first characters. The mission needs the compass: no arrow is drawn
-  mission: { qui: 'alkhwarizmi', nom: 'Al-Khwarizmi', fait: 'pekin-axe', depart: [39.91374, 116.39638],
-    dit: 'Au milieu du palais passe une ligne droite, du sud au nord. Les grandes portes et les grandes salles sont toutes dessus. Allons la voir ! Pas de flèche : regarde la boussole, autour de la carte ronde. D’abord vers l’ouest : tourne-toi jusqu’à voir le O en haut, puis marche tout droit, par la porte rouge.', oui: 'Je pars vers l’ouest',
+  mission: { qui: 'alkhwarizmi', nom: 'Al-Khwarizmi', fait: 'pekin-axe', depart: [39.91367, 116.3964],
+    dit: 'Au milieu du palais passe une ligne droite, du sud au nord. Allons la voir ! Pas de flèche : regarde la boussole, autour de la carte ronde. D’abord vers l’ouest : tourne-toi jusqu’à voir le O en haut, puis marche tout droit, par la porte rouge.', oui: 'Je pars vers l’ouest',
     etapes: [
       { ou: [39.91372, 116.39479], r: 14, titre: 'Vers l’ouest : le O en haut de la boussole', faux: 'Pas par là ! L’ouest : tourne-toi jusqu’à voir le O en haut de la boussole.', la: 'Oui, c’est bien l’ouest ! Tu as passé la porte de l’est. Continue vers l’ouest, tout droit, jusqu’à la très grande cour.' },
       { ou: [39.91342, 116.39093], r: 16, titre: 'Vers l’ouest : le O en haut de la boussole', faux: 'Pas par là ! L’ouest : tourne-toi jusqu’à voir le O en haut de la boussole.', la: 'Te voilà sur la ligne du milieu. Maintenant vers le nord, 北 : tourne-toi jusqu’à voir le N en haut, et passe la grande porte.' },

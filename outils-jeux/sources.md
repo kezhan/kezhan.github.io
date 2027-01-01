@@ -4266,6 +4266,22 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Le drapeau** : dessiné par nous d’après la règle de construction du drapeau (une grande étoile et quatre petites tournées vers elle), **de mémoire** : la règle n’a pas été relue sur une page. À vérifier, ou à remplacer par celui de `jeu-pays/drapeaux.js`.
 - **Les boutiques** : la carte n’en donne que 25 dans ce quartier, et 8 trouvent un mur où s’ouvrir (six restaurants, un café, un magasin de vêtements). C’est peu : le palais n’a pas de boutiques, et les ruelles en ont peu sur la carte. Les autres lieux (école de musique, bibliothèque…) sont imaginés, comme à Paris, sauf deux.
 
+### Pékin : la mission de la boussole (`jeu-ville/villes/pekin.js`, `mission`), 1er janvier 2027
+
+Pages lues en entier cette fois (outil de lecture), et non en extraits.
+
+| Ce que dit le jeu | Ce que dit la source | Source |
+|---|---|---|
+| Une ligne droite passe au milieu, du sud au nord ; les deux côtés sont pareils (symétrie) | « Beijing Central Axis runs from north to south through the heart of historical Beijing » ; « symmetry and balance in the urban layout » ; la Cité interdite est citée parmi ses éléments | [UNESCO, liste du patrimoine mondial, n° 1714](https://whc.unesco.org/en/list/1714/) |
+| Pékin s’écrit 北京, « la capitale du nord » ; 南京, Nankin, « la capitale du sud » | « Běijīng, which means “The Northern Capital” » ; « Nanjing (“The Southern Capital”) » ; « written 北京 » ; « written 南京 » | [Simple Wikipedia, Beijing](https://simple.wikipedia.org/wiki/Beijing), [Nanjing](https://simple.wikipedia.org/wiki/Nanjing) |
+| 北, « bei », le nord ; 南, « nan », le sud | « north; northern » avec l’exemple 北京, Běijīng ; « south; southern » | [Wiktionary 北](https://en.wiktionary.org/wiki/%E5%8C%97), [南](https://en.wiktionary.org/wiki/%E5%8D%97) |
+| 门, « men », une porte | lu dans le nom 天安门, Tian’anmen, « porte de la Paix céleste » (ligne plus haut) ; Wiktionary dit seulement que 门 est la forme simple de 門. **Le sens « porte » n’a pas été relu dans un dictionnaire.** | — |
+| La plus grande salle, en haut des marches | déjà plus haut : salle de l’Harmonie suprême | — |
+
+- Les prononciations sont écrites sans les tons (« bei », « nan », « men »), pour des enfants.
+- **Dans le jeu et pas dans une source** : l’endroit exact des étapes (la porte de l’est, la cour, la porte, la terrasse) vient de la carte ; « les mêmes toits à gauche et à droite » se voit dans la ville dessinée d’après la carte.
+- Le personnage qui donne la mission (Al-Khwarizmi) est un des savants du site : le jeu ne dit rien de vrai sur lui ici.
+
 ## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
 
 - The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
