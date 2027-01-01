@@ -97,7 +97,7 @@ function metre([u1, v1, u2, v2, total], large, fond) {
   x.fillStyle = '#ffd23c'; x.fillRect(0, 0, t.width, H); x.fillStyle = x.strokeStyle = '#2b2a22'; x.textBaseline = 'alphabetic'; x.lineWidth = H * .05;
   for (let c = 0; c <= l * (petit ? 10 : 2) + .01; c++) { const d = c / (petit ? 10 : 2), plein = Math.abs(d - Math.round(d)) < .001, X = Math.min(t.width - x.lineWidth / 2, Math.max(x.lineWidth / 2, d * px)); x.beginPath(); x.moveTo(X, 0); x.lineTo(X, H * (plein ? .34 : .18)); x.stroke(); }
   x.font = `800 ${Math.round(H * .5)}px "Baloo 2", sans-serif`; const wf = x.measureText(fin).width; x.textAlign = 'right'; if (wf < t.width * .94) x.fillText(fin, t.width - H * .1, H * .88);
-  x.textAlign = 'center'; for (let d = pas; d < l; d += pas) { const w = x.measureText(d).width; if (d * px + w / 2 < t.width - wf - H * .9) x.fillText(d, d * px, H * .88); }
+  x.textAlign = 'center'; if (!/cm/.test(fin)) for (let d = pas; d < l; d += pas) { const w = x.measureText(d).width; if (d * px + w / 2 < t.width - wf - H * .9) x.fillText(d, d * px, H * .88); }
   const c = texture(t); jette.push(c); return colle(c, (u1 + u2) / 2, (v1 + v2) / 2, l, e, Math.atan2(v2 - v1, u2 - u1), 9, {}, fond);
 }
 // les empreintes : un creux sombre bordé de boue claire, assez plein pour cacher ce qu'il y a dessous ; l'avant vers la droite. Le caïman laisse aussi la trace de sa queue.
