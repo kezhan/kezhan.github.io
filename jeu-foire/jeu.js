@@ -27,8 +27,9 @@
     var n = null, l = X.liste.filter(function (x) { return !memo.faits[x.id]; }); try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } if (n === null || n === undefined) return l[0] || null;
     return l.filter(function (x) { return x.niv >= n - 2; }).sort(function (a, b) { return a.niv - b.niv; })[0] || l[l.length - 1] || null;
   }
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'maths');      // the common style: letters, sizes and paper follow the age
   function accueil() {
-    quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La foire aux mille lancers'; $('#points').innerHTML = '';
+    quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La foire aux mille lancers'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('#accueil').innerHTML = D.enseigne() + X.ST.map(function (nom, i) { return '<div class="etage" style="--ton:' + D.TONS[i] + ';--i:' + i + '"><h2>' + nom + '</h2><div class="cartes">' + X.liste.filter(function (x) { return x.st === i; }).map(function (x) { return '<button type="button" class="carte' + (x === ici ? ' ici' : '') + (memo.faits[x.id] ? ' faite' : '') + '" data-va="' + x.id + '">' + D.icone(x.id) + '<b>' + insec(x.titre) + '</b>' + (memo.faits[x.id] ? '<span class="etoile" role="img" aria-label="Réussie"></span>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
     qsa('[data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; }); scrollTo(0, 0);
@@ -53,7 +54,7 @@
   function posee() { var i = ordre[k], q = etape(); if (!posees[i]) posees[i] = { dit: dire(q.dit, e), choix: dire(q.choix, e), oui: dire(q.oui, e), non: dire(q.non, e) }; return posees[i]; }
   function consigne() { return etape().choix ? posee().dit : dire(etape().dit, e); }
   function ouvrir(id) {
-    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); x = y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[x.st]);
+    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); x = y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'cahier e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[x.st]);
     $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); scrollTo(0, 0); dit(consigne(), etape().si ? 'content' : 'cherche');
   }
   function entrer() { var q = etape(); essais = 0; if (posees[ordre[k]]) return; if (q.ouvre) e.o[q.ouvre] = 1; if (q.debut) q.debut(e); }
@@ -61,7 +62,7 @@
   function scene() {
     var z = $('#scene'), a = document.activeElement, f = a && z.contains(a) && a.dataset.g; z.innerHTML = '<svg viewBox="0 0 360 300" role="group" aria-label="' + insec(x.titre) + '">' + x.scene(e) + '</svg>'; if (f) { f = z.querySelector('[data-g="' + f + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
-  function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
+  function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'c-bouton gros ' + (/\bun\b/.test(cl || '') ? '' : 'second ') + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
   function outils() {
     var z = $('#outils'), q = etape(), a = document.activeElement, ici = a && z.contains(a) ? a.dataset.k || a.textContent : '', i, j, w; z.innerHTML = ''; z.className = ''; if (!q) return;
     if (q.pari) { z.className = 'question pari' + (q.pari.length > 3 ? ' beaucoup' : ''); q.pari.forEach(function (t, i) { var b = bouton(t, 'parier', function () { parier(i, b); }); b.dataset.n = i; z.appendChild(b); }); return; }
