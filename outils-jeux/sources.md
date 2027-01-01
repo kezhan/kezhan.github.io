@@ -4208,3 +4208,12 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **61 098 households in 1328**: [Éditions de la Sorbonne](https://books.openedition.org/psorbonne/2358). The number of inhabitants is debated (80 000 to more than 200 000): the game gives the households only.
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
+
+## Le sentier : les enquêtes de la forêt (`jeu-3d-sentier/foret.html`, ticket C3, 1er janvier 2027)
+
+Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'est donc présenté à l'enfant comme un fait mesuré ou daté. Ce qui est dit vient de trois endroits.
+
+- **Calcul ou géométrie, refait par `verifier.js` à partir de la scène** : pas et intervalles, caps et demi-tours, croisement de deux directions, produits de choix, courbes de niveau de la colline dessinée, pentes, triangles de même forme, tour = pi × largeur (3,14 est un arrondi), suite où chaque nombre est la somme des deux d'avant.
+- **Règles du jeu, annoncées comme telles** : 1 h pour 300 m de montée, 1 h pour 4 km, le plus long des deux temps plus la moitié du plus court ; la pente permise par le garde ; les centimètres que prend un tronc par an (« dans cette forêt » ; « ailleurs, les arbres peuvent grossir plus vite ou moins vite »). En vrai, ces nombres varient : ne pas les citer ailleurs.
+- **Connaissance générale, lue seulement dans des extraits de recherche, à relire en entier** : la croix du bûcheron (déjà notée plus haut dans ce fichier) ; un arbre des régions à saisons ajoute en général un anneau par an, sous l'écorce, et deux bois d'une même forêt se datent en superposant leurs largeurs (le jeu ne parle que de ses deux bois à lui) ; les écailles d'une pomme de pin dessinent des spirales dans les deux sens, souvent 5 et 8 ou 8 et 13 (le jeu ne l'affirme que de la pomme de pin dessinée, et fait compter une vraie).
+- Inventés : la forêt, sa carte, ses altitudes, la cabane et les années de ses bois.
