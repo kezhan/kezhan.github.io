@@ -2,7 +2,7 @@
  * Le lieu en 3D : monde-bock.js ; les calculs et les textes : secrets-bock.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
 import { ouvrir } from './monde-bock.js?v=6';
 import { surPlace } from './surplace.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=9';
+import { jouer } from '../joueurs/secrets3d.js?v=10';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;
 const DESSINS = { puits: '<path d="M10 20h28M13 20v22h22V20M24 6v18" fill="none" stroke="#1d2340" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="5" fill="#1d2340"/>', trou: '<path d="M4 24q20-22 40 0q-20 22-40 0z" fill="none" stroke="#1d2340" stroke-width="4.500" stroke-linejoin="round"/><rect x="18" y="18" width="12" height="12" rx="2" fill="#1d2340"/>', main: '<path d="M15 27V13M21 24V8M27 24V9M33 27V14M15 28L8 22" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M13 26h22v6q0 11-11 11T13 32z" fill="#1d2340"/>' };
 
