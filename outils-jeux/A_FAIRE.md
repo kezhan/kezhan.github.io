@@ -10,7 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
 - [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
 - [B12](tickets/B12.md) English, games 11: art, making, trades
 - [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
@@ -46,7 +45,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [X3](tickets/X3.md) Vidéos de Khan Academy
-- [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
@@ -59,6 +57,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 - [C7](tickets/C7.md) Weather game: the small phone held sideways
+
+- [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
+- [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
+- [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
 - [GR67](tickets/GR67.md) Curiopolis : chaque intérieur est un vrai lieu
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
@@ -88,7 +90,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
 - [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
-- [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde

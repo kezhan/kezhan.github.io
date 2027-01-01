@@ -461,3 +461,17 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   body[data-type="carte"] #tableau > svg { height: min(calc(100dvh - var(--ph) - var(--ch) - 16px), var(--t)); }
   .t-compte { padding: 6px 16px 9px; } .t-compte .ecl .ic { width: 40px; height: 40px; } .t-compte button { min-height: 44px; } #secondes { font-size: 3.2rem; }
 }
+/* petit téléphone couché : c'est la hauteur qui manque. La consigne reste sur la ligne des boutons, le pupitre se serre, et le schéma prend toute la place gagnée */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) {
+  #barre { gap: 6px; top: calc(4px + var(--haut)); } #retour, #barre button { height: 44px; min-width: 44px; } #retour { padding: 0 10px; font-size: .9rem; }
+  #consigne { position: static; min-height: 46px; padding: 3px 12px 5px; border-radius: 16px; } #texte { font-size: .92rem; line-height: 1.15; } body[data-age="4"] #texte { font-size: 1rem; }
+  #pas { margin: 1px 0; } #pas li { height: 5px; }
+  #redire:not([hidden]), #redire:not([hidden]) + #son { margin-left: 0 !important; }
+  #pupitre { padding-top: 6px; padding-bottom: calc(8px + var(--bas)); border-top-width: 4px; } #options { gap: 7px; } .opt.texte { min-height: 44px; padding: 2px 12px; font-size: .9rem; border-width: 3px; }
+  #savoir { flex-direction: row; gap: 14px; } #savoirTexte { font-size: .9rem; line-height: 1.18; padding: 4px 12px; border-width: 3px; }
+  #tableau > svg, body[data-type="carte"] #tableau > svg { height: min(calc(100vh - var(--ph) - var(--ch) - 12px), var(--t)); height: min(calc(100dvh - var(--ph) - var(--ch) - 12px), var(--t)); }
+  #bulle, body[data-type="cycle"] #bulle { max-width: 46vw; font-size: .9rem; line-height: 1.18; bottom: calc(var(--ph) + 34px); padding: 5px 11px 5px 7px; gap: 8px; } .ampoule { width: 30px; height: 30px; }
+  #tableau { margin-left: max(6px, var(--g)); }
+  .bouee .touche { scale: 1.06; }
+  body[data-type="carte"] #options { flex-wrap: nowrap; align-items: center; } body[data-type="carte"][data-age] #options .opt.image { width: 62px; } body[data-type="carte"][data-age] #options .opt.image .ic { width: 36px; height: 36px; } body[data-type="carte"] .opt.valider { min-height: 46px !important; margin-left: 4px; white-space: nowrap; font-size: 1rem !important; }
+}

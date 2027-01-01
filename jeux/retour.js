@@ -28,5 +28,6 @@
   var v = venu();
   if (v && v.de === 'academia') location.replace('../academia/?retour');      // parti à pied d'une île d'Académia, ou de sa carte (academia/js/passages.js)
   if (v && v.de === 'village') location.replace('../ile-des-jeux/village/');      // parti d'une porte du village (ile-des-jeux/village/village.js)
+  if (v && v.de === 'plan') location.replace('../ile-des-jeux/plan/');      // parti d'un lieu du plan de l'île (ile-des-jeux/plan/plan.js), qui rouvre sa fiche
   if (v && v.de === 'ile') location.replace('../ile-des-jeux/' + (v.liste ? '#jeu-' + v.dossier : ''));
 })();

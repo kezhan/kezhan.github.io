@@ -66,4 +66,6 @@ ok(/boutiques sont imaginées/.test(carte) && /boutiques sont imaginées/.test(p
 // les textes
 L.concat(B.LISTE, C.LISTE, R.LISTE, M.LISTE, Q.LISTE).forEach(function (s) { ok(s.niveaux.length === 3, s.id); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire && (x.formule || s.formule), s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
 ok(!/\b\d+\s*ans\b/.test(sec + propre), 'pas d’âge'); ok(!/'/.test(JSON.stringify(L.concat(B.LISTE, C.LISTE, R.LISTE, M.LISTE, M.CACHES, Q.LISTE, Q.CACHES, Q.SCENES, Q.TEMPS))), 'apostrophes courbes');
+// les marches douces : la maternelle, puis les deux étapes plus douces, dans les six lieux
+['pont', 'bock', 'vianden', 'mullerthal', 'kinneksbond', 'echternach'].forEach(function (l) { require('../outils-jeux/marches.js')(require('./secrets-' + l + '.js').LISTE, ok); });
 console.log(n + ' contrôles, ' + ko + ' souci' + (ko > 1 ? 's' : '') + ' ; places du sac : ' + pl + ' ; formes : ' + bons[0].toFixed(2) + ' à ' + bons[bons.length - 1].toFixed(2)); process.exit(ko ? 1 : 0);

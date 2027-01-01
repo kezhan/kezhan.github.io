@@ -17,6 +17,7 @@ Langues.textes('en', 'secrets3d', {
   "Étape {n}": "Step {n}",
   "Étape {n}, trouvée": "Step {n}, found",
   "Effacer": "Rub out",
+  "Compter": "Count",
   "Oui !": "Yes!",
   "Aller plus loin": "Go further",
   "Secret trouvé": "Secret found",
@@ -29,4 +30,4 @@ Langues.textes('en', 'secrets3d', {
   "Tu as déjà trouvé {n} secrets sur {x}. Chaque secret va aussi plus loin.": "You have already found {n} secrets out of {x}. Each secret goes further too.",
   "Parler": "Talk", "Au revoir !": "Goodbye!", "Ta première rencontre !": "The first person you’ve met!", "{n} histoires entendues ici et là": "{n} stories heard here and there",
   "quatre": "four", "quinze": "fifteen"
-}, { sources: ['joueurs/secrets3d.js'], pages: [], composes: ['.'], ignore: ['divisé par', '^aria-label="Étape$', '^" data-focus>', '^">Aller plus loin$'] });
+}, { sources: ['joueurs/secrets3d.js'], pages: [], composes: ['.'], ignore: ['divisé par', '^aria-label="Étape$', '^" data-focus>', '^">Aller plus loin$', '^" aria-label="Compter">'] });

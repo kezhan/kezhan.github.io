@@ -29,3 +29,13 @@ Un déploiement en échec : GitHub perd parfois le paquet envoyé (8 passages ro
 Une tâche planifiée, dans la même session, une heure environ après le dernier passage. Son texte :
 
 > Lire les notifications. Pour chaque ticket fini, suivre « Quand une session finit » de ce fichier. S'il y a moins de quatre sessions au travail, lancer le ticket suivant.
+
+## La file du 1er janvier 2027
+Session de coordination sur `claude/keen-pasteur-ngbxib`, un suivi toutes les heures ; quatre sessions au plus, portées à sept le même jour à la demande de la personne qui l'a lancée (« lancer plus de sessions »), tant que la limite d'usage est loin. Elle réunit le travail fini sur sa branche ; `pre-prod` seulement avec l'accord de la personne qui l'a lancée, `master` jamais.
+- Au travail : B12 (`claude/ticket-b12`), GR60 (`claude/ticket-gr60`), C2 (`claude/ticket-c2`, après C1, réuni), C3 (`claude/ticket-c3`). Réunis : C1, B5, le début de B12, K52 (les quatre monuments), D14 et D27. Dans la ville, chacune dans ses propres fichiers : GR69 et l'ouest de GR43 (`claude/ticket-gr69`), l'est de GR43 (`claude/ticket-gr43`), GR40 puis GR45 (`claude/ticket-gr40`). GR69, GR43 et GR40 tournent sur Fable, à sa demande.
+- Ensuite, dans cet ordre, une à la fois quand une place se libère : GR56 (quand la ville sera moins occupée), E1 (la police dans le site : 82 dossiers, donc seule, quand les autres sont réunies), B14, la suite de K52, B15, GR61.
+- Pas dans la file, parce qu'il faut une personne, une vraie tablette ou une décision : D5, D6, G1, GR18, GR35, M6, A16, A17, H12, S1, W2 et W3. Curiopolis (`jeu-ville`) est à une autre session.
+
+L'ordre des villes et de l'île, et ce qu'il faut voir avant de passer à l'étape suivante : `outils-jeux/tickets/PLAN-VILLES.md`.
+
+Le texte du suivi : lire les notifications et l'état des sessions ; réunir, recontrôler et archiver celles qui ont fini ; aider une fois celle qui bloque ; lancer le ticket suivant s'il y en a moins de sept et si la limite d'usage est loin ; ne rien dire si rien n'a changé ; s'arrêter quand la file est vide, ou sur « stop » ou « pause ».

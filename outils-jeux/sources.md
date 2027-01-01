@@ -335,6 +335,15 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Fennec : poils sous les pattes | confirmé | [National Zoo, Smithsonian](https://nationalzoo.si.edu/animals/fennec-fox) ; [National Geographic](https://www.nationalgeographic.com/animals/mammals/f/fennec-fox/) | extrait |
 | Dromadaire : deux rangs de cils contre le sable | confirmé | [Natural History Museum](https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html) | extrait |
 | Serpents : pas de paupières mobiles, une écaille transparente | confirmé pour les serpents, vipères comprises | [NOVA, PBS](https://www.pbs.org/wgbh/nova/article/frightened-snakes-and-their-blood-filled-spectacles) ; [CORDIS](https://cordis.europa.eu/article/id/436488-why-can-t-snakes-blink) | extrait |
+| Les grandes enquêtes : gnous de Tanzanie comptés sur des photos prises d’avion, un échantillon puis un calcul | confirmé | [recensement 2023, TAWIRI](https://www.tawiri.or.tz/wp-content/uploads/2024/04/Wildebeest-Census-2023-FinaL.pdf) ; [Université d’Oxford](https://www.ox.ac.uk/news/2025-09-10-ai-satellite-survey-challenges-long-standing-estimates-serengeti-wildebeest-numbers) | début du rapport, extrait |
+| Zèbres de Grévy du Kenya : 500 volontaires, deux jours de photos, chaque zèbre reconnu à ses rayures | confirmé | [Université de Princeton](https://www.princeton.edu/news/2016/09/15/bringing-people-together-scientists-save-zebra-species) | page |
+| Éléphant de savane adulte : 150 à 200 L d’eau par jour | confirmé (la part des jeunes est une règle du jeu) | [zoo de San Diego](https://ielc.libguides.com/sdzg/factsheets/african_elephant/diet) | page |
+| Le soir, les zèbres s’éloignent des mares de quelques kilomètres ; les lions, actifs la nuit, restent près de l’eau | confirmé | [Courbin et coll., 2018](https://ora.ox.ac.uk/objects/uuid:aa9c52f2-0ec9-4af9-b692-2a4e1dc2c761) | résumé |
+| Le lion court environ 38 % plus vite que le zèbre ; la proie s’échappe en tournant | confirmé (les vitesses en mètres par seconde sont des exemples, dit dans le jeu) | [Science News Explores](https://www.snexplores.org/article/tricky-turns-give-prey-chance-against-lions-and-cheetahs) | page |
+| Banquise arctique de septembre, 1979 à 2026 | confirmé, chiffres repris tels quels | [NSIDC, N_09_extent_v4.0.csv](https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_09_extent_v4.0.csv) ; [NASA](https://science.nasa.gov/earth/explore/earth-indicators/arctic-sea-ice-minimum-extent/) | fichier, page |
+| Thalès et la pyramide | « on raconte » | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Thales/) | extrait |
+| Une caravane : environ 4 km par heure | peu sûr, pris comme règle du calcul | [World History Encyclopedia](https://worldhistory.org/article/1344) | extrait |
+| Les visites à la mare, la taille des troupeaux, les pas du jaguar | exemples inventés | — | — |
 
 ## jeu-3d-volcan
 
@@ -3863,12 +3872,16 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 
 Lu en extraits de recherche, pas page par page.
 
+- **La camionnette de la tournée** (ticket D27) : aucun modèle ni image ajouté ; c’est la voiture dessinée par le code de la ville ouverte (`jeu-ville/autos.js`, `jeu-ville/volant.js`), importée telle quelle.
+- **Le code de la route de la tournée** : 30 km/h en agglomération dans une zone 30, arrêt au feu rouge avant le passage pour piétons, priorité au piéton qui traverse, arrêt au passage à niveau fermé : règles générales du code de la route français, dites de mémoire, sans chiffre autre que le 30 du panneau déjà posé dans le village.
+
 - **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
 - **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
 - **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+- **Le plan de l’île qui se joue** (`ile-des-jeux/plan/`, 1er janvier 2027) : le dessin `ile.svg` est découpé dans notre propre plan, `creation/idees/ile-plan.svg`, sans ses légendes ; rien ne vient d’ailleurs. Les images des jeux sont les aperçus du site. Les lieux, leurs bâtiments et leurs phrases sont inventés ici.
 
 ## La ville ouverte (`jeu-ville/` ; ticket D18)
 
@@ -4259,3 +4272,7 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
 - Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
 - Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
+
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.

@@ -96,7 +96,7 @@
   function parler(texte, j, fini, garde) {
     try {
       garde(voixSure ? 1500 : 700);        // une voix qui ne démarre jamais ne bloque pas la suite
-      var u = new SpeechSynthesisUtterance(texte.replace(/[«»]/g, ''));
+      var net = texte.replace(/[«»]/g, ''), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(texte, net) : net);      // Langues.dit : la voix d’une autre langue retrouve la phrase écrite
       u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92;
       var partie = false, debut = top(); u.onstart = function () { partie = voixSure = true; if (j === jeton) garde(3000 + 120 * texte.length); }; u.onend = function () { var reste = 500 - (top() - debut); if (reste > 0 && j === jeton) garde(reste); else fini(); };   // jamais plus vite que l'image
       u.onerror = function () { if (j === jeton) { if (partie) fini(); else garde(reduit ? 300 : 620); } };   // voix en panne : la suite garde son rythme

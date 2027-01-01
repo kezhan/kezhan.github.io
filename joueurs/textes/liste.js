@@ -38,11 +38,13 @@ window.LANGUES = {
       "jeu-circuits/": ["jeu-circuits"],
       "jeu-codes/": ["jeu-codes"],
       "jeu-corps/": ["jeu-corps"],
+      "jeu-couleurs/": ["jeu-couleurs"],
       "jeu-cristaux/": ["jeu-cristaux"],
       "jeu-cuisine/": ["jeu-cuisine"],
       "jeu-danse/": ["jeu-danse"],
       "jeu-decouvertes/": ["jeu-decouvertes"],
       "jeu-defi/": ["jeu-defi","defis"],
+      "jeu-dessin/": ["jeu-dessin"],
       "jeu-echecs/": ["jeu-echecs","autre"],
       "jeu-echecs/autre.html": ["jeu-echecs","autre"],
       "jeu-ecriture/": ["jeu-ecriture","ecriture"],
@@ -90,6 +92,7 @@ window.LANGUES = {
       "jeu-orchestre/": ["jeu-orchestre"],
       "jeu-persuasion/": ["jeu-persuasion"],
       "jeu-philo/": ["jeu-philo"],
+      "jeu-pixel/": ["jeu-pixel"],
       "jeu-planetes/": ["jeu-planetes"],
       "jeu-plante/": ["jeu-plante"],
       "jeu-pomme/": ["jeu-pomme"],
@@ -123,7 +126,9 @@ window.LANGUES = {
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"]
+      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"],
+      "plan/": ["plan","village","jeux"],
+      "village/": ["village","jeux"]
     }
   },
   fichiers: {
@@ -170,11 +175,13 @@ window.LANGUES = {
       "jeu-circuits",
       "jeu-codes",
       "jeu-corps",
+      "jeu-couleurs",
       "jeu-cristaux",
       "jeu-cuisine",
       "jeu-danse",
       "jeu-decouvertes",
       "jeu-defi",
+      "jeu-dessin",
       "jeu-echecs",
       "jeu-ecriture",
       "jeu-emotions",
@@ -220,6 +227,7 @@ window.LANGUES = {
       "jeu-orchestre",
       "jeu-persuasion",
       "jeu-philo",
+      "jeu-pixel",
       "jeu-planetes",
       "jeu-plante",
       "jeu-pomme",
@@ -257,9 +265,11 @@ window.LANGUES = {
       "page-joueurs",
       "page-missions",
       "page-parents",
+      "plan",
       "rencontres",
       "rues-ville",
-      "secrets3d"
+      "secrets3d",
+      "village"
     ]
   }
 };

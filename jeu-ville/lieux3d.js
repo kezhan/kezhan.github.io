@@ -3,7 +3,7 @@
  * Also gives boutiques.js what stands in the window of each front (CHOSES). A few models come from other games of the site (dinosaur, astronaut, engine): loaded when one enters. */
 import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { GLTFLoader } from '../ile-des-jeux/lib/GLTFLoader.js';
-import { G, fondre, CHOSES, VIF } from './boutiques.js?v=3';
+import { G, fondre, CHOSES, VIF } from './boutiques.js?v=4';
 import { LIEUX } from './lieux.js?v=1';
 const { PI, sin, cos, abs, max, min, floor, round, hypot } = Math, BOIS = '#a8743f', BOIS2 = '#8a5c33', BLANC = '#fffaf0', ACIER = '#aab2bb', NOIR = '#2b2f3c', v = i => VIF[(i * 5 + 1) % 8], N = (n, f) => Array.from({ length: n }, (_, i) => f(i)), F = (n, f) => N(n, f).flat();
 const b = (w, h, d, c, ...p) => [G.b(w, h, d), c, ...p], c = (r0, r1, h, k, ...p) => [G.c(r0, r1, h, 20), k, ...p], s = (r, k, ...p) => [G.s(r), k, ...p], t = (r, e, k, ...p) => [G.t(r, e, 28), k, ...p], cone = (r, h, k, ...p) => [G.k(r, h, 18), k, ...p], tour = (p, k, ...q) => [new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 22), k, ...q];
