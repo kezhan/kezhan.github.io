@@ -52,6 +52,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR73](tickets/GR73.md) Open city: the last places that are wrong in the 3D maps
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 
