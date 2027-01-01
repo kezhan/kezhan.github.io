@@ -126,7 +126,7 @@
         const juste = !!b.dataset.ok; A.son(juste); if (juste) Joueurs.points(2);
         A.tous('.q-rep', p).forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('juste'); else if (x === b) x.classList.add('faux'); });
         const fin = () => { p.onclick = null; if (window.speechSynthesis) speechSynthesis.cancel(); ok({ juste }); };
-        A.un('.q-apres', p).innerHTML = '<p><b' + (juste ? '>Oui ! ' : ' class="non">Pas tout à fait. ') + '</b>' + A.echappe(o.apres || '') + '</p><button type="button" class="gros suite">Suite</button>'; A.un('.suite', p).onclick = fin;
+        A.un('.q-apres', p).innerHTML = '<p><b' + (juste ? '>Oui !' : ' class="non">Pas tout à fait.') + '</b> ' + A.echappe(o.apres || '') + '</p><button type="button" class="gros suite">Suite</button>'; A.un('.suite', p).onclick = fin; A.un('.q-apres', p).scrollIntoView({ block: 'nearest' });
       };
     });
   }
