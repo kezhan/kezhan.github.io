@@ -1,7 +1,7 @@
 /* The real streets: which one we stand in, the plate with its name, its story, the four directions on the small map and on the large one.
  * The city is laid out on the real map: x = east, z = south, in metres. So the north of the game is the true north, and « this street goes from west to east » is true in real life too.
  *   const R = rues(o); await R.ville(id) ; R.temps(x, z, surPont) once in a while ; R.rose(g, n, lacet) on the small map ; the large map (carte.js) takes its names from R.toutes */
-import { HISTOIRES } from './histoires-rues.js?v=1'; import { VILLES } from './villes/liste.js?v=4';
+import { HISTOIRES } from './histoires-rues.js?v=1'; import { VILLES } from './villes/liste.js?v=5';
 const { hypot, abs, atan2, PI, sin, cos, min, max, round } = Math, $ = i => document.getElementById(i);
 const propre = n => n.replace(/'/g, '’'), PONT = /^(Petit-)?Pont\b|^Passerelle/i, TECHNIQUE = /^(Accès|Entrée|Escalier|Parking|Porte|Dépose|Tunnel|Village|Aqua)\b/i;      // names that are on the map and on no plate
 const SENS = ['Ici, on va d’ouest en est.', 'Ici, on va du nord-ouest au sud-est.', 'Ici, on va du nord au sud.', 'Ici, on va du nord-est au sud-ouest.'];

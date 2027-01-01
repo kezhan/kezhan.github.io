@@ -51,6 +51,8 @@ def fabriquer(ident):
     def teinte_de(pal): c = hasard.choice(pal); k = hasard.uniform(.94, 1.04); return tuple(min(255, int(x * k)) for x in c)
     eglise = lambda n, c: bool((n and any(m in n for m in ('Église', 'Cathédrale', 'Notre-Dame', 'Saint-Michel', 'Sainte-Chapelle', 'Trinité', 'Saint-Alphonse', 'Saint-Jean-Baptiste', 'Temple', 'Kapell', 'Synagogue'))) and 'Hôtel' not in n or c in ('church', 'cathedral', 'chapel', 'synagogue'))
     over = [(Polygon(b['p'], b.get('trous')).buffer(0), b) for b in D['batiments'] if len(b['p']) > 2]
+    for x_, z_, n_ in V.get('noms_ici', ()):      # a name given by us to a building that the map leaves without one (the two pagodas of Wenzhou): the one that holds this point, or the nearest
+        min(over, key=lambda o: o[0].distance(Point(x_, z_)))[1]['n'] = n_
     if lux:
         arbre = STRtree([p for p, _ in over])
         for F in json.load(open('lux3d.json')):
@@ -308,6 +310,7 @@ def fabriquer(ident):
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
+            brique = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('briques', ()))      # a quarter of low houses of grey brick (the temple island of Wenzhou): the wall drawn for the lanes of Beijing
             ancien = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('anciens', ()))      # an old quarter inside a modern city (the Bund of Shanghai): stone, not glass
             if not haut and not ancien and V.get('tours_sans') and P.area > 700 and (c in ('commercial', 'office') or n and any(m_ in n for m_ in V['tours_sans'][2:])): haut = hasard.uniform(*V['tours_sans'][:2])      # a tower whose height nobody wrote: a common one, a landscape and never a fact
             if not haut: haut = hasard.uniform(13, 19) if P.area > 90 else hasard.uniform(4, 9)
@@ -317,7 +320,7 @@ def fabriquer(ident):
                 for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
             elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
             else:
-                mur = VIEUX if auparc else PIERRE if saint or n == 'Tour Saint-Jacques' else HAUSS if ancien and haut < 60 else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') and (auparc or not V.get('parc')) else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') and (auparc or not V.get('parc')) else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                mur = VIEUX if auparc else PIERRE if saint or n == 'Tour Saint-Jacques' else 15 if brique and haut < 20 else HAUSS if ancien and haut < 60 else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') and (auparc or not V.get('parc')) else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') and (auparc or not V.get('parc')) else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
                 r, m = (1.6, 1.3) if auparc and P.area >= 14 else (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.6, 1.5) if V.get('toits') and not V.get('parc') else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
                 if auparc and couloir is not None and couloir.intersects(E):
                     reste = [g for g in getattr(E.difference(couloir), 'geoms', [E.difference(couloir)]) if g.geom_type == 'Polygon' and g.area > 12]; dessous = E.intersection(couloir.buffer(.4))
