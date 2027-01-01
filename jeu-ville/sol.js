@@ -1,5 +1,5 @@
 /* The ground of a city, without any drawing: heights, bridges, where one can walk, and the way from one place to another. Tested alone by outils/chemins.mjs.
- * lire(buffer) reads villes/ID.bin (see outils/fabriquer.py) ; Sol(v) answers: haut(x, z, y) the height under someone who stands at y ; case_(x, z): 0 wall, 1 on foot, 2 street, 3 grass, 4 water ; passe(x, z, y, x2, z2, r) can one step there ; route(a, b) the way, as points. */
+ * lire(buffer) reads villes/ID.bin (see outils/fabriquer.py) ; Sol(v) answers: haut(x, z, y) the height under someone who stands at y ; case_(x, z): 0 wall, 1 on foot, 2 street, 3 grass, 4 water ; passe(x, z, y, x2, z2, r) can one step there (never onto a rock face: raide(x, z)) ; route(a, b) the way, as points. */
 const { min, max, abs, floor, hypot, sin, PI } = Math;
 export function lire(b) {
   const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; t.b = b; t.o = o;
@@ -17,6 +17,9 @@ function chaussee(v) {
 export function Sol(v) {
   const { W, H, pas, nx, nz, h, g } = v, L = 2 * W;
   function terre(x, z) { const a = (x + W) / pas, b = (z + H) / pas, i = min(max(floor(a), 0), nx - 2), j = min(max(floor(b), 0), nz - 2), u = a - i, w = b - j, k = j * nx + i, A = h[k], B = h[k + 1], C = h[k + nx], E = h[k + nx + 1]; return (u + w <= 1 ? A + (B - A) * u + (C - A) * w : E + (C - E) * (1 - u) + (B - E) * (1 - w)) / 50; }
+  // a rock face: the ground there climbs steeper than stairs (RAIDE, 40°). Nobody steps onto it, except on a street (the map may draw one wider than its terrace) ; whoever is on it can only come down. Flat cities have none: they are not even asked
+  const RAIDE = .85; let relief = false; for (let k = 0; k < h.length - nx && !relief; k++) if (abs(h[k] - h[k + nx]) > RAIDE * pas * 50 || (k + 1) % nx && abs(h[k] - h[k + 1]) > RAIDE * pas * 50) relief = true;
+  function raide(x, z) { if (!relief) return false; const a = (x + W) / pas, b = (z + H) / pas, i = min(max(floor(a), 0), nx - 2), j = min(max(floor(b), 0), nz - 2), k = j * nx + i, A = h[k], B = h[k + 1], C = h[k + nx], E = h[k + nx + 1]; return (a - i + b - j <= 1 ? hypot(B - A, C - A) : hypot(E - C, E - B)) > RAIDE * pas * 50; }
   const case_ = (x, z) => { const c = floor(x + W), r = floor(z + H); return c < 0 || r < 0 || c >= L || r >= 2 * H ? 0 : g[r * L + c]; };
   v.ponts.forEach(p => { const X = p.p.map(q => q[0]), Z = p.p.map(q => q[1]); p.bb = [min(...X), min(...Z), max(...X), max(...Z)]; });
   const dedans = (p, x, z) => { if (x < p.bb[0] || z < p.bb[1] || x > p.bb[2] || z > p.bb[3]) return false; let r = false; for (let i = 0, l = p.p, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > z !== l[j][1] > z && x < (l[j][0] - l[i][0]) * (z - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) r = !r; return r; };
@@ -46,6 +49,7 @@ export function Sol(v) {
     if (v.gene && v.gene(x2, z2, min(r, .8))) return false;      // a parked car
     if (!(ouvert(x2 + r, z2) && ouvert(x2 - r, z2) && ouvert(x2, z2 + r) && ouvert(x2, z2 - r))) return false;
     if (contre(x, z, x2, z2, min(r, .6) - .05)) return false;
+    if (relief && raide(x2, z2) && case_(x2, z2) !== 2 && abs(haut(x2, z2, y) - terre(x2, z2)) < .2 && !(raide(x, z) && terre(x2, z2) <= terre(x, z))) return false;
     const d = hypot(x2 - x, z2 - z) || 1e-6, u = (x2 - x) / d, w = (z2 - z) / d, e = max(d, 1.2), y2 = haut(x + u * e, z + w * e, y); if (y === undefined) y = haut(x, z); if (abs(y2 - y) > pente * e + (case_(x2, z2) === 2 ? 1 : .25)) return false;
     return !bord(x2, z2, haut(x2, z2, y)) || d > 1e-5 && bord(x, z, y);
   }
@@ -65,5 +69,5 @@ export function Sol(v) {
     const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true, ex = 0; const libre = expose[j] - expose[i] + 1.5, pasK = hypot(x2 - x, z2 - z) / (n || 1); for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if ((ex += (prix(xx, zz) - 1) * pasK) > libre || !passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
   }
   const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
-  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide, contre, degager, tablier };
+  return { terre, haut, raide, case_, masque, ouvert, passe, route, sur, longueur, zebre, danger, bord, solide, contre, degager, tablier };
 }

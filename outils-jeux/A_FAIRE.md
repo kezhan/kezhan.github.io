@@ -54,14 +54,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
-- [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
 
 - [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 
 - [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
-- [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
