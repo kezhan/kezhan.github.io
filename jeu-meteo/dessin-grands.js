@@ -100,12 +100,15 @@
 
   /* ───────── le diagramme d'un climat : 12 mois de pluie et de température ───────── */
   var MOIS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  // Sur un téléphone, dans les deux sens, le dessin est plus large et ses écritures plus grosses : tenu couché, la hauteur manque et la place est à côté.
   T.climat = function (o) {
-    var s = mot(280, 42, o.nom || 'Ville mystère', 24), y = function (p) { return 344 - p * 0.85; }, yt = function (t) { return 344 - (t + 10) * 5.4; }, X = function (k) { return 88 + k * 35; }, pts = '', i;
-    for (i = 0; i <= 300; i += 100) s += '<path d="M70 ' + f(y(i)) + ' H490" stroke="#dccfae" stroke-width="2"/>' + mot(62, y(i) + 7, i, 18, '#1f6fae', 'end'); for (i = -10; i <= 30; i += 10) s += mot(500, yt(i) + 7, moins(i) + '°', 18, '#b8322a', 'start');
-    o.p.forEach(function (p, k) { if (p) s += '<rect x="' + (X(k) - 12) + '" y="' + f(y(p)) + '" width="24" height="' + f(344 - y(p)) + '" rx="3" fill="#5bb8e8" stroke="' + E + '" stroke-width="2"/>'; s += mot(X(k), 368, MOIS[k], 19); pts += (k ? ' L' : 'M') + X(k) + ' ' + f(yt(o.t[k])); });
-    s += '<path d="M70 344 H490" stroke="' + E + '" stroke-width="3"/><path d="' + pts + '" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="' + pts + '" fill="none" stroke="' + ROUGE + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>' + mot(40, 72, 'mm', 18, '#1f6fae') + mot(516, 72, '°C', 18, '#b8322a') + mot(280, 392, 'bleu : la pluie · rouge : la température', 17, '#5a6480');
-    return carte(560, 420, s);
+    var tel = Math.min(window.innerWidth, window.innerHeight) <= 520, W = tel ? 700 : 560, B = tel ? 338 : 344, G = tel ? 78 : 70, R = tel ? 606 : 490, t = tel ? 30 : 18, d = tel ? 10 : 7;
+    var y = function (p) { return B - p * (tel ? 0.8 : 0.85); }, yt = function (v) { return B - (v + 10) * (tel ? 5.1 : 5.4); }, X = function (k) { return tel ? 100 + k * 44 : 88 + k * 35; }, pts = '', i;
+    var s = mot(W / 2, 42, o.nom || 'Ville mystère', tel ? 31 : 24);
+    for (i = 0; i <= 300; i += 100) s += '<path d="M' + G + ' ' + f(y(i)) + ' H' + R + '" stroke="#dccfae" stroke-width="2"/>' + mot(G - 8, y(i) + d, i, t, '#1f6fae', 'end'); for (i = -10; i <= 30; i += 10) s += mot(R + (tel ? 7 : 10), yt(i) + d, moins(i) + '°', t, '#b8322a', 'start');
+    o.p.forEach(function (p, k) { if (p) s += '<rect x="' + (X(k) - 12) + '" y="' + f(y(p)) + '" width="24" height="' + f(B - y(p)) + '" rx="3" fill="#5bb8e8" stroke="' + E + '" stroke-width="2"/>'; s += mot(X(k), 368, MOIS[k], tel ? 30 : 19); pts += (k ? ' L' : 'M') + X(k) + ' ' + f(yt(o.t[k])); });
+    s += '<path d="M' + G + ' ' + B + ' H' + R + '" stroke="' + E + '" stroke-width="3"/><path d="' + pts + '" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="' + pts + '" fill="none" stroke="' + ROUGE + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>' + mot(tel ? 46 : 40, tel ? 66 : 72, 'mm', t, '#1f6fae') + mot(tel ? 640 : 516, tel ? 66 : 72, '°C', t, '#b8322a') + mot(W / 2, tel ? 399 : 392, 'bleu : la pluie · rouge : la température', tel ? 28 : 17, '#5a6480');
+    return carte(W, 420, s).replace('class="t-graphe"', 'class="t-graphe' + (tel ? ' t-large' : '') + '"');
   };
 
   /* ───────── l'effet de serre ───────── */

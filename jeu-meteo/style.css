@@ -275,7 +275,7 @@ h2 { font-size: clamp(1.7rem, 4.6vw, 2.4rem); }
 .t-thermo { aspect-ratio: 260 / 480; --t: 500px !important; } .t-giro { aspect-ratio: 1; --t: 380px !important; } .t-pluvio { aspect-ratio: 260 / 420; --t: 440px !important; }
 .t-jours { aspect-ratio: 520 / 430; --t: 420px !important; } .t-nuage { aspect-ratio: 440 / 330; --t: 350px !important; } .t-album { aspect-ratio: 560 / 400; --t: 420px !important; }
 .t-orbite { aspect-ratio: 560 / 380; --t: 420px !important; } .t-carte { aspect-ratio: 520 / 420; --t: 440px !important; }
-.t-bocal { aspect-ratio: 560 / 432; --t: 432px !important; } .t-graphe { aspect-ratio: 560 / 412; --t: 412px !important; }
+.t-bocal { aspect-ratio: 560 / 432; --t: 432px !important; } .t-graphe { aspect-ratio: 560 / 412; --t: 412px !important; } .t-graphe.t-large { aspect-ratio: 700 / 420; }
 .reglable { cursor: ns-resize; touch-action: none; outline: none; -webkit-user-select: none; user-select: none; } .reglable:focus-visible { filter: drop-shadow(0 0 0 #1f6fd0) drop-shadow(0 0 5px #1f6fd0); }
 .tEtat { font-size: 23px; font-weight: 800; text-anchor: middle; } .tJour { font-size: 19px; font-weight: 700; text-anchor: middle; }
 .t-graphe .tTitre { font-size: 22px; } .t-graphe .tNum { font-size: 19px; }

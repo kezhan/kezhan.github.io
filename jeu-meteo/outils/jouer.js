@@ -408,17 +408,21 @@ async function avancer(page, age, i, k, ou) { for (var j = 0; j < k; j++) { awai
 async function taperPartout(page, ou, sauf) {
   // une grille de touchers sur tout ce qui n'est pas une réponse : rien ne doit être gagné
   var pts = await page.evaluate(function (sauf) {
-    var W = innerWidth, H = innerHeight, p = [], x, y, e;
+    var W = innerWidth, H = innerHeight, p = [], x, y, e, B = Array.prototype.map.call(document.querySelectorAll('#options .opt'), function (b) { return b.getBoundingClientRect(); });
+    // au doigt, le navigateur donne un toucher tombé juste à côté d'un bouton à ce bouton : c'est une réponse, pas un toucher au hasard
+    function frole(x, y) { return B.some(function (r) { return x > r.left - 16 && x < r.right + 16 && y > r.top - 16 && y < r.bottom + 16; }); }
     for (y = 70; y < H - 6; y += Math.max(38, H / 14)) for (x = 12; x < W - 6; x += Math.max(38, W / 14)) {
       e = document.elementFromPoint(x, y); if (!e) continue;
       if (e.closest('#barre button, #retour, #options .opt, #continuer' + (sauf ? ', ' + sauf : ''))) continue;
+      if (frole(x, y)) continue;
       p.push([x, y]);
     }
     return p;
   }, sauf || '');
-  for (var j = 0; j < pts.length; j++) await page.touchscreen.tap(pts[j][0], pts[j][1]);
+  // on s'arrête à la première victoire : un toucher de plus tomberait sur « Continuer » et la cacherait
+  var e, j; for (j = 0; j < pts.length; j++) { await page.touchscreen.tap(pts[j][0], pts[j][1]); e = await etat(page); if (e.savoir || e.ecran !== 'jeu') break; }
   await attendre(900);
-  var e = await etat(page);
+  if (j === pts.length) e = await etat(page);
   ok(e.ecran === 'jeu' && !e.savoir, ou, 'taper partout (' + pts.length + ' touchers hors réponses) fait gagner');
   return e;
 }

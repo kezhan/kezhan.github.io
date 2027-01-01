@@ -408,10 +408,11 @@
   }
   // Régler un thermomètre : en le faisant glisser, avec les boutons ou au clavier.
   //   cible          : une température exacte, puis « Valider » (7 ans)
-  //   sous / dessus  : il suffit d'y arriver (le grand froid et la chaleur à 4 ans ; le bocal de glace, d'eau et de vapeur à 7 ans)
+  //   sous / dessus  : il suffit d'y arriver (le grand froid et la chaleur à 4 ans ; le bocal de glace, d'eau et de vapeur à 7 ans).
+  //                    Le liquide suit alors le mouvement du doigt, d'où qu'il parte : un simple toucher ne le fait pas sauter, sinon taper partout gagne.
   function mRegle(m, O) {
     var bocal = m.tab.k === 'bocal', petit = !!m.tab.petit, libre = m.cible == null, v = m.tab.v, T = $('tableau'), sv = T.firstChild;
-    var MIN = -20, MAX = bocal ? 120 : 40, CRAN = bocal ? 5 : 1, haut = bocal ? 432 : 480, climat = '', attente = 0, tient = null;
+    var MIN = -20, MAX = bocal ? 120 : 40, CRAN = bocal ? 5 : 1, haut = bocal ? 432 : 480, climat = '', attente = 0, tient = null, ecart = 0, depart = 0, bouge = false;
     function bon(z) { return libre ? (m.sous == null || z <= m.sous) && (m.dessus == null || z >= m.dessus) : z === m.cible; }
     function peindre() {
       if (bocal) D.tab.reglerBocal(T, v); else D.tab.reglerThermo(T, v, petit);
@@ -431,11 +432,16 @@
     climat = petit ? (v <= 0 ? 'froid' : v >= 22 ? 'chaud' : 'doux') : '';
     sv.classList.add('reglable'); sv.setAttribute('role', 'slider'); sv.setAttribute('tabindex', '0'); sv.removeAttribute('aria-hidden');
     sv.setAttribute('aria-label', 'Le thermomètre : fais-le glisser vers le haut ou vers le bas'); sv.setAttribute('aria-orientation', 'vertical'); sv.setAttribute('aria-valuemin', MIN); sv.setAttribute('aria-valuemax', MAX);
-    function deY(e) { var r = sv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * haut; regler(bocal ? D.tab.lireBocal(y) : D.tab.lireThermo(y)); }
-    sv.addEventListener('pointerdown', function (e) { if (resolu || tropTot() || (e.button && e.button !== 0)) return; tient = e.pointerId; try { sv.setPointerCapture(e.pointerId); } catch (z) {} son.reveil(); deY(e); });
-    sv.addEventListener('pointermove', function (e) { if (tient === e.pointerId) deY(e); });
+    function lire(e) { var r = sv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * haut; return bocal ? D.tab.lireBocal(y) : D.tab.lireThermo(y); }
+    sv.addEventListener('pointerdown', function (e) {
+      if (resolu || tropTot() || tient !== null || (e.button && e.button !== 0)) return;
+      tient = e.pointerId; try { sv.setPointerCapture(e.pointerId); } catch (z) {} son.reveil();
+      ecart = libre ? v - lire(e) : 0; depart = e.clientY; bouge = false; if (!libre) regler(lire(e));
+    });
+    sv.addEventListener('pointermove', function (e) { if (tient !== e.pointerId) return; if (Math.abs(e.clientY - depart) > 6) bouge = true; if (bouge || !libre) regler(lire(e) + ecart); });
     function lache(e) { if (tient === e.pointerId) tient = null; }
-    sv.addEventListener('pointerup', lache); sv.addEventListener('pointercancel', lache);
+    sv.addEventListener('pointerup', function (e) { if (tient === e.pointerId && libre && !bouge && !resolu) bulle('Garde ton doigt posé, et fais-le glisser vers le haut ou vers le bas.'); lache(e); });
+    sv.addEventListener('pointercancel', lache);
     sv.addEventListener('keydown', function (e) { var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key]; if (d) { e.preventDefault(); regler(v + d * CRAN); } });
     O.className = 'regle';
     (petit ? [[-5, 'froid', 'Plus froid'], [5, 'soleil', 'Plus chaud']] : bocal ? [[-20, '−20'], [-5, '−5'], [5, '+5'], [20, '+20']] : [[-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5']]).forEach(function (p) {
