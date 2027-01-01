@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sets every house on the ground: a wall whose foot hangs above the ground goes down into it, and a wall whose foot is under the ground counts its floors from the street (doors and shop windows on the pavement, plain stone below).
   python3 jeu-ville/outils/poser.py [--dire] luxembourg paris        after fabriquer.py ; running it twice changes nothing more ; --dire only measures
-  python3 jeu-ville/outils/poser.py --aplanir luxembourg              first lays every street flat across its width (see aplanir), then sets the houses ; once only: the head of the file then says « plat »
+  python3 jeu-ville/outils/poser.py --aplanir luxembourg              first lays every street flat across its width (see aplanir) and puts the trees back on the ground, then sets the houses ; the ground once only: the head of the file then says « plat »
 The true model of the State gives one flat foot to a house on a slope, and our ground is a net of a few metres: that is where the holes come from."""
 import sys, os, json, gzip, struct
 import numpy as np
@@ -58,6 +58,9 @@ def poser(ident, dire, plat=False):
         if not dire:
             struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel()); T['plat'] = 1; del T['_g']; tete = json.dumps(T, ensure_ascii=False, separators=(',', ':')).encode(); tete += b' ' * (-len(tete) % 4)
             brut = bytearray(struct.pack('<I', len(tete)) + tete + bytes(brut[O:])); O = 4 + len(tete)
+    if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
+        n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
+        if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
     trous, enterres, murs, pire = 0, 0, 0, 0; reste = 0
     for t in T['tuiles']:
         P = np.frombuffer(brut, '<i2', t['n'] * 3, O + t['p']).reshape(-1, 3).astype(float) / 20; U = np.frombuffer(brut, '<i2', t['n'] * 2, O + t['u']).reshape(-1, 2).astype(float); U[:, 1] /= 50
