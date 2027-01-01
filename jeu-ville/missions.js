@@ -53,7 +53,7 @@ export function missions(THREE, o) {
 
   let id = '', gens = {}, choses = [], suit = null, portee = null, actif = null, fete = null, sur = false, salue = {};
   let attend = 0;      // seconds of play before everybody meets for the snack
-  let decale = 0, surprise = null; const J = () => o.jour() + decale, carnet = () => M.carnet || (M.carnet = []);      // the day of the surprise ; the robots may jump to the next one
+  let decale = 0, surprise = null; const J = () => o.jour() + decale, carnet = () => M.trouvailles || (M.trouvailles = []);      // the day of the surprise ; the robots may jump to the next one
   const S = () => o.S(), H = () => M.histoires || (M.histoires = {}), fait = k => HISTOIRES[k].jour ? (carnet().some(c => c.j === J() && c.v === id) ? 1 : 0) : H()[k] || 0, faites = v => Object.keys(HISTOIRES).filter(k => HISTOIRES[k].v === v && !HISTOIRES[k].jour && H()[k]).length;
   const pose = q => o.place(q[0], q[1], 0, 5, .8) || o.place(q[0], q[1], 3, 22, .8) || [q[0], q[1]], loin = q => hypot(q.x - pos.x, q.z - pos.z);
   function mettre(k, q, h) { let g = gens[k]; if (!g) g = gens[k] = { k, p: null, a: 0 }; const [x, z] = q; Object.assign(g, { x, z, y: S().haut(x, z), h: h || g.h }); if (g.p) g.p.objet.position.set(g.x, g.y, g.z); return g; }

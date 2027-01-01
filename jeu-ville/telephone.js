@@ -22,7 +22,7 @@ export function telephone(o) {
   return {
     message(de, t, l, dans = 0) { T().att = (T().att || []).filter(m => m.t !== t); if (T().msg.some(m => m.t === t)) return; T().att.push({ de, t, l, s: dans }); o.garder(); },
     photo(u, t) { const l = lire(); l.unshift({ u, t, j: o.jour() }); try { localStorage.setItem(CLE, JSON.stringify(l.slice(0, 12))); } catch (e) { try { localStorage.setItem(CLE, JSON.stringify(l.slice(0, 3))); } catch (x) { /* no room: the photo is only shown once */ } } },
-    temps(dt) { const a = T().att; if (!a || !a.length || !o.libre()) return; a[0].s -= dt; if (a[0].s <= 0) recevoir(a.shift()); },
+    temps(dt) { const a = T().att; if (!a || !a.length || !o.libre()) return; for (const m of a) m.s -= dt; const i = a.findIndex(m => m.s <= 0); if (i >= 0) recevoir(a.splice(i, 1)[0]); },      // each message waits its own time: a late one never holds back the others
     montrer(oui) { if (b.hidden === oui) b.hidden = !oui; }, ouvrir, photos: lire, get etat() { return { msg: T().msg.length, neufs: T().msg.filter(m => !m.lu).length, att: (T().att || []).length, photos: lire().length }; }
   };
 }
