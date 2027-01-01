@@ -3,7 +3,7 @@
  *   const F = missions(THREE, o) ; F.ville(id) once the city is there ; F.temps(dt) in the street ; F.proche() → { t, f } or null ; F.touche(pres) → { x, z, f } ; F.mini(pt) ; F.liste() for the phone ; F.fin()
  * o: { M, pos, S(), scene(), place(x, z, r0, r1, r), enfant, carte, bouton, fermer, garder, dire, Son, $, gagner, niveau, piece(n), guider(p), finGuide(), bus(p), enAuto(), perso(), enFace(f), lacet(), regarder(x, z), photo(), portes(), libre(), tel } */
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
-import { GENS, HISTOIRES, FETES, ROSE } from './histoires.js?v=1'; import { duJour } from './surprises.js?v=1';
+import { GENS, HISTOIRES, FETES, ROSE } from './histoires.js?v=2'; import { duJour } from './surprises.js?v=1';
 const { sin, cos, abs, min, max, hypot, atan2, PI, round, floor } = Math;
 
 // small drawings for the answers of those who cannot read yet (the word is said aloud, the drawing is touched)

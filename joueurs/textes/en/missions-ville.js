@@ -620,5 +620,6 @@ Langues.textes('en', 'missions-ville', {
   "Le mot vient du matin, mais on le dit toute la journée.": "The word comes from the morning, but people say it all day long.",
   "le passage piéton.": "the pedestrian crossing.",
   "Un palais": "A palace",
-  "La roue": "The wheel"
+  "La roue": "The wheel",
+  "{n} années": "{n} years"
 }, { sources: ['jeu-ville/histoires.js', 'jeu-ville/missions.js', 'jeu-ville/telephone.js', 'jeu-ville/pluie.js', 'jeu-ville/surprises.js'], pages: [], avec: ['jeu-ville', 'rencontres', 'rues-ville'], composes: ['[Bb]allon', '[Bb]onnet', '[Cc]erf-volant'], pareil: ["quai de la Mégisserie", "Léo, place Dauphine", "place du Petit Pont", "place de la Constitution", "Mia, place de la Constitution", "Léo", "Inès", "place du Châtelet", "place d’Armes"] });
