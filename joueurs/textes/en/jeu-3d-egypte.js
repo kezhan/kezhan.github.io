@@ -88,5 +88,6 @@ var T = {
 
   T['Après'] = 'After'; T.Mission = 'Mission'; T.OK = 'OK';
 
-  Langues.textes('en', 'jeu-3d-egypte', T, { composes: ['^(Mission|OK|Après)$', '^Ça, c’est une? (carré|triangle|rond|rectangle|étoile) :', '^Cherche le (carré|triangle) :', '^Regarde en haut, dans Ptolémée', '^C’est trop (grand|petit) : combien', '^Dans Cléopâtre aussi'], ignore: ['^ANO?U?K?$'] });      // ANOUK : le prénom que le robot écrit dans le cartouche
+  Object.assign(T, { "AN": "AN", "ANO": "ANO", "ANOU": "ANOU", "ANOUK": "ANOUK" });
+  Langues.textes('en', 'jeu-3d-egypte', T, { composes: ['^(Mission|OK|Après)$', '^Ça, c’est une? (carré|triangle|rond|rectangle|étoile) :', '^Cherche le (carré|triangle) :', '^Regarde en haut, dans Ptolémée', '^C’est trop (grand|petit) : combien', '^Dans Cléopâtre aussi', '^ANO?U?K?$'], pareil: ['AN', 'ANO', 'ANOU', 'ANOUK'] });      // ANOUK : le prénom que le robot écrit dans le cartouche
 })();
