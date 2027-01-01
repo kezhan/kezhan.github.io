@@ -22,7 +22,7 @@ window.LANGUES = {
       "cartes/evolution.html": ["cartes-evolution","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes"],
       "cartes/imprimer.html": ["cartes-album","cartes","cartes-textes","jeux"],
       "cartes/index.html": ["cartes-album","cartes","cartes-textes","jeux"],
-      "cartes/objets.html": ["cartes-objets","cartes","cartes-album","objets-donnees","objets-liens","univers-gens"],
+      "cartes/objets.html": ["cartes-objets","cartes","cartes-textes","cartes-album","objets-donnees","objets-liens","univers-gens"],
       "cartes/paires.html": ["cartes-album","cartes","cartes-textes","jeux"],
       "cartes/progres.html": ["cartes-savoir","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","questions-ecrites","questions-calculs","phrases-celebres"],
       "ile-des-jeux/": ["ile","accueil","jeux","defis","briques"],

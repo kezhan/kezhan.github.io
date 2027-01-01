@@ -2,7 +2,7 @@
 .obj { flex: 1; min-height: 0; } .obj p { margin: 0; } .obj h2 { margin: 0; line-height: 1.05; } .obj button { font-family: inherit; color: var(--encre); cursor: pointer; }
 .petit { min-height: 48px; padding: 0 18px; border: 0; border-radius: 99px; background: #fff; font-size: 17px; font-weight: 800; }
 .collection { overflow: auto; display: grid; gap: 18px; align-content: start; padding: 2px 2px 16px; } .collection h2 { font-size: 26px; margin-bottom: 8px; }
-.collection .langues { float: right; margin-left: 12px; }
+.premiere { position: relative; } .premiere h2 { min-height: 48px; display: flex; align-items: center; } .premiere .langues { position: absolute; top: 0; right: 0; }
 .collection .note { font-size: 18px; font-weight: 600; margin: -4px 0 10px; max-width: 60ch; } .file-obj .ou { font-size: 17px; font-weight: 800; opacity: .75; }
 .lignee { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 46%), 1fr)); gap: 12px; } .lignee button { padding: 0; border: 0; background: none; text-align: left; border-radius: 16px; }
 .carte.s-objet { --papier: #fff8ec; } .carte.s-objet .face { background: linear-gradient(160deg, #3f7f8f, #24506b); } .carte.s-objet .image { background: radial-gradient(circle at 50% 35%, #fdf3dc, #e9c98f); } .carte.s-objet .image img { object-fit: contain; }

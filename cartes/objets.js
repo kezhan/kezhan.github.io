@@ -33,7 +33,7 @@ const fermer = () => { tour++; if (S) { S.fermer(); S = null; } A.taire(); };
 function accueil() {
   fermer(); zone.className = 'obj collection';
   zone.innerHTML = L.map(l => '<section><h2>' + T(l.nom) + '</h2>' + (l.note ? '<p class="note">' + T(l.note) + '</p>' : '') + '<div class="lignee">' + TOUS.filter(e => e.ligne === l).map(e => '<button type="button" data-id="' + e.id + '" aria-label="' + T(e.nom) + '">' + carte(e, !trouve(e.id)) + '</button>').join('') + '</div></section>').join('');
-  if (Joueurs.boutonLangue) { const d = document.createElement('div'); d.className = 'langues'; d.append(Joueurs.boutonLangue()); A.un('section', zone).prepend(d); }
+  if (Joueurs.boutonLangue) { const d = document.createElement('div'); d.className = 'langues'; d.append(Joueurs.boutonLangue()); const un = A.un('section', zone); un.classList.add('premiere'); un.append(d); }
   A.tous('.lignee button', zone).forEach(b => { b.onclick = () => aller(b.dataset.id); });
   A.ecran('Les objets. Touche une carte pour essayer l’objet.');
 }

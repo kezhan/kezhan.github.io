@@ -1148,7 +1148,7 @@ Langues.textes('en', 'cartes-objets', {
   "Une minute, c’est {n} secondes : {n2} ÷ {n3} = {n4}. Sur Mars, Ingenuity tournait à {n5} tours par seconde !": "One minute is {n} seconds: {n2} ÷ {n3} = {n4}. On Mars, Ingenuity turned {n5} times a second!",
   // ---- aller sur la terre
   "tirez !": "pull!",
-  "{n} pers.": "{n} ppl",
+  "{n} pers.": "{n} people",
   "Le sable mouillé est plus ferme : le traîneau ne s’enfonce plus.": "Wet sand is firmer: the sledge doesn’t sink in any more.",
   "Le sable est sec : il fait un petit tas devant le traîneau.": "The sand is dry: it makes a little heap in front of the sledge.",
   "Il n’y a personne pour tirer !": "There is nobody to pull!",
@@ -1375,6 +1375,6 @@ Langues.textes('en', 'cartes-objets', {
   "La musique repose.": "Music is restful.",
   "Tu montes : le coup passe en dessous.": "Up you go: the hit passes underneath.",
   "Il prend de la vitesse.": "It picks up speed."
-}, { pages: ['cartes/objets.html'], avec: ['cartes', 'cartes-album', 'objets-donnees', 'objets-liens', 'univers-gens'],
+}, { pages: ['cartes/objets.html'], avec: ['cartes', 'cartes-textes', 'cartes-album', 'objets-donnees', 'objets-liens', 'univers-gens'],
   sources: ['cartes/objets.js', 'cartes/objets/scene.js', 'cartes/objets/donnees.js', 'cartes/tresors.js', 'cartes/objets/pouvoirs.js', 'cartes/objets/calculer.js', 'cartes/objets/peser.js', 'cartes/objets/temps.js', 'cartes/objets/algebre.js', 'cartes/objets/moteur.js', 'cartes/objets/lumiere.js', 'cartes/objets/loin.js', 'cartes/objets/ecrire.js', 'cartes/objets/petit.js', 'cartes/objets/orienter.js', 'cartes/objets/naviguer.js', 'cartes/objets/musique.js', 'cartes/objets/voler.js', 'cartes/objets/rouler.js'], sansManques: true, garde: ['TARE', 'NE', 'NW', 'SE', 'SW', 'moon', 'sun', 'nose', 'fish', 'book', 'paper', 'press', 'bed', 'dog', 'pig', 'bread', 'bridge', 'pebble', 'double', 'public', 'puddle'],
   composes: ['^Au combat : ', '^Les objets qui', '^Maintenant, fais-le compter', '^Fais-le compter de', '^{x} est encore', '^L’horloge montre {n}', '^Maintenant, il est', '^Il est {n}', '^Pars de {n}\\.', '^Touche ↺, puis', '^L’autre ordre maintenant', '^Fais faire {n}', '^Compte de {n}', '^L’air a encore', '^Ici, ce sont', '^Ici, ce n’est', '^{n} cuillères avec', '^{n} cuillère avec', '^🔴 éteint', '^🟢 éteint', '^🔵 éteint', '^🔴 allumé', '^🟢 allumé', '^🔵 allumé', '^{n} miroir envoie', '^{n} miroirs envoient', '^Il y a', '^Là, elle est', '^Déplace les atomes', '^Le ciel fait', '^Le nord-est', '^Le sud-est', '^Le sud-ouest', '^Le nord-ouest', '^La boussole est', '^Tu marches vers', '^Là, il est', '^Signal rouge', '^Signal bleu', '^Signal vert', '^Ce drapeau est', '^La pirogue a', '^{n} pelletées dans', '^{n} pelletée dans', '^Descends à la', '^Remonte à la', '^Fais la voix', '^Grave une voix', '^La force est', '^La voix peut', '^{n} secondes, c’est', '^La barre numéro', '^{n} secondes de', '^{n} seconde de', '^Ici, il faut', '^Il est trop', '^Il faut {n}', '^Chaque animal demande', '^Fais monter l’avion, ', '^Fais descendre l’avion, ', '^Le nez doit', '^Il va vers', '^{n} moutons naissent\\.', '^{n} mouton naît\\.'] });
