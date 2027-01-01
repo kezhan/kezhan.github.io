@@ -1,4 +1,4 @@
-/* The stories given by passers-by and the phone of the open city (jeu-ville/histoires.js, missions.js, telephone.js) in English. */
+/* The stories given by passers-by and the phone of the open city (jeu-ville/histoires.js, missions.js, telephone.js, pluie.js) in English. */
 Langues.textes('en', 'missions-ville', {
   "Le réparateur": "The repair man",
   "quai de la Mégisserie": "quai de la Mégisserie",
@@ -418,5 +418,19 @@ Langues.textes('en', 'missions-ville', {
   "au sud": "to the south",
   "au sud-est": "to the south-east",
   "au sud-ouest": "to the south-west",
-  "Le pneu est plat :": "The tyre is flat:"
+  "Le pneu est plat :": "The tyre is flat:",
+  // the weather (jeu-ville/pluie.js)
+  "Il pleut !": "It is raining!",
+  "Les parapluies s’ouvrent.": "The umbrellas are opening.",
+  "Route mouillée :": "Wet road:",
+  "il faut au moins deux fois plus de place pour s’arrêter.": "you need at least twice as much room to stop.",
+  "Roule doucement.": "Drive gently.",
+  "Le soleil revient.": "The sun is coming back.",
+  "Regarde comme la rue brille !": "Look how the street shines!",
+  "Un arc-en-ciel !": "A rainbow!",
+  "Il est toujours à l’opposé du soleil :": "It is always opposite the sun:",
+  "tourne le dos au soleil pour le voir.": "turn your back to the sun to see it.",
+  "Cherche-le dans le ciel.": "Look for it in the sky.",
+  "Tu l’as trouvé !": "You found it!",
+  "Le rouge est toujours dehors, le violet dedans.": "Red is always on the outside, violet on the inside."
 });
