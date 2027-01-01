@@ -12,6 +12,8 @@ from shapely.geometry import Polygon
 HAUSS, VERRE, MUR, PLAT = 1, 2, 3, 6      # MUR: the stone of the Bund
 BETON, ROSE, PIERRE, VERT = (226, 222, 214), (206, 96, 128), (208, 200, 184), (86, 140, 116)
 
+from shapely.geometry import Point
+
 
 def formes(c):
     tuile, face, tri, bloc, sol, empreintes, noms = (c[k] for k in ('tuile', 'face', 'tri', 'bloc', 'sol', 'empreintes', 'noms'))
@@ -107,4 +109,12 @@ def formes(c):
         h = (b.get('e') or 11) * 3.2 + 1.2; bloc(E, b, 0, h, MUR, PLAT, (196, 186, 170), (150, 150, 146), pied, 0, 0); x0, z0, x1, z1 = E.bounds; pts = [p for p in E.exterior.coords if p[0] > x1 - 12]; x, z = x1 - 12, float(np.mean([p[1] for p in pts])); T = tuile(x, z)
         loft(T, [carre(x, z, 19, pied + h), carre(x, z, 19, pied + 58), carre(x, z, 16, pied + 58), carre(x, z, 16, pied + 63)], PLAT, (196, 186, 170), pied, (x, z)); loft(T, [carre(x, z, 16, pied + 63), carre(x, z, .6, pied + 77)], PLAT, VERT, pied, (x, z), toit=VERT); noter(n, E, pied, 77)
 
-    return {'东方明珠电视塔': perle, '上海中心大厦': centre, '上海环球金融中心': bouteille, '金茂大厦': etages, '上海海关': douane, '上海浦东发展银行': dome, '和平饭店': pyramide}
+    def pagode(E, b, n, pied, parts):      # a pagoda of Jiangxin island (Wenzhou): six sides, seven storeys that get thinner, a dark eave over each, a spire. Its height (30 m) is ours: the sources give 28 or 32 m
+        m = E.centroid; x, z = m.x, m.y; T = tuile(x, z); pierre, tuiles = (222, 214, 198), (96, 92, 98); y = pied
+        if E.area > 150: loft(T, [rond(x, z, 9, pied, 6), rond(x, z, 9, pied + 1.2, 6)], PLAT, (198, 192, 180), pied, (x, z), toit=(198, 192, 180)); y = pied + 1.2      # a wide footprint on the map: a terrace under the pagoda
+        for k in range(7):
+            r = 4.3 - k * .24; loft(T, [rond(x, z, r, y, 6), rond(x, z, r, y + 3.1, 6)], MUR if k == 0 else PLAT, pierre, pied, (x, z), toit=pierre)
+            loft(T, [rond(x, z, r + 1.5, y + 3.0, 6), rond(x, z, r * .8, y + 3.7, 6)], PLAT, tuiles, pied, (x, z), toit=tuiles, bas=True); y += 3.7
+        loft(T, [rond(x, z, .5, y, 6), rond(x, z, .12, y + 4.1, 6)], PLAT, (150, 120, 60), pied, (x, z), toit=(150, 120, 60)); noter(n, Point(x, z).buffer(9 if E.area > 150 else 5, 3), pied, y + 4.1 - pied)
+
+    return {'东方明珠电视塔': perle, '上海中心大厦': centre, '上海环球金融中心': bouteille, '金茂大厦': etages, '上海海关': douane, '上海浦东发展银行': dome, '和平饭店': pyramide, '东塔': pagode, '西塔': pagode}
