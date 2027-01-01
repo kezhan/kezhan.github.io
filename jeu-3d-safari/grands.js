@@ -98,6 +98,7 @@ function carte(n, al) {
   const t = essaie(() => {
     const pt = () => [ent(al, 0, COLS - 1), ent(al, 0, RANGS - 1)], camp = pt(), puits = pt(), fermes = n === 1 ? [] : Array.from({ length: n + 1 }, pt), cle = p => p.join(), pris = [camp, puits, OASIS].map(cle);
     if (new Set(pris).size < 3 || fermes.some(p => pris.includes(cle(p)) || p[0] > 2 && p[1] < 2) || new Set(fermes.map(cle)).size < fermes.length) return 0;
+    if (court(camp, puits, [...fermes, OASIS]) > court(camp, puits, fermes)) return 0;      // jamais par l'oasis avant le puits
     const L = court(camp, puits, fermes) + court(puits, OASIS, fermes), droit = court(camp, puits, []) + court(puits, OASIS, []), e = un(al, [[2, 4], [2, 4, 6], [4, 6, 8], [6, 8]][n - 1]), km = L * e;
     return L >= 5 && L <= 11 && km % 4 === 0 && (n < 3 ? km <= 40 : km >= 28 && L > droit) ? { camp, puits, fermes, L, e, km } : 0;
   });

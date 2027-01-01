@@ -161,7 +161,7 @@
   /* ---------- les grandes enquêtes (grands.js, enquetes.js). carré : square ; relevé : survey ; bâton : stick ; mètre : tape ; côté (de carreau) : side */
   Object.assign(T, {
   "Les grandes enquêtes": "The big investigations", "Compter, mesurer, suivre, relier : quatre façons de lire la nature.": "Count, measure, track, connect: four ways to read nature.", "Les missions photo": "Photo missions", "Compter": "Count", "Mesurer": "Measure", "Suivre": "Track", "Relier": "Connect",
-  "Plus facile": "Easier", "Plus difficile": "Harder", "Difficulté : {n} sur 4": "Difficulty: {n} out of 4", "Je commence": "Start", "Continuer": "Carry on", "Ce que je retiens": "What I’ll remember", "Essaie en vrai": "Try it for real", "Toutes les enquêtes": "All the investigations", "Enquête suivante": "Next investigation", "Effacer": "Delete", "Ouvrir mon paquet de cartes": "Open my card pack",
+  "Plus facile": "Easier", "Plus difficile": "Harder", "Difficulté : {n} sur 4": "Difficulty: {n} out of 4", "Je commence": "Start", "Continuer": "Carry on", "Ce que je retiens": "What I’ll remember", "Essaie en vrai": "Try it for real", "Toutes les enquêtes": "All the investigations", "Enquête suivante": "Next investigation", "Effacer": "Delete", "OK": "OK", "Ouvrir mon paquet de cartes": "Open my card pack",
   "La réponse est {n}.": "The answer is {n}.",
   /* 1. le troupeau */
   "Le troupeau sans fin": "The endless herd", "Regarde tout le troupeau d’en haut.": "Look at the whole herd from above.", "Comment savoir combien ils sont, sans les compter tous ?": "How can you find out how many there are, without counting them all?",

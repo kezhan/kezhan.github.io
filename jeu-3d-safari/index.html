@@ -12,6 +12,9 @@
 <link rel="modulepreload" href="jeu.js">
 <link rel="modulepreload" href="monde.js">
 <link rel="modulepreload" href="betes.js">
+<link rel="modulepreload" href="enquetes.js">
+<link rel="modulepreload" href="grands.js">
+<link rel="modulepreload" href="releves.js">
 <link rel="modulepreload" href="../joueurs/nature3d.js">
 <link rel="modulepreload" href="../joueurs/pas3d.js">
 <link rel="modulepreload" href="../joueurs/sons-nature.js">
@@ -77,15 +80,19 @@
       <button type="button" class="age" data-age="4"><b>4 ans</b><span>Je trouve les animaux, j’écoute leurs cris</span></button>
       <button type="button" class="age" data-age="7"><b>7 ans</b><span>Milieux, repas, empreintes, animaux menacés</span></button>
     </div>
-    <a id="versPiste" href="piste.html"><img src="images/lion.webp" alt=""><span>La piste du ranger</span></a>
-    <button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7h34v34H7zM7 18.300h34M7 29.700h34M18.300 7v34M29.700 7v34" fill="none"/><path class="carre" d="M18.300 18.300h11.400v11.400H18.300z"/></svg><span>Les grandes enquêtes</span></button>
+    <div class="aussi">
+      <a id="versPiste" href="piste.html"><img src="images/lion.webp" alt=""><span>La piste du ranger</span></a>
+      <button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7h34v34H7zM7 18.300h34M7 29.700h34M18.300 7v34M29.700 7v34" fill="none"/><path class="carre" d="M18.300 18.300h11.400v11.400H18.300z"/></svg><span>Les grandes enquêtes</span></button>
+    </div>
   </section>
 
   <section id="plan" hidden>
     <h2>Les missions</h2>
     <div id="missions"></div>
-    <button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7h34v34H7zM7 18.300h34M7 29.700h34M18.300 7v34M29.700 7v34" fill="none"/><path class="carre" d="M18.300 18.300h11.400v11.400H18.300z"/></svg><span>Les grandes enquêtes</span></button>
-    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+    <div class="aussi">
+      <button type="button" class="versEnquetes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7h34v34H7zM7 18.300h34M7 29.700h34M18.300 7v34M29.700 7v34" fill="none"/><path class="carre" d="M18.300 18.300h11.400v11.400H18.300z"/></svg><span>Les grandes enquêtes</span></button>
+      <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+    </div>
   </section>
 
   <section id="enquetes" hidden>

@@ -266,3 +266,6 @@ body[data-age="4"] #plan .versEnquetes { display: none; }
 @media (max-aspect-ratio: 1/1) { #eqPanneau { left: .6em; right: .6em; width: auto; top: auto; bottom: calc(var(--bas) + .6em); max-height: 60%; } #eqZone svg, #eqZone.savane svg { max-height: 15vh; } #eqPanneau:has(#eqZone:is(.courbe, .savane):not([hidden])) { max-height: 69%; } }
 @media (max-width: 700px) and (max-aspect-ratio: 1/1) { #eqFamilles { grid-template-columns: minmax(0, 25em); margin: 0; } #eqCorps { padding: .6em .8em; gap: .45em; } .pave button { min-height: 46px; } }
 @media (max-height: 520px) { #eqPanneau { width: 46vw; top: calc(var(--haut) + 4.4em); right: .5em; bottom: .5em; } #eqTete { padding: .25em .8em; } #eqCorps { padding: .5em .8em; gap: .4em; } #eqNiveau { padding: 0 .5em; } .pave button { min-height: 44px; } }
+/* l'accueil : la piste et les enquêtes côte à côte, ou l'une sous l'autre s'il n'y a pas la place */
+.aussi { display: flex; flex-wrap: wrap; justify-content: center; gap: .9em; margin-top: .9em; } .aussi #versPiste { margin: 0; }
+@media (max-height: 520px) { .aussi { margin-top: .3em; flex-wrap: nowrap; } .aussi > * { font-size: 1.05em; } }

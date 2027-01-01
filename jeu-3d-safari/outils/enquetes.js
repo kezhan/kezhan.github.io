@@ -21,7 +21,7 @@ async function question(J, ou) {
     var l = await J.eval(function (c) { return __safari.Eq.releves.versEcran(c[0], c[1]); }, q.loupes[0]); await J.point(l.x, l.y); J.verifie(await J.attendre(function () { return __safari.Eq.releves.pres(); }, null, '', 2000), ou + ' : la loupe ne s’ouvre pas'); for (id of q.ordre) await J.touche('#eqRep [data-id="' + id + '"]');
   } else if (q.t === 'barres') { await J.touche('.verifie'); await aide(J, ou); for (var h = 0; h < 4; h++) { await J.touche('.heures [data-h="' + h + '"]'); for (var k = 0; k < q.bon[h]; k++) await J.touche('.regle button:last-of-type'); } await J.controle(ou + ' barres'); await J.touche('.verifie'); }
   else {
-    var ch = await J.eval(async function (c) { var G = await import('./grands.js'); return [G.parcours(c.camp, c.oasis, c.fermes.concat([c.puits])), G.parcours(c.camp, c.puits, c.fermes), G.parcours(c.puits, c.oasis, c.fermes)]; }, q.carte);
+    var ch = await J.eval(async function (c) { var G = await import('./grands.js'); return [G.parcours(c.camp, c.oasis, c.fermes.concat([c.puits])), G.parcours(c.camp, c.puits, c.fermes.concat([c.oasis])), G.parcours(c.puits, c.oasis, c.fermes)]; }, q.carte);
     if (ch[0]) { for (var p of ch[0].slice(1)) await croisement(J, p); await aide(J, ou); for (k = 0; k < 2; k++) await J.touche('#eqRep button:nth-of-type(' + (k + 1) + ')'); } for (p of ch[1].slice(1).concat(ch[2].slice(1))) await croisement(J, p);
   }
   await J.attendre(function () { return !document.getElementById('eqSuite').hidden; }, null, ou + ' : la réussite'); await J.consigne('#eqAide', ou + ', réussite'); await J.controle(ou + ' réussite'); await J.touche('#eqSuite'); return q;
