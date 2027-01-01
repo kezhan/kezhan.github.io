@@ -111,8 +111,8 @@ export function creeReleves(monde, marques, calme) {
     if (s.cartes) cartes(s.cartes);
   }
   function tracer(l, retour) {      // le chemin du bourdon, avec la longueur de chaque morceau
-    for (const m of mots.filter(m => m.route)) { m.s.remove(); mots.splice(mots.indexOf(m), 1); } const F = G, pts = [S.nid, ...l, ...(retour ? [S.nid] : [])]; S.route.clear(); G = S.route;
-    for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; bande(a, b, .3, ORANGE, .14); mot(String(ecart(a, b)), P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .2), 'petit').route = true; } G = F;
+    for (const m of mots.filter(m => m.route)) { m.s.remove(); mots.splice(mots.indexOf(m), 1); } const F = G, mis = [], pts = [S.nid, ...l, ...(retour ? [S.nid] : [])]; S.route.clear(); G = S.route;
+    for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; bande(a, b, .3, ORANGE, .14); const ou = k => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], loin = q => Math.min(9, ...mis.map(m => Math.hypot(m[0] - q[0], m[1] - q[1]))), q = [.5, .36, .64, .26, .74].map(ou).find((q, i) => i > 3 || loin(q) > 1.7); mis.push(q); mot(String(ecart(a, b)), P(q[0], q[1], .2), 'petit').route = true; } G = F;      // deux longueurs ne se cachent pas, même là où le chemin se croise
   }
   function cartes(c) {
     const n = c.cote, pas = 12.4 / n, xy = i => [(i % n - (n - 1) / 2) * pas, (Math.floor(i / n) - (n - 1) / 2) * pas], K = n * n, k = pas * .9; const rang = c.teintes.filter(i => i !== c.bleu); S.bleu = xy(c.bleu);

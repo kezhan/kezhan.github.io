@@ -222,6 +222,18 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le coquelicot donne du pollen, pas de nectar | confirmé | [Coquelicot, Vikidia](https://fr.vikidia.org/wiki/Coquelicot) | extrait |
 | La danse indique la direction et la distance | confirmé | [Danse des abeilles, Universalis](https://www.universalis.fr/encyclopedie/danse-des-abeilles/) | extrait |
 | Le miel mûr contient moins de 20 % d’eau | confirmé | [Teneur en eau, Test Achats](https://www.test-achats.be/sante/alimentation-et-nutrition/aliments/comment-nous-testons/miels/teneur-en-eau) | extrait |
+| Grandes enquêtes : l’angle de la danse avec le haut est l’angle des fleurs avec le soleil ; la danse change quand le soleil tourne | confirmé | [Honey bee dance language, NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) ; [PMC43807](https://pmc.ncbi.nlm.nih.gov/articles/PMC43807) | extrait |
+| Une seconde de frétillement : environ 1 000 m | confirmé (à peu près ; cela varie) | [Dance language, université du Sussex](https://www.sussex.ac.uk/lasi/documents/pamphlet-dancelanguage-a4-1page-2011.pdf) ; [NC State](https://content.ces.ncsu.edu/honey-bee-dance-language) | extrait |
+| Le premier et le dernier frétillement sont les moins réguliers ; on garde les quatre du milieu | confirmé | [Couvillon et autres, 2012, Virginia Tech](https://vtechworks.lib.vt.edu/items/241a9acb-71a7-44f3-a47f-35f7dcff9145) | extrait |
+| Une butineuse vole à environ 7 m par seconde | confirmé : 7,5 m/s à vide, 6,5 m/s chargée ; d’autres mesures vont de 4 à plus de 11 m/s | [Wenner 1963, BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=107550) | extrait |
+| Reine 16 jours, ouvrière 21, faux bourdon 24 ; alvéole fermée vers le 9ᵉ jour | confirmé | [Bee biology, SARE](https://projects.sare.org/wp-content/uploads/BeeBiology.pdf) ; [Queen development, Penn State](https://extension.psu.edu/an-introduction-to-queen-honey-bee-development) | extrait |
+| Le faux bourdon n’a qu’une mère ; ses ancêtres suivent la suite de Fibonacci | confirmé, si tous les ancêtres sont différents : le jeu le dit | [Drone, Wikipedia](https://en.wikipedia.org/wiki/Drone_(bee)) ; [Springer 1972](https://www.springerprofessional.de/en/biological-illustrations-of-fibonacci-sequences/6734212) | extrait |
+| Le miel est fermé à environ un cinquième d’eau ; l’eau part quand les abeilles ventilent | confirmé | [FAO](https://www.fao.org/4/y5110e/y5110e05.htm) ; [NC State News](https://news.ncsu.edu/2013/06/how-do-bees-make-honey) | extrait |
+| Le nectar contient de 20 à 60 % de sucre | confirmé | [Scientific Reports 2022](https://www.nature.com/articles/s41598-022-20626-5.pdf) | extrait |
+| Le couvain est gardé entre 33 et 36 °C, par les muscles des ailes | confirmé ; les mesures du jeu sont des exemples, il le dit | [PMC5971834](https://pmc.ncbi.nlm.nih.gov/articles/PMC5971834) ; [PeerJ 4801](https://peerj.com/articles/4801) | extrait |
+| Des bourdons raccourcissent leur tour de 80 %, sans essayer tous les ordres | confirmé | [PLoS Biology 2012](https://journals.plos.org/plosbiology/article/info:doi/10.1371/journal.pbio.1001392) | extrait |
+| Karl von Frisch, il y a plus de cent ans : la carte bleue parmi des grises | confirmé ; les nombres d’abeilles du jeu sont un exemple, il le dit | [Scientific American](https://www.scientificamerican.com/blog/not-bad-science/inside-the-wonderful-world-of-bee-cognition-how-it-all-began/) ; [CSIRO, RS15006](https://publish.csiro.au/rs/RS15006) | extrait |
+| L’hexagone : le moins de mur pour la même surface, prouvé par Thomas Hales en 1999 | confirmé | [The honeycomb conjecture, arXiv](https://arxiv.org/abs/math/9906042) | extrait |
 
 ## jeu-3d-chateau
 
