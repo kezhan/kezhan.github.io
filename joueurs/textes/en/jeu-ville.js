@@ -1199,6 +1199,8 @@ Langues.textes('en', 'jeu-ville', {
   "L’essai est fini.": "The trial is over.",
   "La planche volante coûte 25 curios :": "The hoverboard costs 25 curios:",
   "on en gagne en travaillant une journée.": "you can earn some by working for a day.",
+  "Les rues sont vraies.": "The streets are real.",
+  "Leurs couleurs de fête sont inventées.": "Their party colours are made up.",
   "Le fauteuil roulant": "The wheelchair",
   "Ton porte-monnaie est trop léger :": "Your purse is too light:",
   "c’est la boîte commune qui paie.": "the shared box pays.",
