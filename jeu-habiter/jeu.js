@@ -31,7 +31,7 @@
   function conseil() {
     if (petit) return V.liste.filter(function (x) { return Q.liste[x.id] && !memo.petits[x.id]; })[0] || null;
     var n = niveau(), t = V.liste.filter(function (x) { return !memo.faits[x.id]; }), l = t.filter(function (x) { return x.id !== 'carte'; }), c = t.filter(function (x) { return x.id === 'carte'; })[0]; if (c && (!l.length || V.liste.length - t.length === 6)) return c; if (n === null || !l.length) return l[0] || null;
-    l.sort(function (a, b) { return a.niv - b.niv || V.liste.indexOf(a) - V.liste.indexOf(b); }); var m = l[l.length - 1].niv; return l.filter(function (x) { return x.niv >= Math.min(m, n - 2); })[0];
+    l.sort(function (a, b) { return a.niv - b.niv || V.liste.indexOf(a) - V.liste.indexOf(b); }); var m = l[l.length - 1].niv; return l.filter(function (x) { return x.niv >= Math.min(m, n >= 10.5 ? 10 : n - 2); })[0];
   }
   var lieu = 0;
   function du(i) { return V.liste.filter(function (x) { return x.lieu === i; }); }
