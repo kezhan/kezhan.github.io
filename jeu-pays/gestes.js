@@ -17,7 +17,7 @@
   function colline(S) { var h = S.h; return '<path d="M0 ' + h * 0.86 + 'Q' + S.w * 0.25 + ' ' + h * 0.74 + ' ' + S.w * 0.55 + ' ' + h * 0.85 + 'T' + S.w + ' ' + h * 0.8 + 'V' + h + 'H0z" fill="url(#gPre)"/>'; }
   function nuage(x, y, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" fill="#fff" fill-opacity=".85"><ellipse rx="40" ry="14"/><circle cx="-14" cy="-9" r="15"/><circle cx="10" cy="-13" r="19"/></g>'; }
   // une étiquette de papier, centrée ; m : la taille des lettres
-  function etiquette(x, y, mot, m, f) { var l = mot.length * m * 0.56 + 18; return r(x - l / 2, y - m * 0.8, l, m * 1.6, m * 0.7, f || '#fffaf0', 2) + t(x, y + m * 0.36, m, mot); }
+  function etiquette(x, y, mot, m, f) { mot = D.dans(mot); var l = mot.length * m * 0.56 + 18; return r(x - l / 2, y - m * 0.8, l, m * 1.6, m * 0.7, f || '#fffaf0', 2) + t(x, y + m * 0.36, m, mot, '', D.lg()); }
   G.etiquette = etiquette;
   function aider(e, x) { e.rates = (e.rates || 0) + 1; return x; }
 
@@ -43,7 +43,7 @@
       s += toucher('rien', r(x, y, Math.max(wa, wb), H, 0, 'transparent', 0), 'les deux drapeaux');
       q.diff.forEach(function (d, i) { var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb, Y = y + z[1] * H, h = (z[3] - z[1]) * H; if (l < 48) { l = 48; } if (h < 44) { Y -= (44 - h) / 2; h = 44; } if (e.vus.indexOf(i) < 0) s += toucher('d' + i, r(X, Y, l, h, 0, 'transparent', 0) + (d.aussi || []).map(function (u) { return r(x + u[0] * wb - 6, y + u[1] * H - 6, (u[2] - u[0]) * wb + 12, (u[3] - u[1]) * H + 12, 0, 'transparent', 0); }).join(''), 'ici'); });
       q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb; s += r(X - 3, y + z[1] * H - 3, l + 6, (z[3] - z[1]) * H + 6, 8, 'none', 5, ' style="stroke:#ffd34d"') ; });
-      q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, m = borne(S.w / 24, 15, 22), l = d.mot.length * m * 0.56 + 18, X = borne(x + (z[0] + z[2]) / 2 * wb, l / 2 + 6, S.w - l / 2 - 6); s += etiquette(X, borne(d.haut ? y - m * 1.1 : y + (z[1] + z[3]) / 2 * H, m, S.h - m), d.mot, m, '#ffe48c'); });
+      q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, m = borne(S.w / 24, 15, 22), l = D.dans(d.mot).length * m * 0.56 + 18, X = borne(x + (z[0] + z[2]) / 2 * wb, l / 2 + 6, S.w - l / 2 - 6); s += etiquette(X, borne(d.haut ? y - m * 1.1 : y + (z[1] + z[3]) / 2 * H, m, S.h - m), d.mot, m, '#ffe48c'); });
       s += '<path d="M' + D.n(cx) + ' ' + (y - 8) + 'V' + D.n(y + H + 14) + '" stroke="#1d2440" stroke-width="3" stroke-dasharray="5 6"/>' + poignee('rideau', borne(cx, 26, S.w - 26), y + H + 26, c(0, 0, 21, '#ffd34d') + p('M-5-6l-6 6l6 6M5-6l6 6l-6 6', '', 3.400), 'le rideau');
       return s;
     },

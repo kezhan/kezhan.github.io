@@ -45,7 +45,7 @@
     function taire() { if (voix) try { voix = null; speechSynthesis.cancel(); } catch (x) { /* rien */ } }
     function parler() { try { speechSynthesis.cancel(); voix = new SpeechSynthesisUtterance(mots + ' Pas de briques ? ' + e.sans); voix.lang = 'fr-FR'; voix.rate = 0.93; var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; if (v) voix.voice = v; speechSynthesis.speak(voix); } catch (x) { /* on lit */ } }
     function touche(x) { if (x.key === 'Escape') fermer(); } function fermer() { taire(); D.removeEventListener('keydown', touche); h.remove(); if (avant && avant.focus) avant.focus(); }
-    if (R.speechSynthesis) q('.e').onclick = parler; else q('.e').remove(); D.addEventListener('keydown', touche); R.addEventListener('pagehide', taire); D.body.appendChild(h); if (+j.age <= 6) parler(); return e;
+    if (R.speechSynthesis) q('.e').onclick = parler; else q('.e').remove(); D.addEventListener('keydown', touche); R.addEventListener('pagehide', taire); D.body.appendChild(h); function pret() { if (+j.age <= 6 && h.isConnected) parler(); } if (R.Langues && R.Langues.active) R.Langues.avec('briques', pret); else pret(); return e;
   }
   R.EssaisBriques = { LISTE: LISTE, pour: pour, choisir: choisir, proposer: proposer };
   if (typeof module === 'object' && module.exports) module.exports = R.EssaisBriques;

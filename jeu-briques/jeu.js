@@ -25,7 +25,8 @@
   /* ---------- Plot parle ---------- */
   var humeur = '', dernier = '', ecran = 'accueil', tour = 0, niv = 1;
   function dit(t, h) { t = insec(t); h = h || 'content'; $('#bulle').textContent = t; if (h !== humeur) { humeur = h; $('#ami').innerHTML = D.plot(h); } dernier = t; S.dire(t + choixDits()); }
-  function choixDits() { var l = qsa('#outils .gros:not(:disabled)').map(function (b) { return b.getAttribute('aria-label') || b.textContent.trim(); }).filter(Boolean); return ecran === 'accueil' || ecran === 'sac' ? '' : l.length > 1 ? ' Au choix : ' + l.join(' ; ou : ') + '.' : l.length ? ' ' + l[0] + '.' : ''; }
+  function fin(x) { return /[.!?…]$/.test(x) ? '' : '.'; }
+  function choixDits() { var l = qsa('#outils .gros:not(:disabled)').map(function (b) { return b.getAttribute('aria-label') || b.textContent.trim(); }).filter(Boolean); return ecran === 'accueil' || ecran === 'sac' ? '' : l.length > 1 ? ' Au choix : ' + l.join(' ; ou : ') + fin(l[l.length - 1]) : l.length ? ' ' + l[0] + fin(l[0]) : ''; }
   $('#redire').onclick = function () { S.dire($('#feuille').hidden ? dernier + choixDits() : $('#page').innerText); };
   function boutonSon() { $('#son').setAttribute('aria-pressed', S.muet); $('#son').setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); } boutonSon();
   $('#son').onclick = function () { S.reglerMuet(!S.muet); journal(); boutonSon(); };

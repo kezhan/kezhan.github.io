@@ -232,7 +232,7 @@
   }
   // Une image de mot, en bouton. o.cible : la grande image de la question ; o.choix : une réponse possible ; l'étiquette (le mot écrit) reste cachée jusqu'à la bonne réponse.
   const carteMot = (k, o) => '<button type="button" class="carte-mot' + (o.choix ? ' choix" data-k="' + k : '') + '"' + (o.cible ? ' id="cible"' : '') + ' aria-label="' + (o.label || MOTS[k].m) + '">' +
-    D.mot(k) + '<span class="etiquette" hidden>' + (o.etiquette || MOTS[k].m) + '</span></button>';
+    D.mot(k) + '<span class="etiquette" lang="fr" hidden>' + (o.etiquette || MOTS[k].m) + '</span></button>';
   const montrerEtiquettes = quoi => $$(quoi, scene).forEach(e => { e.hidden = false; });
 
   /* ---------- 4 ans : taper les syllabes ---------- */
@@ -340,18 +340,18 @@
     const F = q.forme, mot = q.mot ? MOTS[q.mot].m : ''; let fini = false, fautes = 0, haut = '', texte = '', voix = true, image = !!q.mot;
     const TROU = '<span class="trou" id="trou">?</span>';
     if (F === 'lettre') { haut = carteMot(q.mot, { cible: true, label: 'Écouter le mot', etiquette: '<b>' + M.majuscules(mot).charAt(0) + '</b>' + M.majuscules(mot).slice(1) }); texte = 'Par quelle lettre commence ' + g(mot) + ' ?'; voix = maj(mot) + '. Par quelle lettre commence ' + mot + ' ?'; }
-    if (F === 'cache') { haut = carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) + '<p class="mot-trou">' + q.avant + TROU + q.apres + '</p>'; texte = 'Quelles lettres manquent pour écrire ce mot ?'; voix = 'Quelles lettres manquent pour écrire ' + mot + ' ?'; }
+    if (F === 'cache') { haut = carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) + '<p class="mot-trou" lang="fr">' + q.avant + TROU + q.apres + '</p>'; texte = 'Quelles lettres manquent pour écrire ce mot ?'; voix = 'Quelles lettres manquent pour écrire ' + mot + ' ?'; }
     if (F === 'famille') { texte = 'Trois mots sont de la même famille. Touche l’intrus !'; }
-    if (F === 'phrase') { haut = '<p class="phrase">' + nb(q.phrase).replace('___', TROU) + '</p>'; texte = 'Quel mot manque dans la phrase ?'; }
-    if (F === 'genre') { haut = (image ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '') + '<p class="mot-trou">' + TROU + ' ' + q.texte + '</p>'; texte = g('Un') + ' ou ' + g('une') + ' ?'; voix = maj(q.texte) + ' : un, ou une ?'; }
+    if (F === 'phrase') { haut = '<p class="phrase" lang="fr">' + nb(q.phrase).replace('___', TROU) + '</p>'; texte = 'Quel mot manque dans la phrase ?'; }
+    if (F === 'genre') { haut = (image ? carteMot(q.mot, { cible: true, label: 'Écouter le mot' }) : '') + '<p class="mot-trou" lang="fr">' + TROU + ' ' + q.texte + '</p>'; texte = g('Un') + ' ou ' + g('une') + ' ?'; voix = maj(q.texte) + ' : un, ou une ?'; }
     const un = (F === 'pluriel' || F === 'fin') && FEMININS_UN.indexOf(q.singulier) >= 0 ? 'une ' : 'un ';
-    if (F === 'feminin') { haut = '<p class="transfo"><span>un ' + q.masculin + '</span><i aria-hidden="true">→</i><span>une ' + TROU + '</span></p>'; texte = 'Quel est le féminin ?'; voix = 'Un ' + q.masculin + '. Quel est le féminin ?'; }
-    if (F === 'fin') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des <span class="colle">' + q.singulier + TROU + '</span></span></p>'; texte = 'Au pluriel : ' + g('s') + ' ou ' + g('x') + ' ?'; voix = maj(un) + q.singulier + ', des ' + q.pluriel + '. Au pluriel, on écrit un s, ou un x ?'; }
-    if (F === 'pluriel') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des ' + TROU + '</span></p>'; texte = 'Comment écrit-on le pluriel ?'; }
-    if (F === 'grand') { haut = '<p class="phrase">' + nb(q.phrase).replace('___', TROU).replace(/\[(.+?)\]/, '<mark>$1</mark>').replace(/ (\([^)]*\))/, ' <small>$1</small>') + '</p>'; texte = q.consigne; voix = texte + ' ' + q.phrase.replace(/[[\]()]/g, ''); }
+    if (F === 'feminin') { haut = '<p class="transfo" lang="fr"><span>un ' + q.masculin + '</span><i aria-hidden="true">→</i><span>une ' + TROU + '</span></p>'; texte = 'Quel est le féminin ?'; voix = 'Un ' + q.masculin + '. Quel est le féminin ?'; }
+    if (F === 'fin') { haut = '<p class="transfo" lang="fr"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des <span class="colle">' + q.singulier + TROU + '</span></span></p>'; texte = 'Au pluriel : ' + g('s') + ' ou ' + g('x') + ' ?'; voix = maj(un) + q.singulier + ', des ' + q.pluriel + '. Au pluriel, on écrit un s, ou un x ?'; }
+    if (F === 'pluriel') { haut = '<p class="transfo" lang="fr"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des ' + TROU + '</span></p>'; texte = 'Comment écrit-on le pluriel ?'; }
+    if (F === 'grand') { haut = '<p class="phrase"' + (/___|\[|^«/.test(q.phrase) ? ' lang="fr"' : '') + '>' + nb(q.phrase).replace('___', TROU).replace(/\[(.+?)\]/, '<mark>$1</mark>').replace(/ (\([^)]*\))/, ' <small>$1</small>') + '</p>'; texte = q.consigne; voix = texte + ' ' + q.phrase.replace(/[[\]()]/g, ''); }
     scene.classList.add('sc-qcm', 'f-' + F); if (image) scene.classList.add('avec-image');
     scene.innerHTML = '<div class="qcm">' + (haut ? '<div class="tableau">' + haut + '</div>' : '') +
-      '<div class="tuiles n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="tuile" data-i="' + i + '">' + c + '</button>').join('') + '</div></div>';
+      '<div class="tuiles n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="tuile"' + (F === 'grand' && !/\[/.test(q.phrase) ? ' lang="fr"' : '') + ' data-i="' + i + '">' + c + '</button>').join('') + '</div></div>';
     // la première lettre (4 ans) : après la question, le meunier nomme chaque lettre proposée
     redire = F === 'lettre' ? () => { consigne(texte, false); enchainer([{ t: voix, e: $('#cible') }].concat($$('.tuile:not(.eteinte)', scene).map(b => ({ t: q.choix[+b.dataset.i], e: b })))); }
       : () => consigne(texte, voix);
