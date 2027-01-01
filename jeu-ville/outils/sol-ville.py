@@ -3,6 +3,7 @@
   PYTHONPATH=/tmp/py python3 jeu-ville/outils/sol-ville.py pekin 704 924 moat,lake 2.6 plat        in the folder that holds pekin.json (extraire.py) ; half-sizes in metres, as "mnt" in villes.json
 The tiles see roofs and trees: the low values around each point are kept, then smoothed. In a flat city the water is level with its banks in these tiles:
 the classes named are dug by the depth given, and the level of the water is printed (the "niveau" of villes.json).
+"dedans": the water is dug only 8 m and more from its banks, so that a quay stays level to its very edge (Shanghai: the promenades along the river were seen under the water).
 "plat": a city on a plain, where the tiles only see the roofs (Beijing: 45 to 52 m in the tiles, one metre of true slope): one height everywhere. A depth chosen by us is a landscape, never a fact to tell."""
 import io, sys, json, math, urllib.request, numpy as np
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +23,6 @@ if creuse:
     im = Image.new('L', (M.shape[1] * 2, M.shape[0] * 2), 0); d = ImageDraw.Draw(im); pt = lambda p: ((p[0] + MW) / 2, (p[1] + MH) / 2)
     for e in D['eau']:
         if e.get('c') in creuse and len(e['p']) > 2: d.polygon([pt(p) for p in e['p']], fill=255); [d.polygon([pt(p) for p in t], fill=0) for t in e.get('trous', [])]
-    E = np.asarray(im.resize((M.shape[1], M.shape[0]), Image.BOX)).astype(float) / 255; bord = nd.binary_dilation(E > .5, iterations=3) & ~(E > .5); rive = float(np.median(M[bord])) if bord.any() else float(np.median(M))
+    E = np.asarray(im.resize((M.shape[1], M.shape[0]), Image.BOX)).astype(float) / 255; bord = nd.binary_dilation(E > .5, iterations=3) & ~(E > .5); E = nd.binary_erosion(E > .99, iterations=2).astype(float) if 'dedans' in sys.argv[6:] else E; rive = float(np.median(M[bord])) if bord.any() else float(np.median(M))
     M = np.where(E > 0, np.minimum(M, rive) - fond * np.minimum(1, E * 1.5), M); print('water level (niveau):', round(rive - 1.1, 1))
 np.save(ident + '-mnt.npy', M); print(M.shape, round(float(M.min()), 1), round(float(M.max()), 1))

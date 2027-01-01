@@ -12,7 +12,8 @@ import rome from './rome.js';
 import jardin from './jardin.js';
 import londres from './londres.js';
 import berlin from './berlin.js';
-export const VILLES = { luxembourg, paris, jardin, defense, rome, londres, pekin, berlin };
+import shanghai from './shanghai.js';
+export const VILLES = { luxembourg, paris, jardin, defense, rome, londres, pekin, berlin, shanghai };
 Object.keys(VILLES).forEach(id => { VILLES[id].id = id; });
 export const ids = () => Object.keys(VILLES);
 // where the portal of a city leads: the city it names, or the next one of the list
