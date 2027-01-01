@@ -160,3 +160,9 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Visit the jobs, one of the big projects (30 December) | GR62 ; six days ride along: baker, police, firefighters, nurse, postwoman, cook |
 | Many ways to spend the points, see how each player, child or adult, spends them, statistics and conclusions about their personality (30 December) | First part done: `jeu-ville/envies.js`, tastes and habits with their numbers, never a label ; journeys, presents, saving goal. Rest: GR63 |
 | Walk on the pavement and the crossings, cars that do not hit people, the kerb, the edge of the quay and of bridges, invisible obstacles near trees (30 December) | GR65: `jeu-ville/sol.js`, checked by `outils/trottoirs.mjs` and the robot part `pietons` |
+| The tablet is the main screen (1 January) | Done: rule 8 of REGLES, robots at tablet sizes |
+| People who talk stand face to face; a car never on the pavement; no small child driving alone; also a scooter (1 January) | Done: [GR66](GR66.md), robot parts `gens`, `bordure`, `bordure2` |
+| The broken leg is tedious: wheelchair, something to speed it up (1 January) | Done: `jeu-ville/accident.js` |
+| A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
+| Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
+| The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
