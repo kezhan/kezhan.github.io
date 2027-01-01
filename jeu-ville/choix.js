@@ -2,7 +2,7 @@
  *   carteDuMonde(el, { ici, choisir })   fills el ; choisir(id) is called on a touch. The button of the city one is in has no class « pale ».
  *   ouvrirMonde({ ici, choisir, titre })  the same, on the whole screen, with a cross ; returns a function that closes it.
  * The cities come from villes/liste.js ; the lands from villes/terres.js (Natural Earth, public domain), loaded only here. Medallions that would hide each other move apart, and a line shows where each city really is. */
-import { VILLES, ids, km } from './villes/liste.js';
+import { VILLES, ids, km } from './villes/liste.js?v=1';
 const { min, max, cos, PI, hypot, round } = Math, NS = 'http://www.w3.org/2000/svg', el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t) e.textContent = t; return e; };
 let terres = null; const lireTerres = () => terres || (terres = import('./villes/terres.js').then(m => m.TERRES).catch(() => []));
 
@@ -33,3 +33,7 @@ export function ouvrirMonde({ ici, choisir, titre }) {
   const tete = el('div', 'tete'), x = el('button', 'croix', '×'), c = el('div'), dit = el('p'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); tete.append(el('h2', '', titre), x); dit.setAttribute('aria-live', 'polite'); s.append(tete, c, dit); document.body.appendChild(s);
   const m = carteDuMonde(c, { ici, choisir: id => { fermer(); choisir(id); }, survol: id => { dit.textContent = id === ici ? '' : VILLES[ici].nom + ' → ' + VILLES[id].nom + ' : ' + loin(ici, id); } }), touche = e => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } }; function fermer() { m.fin(); s.remove(); removeEventListener('keydown', touche, true); } addEventListener('keydown', touche, true); x.onclick = fermer; x.focus(); return fermer;
 }
+
+/* Whose maps these are, under the street: each city says it (credit in its file) ; the two first cities keep the line of the page. */
+let ligne0 = null;
+export function credit(id) { const p = document.querySelector('#credit p'), t = p && p.lastChild; if (!t || t.nodeType !== 3) return; if (ligne0 === null) ligne0 = t.textContent; const c = (VILLES[id] || {}).credit; t.textContent = c ? ', Overture Maps · ' + c : ligne0; }
