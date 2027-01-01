@@ -4199,3 +4199,10 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **61 098 households in 1328**: [Éditions de la Sorbonne](https://books.openedition.org/psorbonne/2358). The number of inhabitants is debated (80 000 to more than 200 000): the game gives the households only.
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.

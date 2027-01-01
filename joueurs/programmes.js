@@ -153,7 +153,7 @@
       g('raconter', 'Les façons de raconter, et la littérature', 'jeu-riviere jeu-recits jeu-histoires jeu-raconter jeu-mythes jeu-origines'),
       g('braille', 'Lire et écrire avec les doigts', 'jeu-braille'),
       g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
-      g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
+      g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois jeu-lire-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
       g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
       g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
       g('langues', 'Luxembourgeois, anglais, chinois, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },

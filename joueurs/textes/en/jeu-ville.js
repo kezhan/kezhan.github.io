@@ -2218,6 +2218,7 @@ Langues.textes('en', 'jeu-ville', {
   "Une casserole, une chaise, une famille : c’est un orchestre.": "A saucepan, a chair, a family: that’s an orchestra.",
   "En décembre, une petite fenêtre par jour. On n’en ouvre qu’une. En principe.": "In December, one little window a day. You only open one. In theory.",
   "Au lit ! Mais d’abord, un pari sur ta nuit, avec un loir.": "Bedtime! But first, a bet about your night, with a dormouse.",
+  "Le panda tient un livre ouvert, sans images. À toi de lire, et de trouver la bonne.": "The panda holds an open book, without pictures. Read it, then find the right one.",
   "Les courses sont faites. Que faut-il manger en premier ? Le gardien du frigo lit les dates.": "The shopping is done. What should be eaten first? The fridge keeper reads the dates.",
   "Le frigo ronronne dans la cuisine. Qui surveille les dates ? Toi !": "The fridge is purring in the kitchen. Who keeps an eye on the dates? You do!",
   "Pars de cette rue et recule : la Terre, la Lune, le Soleil, puis toute la galaxie.": "Start from this street and step back: the Earth, the Moon, the Sun, then the whole galaxy.",

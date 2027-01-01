@@ -1,0 +1,79 @@
+/* La bibliothèque du panda: reading short Chinese texts. First one reads alone, with nothing given away; a word one does not know is touched, and says its pinyin and its meaning.
+ * Then the text is understood or it is not: find the picture, put the words in order, find the missing word, think. Kept in « liseur-chinois-v1 »: lus {text: stars}, pinyin. */
+(function () {
+  'use strict';
+  var L = window.LIRE, D = window.DESSINS_LIRE, Son = window.Son, J = window.Joueurs, CLE = 'liseur-chinois-v1', T = L.TEXTES, M = L.MOTS, $ = function (i) { return document.getElementById(i); }, page = $('page');
+  var memo = { lus: {}, pinyin: false }; try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && typeof lu === 'object') { T.forEach(function (t) { var n = lu.lus && +lu.lus[t.id]; if (n > 0) memo.lus[t.id] = Math.min(3, Math.round(n) || 1); }); memo.pinyin = lu.pinyin === true; } } catch (e) { /* a first visit */ }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* one reads all the same */ } }
+  var texte = null, etape = 0, fautes = 0, lecture = 0;
+  function el(n, c, t) { var x = document.createElement(n); if (c) x.className = c; if (t !== undefined) x.textContent = t; if (n === 'button') x.type = 'button'; return x; }
+  function zh(t, n, c) { var x = el(n || 'span', 'zh ' + (c || ''), t); x.lang = 'zh-CN'; x.setAttribute('translate', 'no'); return x; }
+  var IC = { lu: '<path d="M4 13l5 5L20 6"/>', ecouter: '<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/>', sens: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12.500h5"/>', suite: '<path d="M4 12h15M13 6l6 6-6 6"/>', livre: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>', efface: '<path d="M8 6H20V18H8L3 12zM11 9.500l5 5M16 9.500l-5 5"/>', pinceau: '<path d="M20 3L10 13M10 13c-4 0-3 5-7 6 4 2 9 1 9-4z"/>' };
+  function bouton(t, ic, f, c) { var b = el('button', 'gros ' + (c || '')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[ic] + '</svg>'; b.append(el('span', '', t)); b.onclick = f; return b; }
+  function montrer() { lecture++; Son.taire(); $('mot').hidden = true; page.textContent = ''; [].slice.call(arguments).forEach(function (x) { if (x) page.append(x); }); scrollTo(0, 0); }
+  function dur(n, t) { var x = el(n); x.setAttribute('translate', 'no'); x.textContent = t; return x; }      // pinyin: marked before it is written, the translator reads at once
+  function dire(t) { Son.dire(t); }
+  function melange(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
+  var tout = function (s) { return s.replace(/ /g, ''); }, sansPonct = function (s) { return L.mots(s).filter(function (m) { return !L.PONCT.test(m); }); };
+
+  /* ---------- the Chinese voice: that of the tablet, if it has one ---------- */
+  function voix() { try { return speechSynthesis.getVoices().filter(function (v) { return /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang); })[0] || null; } catch (e) { return null; } } voix();
+  function lire(t, fin) { Son.taire(); if (Son.muet || !window.SpeechSynthesisUtterance) { if (fin) fin(); return; } try { var u = new SpeechSynthesisUtterance(t), v = voix(); u.lang = 'zh-CN'; if (v) u.voice = v; u.rate = .75; u.onend = u.onerror = function () { if (fin) fin(); }; speechSynthesis.speak(u); } catch (e) { if (fin) fin(); } }
+
+  /* ---------- one word, its help ---------- */
+  function aide(m, b) { [].forEach.call(document.querySelectorAll('.la'), function (x) { x.classList.remove('la'); }); if (b) b.classList.add('la'); var d = $('mot'), s = el('span'), p = dur('b', M[m][0]), e = el('button'); e.setAttribute('aria-label', 'Écouter'); e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC.ecouter + '</svg>'; e.onclick = function () { lire(m); }; s.append(p, el('span', '', M[m][1])); d.textContent = ''; d.append(zh(m), s, e); d.hidden = false; lire(m); }
+  document.addEventListener('pointerdown', function (e) { if (!$('mot').hidden && !e.target.closest('#mot, .mot')) { $('mot').hidden = true; [].forEach.call(document.querySelectorAll('.la'), function (x) { x.classList.remove('la'); }); } });
+  // a line of text, every word of which can be touched ; trou: a word left out
+  function ligne(s, trou) { var d = el('div', 'ligne'), g = null, ouvre = false; d.lang = 'zh-CN'; L.mots(s).forEach(function (m) { if (L.PONCT.test(m)) { if (m === '“') { g = el('span', 'bloc'); d.append(g); ouvre = true; } return g.append(zh(m, 'span', 'ponct')); } if (!ouvre) { g = el('span', 'bloc'); d.append(g); } ouvre = false;      // a full stop never stands alone at the head of a line
+      if (m === trou) { trou = null; var v = zh('', 'span', 'trou'); v.textContent = ' '; return g.append(v); } var b = zh('', 'button', 'mot'); b.type = 'button'; var py = dur('small', M[m][0]); b.append(py, m); b.setAttribute('aria-label', m); b.querySelector('small').hidden = !memo.pinyin; b.onclick = function () { aide(m, b); }; g.append(b); }); return d; }
+  $('pinyin').onclick = function () { memo.pinyin = !memo.pinyin; garder(); voirPinyin(); }; function voirPinyin() { $('pinyin').setAttribute('aria-pressed', memo.pinyin); [].forEach.call(document.querySelectorAll('.mot small'), function (x) { x.hidden = !memo.pinyin; }); }
+
+  /* ---------- the room: every text ---------- */
+  var RAYONS = [[1, 'Je commence à lire', 'Comme en première année d’école en Chine.'], [2, 'Je lis des phrases', 'Entre la première et la deuxième année.'], [3, 'Je lis une histoire', 'Comme en deuxième année.']];
+  function suivant() { return T.filter(function (t) { return !memo.lus[t.id]; })[0]; }
+  function salle() {
+    texte = null; $('salle').hidden = true; $('pas').textContent = ''; var s = suivant(), n = {}; T.forEach(function (t) { if (memo.lus[t.id]) t.lignes.forEach(function (l) { Array.from(tout(l[0])).forEach(function (c) { if (!L.PONCT.test(c)) n[c] = 1; }); }); }); var nb = Object.keys(n).length;
+    var h = el('h1', '', 'La bibliothèque du panda'), p = el('p', 'sur', nb ? 'Tu as déjà lu {n} caractères différents dans tes textes.'.replace('{n}', nb) : 'Ici, tu lis le chinois tout seul. Un mot te manque ? Touche-le.');
+    var tete = el('div', 'tete'), bao = el('div', 'bao'); bao.innerHTML = '<svg viewBox="-34 -84 68 88" aria-hidden="true">' + D.PARTS.panda() + '</svg>'; var dit = el('div'); dit.append(h, p); tete.append(bao, dit); montrer.apply(null, [tete].concat(RAYONS.reduce(function (o, r) { var g = el('div', 'rayon'); T.filter(function (t) { return t.an === r[0]; }).forEach(function (t) { var b = el('button', 'livre' + (t === s ? ' suivant' : '')); b.innerHTML = D.scene(t.vignette); b.append(zh(tout(t.t), 'span', 'z'), el('span', 'f', t.fr)); if (t.poeme) b.append(el('span', 'poeme', 'Poème')); if (memo.lus[t.id]) { var e = el('span', 'lu', '★'.repeat(memo.lus[t.id])); e.setAttribute('translate', 'no'); b.append(e); } b.dataset.id = t.id; b.onclick = function () { ouvrir(t); }; g.append(b); }); var x = el('h2', '', r[1]), y = el('p', '', r[2]); return o.concat([x, y, g]); }, [])));
+    dire(p.textContent);
+  }
+  $('salle').onclick = salle;
+  function points() { var o = $('pas'); o.textContent = ''; for (var i = 0; i <= texte.jeux.length; i++) o.append(el('li', i < etape ? 'fait' : i === etape ? 'ici' : '')); }
+
+  /* ---------- reading ---------- */
+  function ouvrir(t) { texte = t; etape = 0; fautes = 0; $('salle').hidden = false; lireSeul(); }
+  function lireSeul() {
+    points(); var f = el('div', 'feuille'), h = zh(tout(texte.t), 'h1'), l = texte.lignes.map(function (x) { var d = ligne(x[0]); return d; }), b = el('div', 'boutons'), c = el('p', 'consigne', 'Lis à voix haute, doucement. Touche un mot que tu ne connais pas.'), vu = false; f.append(h); if (texte.qui) { var q = el('p', 'sens'); q.append(zh(texte.qui), ' · ', el('span', '', texte.quiFr)); f.append(q); } l.forEach(function (d) { f.append(d); });
+    var ecoute = bouton('Écouter le texte', 'ecouter', function () { var moi = ++lecture, i = 0; if (!voix() && !Son.muet) { var n = $('sansVoix'); if (!n) { n = el('p', '', 'Cet appareil n’a peut-être pas de voix chinoise. Demande à quelqu’un de te le lire.'); n.id = 'sansVoix'; b.after(n); } } (function suite() { l.forEach(function (d) { d.classList.remove('dite'); }); if (moi !== lecture || i >= l.length || !l[i].isConnected) return; l[i].classList.add('dite'); lire(tout(texte.lignes[i++][0]), Son.muet ? null : suite); })(); });
+    var sens = bouton('Voir le sens', 'sens', function () { if (vu) return; vu = true; texte.lignes.forEach(function (x, i) { l[i].append(el('p', 'sens', x[1])); }); sens.remove(); });
+    b.append(bouton('J’ai lu !', 'lu', function () { etape = 1; jouer(); }, 'un'), ecoute); if (memo.lus[texte.id] || texte.poeme) b.append(sens);
+    var k = el('div', 'avec'), o = el('div', 'bao'); o.innerHTML = '<svg viewBox="-34 -84 68 88" aria-hidden="true">' + D.PARTS.panda() + '</svg>'; o.prepend(el('p', '', 'Je t’écoute !')); k.append(f, o); montrer(c, k, b); dire(c.textContent);
+  }
+
+  /* ---------- did one understand? ---------- */
+  function rate(b) { fautes++; if (b) { b.classList.add('rate'); b.disabled = true; } Son.bruit('non'); if (J && J.resultat) J.resultat(false); }
+  function gagne(z, t, pense) { Son.bruit('juste'); if (J && J.resultat) J.resultat(true); var r = el('div', 'retour ok'); r.append(el('p', '', t), bouton(etape < texte.jeux.length ? 'Continuer' : 'J’ai fini !', 'suite', function () { etape++; if (etape <= texte.jeux.length) jouer(); else fin(); }, 'un')); z.append(r); r.scrollIntoView({ block: 'nearest' }); r.lastChild.focus({ preventScroll: true }); if (pense) dire(t); }
+  function conseil(z, t) { var o = z.querySelector('.retour') || el('div', 'retour'); o.textContent = ''; o.append(el('p', '', t)); z.append(o); o.scrollIntoView({ block: 'nearest' }); dire(t); }
+  function jouer() {
+    points(); var g = texte.jeux[etape - 1], z = el('section'), c = el('p', 'consigne'), fini = false, x = texte.lignes[g[1]]; z.append(c); z.dataset.jeu = g[0];
+    if (g[0] === 'image') { c.textContent = 'Quelle image va avec la phrase ?'; z.append(ligne(x[0])); var im = el('div', 'images'); melange([2, 3, 4]).forEach(function (k, i) { var b = el('button', 'image'); b.setAttribute('aria-label', 'Image {n}'.replace('{n}', i + 1)); b.innerHTML = D.scene(g[k]); b.dataset.bon = k === 2 ? 1 : 0; b.onclick = function () { if (fini) return; if (k !== 2) { rate(b); return conseil(z, 'Pas celle-là. Relis la phrase, mot après mot.'); } fini = true; b.classList.add('juste'); efface(); gagne(z, x[1]); }; im.append(b); }); z.append(im); }
+    else if (g[0] === 'trou') { c.textContent = 'Quel mot manque ?'; var li = ligne(x[0], g[2]), ch = el('div', 'choix mots'); z.append(li); melange([2, 3, 4]).forEach(function (k) { var b = zh(g[k], 'button', 'rep'); b.type = 'button'; b.dataset.bon = k === 2 ? 1 : 0; b.onclick = function () { if (fini) return; if (k !== 2) { rate(b); var t = el('div', 'retour'); var v = z.querySelector('.retour'); if (v) v.remove(); var p = el('p'); p.append(zh(g[k]), ' : ', el('span', '', M[g[k]][1]), '. ', el('span', '', 'Cela ne va pas ici.')); t.append(p); z.append(t); return; } fini = true; b.classList.add('juste'); li.querySelector('.trou').textContent = g[2]; efface(); lire(tout(x[0])); gagne(z, x[1]); }; ch.append(b); }); z.append(ch); }
+    else if (g[0] === 'ordre') { c.textContent = 'Remets les mots dans l’ordre.'; var bons = sansPonct(x[0]), cle = bons.join(' '), pos = [], haut = el('div', 'tuiles posees'), bas = el('div', 'tuiles'), ordre; do ordre = melange(bons.map(function (m, i) { return i; })); while (ordre.map(function (i) { return bons[i]; }).join(' ') === cle); z.append(el('p', '', x[1]), haut, bas);
+      var peindre = function () { haut.textContent = ''; bas.textContent = ''; ordre.forEach(function (i) { if (pos.indexOf(i) < 0) bas.append(tuile(i)); }); pos.forEach(function (i) { haut.append(tuile(i)); }); }, tuile = function (i) { var b = zh(bons[i], 'button', 'tuile'); b.type = 'button'; b.dataset.i = i; b.onclick = function () { if (fini) return; var k = pos.indexOf(i); if (k < 0) pos.push(i); else pos.splice(k, 1); Son.bruit('tic'); peindre(); if (pos.length === bons.length) juger(); }; return b; }, juger = function () { var s = pos.map(function (i) { return bons[i]; }).join(' '); if (s === cle || (L.AUSSI[cle] || []).indexOf(s) >= 0) { fini = true; haut.classList.add('juste'); efface(); lire(tout(x[0])); return gagne(z, x[1]); } rate(); var n = 0; while (bons[pos[n]] === bons[n]) n++; pos = pos.slice(0, n); peindre(); conseil(z, n ? 'Le début est juste, je le garde. Cherche la suite.' : 'Par quoi commence la phrase ? Cherche de qui, de quoi ou de quand on parle.'); }; peindre(); }
+    else { c.textContent = g[1]; var cp = el('div', 'choix'); melange([2, 3, 4]).forEach(function (k) { var han = /^[一-鿿]+$/.test(g[k]), b = han ? zh(g[k], 'button', 'rep') : el('button', 'rep', g[k]); b.type = 'button'; b.dataset.bon = k === 2 ? 1 : 0; b.onclick = function () { if (fini) return; if (k !== 2) { rate(b); return conseil(z, 'Relis le texte, et réfléchis encore.'); } fini = true; b.classList.add('juste'); efface(); gagne(z, g[5], true); }; cp.append(b); }); var f = el('div', 'feuille'); texte.lignes.forEach(function (y) { f.append(ligne(y[0])); }); z.append(cp, f); }
+    function efface() { var v = z.querySelector('.retour'); if (v) v.remove(); }
+    montrer(z); dire(c.textContent);
+  }
+
+  /* ---------- the end: the whole text again, with its meaning and its small story ---------- */
+  function fin() {
+    var n = fautes === 0 ? 3 : fautes < 3 ? 2 : 1, d = el('div', 'deux'), a = el('div', 'feuille'), b = el('div'), s = el('div', 'scene'), e = el('p', 'etoiles', '★'.repeat(n) + '☆'.repeat(3 - n)), t = texte; memo.lus[t.id] = Math.max(n, memo.lus[t.id] || 0); garder(); Son.bruit('fete'); e.setAttribute('aria-label', '{n} étoiles sur 3'.replace('{n}', n)); e.setAttribute('role', 'img'); etape = t.jeux.length + 1; points();
+    t.lignes.forEach(function (x) { var l = ligne(x[0]); l.append(el('p', 'sens', x[1])); a.append(l); }); s.innerHTML = D.scene(t.id === 'peinture' ? 'dedans cadre@80,50' : t.vignette); var p = el('p', '', t.sais), r = el('div', 'boutons'), q = suivant(); b.append(e, s, el('h2', '', 'Le sais-tu ?'), p);
+    b.append(el('h2', '', 'En vrai'), el('p', '', t.poeme ? 'Apprends une ligne par jour. Dans quatre jours, tu le diras par cœur à quelqu’un.' : 'Lis ce texte à quelqu’un de ta famille, et montre les mots avec ton doigt.')); if (q && q !== t) r.append(bouton('Le texte suivant', 'suite', function () { ouvrir(q); }, 'un')); r.append(bouton('Tous les textes', 'livre', salle)); var w = el('a', 'gros'); w.href = '../jeu-chinois/'; w.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC.pinceau + '</svg>'; w.append(el('span', '', 'Écrire au pinceau')); r.append(w);
+    d.append(a, b); montrer(el('h1', '', 'Tu l’as lu !'), d, r); dire('Tu l’as lu ! ' + t.sais);
+  }
+
+  $('redire').onclick = function () { Son.redire(); }; $('son').onclick = function () { Son.muet = !Son.muet; $('son').setAttribute('aria-pressed', !Son.muet); $('son').setAttribute('aria-label', Son.muet ? 'Remettre le son' : 'Couper le son'); if (Son.muet) Son.taire(); };
+  voirPinyin(); var q = new URLSearchParams(location.search).get('texte'), d = T.filter(function (t) { return t.id === q; })[0]; if (d) ouvrir(d); else salle();
+  window.LISEUR = { memo: memo, ouvrir: function (i) { ouvrir(T.filter(function (t) { return t.id === i; })[0]); }, get texte() { return texte; }, get etape() { return etape; } };
+})();
