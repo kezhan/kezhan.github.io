@@ -136,8 +136,8 @@ export function foule(lieu, scene, opt = {}) {
   }
   const champ = new THREE.Frustum(), VP = new THREE.Matrix4(), S1 = new THREE.Sphere(), dansLeChamp = (b, r) => { S1.center.set(b.x, b.y + r * .55, b.z); S1.radius = r; return champ.intersectsSphere(S1); };
   // could the eye see somebody standing there ?
-  // in sight, or about to be: a step and a half to any side is enough to come out from behind a corner
-  function presqueVu(x, y, z) { return [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(d => enVue({ x: x + d[0], y, z: z + d[1] }, 94)); }
+  // in sight, or about to be: a step and a half to any side is enough to come out from behind a corner, and the further away, the faster a corner uncovers ; the small steps are for narrow gaps between two houses
+  function presqueVu(x, y, z) { const r = max(1.5, hypot(x - oeil.x, z - oeil.z) * .07), q = r * .7; return [[0, 0], ...[.4, 1.5, r].flatMap(r => [[r, 0], [-r, 0], [0, r], [0, -r]]), [q, q], [-q, q], [q, -q], [-q, -q]].some(d => enVue({ x: x + d[0], y, z: z + d[1] }, 94)); }
   function enVue(b, loin = 100) { const e = hypot(b.x - oeil.x, b.z - oeil.z); return e < loin && dansLeChamp(b, 2.6) && !(O.cache && e > 3 && O.cache(oeil.x, oeil.z, b.x, b.z)); }
   const oeil = new THREE.Vector3(1e9, 0, 0);
   let coupe = false; const visibles = [];
