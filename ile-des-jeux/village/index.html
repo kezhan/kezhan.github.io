@@ -8,7 +8,7 @@
 <meta name="description" content="Un vrai village en 3D où l’on se promène à hauteur d’enfant : une grande rue, une place, une école, une gare. On y suit le pain, du champ de blé jusqu’à la table, et chaque porte ouvre un jeu.">
 <meta name="theme-color" content="#8ccbf2">
 <link rel="preload" href="../lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="modulepreload" href="../lib/three.module.min.js">
 <link rel="modulepreload" href="../lib/three.core.min.js">
 </head>
@@ -37,6 +37,7 @@
 
 <nav id="bas" aria-label="Se promener">
   <button type="button" id="pain" class="bouton" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mie" d="M3 20c0-8 6-12 13-12s13 4 13 12c0 3-2 5-5 5H8c-3 0-5-2-5-5z"/><path d="M10 13l3 5M16 11.500l2.500 5M22 13l2 5"/></svg><span>L’histoire du pain</span></button>
+  <button type="button" id="auto" class="bouton" aria-pressed="false" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mie" d="M3 9h16v14H3zM19 13h6l4 5v5H19z"/><circle cx="9" cy="24" r="3"/><circle cx="23" cy="24" r="3"/></svg><span>La tournée</span></button>
   <button type="button" id="entrer" class="bouton" hidden></button>
   <button type="button" id="plan" class="bouton" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Le plan</span></button>
 </nav>
@@ -56,6 +57,6 @@
 <script src="voix.js?v=1"></script>
 <script src="histoire.js?v=1"></script>
 <script src="../../jeux/retour.js"></script>
-<script type="module" src="village.js?v=5"></script>
+<script type="module" src="village.js?v=6"></script>
 </body>
 </html>
