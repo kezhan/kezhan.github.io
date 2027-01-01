@@ -210,6 +210,30 @@ def fabriquer(ident):
                 for q in getattr(LineString(r['p']).intersection(cadre.buffer(-4)), 'geoms', [LineString(r['p']).intersection(cadre.buffer(-4))]):
                     if q.geom_type == 'LineString' and q.length > 3: voies.append(q)
         couloir = __import__("shapely.ops").ops.unary_union([q.buffer(2.3, cap_style=2) for q in voies]) if voies else None      # a building the track runs through (the station hall) is left open along the track: a roof only
+        def portique(E, b, n, haut, nb, hcol, hatt):      # a gate of columns with a flat top (the Brandenburg Gate): nb passages between piers, a beam, an attic, and on it a chariot with four horses ; haut counts the chariot
+            R4 = np.array(E.minimum_rotated_rectangle.exterior.coords[:4]); R4 = R4 if np.linalg.norm(R4[1] - R4[0]) > np.linalg.norm(R4[2] - R4[1]) else np.roll(R4, -1, axis=0); A0, B0, B1, A1 = R4; Lg = np.linalg.norm(B0 - A0); u = (B0 - A0) / Lg; w_ = A1 - A0; prof = np.linalg.norm(w_); w_ = w_ / prof; c = R4.mean(0)
+            ref = float(min(sol(*q) for q in R4)) - .2; pierre = (230, 218, 192); clair = (238, 228, 206); bronze = (104, 150, 132); pw = Lg * .07; pas_ = (Lg - (nb + 1) * pw) / (nb + .35); s = 0
+            rect = lambda s0, s1, d0=0., d1=1.: Polygon([A0 + u * s0 + w_ * prof * d0, A0 + u * s1 + w_ * prof * d0, A0 + u * s1 + w_ * prof * d1, A0 + u * s0 + w_ * prof * d1])
+            fin[0] = 1
+            for k in range(nb + 1):      # the piers: the only walls, a column at each end
+                pile = rect(s, s + pw, .12, .88); bloc(pile, b, 0, hcol, PLAT, PLAT, pierre, pierre, ref, 0, 0); empreintes.append(pile)
+                for d in (.06, .94): q = A0 + u * (s + pw / 2) + w_ * prof * d; bloc(Point(q).buffer(pw * .42, 3), b, 0, hcol, PLAT, PLAT, clair, clair, ref, 0, 0)
+                s += pw + (pas_ * 1.35 if k == nb // 2 else pas_)
+            bloc(rect(0, Lg), b, hcol, hatt - (hatt - hcol) * .4, PLAT, PLAT, clair, clair, ref, 0, 0); bloc(rect(Lg * .04, Lg * .96, .06, .94), b, hatt - (hatt - hcol) * .4, hatt, PLAT, PLAT, pierre, pierre, ref, 0, 0); bloc(rect(Lg * .36, Lg * .64, .1, .9), b, hatt, hatt + .9, PLAT, PLAT, clair, clair, ref, 0, 0)
+            est = w_ if w_[0] > 0 else -w_; m = c; y = hatt + .9; k_ = (haut - y) / 5.2; fin[0] = 2; u = u * 1.5; est = est * 1.5      # the chariot looks east, down the avenue
+            carre = lambda q, du, de, lu, le: Polygon([q + u * (du - lu / 2) + est * (de - le / 2), q + u * (du + lu / 2) + est * (de - le / 2), q + u * (du + lu / 2) + est * (de + le / 2), q + u * (du - lu / 2) + est * (de + le / 2)])
+            bloc(carre(m, 0, -1.6 * k_, 2.2 * k_, 1.6 * k_), b, y + .5 * k_, y + 1.7 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0); bloc(carre(m, 0, -1.6 * k_, .8 * k_, .7 * k_), b, y + 1.7 * k_, y + 4.2 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0); bloc(carre(m, 0, -1.6 * k_, .5 * k_, .5 * k_), b, y + 4.2 * k_, y + 4.9 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0); bloc(carre(m, .7 * k_, -1.3 * k_, .16 * k_, .16 * k_), b, y + 3 * k_, y + 5.2 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0)
+            for du in (-2.4, -.8, .8, 2.4):      # four horses side by side: legs, body, neck and head
+                for de in (.3, 1.9): bloc(carre(m, du * k_, de * k_, .5 * k_, .4 * k_), b, y, y + 1.5 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0)
+                bloc(carre(m, du * k_, 1.1 * k_, .8 * k_, 2.4 * k_), b, y + 1.4 * k_, y + 2.5 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0); bloc(carre(m, du * k_, 2.3 * k_, .5 * k_, .7 * k_), b, y + 2.4 * k_, y + 3.5 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0); bloc(carre(m, du * k_, 2.8 * k_, .4 * k_, .9 * k_), b, y + 3.1 * k_, y + 3.7 * k_, PLAT, PLAT, bronze, bronze, ref, 0, 0)
+            fin[0] = 0; noms.setdefault(n, []).append((E, ref, haut))
+        def coupole(c, y0, r, h):      # a dome of glass on a roof (the Reichstag)
+            T = tuile(c.x, c.y); k = 18; verre_ = (196, 226, 238)
+            for j in range(6):
+                a0, a1 = j * math.pi / 12, (j + 1) * math.pi / 12; r0, r1 = r * math.cos(a0), r * math.cos(a1); h0, h1 = y0 + h * math.sin(a0), y0 + h * math.sin(a1)
+                for i in range(k):
+                    t0, t1 = i * 2 * math.pi / k, (i + 1) * 2 * math.pi / k
+                    ids = face(T, [(c.x + r0 * math.cos(t0), h0, c.y + r0 * math.sin(t0), t0 * r, h0 - y0), (c.x + r0 * math.cos(t1), h0, c.y + r0 * math.sin(t1), t1 * r, h0 - y0), (c.x + r1 * math.cos(t1), h1, c.y + r1 * math.sin(t1), t1 * r, h1 - y0), (c.x + r1 * math.cos(t0), h1, c.y + r1 * math.sin(t0), t0 * r, h1 - y0)], CRISTAL, verre_); T['i'] += [ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]]
         ronds = plus.setdefault('ronds', [])
         def tente(E, b, n, haut, raye):      # a merry-go-round or a bandstand: a round floor, thin posts, a pointed roof (striped for a ride), a mast in the middle
             c = E.centroid; r = max(2.5, math.sqrt(E.area / math.pi)); ref = sol(c.x, c.y) - .1; k = max(8, min(16, round(r * 1.6) * 2)); T = tuile(c.x, c.y); rond = lambda rr, kk=k, d=0: [(c.x + rr * math.cos((i + d) * 2 * math.pi / kk), c.y + rr * math.sin((i + d) * 2 * math.pi / kk)) for i in range(kk)]
@@ -224,12 +248,12 @@ def fabriquer(ident):
                 ids = face(T, [(p[0], y0, p[1], 0, 0), (q[0], y0, q[1], 0, 0), (q[0], y0 - .5, q[1], 0, 0), (p[0], y0 - .5, p[1], 0, 0)], PLAT, vif if i % 2 else clair); T['i'] += [ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]]      # the frill under the roof
             empreintes.append(Polygon(rond(r))); noms.setdefault(n, []).append((Polygon(rond(r)), ref, haut)); ronds.append([round(c.x, 1), round(c.y, 1), round(r, 1), round(haut * .58, 1), round(ref + .35 - base, 2), int(raye) + (n in V.get('chaises', ()))])
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
-        vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
+        seuls = set(creux) | set(V.get('teintes', {})); vides = [P.buffer(1) for P, b in entiers if b.get('n') in seuls]
         for P, b in entiers:
             if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
             n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
             if n in sans: continue
-            if n not in creux and any(E.intersection(q).area > .5 * E.area for q in vides): continue      # the map draws the same arch two or three times, once with no name
+            if n not in seuls and any(E.intersection(q).area > .5 * E.area for q in vides): continue      # the map draws the same arch two or three times, once with no name
             if moderne and b.get('e') and haut < b['e'] * 2.6: haut = b['e'] * (3.9 if b['e'] > 20 else 3.1)      # a height that contradicts the floors: the floors win (a floor of a tower is about 3.9 m here, sources.md)
             if n in creux: creuser(E, b, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area], n); continue
             if n in voutes: vouter(E, b, n, pied, haut); empreintes.append(E); noms.setdefault(n, []).append((E, pied, haut)); continue
@@ -237,6 +261,7 @@ def fabriquer(ident):
             if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
             if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
             if n in V.get('temples', {}): temple(E, b, n, V['temples'][n]); continue
+            if n in V.get('portiques', {}): portique(E, b, n, *V['portiques'][n]); continue
             auparc = bool(V.get('parc') and enclos is not None and enclos.contains(E.centroid))
             if n in V.get('maneges', {}): tente(E, b, n, V['maneges'][n], True); continue
             if n in V.get('kiosques', {}): tente(E, b, n, V['kiosques'][n], False); continue
@@ -246,6 +271,7 @@ def fabriquer(ident):
                 h_ = V['tours'][n]; t_ = (236, 224, 200); g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, (112, 124, 136), pied, 1.4, 3); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_)); continue
             if n in V.get('verres', {}): bloc(E, b, 0, V['verres'][n] - 8, CRISTAL, CRISTAL, (214, 226, 232), (214, 226, 232), pied, 9, 8); empreintes.append(E); noms.setdefault(n, []).append((E, pied, V['verres'][n])); continue      # a landmark of glass next door, its height chosen by us
             if auparc and not haut: haut = hasard.uniform(3.2, 4.4) if P.area < 90 else hasard.uniform(5, 6.5) if P.area < 600 else 8      # pavilions and stables of a garden: low, a height chosen by us
+            if n in V.get('hauts', {}): haut = V['hauts'][n]      # a height chosen by us, when the map gives none or counts a dome in it
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
@@ -266,7 +292,10 @@ def fabriquer(ident):
                     empreintes.extend(reste)
                     if n and reste: noms.setdefault(n, []).append((max(reste, key=lambda g: g.area), pied, haut))
                     continue
+                if n in V.get('teintes', {}): t, tt = tuple(V['teintes'][n][0]), tuple(V['teintes'][n][1]); mur = PLAT      # a monument of stone keeps its own colours: [walls, roof] ; smooth walls, because the game repaints the walls with windows in party colours
                 bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
+                if n in V.get('domes', {}): coupole(E.centroid, pied + corps + m * .5, *V['domes'][n])
+                if n in V.get('domes', {}): parts = [x for x in parts if x[0].centroid.distance(E.centroid) > V['domes'][n][0] * 1.2]      # the map gives the dome as a plain drum: ours takes its place
                 for p, q in parts:
                     h = q.get('h') or (q['e'] * 3.2 + 1.2 if q.get('e') else 0)
                     if h > corps + 1 and p.area > 6: bloc(p.buffer(-.06), q, q.get('min') or 0, h, mur, ZINC, t, tt, pied, 1.2 if p.area > 60 else 0, 1.6)
@@ -400,6 +429,8 @@ def fabriquer(ident):
     for c, l, n in rues + peintes: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     for P, c in plus.get('peindre', []): poly(d, P, c, k)
+    for l in V.get('marques', []):      # a line kept on the ground where something stood (the Berlin Wall): two rows of cobbles, a pale joint between them
+        trait(d, l, (136, 78, 62), 2.6, k); trait(d, l, (222, 210, 190), .7, k)
     for q in voies:
         l = list(q.coords); trait(d, l, (176, 160, 136), 1.9, k)
         for m in np.arange(.4, q.length, .8): a, b = q.interpolate(m - .2), q.interpolate(m + .2); u = (-(b.y - a.y) / .4 * .62, (b.x - a.x) / .4 * .62); c0 = q.interpolate(m); d.line([pt((c0.x - u[0], c0.y - u[1]), k), pt((c0.x + u[0], c0.y + u[1]), k)], fill=(104, 82, 62), width=1)

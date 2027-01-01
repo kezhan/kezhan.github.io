@@ -4280,6 +4280,26 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Inventé** : la mission du soigneur (trois pensionnaires qui arrivent), les couleurs des pavillons, les robes des bêtes, la livrée du petit train, les hauteurs des pavillons. Les manèges tournent et le train roule sur la voie de la carte, mais leurs formes sont les nôtres : aucun logo, aucune marque.
 - **De la carte (OpenStreetMap, Overture)** : l’enceinte, les allées, l’eau, les bâtiments et leurs noms, la voie du petit train, la place des manèges, du kiosque, de la volière, du pigeonnier.
 
+## Curiopolis : Berlin (`jeu-ville/villes/berlin.js`, ticket GR69, 1er janvier 2027)
+**Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
+
+| Ce que dit le jeu | Ce que disait l’extrait | Site de l’extrait |
+|---|---|---|
+| Porte de Brandebourg : bâtie de 1788 à 1791 par Carl Gotthard Langhans, sur le modèle de l’entrée de l’Acropole d’Athènes ; « 26 mètres environ » avec le char | 1788-1791, Langhans, modèle des Propylées ; 26 m (Wikipédia, visitBerlin) ; Structurae donne 20,3 m et des colonnes de 13,5 m (sans le char, sans doute : ce sont les hauteurs de notre dessin) | en.wikipedia.org (Brandenburg Gate), visitberlin.de, structurae.net, designingbuildings.co.uk |
+| Cinq passages, celui du milieu un peu plus large | un passage central un peu plus large, deux de chaque côté (aucun extrait ne dit « cinq » en toutes lettres) | designingbuildings.co.uk |
+| Le char de Schadow, posé en 1793, emporté à Paris par Napoléon en 1806, revenu en 1814 | quadrige de Johann Gottfried Schadow, 1793 ; emporté après la défaite de la Prusse en 1806, rendu en 1814 | berlin.de, history.com, en.wikipedia.org |
+| La porte ouvre l’avenue Unter den Linden, plantée de tilleuls | « the monumental entry to Unter den Linden, the renowned boulevard of linden trees » | en.wikipedia.org |
+| Coupole du Reichstag : verre et acier, 40 m de large, 23,5 m de haut, 800 tonnes, deux rampes en spirale, Norman Foster, rouvert en 1999 | les mêmes chiffres | en.wikipedia.org (Reichstag dome), bundestag.de, berlin.de |
+| Le bonhomme des feux de Berlin-Est : un chapeau, dessiné par Karl Peglau, psychologue de la circulation, en 1961 ; on a voulu l’enlever, des habitants ont protesté, il est resté | présenté le 13 octobre 1961 (en service en 1969 selon d’autres) ; retiré après la réunification puis sauvé par une campagne | en.wikipedia.org (Ampelmännchen, Karl Peglau), ddr-museum.de, germanhistorydocs.org |
+| Le mur : bâti à partir du 13 août 1961, ouvert le 9 novembre 1989, « plus de 28 ans » ; moins d’un an après, l’Allemagne redevient un seul pays | les deux dates ; « divided East and West Berlin for more than 28 years » ; « less than a year after » | en.wikipedia.org (Berlin Wall), berlin.de/mauer |
+| La porte était à l’Est, le mur passait devant elle en demi-cercle ; elle est restée fermée de 1961 à 1989 | la porte sur le territoire de Berlin-Est, dans la bande du mur de 1961 à 1989 ; tracé en demi-cercle marqué sur la Platz des 18. März | stiftung-berliner-mauer.de, berlin.de/mauer |
+| Deux rangées de pavés marquent le tracé, sur plus de cinq kilomètres au centre ; deux rangées parce qu’il y avait presque partout deux murs | 5,7 km ; « a double row was chosen because the Wall was (almost) everywhere a double wall » | about.visitberlin.de |
+
+- **Notre tracé de la ligne de pavés** (`marques` dans `villes.json`) suit le bord ouest de l’Ebertstraße de la carte, qui contourne la porte en demi-cercle, puis passe derrière le Reichstag jusqu’à la Spree. C’est une approximation dessinée par nous : aucun extrait ne donne le tracé rue par rue, et la vraie ligne a des trous.
+- **Laissé de côté exprès** : les personnes blessées ou mortes au mur, le mot « bande de la mort », le mémorial voisin. Le mur est dit comme une séparation d’amis et de familles.
+- **Inventé, et le texte le dit (« Imagine ») : Anna et Jonas**, leurs âges, leurs rues. Les hauteurs du Reichstag (27 m sous la coupole) et des deux maisons de la porte (10 m) sont choisies par nous ; le Reichstag est un bloc de pierre lisse, sans ses colonnes.
+- **Non vérifié** : le sens des mots allemands (« Unter den Linden », sous les tilleuls) vient de la langue, pas d’un extrait ; le drapeau est dessiné de mémoire (noir, rouge, or).
+
 ## Curiopolis : Pékin (`jeu-ville/villes/pekin.js`, ticket GR43, 1er janvier 2027)
 **Comment ces faits ont été lus.** Les pages elles-mêmes (Wikipédia, UNESCO, Britannica, le musée du Palais) ne s’ouvraient pas depuis la session. Chaque fait ci-dessous a été lu dans les **extraits rendus par une recherche sur le web**, et cherché deux fois (deux recherches séparées, le 1er janvier 2027). Aucune page n’a été lue en entier : à relire sur les pages quand on le peut.
 
