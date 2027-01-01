@@ -1,0 +1,3 @@
+// node jeu-ville/outils/lignes.mjs DIR ID … : what bords.py needs, DIR/ID-l.json: the size of the city and the lines of its streets, as the page reads them (sol.js)
+import fs from 'fs'; import zlib from 'zlib'; import { lire } from '../sol.js';
+for (const id of process.argv.slice(3)) { const b = zlib.gunzipSync(fs.readFileSync(new URL('../villes/' + id + '.bin.gz', import.meta.url))), v = lire(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); fs.writeFileSync(process.argv[2] + '/' + id + '-l.json', JSON.stringify({ W: v.W, H: v.H, rues: v.rues })); console.log(id, v.rues.length, 'streets'); }

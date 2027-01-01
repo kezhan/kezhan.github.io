@@ -1,10 +1,10 @@
 """The edge of the streets, smooth: villes/ID-bord.webp holds, twice a metre, the distance to the edge of the roadway (128 = the edge, +40 per metre inside), computed from the lines of the streets. monde.js draws the kerb with it, sharp from any distance.
-  python3 bords.py DIR ; DIR holds ID-l.json (W, H, rues: from sol.js lire) and ID-sol.webp, the ground painted by fabriquer.py. Also softens the other borders of the ground (grass, squares), which were drawn like stairs."""
+  python3 bords.py DIR [ID …] ; DIR holds ID-l.json (W, H, rues: from sol.js lire) and ID-sol.webp, the ground painted by fabriquer.py. Also softens the other borders of the ground (grass, squares), which were drawn like stairs."""
 import json, os, sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 D = sys.argv[1]; ICI = os.path.dirname(os.path.abspath(__file__))
-for c in ('paris', 'luxembourg'):
+for c in sys.argv[2:] or ('paris', 'luxembourg'):
     d = json.load(open(f'{D}/{c}-l.json')); W, H = d['W'], d['H']; im = Image.open(f'{D}/{c}-sol.webp'); w, h = im.size; e = w / (2 * W); R = 3.2; m = np.full((h, w), -R, 'f4')
     for r in d['rues']:
         l = r.get('l0', r['l'])

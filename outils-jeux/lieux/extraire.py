@@ -5,7 +5,7 @@
   python3 outils-jeux/lieux/extraire.py 6.0265,49.6272,6.0375,49.6345 campus.json     (west,south,east,north; two or three minutes)
 
 Reads the public files by pieces over https, no account. In the result: x = east, z = south, in metres from the middle of the area.
-{centre, source, batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...]}], chemins, terrains, eau, points}
+{centre, source, batiments:[{n name, c class, h height or null, e floors or null, p:[[x,z],...]}], chemins (t: 1 when under the ground or under a roof), terrains, eau, points}
 `h` null means that nobody measured it: a height chosen by us must never be told as a fact.
 Licence of the data: ODbL. The page that shows them says « © OpenStreetMap contributors » (Overture's own additions: CDLA Permissive 2.0 / ODbL)."""
 import sys, json, re, io, math, urllib.request, urllib.parse, concurrent.futures as F
@@ -55,6 +55,10 @@ def lire(cle, n, B):
     return L
 
 
+def sous(p):      # a road under the ground or under a roof: a tunnel, a covered or indoor way, a level below zero
+    return any(v in ('is_tunnel', 'is_covered', 'is_indoor') for f in p.get('road_flags') or [] for v in f.get('values') or []) or any((f.get('value') or 0) < 0 for f in p.get('level_rules') or [])
+
+
 def main():
     B, sortie = tuple(map(float, sys.argv[1].split(','))), sys.argv[2]; version = lister('release/', 'dossier')[-1]; X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kx, kz = 111320 * math.cos(math.radians(Z0)), 111195
     pt = lambda c: [round((c[0] - X0) * kx, 1), round((Z0 - c[1]) * kz, 1)]; nom = lambda p: (p.get('names') or {}).get('primary') if p.get('names') else None; cadre = box(*B)
@@ -70,7 +74,7 @@ def main():
                 if o.get('c') in ('tree', 'bench', 'street_lamp', 'crossing', 'fountain', 'bus_stop', 'bicycle_parking', 'traffic_signals', 'waste_basket', 'viewpoint'): R['points'].append({'c': o['c'], 'p': pt(g.coords[0])})
                 continue
             if g.geom_type in ('LineString', 'MultiLineString'):
-                if u == 'segment' and p.get('subtype') == 'road': R['chemins'].append({**o, 'p': [pt(c) for c in g.coords]})
+                if u == 'segment' and p.get('subtype') == 'road': R['chemins'].append({**o, 'p': [pt(c) for c in g.coords], **({'t': 1} if sous(p) else {})})
                 elif u in ('water', 'infrastructure', 'land') and o.get('c') in ('stream', 'river', 'fence', 'hedge', 'retaining_wall', 'wall', 'tree_row'): R['points'].append({'c': o['c'], 'l': [pt(c) for x in getattr(g, 'geoms', [g]) for c in x.coords]})
                 continue
             for a in anneaux(g):

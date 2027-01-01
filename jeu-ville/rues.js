@@ -1,7 +1,7 @@
 /* The real streets: which one we stand in, the plate with its name, its story, the four directions on the small map and on the large one.
  * The city is laid out on the real map: x = east, z = south, in metres. So the north of the game is the true north, and « this street goes from west to east » is true in real life too.
  *   const R = rues(o); await R.ville(id) ; R.temps(x, z, surPont) once in a while ; R.rose(g, n, lacet) on the small map ; the large map (carte.js) takes its names from R.toutes */
-import { HISTOIRES } from './histoires-rues.js?v=1';
+import { HISTOIRES } from './histoires-rues.js?v=1'; import { VILLES } from './villes/liste.js?v=1';
 const { hypot, abs, atan2, PI, sin, cos, min, max, round } = Math, $ = i => document.getElementById(i);
 const propre = n => n.replace(/'/g, '’'), PONT = /^(Petit-)?Pont\b|^Passerelle/i, TECHNIQUE = /^(Accès|Entrée|Escalier|Parking|Porte|Dépose|Tunnel|Village|Aqua)\b/i;      // names that are on the map and on no plate
 const SENS = ['Ici, on va d’ouest en est.', 'Ici, on va du nord-ouest au sud-est.', 'Ici, on va du nord au sud.', 'Ici, on va du nord-est au sud-ouest.'];
@@ -31,7 +31,7 @@ export function rues({ carte, bouton, fermer, tr, Son, gagner, niveau, lu, peut 
   return {
     async ville(v) {
       id = v; R = []; ici = null; montrer(); let o; try { o = await (await fetch('villes/' + v + '-rues.json?v=1')).json(); } catch (e) { return; }      // without the names, the city stays the city
-      if (v !== id) return; const H = {}; (HISTOIRES[v] || []).forEach(h => h.r.forEach(n => { H[n] = h; }));
+      if (v !== id) return; const H = {}; (HISTOIRES[v] || (HISTOIRES[v] = (VILLES[v] || {}).rues || [])).forEach(h => h.r.forEach(n => { H[n] = h; }));
       R = o.r.filter(r => !TECHNIQUE.test(r[0])).map(([nom, ...l]) => {
         const n = propre(nom), X = l.flatMap(p => p.filter((_, i) => !(i % 2))), Z = l.flatMap(p => p.filter((_, i) => i % 2)), long = p => { let s = 0; for (let i = 2; i < p.length; i += 2) s += hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return s; }, L = l.map(p => [long(p), p]).sort((a, b) => b[0] - a[0])[0], h = H[n], q = L[1], k = 2 * (q.length >> 2);
         return { n, l, h, cle: h ? 'rue-' + v + '-' + HISTOIRES[v].indexOf(h) : '', pont: PONT.test(n), b: [min(...X), min(...Z), max(...X), max(...Z)], long: L[0], p: q, x: (q[k] + q[max(0, k - 2)]) / 2, z: (q[k + 1] + q[max(1, k - 1)]) / 2 };

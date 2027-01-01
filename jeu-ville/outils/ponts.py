@@ -46,7 +46,7 @@ def ponts(ident):
         if math.dist(a, b) < math.dist(b, c): a, b, c, r3 = b, c, R[3], R[0]
         L, l = math.dist(a, b), math.dist(b, c); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); v = (r3[0] - a[0], r3[1] - a[1]); s = lambda x, z: (x - a[0]) * u[0] + (z - a[1]) * u[1]
         genre, n, metal = 'pierre', 0, 0
-        for r in VRAIS[ident]:
+        for r in VRAIS.get(ident, []):
             if (isinstance(r[0], str) and any(r[0] in m for m in noms)) or (not isinstance(r[0], str) and P.distance(Point(r[0])) < 25 and not (nom and 'Arts' in nom)): genre, n, metal = r[1:4]; nom = r[4] if len(r) > 4 else nom; break
         riv = bool(niv is not None and lp[0][1]['c']); bord = list(P.exterior.coords)
         m = lambda q, e: (a[0] + v[0] * e + u[0] * q, a[1] + v[1] * e + u[1] * q)
