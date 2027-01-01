@@ -96,10 +96,15 @@ def fabriquer(ident):
                 if Q.is_valid and .02 * P.area < Q.area < P.area: hauts, dd = h2, d; break
             y0, y1 = pied + bas, pied + haut; y2 = y1 + (monte * dd / retrait if dd else 0)
             for r, h2 in zip(rings, hauts):
+                tour = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(r, r[1:] + r[:1])); suite = moderne and mur == VERRE and max(1, round(tour / 2.7)) / tour; u0 = 0      # a round tower is made of short walls: its windows follow one another all the way round
                 for i, p in enumerate(r):
                     q, a, c = r[(i + 1) % len(r)], h2[i], h2[(i + 1) % len(r)]; L = math.hypot(q[0] - p[0], q[1] - p[1])
                     if L < .05: continue
-                    m = max(1, round(L / 2.7)) if L > 1.7 else 0; ids = face(T, [(p[0], y0, p[1], 0, bas), (q[0], y0, q[1], m, bas), (q[0], y1, q[1], m, haut), (p[0], y1, p[1], 0, haut)], mur, t); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
+                    m = max(1, round(L / 2.7)) if L > 1.7 else 0
+                    if suite: m = L * suite
+                    ids = face(T, [(p[0], y0, p[1], u0, bas), (q[0], y0, q[1], u0 + m, bas), (q[0], y1, q[1], u0 + m, haut), (p[0], y1, p[1], u0, haut)], mur, t)
+                    if suite: u0 = (u0 + m) % 100
+                    T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
                     if dd: ids = face(T, [(p[0], y1, p[1], 0, 0), (q[0], y1, q[1], m, 0), (c[0], y2, c[1], m, y2 - y1), (a[0], y2, a[1], 0, y2 - y1)], toit, tt); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
             ids = face(T, [(p[0], y2, p[1], 0, 0) for r in hauts for p in r], CRISTAL if mur == CRISTAL else PLAT, tt if toit != PLAT else (188, 184, 176)); T['i'] += [ids[i] for i in tri(hauts[0], hauts[1:]).ravel()]
         moderne = V.get('moderne'); creux, voutes, sans = (set(V.get(k, ())) for k in ('creux', 'voutes', 'sans')); cx = lambda a, b: a[0] * b[1] - a[1] * b[0]; signe = np.sign(cx(*(lambda q: (q[1] - q[0], q[2] - q[0]))(np.array([(0, 0), (4, 0), (4, 4), (0, 4)], float)[tri([(0, 0), (4, 0), (4, 4), (0, 4)])[0]])))      # the way earcut turns a roof
@@ -114,7 +119,7 @@ def fabriquer(ident):
                             if p.contains(Point(-W + i * pas, -H + j * pas)): ht[j, i] = max(ht[j, i], ref + h)
                     marches.append(p)
                 elif h >= 12:
-                    g = p if p.geom_type == 'Polygon' else max(p.geoms, key=lambda g: g.area); bloc(g, q, bas, h, PIERRE, PLAT, blanc, blanc, ref, 0, 0)
+                    g = p if p.geom_type == 'Polygon' else max(p.geoms, key=lambda g: g.area); bloc(g, q, bas, h, PLAT, PLAT, blanc, blanc, ref, 0, 0)      # smooth and white: PIERRE would draw the windows of a church
                     if bas:      # seen from below
                         R = list(g.simplify(.35).exterior.coords)[:-1]; ids = face(T, [(x, ref + bas, z, 0, 0) for x, z in R], PLAT, (214, 212, 206)); T['i'] += [ids[i] for i in tri(R)[:, ::-1].ravel()]
                     else: empreintes.append(g); noms.setdefault(n, []).append((g, ref, h))
@@ -127,15 +132,18 @@ def fabriquer(ident):
             tris = [t for t in Delaunay(np.array(R)).simplices if E.buffer(.5).contains(Point(np.mean([R[i] for i in t], axis=0)))]; ids = face(T, [(p[0], pied + h(p) + .3, p[1], 0, 0) for p in R], PLAT, beton)
             for t in tris:
                 a, b2, c2 = (np.array(R[i]) for i in t); t = t if np.sign(cx(b2 - a, c2 - a)) == signe else t[::-1]; T['i'] += [ids[i] for i in t]
+            u0 = 0
             for p, q in zip(bord, bord[1:] + bord[:1]):      # the glass under the arch
-                L = math.dist(p, q); hp, hq = h(p), h(q)
+                L = math.dist(p, q); hp, hq = h(p), h(q); u0, u1 = u0 + L / 2.5, u0
                 if max(hp, hq) < .5: continue
-                ids = face(T, [(p[0], pied, p[1], 0, 0), (q[0], pied, q[1], L / 2.7, 0), (q[0], pied + hq + .3, q[1], L / 2.7, hq), (p[0], pied + hp + .3, p[1], 0, hp)], VERRE, (206, 220, 228)); o = (aire_(list(E.exterior.coords)[:-1]) > 0); T['i'] += [ids[i] for i in ((0, 2, 1, 0, 3, 2) if o else (0, 1, 2, 0, 2, 3))]
+                ids = face(T, [(p[0], pied, p[1], u1, 0), (q[0], pied, q[1], u0, 0), (q[0], pied + hq + .3, q[1], u0, hq), (p[0], pied + hp + .3, p[1], u1, hp)], VERRE, (206, 220, 228)); o = (aire_(list(E.exterior.coords)[:-1]) > 0); T['i'] += [ids[i] for i in ((0, 2, 1, 0, 3, 2) if o else (0, 1, 2, 0, 2, 3))]
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
+        vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
             if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
             n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
             if n in sans: continue
+            if n not in creux and any(E.intersection(q).area > .5 * E.area for q in vides): continue      # the map draws the same arch two or three times, once with no name
             if moderne and b.get('e') and haut < b['e'] * 2.6: haut = b['e'] * (3.9 if b['e'] > 20 else 3.1)      # a height that contradicts the floors: the floors win (a floor of a tower is about 3.9 m here, sources.md)
             if n in creux: creuser(E, b, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area], n); continue
             if n in voutes: vouter(E, b, n, pied, haut); empreintes.append(E); noms.setdefault(n, []).append((E, pied, haut)); continue
