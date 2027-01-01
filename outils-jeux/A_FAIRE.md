@@ -57,7 +57,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [C7](tickets/C7.md) Weather game: the small phone held sideways
+- [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
+- [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
 - [GR67](tickets/GR67.md) Curiopolis : chaque intérieur est un vrai lieu
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
