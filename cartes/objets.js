@@ -12,7 +12,7 @@ import ecrire from './objets/ecrire.js?v=14';
 import petit from './objets/petit.js?v=13';
 import orienter from './objets/orienter.js?v=14';
 import naviguer from './objets/naviguer.js?v=13';
-import musique from './objets/musique.js?v=13';
+import musique from './objets/musique.js?v=14';
 import voler from './objets/voler.js?v=14';
 import rouler from './objets/rouler.js?v=13';
 const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin, ...petit, ...orienter, ...naviguer, ...musique, ...voler, ...rouler, ...ecrire }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
