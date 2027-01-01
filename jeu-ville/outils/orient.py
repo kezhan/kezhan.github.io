@@ -16,6 +16,8 @@ from shapely import affinity
 
 ROUGE, HALLE, TUILE, MARBRE, BRIQUE, MODERNE, PLAT = 11, 12, 13, 14, 15, 16, 6      # the new ones are drawn by monde.js
 JAUNE, GRIS_TUILE, ROUGE_MUR, BOIS, BLANC, PIERRE_GRISE, BRIQUE_GRISE = (236, 168, 52), (112, 116, 120), (164, 52, 40), (158, 44, 34), (236, 232, 222), (150, 154, 158), (150, 150, 148)
+_nuance = __import__('random').Random(7)
+def gris(c, a, b): k = _nuance.uniform(a, b); return tuple(int(x * k) for x in c)      # one shade for a whole house: lighter or darker, never greener
 # the gates one walks through: how many passages (true), and which way they run (z: north-south)
 PORTES = {'天安门': (5, 'z'), '端门': (5, 'z'), '午门': (3, 'z'), '神武门': (3, 'z'), '东华门': (3, 'x'), '西华门': (3, 'x')}
 
@@ -126,7 +128,7 @@ def batir(o):
         if not parts:      # nobody described it: a house of the lanes, a hall of the palace, or a plain block
             cr, e1, a, e2, bb = rect(E); plein = E.area > .7 * 4 * a * bb
             if imp or E.area < 320 and (b.get('e') or 1) <= 2 and not b.get('h'):
-                hm = hasard.uniform(3.1, 3.7) if not imp else hasard.uniform(3.6, 4.6); th = min(2.6, max(1.1, bb * .55)) if plein else 0; st, t, tt = (ROUGE, ROUGE_MUR, JAUNE) if imp else (BRIQUE, tuple(int(x * hasard.uniform(.9, 1.06)) for x in BRIQUE_GRISE), tuple(int(x * hasard.uniform(.88, 1.08)) for x in GRIS_TUILE))
+                hm = hasard.uniform(3.1, 3.7) if not imp else hasard.uniform(3.6, 4.6); th = min(2.6, max(1.1, bb * .55)) if plein else 0; st, t, tt = (ROUGE, ROUGE_MUR, JAUNE) if imp else (BRIQUE, gris(BRIQUE_GRISE, .9, 1.06), gris(GRIS_TUILE, .86, 1.08))
                 B = (traverse(E, 2.6) or ([passage(E, 3)] if est_porte(n) else [])) if imp else []; Eo = E
                 for l, w in B: Eo = Eo.difference(l.buffer(w / 2, cap_style=2)); cases.append((l.intersection(E.buffer(1.5)).buffer(w / 2, cap_style=2), 1)); stats['percees'] += 1
                 if th: ht = toit(E.buffer(.45, join_style=2), pied + hm, th, 'gabled', 0, 'along', TUILE, tt, T); murs(Eo, pied, 0, st, t, pied, T, ht=lambda x, z: min(ht(x, z), pied + hm + th))

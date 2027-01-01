@@ -6,6 +6,7 @@ import sys, os, json, math, concurrent.futures as F
 from shapely.geometry import box; from shapely.ops import unary_union, linemerge
 R = os.path.dirname(os.path.abspath(__file__)); source = open(R + '/../../outils-jeux/lieux/extraire.py', encoding='utf8').read().rsplit('\nmain()', 1)[0]; exec(compile(source, 'extraire.py', 'exec'))
 LIEUX = {'luxembourg': ((6.1215, 49.6065, 6.1390, 49.6148), (6.085, 49.585, 6.185, 49.640)), 'paris': ((2.3300, 48.8515, 2.3540, 48.8630), (2.215, 48.810, 2.425, 48.908))}
+LIEUX.update({k: (tuple(v['cadre']), tuple(v['grand'])) for k, v in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/villes.json')).items() if 'grand' in v})       # the cities that came later
 nom = sys.argv[1]; b, B = LIEUX[nom]; version = sorted(lister('release/', 'dossier'))[-1]; X0, Z0 = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2; kx = 111320 * math.cos(math.radians(Z0)); cadre = box(*B); G = 1 / 111195
 def tout(t, garde):
     with F.ThreadPoolExecutor(10) as e: return [x for l in e.map(lambda q: [y for y in lire(q[0], q[1], B) if garde(*y)], lister(version + 'theme=' + t + '/')) for x in l]

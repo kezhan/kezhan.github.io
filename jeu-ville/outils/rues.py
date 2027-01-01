@@ -11,13 +11,17 @@ R = os.path.dirname(os.path.abspath(__file__)); source = open(R + '/../../outils
 from shapely.geometry import LineString, MultiLineString
 from shapely.ops import linemerge
 LIEUX = {'luxembourg': (6.1215, 49.6065, 6.1390, 49.6148), 'paris': (2.3300, 48.8515, 2.3540, 48.8630)}
+LIEUX.update({k: tuple(v['cadre']) for k, v in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/villes.json')).items() if 'cadre' in v})       # the cities that came later: their box is in villes.json
 
-nom = sys.argv[1]; B = LIEUX[nom]; X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kz = 111195; kx = 111320 * math.cos(math.radians(Z0)); cadre = box(*B)
-version = sorted(lister('release/', 'dossier'))[-1]; rues = collections.defaultdict(list)
+nom = sys.argv[1]; B = LIEUX[nom]; AUSSI = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/villes.json')).get(nom, {}).get('noms_aussi'); X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kz = 111195; kx = 111320 * math.cos(math.radians(Z0)); cadre = box(*B)
+version = sorted(lister('release/', 'dossier'))[-1]; rues = collections.defaultdict(list); autres = collections.defaultdict(collections.Counter)
 with F.ThreadPoolExecutor(12) as e: L = [x for l in e.map(lambda q: lire(q[0], q[1], B), lister(version + 'theme=transportation/type=segment/')) for x in l]
 for g, p in L:
     n = (p.get('names') or {}).get('primary')
     if not n or p.get('subtype') != 'road': continue
+    if AUSSI:      # a city whose names are not written in our letters: the name as the map gives it in another language, after the true one
+        c = (p.get('names') or {}).get('common') or {}; c = dict(c) if not isinstance(c, dict) else c; a = c.get(AUSSI)
+        if a and a != n: autres[n.strip()][a.strip()] += 1
     if any('is_tunnel' in (f.get('values') or []) for f in p.get('road_flags') or []): continue      # a street under the ground is not the one we stand in
     g = g.intersection(cadre)
     for l in getattr(g, 'geoms', [g]):
@@ -25,5 +29,5 @@ for g, p in L:
 sortie = []
 for n, l in sorted(rues.items()):
     m = linemerge(MultiLineString(l)) if len(l) > 1 else l[0]; m = m.simplify(1); q = [[round(v) for c in x.coords for v in c] for x in getattr(m, 'geoms', [m]) if x.length > 3]
-    if q: sortie.append([n, *q])
+    if q: sortie.append([n + (' · ' + autres[n].most_common(1)[0][0] if n in autres else ''), *q])
 f = R + '/../villes/' + nom + '-rues.json'; json.dump({'source': 'Overture Maps ' + version.split('/')[1] + ', © OpenStreetMap contributors, ODbL', 'r': sortie}, open(f, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':')); print(nom, len(sortie), os.path.getsize(f))

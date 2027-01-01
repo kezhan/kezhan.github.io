@@ -9,6 +9,6 @@
    ["defis", "Théâtre de la Ville", null], ["lettres", "Institut de France", null], ["nombres", "Hôtel de la Monnaie", null], ["village", "Hôtel de ville", null],
    ["langues", "Cathédrale Notre-Dame de Paris", null], ["voyages", "Pyramide du Louvre", null], ["bouger", "Société de Géographie", null], ["logique", "Palais de Justice de Paris", null],
    ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]},
- "pekin": {"nom": "Pékin", "fichier": "pekin", "demi": [700, 840], "pas": 4, "depart": [-160, 690], "portail": [-140, 700], "mnt": [704, 924], "fleuve": ["moat", "lake"], "niveau": 48.7, "batir": "orient", "imperial": [[-650, 240, 270, 835]],
-  "lieux": []}
+ "pekin": {"nom": "Pékin", "fichier": "pekin", "demi": [700, 840], "pas": 4, "depart": [296, 20], "portail": [284, 34], "mnt": [704, 924], "fleuve": ["moat", "lake"], "niveau": 48.7, "batir": "orient", "noms_aussi": "en", "styles": [15, 16], "mur": 3, "cadre": [116.38383, 39.90566, 116.40223, 39.92226], "grand": [116.27, 39.83, 116.51, 40.0], "imperial": [[-650, 240, 270, 835]],
+  "lieux": [["defis", "南薰殿", null], ["lettres", "文渊阁", null], ["nombres", "内阁大堂", null], ["village", "来今雨轩茶社", null], ["langues", "上驷院", null], ["voyages", "中山堂", null], ["bouger", "习礼亭", null], ["logique", "军机处", null], ["musique", "中山公园音乐堂", null], ["creer", "御茶膳房", null], ["sport", "箭亭", null], ["nature", "绛雪轩", null], ["labos", "御药房", null], ["sciences", "太医院", null]]}
 }
