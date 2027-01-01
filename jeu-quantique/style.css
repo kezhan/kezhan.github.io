@@ -1,4 +1,4 @@
-/* The quantum café: a night blue room, a lit menu, a cat behind the counter. Four other rooms use this file (jeu-argent, jeu-persuasion, jeu-sommeil, jeu-saveurs): each only changes the colours of its walls, in its own page.
+/* The quantum café: a night blue room, a lit menu, a cat behind the counter. Five other rooms use this file (jeu-argent, jeu-chances, jeu-persuasion, jeu-sommeil, jeu-saveurs): each only changes the colours of its walls, in its own page.
  * The common style is in ../cahier/cahier.css: letters, sizes, papers, inks and the colour of the subject follow the age. */
 :root { --nuit: #141a36; --halo: #2c3872; --table: #202950; --bord: #3b4884; --vitre: #0f1530; --creme: #fdf3dc; --or: #ffc94d; --rose: #ff8fb1; }
 html, body { height: 100%; margin: 0; } body.cahier { margin: 0; display: flex; flex-direction: column; min-height: 100dvh; background: radial-gradient(120% 70% at 50% 0, var(--halo), var(--nuit) 70%) fixed; color: var(--creme); line-height: 1.35; }
