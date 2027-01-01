@@ -1,7 +1,7 @@
 /* The self-service cars and the driving school of the open city: what one sees and touches. The rules and the judge are in code.js, the words in lecons.js.
  *   const auto = conduite(h)      h: what jeu.js lends (its place, its car, its card, its voice)
  * mode: '' not driving here ; 'libre' ; 'lecon' ; 'frein' (the braking trial) ; 'copilote' (Agathe drives, the child tells her what it sees) */
-import { THREE, V, borne } from '../joueurs/promenade3d.js';
+import { VILLES } from './villes/liste.js?v=1'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
 import { voiture } from './autos.js?v=1';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote } from './code.js?v=1';
@@ -47,7 +47,7 @@ export function conduite(h) {
   let acteur = null; const appeler = (n, geste) => { const G = decor, id = sc || B; return passant(n).then(p => { if (decor !== G || (sc || B) !== id) return; acteur = p; p.objet.visible = true; G.add(p.objet); if (geste) p.geste(geste); }).catch(() => 0); };
 
   // ---------- a city: its stations
-  async function arriver(v, s, id) { ville = v; S = s; R = null; lieux = null; st = []; decor = new THREE.Group(); signes = new THREE.Group(); ville.scene.add(decor, signes); mode = ''; L = sc = B = null; corps = null; C = G = D = null; pays = id === 'paris' ? 'fr' : 'lu'; let q = {}; try { const r = await fetch(new URL('villes/' + id + '-code.json?v=1', import.meta.url)); if (r.ok) q = await r.json(); } catch (e) { /* the streets without their limits */ } if (ville !== v) return; R = reseau(v.v, q); v.sens(q.s); st = stations(R, s); await lesDessins(); if (ville !== v || !window.Dessins) { st = window.Dessins ? st : []; return; }
+  async function arriver(v, s, id) { ville = v; S = s; R = null; lieux = null; st = []; decor = new THREE.Group(); signes = new THREE.Group(); ville.scene.add(decor, signes); mode = ''; L = sc = B = null; corps = null; C = G = D = null; pays = (VILLES[id] || {}).iso === 'lu' ? 'lu' : 'fr'; let q = {}; try { const r = await fetch(new URL('villes/' + id + '-code.json?v=1', import.meta.url)); if (r.ok) q = await r.json(); } catch (e) { /* the streets without their limits */ } if (ville !== v) return; R = reseau(v.v, q); v.sens(q.s); st = stations(R, s); await lesDessins(); if (ville !== v || !window.Dessins) { st = window.Dessins ? st : []; return; }
       C = carrefours(R, s); G = gendarme(C); D = v.decor = rueVivante(v, { R, C, st, meubles: q.meubles, image, leger: h.leger }); v.v.gene = D.gene; v.arret((i, d, x) => arret(C, i, d, x, tRue)); ville.revoirOmbre();
       st.forEach((p, i) => { signe('parking', [p.x, p.z, p.cap], signes, 3.1, 1.5); const k = [-cos(p.cap), sin(p.cap)], f = [sin(p.cap), cos(p.cap)], b = bicyclette(['#3fa66a', '#e2543b', '#2f8fd0'][i % 3]), x = p.x - f[0] * 1.5, z = p.z - f[1] * 1.5; if (S.passe(p.x, p.z, undefined, x, z, .4)) { b.position.set(x, S.haut(x, z), z); b.rotation.y = p.cap + .25; signes.add(b); } const a = p.voie; marque([[a[0] - k[0] * 1.15 - f[0] * 2.5, a[1] - k[1] * 1.15 - f[1] * 2.5], [a[0] - k[0] * 1.02 - f[0] * 2.5, a[1] - k[1] * 1.02 - f[1] * 2.5], [a[0] - k[0] * 1.15 + f[0] * 2.5, a[1] - k[1] * 1.15 + f[1] * 2.5], [a[0] - k[0] * 1.02 + f[0] * 2.5, a[1] - k[1] * 1.02 + f[1] * 2.5]], '#f6c21c', signes); }); }
   const A = {

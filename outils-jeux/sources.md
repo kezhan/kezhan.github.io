@@ -4199,3 +4199,9 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **61 098 households in 1328**: [Éditions de la Sorbonne](https://books.openedition.org/psorbonne/2358). The number of inhabitants is debated (80 000 to more than 200 000): the game gives the households only.
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
+
+## Curiopolis : la carte où l’on choisit sa ville (`jeu-ville/choix.js`, `jeu-ville/villes/` ; tickets GR69, GR43)
+- **Les terres** (`villes/terres.js`) : contours des pays de Natural Earth (domaine public), repris de `jeu-zoom/cartes.js` et allégés par `jeu-ville/outils/terres.mjs` (un point tous les 0,35 degré environ, rien de plus petit qu’un degré).
+- **Les drapeaux** : ceux de `jeu-pays/drapeaux.js` (github.com/hampusborgos/country-flags, d’après Wikimedia Commons, domaine public).
+- **Le monument de chaque ville** (le pont Adolphe, Notre-Dame…) : petits dessins faits par nous.
+- **La place de chaque ville** : le centre de sa carte en 3D (`villes/ID.js`, `centre`), le même que celui des données ouvertes. Les distances dites (« Paris → Luxembourg : 290 km ») sont calculées ici, à vol d’oiseau, entre ces deux centres.

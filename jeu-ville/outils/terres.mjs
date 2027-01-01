@@ -1,0 +1,9 @@
+/* The lands of the world, very light, for the map where one chooses a city: jeu-ville/villes/terres.js
+ *   node jeu-ville/outils/terres.mjs        reads jeu-zoom/cartes.js (Natural Earth, public domain), keeps the outlines larger than a degree, one point every half degree or so, in tenths of a degree */
+import fs from 'fs'; import { PAYS } from '../../jeu-zoom/cartes.js';
+const TOL = +process.argv[2] || .35, MINI = +process.argv[3] || 1.1;
+const simp = (p, tol) => { if (p.length < 3) return p; let m = 0, k = 0; const [a, b] = [p[0], p[p.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-9; for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((p[i][0] - a[0]) * dy - (p[i][1] - a[1]) * dx) / l; if (d > m) { m = d; k = i; } } return m <= tol ? [a, b] : [...simp(p.slice(0, k + 1), tol).slice(0, -1), ...simp(p.slice(k), tol)]; };
+const R = [];
+for (const P of PAYS) for (const r of P[5]) { let x = 0, y = 0; const p = []; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.push([x / 1000, y / 1000]); } const X = p.map(q => q[0]), Y = p.map(q => q[1]); if (Math.max(...X) - Math.min(...X) < MINI && Math.max(...Y) - Math.min(...Y) < MINI) continue; const m = Math.floor(p.length / 2), s = [...simp(p.slice(0, m + 1), TOL).slice(0, -1), ...simp(p.slice(m), TOL)]; if (s.length < 4) continue; R.push(s.map(q => [Math.round(q[0] * 10), Math.round(q[1] * 10)]).filter((q, i, l) => !i || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]).flat()); }
+const t = '/* Made by outils/terres.mjs: do not edit. The outlines of the countries, in tenths of a degree (longitude, latitude, …). Natural Earth, public domain. */\nexport const TERRES = ' + JSON.stringify(R) + ';\n';
+fs.writeFileSync(new URL('../villes/terres.js', import.meta.url), t); console.log(R.length, 'outlines', t.length, 'bytes');
