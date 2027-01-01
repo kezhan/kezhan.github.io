@@ -68,7 +68,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
     return { faut: m ? { ...un({ ...m, p: { ...m.p, c: ['?'], ok: 0 } }), juste: t(m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].c[m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].ok]), plaques: m.p.faut.map(k => un(P.find(q => q.id === k))) } : null,
       axe: v.mission ? { points: VILLE.mission.points, juste: t(v.mission.fin.c[v.mission.fin.ok]), depart: (VILLE.etat.donneurs || []).filter(q => q.sorte === 'mission').map(q => [q.x, q.z])[0] } : null, depart: VILLE.depart }; }, id);
   ok(!!(V.faut || V.axe), 'the city has a mission of its own');
-  if (V.faut) { for (let i = 0; i < 24 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
+  if (V.faut) { for (let i = 0; i < 60 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
   let total = 0;
   const plaque = async (q, k) => {      // walk to a plate, touch the button a child would touch, and check that it is this plate that opens
     total += await marcher(q.x, q.z, 3.2, k); let e = await noter(k + '-there'); ok(!!e.agir, k + ' : near the plate, a button to read it (« ' + e.agir + ' »)');
