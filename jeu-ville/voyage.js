@@ -30,7 +30,7 @@ export function voyage(o) {
   }
   function apres(E, p, neuf) { fermer(); const r = N - combien(); if (!neuf) return; if (r) return dire(r > 1 ? 'Encore ' + r + ' parchemins à trouver.' : 'Encore un parchemin à trouver !', 4500); fin(); }
   function fin() { carte({ nom: 'Tu connais Paris vers 1330 !', texte: 'Tu as ouvert les dix parchemins. Les rues, les métiers, l’eau, l’argent, la rivière : tout se tient. Où veux-tu continuer ?', classe: 'jeux dits', suite: [['Rester ici', fermer, true]] }); [['jeu-3d-notredame', 'Entrer dans Notre-Dame'], ['jeu-frise', 'Ranger les dates sur une frise'], ['jeu-histoire', 'Découvrir d’autres époques']].forEach(([d, t]) => bouton($('choix'), t, () => jouer({ d }))); }
-  function parler(E, e, i) { const [nom, t] = PAROLES[i]; e.tenu = true; E.parle = e; carte({ nom, texte: t, suite: [['Au revoir', fermer]] }); note('Cette personne est imaginée.').classList.add('vrai'); }
+  function parler(E, e, i) { const [nom, t] = PAROLES[i]; e.tenu = true; E.parle = e; carte({ nom, texte: t, haut: .2, suite: [['Au revoir', fermer]] }); note('Cette personne est imaginée.').classList.add('vrai'); }
   return {
     arrive(E) { E.points.forEach(p => { p.fait = !!vus()[p.id]; }); }, fin, combien,
     bienvenue() { carte({ nom: 'Paris, vers 1330', texte: 'Tu as remonté le temps d’environ 700 ans ! Au bout de la rue, c’est bien Notre-Dame, presque neuve. Cherche les dix parchemins dorés, et parle aux gens.', lire: 1, suite: [['Je visite !', fermer]] }); note('La cathédrale, l’hôpital, la rue et la rivière sont à leur place. Les maisons et les gens sont imaginés.').classList.add('vrai'); },
