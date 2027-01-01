@@ -219,5 +219,6 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 #scene.choisi #vers-village, #scene.choisi #vers-plan { display: none; }
 @media (max-width: 620px) and (orientation: portrait) { #vers-plan { right: 50%; transform: translateX(50%); bottom: 262px; white-space: nowrap; } }
 @media (orientation: landscape) and (max-height: 540px) { #vers-plan { bottom: 136px; } }
+@media (min-width: 621px) and (orientation: portrait) { #vers-village { bottom: 172px; } #vers-plan { bottom: 240px; } }      /* standing tablet: above the hint, which is centred and wide */
 @media (max-width: 620px) and (orientation: portrait) { #vers-village { right: 50%; transform: translateX(50%); bottom: 196px; } }
 @media (orientation: landscape) and (max-height: 540px) { #vers-village { bottom: 72px; } }
