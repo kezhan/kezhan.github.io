@@ -196,6 +196,7 @@ Langues.textes('en', 'village', {
   "Quelqu’un traverse : on s’arrête et on le laisse passer.": "Someone is crossing: we stop and let them pass.",
   "Une voiture est devant nous : on garde ses distances.": "A car is in front of us: we keep our distance.",
   "Le feu est rouge : on attend le vert.": "The light is red: we wait for green.",
+  "C’est vert : on y va !": "It’s green: off we go!",
   "Le train passe : on attend que la barrière se lève.": "The train is passing: we wait for the barrier to go up.",
   "On roule sur la route. Le trottoir est pour ceux qui marchent.": "We drive on the road. The pavement is for those who walk.",
   "Ici, on sort du village : ce sera pour une autre fois. Recule un peu.": "Here we leave the village: that will be for another time. Back up a little.",

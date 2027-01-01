@@ -61,7 +61,8 @@ export function creer(m, O) {
     const dt = vers(PN, 5, 14); if (dt > 0 && t.pn) moins((dt - 6.6) * 1.1, 'train');
     return [v, pourquoi];
   }
-  const NOTES = { gens: 'Quelqu’un traverse : on s’arrête et on le laisse passer.', auto: 'Une voiture est devant nous : on garde ses distances.', feu: 'Le feu est rouge : on attend le vert.', train: 'Le train passe : on attend que la barrière se lève.', bord: 'On roule sur la route. Le trottoir est pour ceux qui marchent.', bout: 'Ici, on sort du village : ce sera pour une autre fois. Recule un peu.' };
+  const NOTES = { gens: 'Quelqu’un traverse : on s’arrête et on le laisse passer.', auto: 'Une voiture est devant nous : on garde ses distances.', feu: 'Le feu est rouge : on attend le vert.', vert: 'C’est vert : on y va !', train: 'Le train passe : on attend que la barrière se lève.', bord: 'On roule sur la route. Le trottoir est pour ceux qui marchent.', bout: 'Ici, on sort du village : ce sera pour une autre fois. Recule un peu.' };
+  const auVert = raison => { if (note === 'feu' && !raison) { note = 'vert'; tNote = 1.6; U.bulle(NOTES.vert); } };      // the words change with the light, not after it
   function dire(k) { if (note === k) { tNote = 1.2; return; } if (dits[k] > 2 && (k === 'gens' || k === 'auto' || k === 'bord')) { tNote = 1.2; note = k; return; } dits[k] = (dits[k] || 0) + 1; note = k; tNote = 1.2; U.bulle(NOTES[k]); }
 
   /* ---------- the round ---------- */
@@ -99,7 +100,7 @@ export function creer(m, O) {
       if (pilote && pilote.fin && !question && !sortir) {      // the baker drives: along the way, slowly in the bends
         const pts = pilote.pts, der = pts.length - 1; while (pilote.i < der && hypot(pts[pilote.i][0] - E.x, pts[pilote.i][1] - E.z) < 2.7) pilote.i++; const q = pts[pilote.i], da = angle(atan2(q[0] - E.x, q[1] - E.z) - E.a), dFin = hypot(pts[der][0] - E.x, pts[der][1] - E.z) + (der - pilote.i);
         braque = borne(da * 2.4, -1, 1); gaz = az < -.4 ? -1 : 1; vmax = min(vmax, abs(da) > .28 ? 2.4 : 99, max(.7, dFin * .7)); if (pilote.i === der && (dFin < .7 || (q[0] - E.x) * sin(E.a) + (q[1] - E.z) * cos(E.a) < .1)) { arriver(); poser(); return; } }
-      const recule = E.v < -.05 || seul && gaz < -.2 && E.v <= .05, [sur, pourquoi] = securite(ici, recule); if (recule) { if (!sur) { E.v = 0; gaz = 0; dire('gens'); } } else { vmax = min(vmax, sur); if (pourquoi && sur < 1.5 && !question) dire(pourquoi); }
+      const recule = E.v < -.05 || seul && gaz < -.2 && E.v <= .05, [sur, pourquoi] = securite(ici, recule); if (recule) { if (!sur) { E.v = 0; gaz = 0; dire('gens'); } } else { vmax = min(vmax, sur); auVert(pourquoi); if (pourquoi && sur < 1.5 && !question) dire(pourquoi); }
       if (gaz > .2) E.v += (E.v < 0 ? 7 : 2.6 * gaz) * dt; else if (gaz < -.2) E.v -= (E.v > 0 ? 6.5 : seul ? 1.6 : 0) * dt; else E.v -= (E.v > 0 ? 1 : -1) * min(abs(E.v), 1.3 * dt);
       if (!seul) E.v = max(0, E.v); E.v = max(-2, E.v); if (E.v > vmax) E.v = max(vmax, E.v - 9 * dt);
       E.a += braque * 1.35 * borne(E.v / 2.5, -1, 1) * dt; let x = E.x + sin(E.a) * E.v * dt, z = E.z + cos(E.a) * E.v * dt;
