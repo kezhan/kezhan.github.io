@@ -1,5 +1,6 @@
 /* Bumped by a car because one did not look: no blood, no fright. Protect, call, help ; the ambulance ; the hospital ; a plaster and six weeks, speeded up ; then who pays, and what an insurance is.
  * accident(o) → { tomber(), soigner(), assurance(), platre: seconds left, temps(dt) } ; o: { $, M, carte, bouton, fermer, garder, Son, niveau, age, gagner, dire, tr, ville(), assis(oui), hopital(f): shows the room then f(), habiller } */
+import { dessin } from './icones.js?v=1';
 const { random, max, min, ceil } = Math;
 export const DUREE = 90, SEMAINES = 6;      // seconds here, weeks in life
 export function accident(o) {
@@ -14,7 +15,7 @@ export function accident(o) {
   function soigner() {
     demander('Aux urgences', n3([['Avant toi, une dame a du mal à respirer. Qui passe d’abord ?', ['la dame', 'moi, je suis arrivé avant'], 0, 'La dame. Aux urgences, on ne fait pas la queue : on soigne d’abord ce qui ne peut pas attendre.'], ['Le docteur veut voir ton os sans ouvrir ta jambe. Que prend-il ?', ['une loupe', 'une radio', 'une grosse lampe'], 1, 'Une radio : ses rayons traversent la peau, et l’os les arrête. En 1895, Röntgen a photographié la main de sa femme. Elle n’a pas aimé.'], ['Les rayons de la radio s’appellent « X ». Pourquoi ?', ['ils font une croix', 'X, comme l’inconnue des maths', 'c’est l’initiale du savant'], 1, 'Röntgen ne savait pas ce que c’était : il a écrit X, comme dans une équation. L’équation est résolue, le nom est resté.']]), 'urgences', platre);
   }
-  function platre() { M.platre = DUREE; o.garder(); o.habiller(); carte({ nom: 'Un plâtre', texte: 'L’os se répare tout seul ! Il fabrique un pont tout neuf entre les deux morceaux. Le plâtre l’empêche seulement de bouger.', suite: [['Continuer', calcul]] }); }
+  function platre() { M.platre = DUREE; delete M.fauteuil; o.garder(); o.habiller(); carte({ nom: 'Un plâtre', texte: 'L’os se répare tout seul ! Il fabrique un pont tout neuf entre les deux morceaux. Le plâtre l’empêche seulement de bouger.', suite: [['Continuer', calcul]] }); }
   function calcul() { const n = o.niveau(); if (!n) return demander('Six semaines', ['En vrai, on garde un plâtre plusieurs semaines. Ici, le temps va…', ['plus vite', 'plus lentement'], 0, 'Plus vite ! Tu marcheras doucement un petit moment, et hop, guéri. En vrai, il faut beaucoup de patience, et des dessins sur le plâtre.'], 'platre', qui); demander('Six semaines', ['Une jambe cassée se répare souvent en 6 semaines environ. Combien de jours ?', ['42 jours', '60 jours', '13 jours'], 0, '6 × 7 = 42 jours. Ici, 1 minute et demie : le temps va 40 320 fois plus vite. Tes os aimeraient bien.'], 'platre', qui); }
   function qui() { const fr = o.ville() === 'paris'; carte({ nom: 'Et qui paie ?', texte: fr ? 'L’ambulance, la radio, le docteur : tout cela coûte cher. En France, l’Assurance maladie paie une grande partie, avec l’argent de tous ceux qui travaillent.' : 'L’ambulance, la radio, le docteur : tout cela coûte cher. Au Luxembourg, la Caisse nationale de santé paie une grande partie, avec l’argent de tous ceux qui travaillent.', suite: [['Continuer', assurance], ['Je rentre', sortir, true]] }); note(fr ? 'Et la voiture ? Son conducteur doit avoir une assurance. En France, une loi de 1985 protège les piétons, et surtout les enfants.' : 'Et la voiture ? Son conducteur doit avoir une assurance : c’est obligatoire, pour payer ce qu’on abîme et soigner ceux qu’on blesse.'); }
   // the idea of insurance, by age: share, then multiply, then the mean and why one must be many
@@ -23,10 +24,21 @@ export function accident(o) {
     if (!n) return demander(nom, ['Dix enfants mettent chacun 1 pièce dans une boîte. Un seul casse son vélo. Que fait-on ?', ['il prend dans la boîte pour le réparer', 'on lui dit : tant pis'], 0, 'Voilà une assurance ! Chacun donne un peu. Celui qui n’a pas eu de chance reçoit beaucoup. Et les neuf autres gardent leur vélo : bonne affaire aussi.'], 'assurance-0', fin);
     demander(nom, ['1 000 personnes. Dans l’année, 5 ont un accident, et chaque accident coûte 800 €. Combien chacun doit-il mettre dans la boîte ?', ['4 €', '40 €', '800 €'], 0, '5 × 800 = 4 000 €, partagés en 1 000 : 4 € chacun. Un peu plus, en vrai, pour payer ceux qui tiennent la boîte. Qui aura l’accident ? Personne ne le sait. Combien ? À peu près, oui !'], 'assurance-1', n < 2 ? fin : () => demander(nom, ['Pourquoi une assurance de 10 personnes est-elle plus fragile qu’une de 10 000 ?', ['elle a de moins beaux bureaux', 'chez elle, le hasard se compense moins bien', 'les gens y conduisent plus mal'], 1, 'Lance 10 fois une pièce : 7 faces, c’est banal. Lance-la 10 000 fois : 7 000 faces, jamais. C’est la loi des grands nombres, et le métier de l’actuaire.'], 'assurance-2', fin));
   }
-  function sortir() { o.fermer(); o.rentrer(); }
+  const PRIX = { fauteuil: 800, machine: 1500 };
+  function sortir() { if (M.platre > 0 && !M.fauteuil) return soins(() => { o.fermer(); o.rentrer(); }); o.fermer(); o.rentrer(); }
+  // going on with a plaster: on foot, in a wheelchair, or with a machine brought back from the future (imaginary, and said so)
+  function soins(fin = () => o.fermer()) {
+    const roule = M.fauteuil, suite = (t, n) => { carte({ nom: t[0], texte: t[1], suite: [['C’est parti !', fin]] }); note(n); };
+    const assis = offert => { M.fauteuil = 1; o.garder(); o.habiller(); suite(['Le fauteuil roulant', offert ? 'Ton porte-monnaie est trop léger : c’est la boîte commune qui paie. Voilà à quoi elle sert !' : 'Te voilà plus rapide que sur tes deux jambes, ou presque.'], 'Regarde les trottoirs : une petite marche, et l’on est bloqué. Beaucoup de gens roulent ainsi toute leur vie. Une rampe, pour eux, ouvre toute la ville.'); };
+    carte({ nom: 'Comment avancer ?', texte: roule ? 'Ton fauteuil roule bien. Et l’os travaille tout seul.' : 'Avec un plâtre, on marche doucement. Tu peux aussi choisir autre chose.', classe: 'dits' });
+    const choix = (t, n, f) => { const b = bouton($('choix'), '', f), x = document.createElement('b'), e = document.createElement('em'); x.textContent = t; e.textContent = n ? o.prix(n) : 'Gratuit'; b.append(x, e); const k = dessin(t); if (k) b.prepend(k); };
+    if (!roule) choix('Le fauteuil roulant', PRIX.fauteuil, () => assis(!o.payer(PRIX.fauteuil, 'bouger', 'fauteuil')));
+    choix('La machine à réparer les os', PRIX.machine, () => { if (!o.payer(PRIX.machine, 'bouger', 'machine')) { Son.bruit('non'); $('texte').textContent = 'Il te manque quelques curios pour cette machine. On en gagne en travaillant une journée.'; return; } M.platre = .01; suite(['Bzzz… réparé !', 'Six semaines en trois secondes. Tu l’avais rapportée du futur, avec la planche volante.'], 'Cette machine est inventée. En vrai, l’os a besoin de temps, de repos et de bons repas.'); });
+    choix(roule ? 'Garder mon fauteuil' : 'Marcher doucement', 0, fin);
+  }
   let dit = 0;
-  return { tomber, soigner, assurance, get platre() { return M.platre || 0; }, peut: () => !(M.platre > 0) && M.accident !== o.jour(), note() { M.accident = o.jour(); },
-    temps(dt) { if (!(M.platre > 0)) return; M.platre -= dt; if (!dit) { dit = 1; o.dire('Avec un plâtre, on marche doucement. Encore un peu de patience !', 5000); } if (M.platre <= 0) { M.platre = 0; dit = 0; o.garder(); o.habiller(); Son.bruit('fete'); o.dire('Six semaines ont passé : guéri ! Ta jambe a rapetissé un peu. Fais-la courir.', 6000); } } };
+  return { tomber, soigner, assurance, soins, get platre() { return M.platre || 0; }, peut: () => !(M.platre > 0) && M.accident !== o.jour(), note() { M.accident = o.jour(); },
+    temps(dt) { if (!(M.platre > 0)) return; M.platre -= dt; if (!dit) { dit = 1; if (!M.fauteuil) o.dire('Avec un plâtre, on marche doucement. Encore un peu de patience !', 5000); } if (M.platre <= 0) { M.platre = 0; delete M.fauteuil; dit = 0; o.garder(); o.habiller(); Son.bruit('fete'); o.dire('Six semaines ont passé : guéri ! Ta jambe a rapetissé un peu. Fais-la courir.', 6000); } } };
 }
 
 // the hospital room: a bed, a lamp behind the picture of a bone, the letters to read, the window

@@ -1,6 +1,6 @@
 /* The creature that follows you. It is not real, and says so. It comes from Academia (same models, same three forms), it grows with what the child understands, and each form gives a power that helps to look at the true city.
  * compagnon(THREE, o) → { objet, adopter(f), appris(n), temps(dt, pos, cache), fiche(), forme, proche(pos) } ; o: { M, h(x, z, y), passe, carte, fermer, garder, dire, Son, $, tr, noms, caches(): what there is still to find } */
-import { ailes } from './ciel.js?v=1';
+import { ailes } from './ciel.js?v=2';
 const { abs, hypot, atan2, sin, cos, min, max, round, PI } = Math;
 export const SEUILS = [0, 8, 25];      // things understood together, to reach the forms 1, 2 and 3
 export const POUVOIRS = ['Le flair : elle te dit où se cache une découverte.', 'Le grand saut : tu sautes bien plus haut.', 'La plume : tu redescends tout doucement.'];

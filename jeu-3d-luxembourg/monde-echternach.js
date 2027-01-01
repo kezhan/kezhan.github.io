@@ -1,5 +1,5 @@
 /* Echternach en 3D : on y marche (echternach3d.js), avec ce qui bouge ou qui est imaginé (objets-echternach.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=11';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=12';
 import { SOLEIL } from './campus3d.js?v=2';
 import { repere } from './objets-kinneksbond.js?v=2';
 import { ville } from './echternach3d.js?v=2';

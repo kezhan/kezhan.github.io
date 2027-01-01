@@ -1,6 +1,6 @@
 /* The five small scenes of the bread story in 3D: the wheat (in the real field), then the mill cut open, the bakehouse, the shop and the table (modeles/ateliers.bin, made by outils/ateliers.py).
  *   const A = await atelier(monde, 'farine', { calme, boulanger }) ;  A.debut(n) ; A.progres(n, 0..1, x, y) ; A.fin(n) ; A.duree(n) ; A.cible(n) = where the finger should go, on the screen ; A.sortir() */
-import { charger, geometrie, THREE } from './monde.js';
+import { charger, geometrie, THREE } from './monde.js?v=2';
 const { sin, cos, min, max, PI, atan, hypot, exp, pow } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), lisse = t => (t = min(1, max(0, t)), t * t * (3 - 2 * t)); let fichier = null;
 export const precharger = () => fichier || (fichier = charger('ateliers.bin').catch(e => { fichier = null; throw e; }));
 

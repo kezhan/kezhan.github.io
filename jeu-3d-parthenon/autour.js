@@ -1,5 +1,5 @@
 /* Around the temple: the rock and its walls, Athens as far as the sea, the neighbours of the hill, the small things to find. The outlines and the relief are true (outils/autour.py) ; the other temples are drawn simply, and the page says so. */
-import { THREE, V, alea, peindre, foret } from '../joueurs/promenade3d.js?v=11';
+import { THREE, V, alea, peindre, foret } from '../joueurs/promenade3d.js?v=12';
 import { tas, colonne } from './temple.js?v=1';
 const P = window.Mesures, { sin, cos, PI, abs, max, min, hypot, floor } = Math, T3 = THREE;
 export const mat = (c, o) => new T3.MeshLambertMaterial(Object.assign({ color: c }, o));

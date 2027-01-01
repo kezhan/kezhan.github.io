@@ -1,7 +1,7 @@
 /* Une vraie ville autour d'un lieu : villes/<lieu>.bin.gz (fabriqué par outils/ville.py) donne les contours des immeubles, leurs hauteurs, les arbres, la Seine et la lumière ;
  * ici on construit les murs, les toits de zinc, les fenêtres, le sol et l'eau. Vrai : les contours, les noms, une partie des hauteurs. Arrangé : les façades, les hauteurs manquantes (d'après les voisins).
  * charger(lieu) rend { groupe, sol(x, z), marche(x, z), temps(t, oeil), coucher(k) (0 debout, 1 à plat, comme un plan), ombres(k), T } */
-import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=11';
+import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=12';
 const { sin, cos, min, max, PI, hypot, abs, floor } = Math, ICI = u => new URL('villes/' + u, import.meta.url).href;
 const TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
 export async function lire(nom) {

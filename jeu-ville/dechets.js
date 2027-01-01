@@ -1,6 +1,6 @@
 /* Six things thrown away in the street each day: one bends down, picks up, sorts. Quick, and never dirty hands: gloves, and nothing that cuts.
  * dechets(THREE, places, o) → { objet, liste, proche(pos), temps(pos), fin() } ; places: [{ x, z }] */
-import { jour } from './cachees.js?v=2';
+import { jour } from './cachees.js?v=3';
 const { hypot, random, PI } = Math;
 export const DECHETS = [['une bouteille en plastique', 'recyclage', '#8fd0ee', 'Elle peut redevenir une bouteille, ou un pull. Dans la rivière, elle resterait des centaines d’années.'], ['une peau de banane', 'compost', '#f2cf3a', 'Les vers en font de la bonne terre. La nature ne jette rien : tout sert de repas à quelqu’un.'], ['un journal', 'recyclage', '#eee9dc', 'Le papier peut servir plusieurs fois. Après, ses fibres sont trop courtes, comme un crayon trop taillé.'], ['un chewing-gum', 'poubelle', '#ef9fc0', 'Il est souvent fait d’un plastique. Il colle au trottoir pendant des années… et aux chaussures aussi.'], ['une canette', 'recyclage', '#d9534a', 'L’aluminium se fond et se refond. La refaire à partir d’une vieille demande bien moins d’énergie qu’une neuve.'], ['un trognon de pomme', 'compost', '#a9c24a', 'Il disparaît assez vite. Mais en ville, il attire les rats, qui trouvent que c’est une excellente idée.']];
 const BACS = [['recyclage', 'Le recyclage'], ['compost', 'Le compost'], ['poubelle', 'La poubelle']];

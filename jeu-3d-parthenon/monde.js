@@ -1,5 +1,5 @@
 /* The Parthenon to walk in: temple.js (the building), autour.js (the hill and Athens), and what the secrets move. ouvrir(…) gives the walk (joueurs/promenade3d.js) and the views. */
-import { THREE, V, promenade, alea } from '../joueurs/promenade3d.js?v=11';
+import { THREE, V, promenade, alea } from '../joueurs/promenade3d.js?v=12';
 import { matiere, temple } from './temple.js?v=1';
 import * as O from './autour.js?v=1';
 export { V };

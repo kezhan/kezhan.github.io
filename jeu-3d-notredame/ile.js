@@ -1,6 +1,6 @@
 /* What is round Notre-Dame: the island, the Seine, the bridges, the streets and houses of Paris (modeles/ile.bin.gz, made by outils/ile.py), and the small things one finds.
  * True: the outlines of the ground, the river, the houses, the bridges, most heights, where the trees stand. Arranged: the house fronts, the arches of the bridges, the missing heights. Imagined: the small finds that say so. */
-import { THREE, toile, peindre, alea } from '../joueurs/promenade3d.js?v=11';
+import { THREE, toile, peindre, alea } from '../joueurs/promenade3d.js?v=12';
 import { immeubles } from '../jeu-3d-tour/ville.js?v=3';
 import { tas, pan, rect, pareils } from './tas.js?v=1';
 const { sin, cos, PI, hypot, min, max, atan2, floor } = Math, TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
