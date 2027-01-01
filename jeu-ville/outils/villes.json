@@ -8,5 +8,7 @@
   "lieux": [
    ["defis", "Théâtre de la Ville", null], ["lettres", "Institut de France", null], ["nombres", "Hôtel de la Monnaie", null], ["village", "Hôtel de ville", null],
    ["langues", "Cathédrale Notre-Dame de Paris", null], ["voyages", "Pyramide du Louvre", null], ["bouger", "Société de Géographie", null], ["logique", "Palais de Justice de Paris", null],
-   ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]}
+   ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]},
+ "pekin": {"nom": "Pékin", "fichier": "pekin", "demi": [700, 840], "pas": 4, "depart": [-160, 690], "portail": [-140, 700], "mnt": [704, 924], "fleuve": ["moat", "lake"], "niveau": 48.7, "batir": "orient", "imperial": [[-650, 240, 270, 835]],
+  "lieux": []}
 }
