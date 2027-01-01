@@ -191,6 +191,7 @@
   /* le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) : trois ateliers, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands,
      dès qu'il est à la portée du joueur ou que l'atelier 7 est fini ; les machines faciles pour lui sont ouvertes d'avance. */
   var JR = window.Joueurs, ouvertes = {}, NOMS = { 4: 'Les lettres et les syllabes', 7: 'Les sons, les mots, les phrases', 9: 'Lire et tout comprendre' };
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   var NIVEAUX = { 4: [3.4, 4, 4.3, 4.6, 4.9, 5.1, 5.3, 5.5, 5.7, 5.8, 5.9, 6], 7: [6, 6.3, 6.5, 6.7, 6.9, 7, 7.2, 7.4, 7.6, 7.8, 8, 8.4], 9: [8.8, 9.2, 9.5, 9.8, 10.2, 10.6, 11, 11.4, 11.8, 12.2, 12.6, 13] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
