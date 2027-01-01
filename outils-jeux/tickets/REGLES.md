@@ -11,6 +11,7 @@ Demande de l'auteur (27 décembre) : plusieurs sessions, de plusieurs comptes, t
 5. **Pousser souvent.** Une branche muette depuis 24 heures ne tient plus son ticket : une autre session le reprend, après avoir regardé ce qui est fait.
 6. **Finir** : `finir A8 "ce qui est fait, et le contrôle qui le prouve"`. La session n'écrit que ses propres fichiers. Celle qui réunit dans `pre-prod` lance ensuite `ranger`, qui met à jour ce sommaire et les renvois.
 7. **On ne touche pas au ticket, à la branche ni aux fichiers en cours d'une autre session.** Une remarque s'écrit dans un nouveau ticket : `nouveau M "titre" "ce qui est demandé"`.
+8. **La tablette d'abord** (demande de l'auteur, 31 décembre 2026) : les joueurs sont surtout sur tablette. Regarder chaque écran couché (1180 × 820) et debout (820 × 1180), au doigt, puis sur téléphone, qui doit marcher aussi.
 Contrôle du système : `node outils-jeux/tickets.essai.js`.
 
 ## Le but (dit par l’auteur, 26 décembre 2026)
