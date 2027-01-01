@@ -15,12 +15,13 @@ var TAILLES = [[1024, 768], [360, 640], [390, 844], [667, 375]], TIRAGES = +opt(
 // dans la page : toutes les lignes de la classe, et ce qui ne va pas
 function regarde(o) {
   var maux = [], n = 0, traits = 0;
+  function vu(t) { var g = document.createRange(); g.selectNodeContents(t); return String(g); }      // ce que l'on voit, dans la langue de la page
   function visible(e) { return e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; }
   function coupes(racine, ou) {
     var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT), t, m, re, r, d, R;
     while ((t = w.nextNode())) {
       if (!/[A-Za-zÀ-ÿ]-/.test(t.data) || !visible(t.parentNode)) continue; re = /[A-Za-zÀ-ÿœŒ]-\u2060?[A-Za-zÀ-ÿœŒ]/g;
-      while ((m = re.exec(t.data))) { traits++; R = document.createRange(); R.setStart(t, m.index); R.setEnd(t, m.index + 1); r = R.getBoundingClientRect(); R.setStart(t, m.index + m[0].length - 1); R.setEnd(t, m.index + m[0].length); d = R.getBoundingClientRect(); var mot = /[A-Za-zÀ-ÿœŒ\u2060-]*$/.exec(t.data.slice(0, m.index + 1))[0] + /^[A-Za-zÀ-ÿœŒ\u2060-]*/.exec(t.data.slice(m.index + 1))[0]; if (r.height && d.top > r.top + r.height / 2 && mot.split('-').length < (/\S \S/.test(t.data) ? 5 : 3)) maux.push(ou + ' : « ' + t.data.slice(Math.max(0, m.index - 12), m.index + 14).replace(/\u2060/g, '') + ' » se coupe sur le trait d’union'); re.lastIndex = m.index + m[0].length - 1; }
+      while ((m = re.exec(vu(t)))) { traits++; R = document.createRange(); R.setStart(t, m.index); R.setEnd(t, m.index + 1); r = R.getBoundingClientRect(); R.setStart(t, m.index + m[0].length - 1); R.setEnd(t, m.index + m[0].length); d = R.getBoundingClientRect(); var mot = /[A-Za-zÀ-ÿœŒ\u2060-]*$/.exec(vu(t).slice(0, m.index + 1))[0] + /^[A-Za-zÀ-ÿœŒ\u2060-]*/.exec(vu(t).slice(m.index + 1))[0]; if (r.height && d.top > r.top + r.height / 2 && mot.split('-').length < (/\S \S/.test(vu(t)) ? 5 : 3)) maux.push(ou + ' : « ' + vu(t).slice(Math.max(0, m.index - 12), m.index + 14).replace(/\u2060/g, '') + ' » se coupe sur le trait d’union'); re.lastIndex = m.index + m[0].length - 1; }
     }
   }
   function centre(ou) {
@@ -56,8 +57,9 @@ function tablette(o) {
 // dans la page : les consignes qui ont un trait d'union, serrées à toutes les largeurs
 function serre(o) {
   var maux = [], n = 0, vus = {}, dit = document.getElementById('dit');
+  function vu(t) { var g = document.createRange(); g.selectNodeContents(t); return String(g); }      // ce que l'on voit, dans la langue de la page
   Cahier.lignes().forEach(function (l) { for (var i = 0; i < o.tirages; i++) { Cahier.commencer(l.cle); if (!/[A-Za-zÀ-ÿ]-/.test(dit.textContent) || vus[l.cle]) continue; vus[l.cle] = 1;
-    for (var w = 120; w <= 380; w += 4) { dit.style.width = w + 'px'; var t = dit.firstChild, re = /[A-Za-zÀ-ÿœŒ]-\u2060?[A-Za-zÀ-ÿœŒ]/g, m, R = document.createRange(), a, b; while ((m = re.exec(t.data))) { n++; R.setStart(t, m.index); R.setEnd(t, m.index + 1); a = R.getBoundingClientRect(); R.setStart(t, m.index + m[0].length - 1); R.setEnd(t, m.index + m[0].length); b = R.getBoundingClientRect(); if (b.top > a.top + a.height / 2) maux.push(l.cle + ' : « ' + t.data.replace(/\u2060/g, '') + ' » se coupe sur un trait d’union à ' + w + ' px'); re.lastIndex = m.index + m[0].length - 1; } } dit.style.width = '';
+    for (var w = 120; w <= 380; w += 4) { dit.style.width = w + 'px'; var t = dit.firstChild, re = /[A-Za-zÀ-ÿœŒ]-\u2060?[A-Za-zÀ-ÿœŒ]/g, m, R = document.createRange(), a, b; while ((m = re.exec(vu(t)))) { n++; R.setStart(t, m.index); R.setEnd(t, m.index + 1); a = R.getBoundingClientRect(); R.setStart(t, m.index + m[0].length - 1); R.setEnd(t, m.index + m[0].length); b = R.getBoundingClientRect(); if (b.top > a.top + a.height / 2) maux.push(l.cle + ' : « ' + vu(t).replace(/\u2060/g, '') + ' » se coupe sur un trait d’union à ' + w + ' px'); re.lastIndex = m.index + m[0].length - 1; } } dit.style.width = '';
   } }); return { maux: maux.filter(function (m) { var c = m.split(' : ')[0]; return maux.filter(function (x) { return x.split(' : ')[0] === c; })[0] === m; }), n: n };
 }
 // la voix : ce qu'elle dit de la consigne affichée (le bouton « Répéter ») ne garde aucun signe caché
