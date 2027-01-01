@@ -10,7 +10,7 @@ const LIEUX = {
   plaine: { k: 0, dr: 4, s: 0, W: 41, H: 33, penche: .6 }, troupe: { k: 0, dr: 6, s: 2, W: 37, H: 29, penche: .8 }, course: { k: 0, dr: 4, s: 12, W: 40, H: 9, penche: .8 }, mare: { k: 0, dr: 22, s: 4, W: 36, H: 27, penche: .8 }, dunes: { k: 3, dr: 10, s: -1, W: 43, H: 35, penche: 0 },
   ombre: { k: 0, dr: 10, s: 0, tour: 1, W: 20, H: 9, penche: 1.05 }, berge: { k: 1, dr: 12, s: -4, W: 17.5, H: 13.5, penche: 0 }, mer: { k: 2, dr: 52, s: 0, W: 41.5, H: 33.5, penche: .45 }
 };
-const LUMIERES = [{ az: [-.5, .5], force: [1.5, 2.6], teinte: '#ffe0b4', bete: '#ffe6c8' }, { az: [.3, .95], force: [1.8, 3.2], teinte: '#fff2dc', bete: '#ffffff' }, { az: [1.2, 1.15], force: [1.9, 3.4], teinte: '#fffaf0', bete: '#ffffff' }, { az: [2.9, .2], force: [1.15, 1.1], teinte: '#d08a78', bete: '#c89a98' }];
+const LUMIERES = [{ az: [-.5, .5], force: [1.5, 2.6], teinte: '#ffe0b4', bete: '#ffe6c8' }, { az: [.3, .95], force: [1.8, 3.2], teinte: '#fff2dc', bete: '#ffffff' }, { az: [1.2, 1.15], force: [1.9, 3.4], teinte: '#fffaf0', bete: '#ffffff' }, { az: [2.9, .2], force: [2.1, 1.9], teinte: '#e6b4a6', bete: '#dcbcb8' }];
 const PLATE = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const o3 = new THREE.Object3D(), v1 = new V3(), rayon = new THREE.Raycaster(), plan = new THREE.Plane(new V3(0, 1, 0), 0);
 
@@ -96,8 +96,8 @@ function metre([u1, v1, u2, v2, total], large, fond) {
   const l = Math.hypot(u2 - u1, v2 - v1), px = l > 12 ? 48 : l > 5 ? 80 : 160, e = large || 1, H = Math.round(px * e), [t, x] = toileVide(Math.round(l * px), H), petit = l < 4.5, pas = l > 24 ? 5 : l > 11 ? 2 : 1, fin = total || String(Math.round(l * 100) / 100).replace('.', ',') + ' m';
   x.fillStyle = '#ffd23c'; x.fillRect(0, 0, t.width, H); x.fillStyle = x.strokeStyle = '#2b2a22'; x.textBaseline = 'alphabetic'; x.lineWidth = H * .05;
   for (let c = 0; c <= l * (petit ? 10 : 2) + .01; c++) { const d = c / (petit ? 10 : 2), plein = Math.abs(d - Math.round(d)) < .001, X = Math.min(t.width - x.lineWidth / 2, Math.max(x.lineWidth / 2, d * px)); x.beginPath(); x.moveTo(X, 0); x.lineTo(X, H * (plein ? .34 : .18)); x.stroke(); }
-  x.font = `800 ${Math.round(H * .5)}px "Baloo 2", sans-serif`; const wf = x.measureText(fin).width; x.textAlign = 'right'; x.fillText(fin, t.width - H * .1, H * .88);
-  x.textAlign = 'center'; for (let d = pas; d < l; d += pas) { const w = x.measureText(d).width; if (d * px + w / 2 < t.width - wf - H * .3) x.fillText(d, d * px, H * .88); }
+  x.font = `800 ${Math.round(H * .5)}px "Baloo 2", sans-serif`; const wf = x.measureText(fin).width; x.textAlign = 'right'; if (wf < t.width * .94) x.fillText(fin, t.width - H * .1, H * .88);
+  x.textAlign = 'center'; for (let d = pas; d < l; d += pas) { const w = x.measureText(d).width; if (d * px + w / 2 < t.width - wf - H * .9) x.fillText(d, d * px, H * .88); }
   const c = texture(t); jette.push(c); return colle(c, (u1 + u2) / 2, (v1 + v2) / 2, l, e, Math.atan2(v2 - v1, u2 - u1), 9, {}, fond);
 }
 // les empreintes : un creux sombre bordé de boue claire, assez plein pour cacher ce qu'il y a dessous ; l'avant vers la droite. Le caïman laisse aussi la trace de sa queue.
@@ -129,9 +129,9 @@ export function montre(s) {
   if (s.points) { const d = nuee(SIGNES_POINT(), s.points.length, 8); s.points.forEach(([u, v], i) => place(d, i, u, v, 0, 1.25)); }
   for (const r of s.regles || []) metre(r, s.lieu === 'berge' ? .62 : 1.5);
   if (s.ombre) ombre(s); if (s.traces) traces(s);
-  const l = s.betes || []; if (l.length) poseBetes(l);
+  const l = (s.vues ? s.vues[s.heure || 0] : s.betes) || []; if (l.length) poseBetes(l);
   if (s.savane) annee(s.an || 0);
-  if (s.loupes) { const m = nuee(loupe(), s.loupes.length, 30); s.loupes.forEach(([u, v], i) => place(m, i, u + .75, v + .75, 0, 2)); cles.loupes = m; }
+  if (s.loupes) { const m = nuee(loupe(), s.loupes.length, 30); s.loupes.forEach(([u, v], i) => place(m, i, u + .85, v + .85, 0, 1.6)); cles.loupes = m; }
   cles.coche = nuee(coche(), 140, 29); M.releve === R || releve(R); cadrage(0, 0, L.W, L.H, !memeLieu);
 }
 const SIGNES_POINT = () => dessin('point', 64, 64, x => { x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.fillStyle = '#d8563c'; x.beginPath(); x.arc(32, 32, 21, 0, 7); x.fill(); });
@@ -141,16 +141,17 @@ function grille(g, clair) {
   if (clair && clair.length) { const sombre = []; for (let i = 0; i < g.cols * g.rangs; i++) if (!clair.includes(i)) { const [u, v] = centre(g, i); sombre.push([u - g.cote / 2, v, u + g.cote / 2, v, g.cote]); } traits(sombre, '#1c2414', .58, 12);
     const bord = []; for (const i of clair) { const [u, v] = centre(g, i), c = g.cote / 2; bord.push([u - c, v - c, u + c, v - c, .42], [u - c, v + c, u + c, v + c, .42], [u - c, v - c, u - c, v + c, .42], [u + c, v - c, u + c, v + c, .42]); } traits(bord, '#ffd23c', 1, 13); }
 }
+const couche = b => { const a = Math.sin(b.r) > 0 ? CAPS[0] : CAPS[1]; return Math.cos(b.r) < 0 ? Math.PI - a : a; };      // l'ombre suit le corps tel qu'on le voit
 function poseBetes(l) {
   for (const b of l) for (const c of CAPS) cliche(b.id, c, L.penche || 0); betes = l.slice().sort((a, b) => a.v - b.v).map(b => ({ ...b }));
-  const k = scene.grille && !scene.glace ? .84 : 1, sol = cles.sol = nuee(halo('#1c1408', 'sol'), 64 > l.length ? 64 : l.length, 8); sol.material.opacity = .42; cles.betes = troupe(Math.max(64, l.length));
-  betes.forEach((b, i) => { const q = dresse(cles.betes, i, b, k); b.haut = q.haut * k; b.long = q.long * k; place(sol, i, b.u, b.v, b.r, q.long * k * 1.12, q.long * k * .5); });
+  const k = scene.glace ? 1.3 : scene.grille ? .84 : scene.lieu === 'course' ? 1.1 : 1.2, sol = cles.sol = nuee(halo('#1c1408', 'sol'), 64 > l.length ? 64 : l.length, 8); sol.material.opacity = .3; cles.betes = troupe(Math.max(64, l.length));
+  betes.forEach((b, i) => { const q = dresse(cles.betes, i, b, k); b.haut = q.haut * k; b.long = q.long * k; place(sol, i, b.u, b.v, couche(b), q.long * k * 1.05, q.long * k * .42); });
   const r = betes.filter(b => b.marque); if (r.length) { const m = nuee(anneau(), r.length, 9); r.forEach((b, i) => place(m, i, b.u, b.v, 0, b.long * 1.5, b.long * 1.5)); }
 }
 function glace(s) {
   // chaque plaque remplit son carré (ou sa moitié), avec un bord cassé
   const g = s.grille || { cols: 5, rangs: 4, cote: 8 }, p = [], ix = [], al = i => { const x = Math.sin(i * 127.1) * 43758.5; return x - Math.floor(x); };
-  colle(halo('#0f4a68', 'mer'), 0, 0, 74, 64, 0, 1, { opacity: .96 });
+  colle(halo('#0f4a68', 'mer'), 0, 0, 130, 120, 0, 1, { opacity: .96 });
   s.glace.forEach((e, i) => { if (!e) return; const [u, v] = centre(g, i), c = g.cote / 2 - .1, P = []; const bord = (a, b, x, y) => { for (let k = 0; k < 6; k++) { const t = k / 6, d = k ? al(i * 31 + P.length) * .26 : .06, nx = Math.sign(y - b), ny = -Math.sign(x - a); P.push([a + (x - a) * t - nx * d, b + (y - b) * t - ny * d]); } };
     const x1 = e === 1 ? c : 0; bord(-c, -c, x1, -c); bord(x1, -c, x1, c); bord(x1, c, -c, c); bord(-c, c, -c, -c); const q = p.length / 3, m = (x1 - c) / 2; p.push(u + m, 0, v); for (const [a, b] of P) p.push(u + a, 0, v + b); for (let k = 0; k < P.length; k++) ix.push(q, q + 1 + k, q + 1 + (k + 1) % P.length); });
   for (const [dy, dx, coul, o] of [[.28, .2, '#5fa8cc', 2], [0, 0, '#f6fbff', 3]]) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setIndex(ix); const m = ajoute(geo, mat({ color: coul }), o); m.position.set(dx, 0, dy); }
@@ -184,10 +185,11 @@ const SIGNES_NOEUD = () => dessin('noeud', 64, 64, x => { x.fillStyle = '#fffdf4
 export function chemin(l, fini) { if (cles.chemin) { G.remove(cles.chemin); cles.chemin = null; } if (l.length > 1) cles.chemin = traits(l.slice(1).map((q, i) => { const [a, b] = noeud(l[i]), [c, d] = noeud(q), e = Math.hypot(c - a, d - b) || 1, k = .45; return [a - (c - a) / e * k, b - (d - b) / e * k, c + (c - a) / e * k, d + (d - b) / e * k, .9]; }), fini ? '#3f9a52' : '#f07a1c', 1, 19); }
 
 // ------------------------------------------------------------------ la plaine, année après année (sans les lions) ; la mare, heure après heure
-const PLACES = (() => { const l = []; let x = 7; const al = () => (x = (x * 16807) % 2147483647) / 2147483647; while (l.length < 44) { const u = (al() - .5) * 37, v = (al() - .5) * 29; if (l.every(p => Math.hypot(p[0] - u, p[1] - v) > 3.6)) l.push([u, v, al() * 6.28]); } return l; })();
+const LIONS = [[-15, 11, .2], [-9, 13, .4], [13, 12, 3]];
+const PLACES = (() => { const l = []; let x = 7; const al = () => (x = (x * 16807) % 2147483647) / 2147483647; while (l.length < 44) { const u = (al() - .5) * 37, v = (al() - .5) * 29; if (l.every(p => Math.hypot(p[0] - u, p[1] - v) > 3.6) && LIONS.every(p => Math.hypot(p[0] - u, p[1] - v) > 4)) l.push([u, v, al() * 6.28]); } return l; })();
 export function annee(an) {
-  const e = scene.savane[an]; cles.terre.material.opacity = scene.cachee ? 0 : Math.max(0, Math.min(.85, (62 - e.h) / 62));
-  const n = scene.cachee ? scene.savane[0].z : e.z, l = PLACES.slice(0, n).map(([u, v, r]) => ({ id: 'zebre', u, v, r })); if (!scene.lions) l.push(...(scene.cachee ? [[-15, 11, .2], [-10, 13, .4], [13, 12, 3]] : []).map(([u, v, r]) => ({ id: 'lion', u, v, r }))); retire(); poseBetes(l); betes = [];
+  const e = scene.savane[an]; cles.terre.material.opacity = scene.cachee ? 0 : Math.max(0, Math.min(.72, (62 - e.h) / 72));
+  const n = scene.cachee ? scene.savane[0].z : e.z, l = PLACES.slice(0, n).map(([u, v, r]) => ({ id: 'zebre', u, v, r })); if (scene.cachee) l.push(...LIONS.map(([u, v, r]) => ({ id: 'lion', u, v, r }))); retire(); poseBetes(l); betes = [];
 }
 function retire() { for (const c of ['betes', 'sol']) if (cles[c]) { G.remove(cles[c]); delete cles[c]; } betes = []; decoche(); }
 export function heure(i) { scene.heure = i; R.lumiere = LUMIERES[i]; retire(); if (scene.vues[i].length) poseBetes(scene.vues[i]); }
@@ -198,7 +200,7 @@ let anim = null, suit = null;
 export function course(p) {
   return new Promise(ok => { const dure = Math.min(p.T, p.tient) + (p.tient < p.T ? 1.2 : 0); let t = 0;
     anim = dt => { t += dt * (calme || M.vite ? 3 : 1); const q = Math.min(t, dure), ul = -p.G / 2 + Math.min(q, p.tient) * p.lion + Math.max(0, q - p.tient) * p.lion * .35, uz = p.G / 2 + p.z * q;
-      betes.forEach((b, i) => { const z = b.id === 'zebre', x = dresse(cles.betes, i, { ...b, u: z ? uz : ul, v: z ? 0 : .3, r: -.01 }, 1, calme ? 0 : Math.abs(Math.sin(t * (z ? 9 : 8))) * .28); place(cles.sol, i, z ? uz : ul, z ? 0 : .3, 0, x.long * 1.12, x.long * .5); }); suit = [(uz + ul) / 2, 0];
+      betes.forEach((b, i) => { const z = b.id === 'zebre', x = dresse(cles.betes, i, { ...b, u: z ? uz : ul, v: z ? 0 : .3, r: -.01 }, 1.1, calme ? 0 : Math.abs(Math.sin(t * (z ? 9 : 8))) * .28); place(cles.sol, i, z ? uz : ul, z ? 0 : .3, 0, x.long * 1.12, x.long * .5); }); suit = [(uz + ul) / 2, 0];
       if (t >= dure) { anim = null; ok(); } }; });
 }
 
@@ -223,6 +225,8 @@ function cadre(dt) {
 
 // ------------------------------------------------------------------ le doigt
 function sous(x, y) { rayon.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, M.cam); if (!rayon.ray.intersectPlane(plan, v1)) return null; G.worldToLocal(v1); return [v1.x, v1.z]; }
+/** L'empreinte, en image, pour les étiquettes. */
+export const empreinte = qui => trace(qui).image.toDataURL();
 export const pres = () => cam.W < L.W - .1;                                                // est-on descendu voir de plus près ?
 export function recule() { cadrage(0, 0, L.W, L.H); }
 /** Où est un point de la scène sur l'écran (pixels) : pour les robots, et pour les étiquettes. */

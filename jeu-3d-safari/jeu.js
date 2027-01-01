@@ -2,6 +2,8 @@
 // Le monde en 3D est dans monde.js, les animaux et les missions dans donnees.js.
 import { MILIEUX, ANIMAUX, A, ALBUM, MISSIONS } from './donnees.js';
 import * as Monde from './monde.js';
+import { creeEnquetes } from './enquetes.js';
+import { ENQUETES } from './grands.js';
 import { creeAmbiance } from '../joueurs/sons-nature.js';
 const { M } = Monde;
 
@@ -111,8 +113,12 @@ function propre(s) {                                    // une sauvegarde abîm�
     r[age] = { faites: Array.isArray(a.faites) ? [...new Set(a.faites.filter(i => Number.isInteger(i) && i >= 0 && i < MISSIONS[age].length))] : [],
       album: Array.isArray(a.album) ? [...new Set(a.album.filter(id => typeof id === 'string' && A[id]))] : [] };
   }
+  const g = s[9]; if (g && typeof g === 'object') {       // les grandes enquêtes : celles qui sont finies, et le niveau choisi (un mot, de « 1 » à « 4 »)
+    r[9] = { faites: Array.isArray(g.faites) ? [...new Set(g.faites.filter(i => Number.isInteger(i) && i >= 0 && i < ENQUETES.length))] : [] };
+    if (/^[1-4]$/.test(g.niveau)) r[9].niveau = String(g.niveau);
+  }
   if (s.muet === true) r.muet = true;
-  if (s.age === 4 || s.age === 7) r.age = s.age;
+  if (s.age === 4 || s.age === 7 || s.age === 9) r.age = s.age;
   return r;
 }
 function lis() {
@@ -131,16 +137,17 @@ const etat = { age: 0, mission: -1, etape: 0, attend: null, erreurs: 0, jeton: 0
 let IMG = {};                                           // les portraits des animaux
 function ecran(nom) {
   etat.ecran = nom; document.body.dataset.ecran = nom;
-  for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom;
-  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin');
+  for (const id of ['charge', 'accueil', 'plan', 'enquetes', 'enquete', 'jeu', 'fin']) $(id).hidden = id !== nom;
+  $('versPlan').hidden = !(nom === 'jeu' || nom === 'fin' || nom === 'enquete');
   $('num').hidden = nom !== 'jeu'; $('ouvreAlbum').hidden = !(nom === 'jeu' || nom === 'plan');
-  $('redire').hidden = nom !== 'jeu' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
-  Monde.rythme(nom === 'jeu' ? 1 : 2);                  // derrière un écran de menu, le paysage se contente d'une image sur deux
+  $('redire').hidden = nom !== 'jeu' && nom !== 'enquete' && !(etat.age === 4 && (nom === 'plan' || nom === 'fin'));
+  Monde.rythme(nom === 'jeu' || nom === 'enquete' ? 1 : 2);                  // derrière un écran de menu, le paysage se contente d'une image sur deux
   mesureZone();
 }
 // la bande de l'écran que l'interface laisse libre : le paysage s'y cadre (voir Monde.zoneLibre)
 function mesureZone() {
   if (!M.pret) return;
+  if (etat.ecran === 'enquete') { Eq.cadre(); return; }
   const H = innerHeight; let haut = $('haut').getBoundingClientRect().bottom, bas = H;
   if (etat.ecran === 'jeu') {
     for (const id of ['consigne', 'aide']) { const e = $(id); if (!e.hidden && e.className !== 'info') haut = Math.max(haut, e.getBoundingClientRect().bottom); }
@@ -479,10 +486,16 @@ $('son').onclick = () => {
 };
 $('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etat.ecran === 'jeu' && etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
 $('ecoute').onclick = () => { Son.pret(); const e = etapeIci(); if (e && e.cri) Son.cri(e.cri); };
-$('versPlan').onclick = () => { Son.toc(); plan(); };
+$('versPlan').onclick = () => { Son.toc(); etat.ecran === 'enquete' ? Eq.carte() : plan(); };
 $('finPlan').onclick = () => { Son.toc(); plan(); };
 $('changerAge').onclick = () => { Son.toc(); tais(); ecran('accueil'); };
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; document.body.dataset.age = etat.age; ecris(s => { s.age = etat.age; }); plan(); };
+// les grandes enquêtes, la série difficile : ouverte à tous ; un joueur déjà fort y arrive tout droit, et revient aux missions photo d'un bouton
+const choisis = age => { etat.age = age; document.body.dataset.age = age; ecris(s => { s.age = age; }); };
+const versEnquetes = () => { choisis(9); Eq.carte(); };
+const Eq = creeEnquetes({ $, M, Son, tais, ecran, lis, ecris, etat, ouvre, dire: (t, note) => { if (note) { dernierDit = t; tais(); } else dire(t); }, photos: () => { Eq.ferme(); choisis(7); plan(); } });
+for (const b of document.querySelectorAll('.versEnquetes')) b.onclick = () => { Son.pret(); Son.toc(); versEnquetes(); };
+const fort = () => { try { return window.Joueurs && Joueurs.difficulte() >= 8.8; } catch (e) { return false; } };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (b.dataset.age === '7' && fort()) { versEnquetes(); return; } etat.age = +b.dataset.age; document.body.dataset.age = etat.age; ecris(s => { s.age = etat.age; }); plan(); };
 
 // le doigt sur le paysage : toucher un animal le photographie, glisser tourne le regard
 const toile = $('toile');
@@ -500,6 +513,7 @@ toile.addEventListener('pointermove', ev => {
 const leve = ev => {
   if (!doigt || ev.pointerId !== doigt.id) return;
   const d = doigt; doigt = null;
+  if (etat.ecran === 'enquete') { if (!d.glisse && !d.annule && ev.type !== 'pointercancel') Eq.touche(ev.clientX, ev.clientY); return; }
   if (d.glisse || d.annule || ev.type === 'pointercancel' || etat.ecran !== 'jeu' || M.enRoute) return;
   const id = Monde.animalSous(ev.clientX, ev.clientY, etat.age === 4 ? 44 : 24);
   if (id) touche(id);
@@ -552,9 +566,10 @@ async function demarre() {
   if (Q.has('q')) { Monde.qualite(+Q.get('q')); M.figeQualite = true; }
   if (Q.has('vite')) M.vite = true;                    // pour les essais : la jeep fait le trajet en une seconde
   Monde.marche(!document.hidden); chargeSuite();
-  window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), masque: id => Monde.masque(id), infos: () => M.rendu.info.render, son: Son };
+  window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), masque: id => Monde.masque(id), infos: () => M.rendu.info.render, son: Son, Eq };
   const age = +Q.get('age');
   if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) ouvre(() => mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1)))); else plan(); }
+  else if (s.age === 9 && !age || age === 9) { versEnquetes(); if (Q.has('m')) ouvre(() => Eq.commence(Math.max(0, Math.min(ENQUETES.length - 1, (+Q.get('m') || 1) - 1)))); }
   else if (s.age) { etat.age = s.age; document.body.dataset.age = s.age; plan(); }      // la page a été rechargée : on retrouve ses missions
   else ecran('accueil');
 }

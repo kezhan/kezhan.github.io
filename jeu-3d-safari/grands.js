@@ -87,12 +87,13 @@ function soif(n, al) {
 
 // ------------------------------------------------------------------ 4. la carte : une échelle, un chemin, une durée
 const COLS = 6, RANGS = 5, OASIS = [4, 1];                      // les croisements de la grille : 6 sur 5, tous les 8 mètres
-/** Le plus court chemin d'un croisement à l'autre, en suivant les lignes et en évitant les croisements fermés. */
-export function court(de, a, fermes, cols = COLS, rangs = RANGS) {
-  const c = (x, y) => y * cols + x, non = new Set(fermes.map(([x, y]) => c(x, y))), d = { [c(...de)]: 0 }, file = [de];
-  while (file.length) { const [x, y] = file.shift(); if (x === a[0] && y === a[1]) return d[c(x, y)]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= cols || Y >= rangs || non.has(c(X, Y)) || c(X, Y) in d) continue; d[c(X, Y)] = d[c(x, y)] + 1; file.push([X, Y]); } }
-  return Infinity;
+/** Un plus court chemin d'un croisement à l'autre, en suivant les lignes et en évitant les croisements fermés : la liste des croisements, ou null. */
+export function parcours(de, a, fermes, cols = COLS, rangs = RANGS) {
+  const c = (x, y) => y * cols + x, non = new Set(fermes.map(([x, y]) => c(x, y))), d = { [c(...de)]: null }, file = [de];
+  while (file.length) { let [x, y] = file.shift(); if (x === a[0] && y === a[1]) { const l = []; for (let q = [x, y]; q; q = d[c(...q)]) l.unshift(q); return l; } for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= cols || Y >= rangs || non.has(c(X, Y)) || c(X, Y) in d) continue; d[c(X, Y)] = [x, y]; file.push([X, Y]); } }
+  return null;
 }
+export const court = (...x) => { const l = parcours(...x); return l ? l.length - 1 : Infinity; };
 function carte(n, al) {
   const t = essaie(() => {
     const pt = () => [ent(al, 0, COLS - 1), ent(al, 0, RANGS - 1)], camp = pt(), puits = pt(), fermes = n === 1 ? [] : Array.from({ length: n + 1 }, pt), cle = p => p.join(), pris = [camp, puits, OASIS].map(cle);
@@ -170,7 +171,7 @@ function course(n, al) {
 export const HEURES = [7, 10, 14, 19];
 function mare(n, al) {
   const q = essaie(() => { const l = [ent(al, 2, 5), ent(al, 7, n < 3 ? 9 : 14), ent(al, 4, n < 3 ? 7 : 11), ent(al, 0, 1)], t = l.reduce((a, b) => a + b); return l[1] > l[2] && new Set(l).size === 4 && t % 4 === 0 && l; }), tot = q.reduce((a, b) => a + b);
-  const vues = q.map((m, i) => { const E = i === 2 ? libres(al, 'elephant', 3, 5.6, 32, 23, horsEau) : []; return E.concat(libres(al, 'zebre', m, 3, 33, 24, horsEau, E.map(e => ({ ...e })))); }).map(l => l.every((b, i) => l.every((c, j) => i === j || Math.hypot(b.u - c.u, b.v - c.v) > 2.3)) ? l : l);
+  const vues = q.map((m, i) => { const E = i === 2 ? libres(al, 'elephant', 3, 5.6, 32, 23, horsEau) : []; return E.concat(libres(al, 'zebre', m, 3.5, 33, 24, horsEau, E)); });
   const s = { lieu: 'mare', vues, heures: HEURES, betes: vues[0] }, gr = { ...s, barres: q }, L = [];
   const T = [
     { t: 'barres', d: { k: 'barres' }, scene: s, heures: HEURES, bon: q, lignes: L, dit: 'Combien de zèbres viennent boire, et à quelle heure ? Va voir à chaque heure, compte, et monte la barre.', aide: 'Une barre ne va pas. Retourne voir cette heure-là, et touche les zèbres pour les compter.', fait: 'Ton graphique est fini : d’un coup d’œil, on voit toute la journée.' },
@@ -206,7 +207,7 @@ function banquise(n, al) {
   const pc = (plein + demi / 2) * 5, sg = { lieu: 'mer', grille: g, glace: etatG }, a = n < 3 ? 1980 : un(al, [1980, 1996, 1986]), b = 2020, r = n === 1, v = an => r ? Math.round(GLACE.v[an - GLACE.de]) : glace(an), dif = Math.round((v(a) - v(b)) * 10) / 10, sc = { lieu: 'mer', grille: null, glace: etatG, courbe: { reperes: [a, b], rond: r } };
   return [
     calcul({ k: 'part', etat: etatG }, 'L’avion survole la mer gelée. Le cadre compte 20 carrés : chacun vaut 5 %. Quelle part de la mer est couverte de glace ?' + (demi ? ' Un carré à moitié blanc compte pour une moitié.' : ''), sg, [['un carré', '5' + NB + '%']], pc, '%', 'Compte les carrés blancs.' + (demi ? ' Deux moitiés font un carré.' : ' Chacun vaut 5 sur 100.'), nb(plein + demi / 2) + ' × 5 = ' + pc + ' %. Les satellites font pareil, avec des milliers de carrés.', { [plein + demi / 2]: 'C’est le nombre de carrés blancs. Chacun vaut 5 %.', [100 - pc]: 'Ça, c’est l’eau libre.', ...(demi ? { [plein * 5]: 'N’oublie pas les carrés à moitié blancs.' } : {}) }),
-    calcul({ k: 'perte', a, b, r }, 'Voici de vraies mesures : la banquise de l’Arctique, chaque mois de septembre. Combien de millions de km² a-t-elle perdus de ' + a + ' à ' + b + ' ?', sc, [['en ' + a, nb(v(a))], ['en ' + b, nb(v(b))]], dif, 'millions de km²', 'Lis les deux points marqués, puis cherche l’écart.', nb(v(a)) + ' − ' + nb(v(b)) + ' = ' + nb(dif) + '. La France mesure environ un demi-million de km² : tu imagines !', {}, { virgule: !r }),
+    calcul({ k: 'perte', a, b, r }, 'Voici de vraies mesures : la banquise de l’Arctique, chaque mois de septembre. Combien de millions de km² a-t-elle perdus de ' + a + ' à ' + b + ' ?', sc, [], dif, 'millions de km²', 'Touche la courbe aux deux points marqués pour lire les mesures, puis cherche l’écart.', nb(v(a)) + ' − ' + nb(v(b)) + ' = ' + nb(dif) + '. La France mesure environ un demi-million de km² : tu imagines !', {}, { virgule: !r }),
     choix({ k: 'tendance' }, 'En 2012, il restait 3,6 millions de km². En 2013, 5,2 : la glace a augmenté ! Alors, la banquise est-elle sauvée ?', { ...sc, courbe: { reperes: [2012, 2013], droite: true } }, [['Non : il faut regarder toute la courbe', ''], ['Oui, elle grandit de nouveau', 'D’une année à l’autre, elle monte et elle descend. Recule : que fait la courbe depuis 1979 ?'], ['On ne peut rien savoir', 'Un seul point ne dit rien, c’est vrai. Mais ici, il y en a presque cinquante !']], 'Oui ! Un point peut tromper, la courbe entière raconte la vérité : elle descend. L’ours polaire, qui chasse sur la glace, a de moins en moins de place.')
   ];
 }
