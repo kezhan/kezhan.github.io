@@ -275,6 +275,7 @@ def fabriquer(ident):
     def mets(a):
         nonlocal o; b = a.tobytes(); b += b'\0' * (-len(b) % 4); blocs.append(b); r = o; o += len(b); return r
     for (i, j), T in sorted(tuiles.items()):
+        if not T['v']: continue      # a square where nothing was built after all
         K = np.array(list(T['v']), dtype=np.int32); tete['tuiles'].append(dict(n=len(K), i=len(T['i']), p=mets(K[:, :3].astype('<i2')), u=mets(K[:, 3:5].astype('<i2')), s=mets(K[:, 5:9].astype('u1')), x=mets(np.array(T['i'], dtype='<u4' if len(K) > 65535 else '<u2')), g=int(len(K) > 65535)))
     tete['sol'] = mets(np.round((ht - base) * 50).astype('<u2')); tete['grille'] = mets(G.astype('u1')); f1 = lambda L, n: mets(np.round(np.array(L or [[0] * n]).reshape(-1, n) * 20).astype('<i2'))
     tete['arbres'] = [len(A2), f1(A2, 4)]; tete['lampes'] = [len(lampes), f1(lampes, 3)]; tete['zebres'] = [len(zebres), mets(np.array(zebres or [[0] * 5], dtype='<f4'))]

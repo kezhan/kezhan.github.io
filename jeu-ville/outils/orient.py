@@ -15,6 +15,7 @@ from shapely.strtree import STRtree
 from shapely import affinity
 
 ROUGE, HALLE, TUILE, MARBRE, BRIQUE, MODERNE, PLAT = 11, 12, 13, 14, 15, 16, 6      # the new ones are drawn by monde.js
+VOIES = dict(trunk=15, primary=11, secondary=10, tertiary=8, residential=6.5, unclassified=6.5, living_street=6)
 JAUNE, GRIS_TUILE, ROUGE_MUR, BOIS, BLANC, PIERRE_GRISE, BRIQUE_GRISE = (236, 168, 52), (112, 116, 120), (164, 52, 40), (158, 44, 34), (236, 232, 222), (150, 154, 158), (150, 150, 148)
 _nuance = __import__('random').Random(7)
 def gris(c, a, b): k = _nuance.uniform(a, b); return tuple(int(x * k) for x in c)      # one shade for a whole house: lighter or darker, never greener
@@ -37,7 +38,7 @@ def rect(P):
 
 def batir(o):
     V, D, W, H, base, sol, dans, hasard, over, tuile, face, tri, empreintes, noms = (o[k] for k in 'V D W H base sol dans hasard over tuile face tri empreintes noms'.split())
-    stats = dict(pieces=0, maisons=0, blocs=0, terrasses=0, escaliers=0, percees=0)
+    stats = dict(pieces=0, maisons=0, blocs=0, terrasses=0, escaliers=0, percees=0); cotes = []
     polys = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > .05]
     anneaux = lambda P: [list(P.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in P.interiors]
 
@@ -104,6 +105,7 @@ def batir(o):
         """a line through the middle of p, across its long side"""
         cr, e1, a, e2, bb = rect(p); m = p.centroid; return (LineString([(m.x - e2[0] * 80, m.y - e2[1] * 80), (m.x + e2[0] * 80, m.y + e2[1] * 80)]), min(large, a))
     # a footpath of the map that goes through a building or a wall: there is a gate
+    voies = unary_union([LineString(c['p']).buffer(VOIES[c['c']] / 2, cap_style=2) for c in D['chemins'] if c.get('c') in VOIES and len(c['p']) > 1] or [Point(1e6, 0).buffer(1)])      # where cars drive, as wide as fabriquer.py paints them
     sentes = [LineString(c['p']) for c in D['chemins'] if c.get('c') in ('footway', 'pedestrian', 'path', 'steps') and len(c['p']) > 1]; asentes = STRtree(sentes)
     def traverse(p, large=3.2):
         B = []; mince = p.buffer(-1.3).is_empty
@@ -126,6 +128,9 @@ def batir(o):
         parts = [morceaux[i] for i in arbre.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]
         if not parts: parts = [(E, b)] if b.get('h') or b.get('toit') or b.get('fm') else []
         if not parts:      # nobody described it: a house of the lanes, a hall of the palace, or a plain block
+            if voies.intersects(E):      # the map draws the houses of a lane wider than the lane leaves room for: the street wins, cars must pass
+                E = E.difference(voies); E = max(polys(E), key=lambda g: g.area, default=None)
+                if E is None or E.area < 12: continue
             cr, e1, a, e2, bb = rect(E); plein = E.area > .7 * 4 * a * bb
             if imp or E.area < 320 and (b.get('e') or 1) <= 2 and not b.get('h'):
                 hm = hasard.uniform(3.1, 3.7) if not imp else hasard.uniform(3.6, 4.6); th = min(2.6, max(1.1, bb * .55)) if plein else 0; st, t, tt = (ROUGE, ROUGE_MUR, JAUNE) if imp else (BRIQUE, gris(BRIQUE_GRISE, .9, 1.06), gris(GRIS_TUILE, .86, 1.08))
@@ -159,9 +164,12 @@ def batir(o):
                 if mn > .5 and not escalier: plat(p, y0, ROUGE, (96, 44, 34), T)      # under the eaves
                 if escalier:
                     d = (math.sin(math.radians(q.get('td') or 0)), -math.cos(math.radians(q.get('td') or 0))); pont(p, y1 + th, y1, d); dalles.append(('e', p, y1 + th)); stats['escaliers'] += 1
+                    for a2, b2 in zip(list(p.exterior.coords), list(p.exterior.coords)[1:]):      # the two sides of a stair are shut: nobody walks in under the steps
+                        d2 = math.dist(a2, b2)
+                        if d2 > .6 and abs((b2[0] - a2[0]) * d[0] + (b2[1] - a2[1]) * d[1]) > .75 * d2: cotes.append(LineString([a2, b2]).buffer(.7, cap_style=2))
                 elif not mn and h - th > 1.2: clos.append(p)
             else:
-                if pierre and h <= 9.6 and not mn and imp:      # a terrace: one walks on it
+                if pierre and h <= 9.6 and not (q.get('min') or 0) and imp:      # a terrace, or the tier of one that stands on a wider tier: one walks on it
                     murs(p, y0, y1, MARBRE, BLANC, y0, T, travee=2.4); plat(p, y1, MARBRE, (226, 222, 212), T, v=-1); pont(p, y1); dalles.append(('t', p, y1)); stats['terrasses'] += 1
                 else:
                     st, t = (ROUGE, couleur(q.get('fc'), ROUGE_MUR)) if fm == 'concrete' else (MARBRE, couleur(q.get('fc'), BLANC)) if pierre else (HALLE, BOIS) if fm == 'wood' or imp else (MODERNE, (204, 198, 188))
@@ -195,7 +203,7 @@ def batir(o):
     # ---------- the walls drawn as lines on the map (the courts of the palace): red, with a cap of tiles
     for p in D['points']:
         if p.get('c') != 'wall' or 'l' not in p or len(p['l']) < 2: continue
-        L = LineString(p['l']).intersection(box(-W + 3, -H + 3, W - 3, H - 3)); L = L.difference(unary_union([sentes[i] for i in asentes.query(L)] or [Point(1e6, 0)]).buffer(1.7))
+        L = LineString(p['l']).intersection(box(-W + 3, -H + 3, W - 3, H - 3)); L = L.difference(unary_union([sentes[i] for i in asentes.query(L)] or [Point(1e6, 0)]).buffer(1.7)).difference(voies)
         for l in getattr(L, 'geoms', [L]):
             if l.geom_type != 'LineString' or l.length < 2: continue
             M = l.buffer(.45, cap_style=2, join_style=2); c = l.interpolate(.5, normalized=True); imp = imperial(c); pied = sol(c.x, c.y) - .3; hm = 3.6 if imp else 2.6; T = tuile(c.x, c.y)
@@ -203,8 +211,10 @@ def batir(o):
     # the small gates in those walls stay open: a wall must not shut a court for ever
     for f in fermer: cases.append((f, 0))
     for k, P in [(1, q['P']) for q in ponts if q['y'][0] != q['y'][1]]: cases.append((P, 1))
+    for f in cotes: cases.append((f, 0))
     # the small bridges over a stream level with its banks: open, and painted
     for t in D['terrains']:
         if t.get('c') == 'bridge' and len(t['p']) > 2: P = Polygon(t['p']).buffer(0); cases.append((P.buffer(.6), 1)); peindre.append((P.buffer(.4), (226, 220, 206)))
     print('  ', V['nom'], stats, len(ponts), 'decks')
+    ponts.sort(key=lambda q: max(q['y']))      # the lowest first: where terraces stand one on another, sol.js then finds the one under the feet
     return dict(ponts=ponts, cases=cases, peindre=peindre)
