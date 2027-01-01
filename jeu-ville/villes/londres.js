@@ -1,6 +1,6 @@
 /* London: the clock tower and its bell, the abbey, the bridge over the Thames, the great wheel, Nelson on his column. Here one drives on the left (gauche: true; the only reader is cote.js). Everything the game says about this city is here. Facts: outils-jeux/sources.md, « Curiopolis : London ». */
 export default {
-  nom: 'Londres', pays: 'Royaume-Uni', iso: 'gb', langues: ['en'], gauche: true, centre: [51.50345, -0.12425], regard: [51.50071, -0.12457],
+  nom: 'Londres', pays: 'Royaume-Uni', iso: 'gb', langues: ['en'], gauche: true, centre: [51.50345, -0.12425], arrivee: [51.50097, -0.12266], regard: [51.50071, -0.12457],
   dit: 'Big Ben, la Tamise, et les voitures à gauche', hop: 'Hop ! Londres. Ici, les voitures roulent à gauche : avant de traverser, regarde d’abord à droite.', portail: 'paris', credit: 'Terrain Tiles',
   drapeau: ['0 0 60 30', '<clipPath id="ukx"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukx)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>'],
   // the clock tower: a tall shaft, the dial, the pointed roof
