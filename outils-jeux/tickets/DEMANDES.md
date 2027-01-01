@@ -166,4 +166,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
 | Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
 | The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
-| The open city truly interesting: stories given by passers-by, rain, a softer driving camera, then something new every day (1 January) | Stories and phone done in `jeu-ville` (`histoires.js`, `missions.js`, `telephone.js`); the rest: [GR40](GR40.md), [GR45](GR45.md) |
+| The open city truly interesting: stories given by passers-by, rain, a softer driving camera, then something new every day (1 January) | Done in `jeu-ville`: stories and phone (`histoires.js`, `missions.js`, `telephone.js`), rain and rainbow (`pluie.js`), driving camera, one surprise a day (`surprises.js`). What is left: [GR40](GR40.md), [GR45](GR45.md) |
