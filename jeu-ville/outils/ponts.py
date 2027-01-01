@@ -13,6 +13,10 @@ VRAIS = {'paris': [((-650, -230), 'pierre', 3, 0, 'Pont du Carrousel'), ('Arts',
          'londres': [('Westminster', 'fer', 7, 1), ('Hungerford', 'fer', 0, 1), ('Jubilee', 'fer', 0, 1)],
          'tokyo': [('吾妻橋', 'fer', 3, 1), ('駒形橋', 'fer', 3, 1), ('言問橋', 'fer', 0, 1), ('隅田川橋梁', 'fer', 0, 1)]}
 
+# a deck whose end the rule puts too high: the rule takes the highest ground beyond the end, and the bridge of the Chemin de la Corniche over Rue Large ends against the rock of the upper town, 10 m above its street.
+# (a point on the bridge) -> the point where its street leaves it: the end on that side takes the height of the street there, and the bridge is not made longer
+RUE_AU_BOUT = {'luxembourg': [((276, 99), (263, 112))]}
+
 SEC = {'londres': 1.5, 'tokyo': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
 
 def axe(P):
@@ -46,7 +50,7 @@ def ponts(ident):
     def polys(q): return [x for x in getattr(q, 'geoms', [q]) if x.geom_type == 'Polygon' and x.area > .03]
     for k in sorted(set(lot)):
         lp = [L0[i] for i in range(len(L0)) if lot[i] == k]; P = unary_union([a.buffer(1.4) for a, _ in lp]).buffer(-1.4); P = max(polys(P), key=lambda q: q.area); P = Polygon(P.exterior).simplify(.12)
-        noms = [p.get('n') for _, p in lp if p.get('n')]; nom = max(noms, key=len) if noms else None; P = prolonger(P, sol); R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c = R[:3]; r3 = R[3]
+        noms = [p.get('n') for _, p in lp if p.get('n')]; nom = max(noms, key=len) if noms else None; fixe = next((r for r in RUE_AU_BOUT.get(ident, []) if P.distance(Point(r[0])) < 5), None); P = P if fixe else prolonger(P, sol); R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c = R[:3]; r3 = R[3]
         if math.dist(a, b) < math.dist(b, c): a, b, c, r3 = b, c, R[3], R[0]
         L, l = math.dist(a, b), math.dist(b, c); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); v = (r3[0] - a[0], r3[1] - a[1]); s = lambda x, z: (x - a[0]) * u[0] + (z - a[1]) * u[1]
         genre, n, metal = 'pierre', 0, 0
@@ -55,6 +59,7 @@ def ponts(ident):
         riv = bool(niv is not None and lp[0][1]['c']); bord = list(P.exterior.coords)
         m = lambda q, e: (a[0] + v[0] * e + u[0] * q, a[1] + v[1] * e + u[1] * q)
         y0, y1 = [max(sol(*m(q, e)) for e in (.3, .5, .7) for q in ((-1, -4, -8) if not f else (L + 1, L + 4, L + 8))) for f in (0, 1)]
+        if fixe: y0, y1 = [sol(*fixe[1]) if f == (s(*fixe[1]) > L / 2) else y for f, y in ((0, y0), (1, y1))]
         fond = niv - 1 if riv else min(sol(*m(L * q / 20, .5)) for q in range(21)); fle = .9 if riv else 0
         if fle and L > 90: fle = 1.3
         tab = lambda q: y0 + (y1 - y0) * min(1, max(0, q / L)) + fle * math.sin(math.pi * min(1, max(0, q / L)))
