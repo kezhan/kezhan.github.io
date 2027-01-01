@@ -35,13 +35,13 @@
   function quitter() { tour++; metro.arreter(); battre.aussi = null; S.silence(); S.fermerMicro(); if (menage) { var f = menage; menage = null; f(); } }
   // o : dit (ce que dit Tempo), humeur, retour (où mène le bouton du haut)
   function page(nom, html, o) {
-    quitter(); ecran = nom; Q = null; F.innerHTML = (seance && seance.actif ? fil() : '') + insec(html); document.body.className = 'e-' + nom; window.scrollTo(0, 0); retourVers = o.retour || accueil; $('#maison').hidden = nom === 'accueil' || !J.instrument; $('#retour').hidden = !$('#maison').hidden;
+    quitter(); ecran = nom; Q = null; F.innerHTML = (seance && seance.actif ? fil() : '') + insec(html); document.body.className = 'cahier e-' + nom; window.scrollTo(0, 0); retourVers = o.retour || accueil; $('#maison').hidden = nom === 'accueil' || !J.instrument; $('#retour').hidden = !$('#maison').hidden;
     $('#maison span').textContent = retourVers === accueil ? 'Le carnet' : 'Retour'; F.focus({ preventScroll: true }); visage(o.humeur || 'content'); dit(o.dit); return tour;
   }
   function clic(s, f) { F.querySelectorAll(s).forEach(function (b) { b.addEventListener('click', function () { f(b); }); }); }
   function vers(s, f) { var b = $(s); if (b) b.onclick = f; }
   function apres(ms, f) { var moi = tour; setTimeout(function () { if (moi === tour) f(); }, VITE ? Math.min(ms, 30) : ms); }
-  function gros(id, texte, cl) { return '<button type="button" class="gros ' + (cl || '') + '" id="' + id + '">' + texte + '</button>'; }
+  function gros(id, texte, cl) { return '<button type="button" class="c-bouton gros ' + (cl || 'second') + '" id="' + id + '">' + texte + '</button>'; }
   function voir(s) { var b = $(s); if (b) b.scrollIntoView({ block: 'nearest', behavior: VITE || CALME ? 'auto' : 'smooth' }); }
   $('#maison').onclick = function () { if (seance && retourVers === accueil) seance.actif = false; retourVers(); };
   $('#redire').onclick = function () { S.dire(dernier); };
@@ -60,6 +60,7 @@
   /* ---------- l'accueil ---------- */
   function tuile(id, signe, titre, sous) { return '<button type="button" class="tuile" data-va="' + id + '">' + D.signe(signe) + '<span><b>' + titre + '</b><small>' + sous + '</small></span></button>'; }
   function semaine() { var l = M.semaine(), a = l.indexOf(auj()); return { faits: l.map(function (d) { return !!J.jours[d]; }), n: l.filter(function (d) { return J.jours[d]; }).length, a: a }; }
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'arts');      // the common style: letters, sizes and paper follow the age
   function accueil() {
     if (!J.instrument) { choisirInstrument(true); return; }
     var w = semaine(), fait = w.faits[w.a], enCours = seance && !seance.fini;
@@ -99,10 +100,10 @@
   /* ---------- battre la mesure ---------- */
   function mesure(suite) {
     var dite = J.bpm; function regle() { $('#bpm').textContent = J.bpm; $('#curseur').value = J.bpm; $('#allure').textContent = insec(M.allure(J.bpm)); metro.regler(J.bpm); garder(); direAllure(dite, J.bpm); dite = J.bpm; }
-    function marche() { $('#va').textContent = metro.marche() ? 'Arrêter' : 'Commencer'; $('#va').classList.toggle('un', !metro.marche()); }
+    function marche() { $('#va').textContent = metro.marche() ? 'Arrêter' : 'Commencer'; $('#va').classList.toggle('un', !metro.marche()); $('#va').classList.toggle('second', metro.marche()); }
     page('mesure', '<h1>Battre la mesure</h1><div class="chef"><div id="dessin">' + D.geste(J.temps) + '</div><div class="reglages"><div class="choix3" role="group" aria-label="Combien de temps">' + [2, 3, 4].map(function (n) { return '<button type="button" data-t="' + n + '" aria-pressed="' + (n === J.temps) + '">' + n + ' temps</button>'; }).join('') + '</div>'
       + '<div class="vitesse"><button type="button" id="moins" aria-label="Moins vite">−</button><span><b id="bpm"></b><small id="allure"></small></span><button type="button" id="plus" aria-label="Plus vite">+</button></div><input type="range" id="curseur" min="' + M.BPM_MIN + '" max="' + M.BPM_MAX + '" aria-label="Vitesse, en battements par minute">'
-      + '<div class="rang">' + gros('va', 'Commencer', 'un') + gros('tape', 'Je tape la vitesse') + '</div></div></div>' + (suite ? '<div class="rang fin">' + gros('suite', 'Continuer') + '</div>' : '<p class="lien"><a class="gros" href="../jeu-rythmes/">Jouer avec les rythmes : le carnaval</a></p>'),
+      + '<div class="rang">' + gros('va', 'Commencer', 'un') + gros('tape', 'Je tape la vitesse') + '</div></div></div>' + (suite ? '<div class="rang fin">' + gros('suite', 'Continuer') + '</div>' : '<p class="lien"><a class="c-bouton second gros" href="../jeu-rythmes/">Jouer avec les rythmes : le carnaval</a></p>'),
       { dit: 'Touche Commencer, lève la main droite et suis l’étoile. ' + M.GESTES_DITS[J.temps] + (suite ? ' Quand ta main sait le faire, touche Continuer.' : ''), humeur: 'chante' });
     metro.regler(J.bpm); regle(); marche();
     clic('[data-t]', function (b) { J.temps = +b.dataset.t; garder(); F.querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('#dessin').innerHTML = D.geste(J.temps); if (metro.marche()) metro.partir(J.bpm, J.temps); dit((J.temps === 3 ? 'Trois' : J.temps === 2 ? 'Deux' : 'Quatre') + ' temps. ' + M.GESTES_DITS[J.temps]); });
@@ -166,7 +167,7 @@
     function marquerVu(id) { var s = J.sues[id] = objet(J.sues[id]); s.n = +s.n || 0; s.v = auj(); garder(); }
     function su(id) { var s = J.sues[id] = objet(J.sues[id]); s.n = +s.n || 0; if (s.j !== auj()) { s.j = auj(); s.n++; } J.revoir = J.revoir.filter(function (x) { return x !== id; }); garder(); }
     function fin() {
-      page('lufin', '<h1>' + bonnes + ' sur ' + n + ' du premier coup</h1><div class="seule">' + D.portee({ cle: J.cle, L: 420, g: 17, haut: 2.8, bas: 4, t: 17, notes: J.notes.map(function (x) { return { id: x, sous: M.note(x).court + ({ '#': '♯', b: '♭' }[M.note(x).alt] || ''), cl: rates.indexOf(x) >= 0 ? 'revoir' : '' }; }) }) + '</div><div class="rang">' + (suite ? gros('suite', 'Continuer', 'un') : gros('encore', 'Encore', 'un') + '<a class="gros" href="../jeu-solfege/">Aller plus loin : les oiseaux sur le fil</a>') + '</div>',
+      page('lufin', '<h1>' + bonnes + ' sur ' + n + ' du premier coup</h1><div class="seule">' + D.portee({ cle: J.cle, L: 420, g: 17, haut: 2.8, bas: 4, t: 17, notes: J.notes.map(function (x) { return { id: x, sous: M.note(x).court + ({ '#': '♯', b: '♭' }[M.note(x).alt] || ''), cl: rates.indexOf(x) >= 0 ? 'revoir' : '' }; }) }) + '</div><div class="rang">' + (suite ? gros('suite', 'Continuer', 'un') : gros('encore', 'Encore', 'un') + '<a class="c-bouton second gros" href="../jeu-solfege/">Aller plus loin : les oiseaux sur le fil</a>') + '</div>',
         { dit: (rates.length ? 'La note en orange est à revoir : elle reviendra demain. ' : bonnes === n ? 'Tu connais bien tes notes ! ' : 'C’est bien. ') + 'Joue-les une fois toutes, dans l’ordre. Puis touche ' + (suite ? 'Continuer.' : 'Encore.'), humeur: bonnes === n ? 'bravo' : 'content' }); meriter(); vers('#suite', suite); vers('#encore', function () { lireNotes(); });
     }
     question1();
@@ -213,7 +214,7 @@
       });
     }
     function avis() {
-      metro.arreter(); visage('content'); $('#bas').innerHTML = [['2', 'Sans faute'], ['1', 'Une petite faute'], ['0', 'Difficile']].map(function (x, i) { return '<button type="button" class="gros avis" data-a="' + x[0] + '">' + smiley(['bien', 'moyen', 'dur'][i]) + x[1] + '</button>'; }).join(''); voir('#bas'); dit('Comment c’était ? Sans faute, une petite faute, ou difficile ?');
+      metro.arreter(); visage('content'); $('#bas').innerHTML = [['2', 'Sans faute'], ['1', 'Une petite faute'], ['0', 'Difficile']].map(function (x, i) { return '<button type="button" class="c-bouton second gros avis" data-a="' + x[0] + '">' + smiley(['bien', 'moyen', 'dur'][i]) + x[1] + '</button>'; }).join(''); voir('#bas'); dit('Comment c’était ? Sans faute, une petite faute, ou difficile ?');
       clic('[data-a]', function (b) { var r = M.suiteTempo(bpm, +b.dataset.a, bonnes, J.but); bonnes = r.bonnes; var avant = bpm; bpm = r.bpm; J.tempo = bpm; garder(); tourne++; if (tourne >= 3) fin(); else { jouer(); dit((bpm > avant ? 'Deux fois sans faute : on avance un tout petit peu. ' : bpm < avant ? 'Alors on ralentit. C’est comme ça qu’on apprend. ' : +b.dataset.a === 2 ? 'Encore une fois sans faute, et on avance. ' : 'La même vitesse, encore une fois. ') + P.essais[tourne % 3] + ' Touche : je joue.'); } });
     }
     function fin() {
@@ -228,7 +229,7 @@
   function vider() { prises.forEach(function (u) { URL.revokeObjectURL(u); }); prises = []; }
   function enregistrer(reste) {
     if (reste !== true) vider(); var n = prises.length, max = petit() ? 30 : 60, demandes = ['Qu’est-ce qui était beau ? Et que veux-tu changer ?', 'Laquelle préfères-tu ? Qu’est-ce qui a changé ?'];
-    page('enregistrer', '<h1>Je m’écoute</h1><div class="bandes">' + prises.map(function (u, i) { return '<div class="bande"><b>' + (i ? 'La deuxième fois' : 'La première fois') + '</b><button type="button" class="gros" data-e="' + i + '">Écouter</button></div>'; }).join('') + '</div>' + (n ? '<p class="grande">' + demandes[n - 1] + '</p>' : '<p class="grande">Joue un petit morceau, puis écoute-toi.</p>') + '<div class="rang">' + (n < 2 ? gros('rec', n ? 'Une deuxième fois' : 'Enregistrer', 'un rouge') : gros('neuf', 'Tout recommencer')) + '</div><p class="petit">Le son reste dans cette page et disparaît quand tu pars.</p>',
+    page('enregistrer', '<h1>Je m’écoute</h1><div class="bandes">' + prises.map(function (u, i) { return '<div class="bande"><b>' + (i ? 'La deuxième fois' : 'La première fois') + '</b><button type="button" class="c-bouton second gros" data-e="' + i + '">Écouter</button></div>'; }).join('') + '</div>' + (n ? '<p class="grande">' + demandes[n - 1] + '</p>' : '<p class="grande">Joue un petit morceau, puis écoute-toi.</p>') + '<div class="rang">' + (n < 2 ? gros('rec', n ? 'Une deuxième fois' : 'Enregistrer', 'un rouge') : gros('neuf', 'Tout recommencer')) + '</div><p class="petit">Le son reste dans cette page et disparaît quand tu pars.</p>',
       { dit: n === 2 ? 'Écoute les deux. ' + demandes[1] : n ? 'Écoute-toi. ' + demandes[0] + ' Puis joue encore, en pensant à ton point : ' + point().dit + '.' : 'Touche le bouton rouge, joue un petit morceau, puis touche Arrêter. Après, tu pourras t’écouter.', humeur: 'ecoute' });
     var a = null; menage = function () { if (a) a.pause(); if (enregistrer.garde) enregistrer.garde = false; else vider(); };
     clic('[data-e]', function (b) { S.taire(); if (a) a.pause(); a = new Audio(prises[+b.dataset.e]); a.play().catch(function () { sansMicro(); }); F.querySelectorAll('.bande').forEach(function (x, i) { x.classList.toggle('joue', i === +b.dataset.e); }); a.onended = function () { F.querySelectorAll('.bande').forEach(function (x) { x.classList.remove('joue'); }); }; });
