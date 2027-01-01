@@ -1,5 +1,6 @@
 /* Les secrets de la tour et La Défense, en anglais. Les noms gravés sur la tour restent tels quels. */
 Langues.textes('en', 'jeu-3d-tour', {
+  "{n} triangles": "{n} triangles", "? triangles": "? triangles",
   "L’ombre du bâton fait 5 pas. Celle du renard fait 2 pas. Combien de pas de plus ?": "The stick’s shadow is 5 steps long. The fox’s shadow is 2 steps long. How many more steps?",
   "Mets les deux rangées face à face. Compte les pas en trop.": "Put the two rows side by side. Count the extra steps.",
   "Une grande chose fait une grande ombre. Une petite chose fait une petite ombre, au même moment.": "A tall thing makes a long shadow. A small thing makes a short shadow, at the same moment.",

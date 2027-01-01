@@ -1,5 +1,6 @@
 /* Notre-Dame en vrai, en anglais. */
 Langues.textes('en', 'jeu-3d-notredame', {
+  "{n} litres": "{n} litres", "? litres": "? litres",
   "Pour aller jusqu’à l’étoile, tu fais 5 pas, puis encore 3 pas. Combien de pas en tout ?": "To get to the star, you take 5 steps, then 3 more steps. How many steps altogether?",
   "Garde 5 dans ta tête, puis continue : 6, 7…": "Keep 5 in your head, then carry on: 6, 7…",
   "Quand tu arrives sur l’étoile, tu es à zéro. C’est de là que l’on compte les routes.": "When you reach the star, you are at zero. Roads are measured from there.",
