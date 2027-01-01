@@ -2132,9 +2132,19 @@ Langues.textes('en', 'jeu-pays', {
   "voda !": "voda!",
   "ici": "here",
   "Luxembourg · photo Cro-Cop, CC BY 4.0": "Luxembourg · photo Cro-Cop, CC BY 4.0",
-  "Amsterdam · photo Tobias Niepel, CC BY 2.0": "Amsterdam · photo Tobias Niepel, CC BY 2.0"
+  "Amsterdam · photo Tobias Niepel, CC BY 2.0": "Amsterdam · photo Tobias Niepel, CC BY 2.0",
+  "{n} fois": "{n} {n?time|times}",
+  "1 point = 100 000 habitants": "1 dot = 100,000 people",
+  "Endors-toi": "Fall asleep",
+  "blanches ou rouges": "white or red",
+  "Pays-Bas": "Netherlands",
+  "Royaume-Uni": "United Kingdom",
+  "vers 1650": "around 1650",
+  "vers 1820": "around 1820",
+  "vers 1845": "around 1845",
+  "vers 1850": "around 1850"
 }, {
-  pareil: ['N’Djamena', 'Deșteaptă-te, române!', 'Der er et yndigt land'],
+  pareil: ['zzz', 'kr', 'Fr', 'dam', 'soare', 'N’Djamena', 'Deșteaptă-te, române!', 'Der er et yndigt land'],
   composes: ['de km²$'],
   ignore: ['^<button'],
 });

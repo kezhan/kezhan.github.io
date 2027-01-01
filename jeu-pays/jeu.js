@@ -20,7 +20,8 @@
   var humeur = '', dernier = '';
   function visage(h) { if (h !== humeur) { humeur = h; $('#ami').innerHTML = D.zita(h); } }
   function dit(t, h, plus) { t = insec(t); plus = plus ? insec(plus) : ''; $('#bulle').textContent = t; if (plus) { var b = document.createElement('b'); b.textContent = ' ' + plus; $('#bulle').appendChild(b); } dernier = t + ' ' + plus; visage(h || 'content'); S.dire(dernier + voixChoix()); }
-  function voixChoix() { var l = qsa('#outils .gros:not(.suite):not(:disabled)').map(function (b) { return b.textContent; }), s = $('#outils .suite'); return l.length > 1 ? ' Au choix : ' + l.join(' ; ou : ') + '.' : s ? ' ' + s.textContent : ''; }
+  function ecrit(b) { return [].map.call(b.childNodes, function (n) { return n.nodeType === 3 ? n.textContent : n.nodeType !== 1 || /^svg$/i.test(n.nodeName) ? '' : ecrit(n); }).join(''); }      // le nom du bouton, sans les lettres dessinées dans son icône (« zzz », « kg »)
+  function voixChoix() { var l = qsa('#outils .gros:not(.suite):not(:disabled)').map(function (b) { return ecrit(b); }), s = $('#outils .suite'); return l.length > 1 ? ' Au choix : ' + l.join(' ; ou : ') + '.' : s ? ' ' + s.textContent : ''; }
   $('#redire').onclick = function () { S.dire(dernier + voixChoix()); };
   function boutonSon() { $('#son').setAttribute('aria-pressed', S.muet); $('#son').setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); } boutonSon();
   $('#son').onclick = function () { S.reglerMuet(!S.muet); journal(); boutonSon(); };
@@ -46,7 +47,7 @@
   function apres(ms, f) { var ici = tour; setTimeout(function () { if (ici === tour) f(); }, VITE ? Math.min(ms, 15) : ms); }
   function mots(v) { if (typeof v === 'function') v = v({ paris: paris[x.id], niv: niv, faites: faits(x) }); return Array.isArray(v) ? v[Math.min(niv, v.length - 1)] : v; }
   // les mots d'une étape, choisis une fois pour le niveau ; les fonctions qui dessinent restent telles quelles
-  var DESSINE = { scene: 1, poignee: 1, vers: 1, lieux: 1, outil: 1 };
+  var DESSINE = { scene: 1, poignee: 1, vers: 1, outil: 1 };
   function preparer(o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(preparer); var r = {}, c; for (c in o) r[c] = DESSINE[c] ? o[c] : /^(dit|oui|non|mot|indice|encore|trouve|suite|q|qSerre|ouiSerre|indiceSerre|pose|question)$/.test(c) && (typeof o[c] === 'function' || Array.isArray(o[c]) && typeof o[c][0] === 'string' && c !== 'non') ? mots(o[c]) : preparer(o[c]); return r; }
   function ouvrir(id, pas) {
     var y = V.un(id); if (!y) return accueil(); quitter(); x = y; niv = tranche(); document.body.className = 'e-stand n' + niv + (x === V.carte ? ' e-carte' : ''); document.body.dataset.ecran = id;
