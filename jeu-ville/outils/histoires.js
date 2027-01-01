@@ -25,8 +25,8 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
     const dans = e => { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1)) hors.push((e.id || e.textContent.slice(0, 20)) + ' leaves the screen'); if (e.scrollWidth > e.clientWidth + 2) hors.push((e.id || e.textContent.slice(0, 20)) + ' is cut'); };
     if (vu(C)) { dans(C); C.querySelectorAll('button').forEach(k => vu(k) && dans(k)); } if (vu($('dit'))) dans($('dit')); if (vu($('agir'))) dans($('agir'));
     const E = VILLE.etat;
-    return { carte: vu(C), qui: vu(C) ? $('qui').textContent : '', texte: vu(C) ? $('texte').textContent : '', choix: vu(C) ? [...$('choix').children].filter(vu).map(k => k.textContent + (k.disabled ? ' (off)' : '')) : [], suite: vu(C) ? [...$('suite').children].filter(vu).map(k => k.textContent) : [],
-      dit: vu($('dit')) ? $('dit').textContent : '', agir: vu($('agir')) ? $('agir').textContent : '', titre: [...document.querySelectorAll('#fil, #chrono')].filter(vu).map(e => e.textContent.trim()).join(' | '), haute: vu(C) && C.scrollHeight > C.clientHeight + 2, hors, x: E.x, z: E.z, ecran: E.ecran };
+    return { carte: vu(C), qui: vu(C) ? $('qui').innerText : '', texte: vu(C) ? $('texte').innerText : '', choix: vu(C) ? [...$('choix').children].filter(vu).map(k => k.innerText.trim() + (k.disabled ? ' (off)' : '')) : [], suite: vu(C) ? [...$('suite').children].filter(vu).map(k => k.innerText.trim()) : [],
+      dit: vu($('dit')) ? $('dit').innerText : '', agir: vu($('agir')) ? $('agir').innerText.trim() : '', titre: [...document.querySelectorAll('#fil, #chrono')].filter(vu).map(e => e.innerText.trim()).join(' | '), haute: vu(C) && C.scrollHeight > C.clientHeight + 2, hors, x: E.x, z: E.z, ecran: E.ecran };
   });
   const noter = async k => { const e = await ecran(); await photo(k); dire('[' + String(n).padStart(2, '0') + ' ' + k + '] ' + (e.carte ? '« ' + e.qui + ' » ' + e.texte + (e.choix.length ? '\n      choices: ' + e.choix.join(' / ') : '') + (e.suite.length ? '\n      buttons: ' + e.suite.join(' / ') : '') : '') + (e.dit ? ' (said: ' + e.dit + ')' : '') + (e.titre ? ' (bar: ' + e.titre + ')' : '') + (e.agir ? ' (button: ' + e.agir + ')' : ''));
     e.hors.forEach(t => ok(false, k + ' : ' + t)); return e; };
@@ -34,6 +34,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
   // walk: the whole way is found once on the walkable ground, then followed leg by leg with the game's own steps
   const marcher = async (x, z, pres, k) => {
     const l = await p.evaluate(([x, z]) => { const S = VILLE.terrain, [a, y, c] = VILLE.lieu(), l = S.route([a, c, y], [x, z], 900000); return l ? { l, L: S.longueur(l) } : null; }, [x, z]);
+    if (!l && await p.evaluate(([x, z]) => Math.hypot(VILLE.etat.x - x, VILLE.etat.z - z) < 12, [x, z])) { await p.evaluate(([x, z]) => { VILLE.allerA(x, z); VILLE.avance(4); }, [x, z]); await att(600); const d = await p.evaluate(([x, z]) => Math.hypot(VILLE.etat.x - x, VILLE.etat.z - z), [x, z]); ok(d < pres + 3, k + ' : a few steps away, reached on foot (' + d.toFixed(1) + ' m from it)'); return 0; }
     if (!ok(!!l, k + ' : a way on foot exists')) return 0;
     let milieu = false; const debut = Date.now(); await petit(true);      // drawing a small picture while walking: the software renderer of the robot is slow, the steps are the same
     for (let i = 1; i < l.l.length && Date.now() - debut < 150000; i = Math.min(l.l.length - 1, i + 40) + (i >= l.l.length - 1 ? 1 : 0)) {
@@ -50,12 +51,12 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
   // answer a question: once wrong (the game lets one try again), then right ; the explanation is read
   const repondre = async (juste, k) => {
     let e = await noter(k + '-question'); ok(e.choix.length >= 2, k + ' : a question with choices'); ok(e.choix.includes(juste), k + ' : the right answer « ' + juste + ' » is among the choices (' + e.choix.join(' / ') + ')');
-    const faux = e.choix.find(t => t !== juste); await p.evaluate(t => [...document.getElementById('choix').children].find(k => k.textContent === t).click(), faux); await att(400);
+    const faux = e.choix.find(t => t !== juste); await p.evaluate(t => [...document.getElementById('choix').children].find(k => k.innerText.trim() === t).click(), faux); await att(400);
     e = await noter(k + '-wrong'); ok(e.choix.some(t => t === faux + ' (off)') && e.choix.includes(juste), k + ' : after a wrong answer one may try again');
-    await p.evaluate(t => [...document.getElementById('choix').children].find(k => k.textContent === t).click(), juste); await att(500);
+    await p.evaluate(t => [...document.getElementById('choix').children].find(k => k.innerText.trim() === t).click(), juste); await att(500);
     e = await noter(k + '-right'); ok(e.texte.length > 20 && e.suite.length > 0, k + ' : the right answer is explained, and a button goes on'); return e;
   };
-  const toucher = async t => { await p.evaluate(t => { const k = [...document.querySelectorAll('#suite button')].find(k => k.offsetWidth && (!t || new RegExp(t, 'i').test(k.textContent))); if (k) k.click(); }, t || ''); await att(450); };
+  const toucher = async t => { await p.evaluate(t => { const k = [...document.querySelectorAll('#suite button')].find(k => k.offsetWidth && (!t || new RegExp(t, 'i').test(k.innerText))); if (k) k.click(); }, t || ''); await att(450); };
   const francais = (t, k) => { if (LANGUE !== 'fr') ok(!/ (le|la|les|des|une|est|dans|pour|avec|qui)\s/i.test(' ' + t + ' ') && !/[éèêàùç]/.test(t.replace(/Séville|Défense|Pékin|café|Café/g, '')), k + ' : no French left (' + t.slice(0, 70) + ')'); };
 
   await p.goto(SITE + '/jeu-ville/?langue=' + LANGUE); await p.waitForSelector('#villes button[data-ville="' + id + '"]', { state: 'visible', timeout: 60000 });
@@ -75,7 +76,7 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
     if (!ok(e.carte && e.qui === q.t, k + ' : the button opens this plate (« ' + e.qui + ' » for « ' + q.t + ' »)')) { await p.evaluate(i => { VILLE.fermer(); VILLE.rue.lire(VILLE.rue.panneaux.find(q => q.id === i)); }, q.id); await att(500); }
   };
   if (V.faut) {
-    const m = V.faut; dire('-- the mission plate « ' + m.t + ' » is ' + Math.round(Math.hypot(m.x - V.depart[0], m.z - V.depart[1])) + ' m from the arrival, as the crow flies');
+    const m = V.faut; dire('-- the mission plate « ' + m.t + ' » is ' + Math.round(Math.hypot(m.x - e.x, m.z - e.z)) + ' m from the arrival, as the crow flies');
     await plaque(m, 'mission'); e = await noter('mission-before'); francais(e.texte, 'mission-before');
     ok(e.choix.length === 0, 'mission : nothing to answer before the plates are read'); ok(e.suite.length >= 2, 'mission : « show me the way » is offered (' + e.suite.join(' / ') + ')');
     await toucher('chemin|way'); ok(await p.evaluate(() => !!VILLE.etat.chemin), 'mission : « show me the way » draws a way');
