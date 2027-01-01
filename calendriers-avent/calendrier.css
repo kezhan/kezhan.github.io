@@ -89,3 +89,9 @@ body.accueil header p { margin: 0; font-size: 17px; line-height: 1.45; color: #d
 body.accueil .note { max-width: 1180px; margin: 0 auto; padding: 8px 16px 28px; font-size: 14px; color: #a9aecb; }
 body.accueil .note a { color: var(--cal-gold); }
 @media (prefers-reduced-motion: reduce) { .tuile { transition: none; } }
+/* le drapeau des langues (joueurs/joueurs.js) : à côté du bouton qui parle, jamais sur « Les calendriers » */
+.monde-head .langue { position: fixed; z-index: 6; pointer-events: auto; top: 58px; right: 94px; margin: 0; }
+.accueil header { position: relative; } .accueil header .langue { position: absolute; top: 14px; right: 94px; margin: 0; }
+body[data-scene="vaisseau"] .monde-head .langue { top: 112px; }
+@media (max-width: 600px) { body .monde-head .langue { top: calc(clamp(16px, 4vh, 44px) + 76px) !important; right: 92px; } }
+.monde-page:has(.monde[data-mode="house"]) .langue, .monde-page:has(.monde[data-mode="village"]) .langue { visibility: hidden; }

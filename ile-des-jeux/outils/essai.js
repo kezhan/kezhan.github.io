@@ -368,9 +368,9 @@ async function amener(p, nom, l, h) {
   await p.goto(URL); await p.waitForSelector('#liste-jeux a.jeu');
   ok(await p.evaluate(() => document.documentElement.classList.contains('sans-3d')) && !(await p.locator('#toile').isVisible()) && !(await p.locator('#chargement').isVisible()), 'WebGL refusé par le navigateur : la page est la liste (' + await p.locator('#liste-jeux a.jeu').count() + ' liens), pas d\'écran d\'attente bloqué');
   await p.keyboard.press('Tab');
-  ok(await p.evaluate(() => document.activeElement.hasAttribute('data-defi')), 'sans 3D, la première tabulation tombe sur le défi du jour');
-  await p.keyboard.press('Tab');
-  ok(await p.evaluate(() => document.activeElement.classList.contains('jeu')), 'sans 3D, la suivante tombe sur le premier jeu');
+  const ordre = [];
+  for (let i = 0; i < 4; i++) { if (i) await p.keyboard.press('Tab'); ordre.push(await p.evaluate(() => { const e = document.activeElement; return e.hasAttribute('data-defi') ? 'defi' : e.classList.contains('jeu') ? 'jeu' : e.id; })); }
+  ok(ordre.join() === 'vers-plan,vers-village,defi,jeu', 'sans 3D, la tabulation va au plan, au village, au défi du jour, puis au premier jeu (' + ordre.join() + ')');
   ok(p.erreurs.filter(x => !/THREE\.WebGLRenderer|WebGL context/.test(x)).length === 0, 'aucune erreur de la page (hors message de three.js)');
   await p.context().close();
 
