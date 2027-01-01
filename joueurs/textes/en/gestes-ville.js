@@ -61,4 +61,4 @@ Langues.textes('en', 'gestes-ville', {
   "Saler les glaçons": "Salt the ice",
   "La crème est dans le pot, au milieu des glaçons. Le thermomètre montre 0 degré. Secoue le sel au-dessus des glaçons avec ton doigt, et regarde le thermomètre.": "The cream is in the pot, in the middle of the ice. The thermometer shows 0 degrees. Shake the salt over the ice with your finger, and watch the thermometer.",
   "Le sel fait fondre les glaçons, et fondre prend de la chaleur : le mélange descend jusqu’à −10 degrés, et la crème gèle !": "Salt makes the ice melt, and melting takes heat: the mix drops to −10 degrees, and the cream freezes!"
-}, { pareil: ["PAGE", "Quartz", "1 kg", "500 g", "10 L", "cm"] });
+}, { sources: ['jeu-ville/gestes.js'], pages: [], avec: ['jeu-ville'], pareil: ["PAGE", "Quartz", "1 kg", "500 g", "10 L", "cm"] });
