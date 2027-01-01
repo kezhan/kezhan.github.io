@@ -2,7 +2,7 @@
  *   carteDuMonde(el, { ici, choisir })   fills el ; choisir(id) is called on a touch. The button of the city one is in has no class « pale ».
  *   ouvrirMonde({ ici, choisir, titre })  the same, on the whole screen, with a cross ; returns a function that closes it.
  * The cities come from villes/liste.js ; the lands from villes/terres.js (Natural Earth, public domain), loaded only here. Medallions that would hide each other move apart, and a line shows where each city really is. */
-import { VILLES, ids, km } from './villes/liste.js?v=1';
+import { VILLES, ids, km } from './villes/liste.js?v=2';
 const { min, max, cos, PI, hypot, round } = Math, NS = 'http://www.w3.org/2000/svg', el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t) e.textContent = t; return e; };
 let terres = null; const lireTerres = () => terres || (terres = import('./villes/terres.js').then(m => m.TERRES).catch(() => []));
 

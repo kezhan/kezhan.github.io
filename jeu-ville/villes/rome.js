@@ -1,6 +1,6 @@
 /* Rome: the Colosseum, the arches, the Forum, the column of Trajan. Everything the game says about this city is here. Facts: outils-jeux/sources.md, « Curiopolis : Rome ». */
 export default {
-  nom: 'Rome', pays: 'Italie', iso: 'it', langues: ['it'], restes: ['it', 'it', 'en', 'es'], gauche: false, centre: [41.8915, 12.4885],
+  nom: 'Rome', pays: 'Italie', iso: 'it', langues: ['it'], restes: ['it', 'it', 'en', 'es'], gauche: false, centre: [41.8915, 12.4885], regard: [41.89027, 12.49235],
   dit: 'le Colisée et deux mille ans de pierres', hop: 'Hop ! Rome. Ici, les voisins ont deux mille ans : parle doucement.', portail: 'paris', credit: 'Terrain Tiles',
   drapeau: ['0 0 3 2', '<path fill="#CE2B37" d="M0 0h3v2H0z"/><path fill="#fff" d="M0 0h2v2H0z"/><path fill="#009246" d="M0 0h1v2H0z"/>'],
   // the Colosseum: the tall wall on one side, the broken ring on the other
