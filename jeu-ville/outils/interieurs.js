@@ -1,5 +1,5 @@
 /* Every furnished shop: from the door one can walk to the seller, to each framed game and to the table, and the room stays light. node jeu-ville/outils/interieurs.js --url http://localhost:8140/jeu-ville/ */
-const { chromium } = require('playwright'); const url = process.argv[process.argv.indexOf('--url') + 1];
+const { chromium } = require('playwright'); const iu = process.argv.indexOf('--url'), url = iu > 0 ? process.argv[iu + 1] : (process.env.SITE || 'http://localhost:8123') + '/jeu-ville/';
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let mal = 0; await p.goto(url + 'index.html?vide'); 
   const r = await p.evaluate(async base => {
