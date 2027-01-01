@@ -4,7 +4,7 @@
 Same centres and metres as fabriquer.py. Data: Overture Maps, places (CDLA Permissive 2.0)."""
 import sys, os, json, math, collections, concurrent.futures as F
 R = os.path.dirname(os.path.abspath(__file__)); source = open(R + '/../../outils-jeux/lieux/extraire.py', encoding='utf8').read().rsplit('\nmain()', 1)[0]; exec(compile(source, 'extraire.py', 'exec'))
-LIEUX = {'luxembourg': (6.1215, 49.6065, 6.1390, 49.6148), 'paris': (2.3300, 48.8515, 2.3540, 48.8630)}
+LIEUX = {k: tuple(v['boite']) for k, v in json.load(open(R + '/villes.json', encoding='utf8')).items()}      # the box of each city: villes.json
 nom = sys.argv[1]; B = LIEUX[nom]; version = sorted(lister('release/', 'dossier'))[-1]; X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kx = 111320 * math.cos(math.radians(Z0)); L = lister(version + 'theme=places/type=place/')
 with F.ThreadPoolExecutor(12) as e: T = [x for l in e.map(lambda q: lire(q[0], q[1], B), L) for x in l]
 vus = collections.Counter(); r = []

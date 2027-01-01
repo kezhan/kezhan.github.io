@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """What one sees beyond the map: the true relief, the blocks of houses at their true heights, the river that goes on, the woods. villes/ID-loin.bin.gz and villes/ID-loin.webp, read by loin.js.
-  PYTHONPATH=/tmp/py python3 jeu-ville/outils/loin.py FOLDER paris luxembourg         FOLDER holds ID-building.pkl, ID-water.pkl, ID-land.pkl, ID-land_use.pkl, ID-land_cover.pkl (Overture, by extraire.py) and ID-mnt.npy (relief, 20 m, Terrain Tiles)
+  PYTHONPATH=/tmp/py python3 jeu-ville/outils/loin.py FOLDER paris luxembourg         (a city that came later: its centre, « rayon », « grands » [drawing of loin.js, latitude, longitude] and « loin_sans » are in villes.json ; FOLDER is made by autour.py and sol.py)
+         FOLDER holds ID-building.pkl, ID-water.pkl, ID-land.pkl, ID-land_use.pkl, ID-land_cover.pkl (Overture, by extraire.py) and ID-mnt.npy (relief, 20 m, Terrain Tiles)
 A house whose height nobody wrote gets a common one: it is a landscape, never a fact to tell. Metres, x = east, z = south, y above the base of the city."""
 import sys, os, json, gzip, struct, math, pickle
 import numpy as np, mapbox_earcut as ec, shapely, shapely.wkb as wkb
@@ -10,7 +11,7 @@ from shapely.strtree import STRtree
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 ICI = os.path.dirname(os.path.abspath(__file__)) + '/../villes/'; D = sys.argv[1] + '/'
-CENTRE = dict(paris=(2.342, 48.85725, 3600), luxembourg=(6.13025, 49.61065, 3200)); ECH = 8      # an eighth of a metre
+VJ = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/villes.json', encoding='utf8')); CENTRE = {k: ((v['boite'][0] + v['boite'][2]) / 2, (v['boite'][1] + v['boite'][3]) / 2, v.get('rayon', 3600)) for k, v in VJ.items()}; CENTRE.update(paris=(2.342, 48.85725, 3600), luxembourg=(6.13025, 49.61065, 3200)); ECH = 8      # an eighth of a metre
 SANS = dict(paris=['Tour Eiffel', 'Panthéon', 'Sacré', 'Dôme des Invalides', 'Arc de triomphe', 'Arc de Triomphe'], luxembourg=[])
 HERBE = {'grass', 'garden', 'park', 'pitch', 'flowerbed', 'meadow', 'village_green', 'allotments', 'scrub', 'heath', 'grassland', 'cemetery', 'golf_course', 'recreation_ground', 'grave_yard', 'farmland', 'crop', 'shrub'}; BOIS = {'forest', 'wood'}
 
@@ -37,7 +38,7 @@ def loin(ident):
             for q in getattr(g, 'geoms', [g]):
                 if q.geom_type == 'Polygon': dr.polygon([pt(p) for p in q.exterior.coords], fill=c)
     # the blocks
-    bat = []; noms = SANS[ident]
+    bat = []; noms = SANS.get(ident) or VJ[ident].get('loin_sans', [])
     for g, r in lis('building'):
         n = (r['names'] or {}).get('primary') or ''; g = g.buffer(0)
         if g.area < 25 or carte.buffer(-2).contains(g.centroid) or not cadre.contains(g.centroid) or any(k in n for k in noms) and g.area > 100: continue
@@ -123,7 +124,7 @@ def loin(ident):
         J = I[sec == k]
         if not len(J): continue
         us = np.unique(J); nv = np.zeros(len(K), int); nv[us] = np.arange(len(us)); q.append(dict(n=len(us), i=J.size, p=mets(np.round(K[us, :3] * ECH).astype('<i2').tobytes()), u=mets(np.clip(K[us, 3:5], -32000, 32000).astype('<i2').tobytes()), s=mets(K[us, 5:9].astype('u1').tobytes()), x=mets(nv[J].astype('<u4').tobytes())))
-    tete = dict(R=R, ech=ECH, q=q, sol=[len(S0), mets(np.round(S0 * [ECH, 32, ECH]).astype('<i2').tobytes()), len(SI), mets(np.array(SI, '<u2' if len(S0) < 65536 else '<u4').tobytes())], arbres=[len(A), mets(np.round(A * ECH).astype('<i2').tobytes())], monuments=[[n, round((lo - cx) * kx, 1), round((cz - la) * kz, 1), round(float(sol([(lo - cx) * kx], [(cz - la) * kz])[0]), 1)] for n, la, lo in MON[ident]])
+    tete = dict(R=R, ech=ECH, q=q, sol=[len(S0), mets(np.round(S0 * [ECH, 32, ECH]).astype('<i2').tobytes()), len(SI), mets(np.array(SI, '<u2' if len(S0) < 65536 else '<u4').tobytes())], arbres=[len(A), mets(np.round(A * ECH).astype('<i2').tobytes())], monuments=[[n, round((lo - cx) * kx, 1), round((cz - la) * kz, 1), round(float(sol([(lo - cx) * kx], [(cz - la) * kz])[0]), 1)] for n, la, lo in (MON.get(ident) or VJ[ident].get('grands', []))])
     j = json.dumps(tete, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); gz = gzip.compress(struct.pack('<I', len(j)) + j + b''.join(blocs), 9, mtime=0); open(ICI + ident + '-loin.bin.gz', 'wb').write(gz)
     print(ident, nb, 'blocks', len(I), 'triangles', len(SI) // 3, 'ground', len(A), 'trees', round(len(gz) / 1e3), 'KB', round(os.path.getsize(dossier) / 1e3), 'KB picture', tete['monuments'])
 

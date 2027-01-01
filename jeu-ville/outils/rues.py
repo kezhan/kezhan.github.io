@@ -10,7 +10,7 @@ import sys, os, json, math, collections, concurrent.futures as F
 R = os.path.dirname(os.path.abspath(__file__)); source = open(R + '/../../outils-jeux/lieux/extraire.py', encoding='utf8').read().rsplit('\nmain()', 1)[0]; exec(compile(source, 'extraire.py', 'exec'))
 from shapely.geometry import LineString, MultiLineString
 from shapely.ops import linemerge
-LIEUX = {'luxembourg': (6.1215, 49.6065, 6.1390, 49.6148), 'paris': (2.3300, 48.8515, 2.3540, 48.8630)}
+LIEUX = {k: tuple(v['boite']) for k, v in json.load(open(R + '/villes.json', encoding='utf8')).items()}      # the box of each city: villes.json
 
 nom = sys.argv[1]; B = LIEUX[nom]; X0, Z0 = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; kz = 111195; kx = 111320 * math.cos(math.radians(Z0)); cadre = box(*B)
 version = sorted(lister('release/', 'dossier'))[-1]; rues = collections.defaultdict(list)
@@ -18,7 +18,7 @@ with F.ThreadPoolExecutor(12) as e: L = [x for l in e.map(lambda q: lire(q[0], q
 for g, p in L:
     n = (p.get('names') or {}).get('primary')
     if not n or p.get('subtype') != 'road': continue
-    if any('is_tunnel' in (f.get('values') or []) for f in p.get('road_flags') or []): continue      # a street under the ground is not the one we stand in
+    if any('is_tunnel' in (f.get('values') or []) for f in p.get('road_flags') or []) or nom not in ('paris', 'luxembourg') and sous(p): continue      # a street under the ground is not the one we stand in
     g = g.intersection(cadre)
     for l in getattr(g, 'geoms', [g]):
         if l.geom_type == 'LineString': rues[n.strip()].append(LineString([((c[0] - X0) * kx, (Z0 - c[1]) * kz) for c in l.coords]))

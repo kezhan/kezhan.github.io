@@ -9,7 +9,7 @@ Same places, same centres and same metres as fabriquer.py. Data: Overture Maps, 
 import sys, os, json, math, re, collections, concurrent.futures as F
 R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R + '/../../outils-jeux/lieux')
 source = open(R + '/../../outils-jeux/lieux/extraire.py', encoding='utf8').read().rsplit('\nmain()', 1)[0]; exec(compile(source, 'extraire.py', 'exec'))
-LIEUX = {'luxembourg': (6.1215, 49.6065, 6.1390, 49.6148), 'paris': (2.3300, 48.8515, 2.3540, 48.8630)}
+LIEUX = {k: tuple(v['boite']) for k, v in json.load(open(R + '/villes.json', encoding='utf8')).items()}      # the box of each city: villes.json
 MEUBLES = ('bench', 'waste_basket', 'recycling', 'post_box', 'fire_hydrant', 'bollard', 'bus_stop', 'drinking_water')      # what really stands on the pavement
 version = sorted(lister('release/', 'dossier'))[-1]; sortie = {'source': 'Overture Maps ' + version.split('/')[1] + ', © OpenStreetMap contributors, ODbL'}
 

@@ -1,12 +1,18 @@
 {
- "luxembourg": {"nom": "Luxembourg", "fichier": "lux", "demi": [632, 460], "pas": 4, "depart": [-62, -50], "portail": [-140, -36],
+ "luxembourg": {"nom": "Luxembourg", "fichier": "lux", "boite": [6.1215, 49.6065, 6.1390, 49.6148], "grande": [6.085, 49.585, 6.185, 49.640], "rayon": 3200, "demi": [632, 460], "pas": 4, "depart": [-62, -50], "portail": [-140, -36],
   "lieux": [
    ["defis", "Cercle municipal", null], ["lettres", "Lëtzebuerg City Bibliothèque", null], ["nombres", "Cour des Comptes", null], ["village", "Hôtel de Ville", null],
    ["langues", "Centre d'Information Europeèn", null], ["voyages", "Musée national d'histoire et d'art Luxembourg", null], ["bouger", "Lëtzebuerg City Museum", null], ["logique", "Chambre des Députés", [220, 27]],
    ["musique", "Théâtre des Capucins", null], ["creer", "Casino Luxembourg", null], ["sport", "Badanstalt", null], ["nature", "Musée national d'histoire naturelle", null], ["labos", "Bâtiment Robert Bruch", null], ["sciences", "Centre culturel de rencontre Abbaye de Neumünster", null]]},
- "paris": {"nom": "Paris", "fichier": "paris", "demi": [876, 636], "pas": 8, "depart": [384, -48], "portail": [392, -76],
+ "paris": {"nom": "Paris", "fichier": "paris", "boite": [2.3300, 48.8515, 2.3540, 48.8630], "grande": [2.215, 48.810, 2.425, 48.908], "rayon": 3600, "demi": [876, 636], "pas": 8, "depart": [384, -48], "portail": [392, -76],
   "lieux": [
    ["defis", "Théâtre de la Ville", null], ["lettres", "Institut de France", null], ["nombres", "Hôtel de la Monnaie", null], ["village", "Hôtel de ville", null],
    ["langues", "Cathédrale Notre-Dame de Paris", null], ["voyages", "Pyramide du Louvre", null], ["bouger", "Société de Géographie", null], ["logique", "Palais de Justice de Paris", null],
-   ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]}
+   ["musique", "Théâtre du Châtelet", null], ["creer", "Centre Georges Pompidou", null], ["sport", "Quartier Jeunes", null], ["nature", "Marché Saint-Germain", null], ["labos", "Tour Saint-Jacques", null], ["sciences", "Université Paris Cité - Campus Saint-Germain-des-Prés", null]]},
+ "defense": {"nom": "La Défense", "fichier": "defense", "boite": [2.2290, 48.8850, 2.2530, 48.8955], "grande": [2.175, 48.855, 2.305, 48.925], "rayon": 4600, "grands": [["arc", 48.87379, 2.29504], ["eiffel", 48.85837, 2.29448]], "loin_sans": ["Tour Eiffel", "Arc de triomphe", "Arc de Triomphe"], "demi": [860, 570], "pas": 4, "depart": [-150, -170], "portail": [-120, -150],
+  "moderne": true, "creux": ["Grande Arche de la Défense"], "voutes": ["CNIT"], "sans": ["L'Araignée Rouge", "Le Pouce", "Le Moretti", "La Défense de Paris", "Mur de Berlin", "Vive le Vent", "Les Trois arbres", "La Grenouille", "Cheminée végétale", "Le Mirage", "Les Bouvets", "Kiosque à Journaux", "Coupole Regnault"],
+  "lieux": [
+   ["defis", "CNIT", null], ["lettres", "Bibliothèque Jules Verne", null], ["nombres", "Euronext", null], ["village", "Les 4 Temps", null],
+   ["langues", "Cœur Défense", null], ["voyages", "Grande Arche de la Défense", null], ["bouger", "Tour Majunga", null], ["logique", "Tour Légende", null],
+   ["musique", "Tour Ariane", null], ["creer", "Fonds national d'art contemporain", null], ["sport", "Tour Trinity", null], ["nature", "Tour D2", null], ["labos", "Tour Areva", null], ["sciences", "Tour Total Coupole", null]]}
 }
