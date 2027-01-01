@@ -166,3 +166,15 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | A more discreet OpenStreetMap credit (1 January) | Done: folds into © |
 | Icons for children who cannot read, the words stay (1 January) | Done in `jeu-ville` (`icones.js`); the other games: [GR66](GR66.md) |
 | The hoverboard, asked on 29 December and asked again on 1 January because it could not be found | It existed but its button was hidden: [GR55](GR55.md). A feature nobody can find is not done |
+| There is so much left to improve: look carefully, work in parallel with several sessions, on a schedule, without stopping (1 January 2027) | In progress: the queue is in [coordonner](roles/coordonner.md), four sessions at a time |
+| First-person view on foot and in the car, and a way to change view (1 January 2027) | In the city: done the same day by another session (`#vue` button: from behind, through the eyes, free; in a car, at the wheel). In the village of the island: [D14](D14.md) |
+| The island and its village work like the city (Paris, Luxembourg): walk, drive, change view (1 January 2027) | [D14](D14.md) |
+| La Défense (1 January 2027) | Exists in `jeu-3d-tour`, not in the city: [GR69](GR69.md), understood as the business district |
+| It must be truly interesting: take the best of what the great open-city games offer; more sessions (1 January 2027) | [GR40](GR40.md), [GR45](GR45.md), [GR56](GR56.md). Ideas only: never a name, an image, a sound or a character from those games, and nothing violent |
+| Several cities to choose from: Luxembourg, Paris, La Défense, Rome, Oslo, Seville, Beijing, Shanghai, Wenzhou, London, Berlin, Tokyo; one may begin with the famous monuments (1 January 2027) | [GR43](GR43.md) and [GR69](GR69.md), two sessions: the west with the city chooser, and the east |
+| Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |
+| The Jardin d'Acclimatation too (1 January 2027) | [GR69](GR69.md), after La Défense |
+| Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](GR67.md) |
+| The great open-city games are only a reference for the style of play; the goal is to learn (1 January 2027) | Rule for [GR40](GR40.md), [GR43](GR43.md) and [D14](D14.md): choose first what the child learns, then build the mission so that it is needed to succeed |
+| « Planifie bien » (1 January 2027) | [PLAN-VILLES.md](PLAN-VILLES.md): what each city teaches, the order, the gates, who touches what |
+| No cars that drive over each other (1 January 2027) | Open city, traffic: measured and fixed in `jeu-ville/autos.js` by the coordinating session, see [GR40](GR40.md) |

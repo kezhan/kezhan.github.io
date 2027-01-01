@@ -3,7 +3,7 @@
  * Gardé : luxembourg-v1 { faits } ; luxembourg-v1-journal { muet, vrai: { pas: [nombre, centimètres], arches: 1, tram: 1 } }. Ce que l'enfant déclare avoir fait là-bas attend le oui d'un parent (joueurs/missions.js). */
 import { ouvrir, LIEUX, THREE, V } from './monde-pont.js?v=7';
 import { surPlace } from './surplace.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=10';
+import { jouer } from '../joueurs/secrets3d.js?v=11';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;
 const DESSINS = { arc: '<path d="M7 40V28a17 17 0 0 1 34 0v12M17 40V29a7 7 0 0 1 14 0v11M24 11v11M10 19l9 6M38 19l-9 6" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', bois: '<path d="M4 38a10 14 0 0 1 20 0M24 38a10 14 0 0 1 20 0M4 12h32" fill="none" stroke="#1d2340" stroke-width="4.500" stroke-linecap="round"/><path d="M33 5l9 7-9 7z" fill="#1d2340"/>', pas: '<ellipse cx="13" cy="31" rx="7" ry="4.500" fill="#1d2340"/><ellipse cx="33" cy="20" rx="7" ry="4.500" fill="#1d2340"/><path d="M5 42H43M5 38v8M24 38v8M43 38v8" stroke="#1d2340" stroke-width="3.500" stroke-linecap="round"/>' };
 

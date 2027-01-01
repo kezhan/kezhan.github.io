@@ -36,6 +36,13 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 - `node outils-jeux/pieds3d.js jeu-3d-safari` : de combien les pieds posés glissent dans les virages (2 % au plus en décembre 2026).
 - Budget : un `.glb.gz` ne dépasse pas d'un tiers sa taille d'avant le ticket GR10.
 
+## Les grandes enquêtes
+
+- `enquetes.js [--taille=1180x820] [--de=1] [--a=10] [--niveau=3]` : joue les dix enquêtes au doigt, une erreur à chaque question. `../verifier.js` refait tous les comptes.
+- `../grands.js` : les tirages et les textes, sans écran. `../releves.js` : le terrain vu du ciel, avec les bêtes photographiées depuis les modèles du jeu. `../enquetes.js` : l'écran.
+- Le niveau (1 à 4) est gardé comme un mot (« 2 ») : `joueurs.js` compte les nombres qui montent comme des réussites.
+- Adresse directe : `jeu-3d-safari/?age=9&m=4`.
+
 ## Voir les modèles
 
 `outils/planche.html?m=lion,zebre,decor:jeep&vue=cote,3q,face&t=300` (vues : cote, face, haut, 3q, arr).

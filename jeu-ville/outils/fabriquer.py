@@ -375,6 +375,17 @@ def fabriquer(ident):
         if S.distance(Point(p['p'])) > 1.5 or c == 'living_street': continue
         q = S.project(Point(p['p'])); a, b = S.interpolate(max(0, q - 1)), S.interpolate(min(S.length, q + 1)); zebres.append((*p['p'], math.atan2(b.y - a.y, b.x - a.x), LARGE[c] / 10, sol(*p['p']) - base))
     rues2 = [dict(n=n, l=LARGE[c], p=[[round(x, 1), round(z, 1)] for x, z in l]) for c, l, n in rues if LineString(l).length > 3]
+    if ident not in ('paris', 'luxembourg'):      # a bit of street joined to nothing (under 150 m in all): no car can come to it or leave it, a hire station put there would be a trap
+        cle_ = lambda p: (round(p[0]), round(p[1])); N_ = {}; [N_.setdefault(cle_(r['p'][k]), []).append(i) for i, r in enumerate(rues2) for k in (0, -1)]; vu_ = {}; garde_ = set()
+        for i in range(len(rues2)):
+            if i in vu_: continue
+            f_ = [i]; vu_[i] = 1; k_ = [i]
+            while f_:
+                j = f_.pop()
+                for m in N_[cle_(rues2[j]['p'][0])] + N_[cle_(rues2[j]['p'][-1])]:
+                    if m not in vu_: vu_[m] = 1; f_.append(m); k_.append(m)
+            if sum(LineString(rues2[j]['p']).length for j in k_) >= 150: garde_.update(k_)
+        rues2 = [r for i, r in enumerate(rues2) if i in garde_]
 
     # ---------- one file: a heading in JSON, then numbers
     blocs, tete = [], dict(nom=V['nom'], W=W, H=H, base=round(base, 1), pas=pas, nx=nx, nz=nz, depart=V['depart'], portail=V['portail'], ponts=[{k: v for k, v in p.items() if k != 'P'} for p in ponts], lieux=lieux, rues=rues2, niveau=round(niveau - base, 1) if riviere else None, source=D['source'], tuiles=[]); o = 0
