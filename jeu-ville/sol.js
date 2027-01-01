@@ -4,7 +4,12 @@ const { min, max, abs, floor, hypot, sin, PI } = Math;
 export function lire(b) {
   const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; t.b = b; t.o = o;
   t.h = new Uint16Array(b, o + t.sol, t.nx * t.nz); t.g = new Uint8Array(b, o + t.grille, 4 * t.W * t.H); const l = (c, T, k) => { const a = new T(b, o + c[1], c[0] * k), r = []; for (let i = 0; i < c[0]; i++) r.push(Array.from(a.subarray(i * k, i * k + k), T === Int16Array ? x => x / 20 : x => x)); return r; };
-  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = l(t.zebres, Float32Array, 5); chaussee(t); return t;
+  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = seuls(l(t.zebres, Float32Array, 5)); chaussee(t); return t;
+}
+// one crossing at a time: the map has one for each footpath, and several paths can cross the same street within a few metres. The one in the middle stays ; [x, z, a, l, y], a: the way of the street, 10 l: its width
+export function seuls(Z) {
+  const pres = (p, q) => { const x = q[0] - p[0], z = q[1] - p[1], c = Math.cos(p[2]), s = sin(p[2]); return p !== q && abs(Math.cos(p[2] - q[2])) > .85 && abs(x * c + z * s) < 10 && abs(z * c - x * s) < (p[3] + q[3]) * 5 - 1.5; };
+  const reste = Z.slice(), n = new Map(Z.map(p => [p, Z.filter(q => pres(p, q))])), loin = p => n.get(p).reduce((d, q) => d + hypot(q[0] - p[0], q[1] - p[1]), 0), garde = new Set(); reste.sort((p, q) => n.get(q).length - n.get(p).length || loin(p) - loin(q)).forEach(p => { if (![...garde].some(q => pres(p, q))) garde.add(p); }); return Z.filter(p => garde.has(p));
 }
 // the squares of 1 m whose middle is nearer than R to the line a-b
 function bande(v, a, b, R, f) { const { W, H } = v, ux = b[0] - a[0], uz = b[1] - a[1], n = ux * ux + uz * uz || 1; for (let z = max(-H, floor(min(a[1], b[1]) - R)); z < min(H, max(a[1], b[1]) + R); z++) for (let x = max(-W, floor(min(a[0], b[0]) - R)); x < min(W, max(a[0], b[0]) + R); x++) { const t = min(1, max(0, ((x + .5 - a[0]) * ux + (z + .5 - a[1]) * uz) / n)); if (hypot(x + .5 - a[0] - ux * t, z + .5 - a[1] - uz * t) < R) f((z + H) * 2 * W + x + W); } }

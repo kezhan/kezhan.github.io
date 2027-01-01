@@ -1,5 +1,6 @@
 /* The open city (jeu-ville) in English. */
 Langues.textes('en', 'jeu-ville', {
+  "copie": "copy", "Léonard de Vinci": "Leonardo da Vinci", "Diego Vélasquez": "Diego Velázquez", "Raphaël": "Raphael",
   // the radio
   "La radio": "The radio",
   "La radio, allumée": "The radio, on", "Ragtime": "Ragtime", "Blues": "Blues", "La contrebasse": "The double bass", "Les balais": "The brushes", "La guitare": "The guitar",

@@ -4214,3 +4214,9 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - The blues was written for the game, on the usual twelve-bar pattern (C C C C, F F C C, G F C G): it is not an old song, and the card says so. Level and length measured (no clipping, 69 seconds); nobody has listened to it yet.
 - Written from general knowledge, not looked up that day: the age of each style (baroque about 1600 to 1750, Mozart 1756 to 1791, romantic music in the 19th century, ragtime in the 1890s, the blues at the end of the 19th century in the south of the United States).
 - The monthly prices (10, 11 and 18 curios) are round numbers invented for the calculation, not those of a company.
+
+## Twelve shops of the city (`jeu-ville/interieurs2.js`), 1 January 2027
+
+- Furniture, goods and people are imagined. General knowledge, not looked up: flowers kept in buckets, pralines under glass, cheeses ripening on planks, the chart with shrinking letters at the optician's.
+- The gallery hangs eight real paintings, labelled as copies: the files of `jeu-musee/vraies` (public domain, authors and pages in `jeu-musee/vraies.js`).
+- The pedestrian crossings come from the map, which has one for each footpath: those closer than 10 m on the same street are now drawn once (Paris 434 out of 468, Luxembourg 114 out of 117).

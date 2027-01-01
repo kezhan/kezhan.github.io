@@ -19,7 +19,7 @@ export function carrefours(R, S) {
     const cap = (i, s) => { const r = rues[i], a = r.li.a(s > 0 ? min(8, r.L / 2) : r.L - min(8, r.L / 2)); return s > 0 ? a[2] : a[2] + PI; };      // the way one looks when leaving
     for (const [i, s] of g.sorties) {
       const r = rues[i], ici = cap(i, s), autres = g.sorties.filter(q => q[0] !== i), travers = autres.filter(q => abs(sin(cap(q[0], q[1]) - ici)) > .5), demi = max(2.5, ...travers.map(q => rues[q[0]].l / 2)); let retrait = min(max(4.5, demi + 2.8), r.L * .45);
-      for (const q of v.zebres) { const m = r.li.proj(q[0], q[1]); if (m.e > r.l * .5 + 1 || m.s < 0 || m.s > r.L) continue; const e = (s > 0 ? m.s : r.L - m.s) + 2.8; if (e > retrait - 3 && e < retrait + 9 && e < r.L * .6) retrait = max(retrait, e); }
+      v.zebres.map(q => r.li.proj(q[0], q[1])).filter(m => m.e <= r.l * .5 + 1 && m.s >= 0 && m.s <= r.L).map(m => (s > 0 ? m.s : r.L - m.s) + 2.8).sort((p, q) => p - q).forEach(e => { if (e > retrait - 3 && e < retrait + 9 && e < r.L * .6) retrait = max(retrait, e); });      // always before the crossing, the nearest first
       const vers = (d, k) => { const a = r.li.a(k > 0 ? d : r.L - d); return [a[0], a[1], k > 0 ? a[2] : a[2] + PI]; };
       if (r.L > 14 && lie && !R.permis(i, s)) { const a = vers(min(retrait + 1, r.L / 2), s); entrees.push({ i, s, signe: cote(a, r.l), vrai: true }); }
       if (r.L > 24 && R.permis(i, s) && r.v && lie && autres.some(q => R.permis(q[0], -q[1]) && rues[q[0]].v && rues[q[0]].v !== r.v)) { const a = vers(min(retrait + 5, r.L / 2), s); limites.push({ i, s, v: r.v, signe: cote(a, r.l), vrai: true }); }

@@ -102,3 +102,4 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid 
 /* a photograph shown whole (the head of a king) */
 #image.entier { object-fit: contain; height: min(23vh, 190px); background: #efe6d2; }
 @media (max-width: 375px) { #choix.jours button { padding: 6px; font-size: 15.5px; } #choix.jours .picto { margin-right: 6px; } }
+[data-ecran="salle"] :is(#vue, #musique) { right: var(--d); } [data-ecran="salle"] #musique { top: calc(var(--h) + 134px); }
