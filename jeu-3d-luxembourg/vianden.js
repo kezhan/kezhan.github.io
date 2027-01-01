@@ -2,7 +2,7 @@
  * Le lieu en 3D : monde-vianden.js ; les calculs et les textes : secrets-vianden.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
 import { ouvrir, V } from './monde-vianden.js?v=3';
 import { surPlace } from './surplace.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=9';
+import { jouer } from '../joueurs/secrets3d.js?v=10';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;
 const DESSINS = { toit: '<path d="M4 30L24 6l20 24" fill="none" stroke="#1d2340" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 28v14h26V28" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/><path d="M34 6l3 4M41 13l3 4" stroke="#1d2340" stroke-width="3.500" stroke-linecap="round"/>', miroir: '<path d="M24 4v40" stroke="#1d2340" stroke-width="3" stroke-dasharray="5 4"/><path d="M18 10v28H5zM30 10v28h13z" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/>', dix: '<circle cx="24" cy="24" r="17" fill="none" stroke="#1d2340" stroke-width="2.500"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle cx="${(24 + 17 * Math.sin(i * Math.PI / 5)).toFixed(1)}" cy="${(24 - 17 * Math.cos(i * Math.PI / 5)).toFixed(1)}" r="3.600" fill="#1d2340"/>`).join('') };
 

@@ -57,6 +57,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K52](tickets/K52.md) School years in every game: nursery, then each primary year
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
 - [GR50](tickets/GR50.md) Open city: a home of one's own, a room, and what a flat really costs

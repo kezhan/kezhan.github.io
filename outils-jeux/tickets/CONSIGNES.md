@@ -17,6 +17,7 @@ Certains postes préparent leur travail dans un autre dépôt, puis le publient 
 - Une demande s'écrit d'abord dans DEMANDES, avec son ticket, puis se traite ; elle passe avant la liste.
 - Rester sobre en tokens : pas d'agents ni de sessions en plus sans demande.
 - Pas de « 4 ans » ni « 7 ans » à l'écran : des niveaux, du très simple au difficile, qui suivent l'enfant. Aucun badge, aucun progrès supprimé.
+- Dans chaque jeu, l'histoire d'abord : une entrée pour la maternelle (sans lire, sans nombre), puis le primaire, si possible année par année. Le collège et le lycée ne pressent pas. Le tableau : [K52](K52.md).
 - Rien n'est fermé : jamais « il faut d'abord ». On entre tout de suite, on pose les questions tout de suite.
 - Le jeu n’est jamais une contrainte (29 décembre) : il aide l’enfant à découvrir. Apprendre reste le plus important, mais caché dans de vrais lieux et de vraies choses, pas annoncé comme une leçon. Un programme ou un rappel est une invitation, réglée par le parent.
 - Les combats sont entre personnages, avec des questions. Les personnes ne changent pas de nom : elles gagnent des trésors ; les objets, eux, évoluent vers un but.

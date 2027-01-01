@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Pour l’histoire et le reste, adapter chaque fois au niveau : la maternelle, le primaire, et même chaque année du primaire ; le collège et le lycée ne pressent pas, à peine commencer (1er janvier 2027) | Commencé, l’histoire d’abord : [K52](K52.md) |
 | Le cahier de l’école : les gestes « un peu secs » deviennent parlants (un fil que l’on tire, de vrais casiers, un escalier ou une frise, un signe pour reprendre) ; et quatre dessins à nommer d’un coup d’œil : nez, canard, souris et rat, souris d’ordinateur (28 décembre) | Fait : tickets [GR24](FAIT.md) et [P14](FAIT.md) |
 | Le cahier de l’école : des pages mieux remplies et plus belles, sans texte inutile ; d’abord la vue d’ensemble de chaque classe et de chaque matière (les grandes familles, ce qui est su, ce qui vient), puis entrer ; montrer les liens entre deux lignes quand ils sont vrais (28 décembre) | Fait : [GR20](FAIT.md), la carte des familles et les ponts (`jeu-programme/familles.js`) |
 | Penser à tout : relever la liste officielle des matières, dire ce que le site couvre et ce qui manque, puis combler le premier manque par un jeu neuf (28 décembre) | Fait : [matieres.md](../matieres.md), « Le village qui décide » (`jeu-village`) pour l'enseignement moral et civique, et les tickets W2 à W8 |
