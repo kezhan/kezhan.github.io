@@ -1394,7 +1394,11 @@ Langues.textes('en', 'jeu-briques', Object.assign({
   "moitié": "half",
   "quart": "quarter",
   "huitième": "eighth",
-  "Le bout arrive à {n} plots.": "The end gets to {n} studs."
+  "Le bout arrive à {n} plots.": "The end gets to {n} studs.",
+  "hauteur, cm": "height, cm",
+  "{n}, {n2} et {n3} : {n4} briques.": "{n}, {n2} and {n3}: {n4} bricks.",
+  "{n}, {n2} et {n3} : {n4} briques. La première grande pyramide d’Égypte ressemblait à cela : six étages de pierre, à Saqqarah, il y a plus de 4 600 ans.": "{n}, {n2} and {n3}: {n4} bricks. The first great pyramid in Egypt looked like this: six storeys of stone, at Saqqara, more than 4,600 years ago.",
+  "Appelle un grand : c’est lui, le robot. Rouge et blanche : répète. Sur la rouge, autant de petites briques que de fois.": "Call a grown-up: they are the robot. Red and white: repeat. On the red one, put as many small bricks as the number of times."
 }, plus), {
   ignore: ['^<', '^(à droite|trouvées)">', 'aria-label=', 'role=', '^trop près de tomber$', '^(capteur|le carré revient|si… alors, le|les rangées montrées)'],
   avec: ['briques'],

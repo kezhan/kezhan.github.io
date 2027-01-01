@@ -989,7 +989,7 @@ Langues.textes('en', 'jeu-olympiades', {
   "par seconde": "per second",
   "Le ballon qui tourne": "The spinning ball",
   "Le ballon doit passer à côté du mur, puis revenir. Comment faire ?": "The ball has to go round the wall, then come back. How?",
-  "Au coup franc, le ballon contourne le mur et revient vers le but. Comment ?": "At a free kick, the ball goes round the wall and comes back towards the goal. How?",
+  "Au coup franc, le ballon contourne le mur et revient vers le but. Comment ?": "A free kick curves round the wall, then back to the goal. How?",
   "Le faire tourner sur lui-même": "Make it spin",
   "Le frapper plus fort": "Kick it harder",
   "Le faire tourner ! On le frappe un peu sur le côté. En tournant, il pousse l’air d’un côté, et l’air le pousse de l’autre.": "Make it spin! You kick it a little to one side. As it spins, it pushes the air one way, and the air pushes it the other.",
