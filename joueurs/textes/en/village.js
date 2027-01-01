@@ -22,6 +22,10 @@ Langues.textes('en', 'village', {
   "Couper le son": "Sound off",
   "Rester dehors": "Stay outside",
   "Continuer": "Carry on",
+  "Changer de vue": "Change the view",
+  "Vue libre : tourne autour de toi avec le doigt.": "Free view: turn around yourself with your finger.",
+  "Vue de dos : pousse vers le haut pour avancer, à gauche et à droite pour tourner.": "View from behind: push up to go forward, left and right to turn.",
+  "Par tes yeux : tu vois ce que voit ton personnage.": "Through your eyes: you see what your character sees.",
 
   /* the streets and the places */
   "la grande rue": "the high street",
