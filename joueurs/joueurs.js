@@ -553,8 +553,8 @@
   function pensee() { try { var o = JSON.parse(sessionStorage.getItem(PENSEE)); return o && o.n > 0 ? o : null; } catch (e) { return null; } }
   function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1, d: JEU })); } catch (e) { /* mémoire refusée */ } }
   function proposerPensee() {
-    var o = pensee(), j = actif(), s; if (!traduit('citations') || !o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
-    ['../jeu-origines/histoires.js', '../jeu-origines/portes.js', '../jeu-frise/liste-annees.js', 'briques.js', 'phrases.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 5) s.onload = function () { if (!document.querySelector('#cinema,#cinema-carte') && (window.EssaisBriques && EssaisBriques.proposer(j, o.d) || window.Citations && Citations.proposer(j, o.d))) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
+    var o = pensee(), j = actif(), s, cit = traduit('citations'); if (!cit && !traduit('briques') || !o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
+    (cit ? ['../jeu-origines/histoires.js', '../jeu-origines/portes.js', '../jeu-frise/liste-annees.js', 'briques.js', 'phrases.js', 'citations.js'] : ['briques.js']).forEach(function (f, i, l) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === l.length - 1) s.onload = function () { if (!document.querySelector('#cinema,#cinema-carte') && (window.EssaisBriques && EssaisBriques.proposer(j, o.d) || window.Citations && Citations.proposer(j, o.d))) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 

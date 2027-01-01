@@ -6,6 +6,7 @@ window.LANGUES = {
   },
   pages: {
     en: {
+      "ile-des-jeux/": ["ile","accueil","jeux","defis","briques"],
       "jeu-3d-abeilles/": ["jeu-3d-abeilles"],
       "jeu-3d-chantier/": ["jeu-3d-chantier"],
       "jeu-3d-chateau/": ["jeu-3d-chateau"],
@@ -131,12 +132,12 @@ window.LANGUES = {
       "jeu-ville/": ["jeu-ville","envies","jeux","accueil","rencontres","rues-ville","missions-ville"],
       "jeu-vivant/": ["jeu-vivant"],
       "jeu-zoom/": ["jeu-zoom","lieux-vrais","noms-cartes","jeux"],
-      "jeux/": ["accueil","jeux","defis"],
+      "jeux/": ["accueil","jeux","defis","briques"],
       "jeux/hors-ligne.html": ["hors-ligne"],
       "jeux/programme.html": ["programme","jeux","lignes-cp"],
       "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
-      "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"],
+      "joueurs/missions.html": ["page-missions","missions","jouets","defis","jeux"],
+      "joueurs/parents.html": ["page-parents","envies","jouets","missions","jeux","agenda"],
       "plan/": ["plan","village","jeux"],
       "village/": ["village","jeux"]
     }
@@ -146,6 +147,7 @@ window.LANGUES = {
       "accueil",
       "agenda",
       "autre",
+      "briques",
       "cabine",
       "calcul",
       "cartes",
@@ -155,6 +157,7 @@ window.LANGUES = {
       "ecriture",
       "envies",
       "hors-ligne",
+      "ile",
       "jeu-3d-abeilles",
       "jeu-3d-chantier",
       "jeu-3d-chateau",
@@ -277,6 +280,7 @@ window.LANGUES = {
       "jeu-vivant",
       "jeu-zoom",
       "jeux",
+      "jouets",
       "lieux-vrais",
       "lignes-cp",
       "missions",

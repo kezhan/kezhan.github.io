@@ -222,3 +222,7 @@ a.jeu span { display: block; padding: 4px 14px 14px; line-height: 1.3; }
 @media (min-width: 621px) and (orientation: portrait) { #vers-village { bottom: 172px; } #vers-plan { bottom: 240px; } }      /* standing tablet: above the hint, which is centred and wide */
 @media (max-width: 620px) and (orientation: portrait) { #vers-village { right: 50%; transform: translateX(50%); bottom: 196px; } }
 @media (orientation: landscape) and (max-height: 540px) { #vers-village { bottom: 72px; } }
+/* le drapeau de la langue : sous la barre du haut, à droite, quand elle est déjà pleine (téléphone, tablette debout) ; il s'efface devant l'étiquette d'un lieu */
+.barre .langue { align-self: center; box-shadow: 0 4px 0 rgba(29, 35, 64, .85); }
+@media (max-width: 900px) { .barre .langue { position: absolute; right: max(16px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 64px); } #scene.choisi .langue { display: none !important; } }
+@media (max-width: 700px) { .barre .langue { right: 10px; top: calc(max(12px, env(safe-area-inset-top)) + 124px); } }

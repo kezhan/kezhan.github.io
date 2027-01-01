@@ -217,6 +217,8 @@ async function amener(p, nom, l, h) {
   ok(await p.evaluate(() => document.activeElement.classList.contains('saut')), 'clavier : la première tabulation propose « Aller à la liste des jeux »');
   await p.keyboard.press('Enter'); await p.waitForTimeout(900);
   await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement.hasAttribute('data-defi')), 'clavier : de là, d\'abord le défi du jour');
+  await p.keyboard.press('Tab');
   const cible = await p.evaluate(() => document.activeElement.getAttribute('href'));
   ok(await p.evaluate(() => document.activeElement.classList.contains('jeu')), 'clavier : de là, on arrive sur le premier jeu (' + cible + ')');
   await Promise.all([p.waitForURL(u => !/ile-des-jeux/.test(u.toString()), { timeout: 30000 }), p.keyboard.press('Enter')]);
@@ -366,7 +368,9 @@ async function amener(p, nom, l, h) {
   await p.goto(URL); await p.waitForSelector('#liste-jeux a.jeu');
   ok(await p.evaluate(() => document.documentElement.classList.contains('sans-3d')) && !(await p.locator('#toile').isVisible()) && !(await p.locator('#chargement').isVisible()), 'WebGL refusé par le navigateur : la page est la liste (' + await p.locator('#liste-jeux a.jeu').count() + ' liens), pas d\'écran d\'attente bloqué');
   await p.keyboard.press('Tab');
-  ok(await p.evaluate(() => document.activeElement.classList.contains('jeu')), 'sans 3D, la première tabulation tombe sur le premier jeu');
+  ok(await p.evaluate(() => document.activeElement.hasAttribute('data-defi')), 'sans 3D, la première tabulation tombe sur le défi du jour');
+  await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement.classList.contains('jeu')), 'sans 3D, la suivante tombe sur le premier jeu');
   ok(p.erreurs.filter(x => !/THREE\.WebGLRenderer|WebGL context/.test(x)).length === 0, 'aucune erreur de la page (hors message de three.js)');
   await p.context().close();
 
