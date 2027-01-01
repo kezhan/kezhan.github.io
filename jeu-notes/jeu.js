@@ -47,13 +47,14 @@
   var A = null, prise = null;      // A : l'activité ouverte
   function quitter() { tour++; O.fermer(); S.taire(); S.silence(); imiter.n = (imiter.n || 0) + 1; imiter.va = false; A = null; prise = null; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; $('#jauge').hidden = true; }
   function apres(ms, f) { var ici = tour; setTimeout(function () { if (ici === tour) f(); }, VITE ? Math.min(ms, 25) : ms); }
-  function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
+  function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'c-bouton gros ' + (/\bun\b/.test(cl || '') ? '' : 'second ') + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
   function vider() { var z = $('#outils'); z.innerHTML = ''; z.className = ''; return z; }
   function rang(l, cl) { var d = document.createElement('div'); d.className = 'rang ' + (cl || ''); l.forEach(function (b) { if (b) d.appendChild(b); }); return d; }
   function peindre(s, vb) { $('#scene').innerHTML = '<svg viewBox="' + (vb || '0 0 360 240') + '" role="group" aria-label="' + (A ? TITRES[A.id] || A.titre : '') + '">' + s + '</svg>'; }
   function points(k, n) { var z = $('#points'), i, s = ''; for (i = 0; i < n; i++) s += '<i class="' + (i < k ? 'fait' : i === k ? 'ici' : '') + '"></i>'; z.innerHTML = s; if (n) z.setAttribute('aria-label', 'Étape ' + Math.min(k + 1, n) + ' sur ' + n); else z.removeAttribute('aria-label'); }
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'arts');      // the common style: letters, sizes and paper follow the age
   function entrer(id, ton) {
-    quitter(); A = { id: id, titre: TITRES[id] || 'L’oreille du jeu' }; document.body.className = 'e-atelier a-' + id; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', ton || D.TONS[id] || '#35b593'); $('#accueil').hidden = true; $('#atelier').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(A.titre); vider(); $('#scene').innerHTML = ''; points(0, 0);
+    quitter(); A = { id: id, titre: TITRES[id] || 'L’oreille du jeu' }; document.body.className = 'cahier e-atelier a-' + id; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', ton || D.TONS[id] || '#35b593'); $('#accueil').hidden = true; $('#atelier').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(A.titre); vider(); $('#scene').innerHTML = ''; points(0, 0);
     history.replaceState(null, '', '#' + id); scrollTo(0, 0);
   }
   // des réponses mélangées, la bonne d'abord dans la liste ; fixe : l'ordre écrit
@@ -65,8 +66,8 @@
   function carte(id, ici, plus) { return '<button type="button" class="carte' + (ici === id ? ' ici' : '') + '" data-va="' + id + '" style="--ton:' + (D.TONS[id] || '#35b593') + '">' + D.vue(id) + '<b>' + insec(TITRES[id]) + '</b>' + (plus ? '<small>' + insec(plus) + '</small>' : '') + etoile(id === 'oreille' ? 'oreille4' : id === 'ecoute' ? 'piano' : id) + '</button>'; }
   function accueil() {
     quitter(); var f = memo.faits, l = ['carte', 'corde', 'bouteille', 'paille', 'regle'].concat(grand() ? ['verre'] : [], ['melange', 'oreille', 'ecoute', 'histoires']), ici = l.filter(function (i) { return i === 'oreille' ? !f.oreille4 : i === 'ecoute' ? !f.piano : !f[i] && !carnet[i]; })[0];
-    document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#atelier').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La note en vrai'; points(0, 0); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    $('#accueil').innerHTML = '<div class="essai"><div class="touches">' + D.piano({ de: 60, a: 60 + octave(), bouton: true }) + '</div><p class="lecture"><b>do</b> <span>262 fois par seconde</span></p><button type="button" class="gros un porte' + (ici === 'carte' ? ' ici' : '') + '" data-va="carte">' + insec('La grande échelle des notes') + etoile('carte') + '</button></div>'
+    document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#atelier').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La note en vrai'; points(0, 0); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    $('#accueil').innerHTML = '<div class="essai"><div class="touches">' + D.piano({ de: 60, a: 60 + octave(), bouton: true }) + '</div><p class="lecture"><b>do</b> <span>262 fois par seconde</span></p><button type="button" class="c-bouton gros un porte' + (ici === 'carte' ? ' ici' : '') + '" data-va="carte">' + insec('La grande échelle des notes') + etoile('carte') + '</button></div>'
       + '<div class="partie"><h2>Au labo, pour de vrai</h2><div class="cartes">' + RC.map(function (x) { return carte(x.id, ici, x.duree + ' min' + (x.id === 'verre' ? ', avec un grand' : '')); }).join('') + '</div></div><div class="partie"><h2>À l’oreille</h2><div class="cartes">' + ['melange', 'oreille', 'ecoute', 'histoires'].map(function (i) { return carte(i, ici); }).join('') + '</div></div>';
     qsa('#accueil [data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; });
     clavier($('.touches'), function (m) { jouer(m); $('.lecture').innerHTML = '<b>' + N.nom(m) + '</b> <span>' + N.ecrire(N.hz(m), 0) + ' fois par seconde</span>'; dernier = N.nom(m) + ' : ' + N.ecrire(N.hz(m), 0) + ' fois par seconde.'; S.dire(dernier); });
@@ -265,7 +266,7 @@
       var h = H[i], verrou = false; A.i = i; $('#titre').textContent = insec(h.titre); peindre(D.histoire(h.id)); points(i, 4); clavier($('#scene'), function (m) { if (h.id === 'ut') jouer(m); }); var z = vider(), s = bouton('Et alors ?', 'un', question); s.id = 'alors'; z.appendChild(rang([s, h.id === 'ut' ? bouton('Écouter les six notes', 'cloche', function () { S.suite([60, 62, 64, 65, 67, 69].map(function (m, n) { return [corde(N.hz(m)), n * 0.34]; }), 0.6); }) : null, h.lien ? lien(h.lien) : null])); dit(texte(h.dit));
       function question() { var o = reponses(h.choix, false, function (n, b) { if (verrou) return; if (n) { b.classList.add('faux'); b.disabled = true; return dit(h.non, 'ecoute'); } verrou = true; b.classList.add('bon'); vus[h.id] = 1; bravo(); apres(900, function () { if (i < 3) return montrer(i + 1); points(4, 4); reussi('histoires'); feuille({ titre: 'Tu connais leurs secrets !', idee: 'Les noms des notes et le la à 440 sont des idées de gens. Les vibrations, elles, sont dans la nature.', loin: H[0].dit[1], liens: [['../jeu-son/#diapason', 'Le la a voyagé'], ['../jeu-musee/', 'D’autres vieilles choses']], suiteNom: 'Accueil', va: accueil }); }); }); dit(h.q + auChoix(o), 'ecoute'); }
     })(i || 0);
-    function lien(l) { var a = document.createElement('a'); a.className = 'gros'; a.href = l[0]; a.textContent = l[1]; return a; }
+    function lien(l) { var a = document.createElement('a'); a.className = 'c-bouton second gros'; a.href = l[0]; a.textContent = l[1]; return a; }
   }
 
   /* ---------- les gestes, les départs ---------- */

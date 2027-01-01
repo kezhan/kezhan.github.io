@@ -28,12 +28,13 @@
   var M = null;      // la mission en cours
   function nb(id) { return etoiles[id] || 0; }
   function suivante(id) { var l = D.MISSIONS, i = l.findIndex(function (m) { return m.id === id; }), k; for (k = 1; k <= l.length; k++) if (!nb(l[(i + k) % l.length].id)) return l[(i + k) % l.length]; return l[(i + 1) % l.length]; }
-  function ecran(nom, titre) { arreter(); document.body.className = 'e-' + nom; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = titre || ''; page.scrollTop = 0; } L.ecran = ecran;
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and paper follow the age
+  function ecran(nom, titre) { arreter(); document.body.className = 'cahier e-' + nom; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = titre || ''; page.scrollTop = 0; } L.ecran = ecran;
   function rang(n) { return '<span class="rang-et">' + [1, 2, 3].map(function (i) { return I.etoile(i <= n); }).join('') + '</span>'; }
   function carte(id, nom, n, cl) { return '<button type="button" class="carte ' + (cl || '') + '" data-m="' + id + '"><span class="im">' + I.mission(id) + '</span><b>' + L.insec(nom) + '</b>' + (n === null ? '' : rang(n)) + '</button>'; }
   function accueil() {
     ecran('accueil'); M = null; var p = suivante(J.ou && nb(J.ou) ? J.ou : D.MISSIONS[D.MISSIONS.length - 1].id);
-    page.innerHTML = '<div class="tete"><div class="vitrine"><canvas id="toile" aria-hidden="true"></canvas></div><div class="mots"><h1>Le labo des cristaux</h1>' + parle() + '<button type="button" class="gros un" id="partir">' + I.trait('suite') + '<span>' + L.insec(p.nom) + '</span></button></div></div>'
+    page.innerHTML = '<div class="tete"><div class="vitrine"><canvas id="toile" aria-hidden="true"></canvas></div><div class="mots"><h1>Le labo des cristaux</h1>' + parle() + '<button type="button" class="c-bouton gros un" id="partir">' + I.trait('suite') + '<span>' + L.insec(p.nom) + '</span></button></div></div>'
       + '<div class="outils">' + carte('libre', 'Mon verre à moi', null, 'outil') + carte('carnet', 'Mon carnet', null, 'outil') + carte('vrai', 'En vrai', null, 'outil') + '</div>'
       + D.CHAPITRES.map(function (c) { return '<section><h2>' + c[1] + '</h2><div class="cartes">' + D.MISSIONS.filter(function (m) { return m.ch === c[0]; }).map(function (m) { return carte(m.id, m.nom, nb(m.id), m === p ? 'ici' : ''); }).join('') + '</div></section>'; }).join('')
       + '<nav class="aussi" aria-label="D’autres jeux"><a href="../jeu-matiere/">Fais fondre et mélange : le labo des petits savants</a><a href="../jeu-flocons/">Plie et découpe : la fabrique de flocons</a></nav>'
@@ -66,7 +67,7 @@
     })(0);
   }
   function actions(h) { $('#actions').innerHTML = h; }
-  function gros(id, texte, cl, trait) { return '<button type="button" class="gros ' + (cl || '') + '" id="' + id + '">' + (trait ? I.trait(trait) : '') + '<span>' + L.insec(texte) + '</span></button>'; }
+  function gros(id, texte, cl, trait) { return '<button type="button" class="c-bouton gros ' + (cl === 'un' ? '' : 'second ') + (cl || '') + '" id="' + id + '">' + (trait ? I.trait(trait) : '') + '<span>' + L.insec(texte) + '</span></button>'; }
 
   /* ---------- la fin d'une mission ---------- */
   function fin(n, texte, encore) {

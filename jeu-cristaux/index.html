@@ -9,9 +9,10 @@
 <meta name="theme-color" content="#141a4a">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body class="e-accueil">
+<body class="cahier e-accueil">
 <div id="decor" aria-hidden="true"></div>
 <header>
   <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
@@ -21,12 +22,13 @@
   <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
 </header>
 <main id="page"></main>
+<script src="../cahier/cahier.js"></script>
 <script src="simulation.js"></script>
 <script src="donnees.js"></script>
 <script src="vue.js"></script>
 <script src="son.js"></script>
 <script src="images.js"></script>
-<script src="carnet.js"></script>
-<script src="jeu.js"></script>
+<script src="carnet.js?v=2"></script>
+<script src="jeu.js?v=2"></script>
 </body>
 </html>
