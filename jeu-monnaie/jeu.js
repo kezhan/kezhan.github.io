@@ -6,7 +6,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
   var CLE = 'jeu-monnaie';
-  // l'âge exact du joueur, quand il y en a un : son cran choisit le départ, l'aide des tout-petits et l'ouverture du grand marché
+  // l'âge exact du joueur, quand il y en a un : son cran choisit la marche de départ et l'aide des tout-petits
   var JR = window.Joueurs;
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
@@ -15,7 +15,7 @@
   var mem = { son: true, fait: { 4: [], 7: [] } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && lu.fait) { mem.son = lu.son !== false; [4, 7].forEach(function (a) { if (Array.isArray(lu.fait[a])) mem.fait[a] = lu.fait[a].slice(0, 20).map(Boolean); }); }
+    if (lu && lu.fait) { mem.son = lu.son !== false; [4, 7].forEach(function (a) { if (Array.isArray(lu.fait[a])) mem.fait[a] = lu.fait[a].slice(0, 10 + M.GRANDS.length).map(Boolean); }); }
   } catch (e) { /* navigation privée : on joue sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
   var TOUT_OUVERT = /[?&]tout\b/.test(location.search);
@@ -102,7 +102,7 @@
 
   /* ───────────── écrans ───────────── */
   // dette : le nombre de réussites à faire avant de regagner des étoiles, après des erreurs (on ne gagne pas en tapant au hasard)
-  var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, dette: 0, fautif: false, occupe: false, dernier: '', nb: 0, avance: 0, loin: false };   // nb : exercices de l'étape ; avance : étapes ouvertes d'avance ; loin : on regarde le grand marché
+  var etat = { ecran: 'accueil', age: 4, k: 0, i: 0, ex: null, dette: 0, fautif: false, occupe: false, dernier: '', nb: 0, avance: 0, m: 0, voulue: -1 };   // nb : exercices de l'étape ; avance : étapes ouvertes d'avance ; m : la marche (★ puis 1 à 5) ; voulue : celle que l'enfant a choisie
   var DETTE_MAX = { 4: 2, 7: 3 };   // jamais plus : un enfant qui s'est trompé souvent doit voir l'étoile de près
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
@@ -110,7 +110,7 @@
   function montrer(ecran) {
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $('#' + id).hidden = id !== ecran; });
-    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && etat.age === 4);
+    $('#maison').hidden = ecran === 'accueil'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && dite());
     $('#maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux étapes' : 'Revenir à l’accueil');
   }
   function icone(nom) {
@@ -119,32 +119,32 @@
     if (nom === 'tirelire') return D.tirelire();
     return D.objet(nom);
   }
-  function dixFaites(age, debut) { for (var k = debut; k < debut + 10; k++) if (!mem.fait[age][M.memo(age, k)]) return false; return true; }
-  // le grand marché (étapes 11 à 20) : pour un joueur de neuf ans et plus, ou qui y est déjà allé, ou qui a fini les dix premières étapes
-  function grandMarche(age) { return +age === 7 && !!joueur() && (cran() >= 8.8 || mem.fait[7].slice(10).some(Boolean) || dixFaites(7, 0)); }
-  function combienEtapes(age) { return grandMarche(age) ? 20 : 10; }
-  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
-  function versCarte(age, page) {      // page : true pour le grand marché, false pour les premières étapes ; sinon, celle de la prochaine étape
+  // les six marches (M.MARCHES) : ★ sans lecture, puis une par année d'école. Toutes sont ouvertes : on commence où le joueur en est, et il va plus haut ou plus bas quand il veut.
+  function dite() { return etat.m < 3; }      // jusqu'à la marche 2, tout est dit à voix haute
+  function finie(m) { var a = M.ageDe(m); return M.MARCHES[m].every(function (k) { return mem.fait[a][M.memo(a, k)]; }); }
+  function versMarche(age) {      // en entrant par une porte : la marche choisie tout à l'heure, sinon celle du joueur
+    var v = etat.voulue; versCarte(v >= 0 && M.ageDe(v) === age && !finie(v) ? v : M.marche0(age, cran(), finie));
+  }
+  function nomMarche(m) { return m ? 'Marche ' + m : 'Première marche'; }
+  function versCarte(m) {
     toutArreter();
-    etat.age = age; document.body.dataset.age = age;
-    var n = combienEtapes(age), k, prochain = -1, h = '', debut;
-    etat.avance = joueur() ? JR.avance(M.DES[age].slice(0, n)) : 0;
-    for (k = 0; k < n; k++) if (!mem.fait[age][M.memo(age, k)] && ouvert(age, k) && (prochain < 0 || prochain < etat.avance && k >= etat.avance)) prochain = k;
-    etat.loin = n > 10 && (page === undefined ? (prochain < 0 ? etat.k : prochain) >= 10 : !!page); debut = etat.loin ? 10 : 0;
-    var faits = mem.fait[age].slice(debut, debut + 10).filter(Boolean).length;
-    $('#carteTitre').innerHTML = age === 4 ? 'Choisis une étape' : (etat.loin ? 'Le grand marché' : 'Choisis une étape') + ' <small>' + faits + ' sur 10</small>';
-    $('#autrePage').hidden = n < 20; $('#autrePage').textContent = etat.loin ? 'Premières étapes' : 'Le grand marché';
-    for (k = debut; k < debut + 10; k++) {
-      var e = M.etape(age, k), fait = !!mem.fait[age][M.memo(age, k)], ok = ouvert(age, k), ici = k === prochain;
-      h += '<li><button type="button" class="etape' + (fait ? ' fait' : '') + (ici ? ' ici' : '') + (ok ? '' : ' ferme') + '" data-k="' + k + '"' + (ok ? '' : ' aria-disabled="true"') +
-        ' aria-label="Étape ' + (k + 1) + '\u00a0: ' + e.titre + (fait ? ', réussie' : ok ? '' : ', fermée') + '" style="--i:' + (k - debut) + '">' +
-        '<span class="no">' + (k + 1) + '</span><span class="ico">' + icone(e.icone) + '</span><span class="nom">' + e.titre + '</span>' +
-        '<span class="etat">' + (fait ? D.etoile : ok ? '' : D.cadenas) + '</span></button></li>';
-    }
-    $('#etapes').innerHTML = h;
+    var age = M.ageDe(m), l = M.MARCHES[m], prochain = -1, h = '', faits = 0;
+    etat.m = m; etat.age = age; document.body.dataset.age = age;
+    etat.avance = !m && joueur() ? JR.avance(M.DES[4]) : 0;
+    l.forEach(function (k, i) { var f = mem.fait[age][M.memo(age, k)]; if (f) faits++; else if (prochain < 0 || prochain < etat.avance && i >= etat.avance) prochain = i; });
+    $('#carteTitre').innerHTML = 'Choisis une étape' + (m ? ' <small>' + faits + ' sur ' + l.length + '</small>' : '');
+    $('#marches').innerHTML = M.MARCHES.map(function (_, x) {
+      var f = finie(x); return '<button type="button" class="marche' + (f ? ' faite' : '') + (x === m ? ' ici' : '') + '" data-m="' + x + '" aria-pressed="' + (x === m) + '" aria-label="' + nomMarche(x) + (f ? ', réussie' : '') + '">' + (x || '★') + '</button>';
+    }).join('');
+    l.forEach(function (k, i) {
+      var e = M.etape(age, k), fait = !!mem.fait[age][M.memo(age, k)];
+      h += '<li><button type="button" class="etape' + (fait ? ' fait' : '') + (i === prochain ? ' ici' : '') + '" data-k="' + k + '" aria-label="Étape ' + (i + 1) + '\u00a0: ' + e.titre + (fait ? ', réussie' : '') + '" style="--i:' + i + '">' +
+        '<span class="no">' + (i + 1) + '</span><span class="ico">' + icone(e.icone) + '</span><span class="nom">' + e.titre + '</span><span class="etat">' + (fait ? D.etoile : '') + '</span></button></li>';
+    });
+    $('#etapes').innerHTML = h; $('#etapes').dataset.n = l.length;
     montrer('carte');
     var la = $('#etapes .ici'); if (la && la.scrollIntoView) la.scrollIntoView({ block: 'nearest' });
-    if (age === 4) dire(prochain < 0 ? 'Tout est réussi ! Choisis une étape pour rejouer.' : 'Touche l’étape entourée de jaune.');
+    if (dite()) dire(prochain < 0 ? 'Tout est réussi ! Choisis une étape pour rejouer.' : 'Touche l’étape entourée de jaune.');
   }
   function ouvrirEtape(k) {
     toutArreter();
@@ -189,6 +189,10 @@
     plus: function (ex) {
       return [comptoir(''), '<div class="cartes">' + ex.paniers.map(function (n, i) { return '<button type="button" class="carte panier" data-i="' + i + '" aria-label="Panier ' + (i + 1) + '"><span class="cagette n' + n + '">' + plusieurs(ex.objet, n) + '</span></button>'; }).join('') + '</div>'];
     },
+    bourses: function (ex) {
+      return [comptoir(''), '<div class="cartes bourses">' + ex.bourses.map(function (t, i) { return '<button type="button" class="carte" data-i="' + i + '" aria-label="Bourse ' + (i + 1) + '\u00a0: ' + t.map(M.nomDe).join(', ') + '"><span class="contenu">' + t.map(function (v) { return D.sou(v); }).join('') + '</span></button>'; }).join('') + '</div>'];
+    },
+    apeupres: function (ex) { return [RENDU.calcul(ex)[0], '<div class="cartes mots">' + ex.prix.map(function (p, i) { return '<button type="button" class="carte" data-i="' + i + '"><b>' + M.fmt(p) + '</b></button>'; }).join('') + '</div>']; },
     touche: function (ex) {
       return [comptoir(''), '<div class="cartes sous">' + ex.valeurs.map(function (v, i) { return '<button type="button" class="carte" data-i="' + i + '" aria-label="' + M.nomDe(v) + '">' + D.sou(v) + '</button>'; }).join('') + '</div>'];
     },
@@ -294,7 +298,7 @@
     j.classList.remove('entre'); void j.offsetWidth; j.classList.add('entre');
     $$('#etoiles li').forEach(function (li, i) { li.classList.toggle('pleine', i < etat.i); li.classList.toggle('ici', i === etat.i); });
     dernierDit = ex.dit || ex.consigne;
-    if (etat.age === 4) dire(dernierDit);
+    if (dite()) dire(dernierDit);
   }
 
   /* ───────────── répondre ───────────── */
@@ -318,8 +322,8 @@
       var li = $$('#etoiles li')[etat.i - 1]; if (li) { li.classList.remove('ici'); li.classList.add('pleine', 'pop'); }
     }
     var m = $('#mot'); m.innerHTML = mot; m.hidden = false;
-    if (etat.age === 4) dire(mot, true);
-    plusTard(etat.i >= nb ? finEtape : poser, long ? 2900 : etat.age === 4 ? 1800 : 1900);
+    if (dite()) dire(mot, true);
+    plusTard(etat.i >= nb ? finEtape : poser, long ? 2900 : etat.age === 4 ? 1800 : dite() ? 2600 : 1900);
   }
   function rate(rep, el) {
     var ex = etat.ex, e = M.explique(ex, rep, ex.rates = (ex.rates || 0) + 1), reste = ex.mode === 'monnaie' || ex.mode === 'tri';
@@ -340,12 +344,13 @@
     var parole = e.dit || e.lignes.join(' ');
     if (ex.t === 'compte') parole = compter($$('#scene .cagette .o'), M.OBJETS[ex.objet].des);
     if (ex.t === 'un') montrerUn();
+    if (ex.t === 'bourses') $$('#reponse .carte').forEach(function (p, i) { p.insertAdjacentHTML('beforeend', '<b class="combien">' + M.fmt(ex.prix[i]) + '</b>'); });
     if (ex.t === 'plus') { $$('#reponse .panier').forEach(function (p, i) { p.insertAdjacentHTML('beforeend', '<b class="combien">' + ex.paniers[i] + '</b>'); }); }
     if (ex.t === 'tri') { var bo = $('#reponse .boite.' + rep.piece.cat); if (bo) bo.classList.add('montre'); }
     $('#aideTexte').innerHTML = e.lignes.map(function (l) { return '<p>' + l + '</p>'; }).join('');
     $('#aide').dataset.reste = reste ? '1' : '';
     $('#aide').hidden = false;
-    if (etat.age === 4) dire(parole, true);
+    if (dite()) dire(parole, true);
   }
   // compter à voix haute en montrant chaque objet
   function compter(els, mot) {
@@ -362,7 +367,7 @@
     var reste = $('#aide').dataset.reste === '1';
     $('#aide').hidden = true; marcel('');
     $$('.montre').forEach(function (x) { x.classList.remove('montre'); });
-    if (reste) { etat.occupe = false; if (etat.age === 4 && window.speechSynthesis) speechSynthesis.cancel(); } else poser();
+    if (reste) { etat.occupe = false; if (dite() && window.speechSynthesis) speechSynthesis.cancel(); } else poser();
   }
 
   var gele = 0;
@@ -436,20 +441,22 @@
 
   /* ───────────── fin d'étape : une étoile, un paquet de cartes ───────────── */
   function finEtape() {
-    var age = etat.age, k = etat.k, ici = M.memo(age, k), e = M.etape(age, k), adresse = '', debut = k < 10 ? 0 : 10, avant = dixFaites(age, debut);
+    var age = etat.age, k = etat.k, ici = M.memo(age, k), e = M.etape(age, k), adresse = '', l = M.MARCHES[etat.m], rang = l.indexOf(k), avant = finie(etat.m);
     mem.fait[age][ici] = true; noter();
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(String(age), 'monnaie-' + age + '-etape-' + (ici + 1)) || ''; } catch (err) { adresse = ''; }
-    var fini = dixFaites(age, debut), dernier = k === combienEtapes(age) - 1;
+    var fini = finie(etat.m), reste = l.filter(function (x) { return !mem.fait[age][M.memo(age, x)]; }), suite = rang < l.length - 1 ? l[rang + 1] : reste.length ? reste[0] : -1;
+    // la marche est finie : on propose la suivante ; après la dernière, on rejoue
+    var monte = suite < 0 && etat.m < 5, dernier = suite < 0 && !monte;
     $('#bravoDessin').innerHTML = D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(20) + '</i><i>' + D.sou(200) + '</i>';
-    $('#bravoSur').textContent = M.typo(fini && !avant ? 'Les dix étapes sont réussies !' : 'Étape ' + (k + 1) + ' réussie !');
+    $('#bravoSur').textContent = M.typo(fini && !avant ? 'Toutes les étapes sont réussies !' : 'Étape ' + (rang + 1) + ' réussie !');
     $('#bravoTitre').textContent = M.typo(fini && !avant ? 'Bravo, tu sais tenir l’épicerie !' : e.titre);
     $('#bravoRetiens').textContent = e.retiens;
     $('#bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : 'Une étoile de plus dans ta tirelire.';
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
-    var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : 'Étape suivante'; s.dataset.k = dernier ? k : k + 1;
+    var s = $('#suite'); s.textContent = dernier ? 'Rejouer cette étape' : monte ? 'Un cran plus loin' : 'Étape suivante'; s.dataset.k = suite < 0 ? k : suite; s.dataset.m = monte ? etat.m + 1 : '';
     $('#bravo').hidden = false;
     son.fanfare(); fete.pluie(fini && !avant ? 70 : 36);
-    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (age === 4 && !dernier ? ' Touche le gros bouton pour continuer.' : ''), true);
+    dire('Bravo ! Étape réussie. ' + e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dite() && !dernier ? ' Touche le gros bouton pour continuer.' : ''), true);
     s.focus();
   }
 
@@ -459,11 +466,10 @@
     toutArreter(); montrer('accueil');
   }
   $('#heros').innerHTML = D.devanture() + '<div class="h-marcel">' + D.marchand() + '</div><div class="h-tirelire">' + D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(50) + '</i><i>' + D.sou(200) + '</i></div>';
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); versCarte(+b.dataset.age); carteDes = Date.now() + 350; }); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); versMarche(+b.dataset.age); carteDes = Date.now() + 350; }); });
   var carteDes = 0;      // un double toucher sur l'âge ne doit pas entrer dans l'étape qui apparaît dessous
   $('#etapes').addEventListener('click', function (ev) {
     var b = ev.target.closest('.etape'); if (!b || Date.now() < carteDes) return;
-    if (b.classList.contains('ferme')) { secoue(b); if (etat.age === 4) dire('Finis d’abord l’étape d’avant.'); return; }
     son.clic(); ouvrirEtape(+b.dataset.k);
   });
   $('#jeu').addEventListener('click', clicReponse);
@@ -473,12 +479,12 @@
     if (/^\d$/.test(ev.key)) taper(ev.key); else if (ev.key === ',' || ev.key === '.') taper(','); else if (ev.key === 'Backspace') taper('x'); else if (ev.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') taper('ok');
   });
   $('#compris').addEventListener('click', function () { son.clic(); fermerAide(); });
-  $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu') versCarte(etat.age); else accueil(); });
+  $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu') versCarte(etat.m); else accueil(); });
   $('#redire').addEventListener('click', function () { if (!mem.son) { mem.son = true; noter(); majSon(); } dire(dernierDit); });
   $('#son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son && window.speechSynthesis) speechSynthesis.cancel(); else son.clic(); });
-  $('#suite').addEventListener('click', function () { son.clic(); ouvrirEtape(+this.dataset.k); });
-  $('#autrePage').addEventListener('click', function () { son.clic(); versCarte(etat.age, !etat.loin); });
-  $('#versCarte').addEventListener('click', function () { son.clic(); versCarte(etat.age); });
+  $('#suite').addEventListener('click', function () { son.clic(); if (this.dataset.m) { etat.voulue = +this.dataset.m; versCarte(etat.voulue); carteDes = Date.now() + 350; } else ouvrirEtape(+this.dataset.k); });
+  $('#marches').addEventListener('click', function (ev) { var b = ev.target.closest('.marche'); if (!b || Date.now() < carteDes) return; son.clic(); etat.voulue = +b.dataset.m; versCarte(etat.voulue); });
+  $('#versCarte').addEventListener('click', function () { son.clic(); versCarte(etat.m); });
   window.addEventListener('resize', fete.taille);
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   // onglet caché ou tablette en veille : plus de pluie, plus de voix, plus de clin d'œil
@@ -494,5 +500,5 @@
   majSon(); montrer('accueil');
 
   // pour les essais automatiques : l'exercice affiché et l'état de la partie
-  window.JeuMonnaie = { exercice: function () { return etat.ex; }, etat: function () { return { ecran: etat.ecran, age: etat.age, etape: etat.k, etoiles: etat.i, nb: etat.nb, occupe: etat.occupe, dette: etat.dette, file: file ? file.slice() : null }; } };
+  window.JeuMonnaie = { exercice: function () { return etat.ex; }, etat: function () { return { ecran: etat.ecran, age: etat.age, marche: etat.m, etape: etat.k, etoiles: etat.i, nb: etat.nb, occupe: etat.occupe, dette: etat.dette, file: file ? file.slice() : null }; } };
 })();

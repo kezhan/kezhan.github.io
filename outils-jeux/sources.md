@@ -4606,3 +4606,17 @@ Ce que chaque étape demande vient des lignes de `jeu-programme/programmes/fr-{c
 - 1 (CP) : compléments à 7, 8 et 10, dizaines et unités, suite des nombres jusqu’à 100, sommes et différences jusqu’à 20, paquets égaux. 2 (CE1) : centaines, sommes de deux chiffres, tables de 2, 3, 4, 5 et 10. 3 (CE2) : tables de 6 à 9, partages justes, sommes jusqu’à 500, minutes qui passent l’heure. 4 (CM1) : fois un nombre de deux chiffres, dixièmes, problèmes à deux calculs, restes, même vitesse pendant plusieurs heures. 5 (CM2) : centièmes, décimal fois entier, fraction d’un nombre, prix par l’unité, longues durées.
 - À relire : « Pour cent » et « À toute vitesse » (étape 5, une demi-heure) sont peut-être un peu plus loin que le CM2, selon les lignes du dépôt.
 - Inventé pour le jeu : les poids des wagons, les vitesses, les prix des billets, le nombre des voyageurs.
+
+## `jeu-monnaie`, six étapes (K52, 1er janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| 1, CP | reconnaître les euros, comparer deux bourses, compter, payer juste, deux achats, ce qui reste ou manque | `cp/lexmonnaie`, `deuxbourses`, `bourse`, `payer`, `rendre` |
+| 2, CE1 | les centimes, plusieurs façons, sommes et différences, rendre la monnaie, comparer des prix | `ce1/centimes`, `payer`, `achats`, `rendre`, `virgule` |
+| 3, CE2 | prix à virgule, additions et soustractions de prix, tables, deux calculs | `ce2/addeuro`, `souseuro`, `tablesx`, `pb3`, `pb5` |
+| 4, CM1 | jusqu’à l’euro juste, ordre de grandeur, ticket de caisse, plusieurs articles, budget, deux ou trois fois plus | `cm1/compun`, `arrondi`, `deciadd`, `decisous`, `prix`, `proportion`, à relire |
+| 5, CM2 | prix au kilo, meilleur lot, passer par un seul, partager une somme, soldes, comptes d’un marchand | `cm2/prix`, `prop`, `divdeci`, `pb1`, `reduction`, à relire |
+
+- Notre choix, à relire : multiplier un prix par un petit nombre est dès la marche 4, en séparant euros et centimes ; la multiplication posée d’un décimal est au CM2 (`cm2/decientier`). Les soldes sont « sans doute plus loin que le CM2 », dit la ligne du dépôt ; ils sont à la fin de la marche 5.
+- Inventé : tous les prix (tirés au hasard dans une gamme vraisemblable par article) et Marcel.
