@@ -98,3 +98,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid 
 #planSource { position: absolute; z-index: 1; right: 6px; bottom: 4px; margin: 0; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(255,248,236,.8); } #planSource a { color: inherit; } #choix.dits em { margin-left: .6em; font-style: normal; color: #7a5a14; }
 .picto { flex: none; width: 30px; height: 30px; margin-right: 10px; vertical-align: middle; stroke: #1d2340; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #choix.jours button, #choix.dits button { display: flex; align-items: center; } #choix.jours button { text-align: left; } #choix .lu { background: #ffe9b0; } #agir .picto { margin-left: -6px; }
 #choix.habits .picto { margin: 0 auto 2px; justify-self: center; display: block; } #planAussi .picto { width: 26px; height: 26px; margin-right: 8px; }
+/* a photograph shown whole (the head of a king) */
+#image.entier { object-fit: contain; height: min(34vh, 260px); background: #efe6d2; }
