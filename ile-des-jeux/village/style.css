@@ -32,9 +32,19 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 
 #bas { position: fixed; z-index: 4; left: var(--m); right: var(--m); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: end; gap: 10px; pointer-events: none; }
 #bas > * { pointer-events: auto; min-height: 56px; }
+/* the stick and the view button, as in the open city */
+#manche { position: fixed; z-index: 4; left: calc(var(--m) + 6px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); width: 132px; height: 132px; border-radius: 50%; background: rgba(255,248,236,.38); border: 3px solid rgba(29,35,64,.45); touch-action: none; }
+#manche i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: var(--creme); border: 3px solid var(--encre); pointer-events: none; }
+#vue { position: fixed; z-index: 4; right: var(--m); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); width: 56px; height: 56px; }
+#vue svg { width: 36px; height: 36px; stroke: none; }
+#vue[data-v="0"] :is(.v1, .v2), #vue[data-v="1"] :is(.v0, .v2), #vue[data-v="2"] :is(.v0, .v1) { display: none; }
+@media (min-width: 700px) { #manche { width: 150px; height: 150px; } }
+@media (max-height: 520px) { #manche { width: 112px; height: 112px; } }
+@media (max-width: 480px) { #manche { width: 118px; height: 118px; } }
 #pain { background: var(--or); }
 #pain svg { width: 32px; height: 32px; }
 #pain .mie { fill: #e5a04c; }
+#auto { background: #fff; white-space: nowrap; } #auto svg { width: 32px; height: 32px; } #auto .mie { fill: #f6efe0; } #auto circle { fill: var(--encre); } #auto[aria-pressed="true"] { background: var(--or); }
 #plan { margin-left: auto; }
 #entrer { background: #fff; }
 
@@ -94,7 +104,7 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 #plat img { position: absolute; object-fit: cover; }
 #plat.scene { background: #f6e3c4; }
 
-@media (max-width: 480px) { #barre h1 { display: none; } #barre { gap: 6px; } #qui { margin-left: auto; min-width: 0; } @media (max-width: 380px) { #barre { gap: 4px; } #barre .rond { width: 46px; min-width: 46px; } #qui { zoom: .9; } } #points { position: fixed; left: var(--m); right: var(--m); bottom: 84px; } #pain, #plan, #entrer { white-space: nowrap; } #entrer { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); } #bas .bouton { padding: 0 12px; font-size: 17px; } .nom { font-size: 15px; padding: 0 7px; } #dit { font-size: 18px; } }
+@media (max-width: 480px) { #barre h1 { display: none; } #barre { gap: 6px; } #qui { margin-left: auto; min-width: 0; } @media (max-width: 380px) { #barre { gap: 4px; } #barre .rond { width: 46px; min-width: 46px; } #qui { zoom: .9; } } #points { position: fixed; left: var(--m); right: var(--m); bottom: 84px; } #pain, #plan, #entrer { white-space: nowrap; } #entrer { position: absolute; right: 0; bottom: 128px; } #auto { position: absolute; left: 132px; bottom: 66px; } #bas .bouton { padding: 0 12px; font-size: 17px; } .nom { font-size: 15px; padding: 0 7px; } #dit { font-size: 18px; } }
 @media (orientation: landscape) and (max-height: 540px) {
   #bulle { left: var(--m); transform: none; width: min(320px, 38vw); max-height: calc(100dvh - 76px); }
   #bulle.court { max-height: calc(100dvh - 144px); }

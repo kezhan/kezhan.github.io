@@ -3872,12 +3872,16 @@ Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucun
 
 Lu en extraits de recherche, pas page par page.
 
+- **La camionnette de la tournée** (ticket D27) : aucun modèle ni image ajouté ; c’est la voiture dessinée par le code de la ville ouverte (`jeu-ville/autos.js`, `jeu-ville/volant.js`), importée telle quelle.
+- **Le code de la route de la tournée** : 30 km/h en agglomération dans une zone 30, arrêt au feu rouge avant le passage pour piétons, priorité au piéton qui traverse, arrêt au passage à niveau fermé : règles générales du code de la route français, dites de mémoire, sans chiffre autre que le 30 du panneau déjà posé dans le village.
+
 - **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
 - **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
 - **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+- **Le plan de l’île qui se joue** (`ile-des-jeux/plan/`, 1er janvier 2027) : le dessin `ile.svg` est découpé dans notre propre plan, `creation/idees/ile-plan.svg`, sans ses légendes ; rien ne vient d’ailleurs. Les images des jeux sont les aperçus du site. Les lieux, leurs bâtiments et leurs phrases sont inventés ici.
 
 ## La ville ouverte (`jeu-ville/` ; ticket D18)
 

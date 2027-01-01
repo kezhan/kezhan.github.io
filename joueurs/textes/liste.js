@@ -125,7 +125,9 @@ window.LANGUES = {
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"]
+      "joueurs/parents.html": ["page-parents","envies","missions","jeux","agenda"],
+      "plan/": ["plan","village","jeux"],
+      "village/": ["village","jeux"]
     }
   },
   fichiers: {
@@ -261,9 +263,11 @@ window.LANGUES = {
       "page-joueurs",
       "page-missions",
       "page-parents",
+      "plan",
       "rencontres",
       "rues-ville",
-      "secrets3d"
+      "secrets3d",
+      "village"
     ]
   }
 };

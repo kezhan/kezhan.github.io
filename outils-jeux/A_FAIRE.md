@@ -55,6 +55,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
 - [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg
 - [GR67](tickets/GR67.md) Curiopolis : chaque intérieur est un vrai lieu
@@ -86,7 +87,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
 - [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [GR40](tickets/GR40.md) La ville ouverte, encore plus vivante : la suite du décor façon grand jeu de ville
-- [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
