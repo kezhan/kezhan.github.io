@@ -2142,7 +2142,12 @@ Langues.textes('en', 'jeu-pays', {
   "vers 1650": "around 1650",
   "vers 1820": "around 1820",
   "vers 1845": "around 1845",
-  "vers 1850": "around 1850"
+  "vers 1850": "around 1850",
+  "dam": "dam",
+  "soare": "soare",
+  "zzz": "zzz",
+  "Fr": "Fr",
+  "kr": "kr"
 }, {
   pareil: ['zzz', 'kr', 'Fr', 'dam', 'soare', 'N’Djamena', 'Deșteaptă-te, române!', 'Der er et yndigt land'],
   composes: ['de km²$'],
