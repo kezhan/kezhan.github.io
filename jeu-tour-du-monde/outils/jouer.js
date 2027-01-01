@@ -17,6 +17,8 @@ var RACINE = path.resolve(__dirname, '..', '..'), DOSSIER = path.basename(path.r
 var TAILLES = String(option('taille') || '390x844d,844x390d,1024x768d,1366x768').split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 var echecs = [], faits = 0, base = '', nav;
 function ok(v, quoi) { faits++; if (!v) { echecs.push(quoi); console.log('  ✗ ' + String(quoi).slice(0, 400)); } return v; }
+// une pastille par son nom français : dans une autre langue, joueurs/langues.js garde ce nom dans data-fr
+function nomme(n) { return '.pastille:is([aria-label="' + n + '"], [data-fr="' + n + '"])'; }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 var TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
 function servir() {
@@ -170,11 +172,11 @@ async function toucher(S, l, ou) {
 }
 var LOIN = { lat: -38, lon: 0 };   // au milieu de l'Atlantique sud : jamais la bonne réponse, sauf pour l'océan Atlantique (on touche alors la France)
 async function trouverAnimal(S, g, ou) {
-  var bon = '.pastille[aria-label="' + (g.q.type === 'maison' ? 'la maison' : g.q.nom) + '"]', n;
+  var bon = nomme(g.q.type === 'maison' ? 'la maison' : g.q.nom), n;
   await pose(S, ou); ok(/Trouve/.test(await dernier(S)), ou + ' : la consigne n’est pas dite'); await verifier(S, ou); await photo(S, ou);
   if (g.iq % 3 !== 2) {       // une erreur : le jeu nomme l'animal touché, puis montre le bon
     var autre = await S.page.evaluate(function (bon) { var r = document.querySelector('#globe').getBoundingClientRect(), l = [].filter.call(document.querySelectorAll('.pastille'), function (b) { var c = b.getBoundingClientRect(); return !b.matches(bon) && b.style.opacity === '1' && document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2) && b.contains(document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)); })[0]; return l && l.getAttribute('aria-label'); }, bon);
-    if (autre) { await agir(S, '.pastille[aria-label="' + autre + '"]', ou + ' erreur'); await attendre(S, function () { return window.__jeu.etat.erreurs === 1; }, 0, ou + ' : l’erreur n’est pas vue'); ok(/Ça, c'est .* Cherche/.test(await dernier(S)), ou + ' : l’erreur n’est pas expliquée à voix haute'); await verifier(S, ou + ' erreur'); await photo(S, ou + ' erreur'); }
+    if (autre) { await agir(S, nomme(autre), ou + ' erreur'); await attendre(S, function () { return window.__jeu.etat.erreurs === 1; }, 0, ou + ' : l’erreur n’est pas vue'); ok(/Ça, c'est .* Cherche/.test(await dernier(S)), ou + ' : l’erreur n’est pas expliquée à voix haute'); await verifier(S, ou + ' erreur'); await photo(S, ou + ' erreur'); }
     else await agir(S, '#btn-aide', ou);
   } else await agir(S, '#btn-aide', ou);
   if (!await attendre(S, function (b) { return document.querySelector(b).classList.contains('cible'); }, bon, ou + ' : la réponse n’est pas montrée')) return false;
@@ -214,7 +216,7 @@ async function voyage(S, age, ou) {
     await attendre(S, function (i) { return window.__jeu.etat.iq === i && !window.__jeu.etat.occupe; }, i + 1, la + ' : la question suivante ne vient pas');
     if (!relu && i > nb / 2 && (g.q.type === 'animal' || g.q.type === 'pays')) {
       relu = true; var f = (await etat(S)).faits; await pause(120); await agir(S, '#btn-album', la); await pause(40); await verifier(S, la + ' album'); await photo(S, la + ' album'); await agir(S, '#album-timbres button[data-i="1"]', la); await pause(40); await verifier(S, la + ' relire'); await agir(S, '#carte-ok', la); await agir(S, '#album-fermer', la);
-      await S.page.reload(); await agir(S, '.choix-age[data-age="' + age + '"]', la); ok(/Continuer/.test(await S.page.textContent('#btn-partir')), la + ' : le voyage n’est pas repris après rechargement'); await agir(S, '#btn-partir', la); await pause(100); ok((await etat(S)).faits === f, la + ' : des timbres sont perdus après rechargement'); i = (await etat(S)).iq - 1;
+      await S.page.reload(); await agir(S, '.choix-age[data-age="' + age + '"]', la); ok(/Continuer/.test(await S.page.evaluate(function () { return document.getElementById('btn-partir').textContent; })), la + ' : le voyage n’est pas repris après rechargement'); await agir(S, '#btn-partir', la); await pause(100); ok((await etat(S)).faits === f, la + ' : des timbres sont perdus après rechargement'); i = (await etat(S)).iq - 1;
     }
   }
   if (!await attendre(S, visible, '#final', ou + ' : pas de fête à la fin')) return; await attendre(S, function () { return [].every.call(document.querySelectorAll('.final-timbres li'), function (l) { return +getComputedStyle(l).opacity === 1; }); }, 0, ou + ' : des timbres manquent'); await verifier(S, ou + ' final'); await photo(S, ou + ' final'); ok(await S.page.evaluate(visible, '#final-paquet'), ou + ' : pas de paquet de cartes');
