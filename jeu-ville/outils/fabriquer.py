@@ -21,12 +21,13 @@ LARGE = dict(trunk=15, primary=11, secondary=10, tertiary=8, residential=6.5, un
 VOITURES = {'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
 PASTEL = [(236, 222, 196), (242, 232, 214), (229, 205, 170), (240, 214, 186), (222, 214, 200), (236, 226, 186), (216, 204, 190), (240, 224, 206), (206, 190, 168), (232, 200, 176)]
 CREME = [(234, 222, 198), (226, 214, 190), (240, 230, 208), (222, 208, 182), (230, 220, 202)]
+VERRES = [(176, 204, 224), (150, 186, 214), (196, 214, 222), (134, 170, 200), (206, 220, 214), (168, 196, 206), (120, 150, 176), (214, 222, 228)]      # the towers of a business district: glass, from pale to deep blue
 
 
 def fabriquer(ident):
     V = VILLES[ident]; f = V['fichier']; FLEUVE = V.get('fleuve', ['river']); plus = {}; D = json.load(open(f + '.json', encoding='utf8')); W, H = V['demi']; pas = V['pas']; hasard = random.Random(5); lux = ident == 'luxembourg'
     # ---------- the ground
-    mnt = np.load(f + '-mnt.npy').astype(float); mw, mh = mnt.shape[1], mnt.shape[0]; MW, MH = V.get('mnt') or ((700, 520) if lux else (960, 720)); px = 2 * MW / mw
+    mnt = np.load(f + '-mnt.npy').astype(float); mw, mh = mnt.shape[1], mnt.shape[0]; MW, MH = V.get('mnt') or ((700, 520) if lux else (mw * 2, mh * 2)); px = 2 * MW / mw
     def alt(x, z):
         c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
     nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
@@ -37,7 +38,7 @@ def fabriquer(ident):
 
     fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') in FLEUVE and not lux]
     # ---------- the buildings: vertices are (x, y, z, u in bays, v in metres above the foot, style, tint)
-    tuiles = {}; empreintes = []; noms = {}
+    tuiles = {}; empreintes = []; noms = {}; marches = []
     def tuile(x, z): return tuiles.setdefault((int((x + W) // 160), int((z + H) // 160)), dict(v={}, i=[]))
     def face(T, P, style, teinte):      # P: rows x y z u v
         ids = []
@@ -97,15 +98,57 @@ def fabriquer(ident):
                 if Q.is_valid and .02 * P.area < Q.area < P.area: hauts, dd = h2, d; break
             y0, y1 = pied + bas, pied + haut; y2 = y1 + (monte * dd / retrait if dd else 0)
             for r, h2 in zip(rings, hauts):
+                tour = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(r, r[1:] + r[:1])); suite = moderne and mur == VERRE and max(1, round(tour / 2.7)) / tour; u0 = 0      # a round tower is made of short walls: its windows follow one another all the way round
                 for i, p in enumerate(r):
                     q, a, c = r[(i + 1) % len(r)], h2[i], h2[(i + 1) % len(r)]; L = math.hypot(q[0] - p[0], q[1] - p[1])
                     if L < .05: continue
-                    m = max(1, round(L / 2.7)) if L > 1.7 else 0; ids = face(T, [(p[0], y0, p[1], 0, bas), (q[0], y0, q[1], m, bas), (q[0], y1, q[1], m, haut), (p[0], y1, p[1], 0, haut)], mur, t); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
+                    m = max(1, round(L / 2.7)) if L > 1.7 else 0
+                    if suite: m = L * suite
+                    ids = face(T, [(p[0], y0, p[1], u0, bas), (q[0], y0, q[1], u0 + m, bas), (q[0], y1, q[1], u0 + m, haut), (p[0], y1, p[1], u0, haut)], mur, t)
+                    if suite: u0 = (u0 + m) % 100
+                    T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
                     if dd: ids = face(T, [(p[0], y1, p[1], 0, 0), (q[0], y1, q[1], m, 0), (c[0], y2, c[1], m, y2 - y1), (a[0], y2, a[1], 0, y2 - y1)], toit, tt); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
             ids = face(T, [(p[0], y2, p[1], 0, 0) for r in hauts for p in r], CRISTAL if mur == CRISTAL else PLAT, tt if toit != PLAT else (188, 184, 176)); T['i'] += [ids[i] for i in tri(hauts[0], hauts[1:]).ravel()]
+        moderne = V.get('moderne'); creux, voutes, sans = (set(V.get(k, ())) for k in ('creux', 'voutes', 'sans')); cx = lambda a, b: a[0] * b[1] - a[1] * b[0]; signe = np.sign(cx(*(lambda q: (q[1] - q[0], q[2] - q[0]))(np.array([(0, 0), (4, 0), (4, 4), (0, 4)], float)[tri([(0, 0), (4, 0), (4, 4), (0, 4)])[0]])))      # the way earcut turns a roof
+        def creuser(E, b, parts, n):      # a building that one walks through (the Grande Arche): its steps become the ground, its legs are the walls, its roof hangs above the void
+            ref = float(np.median([sol(*p) for p in E.exterior.coords])); T = tuile(E.centroid.x, E.centroid.y); blanc = (238, 236, 230)
+            for p, q in sorted(parts, key=lambda x: x[1].get('h') or 0):
+                h, bas = q.get('h') or 0, q.get('min') or 0
+                if not bas and 0 < h < 12:      # a step: the net of the ground goes up
+                    x0, z0, x1, z1 = p.bounds
+                    for j in range(max(0, int((z0 + H) / pas)), min(nz, int((z1 + H) / pas) + 2)):
+                        for i in range(max(0, int((x0 + W) / pas)), min(nx, int((x1 + W) / pas) + 2)):
+                            if p.contains(Point(-W + i * pas, -H + j * pas)): ht[j, i] = max(ht[j, i], ref + h)
+                    marches.append(p)
+                elif h >= 12:
+                    g = p if p.geom_type == 'Polygon' else max(p.geoms, key=lambda g: g.area); bloc(g, q, bas, h, PLAT, PLAT, blanc, blanc, ref, 0, 0)      # smooth and white: PIERRE would draw the windows of a church
+                    if bas:      # seen from below
+                        R = list(g.simplify(.35).exterior.coords)[:-1]; ids = face(T, [(x, ref + bas, z, 0, 0) for x, z in R], PLAT, (214, 212, 206)); T['i'] += [ids[i] for i in tri(R)[:, ::-1].ravel()]
+                    else: empreintes.append(g); noms.setdefault(n, []).append((g, ref, h))
+        def vouter(E, b, n, pied, haut):      # a shell on three feet (the CNIT): the roof comes down to the ground at the three corners, each side is an arch of glass
+            from scipy.spatial import Delaunay
+            import itertools
+            C = list(E.convex_hull.simplify(2).exterior.coords)[:-1]; A3 = max(itertools.combinations(C, 3), key=lambda t: abs(cx(np.subtract(t[1], t[0]), np.subtract(t[2], t[0])))); M = np.linalg.inv(np.array([[A3[0][0], A3[1][0], A3[2][0]], [A3[0][1], A3[1][1], A3[2][1]], [1, 1, 1]], float))
+            def h(p): u, v, w = np.clip(M @ np.array([p[0], p[1], 1.]), 0, 1); return haut * math.sqrt(min(1, 3 * (u * v + v * w + w * u)))
+            bord = [E.exterior.interpolate(d).coords[0] for d in np.arange(0, E.exterior.length, 5)]; x0, z0, x1, z1 = E.bounds; dedans_ = [(x, z) for x in np.arange(x0, x1, 9) for z in np.arange(z0, z1, 9) if E.buffer(-3).contains(Point(x, z))]; R = bord + dedans_; T = tuile(E.centroid.x, E.centroid.y); beton = (236, 234, 228)
+            tris = [t for t in Delaunay(np.array(R)).simplices if E.buffer(.5).contains(Point(np.mean([R[i] for i in t], axis=0)))]; ids = face(T, [(p[0], pied + h(p) + .3, p[1], 0, 0) for p in R], PLAT, beton)
+            for t in tris:
+                a, b2, c2 = (np.array(R[i]) for i in t); t = t if np.sign(cx(b2 - a, c2 - a)) == signe else t[::-1]; T['i'] += [ids[i] for i in t]
+            u0 = 0
+            for p, q in zip(bord, bord[1:] + bord[:1]):      # the glass under the arch
+                L = math.dist(p, q); hp, hq = h(p), h(q); u0, u1 = u0 + L / 2.5, u0
+                if max(hp, hq) < .5: continue
+                ids = face(T, [(p[0], pied, p[1], u1, 0), (q[0], pied, q[1], u0, 0), (q[0], pied + hq + .3, q[1], u0, hq), (p[0], pied + hp + .3, p[1], u1, hp)], VERRE, (206, 220, 228)); o = (aire_(list(E.exterior.coords)[:-1]) > 0); T['i'] += [ids[i] for i in ((0, 2, 1, 0, 3, 2) if o else (0, 1, 2, 0, 2, 3))]
+        aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
+        vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
             if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
             n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
+            if n in sans: continue
+            if n not in creux and any(E.intersection(q).area > .5 * E.area for q in vides): continue      # the map draws the same arch two or three times, once with no name
+            if moderne and b.get('e') and haut < b['e'] * 2.6: haut = b['e'] * (3.9 if b['e'] > 20 else 3.1)      # a height that contradicts the floors: the floors win (a floor of a tower is about 3.9 m here, sources.md)
+            if n in creux: creuser(E, b, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area], n); continue
+            if n in voutes: vouter(E, b, n, pied, haut); empreintes.append(E); noms.setdefault(n, []).append((E, pied, haut)); continue
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
@@ -116,8 +159,8 @@ def fabriquer(ident):
                 for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
             elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
             else:
-                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 else HAUSS; t = teinte_de([(222, 210, 186)] if saint else CREME); tt = teinte_de([(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
-                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
+                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else CREME); tt = teinte_de([(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
                 bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
                 for p, q in parts:
                     h = q.get('h') or (q['e'] * 3.2 + 1.2 if q.get('e') else 0)
@@ -174,7 +217,7 @@ def fabriquer(ident):
     HERBE = {'grass', 'wood', 'scrub', 'park', 'village_green', 'garden', 'forest', 'flowerbed', 'meadow'}
     for t in D['terrains']:
         if t.get('c') in HERBE and len(t['p']) > 2: poly(g, Polygon(t['p'], t.get('trous')).buffer(0), 3, trou=1)
-    bati = STRtree(empreintes); tous = [(c['c'], c['p'], c.get('n')) for c in D['chemins'] if c.get('c')]; rues = []
+    bati = STRtree(empreintes); tous = [(c['c'], c['p'], c.get('n')) for c in D['chemins'] if c.get('c') and not c.get('t')]; rues = []
     for c, l, n in tous:
         if c in VOITURES:
             S = LineString(l); dessous = sum(S.intersection(empreintes[i]).length for i in bati.query(S))
@@ -232,6 +275,7 @@ def fabriquer(ident):
     for c, l, n in rues: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     for P, c in plus.get('peindre', []): poly(d, P, c, k)
+    for p in marches: poly(d, p, (236, 234, 228), k); [d.line([pt(q, k) for q in g.exterior.coords], fill=(186, 184, 178), width=1) for g in getattr(p, 'geoms', [p]) if g.geom_type == 'Polygon']      # white steps, one line per step
     if lux:
         for c, l, n in tous:
             if any(LineString(l).intersects(e) for e in eau): trait(d, l, (190, 178, 158), max(3, LARGE.get(c, 2.5)), k)
