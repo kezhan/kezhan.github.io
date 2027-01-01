@@ -45,7 +45,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [X3](tickets/X3.md) Vidéos de Khan Academy
-- [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
