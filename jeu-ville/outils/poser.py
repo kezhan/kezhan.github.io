@@ -87,6 +87,10 @@ def poser(ident, dire, plat=False):
     if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
         n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
         if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--ruelle=')]:      # --ruelle=x,z : the street at that point is narrower between its houses than the map says (Rue des Orfèvres in Paris: 3 to 4 m): it takes 4.5 m, and under 5 m no traffic drives in it. A car passed through the corner of a wall there
+        from shapely.geometry import LineString, Point
+        x0, z0 = map(float, c.split(',')); r = min(T['rues'], key=lambda r: LineString(r['p']).distance(Point(x0, z0)) if len(r['p']) > 1 else 1e9); print('   a lane now, no traffic:', r['n'], r['l'], '-> 4.5'); r['l'] = 4.5
+        if not dire: tete = json.dumps(T, ensure_ascii=False, separators=(',', ':')).encode(); tete += b' ' * (-len(tete) % 4); brut = bytearray(struct.pack('<I', len(tete)) + tete + bytes(brut[O:])); O = 4 + len(tete)
     trous, enterres, murs, pire = 0, 0, 0, 0; reste = 0
     for t in T['tuiles']:
         P = np.frombuffer(brut, '<i2', t['n'] * 3, O + t['p']).reshape(-1, 3).astype(float) / 20; U = np.frombuffer(brut, '<i2', t['n'] * 2, O + t['u']).reshape(-1, 2).astype(float); U[:, 1] /= 50
