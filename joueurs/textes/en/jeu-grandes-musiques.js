@@ -1,5 +1,27 @@
 /* Les grandes musiques. Vocabulaire britannique : bar, beat, semitone, C D E ; un escalier chanté reste do, re, mi. « Laisse-moi pleurer » : let me weep ; le motif de la Cinquième : da-da-da-dum. */
 Langues.textes('en', 'jeu-grandes-musiques', {
+  "air traditionnel": "traditional tune",
+  "au moins 1804": "1804 at least",
+  "le peuple éwé": "the Ewe people",
+  "Ghana, Togo, Bénin": "Ghana, Togo, Benin",
+  "transmis en jouant": "passed on by playing",
+  "Inde du Sud": "South India",
+  "XVIe siècle": "16th century",
+  "auteur discuté": "author uncertain",
+  "monde arabe": "Arab world",
+  "très ancien": "very old",
+  "Jean-Sébastien Bach": "Johann Sebastian Bach",
+  "Allemagne": "Germany",
+  "Hawaï": "Hawaii",
+  "vers 1878": "about 1878",
+  "Autriche": "Austria",
+  "Georg Friedrich Haendel": "George Frideric Handel",
+  "Londres": "London",
+  "chanson de la rue": "street song",
+  "Mexique": "Mexico",
+  "au moins 1819": "1819 at least",
+  "Norvège": "Norway",
+  "Vienne": "Vienna",
   "Musiques": "Music", "Les grandes musiques": "The great pieces of music", "Revenir aux musiques": "Back to the music", "Réécouter la phrase": "Hear the sentence again", "Sept façons d’entrer": "Seven ways in",
   "Suivre": "Follow", "Les voix": "Voices", "Le chef": "Conduct", "Changer": "Change", "Histoire": "Story", "{x}, fait": "{x}, done", "Danser, rire": "Dance and laugh", "Apprendre": "Learn",
   "Dire son cœur": "Say what you feel", "Frissonner": "Shiver", "Le pied tape tout seul. On danse, on rit, on est ensemble.": "Your foot taps by itself. We dance, we laugh, we’re together.",
@@ -740,4 +762,4 @@ Langues.textes('en', 'jeu-grandes-musiques', {
   "Deux femmes qui composaient au même siècle, l’une en Allemagne, l’autre à Hawaï.": "Two women who composed in the same century, one in Germany, the other in Hawaii.",
   "Le violon et le violoncelle se parlent, chacun son tour. Au théâtre aussi, on joue à deux voix.": "The violin and the cello talk to each other, each in turn. In the theatre, too, people play with two voices.",
   "La même mélodie passe du piano au violon : les notes ne changent pas, la voix change.": "The same tune passes from the piano to the violin: the notes don’t change, the voice does."
-}, { composes: ['.'], pareil: ['Aloha ʻOe', 'La cucaracha', 'laaa laa la laaa', 'pam pam pam pam pam pam paaam'] });
+}, { composes: ['.'], pareil: ['Wolfgang Amadeus Mozart', 'Ludwig van Beethoven', 'Clara Schumann', 'Edvard Grieg', 'Scott Joplin', 'Liliʻuokalani', 'Purandara Dasa', 'Aloha ʻOe', 'La cucaracha', 'laaa laa la laaa', 'pam pam pam pam pam pam paaam'] });
