@@ -3869,6 +3869,7 @@ Lu en extraits de recherche, pas page par page.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+- **Le plan de l’île qui se joue** (`ile-des-jeux/plan/`, 1er janvier 2027) : le dessin `ile.svg` est découpé dans notre propre plan, `creation/idees/ile-plan.svg`, sans ses légendes ; rien ne vient d’ailleurs. Les images des jeux sont les aperçus du site. Les lieux, leurs bâtiments et leurs phrases sont inventés ici.
 
 ## La ville ouverte (`jeu-ville/` ; ticket D18)
 

@@ -71,6 +71,7 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 24. Un jeu qui apprend le français : option `citations: true`. Ce qui est entre “ ” est alors du français, et la voix française le dit au milieu de la phrase anglaise ; un mot anglais cité prend des guillemets simples ‘ ’. Modèle : `jeu-lecture.js`.
 25. Un modèle ouvert des deux côtés (`{=a} : {=b} !`) avale les phrases voisines quand la voix les enchaîne : partir du mot lui-même, dans une boucle. Le signe : une citation longue de plusieurs phrases dans l'anglais.
 26. Le cahier d'écriture (`ecriture/`) a ses textes dans `ecriture.js` : un jeu qui l'ouvre met `avec: ['ecriture']`.
+27. Une page rangée deux dossiers plus bas (`ile-des-jeux/village/`) est connue par son dernier dossier : `pages: ['village/']`, pas le chemin entier. Avec le chemin entier, rien ne signale la faute : `langues.js jouer` répond « tout est traduit » et la page reste en français. Regarder une capture : le drapeau ne suffit pas, il faut lire de l'anglais.
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 
