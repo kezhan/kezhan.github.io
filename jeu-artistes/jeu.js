@@ -367,14 +367,15 @@
 
   // l'œuvre terminée : un cadre, un titre (7 ans), et on l'accroche dans la galerie
   var IDEES = ['Le jardin secret', 'Tempête de couleurs', 'Rêve de souris', 'La fête', 'Un matin tout bleu', 'Le monde à l’envers', 'Danse des formes', 'Soleil dans la poche'];
+  function enLangue(t) { return window.Langues ? Langues.t(t) : t; }      // un champ de saisie n'est pas traduit tout seul
   function exposer(def, o, z, api) {
     nettoyer(); z.innerHTML = ''; z.className = 't-expo';
     var expo = el('div', 'deux expo'), cadre = cadreToile(o, 'grand'), cote = el('div', 'cote'), champ = null, idee = null, cadres = el('div', 'rang cadres'), note = el('p', 'note'), fin2 = el('div', 'rang fin2');
     o.c = o.c || 'or'; note.setAttribute('role', 'status');
     consigne(etat.age === '4' ? 'Ton tableau est fini ! Choisis un cadre, puis accroche-le dans ta galerie.' : 'Ton tableau est fini ! Donne-lui un titre, choisis un cadre, puis accroche-le dans ta galerie.', etat.age === '4');
     if (etat.age !== '4') {
-      var lab = el('label', 'titreT', '<span>Le titre de ton tableau</span>'); idee = bouton('idee', 'Une idée ?', 'Proposer un titre', function () { son.tap(); champ.value = IDEES[Math.floor(Math.random() * IDEES.length)]; });
-      champ = el('input'); champ.type = 'text'; champ.maxLength = 30; champ.value = o.t || def.expose; champ.autocomplete = 'off'; champ.spellcheck = false; champ.enterKeyHint = 'done';
+      var lab = el('label', 'titreT', '<span>Le titre de ton tableau</span>'); idee = bouton('idee', 'Une idée ?', 'Proposer un titre', function () { son.tap(); champ.value = enLangue(IDEES[Math.floor(Math.random() * IDEES.length)]); });
+      champ = el('input'); champ.type = 'text'; champ.maxLength = 30; champ.value = o.t || enLangue(def.expose); champ.autocomplete = 'off'; champ.spellcheck = false; champ.enterKeyHint = 'done';
       champ.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') champ.blur(); });
       lab.appendChild(champ); cote.appendChild(lab);
     } else cote.appendChild(el('p', 'titreP', o.t || def.expose));

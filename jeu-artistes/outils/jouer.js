@@ -36,13 +36,15 @@ const AUDIT = () => {
   return [...new Set(pb)];
 };
 
+// un bouton par son nom français : dans une autre langue, joueurs/langues.js garde ce nom dans data-fr
+const fr = s => s.replace(/\[aria-label(\$?)=("[^"]*")\]/g, ':is([aria-label$1=$2], [data-fr$1=$2])');
 async function ouvrir(nav, taille, prep) {
   const tactile = taille[0] < 1100;
   const ctx = await nav.newContext({ viewport: { width: taille[0], height: taille[1] }, hasTouch: tactile, locale: 'fr-FR' });
   if (prep) await ctx.addInitScript(prep);
   const page = await ctx.newPage(); page.fautes = []; derniere = page; page.tactile = tactile; page.taille = taille;
   if (tactile) page.cdp = await ctx.newCDPSession(page);
-  const clic = page.click.bind(page); page.click = (s, o) => clic(s, Object.assign({ force: true }, o));   // les boutons qui battent ne sont jamais « stables »
+  const clic = page.click.bind(page); page.click = (s, o) => clic(fr(s), Object.assign({ force: true }, o));   // les boutons qui battent ne sont jamais « stables »
   page.on('pageerror', e => page.fautes.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) page.fautes.push(m.text()); });
   await page.goto(URL0); await page.waitForSelector('.badge');
@@ -77,6 +79,8 @@ async function glisser(page, pts) {
 }
 // un point du tableau (400 × 300, ou 1000 × 750 pour la toile) → un point de l'écran
 async function pt(page, x, y, L) { const b = await page.locator('#feuille .scene').boundingBox(); L = L || 400; return [b.x + x / L * b.width, b.y + y / (L * 0.75) * b.height]; }
+// dans la page, textContent rend toujours le français
+async function repondre(page, z, nom) { const i = await page.evaluate(([s, n]) => [...document.querySelectorAll(s)].findIndex(r => r.querySelector('b').textContent === n), [z + '.reponse', nom]); await page.click(z + '.reponse >> nth=' + i); }
 async function centre(page, sel) { const b = await page.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }
 
 const LIGNES = { feuillage: [[330, 200, 670, 200], [330, 280, 670, 280], [380, 130, 620, 130]], herbe: [[80, 660, 920, 660], [80, 710, 920, 710]], pre: [[60, 520, 940, 520], [60, 600, 940, 600], [60, 690, 940, 690]], ciel: [[60, 60, 940, 60], [60, 130, 940, 130]], '': [[150, 200, 850, 200], [150, 380, 850, 380], [150, 560, 850, 560]] };
@@ -160,7 +164,7 @@ async function jouerEtape(page, fautes) {
     const cibles = { cruche: [150, 232], bol: [262, 252], pomme: [188, 264], poire: [340, 236] };
     let k = 0;
     for (const p of E.pieces) {
-      const bouton = z + '.reserve .piece[aria-label="Prendre ' + p.n + '"] >> nth=0';
+      const bouton = fr(z + '.reserve .piece[aria-label="Prendre ' + p.n + '"]') + ' >> nth=0';
       let c;
       if (E.mode === 'table') c = cibles[p.genre]; else { const i = E.slots.findIndex((s, j) => s.genre === p.genre && !pris.has(j)); pris.add(i); c = [E.slots[i].x, E.slots[i].y]; }
       if (fautes && k === 0 && E.mode !== 'table') {   // une erreur : au mauvais endroit, puis en dehors du tableau
@@ -187,8 +191,8 @@ async function jouerEtape(page, fautes) {
     await voir(page, 'abstraction-finie'); await page.click(z + '.gros.vert'); await exposer(page);
   } else if (d.type === 'style') {
     const noms = await page.evaluate(() => { const s = window.ARTISTES_TOILE.styles, r = {}; Object.keys(s).forEach(k => { r[k] = s[k].n; }); return r; });
-    for (let n = 0; n < fautes; n++) { await page.click(z + '.reponse:has(b:text-is("' + Object.keys(noms).filter(k => k !== d.style).map(k => noms[k])[n] + '"))'); await page.waitForTimeout(700); }
-    await page.click(z + '.reponse:has(b:text-is("' + noms[d.style] + '"))');
+    for (let n = 0; n < fautes; n++) { await repondre(page, z, Object.keys(noms).filter(k => k !== d.style).map(k => noms[k])[n]); await page.waitForTimeout(700); }
+    await repondre(page, z, noms[d.style]);
   } else if (d.type === 'regle') {
     const b = d.bons[s.tour % d.bons.length], dep = [d.axe === 'y' ? 200 : d.depart[0], d.axe === 'x' ? 150 : d.depart[1]], but = [d.axe === 'y' ? 200 : b[0], d.axe === 'x' ? 150 : b[1]];
     for (let n = 0; n < fautes; n++) { await page.click(z + '.verifier'); await page.waitForTimeout(700); } if (fautes) await voir(page, '9-aide-' + d.plan);
