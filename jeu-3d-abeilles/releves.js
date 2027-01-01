@@ -169,7 +169,8 @@ export function creeReleves(monde, marques, calme) {
       const r = { x, y }; if (S.fl) r.fleur = pres([...S.fl, S.nid].map(f => ({ x: f[0], y: f[1] })), 1.9); if (S.cadran) r.cap = (Math.atan2(x, -y) / RAD + 360) % 360; if (S.betes) { const i = pres(S.betes, 1.5); r.bete = i === null ? null : S.betes[i].id; } if (S.danseuses) { const i = pres(S.danseuses, 3.6); r.danse = i; } if (S.gouttes) r.goutte = pres(S.gouttes, 1.1);
       if (!pre()) { let m = null, dm = 1.15; for (const c of monde.cellules) { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < dm) { dm = d; m = c; } } r.cel = m && axe(m); } return r;
     },
-    /** Un point de la scène → des pixels (pour les robots). */
+    /** Ce qui est posé, et un point de la scène → des pixels (pour les robots). */
+    get reperes() { return S; }, get fretille() { return !!montre && montre.fre; },
     versEcran(x, y) { return ecran(P(x, y, 0)); }, lieuDe
   };
   const w = new V3(); function ecran(p) { w.copy(p); if (!pre()) { w.x += O.x; w.y += O.y; } w.project(camera); return { x: (w.x + 1) / 2 * monde.largeur, y: (1 - w.y) / 2 * monde.haut }; }
