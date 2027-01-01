@@ -2,6 +2,9 @@
 'use strict';
 const P = require('./compte.js'), V = require('./situations.js'), D = require('./dessins.js'), S = require('./outils/solution.js'), fs = require('fs'), path = require('path'); let n = 0, ko = 0;
 const ok = (v, t) => { n++; if (!v && ko++ < 40) console.log('✗ ' + t); }, bon = t => typeof t === 'string' && !/NaN|undefined|null|Infinity|\[object/.test(t), lu = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+
+/* ---------- la marche ★ : une phrase courte, sans nombre, un vrai geste, deux dessins ---------- */
+{ const Q = require('./petits.js'); for (const id in Q.liste) { const x = V.un(id), q = Q.etape(x); ok(x && x.niv < 6, '★ ' + id); ok(q.etapes.length >= 2 && q.etapes.filter(s => s.duo).length === 1, '★ ' + id + ' : des gestes, puis deux dessins'); q.etapes.forEach((s, i) => { ok(s.duo ? s.duo.length === 2 && s.choix.length === 2 && !/NaN|undefined/.test(s.duo.join('')) : typeof s.si === 'function', '★ ' + id + i); [s.dit, s.oui, s.non || 'Oui !', q.petit.idee].forEach(t => ok(typeof t === 'string' && t.length <= 56 && !/\d|['"]|\.\.\./.test(t) && !/[^ ][?!:;»]/.test(t), '★ ' + id + ' : « ' + t + ' »')); }); } }
 const phrase = (t, x, max = 230) => ok(bon(t) && /[.!?…]( »)?$/.test(t) && t.length <= max && !/ {2}/.test(t) && !/[a-zéà]'[a-zéà]/.test(t), x + ' : « ' + t + ' » ' + (t || '').length);
 
 /* ---------- les trois façons de compter, refaites à la main ---------- */

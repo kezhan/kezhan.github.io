@@ -44,7 +44,7 @@
     scene: function (e) {
       var s = D.dehors(196) + toboggan(), ec = e.o.file || e.boum;
       if (!ec) return s + FILE.map(function (k, i) { return D.hab(k, 196 + [0, 14, -26, 22][i], 262 + i * 5, 0.62, 'ruse'); }).join('') + D.panneau(110, 60, 160, 'Moi d’abord !', '#fff', 17);
-      if (e.o.file && !e.o.glisse) s += SPOT.map(function (q, i) { return D.zone('f' + i, 'Place ' + (i + 1), q[0] - 27, q[1] - 56, 54, 76, el(q[0], q[1] + 8, 23, 9, '#fff', S2 + ' stroke-dasharray="5 6"') + x(q[0], q[1] + 13, 14, i + 1)); }).join('');
+      if (e.o.file && !e.o.glisse) s += SPOT.map(function (q, i) { return D.zone('f' + i, 'Place ' + (i + 1), q[0] - 27, q[1] - 56, 54, 76, el(q[0], q[1] + 8, 23, 9, '#fff', S2 + ' stroke-dasharray="5 6"') + (e.simple ? '' : x(q[0], q[1] + 13, 14, i + 1))); }).join('');
       if (!e.o.file) s += a(222, 214, D.O.fete(), 2.300);
       return s + FILE.map(function (k, i) {
         var pl = e.ou[i], q = pl < 0 ? EPARS[i] : SPOT[pl], h = pl < 0 ? 'oh' : 'content', u, X = q[0], Y = q[1] + (pl < 0 ? 24 : 6);
