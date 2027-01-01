@@ -4,10 +4,10 @@
 import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 import { HEROS } from '../joueurs/heros3d.js';
-import { INTERIEURS, SOLS, MURS } from './interieurs.js?v=1';
+import { INTERIEURS, SOLS, MURS } from './interieurs.js?v=2';
 import { COMMERCES } from './commerces.js?v=2'; import { LIEUX } from './lieux.js?v=1';
 const { PI, sin, cos, abs, max, floor, hypot } = Math, C0 = new THREE.Color(), TOUT = { ...COMMERCES, ...LIEUX }; export const G = {
-  b: (w, h, d) => new THREE.BoxGeometry(w, h, d), c: (r0, r1, h, s = 14) => new THREE.CylinderGeometry(r0, r1, h, s), s: (r, a = 1, b = 1, c = 1) => new THREE.SphereGeometry(r, 12, 9).scale(a, b, c), t: (r, e, s = 18) => new THREE.TorusGeometry(r, e, 7, s), k: (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), o: r => new THREE.OctahedronGeometry(r), p: (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10) };
+  b: (w, h, d) => new THREE.BoxGeometry(w, h, d), c: (r0, r1, h, s = 14) => new THREE.CylinderGeometry(r0, r1, h, s), s: (r, a = 1, b = 1, c = 1) => new THREE.SphereGeometry(r, r < .06 ? 8 : 12, r < .06 ? 6 : 9).scale(a, b, c), t: (r, e, s = 18) => new THREE.TorusGeometry(r, e, 7, s), k: (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), o: r => new THREE.OctahedronGeometry(r), p: (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10) };
 // many small pieces, one drawing: each piece is [geometry, colour, x, y, z, rx, ry, rz]
 export function fondre(l) { const g = mergeGeometries(l.map(([g0, c, x = 0, y = 0, z = 0, a = 0, b = 0, d = 0]) => { const g = g0.index ? g0.toNonIndexed() : g0; g.rotateX(a); g.rotateY(b); g.rotateZ(d); g.translate(x, y, z); g.deleteAttribute('uv'); C0.set(c); const n = g.attributes.position.count, k = new Float32Array(n * 3); for (let i = 0; i < n; i++) k.set([C0.r, C0.g, C0.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(k, 3)); return g; })); return g; }
 export const VIF = ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#7a5cc4', '#f28a3c', '#e98bab', '#58a65c'], v = i => VIF[(i * 5 + 1) % 8], place = (l, x, y, z, k = 1) => l.map(([g, c, a = 0, b = 0, d = 0, ...r]) => { const g2 = g.index ? g.toNonIndexed() : g; if (r[0]) g2.rotateX(r[0]); if (r[1]) g2.rotateY(r[1]); if (r[2]) g2.rotateZ(r[2]); g2.scale(k, k, k); return [g2, c, x + a * k, y + b * k, z + d * k]; });
