@@ -6,6 +6,7 @@
   function lire(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
   var vus = lire(FAITS), J = lire(JOURNAL), calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches, jouer = null, dernier = ''; if (typeof J.n !== 'number') J.n = 10;
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', SALLE.matiere || 'sciences');      // the common style: letters, sizes and paper follow the age
   function hasard(l) { return l[Math.floor(Math.random() * l.length)]; }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; if (t === 'button') e.type = 'button'; return e; }
 
@@ -30,7 +31,7 @@
     jouer = null; $('table').hidden = true; $('accueil').hidden = false; $('carteBouton').hidden = true; $('retour').hidden = false; $('titre').textContent = ''; dernier = hasard(CHAT.accueil); $('mot').textContent = dernier; Son.dire(dernier); if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0);
     var l = $('plats'); l.textContent = ''; PLATS.forEach(function (p) { var li = el('li'), b = el('button', 'plat' + (vus[p.id] ? ' vu' : '')); b.innerHTML = icone(p.icone) + '<span></span>' + (vus[p.id] ? '<svg class="coche" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffc94d"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#1b2145" stroke-width="3"/></svg>' : ''); b.querySelector('span').textContent = p.nom; b.onclick = function () { Son.bruit('pose'); table(p); }; li.appendChild(b); l.appendChild(li); });
   }
-  function boutons(l) { var d = el('div', 'cote-a-cote'); l.forEach(function (b) { var e = el('button', 'gros' + (b[2] ? ' pale' : ''), b[0]); e.onclick = b[1]; d.appendChild(e); }); return d; }
+  function boutons(l) { var d = el('div', 'cote-a-cote'); l.forEach(function (b) { var e = el('button', 'c-bouton gros' + (b[2] ? ' second pale' : ''), b[0]); e.onclick = b[1]; d.appendChild(e); }); return d; }
   function suivant(p) { var i = PLATS.indexOf(p), k, q; for (k = 1; k < PLATS.length; k++) { q = PLATS[(i + k) % PLATS.length]; if (!vus[q.id]) return q; } return PLATS[(i + 1) % PLATS.length]; }
   function table(p) {
     $('accueil').hidden = true; $('table').hidden = false; $('retour').hidden = true; $('carteBouton').hidden = false; $('titre').textContent = p.nom; history.replaceState(null, '', '#' + p.id); window.scrollTo(0, 0);
@@ -44,7 +45,7 @@
   }
   function leviers(S) {
     var B = el('div'); B.id = 'leviers'; return { boite: B, bruit: Son.bruit,
-      bouton: function (t, f, fort) { var b = el('button', 'gros' + (fort ? '' : ' pale'), t); b.onclick = f; B.appendChild(b); return b; },
+      bouton: function (t, f, fort) { var b = el('button', 'c-bouton gros' + (fort ? '' : ' second pale'), t); b.onclick = f; B.appendChild(b); return b; },
       glisse: function (t, a, z, v, f, dit) { var l = el('label', 'glisse'), i = el('input'), o = el('output'); i.type = 'range'; i.min = a; i.max = z; i.value = v; o.textContent = dit(v); i.oninput = function () { o.textContent = dit(+i.value); f(+i.value); }; l.append(el('span', '', t), o, i); B.appendChild(l); return { get disabled() { return i.disabled; }, set disabled(x) { i.disabled = x; l.classList.toggle('eteint', x); } }; },
       interrupteur: function (t, v, f) { var b = el('button', 'inter'); b.append(el('i'), el('span', '', t)); b.setAttribute('aria-pressed', v); b.onclick = function () { v = !v; b.setAttribute('aria-pressed', v); f(v); }; B.appendChild(b); return b; } };
   }
@@ -59,7 +60,7 @@
   }
   function arnaques(p) {
     var i = 0, bon = 0, s = $('suite'), D = el('div', 'defile'), ph = el('div', 'phrase'), pts = el('div', 'points'); p.vraiFaux.forEach(function () { pts.appendChild(el('i')); }); D.append(ph, pts); $('scene').appendChild(D);
-    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = i ? x[0] : p.dit + ' ' + x[0]; Son.dire(dernier); dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
+    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = i ? x[0] : p.dit + ' ' + x[0]; Son.dire(dernier); dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }, true], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
     function repond(r) { var x = p.vraiFaux[i], ok = r === x[1]; if (ok) bon++; pts.children[i].className = ok ? 'juste' : 'faux'; Son.bruit(ok ? 'bravo' : 'ploc'); parle(x[2]); i++; s.textContent = ''; s.appendChild(boutons([[i < p.vraiFaux.length ? 'La suivante' : 'L’addition', i < p.vraiFaux.length ? pose : fin]])); }
     function fin() { ph.textContent = bon + ' sur ' + p.vraiFaux.length; compte(bon); parle(p.fin); if (bon >= 6 && !vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); } s.textContent = ''; s.appendChild(el('p', 'faire', '+ ' + pieces(bon))); s.appendChild(boutons([['La carte', accueil], ['Encore une fois', function () { table(p); }, true]])); }
     pose();

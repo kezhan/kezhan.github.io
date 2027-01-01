@@ -78,6 +78,7 @@
 
   // ---------- le bon départ : selon le niveau du joueur (../joueurs/joueurs.js) ; sans joueur, les deux séries de toujours ----------
   var JR = window.Joueurs;
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function petit() { return age === '3' || age === '4'; }

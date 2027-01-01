@@ -9,10 +9,11 @@
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
   var faits = {}, lu = lire(CLE).faits; L.CHEMINS.forEach(function (c) { if (lu && lu[c.id] === 1) faits[c.id] = 1; }); S.muet = lire(JOURNAL).muet === true;
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and paper follow the age
   function niveau() { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return typeof n === 'number' && isFinite(n) ? n : 6; }
   function insec(t) { return String(t).replace(/ ([?!:;»×=])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = insec(t); return e; }
-  function bouton(c, t, f) { var b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
+  function bouton(c, t, f) { var b = el('button', { fort: 'c-bouton fort', doux: 'c-bouton second doux' }[c] || c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
   function vider() { [].forEach.call(arguments, function (x) { x.textContent = ''; }); }
   function melange(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
   function noter(juste) { try { if (J && J.resultat) J.resultat(juste); } catch (e) { /* sans joueur */ } }

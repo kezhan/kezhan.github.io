@@ -7,10 +7,8 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Apprendre à tracer : lignes, boucles, chiffres et capitales pour commencer, lettres attachées et petits mots pour aller plus loin, en suivant la coccinelle.">
 <meta name="theme-color" content="#2c5a4c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil">
 
@@ -52,7 +50,7 @@
   <section id="pages" hidden>
     <div id="fiches"></div>
     <button type="button" id="autreSerie" hidden></button>
-    <button type="button" id="versCahier" class="gros">
+    <button type="button" id="versCahier" class="c-bouton gros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16" fill="none"/></svg> Mon cahier <span id="nbCahier"></span>
     </button>
   </section>
@@ -68,7 +66,7 @@
       <div id="question">
         <p id="qTxt" aria-live="polite"></p>
         <div id="qChoix"></div>
-        <button type="button" id="qVa" class="gros" hidden>Je l’écris</button>
+        <button type="button" id="qVa" class="c-bouton gros" hidden>Je l’écris</button>
       </div>
       <p id="conseil" role="status" hidden></p>
       <div id="eclats" aria-hidden="true"></div>
@@ -102,8 +100,8 @@
       </a>
       <p id="range" hidden>Ta page est rangée dans ton cahier.</p>
       <div class="choix">
-        <button type="button" id="pageSuivante" class="gros">Une autre page</button>
-        <button type="button" id="finCahier" class="gros clair">Mon cahier</button>
+        <button type="button" id="pageSuivante" class="c-bouton gros">Une autre page</button>
+        <button type="button" id="finCahier" class="c-bouton second gros">Mon cahier</button>
       </div>
     </div>
     <div id="confettis" aria-hidden="true"></div>
@@ -119,15 +117,16 @@
       <p class="petit">Un grand peut aider. Le prénom reste sur cet appareil.</p>
       <p id="prenomLu" translate="no" aria-live="polite"></p>
       <div id="clavier"></div>
-      <button type="button" id="prenomOk" class="gros" disabled>J’écris mon prénom</button>
+      <button type="button" id="prenomOk" class="c-bouton gros" disabled>J’écris mon prénom</button>
     </div>
   </section>
 </main>
 
+<script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="lettres.js"></script>
 <script src="petits.js"></script>
 <script src="grands.js"></script>
-<script src="jeu.js"></script>
+<script src="jeu.js?v=2"></script>
 </body>
 </html>
