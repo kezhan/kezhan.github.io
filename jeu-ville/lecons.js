@@ -22,8 +22,27 @@ export const LECONS = [
 // Luxembourg and France differ here: in town, 1.5 m or 1 m
 export const VELO = {
   fr: { q: 'En France, en ville, quelle place laisser au vélo que l’on double ?', c: ['50 centimètres', '1 mètre au moins', 'Ce qui reste'], pq: 'En France, au moins 1 mètre en ville, et 1 mètre 50 hors de la ville. Au Luxembourg, c’est 1 mètre 50 partout. Un vélo évite les trous : il lui faut de la place pour bouger.' },
-  lu: { q: 'Au Luxembourg, quelle place laisser au vélo que l’on double ?', c: ['50 centimètres', '1 mètre', '1 mètre 50 au moins'], pq: 'Au Luxembourg, au moins 1 mètre 50, en ville comme ailleurs. En France, c’est 1 mètre en ville. Un vélo évite les trous : il lui faut de la place pour bouger.' }
+  lu: { q: 'Au Luxembourg, quelle place laisser au vélo que l’on double ?', c: ['50 centimètres', '1 mètre', '1 mètre 50 au moins'], pq: 'Au Luxembourg, au moins 1 mètre 50, en ville comme ailleurs. En France, c’est 1 mètre en ville. Un vélo évite les trous : il lui faut de la place pour bouger.' },
+  gb: { q: 'Au Royaume-Uni, en ville, quelle place laisser au vélo que l’on double ?', c: ['50 centimètres', '1 mètre', '1 mètre 50 au moins'], pq: 'Au Royaume-Uni, le code demande au moins 1 mètre 50 quand on roule à moins de 30 miles à l’heure, et plus encore quand on va plus vite. Un vélo évite les trous : il lui faut de la place pour bouger.' }
 };
+/* Where one drives on the left (ticket GR71). The side itself is asked to cote.js ; here are only the words that change with it.
+ * A_GAUCHE: said in any city of the left side. ICI[iso]: what the country's own code says, read in its text (outils-jeux/sources.md, « Rouler à gauche »). A country with a VELO line has its own questions (pays) ; the others are asked the French ones. */
+export const A_GAUCHE = {
+  route: 'En route ! Ici, on roule à gauche. La voiture garde la limite pour toi.',
+  fautes: { gauche: 'Ici, on roule à gauche. À droite, on rencontre des gens, et de face.' },
+  dits: { cycliste: 'Pour doubler : bien à droite, ou patience derrière.' }, motifs: { gauche: 'Conduite à droite' },
+  lecons: { velo: { va: 'Un vélo devant. Double-le de loin, avec le clignotant de droite, ou reste derrière : c’est bien aussi.' } }
+};
+export const ICI = {
+  gb: { titre: 'Au Royaume-Uni',
+    lecons: { droite: { nom: 'Le carrefour sans marque', q: 'À Londres, un carrefour sans panneau, sans feu, sans ligne. Qui passe en premier ?', c: ['Celui qui vient de droite', 'Celui qui vient de gauche', 'Personne n’a la priorité'], va: 'Pas de panneau, pas de feu, pas de ligne. Ici, personne n’a la priorité : ralentis, et regarde des deux côtés.', pq: 'Le code britannique prévient : à un carrefour sans marque, personne n’a la priorité. Chacun ralentit, regarde, et laisse passer celui qui arrive. En France, la règle est autre : celui qui vient de droite passe d’abord.' } },
+    fautes: { droite: 'Pédale ! Une voiture arrivait. Sans marque, personne n’a la priorité : on regarde, et on la laisse passer.' } }
+};
+// the lessons, the mistakes and the words on the way, as they are said in a city: gauche (cote.js), iso of the country
+export function mots(gauche, iso) {
+  const g = gauche ? A_GAUCHE : {}, p = ICI[iso] || {}, plus = k => Object.assign({}, g[k], p[k]);
+  return { LECONS: LECONS.map(l => Object.assign({}, l, (g.lecons || {})[l.id], (p.lecons || {})[l.id])), FAUTES: Object.assign({}, FAUTES, plus('fautes')), DITS: Object.assign({}, DITS, plus('dits')), MOTIFS: Object.assign({}, MOTIFS, plus('motifs')), route: g.route || 'En route ! Roule à droite. La voiture garde la limite pour toi.', titre: p.titre || '' };
+}
 // a mistake never hurts anybody: the instructor has her own brake pedal
 export const FAUTES = {
   feu: 'Pédale ! J’ai freiné pour nous deux. Le feu n’était pas vert, et il n’est pas daltonien.',
@@ -85,9 +104,17 @@ export const QUESTIONS_CODE = [
   { i: 'alcool', q: 'Pour la plupart des conducteurs, conduire est interdit à partir de…', c: ['0,5 gramme d’alcool par litre de sang', '1 gramme', '1,5 gramme'], ok: [0], r: '0,5 en France et au Luxembourg, moins encore avec un permis tout neuf en France. Le plus simple à calculer reste zéro.', src: 'service-public.gouv.fr, F36485 ; Code de la route (LU)' },
   { i: 'interdit', p: 'sensInterdit', q: 'Ce panneau m’interdit…', c: ['D’entrer dans la rue par ici', 'De m’arrêter', 'De tourner'], ok: [0], r: 'Sens interdit : par l’autre bout, on entre. Donc on arrive en face.', src: 'jeu-route, panneaux' },
   { i: 'ecole', p: 'dangerEnfants', q: 'Après ce panneau, je m’attends à voir…', c: ['Un ballon qui roule', 'Un enfant qui court derrière', 'Une autoroute'], ok: [0, 1], r: 'Derrière un ballon, il y a presque toujours quelqu’un. On freine pour le ballon.', src: 'jeu-route, panneaux' },
+  { i: 'cotegb', pays: 'gb', q: 'Au Royaume-Uni, de quel côté de la route roule-t-on ?', c: ['À gauche', 'À droite', 'Au milieu'], ok: [0], r: 'À gauche. Le volant est donc à droite, et sur une rue à double sens, la première voiture qui arrive vient de la droite.', src: 'Highway Code, règle 160' },
+  { i: 'regardgb', pays: 'gb', p: 'passage', q: 'À Londres, je traverse à pied une rue à double sens. La voiture la plus proche de moi arrive…', c: ['De ma droite', 'De ma gauche', 'De derrière'], ok: [0], r: 'De la droite : les voitures roulent à gauche. Le code des piétons dit pourtant de regarder tout autour, et d’écouter : une rue à sens unique ou une voie de bus peut surprendre.', src: 'Highway Code, règle 7' },
+  { i: 'marquegb', pays: 'gb', q: 'Au Royaume-Uni, un carrefour sans panneau, sans feu, sans ligne.', c: ['Personne n’a la priorité', 'Celui qui vient de droite passe', 'Le plus gros passe'], ok: [0], r: 'Personne n’a la priorité : le code le dit mot pour mot. On ralentit et on regarde. En France, celui qui vient de droite passerait d’abord.', src: 'Highway Code, règle 146' },
+  { i: 'cyclegb', pays: 'gb', p: 'dangerVelos', q: 'Au Royaume-Uni, en ville, je double un cycliste. Je lui laisse au moins…', c: ['50 centimètres', '1 mètre', '1 mètre 50'], ok: [2], r: 'Au moins 1 mètre 50 jusqu’à 30 miles à l’heure, et davantage quand on va plus vite.', src: 'Highway Code, règle 163' },
+  { i: 'feugb', pays: 'gb', q: 'Au Royaume-Uni, le feu est rouge, puis le rouge et l’orange s’allument ensemble. Cela veut dire…', c: ['Stop encore : le vert arrive', 'On peut partir', 'Le feu est en panne'], ok: [0], r: 'Rouge et orange ensemble veulent encore dire stop : on attend le vert. En France, le feu passe du rouge au vert d’un coup.', src: 'Highway Code, Light signals controlling traffic' },
+  { i: 'zebregb', pays: 'gb', p: 'passage', q: 'Au Royaume-Uni, quelqu’un marche sur un passage zébré.', c: ['Je dois le laisser passer', 'Je klaxonne', 'Je passe derrière lui sans ralentir'], ok: [0], r: 'Sur le passage, c’est une obligation. Et quand quelqu’un attend au bord, le code demande aussi de le laisser passer.', src: 'Highway Code, règles 19 et 195' },
   { i: 'zone', q: 'De 50 à 30 km/h, ma distance de freinage devient environ…', c: ['Trois fois plus courte', 'Deux fois plus courte', 'Un peu plus courte'], ok: [0], r: '25 divisé par 9 : presque trois fois plus courte. Pour vingt secondes perdues par rue.', src: 'calcul' }
 ];
-export function serie(pays, vues = {}, n = 5, alea = Math.random) { const l = QUESTIONS_CODE.filter(q => !q.pays || q.pays === pays).map(q => [(vues[q.i] || 0) + alea() * .9, q]).sort((a, b) => a[0] - b[0]); return l.slice(0, n).map(x => x[1]); }
+// Questions that are true in every country (physics, signs that are the same). A country that is neither France nor Luxembourg is asked its own questions and these ones only.
+export const PARTOUT = ['stop', 'carre', 'reaction', 'deux', 'mouille', 'telephone', 'interdit', 'ecole', 'zone'];
+export function serie(pays, vues = {}, n = 5, alea = Math.random) { const l = QUESTIONS_CODE.filter(q => q.pays ? q.pays === pays : /^(fr|lu)$/.test(pays) || PARTOUT.includes(q.i)).map(q => [(vues[q.i] || 0) + alea() * .9, q]).sort((a, b) => a[0] - b[0]); return l.slice(0, n).map(x => x[1]); }
 // the little one's job
 export const COPILOTE = {
   debut: 'Tu es mon copilote ! Moi, je conduis. Toi, tu me dis ce que tu vois.', rouge: 'Qu’est-ce que tu vois ? Dis-le-moi !', vert: 'Et maintenant ?', pieton: 'Oh, regarde devant ! Qu’est-ce que tu vois ?',

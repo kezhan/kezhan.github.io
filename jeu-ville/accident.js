@@ -1,6 +1,6 @@
 /* Bumped by a car because one did not look: no blood, no fright. Protect, call, help ; the ambulance ; the hospital ; a plaster and six weeks, speeded up ; then who pays, and what an insurance is.
  * accident(o) → { tomber(), soigner(), assurance(), platre: seconds left, temps(dt) } ; o: { $, M, carte, bouton, fermer, garder, Son, niveau, age, gagner, dire, tr, ville(), assis(oui), hopital(f): shows the room then f(), habiller } */
-import { dessin } from './icones.js?v=1';
+import { dessin } from './icones.js?v=1'; import { cote } from './cote.js?v=1';
 const { random, max, min, ceil } = Math;
 export const DUREE = 90, SEMAINES = 6;      // seconds here, weeks in life
 export function accident(o) {
@@ -13,7 +13,7 @@ export function accident(o) {
   }
   function tomber() {
     o.policeVient();
-    o.assis(true); Son.bruit('boing'); carte({ nom: 'Aïe !', texte: 'La voiture roulait doucement, mais elle a gagné. Tu es assis par terre, et ta jambe ne veut plus marcher.', suite: [['Et maintenant ?', secours], ['On passe', () => { o.assis(false); o.policePart(); o.fermer(); }, true]] }); note('C’est un jeu : tu n’as pas mal. En vrai, on s’arrête, on regarde à gauche, à droite, encore à gauche, et on traverse avec un grand.');
+    o.assis(true); Son.bruit('boing'); carte({ nom: 'Aïe !', texte: 'La voiture roulait doucement, mais elle a gagné. Tu es assis par terre, et ta jambe ne veut plus marcher.', suite: [['Et maintenant ?', secours], ['On passe', () => { o.assis(false); o.policePart(); o.fermer(); }, true]] }); note(cote.gauche ? 'C’est un jeu : tu n’as pas mal. En vrai, ici, on s’arrête, on regarde à droite, à gauche, encore à droite, et on traverse avec un grand.' : 'C’est un jeu : tu n’as pas mal. En vrai, on s’arrête, on regarde à gauche, à droite, encore à gauche, et on traverse avec un grand.');
   }
   function secours() { demander('Protéger, alerter, secourir', n3([['Quelqu’un est tombé dans la rue. Tu l’as vu. Que fais-tu ?', ['j’appelle un grand', 'je cours sur la route', 'je rentre à la maison'], 0, 'Un grand, tout de suite. Et toi, tu restes sur le trottoir : un blessé, ça suffit.'], ['Tu appelles le 112. Que dis-tu en premier ?', ['où l’on est', 'la couleur de la voiture', 'ce que j’ai mangé'], 0, 'Où l’on est ! Si la ligne coupe, l’ambulance sait déjà où aller. Et on ne raccroche pas le premier.'], ['Pourquoi ne pas relever un blessé, même pour l’aider ?', ['un os cassé peut bouger et faire des dégâts', 'il est trop lourd', 'ce n’est pas poli'], 0, 'Un os cassé est coupant. On couvre, on parle, on attend. Ne rien faire, parfois, demande beaucoup de sang-froid.']]), 'secours', ambulance); }
   function ambulance() { Son.bruit('klaxon'); o.voile('L’ambulance arrive. La police arrête les voitures pour la laisser passer.', async () => { o.assis(false); await o.hopital(); o.policeOte(); }).then(soigner); }

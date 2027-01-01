@@ -4358,3 +4358,15 @@ Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'
 - **Règles du jeu, annoncées comme telles** : 1 h pour 300 m de montée, 1 h pour 4 km, le plus long des deux temps plus la moitié du plus court ; la pente permise par le garde ; les centimètres que prend un tronc par an (« dans cette forêt » ; « ailleurs, les arbres peuvent grossir plus vite ou moins vite »). En vrai, ces nombres varient : ne pas les citer ailleurs.
 - **Connaissance générale, lue seulement dans des extraits de recherche, à relire en entier** : la croix du bûcheron (déjà notée plus haut dans ce fichier) ; un arbre des régions à saisons ajoute en général un anneau par an, sous l'écorce, et deux bois d'une même forêt se datent en superposant leurs largeurs (le jeu ne parle que de ses deux bois à lui) ; les écailles d'une pomme de pin dessinent des spirales dans les deux sens, souvent 5 et 8 ou 8 et 13 (le jeu ne l'affirme que de la pomme de pin dessinée, et fait compter une vraie).
 - Inventés : la forêt, sa carte, ses altitudes, la cabane et les années de ses bois.
+
+## Driving on the left (`jeu-ville/cote.js`, `lecons.js`; ticket GR71, 1 January 2027)
+
+**Search extracts only.** The pages of gov.uk could not be opened from this session (host outside the allowed network; two fetch helpers were tried and refused, nothing was worked around). Every line below is to be read again in full on the page.
+
+- **Keep to the left** unless signs or markings say otherwise: The Highway Code (United Kingdom), rule 160, <https://www.gov.uk/guidance/the-highway-code/using-the-road-159-to-203>.
+- **At a junction without marks nobody has priority**: The Highway Code, rule 146 (« treat junctions with no road markings with great care: nobody has priority »), <https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158>. So there is no « priorité à droite » in the lesson for the United Kingdom.
+- **At least 1.5 metres to overtake a cyclist** at speeds up to 30 mph, more when faster: The Highway Code, rule 163 (same page as rule 160).
+- **Red and amber together also mean stop**; amber alone means stop, unless one is so close that stopping might cause a collision: The Highway Code, « Light signals controlling traffic », <https://www.gov.uk/guidance/the-highway-code/light-signals-controlling-traffic>.
+- **The zebra crossing**: the driver must give way to someone who has moved onto the crossing and should give way to someone waiting (rules 19 and 195); **look all around and listen** before crossing (rule 7, the Green Cross Code), <https://www.gov.uk/guidance/the-highway-code/rules-for-pedestrians-1-to-35>.
+- **Why one looks right first**: not a quotation; it follows from rule 160. Where cars keep left, the nearest lane brings them from the right of the person on the kerb. The words « LOOK RIGHT » and « LOOK LEFT » painted at London crossings were seen in search extracts only.
+- **Not said to the child, because not confirmed**: the rule of roundabouts (rule 185), anything about speed in miles.

@@ -1,6 +1,6 @@
 /* The cars of the city: one drawing for each kind, shared by all. voiture(genre) is a car that can drive (wheels, lamps, its own colour) ; formes(genre) gives the same drawing in a few pieces, for the many cars that are parked.
  * genre: false a saloon, true an open car (one sees who drives), 'haute' a van, 'petite' a town car, 'taxi', 'bus'. Looking towards +z, wheels on the ground, metres. */
-import { THREE, tache } from '../joueurs/promenade3d.js';
+import { THREE, tache } from '../joueurs/promenade3d.js'; import { cote as COTE_RUE } from './cote.js?v=1';
 const { PI, max, min, floor } = Math, cache = {}, brillants = [];
 const mat = (c, r, m) => { const o = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: 1 }); brillants.push(o); return o; }, plat = c => new THREE.MeshLambertMaterial({ color: c });
 export const tole = () => mat('#ffffff', .3, .28);
@@ -28,12 +28,12 @@ const GENRES = {      // L half its length, w its width, e the wheels, r their s
   bus: { w: 2.4, e: [2.9, -2.3], r: .46, c: .02, bas: [[5, .34], [5.06, .8], [5.02, 1.25], [-4.96, 1.25], [-5, .34]], vitres: [[5, 1.2], [4.86, 2.5], [-4.9, 2.5], [-4.94, 1.2]], toit: [[4.92, 2.46], [4.8, 2.82], [-4.8, 2.86], [-4.94, 2.46]], porte: [3.9, 2.7] }
 };
 export function formes(genre) {
-  const n = genre === 'taxi' ? 'taxi' : genre === true ? 'ouverte' : genre === false || !GENRES[genre] ? 'berline' : genre; if (cache[n]) return cache[n]; const G = GENRES[n] || GENRES.berline, ouv = n === 'ouverte', l = [];
+  const n = genre === 'taxi' ? 'taxi' : genre === true ? 'ouverte' : genre === false || !GENRES[genre] ? 'berline' : genre, cle = n === 'ouverte' && COTE_RUE.gauche ? 'ouverte2' : n; if (cache[cle]) return cache[cle]; const G = GENRES[n] || GENRES.berline, ouv = n === 'ouverte', l = [];
   const lever = (g, k = G.c) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > .92) p.setX(i, p.getX(i) * (1 - (y - .92) * k)); } return lisser(g); };
   const profil = (pts, w, b, trous) => { const s = new THREE.Shape(); if (trous) { s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => s.lineTo(p[0], p[1])); [...G.e].sort((a, c) => a - c).forEach(z => { s.lineTo(z - G.r - .07, .3); s.absarc(z, G.r, G.r + .07, PI + .1, -.1, true); }); } else pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * .7, bevelSegments: 3, curveSegments: 9 }); g.translate(0, 0, -(w - 2 * b) / 2); g.rotateY(-PI / 2); return g; };
   l.push([lever(profil(arrondir(G.bas), G.w, .1, true)), 'tole'], [boite(G.w - .22, .34, G.bas[0][0] * 1.86, 0, .4, 0), 'noir']);
   const av = max(...G.bas.map(p => p[0])) + .05, ar = min(...G.bas.map(p => p[0])) - .055;
-  if (ouv) { l.push([lever(profil([[1, .95], [1.1, .95], [.56, 1.42], [.5, 1.42]], 1.4, .03)), 'verre'], [boite(1.36, .06, 1.7, 0, .99, -.36), 'noir']); const d = profil([[-1.12, .98], [-.78, .98], [-.9, 1.4], [-1.1, 1.4]], 1.2, .06); l.push([d, 'cuir'], [boite(.5, .12, .55, .33, 1.03, -.5), 'cuir'], [boite(.5, .12, .55, -.33, 1.03, -.5), 'cuir']); const v = new THREE.TorusGeometry(.17, .025, 6, 18); v.rotateX(-.5); v.translate(.33, 1.2, .3); l.push([v, 'noir']); }
+  if (ouv) { l.push([lever(profil([[1, .95], [1.1, .95], [.56, 1.42], [.5, 1.42]], 1.4, .03)), 'verre'], [boite(1.36, .06, 1.7, 0, .99, -.36), 'noir']); const d = profil([[-1.12, .98], [-.78, .98], [-.9, 1.4], [-1.1, 1.4]], 1.2, .06); l.push([d, 'cuir'], [boite(.5, .12, .55, .33, 1.03, -.5), 'cuir'], [boite(.5, .12, .55, -.33, 1.03, -.5), 'cuir']); const v = new THREE.TorusGeometry(.17, .025, 6, 18); v.rotateX(-.5); v.translate(.33 * COTE_RUE.volant, 1.2, .3); l.push([v, 'noir']); }
   else {
     l.push([lever(profil(arrondir(G.vitres, .1), G.w - .1, .04)), 'verre'], [lever(profil(G.caisse ? [[1.04, 1.76], [.92, 1.95], [.2, 2.02], [.2, 1.8]] : arrondir(G.toit, .1), G.w - .08, .05)), 'tole']); if (G.caisse) l.push([lever(profil(G.caisse, G.w - .02, .07)), 'tole']);
     const mont = n === 'bus' ? [-3.4, -1.7, 0, 1.7, 3.3] : G.caisse ? [] : [(G.vitres[1][0] + G.vitres[2][0]) / 2]; mont.forEach(z => { const h = G.toit[0][1] - .9; l.push([lever(boite(G.w - .075, h, n === 'bus' ? .12 : .09, 0, .9 + h / 2, z)), n === 'bus' ? 'noir' : 'tole']); });
@@ -42,7 +42,7 @@ export function formes(genre) {
     G.porte.forEach(z => l.push([boite(.012, .5, .016, x * (G.w / 2 + .004), .66, z), 'noir'])); l.push([boite(.03, .035, .16, x * (G.w / 2 + .006), .84, G.porte[1] + .16), 'gris'], [boite(.02, .07, (av - ar) * .5, x * (G.w / 2), .42, 0), 'noir']); });
   l.push([boite(G.w * .56, .13, .06, 0, .54, av), 'noir'], [boite(G.w * .46, .025, .06, 0, .62, av), 'gris'], [boite(.5, .11, .02, 0, .39, av + .02), 'plaque'], [boite(.5, .11, .02, 0, .56, ar), 'plaque']);
   if (n === 'taxi') l.push([boite(.42, .15, .17, 0, 1.57, -.25), 'jaune']); if (n === 'bus') l.push([boite(1.5, .24, .03, 0, 2.6, av - .11), 'jaune']);
-  const f = fondre(l); f.genre = G; return (cache[n] = f);
+  const f = fondre(l); f.genre = G; return (cache[cle] = f);
 }
 const pneus = {}; function roue(r) { if (!pneus[r]) { const p = new THREE.CylinderGeometry(r, r, .22, 20), j = new THREE.CylinderGeometry(r * .62, r * .62, .235, 20), b = [0, 1, 2, 3, 4].map(i => { const q = boite(.25, r * .5, .06, 0, r * .3, 0); q.rotateX(i * PI * .4); return [q, 'noir']; }); [p, j].forEach(g => g.rotateZ(PI / 2)); pneus[r] = fondre([[p, 'noir'], [j, 'gris'], ...b]); } return pneus[r]; }
 export function roues(genre) { const G = formes(genre).genre; return { G, f: roue(G.r), l: [[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([x, k]) => [x * (G.w / 2 - .1), G.r, G.e[k]]) }; }
