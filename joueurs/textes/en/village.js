@@ -52,6 +52,10 @@ Langues.textes('en', 'village', {
   "La place des arts": "The arts square",
   "La forêt": "The forest",
   "Le stade": "The stadium",
+  "vers le port": "to the harbour",
+  "vers la place des arts": "to the arts square",
+  "vers la forêt": "to the forest",
+  "vers le stade": "to the stadium",
 
   /* behind the doors */
   "Ici, on apprend à lire et à compter.": "Here, children learn to read and count.",
@@ -147,4 +151,4 @@ Langues.textes('en', 'village', {
   "Pas encore. Le pain commence par une plante.": "Not yet. Bread begins with a plant.",
   "À faire avec un grand : mélangez trois verres de farine, un verre d’eau tiède, un peu de sel et un sachet de levure de boulanger. Pétris, couvre avec un linge, attends une heure, et regarde. La pâte est devenue toute grosse ! Un grand la met au four.": "To do with a grown-up: mix three glasses of flour, one glass of warm water, a little salt and a sachet of baker’s yeast. Knead, cover with a cloth, wait one hour, and look. The dough has grown big! A grown-up puts it in the oven.",
   "Et sur le paquet de farine, cherchez ensemble : d’où vient le blé ?": "And on the bag of flour, look together: where does the wheat come from?"
-}, { pages: ['village/'], avec: ['jeux'], sources: ['ile-des-jeux/village/index.html', 'ile-des-jeux/village/village.js', 'ile-des-jeux/village/histoire.js', 'ile-des-jeux/village/portes.js', 'ile-des-jeux/village/plan.js', 'ile-des-jeux/village/carte.js', 'ile-des-jeux/village/ateliers.js', 'ile-des-jeux/village/monde.js', 'ile-des-jeux/village/gens.js', 'ile-des-jeux/village/chemin.js'], pareil: ['{n} euro', '{n} euros', '{n} euro {n2}', '{n} euros {n2}'] });
+}, { pages: ['village/'], avec: ['jeux'], sources: ['ile-des-jeux/village/index.html', 'ile-des-jeux/village/village.js', 'ile-des-jeux/village/histoire.js', 'ile-des-jeux/village/portes.js', 'ile-des-jeux/village/plan.js', 'ile-des-jeux/village/carte.js', 'ile-des-jeux/village/ateliers.js', 'ile-des-jeux/village/monde.js', 'ile-des-jeux/village/gens.js', 'ile-des-jeux/village/chemin.js'], composes: ['^vers l'], pareil: ['{n} euro', '{n} euros', '{n} euro {n2}', '{n} euros {n2}'] });
