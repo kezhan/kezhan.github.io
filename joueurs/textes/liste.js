@@ -6,6 +6,7 @@ window.LANGUES = {
   },
   pages: {
     en: {
+      "ile-des-jeux/village/": ["village","jeux"],
       "jeu-3d-abeilles/": ["jeu-3d-abeilles"],
       "jeu-3d-chateau/": ["jeu-3d-chateau"],
       "jeu-3d-corps/": ["jeu-3d-corps"],
@@ -257,7 +258,8 @@ window.LANGUES = {
       "page-parents",
       "rencontres",
       "rues-ville",
-      "secrets3d"
+      "secrets3d",
+      "village"
     ]
   }
 };
