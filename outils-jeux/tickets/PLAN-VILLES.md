@@ -27,6 +27,8 @@ Every city also has the common base: find your way on the map, count money, obey
 | Wenzhou | The river and its bridges, trade | Load a boat without sinking it |
 
 ## The order, and what must be true to go on
+In every city, no car ever goes through another one: robot parts `trafic` (Paris) and `trafic2` (Luxembourg) of `jeu-ville/outils/jouer.js`; add one line for each new city.
+
 Each step ends with pictures looked at on a tablet and a phone, the robots, and a walk through the eyes of the character.
 
 1. **The base**: a city is data, and a map to choose it. Gate: Paris and Luxembourg unchanged. Session GR69, pushed, still to be rechecked when merged.
