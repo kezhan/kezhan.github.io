@@ -4289,6 +4289,43 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 - **Inventé** : la mission du soigneur (trois pensionnaires qui arrivent), les couleurs des pavillons, les robes des bêtes, la livrée du petit train, les hauteurs des pavillons. Les manèges tournent et le train roule sur la voie de la carte, mais leurs formes sont les nôtres : aucun logo, aucune marque.
 - **De la carte (OpenStreetMap, Overture)** : l’enceinte, les allées, l’eau, les bâtiments et leurs noms, la voie du petit train, la place des manèges, du kiosque, de la volière, du pigeonnier.
 
+## Curiopolis : Oslo (`jeu-ville/villes/oslo.js`, ticket GR69, 1er janvier 2027)
+**Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
+
+| Ce que dit le jeu | Ce que disait l’extrait | Site de l’extrait |
+|---|---|---|
+| Jour le plus long, en juin : « presque 19 heures » de soleil | 18 h 50 (ou 18 h 57) au solstice de juin | timeanddate.com, norwayexplained.com, sunrisesunset.io |
+| Jour le plus court, en décembre : « 6 heures environ » | 5 h 53 ou 5 h 54 ; « approximately 6 hours » | timeanddate.com, norwayexplained.com |
+| Environ 13 heures de jour en plus l’été | « 12 hours, 56 minutes longer than the December solstice » | timeanddate.com |
+| L’opéra : ouvert en 2008, toit de marbre blanc en pente depuis le bord de l’eau, ouvert à tous gratuitement | Snøhetta, 2008 (2007 pour la fin du chantier selon un autre) ; toit public, toujours ouvert, gratuit | visitnorway.com, dezeen.com, snohetta.com |
+| La forteresse d’Akershus : le roi Håkon V la fait bâtir quand Oslo devient capitale, en 1299 | « when Oslo became capital in 1299, King Håkon V ordered the construction of Akershus » | lonelyplanet.com |
+| Le musée Munch : ouvert au bord de l’eau le 22 octobre 2021, treize étages ; Munch, peintre du « Cri » | ouvert le 22 octobre 2021 à Bjørvika ; 13 étages en tout (11 d’expositions) ; « Le Cri » de 1910 y est montré | munch.no, en.wikipedia.org (Munch Museum), royalcourt.no |
+| La mairie : briques, deux tours, ouverte en 1950 ; le prix Nobel de la paix y est remis chaque 10 décembre | ouverte le 15 mai 1950, façades de briques ; cérémonie le 10 décembre ; la tour est a un carillon de 49 cloches | en.wikipedia.org (Oslo City Hall), nobelprize.org |
+
+- **Déduit, pas lu** : « à 4 heures ou à 5 heures de l’après-midi en décembre il fait nuit » et « le soleil se lève en milieu de matinée » viennent des 6 heures de jour autour de midi ; aucun extrait ne donnait les heures de lever et de coucher. « À 5 heures du soir en juin il fait grand jour » vient des 19 heures de jour.
+- **Savoir commun, sans extrait** : la Terre penchée explique les saisons ; un fjord est un bras de mer. Le drapeau est dessiné de mémoire.
+- **Choisi par nous** : l’opéra est une colline blanche du sol (13 m, on y monte de tous les côtés) avec une halle de verre en haut ; le vrai toit ne monte que de deux côtés et plus haut. La mairie est hors de la carte : le panneau le dit.
+- **Non fait** : la neige du plan des villes n’est pas traitée (aucun fait lu) ; le jeu ne montre pas la longueur du jour, elle s’apprend par les plaques et les questions.
+
+## Curiopolis : Séville (`jeu-ville/villes/seville.js`, ticket GR69, 1er janvier 2027)
+**Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
+
+| Ce que dit le jeu | Ce que disait l’extrait | Site de l’extrait |
+|---|---|---|
+| La Giralda : finie en 1198, tour d’une mosquée ; « près de 100 mètres » | minaret fini en 1198 ; hauteurs de 94,7 à 104 m selon ce que l’on compte (97,5 m sans la girouette) | en.wikipedia.org (Giralda), barcelo.com, spain.info, andalucia.com |
+| Pas de marches mais 35 rampes, pour monter à cheval ou à dos d’âne | 35 rampes (34 selon un article de 1994, et 17 marches tout en haut, que le jeu ne dit pas) | andalucia.com, aviewoncities.com, archive.aramcoworld.com |
+| La girouette de bronze, posée en 1568 ; son nom espagnol veut dire girouette et a donné son nom à la tour | le Giraldillo, fondu par Bartolomé Morel, 1566-1568 ; « the name comes from the Spanish word for weathervane » | en.wikipedia.org, visitasevilla.es |
+| La cathédrale a remplacé une mosquée ; la cour des orangers était sa cour, où l’on se lavait avant la prière ; la plus grande église gothique du monde | les mêmes mots ; d’autres extraits disent « troisième plus grande église » : le jeu dit « gothique » | en.wikipedia.org (Seville Cathedral), andalucia.com, spain.info |
+| Oranges amères, marmelade ; « plus de 25 000 orangers » ; verts toute l’année, de l’ombre en été | les comptes vont de 14 000 à 47 000 ; « more than 25,000 » est le chiffre du document de la mairie | sevilla.org (naranjo_amargo.pdf), andalucia.org, devourtours.com |
+| Torre del Oro : douze côtés, 1220, pour surveiller le fleuve, environ 36 m, musée de la marine | les mêmes ; 36 ou 36,75 m ; musée naval depuis 1944 ; les étages du haut sont plus tardifs | en.wikipedia.org (Torre del Oro), andalucia.org |
+| En juillet, environ 36 degrés l’après-midi | moyenne des maximales de juillet : 36 à 37 °C | weather-atlas.com, extremeweatherwatch.com |
+| Rues étroites qui se font de l’ombre ; grandes toiles tendues d’un toit à l’autre au-dessus de la Calle Sierpes | « large canopies are suspended from the rooftops to protect Calle Sierpes » ; photos dès les années 1940 ; « narrow streets were made to block out the sun » (un site de voyage) | barcelo.com, gpsmycity.com, monocle.com, bloomberg.com |
+| Carreaux d’une seule couleur, coupés en formes et assemblés en motifs géométriques, sur les murs du palais ; beaucoup fabriqués à Triana | « alicatados: tiles glazed in a single colour, cut into geometric shapes, and assembled to form geometric patterns » ; palais mudéjar de l’Alcázar ; Triana, grand centre de fabrication | en.wikipedia.org (Azulejo), alcazarsevilla.org |
+
+- **Raisonnement, pas un fait lu** : à midi le soleil est au sud, donc dans une rue est-ouest l’ombre est au pied des maisons du côté sud ; les ronds ne pavent pas un mur sans trou.
+- **Choisi par nous** : la forme des deux tours (trois étages qui rétrécissent), leurs couleurs. Le drapeau est dessiné de mémoire, sans ses armoiries.
+- **Non fait** : les toiles ne sont pas tendues dans la rue du jeu, et le jeu ne dessine pas d’ombre selon l’heure : l’ombre s’apprend par les plaques et les questions, pas en la voyant.
+
 ## Curiopolis : Berlin (`jeu-ville/villes/berlin.js`, ticket GR69, 1er janvier 2027)
 **Aucune page n’a pu être lue en entier** (réseau de la séance) : tout vient **d’extraits de recherche seulement**. À relire en entier.
 

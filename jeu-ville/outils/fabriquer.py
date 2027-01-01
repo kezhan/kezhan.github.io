@@ -31,6 +31,18 @@ def fabriquer(ident):
     def alt(x, z):
         c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
     nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
+    collines = []      # « collines »: a building whose roof one walks on (the Oslo opera) becomes a white hill of the ground, rising from its edge ([height, metres to reach it, how far its hall stands back]) ; the building itself shrinks to the hall on top
+    for b_ in D['batiments']:
+        if b_.get('n') in V.get('collines', {}) and len(b_['p']) > 3:
+            h_, d_, r_ = V['collines'][b_['n']]; P_ = Polygon(b_['p']).buffer(0)
+            if P_.area < 2000: continue
+            collines.append(P_)
+            for l_ in range(mh):
+                for c_ in range(mw):
+                    q_ = Point((c_ + .5) * px - MW, (l_ + .5) * px - MH)
+                    if P_.contains(q_): t_ = min(1, P_.exterior.distance(q_) / d_); mnt[l_, c_] += h_ * t_ * t_ * (3 - 2 * t_)
+            g_ = P_.buffer(-r_)
+            if not g_.is_empty: b_['p'] = [list(q) for q in max(getattr(g_, 'geoms', [g_]), key=lambda q: q.area).exterior.coords]; b_.pop('trous', None)
     def sol(x, z):      # the same triangles as the page
         a, b = (x + W) / pas, (z + H) / pas; i, j = min(max(int(a), 0), nx - 2), min(max(int(b), 0), nz - 2); u, v = a - i, b - j; A, B, C, E = ht[j, i], ht[j, i + 1], ht[j + 1, i], ht[j + 1, i + 1]
         return A + (B - A) * u + (C - A) * v if u + v <= 1 else E + (C - E) * (1 - u) + (B - E) * (1 - v)
@@ -303,7 +315,11 @@ def fabriquer(ident):
             if n in V.get('serres', {}):      # a house of glass and iron: an aviary, a greenhouse
                 h_ = V['serres'][n]; verre_ = (206, 230, 222); bloc(E, b, 0, h_ - 2.2, CRISTAL, CRISTAL, verre_, verre_, pied, 2.4, 2.2); empreintes.append(E); noms.setdefault(n, []).append((E, pied, h_)); continue
             if n in V.get('tours', {}):      # a thin tower with a pointed roof: a dovecote, a clock tower
-                h_ = V['tours'][n]; t_ = (236, 224, 200); g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, (112, 124, 136), pied, 1.4, 3); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_)); continue
+                h_ = V['tours'][n]; t_, c_ = [tuple(x) for x in V.get('teintes', {}).get(n, [(236, 224, 200), (112, 124, 136)])]; g_ = E.convex_hull.simplify(1.3) if E.area > 14 else Point(E.centroid).buffer(2.4, 2); empreintes.append(g_); noms.setdefault(n, []).append((g_, pied, h_))
+                if h_ > 30:      # a tall tower in three stages: the shaft, a narrower belfry, a lantern and its cap (the Giralda, the Torre del Oro)
+                    k1, k2 = (.7, .9) if h_ > 50 else (.56, .8); r_ = math.sqrt(g_.area) / 2; fin[0] = 1; bloc(g_, b, 0, h_ * k1, PLAT, PLAT, t_, t_, pied, 0, 0); bloc(g_.buffer(-r_ * .22, join_style=2), b, h_ * k1, h_ * k2, PLAT, PLAT, c_, c_, pied, 0, 0); bloc(g_.buffer(-r_ * .5, join_style=2), b, h_ * k2, h_ - 2.5, PLAT, ARDOISE, c_, t_, pied, r_ * .3, 2.5); fin[0] = 0
+                else: bloc(g_, b, 0, h_ - 3, PLAT, ARDOISE, t_, c_, pied, 1.4, 3)
+                continue
             if n in V.get('verres', {}): bloc(E, b, 0, V['verres'][n] - 8, CRISTAL, CRISTAL, (214, 226, 232), (214, 226, 232), pied, 9, 8); empreintes.append(E); noms.setdefault(n, []).append((E, pied, V['verres'][n])); continue      # a landmark of glass next door, its height chosen by us
             if auparc and not haut: haut = hasard.uniform(3.2, 4.4) if P.area < 90 else hasard.uniform(5, 6.5) if P.area < 600 else 8      # pavilions and stables of a garden: low, a height chosen by us
             if n in V.get('hauts', {}): haut = V['hauts'][n]      # a height chosen by us, when the map gives none or counts a dome in it
@@ -473,6 +489,7 @@ def fabriquer(ident):
     for c, l, n in rues + peintes: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
     for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
     for P, c in plus.get('peindre', []): poly(d, P, c, k)
+    for P_ in collines: poly(d, P_, (244, 244, 240), k)      # the white marble of the roof one walks on
     for l in V.get('marques', []):      # a line kept on the ground where something stood (the Berlin Wall): two rows of cobbles, a pale joint between them
         trait(d, l, (136, 78, 62), 2.6, k); trait(d, l, (222, 210, 190), .7, k)
     for q in voies:
