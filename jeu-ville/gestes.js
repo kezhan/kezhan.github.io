@@ -225,7 +225,7 @@ export const GESTES = {
     } }
 };
 
-const CSS = '#carte:has(canvas.geste) { width: min(740px, calc(100% - 24px)); } @media (max-width: 520px) { #carte:has(canvas.geste) { width: calc(100% - 8px); padding-left: 8px; padding-right: 8px; } #carte:has(canvas.geste) #suite { display: flex; gap: 8px; justify-content: center; } #carte:has(canvas.geste) #suite button { margin: 0; } } #carte canvas.geste { display: block; width: min(100%, calc((100dvh - 330px) * 1.5)); min-width: min(100%, 250px); height: auto; aspect-ratio: 3 / 2; margin: 0 auto; border: 3px solid #1d2340; border-radius: 18px; background: #fff8ec; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; } @media (max-height: 520px) { #carte canvas.geste { width: min(100%, calc((100dvh - 150px) * 1.5)); } #carte:has(canvas.geste) #texte { font-size: 16px; } }';
+const CSS = '#agir .picto.geste { width: 40px; height: 40px; margin: -6px 10px -6px -4px; } #carte:has(canvas.geste) { width: min(740px, calc(100% - 24px)); } @media (max-width: 520px) { #carte:has(canvas.geste) { width: calc(100% - 8px); padding-left: 8px; padding-right: 8px; } #carte:has(canvas.geste) #suite { display: flex; gap: 8px; justify-content: center; } #carte:has(canvas.geste) #suite button { margin: 0; } } #carte canvas.geste { display: block; width: min(100%, calc((100dvh - 330px) * 1.5)); min-width: min(100%, 250px); height: auto; aspect-ratio: 3 / 2; margin: 0 auto; border: 3px solid #1d2340; border-radius: 18px; background: #fff8ec; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; } @media (max-height: 520px) { #carte canvas.geste { width: min(100%, calc((100dvh - 150px) * 1.5)); } #carte:has(canvas.geste) #texte { font-size: 16px; } }';
 // A small picture of each gesture for the yellow button, for the child who does not read yet: drawn here, in the manner of icones.js (24 by 24, the same dark line).
 const I = (d, c = 'none') => `<path d="${d}" fill="${c}"/>`, O = (x, y, r, c = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const ICONES = {
@@ -251,7 +251,7 @@ const ICONES = {
 };
 export function gestes({ carte, $, Son, fermer, age, tr: t = x => x }) {
   let n = 0; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  const icone = K => { if (!ICONES[K]) return null; const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('class', 'picto'); v.innerHTML = ICONES[K]; return v; };
+  const icone = K => { if (!ICONES[K]) return null; const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('class', 'picto geste'); v.innerHTML = ICONES[K]; return v; };
   function ouvrir(K, k = 0, nom = '') {
     const G = GESTES[K]; if (!G) return null; const moi = ++n, e = G.neuf(k); e.S = Son; let dit = false, touche = 0, temps = 0, dernier = 0, avant = performance.now();
     carte({ nom: nom || G.t, texte: G.dit, dessin: '<canvas class="dessinGens geste" width="' + W + '" height="' + H + '" role="img"></canvas>', suite: [['Continuer', fermer], ['Recommencer', () => ouvrir(K, k, nom), true]] });
