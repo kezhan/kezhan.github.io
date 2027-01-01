@@ -1,7 +1,7 @@
 /* Beijing: the Forbidden City, the gate of Tian'anmen, and the lanes (hutongs) east of the palace. Everything of this city is in this file: monuments, panels, street stories.
  * Every fact was found in a source: outils-jeux/sources.md, « Curiopolis : Pékin ». What is imagined (the lane houses, the heights nobody wrote down) is said there too. */
 export default {
-  nom: 'Pékin', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [39.91396, 116.39303],
+  nom: 'Pékin', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [39.91396, 116.39303], regard: [39.9140, 116.3935],
   dit: 'la Cité interdite et les ruelles', hop: 'Hop ! Pékin. Ici, bonjour se dit 你好 : « ni hao ».', portail: 'paris',
   credit: 'Terrain Tiles',
   // drawn by us, from the construction sheet of the flag: a large star and four small ones turned towards it
