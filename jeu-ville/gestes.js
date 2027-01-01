@@ -226,8 +226,32 @@ export const GESTES = {
 };
 
 const CSS = '#carte:has(canvas.geste) { width: min(740px, calc(100% - 24px)); } @media (max-width: 520px) { #carte:has(canvas.geste) { width: calc(100% - 8px); padding-left: 8px; padding-right: 8px; } #carte:has(canvas.geste) #suite { display: flex; gap: 8px; justify-content: center; } #carte:has(canvas.geste) #suite button { margin: 0; } } #carte canvas.geste { display: block; width: min(100%, calc((100dvh - 330px) * 1.5)); min-width: min(100%, 250px); height: auto; aspect-ratio: 3 / 2; margin: 0 auto; border: 3px solid #1d2340; border-radius: 18px; background: #fff8ec; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; } @media (max-height: 520px) { #carte canvas.geste { width: min(100%, calc((100dvh - 150px) * 1.5)); } #carte:has(canvas.geste) #texte { font-size: 16px; } }';
+// A small picture of each gesture for the yellow button, for the child who does not read yet: drawn here, in the manner of icones.js (24 by 24, the same dark line).
+const I = (d, c = 'none') => `<path d="${d}" fill="${c}"/>`, O = (x, y, r, c = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const ICONES = {
+  pain: I('M3 19c0-6 4-9 9-9s9 3 9 9z', '#f3dfb0') + I('M12 2v5M9.500 4.500L12 7l2.500-2.500'),
+  epicerie: I('M4 7l-2.500 6h5zM20 7l-2.500 6h5z', '#f0b429') + I('M12 4v16M7 20h10M4 7h16'),
+  fromage: I('M2 15L20 5v10z', '#f0b429') + I('M2 15h18v5H2z', '#f6cf3a') + O(8, 17.5, 1.1, '#fffdf6') + O(15, 11, 1.3, '#fffdf6'),
+  chocolat: I('M5 3h14v18H5z', '#7a4a2c') + I('M12 3v18M5 9h14M5 15h14'),
+  cafe: I('M3.500 8h6l-1 12h-4z', '#9fd3ee') + I('M14.500 8h6l-1 12h-4z', '#9fd3ee') + I('M12 2v3M9.500 3l1 2M14.500 3l-1 2'),
+  resto: O(14, 12, 7.5, '#fffdf6') + O(14, 12, 3.5, '#f0b429') + I('M3.500 4v16M1.500 4v4.500a2 2 0 0 0 4 0V4'),
+  livres: I('M5 3h14v18H5z', '#fffdf6') + I('M8.500 17L12 7l3.500 10M10 13.500h4'),
+  fleurs: I('M12 9v10') + O(12, 6, 3.4, '#fffdf6') + O(12, 6, 1.1, '#f0b429') + I('M8 13h8l-1 8H9z', '#9fd3ee'),
+  jouets: I('M5 8h14l-7 12z', '#e2543b') + I('M12 3v5M4 22c3-1.500 13-1.500 16 0'),
+  habits: I('M8 3L2.500 7l2.500 4 2-1v11h10V10l2 1 2.500-4L16 3c-1 2.500-7 2.500-8 0z', '#3f78cf') + I('M12 5v16'),
+  chaussures: I('M2 17v-8c3 0 4 2 5 4 5 0 13 0 15 4z', '#c98f45') + I('M2 20h20M6 20v2M10 20v2M14 20v2M18 20v2'),
+  lunettes: I('M4 21v-8h3v8z', '#fffdf6') + I('M5.500 12c-2-2 0-4 0-7 2 3 2 5 0 7z', '#f0b429') + I('M13 6h9v14h-9z', '#3a3f55') + O(13, 13, 1, '#fffdf6'),
+  bijoux: I('M6 4h12l4 5-10 12L2 9z', '#9fd3ee') + I('M2 9h20M9 4L7 9l5 12 5-12-2-5'),
+  pharmacie: I('M5 4h14v12H5z', '#fffdf6') + I('M10.500 6h3v2.500H16v3h-2.500V14h-3v-2.500H8v-3h2.500z', '#58a65c') + I('M2 20h20'),
+  coiffeur: O(6, 18, 2.8, '#fffdf6') + O(18, 18, 2.8, '#fffdf6') + I('M7.500 15.500L17 3M16.500 15.500L7 3'),
+  musique: I('M3 5v14M21 5v14') + I('M3 12c3-7 6 7 9 0s6 7 9 0'),
+  galerie: O(8.5, 12, 6, '#f6cf3a') + O(15.5, 12, 6, '#3f78cf') + I('M12 7.200a6 6 0 0 1 0 9.600a6 6 0 0 1 0-9.600z', '#58a65c'),
+  sport: O(11, 11, 7.5, '#fffdf6') + O(11, 11, 1.6, ENCRE) + I('M11 11l6 7M15 19.500h5.500'),
+  glace: I('M5 9h14v12H5z', '#9fd3ee') + I('M8 13l3 3M14 12l2 2') + O(8, 3.5, .9, ENCRE) + O(12, 5.5, .9, ENCRE) + O(16, 3.5, .9, ENCRE),
+};
 export function gestes({ carte, $, Son, fermer, age, tr: t = x => x }) {
   let n = 0; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  const icone = K => { if (!ICONES[K]) return null; const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('class', 'picto'); v.innerHTML = ICONES[K]; return v; };
   function ouvrir(K, k = 0, nom = '') {
     const G = GESTES[K]; if (!G) return null; const moi = ++n, e = G.neuf(k); e.S = Son; let dit = false, touche = 0, temps = 0, dernier = 0, avant = performance.now();
     carte({ nom: nom || G.t, texte: G.dit, dessin: '<canvas class="dessinGens geste" width="' + W + '" height="' + H + '" role="img"></canvas>', suite: [['Continuer', fermer], ['Recommencer', () => ouvrir(K, k, nom), true]] });
@@ -241,5 +265,5 @@ export function gestes({ carte, $, Son, fermer, age, tr: t = x => x }) {
     const boucle = () => { if (moi !== n || !cv.isConnected || $('carte').hidden) return; const m = performance.now(), dt = min(.05, (m - avant) / 1000); avant = m; pas(dt); dessin(); requestAnimationFrame(boucle); }; dessin(); requestAnimationFrame(boucle);
     return { e, G, cv, avance(s) { for (; s > 0; s -= .03) pas(.03); dessin(); }, doigt(l) { if (G.bas) G.bas(e, l[0][0], l[0][1]); touche++; for (let i = 1; i < l.length; i++) if (G.bouge) G.bouge(e, l[i][0], l[i][1], l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); const d = l[l.length - 1]; if (G.haut) G.haut(e, d[0], d[1]); dessin(); } };
   }
-  return { de: K => GESTES[K] ? GESTES[K].t : null, ouvrir };
+  return { icone, de: K => GESTES[K] ? GESTES[K].t : null, ouvrir };
 }
