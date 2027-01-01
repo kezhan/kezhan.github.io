@@ -5,7 +5,7 @@ import { VILLES } from './villes/liste.js?v=6'; import { THREE, V, borne } from 
 import { voiture } from './autos.js?v=1';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote, COTE as CODE_COTE } from './code.js?v=2';
-import { VOITURES, LECONS as LECONS0, VELO, FAUTES as FAUTES0, DITS as DITS0, RUE, ZONE, MOTIFS as MOTIFS0, VRAI, JEU, COPILOTE, serie, mots } from './lecons.js?v=2';
+import { VOITURES, LECONS as LECONS0, VELO, FAUTES as FAUTES0, DITS as DITS0, RUE, ZONE, MOTIFS as MOTIFS0, VRAI, JEU, COPILOTE, serie, mots } from './lecons.js?v=3';
 import { carrefours, gendarme, arret, compte as enZone } from './regles.js?v=2';
 import { decor as rueVivante } from './decor.js?v=6'; import { cote as COTE_RUE } from './cote.js?v=1';
 const { sin, cos, abs, min, max, round, floor, hypot, atan2, PI, random } = Math, $ = i => document.getElementById(i), hasard = l => l[floor(random() * l.length)];
