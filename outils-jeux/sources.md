@@ -4208,3 +4208,7 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - **61 098 households in 1328**: [Éditions de la Sorbonne](https://books.openedition.org/psorbonne/2358). The number of inhabitants is debated (80 000 to more than 200 000): the game gives the households only.
 - **House numbers**: 1805 for today's system, [paris.fr](https://www.paris.fr/pages/les-voies-de-paris-denominations-et-numeros-d-immeubles-7550).
 - Imagined: every house, every face and name, the price of the loaf, the size of the buckets, the flags across the street.
+
+## Les marches douces des quatre monuments (`petit`, `cp`, `ce2` ; ticket K52, 1er janvier 2027)
+Aucun fait nouveau sur un monument : chaque date et chaque mesure vient du même jeu, avec la source déjà donnée plus haut (la tour Eiffel et La Défense, le Luxembourg, le Parthénon, Notre-Dame). Les dates employées : la tour repeinte tous les sept ans environ ; 1687 ; 2019 et 2024 ; les statues du Denzelt, 1898 ; l’Orangerie d’Echternach, 1736. Le reste est du calcul, ou de la vie de tous les jours : une plume tombe moins vite qu’une boule, un litre d’eau pèse un kilo, chaque joueur d’échecs commence sur deux rangées.
+Un nombre inventé pour compter commence par « Imagine » dans la question : les camions de pompiers, l’eau d’une gargouille, la poutre de 1500, la cloche toutes les cinq minutes, l’arche de 600 tonnes, les 12 blocs peints, l’église à quatre tours, les pages du moine, les 100 panneaux. Les petites histoires du renard, de la souris et du canard sont pour rire.

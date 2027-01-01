@@ -21,6 +21,9 @@
   var CHUTE = { formule: 'profondeur ≈ 5 × secondes × secondes', sert: 'Un puits, une grotte, une falaise : on les mesure sans y descendre, avec une montre.', vrai: 'Lâche une balle à hauteur de ta poitrine et filme-la au ralenti : elle touche le sol en une demi-seconde environ.' }, VUE = { formule: 'plus on est près du trou, plus on voit large', sert: 'Le judas d’une porte, l’objectif d’un appareil photo, une fenêtre : on s’approche pour tout voir.', vrai: 'Fais un petit rond avec ta main. Tiens-le loin de ton œil, puis tout près. Que vois-tu en plus ?' };
   S.LISTE = [
     { id: 'puits', lieu: 'Le puits', nom: 'Le secret du puits', signe: 'Ce puits est si profond qu’on ne voit pas le fond. Comment le mesurer sans descendre ?', bouton: 'Me pencher', formule: CHUTE.formule, sert: CHUTE.sert, vrai: CHUTE.vrai,
+      petit: { q: 'Qu’y a-t-il au fond du puits ?', choix: [['flamme', 'Du feu'], ['goutte', 'De l’eau']], bon: 1, aide: 'Non, pas de feu ! On descend un seau pour boire.', histoire: 'Oui, de l’eau ! Elle est tout au fond, dans le noir.', vrai: 'Jette un caillou dans une flaque. Écoute : plouf !' },
+      cp: { q: 'La corde doit descendre de 8 mètres. Elle est déjà descendue de 5 mètres. Combien de mètres reste-t-il ?', objets: ['metre', 'xxxxxooo'], choix: [2, 3, 4], bon: 3, aide: 'Les mètres pâles sont déjà faits. Compte les autres.', histoire: 'Au fond d’un puits, il y a de l’eau. Ici, il faut descendre très, très bas.', formule: '8 − 5 = 3' },
+      ce2: { q: 'Ce puits descend de 47 mètres. Ta corde mesure 20 mètres. Combien de mètres de corde manque-t-il ?', bon: 27, unite: 'm', aide: 'Enlève 2 dizaines à 47.', histoire: '47 mètres, c’est comme un immeuble de quinze étages, mais vers le bas !', formule: '47 − 20 = 27' },
       niveaux: [
         { q: 'Lâche la pierre, et compte les secondes jusqu’au plouf.', suite: 'Combien de secondes as-tu comptées ?', bon: 3, choix: [2, 3, 5], unite: 'secondes', formule: 'plus la chute dure, plus le puits est profond', sert: 'On peut mesurer une distance avec du temps. Pour l’orage aussi : on compte entre l’éclair et le tonnerre.', vrai: 'Pour compter de vraies secondes, dis : « un éléphant, deux éléphants, trois éléphants ». Vérifie avec une montre.',
           aide: 'Écoute les tic-tac : un par seconde. Lâche une autre pierre et compte-les.',
@@ -32,6 +35,9 @@
           aide: '5 × 2 × 2 = 20 mètres, et 5 × 4 × 4 = 80 mètres. Dans 80, combien de fois 20 ?',
           histoire: 'Galilée a trouvé cette règle il y a quatre cents ans, en faisant rouler des billes sur une pente pour les ralentir.' }] },
     { id: 'trou', lieu: 'Le petit trou', nom: 'Le secret du petit trou', signe: 'Un mur, et un tout petit trou. À quoi sert une fenêtre si petite ?', bouton: 'Regarder par le trou', formule: VUE.formule, sert: VUE.sert, vrai: VUE.vrai,
+      petit: { q: 'Où met-on l’œil pour tout voir ?', choix: [['oeilPres', 'Tout près'], ['oeilLoin', 'Très loin']], bon: 0, aide: 'De loin, on ne voit presque rien. Approche-toi du trou !', histoire: 'Oui, tout près ! Par un petit trou, on voit un grand paysage.', vrai: 'Regarde par un rouleau de carton. Approche-le de ton œil.' },
+      cp: { q: 'Par le trou, tu vois 4 oiseaux. Dehors, 5 autres se cachent. Combien d’oiseaux en tout ?', objets: ['oiseau', 4, 5], choix: [8, 9, 10], bon: 9, aide: 'Pars du plus grand paquet : 5, puis 6, 7, 8…', histoire: 'Colle ton œil au trou, et tu verras aussi les oiseaux cachés.', formule: '4 + 5 = 9' },
+      ce2: { q: 'Par le trou, tu vois 40 mètres de vallée. Tu recules, et tu en vois deux fois moins. Combien de mètres vois-tu ?', bon: 20, unite: 'm', aide: 'Deux fois moins, c’est la moitié. Partage 40 en deux.', histoire: 'Plus ton œil est loin du trou, moins tu vois de choses. Le trou n’a pas changé : toi, oui.', formule: '40 ÷ 2 = 20' },
       niveaux: [
         { q: 'Trois cerfs-volants volent dehors. Avance ou recule, pour les voir tous les trois en entier par le petit trou.',
           aide: 'Tu es trop loin : le trou cache presque tout. Rapproche ton œil du mur.',
@@ -43,6 +49,9 @@
           aide: 'Tu voyais 50 mètres. Deux fois plus près, tu vois deux fois plus : 50 × 2.',
           histoire: 'En faisant un seul petit pas, on voit deux fois plus de choses. Parfois, il suffit de changer de place.' }] },
     { id: 'main', lieu: 'Le couloir noir', nom: 'Le secret de la main', signe: 'Une main est peinte près d’un couloir tout noir. Pourquoi une main ?', bouton: 'Entrer avec une lampe', formule: 'une main sur le mur, toujours la même : tu trouves la sortie', sert: 'Un labyrinthe de maïs, un couloir sans lumière : une règle simple vaut mieux que tourner au hasard.', vrai: 'Dessine un labyrinthe et suis le mur de droite avec ton crayon, sans jamais le lâcher.',
+      petit: { q: 'Il fait tout noir dans le couloir. Que prends-tu ?', choix: [['chapeau', 'Un chapeau'], ['lampe', 'Une lampe']], bon: 1, aide: 'Avec un chapeau, il fait encore tout noir !', histoire: 'Oui, une lampe ! Maintenant, on voit les murs de pierre.', vrai: 'Le soir, éclaire ta main devant un mur. Fais bouger l’ombre !' },
+      cp: { q: 'Tu suis un couloir : 3 dalles, tu tournes, 2 dalles, tu tournes, 4 dalles. Combien de dalles en tout ?', objets: ['couloir', 3, 2, 4], choix: [8, 9, 10], bon: 9, aide: '3 et 2 font 5. Ajoute 4.', histoire: 'Dans le noir, garde une main sur le mur : tu ne te perds pas.', formule: '3 + 2 + 4 = 9' },
+      ce2: { q: 'Sous la ville, il y a eu 23 kilomètres de galeries. Il en reste 17. Combien de kilomètres ont disparu ?', bon: 6, unite: 'km', aide: 'De 17 à 20, il y a 3. De 20 à 23, il y a 3.', histoire: 'Et 17 kilomètres de couloirs, c’est encore énorme : plusieurs heures de marche !', formule: '23 − 17 = 6' },
       niveaux: [
         { q: 'Garde ta main droite sur le mur, la main orange. Quel couloir prends-tu ?',
           aide: 'Regarde la main orange : elle touche le mur. Prends le premier couloir qui s’ouvre de son côté.',

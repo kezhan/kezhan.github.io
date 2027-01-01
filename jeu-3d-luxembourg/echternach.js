@@ -3,7 +3,7 @@
 import { ouvrir, V, LIEUX } from './monde-echternach.js?v=2';
 import { marche, marques, enPlus as marcheEnPlus } from './marche-echternach.js?v=1';
 import { surPlace } from './surplace.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=10';
+import { jouer } from '../joueurs/secrets3d.js?v=11';
 const S = window.Secrets, CLE = 'luxembourg-v1', $ = id => document.getElementById(id); let M = null, E = null, marcheur = null; const faitsMarche = () => { const v = E && E.lire('luxembourg-v1-boutiques').faits; return v && typeof v === 'object' ? v : {}; };
 const N = '#1d2340', T = (d, w = 5) => `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const DESSINS = { denzelt: T('M6 44V18L24 6l18 12v26z', 4) + T('M12 44V32q5-10 10 0v12M26 44V32q5-10 10 0v12', 3.5) + `<circle cx="24" cy="18" r="3.500" fill="${N}"/>`, or: `<path d="M40 5C22 8 14 20 12 34l6-3C32 26 40 18 40 5z" fill="${N}"/>` + T('M12 34L7 44M16 44h26', 4), eglise: T('M7 44V16l5-9 5 9v28M31 44V16l5-9 5 9v28', 4) + T('M17 44V26l7-8 7 8v18', 4) + `<circle cx="24" cy="31" r="4" fill="${N}"/>`, saute: `<path d="M8 40q2-12 8-10t2 12q-5 6-10-2zM27 22q3-12 9-9t1 12q-6 5-10-3z" fill="${N}"/>` + T('M20 12q-6 2-8 10M44 34q-6 4-14 3', 3), saisons: `<circle cx="24" cy="20" r="14" fill="${N}"/>` + T('M24 30v14M14 44h20', 5) + '<circle cx="18" cy="17" r="3" fill="#ffd23f"/><circle cx="29" cy="15" r="3" fill="#ffd23f"/><circle cx="25" cy="26" r="3" fill="#ffd23f"/>', pavillon: T('M24 5l19 14-7 23H12L5 19z', 5) + T('M24 5L12 42M24 5l12 37', 2.5), riviere: `<path d="M7 27q8 4 11-3-6-3-5-9 1-7 8-7t8 7q0 5-4 9 9-4 17 0-2 13-16 13-15 0-19-10z" fill="${N}"/>` + T('M4 43q5-4 10 0t10 0 10 0 10 0', 3) };
