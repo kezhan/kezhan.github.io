@@ -2,7 +2,7 @@
  * Tested alone, in both cities, by outils/regles.js. The posts are drawn by decor.js, the words are in lecons.js, conduite.js puts them together.
  *   const C = carrefours(R, S) ; C.arrivees: every way to arrive at a crossing ; couleur(a, t): 'vert' | 'orange' | 'rouge' ; const g = gendarme(C) ; g.pas(dt, t, moi, autos)
  * What is true: the crossings that have lights, the one-way streets and the speed limits come from the map. The map gives almost no stop and give-way sign: those are ours (arrivee.vrai says which). */
-import { ligne, ecart, borne } from './code.js?v=2';
+import { ligne, ecart, borne } from './code.js?v=2'; import { cote as COTE_RUE } from './cote.js?v=1';
 const { min, max, abs, hypot, sin, cos, round, PI } = Math;
 export const VERT = 9, ORANGE = 2.5, TOUS = 1.3, TOUR = 2 * (VERT + ORANGE + TOUS);
 export const CONTROLE = { feu: 1, stop: 1, cedez: 1 };
@@ -12,7 +12,7 @@ export function carrefours(R, S) {
   for (const k of N.keys()) pere.set(k, k); const cle = p => round(p[0]) + ' ' + round(p[1]);
   rues.forEach(r => { if (roule(r) && r.L < 18) pere.set(chef(cle(r.p[0])), chef(cle(r.p[r.p.length - 1]))); });      // a boulevard with two carriageways is one crossing, not four
   const groupes = new Map(); for (const [k, l] of N) { const c = chef(k); if (!groupes.has(c)) groupes.set(c, { n: [], sorties: [] }); const g = groupes.get(c), p = k.split(' ').map(Number); g.n.push(p); l.forEach(([i, s]) => { const r = rues[i]; if (roule(r) && !(r.L < 18 && chef(cle(r.p[0])) === chef(cle(r.p[r.p.length - 1])))) g.sorties.push([i, s, p]); }); }
-  const cote = (a, l) => { const k = [-cos(a[2]), sin(a[2])]; let e = max(1.6, l * .3); for (; e < l / 2 + 5; e += .3) if (S.case_(a[0] + k[0] * e, a[1] + k[1] * e) !== 2) break; e += .45; for (let n = 0; n < 14 && S.case_(a[0] + k[0] * e, a[1] + k[1] * e) % 4 === 0; n++) e -= .4; return [a[0] + k[0] * e, a[1] + k[1] * e, a[2]]; }, dedans = p => abs(p[0]) < v.W - 14 && abs(p[1]) < v.H - 14;
+  const cote = (a, l) => { const k = COTE_RUE.bord(a[2]); let e = max(1.6, l * .3); for (; e < l / 2 + 5; e += .3) if (S.case_(a[0] + k[0] * e, a[1] + k[1] * e) !== 2) break; e += .45; for (let n = 0; n < 14 && S.case_(a[0] + k[0] * e, a[1] + k[1] * e) % 4 === 0; n++) e -= .4; return [a[0] + k[0] * e, a[1] + k[1] * e, a[2]]; }, dedans = p => abs(p[0]) < v.W - 14 && abs(p[1]) < v.H - 14;
   const arrivees = [], entrees = [], limites = [], places = []; let num = 0;
   for (const g of groupes.values()) {
     if (new Set(g.sorties.map(q => q[0])).size < 2 || !g.n.every(dedans)) continue; const x = g.n.reduce((s, p) => s + p[0], 0) / g.n.length, z = g.n.reduce((s, p) => s + p[1], 0) / g.n.length, vrais = (D.feux || []).filter(f => g.n.some(p => hypot(p[0] - f[0], p[1] - f[1]) < 24)), lie = g.sorties.length > 2, c = { x, z, num, feu: vrais.length > 0, arrivees: [] };
@@ -45,7 +45,7 @@ export function arret(C, i, d, s, t) {
 export function gendarme(C) {
   const memo = new Map(); let dedans = null, reste = 0; return { pas(dt, t, moi, autos = []) {
     const r = {}; let mieux = 60; reste -= dt; if (reste < 0) dedans = null; for (const a of C.arrivees) {
-      const dx = moi.x - a.x, dz = moi.z - a.z; if (abs(dx) > 45 || abs(dz) > 45) { if (memo.size) memo.delete(a); continue; } const f = [sin(a.cap), cos(a.cap)], u = dx * f[0] + dz * f[1] + 1.9, e = dz * f[0] - dx * f[1], face = cos(moi.cap - a.cap), large = e > (a.double ? -.9 : -a.l / 2 - .8) && e < a.l / 2 + 1.2;
+      const dx = moi.x - a.x, dz = moi.z - a.z; if (abs(dx) > 45 || abs(dz) > 45) { if (memo.size) memo.delete(a); continue; } const f = [sin(a.cap), cos(a.cap)], u = dx * f[0] + dz * f[1] + 1.9, e = (dz * f[0] - dx * f[1]) * COTE_RUE.k, face = cos(moi.cap - a.cap), large = e > (a.double ? -.9 : -a.l / 2 - .8) && e < a.l / 2 + 1.2;
       if (!large || face < .6) { memo.delete(a); continue; } let m = memo.get(a); if (!m) memo.set(a, m = { u, lent: 99 }); if (u < -9) m.lent = 99; else if (u < .7) m.lent = min(m.lent, abs(moi.v)); const c = a.quoi === 'feu' ? couleur(a, t) : '';
       if (a.c !== dedans && u <= .7 && u > -40 && -u < mieux) { mieux = -u; r.devant = a; r.reste = max(0, -u); r.couleur = c; r.arrete = m.lent < .35; }
       if (m.u <= .7 && u > .7 && moi.v > .4 && a.c !== dedans) {      // the front of the car goes over the line. Then one leaves the crossing in peace: its other lines do not count

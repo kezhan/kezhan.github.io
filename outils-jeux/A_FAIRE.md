@@ -52,7 +52,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [GR71](tickets/GR71.md) Open city: drive on the left (London, Tokyo)
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [GR69](tickets/GR69.md) Open city: La Defense, a third district to walk and drive in
 - [GR70](tickets/GR70.md) Open city: slopes too steep in Luxembourg

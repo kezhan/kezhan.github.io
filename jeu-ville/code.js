@@ -1,7 +1,9 @@
 /* The highway code in the open city, without any drawing: the cars and their prices, the real streets as a network, the place of each lesson, what happens there and who is judged how.
  * Tested alone, in both cities, by outils/code.js. The screen is in conduite.js, the words in lecons.js.
  *   const R = reseau(v, donnees) ; sites(R, S) ; stations(R, S) ; itineraire(R, a, b) ; const s = scene('stop', site, 'fr') ; s.pas(dt, moi)
- * moi = { s: metres along the way of the lesson (middle of the car), d: metres to the right of it, v: m/s, cl: 'g' | 'd' | '' } */
+ * moi = { s: metres along the way of the lesson (middle of the car), d: metres beside it, towards the kerb of one's side (to the right where one drives on the right), v: m/s, cl: 'g' | 'd' | '' }
+ * The side of the road is asked to cote.js, never written here. */
+import { cote as COTE_RUE } from './cote.js?v=1';
 const { min, max, abs, hypot, atan2, sin, cos, round, floor, PI, sqrt } = Math;
 export const borne = (x, a, b) => min(b, max(a, x)), ecart = (a, b) => atan2(sin(b - a), cos(b - a)), KMH = 3.6;
 
@@ -34,9 +36,9 @@ export function ligne(p) {
   function proj(x, z, pres) { let m = null; for (let i = 1; i < p.length; i++) { if (pres !== undefined && (d[i] < pres - 18 || d[i - 1] > pres + 18)) continue; const q = p[i - 1], u = [p[i][0] - q[0], p[i][1] - q[1]], n = hypot(...u) || 1, w = [x - q[0], z - q[1]]; let t = (w[0] * u[0] + w[1] * u[1]) / n; t = borne(t, i === 1 ? -99 : 0, i === p.length - 1 ? 1e4 : n); const e = hypot(w[0] - u[0] / n * t, w[1] - u[1] / n * t); if (!m || e < m.e) m = { s: d[i - 1] + t, d: (w[1] * u[0] - w[0] * u[1]) / n, e }; } return m || proj(x, z); }
   return { p, L, a, proj };
 }
-const droite = c => [-cos(c), sin(c)];      // the right hand of somebody who looks towards c
+const droite = c => COTE_RUE.bord(c);      // the kerb side of somebody who looks towards c: their right hand where one drives on the right, their left hand where one drives on the left
 const resserrer = (p, pas) => { const l = ligne(p), n = max(1, round(l.L / pas)), r = []; for (let i = 0; i <= n; i++) { const q = l.a(l.L * i / n); r.push([q[0], q[1]]); } return r; };
-// from the middle of the streets to the lane on the right: corners rounded, every two metres. p: [x, z, width of the street]
+// from the middle of the streets to the lane of one's side (cote.js): corners rounded, every two metres. p: [x, z, width of the street]
 export function voie(p) {
   const l = ligne(p), larg = s => { let k = 1; while (k < p.length - 1 && s > hyp(p, k)) k++; return p[k][2] || 6; }; const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); function hyp(_, k) { return cum[k]; }
   let r = []; const n = max(2, round(l.L / 2)); for (let i = 0; i <= n; i++) { const s = l.L * i / n, a = l.a(max(0, s - 3)), b = l.a(min(l.L, s + 3)), c = atan2(b[0] - a[0], b[1] - a[1]), k = droite(c), q = l.a(s), e = min(larg(s) * .24, 2.2); r.push([q[0] + k[0] * e, q[1] + k[1] * e]); }
@@ -70,8 +72,8 @@ export function sites(R, S) {
   // all the ways to arrive at a crossing: 70 m before, straight on after
   const arrivees = []; rues.forEach(q => [1, -1].forEach(s => { if (!R.permis(q.i, s) || q.l < 6) return; const n = N.get(R.bout(q.i, s)); if (!n || n.length < 3) return; const av = R.suivre(q.i, -s, 72, { envers: true }); if (av.L < 58) return; const avant = R.couper(av.p, 0, min(av.L, 72)).reverse(), c = R.arrive(q.i, s), P = avant[avant.length - 1]; if (hypot(P[0] - D[0], P[1] - D[1]) > 620) return; arrivees.push({ q, s, avant, La: min(av.L, 72), c, P, branches: R.sorties(q.i, s).map(b => ({ b, a: ecart(c, R.part(...b)), peut: R.permis(...b), vient: R.permis(b[0], -b[1]), l: rues[b[0]].l, r: rues[b[0]] })) }); }));
   const devant = (b, L, o) => { const f = R.suivre(b.b[0], b.b[1], L, Object.assign({ dmax: .9 }, o)); return f.L < L * .7 ? null : R.couper(f.p, 0, min(L, f.L)); }, joindre = (a, b) => a.concat(b.slice(1));
-  // crossings where somebody comes from the side. a: right is negative (z goes south)
-  const croix = arrivees.map(A => { const tout = A.branches.filter(b => b.peut && abs(b.a) < .5).sort((a, b) => abs(a.a) - abs(b.a))[0], venue = A.branches.filter(b => b.vient && b.l >= 6 && b.a < -.9 && b.a > -2.2)[0]; if (!tout || !venue) return null; const f = devant(tout, 42), ar = R.suivre(...venue.b, 46, { envers: true }); if (!f || ar.L < 34) return null; const suite = A.branches.filter(b => b !== venue && b !== tout && b.peut && b.a > .7)[0] || tout, g = devant(suite, 30); if (!g) return null;
+  // crossings where somebody comes from the kerb side. a: right is negative (z goes south) ; G turns it so that the kerb side is negative on both sides of the road
+  const G = COTE_RUE.k, croix = arrivees.map(A => { const tout = A.branches.filter(b => b.peut && abs(b.a) < .5).sort((a, b) => abs(a.a) - abs(b.a))[0], venue = A.branches.filter(b => b.vient && b.l >= 6 && b.a * G < -.9 && b.a * G > -2.2)[0]; if (!tout || !venue) return null; const f = devant(tout, 42), ar = R.suivre(...venue.b, 46, { envers: true }); if (!f || ar.L < 34) return null; const suite = A.branches.filter(b => b !== venue && b !== tout && b.peut && b.a * G > .7)[0] || tout, g = devant(suite, 30); if (!g) return null;
     const l = voie(joindre(A.avant, f)), au = voie(joindre(R.couper(ar.p, 0, min(ar.L, 46)).reverse(), g)), J = l.proj(A.P[0], A.P[1]).s; let conflit = null; for (let s = 5; s < au.L && conflit === null; s += .5) { const p = au.a(s), k = l.proj(p[0], p[1]); if (k.e < 1.9 && k.s > J - 12) conflit = s; } if (conflit === null || conflit < 22) return null; const li = J - venue.l / 2 - 2; if (li < 40) return null; const mois = l.proj(...au.a(conflit).slice(0, 2)).s; if (mois < li + 1.5) return null;
     return { voie: l, ligne: li, fin: min(l.L - 2, J + venue.l / 2 + 14), autre: au, conflit, nom: A.q.n, P: A.P, signe: cote(l, li - .5, A.q.l), feux: !loinFeux(A.P, 22), l: A.q.l }; }).filter(Boolean);
   // 1. the lights: where a real one stands, if one can drive there
@@ -121,7 +123,7 @@ export function balade(R, S, ou, alea = Math.random) {
 }
 
 // ---------- what happens in a lesson. pas() answers { dit, faute, gagne } ; the actors are read by the screen: o.feu, o.autre.s, o.pieton.u (0 to 1 across the street), o.devant.s, o.velo.s and o.velo.d
-export const COTE = { fr: 1, lu: 1.5 };      // metres to leave beside a bicycle in town
+export const COTE = { fr: 1, lu: 1.5, gb: 1.5 };      // metres to leave beside a bicycle in town
 export function scene(id, L, pays = 'fr', L2 = 1.9) {
   const o = { id, t: 0, fini: false, feu: '', vus: {} }, ligneOk = m => m.s + L2 <= L.ligne + .9, dire = (r, k) => { if (!o.vus[k]) { o.vus[k] = 1; r.dit = k; } }; let arret = 0, vite = 0, colle = 0, feuT = 0, perdu = 0, avantD = null;
   const autreV = 7.5; if (id === 'stop' || id === 'cedez' || id === 'droite') o.autre = { s: L.conflit - 30, v: 0, part: false }; if (id === 'zebre') o.pieton = { u: -.12, part: false }; if (id === 'feu') o.feu = 'vert'; if (id === 'distance') o.devant = { s: 19, v: 0, attend: 0 }; if (id === 'velo') o.velo = { s: 34, v: 3.6, d: 1.5, double: false };
