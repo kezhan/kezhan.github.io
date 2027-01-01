@@ -11,7 +11,7 @@ module.exports = {
     for (const id of ['toits', 'regle']) {
       const s = S.LISTE.find(x => x.id === id); await J.clic('#carte'); await J.clic(`[data-lieu="${id}"]`); await J.attendre(b => document.getElementById('motBouton').textContent === b, s.bouton, 'le signe ' + id); J.verifie((await J.dit()).some(t => t.includes(s.signe.slice(0, 20))), 'le signe est dit : ' + id); await J.clic('#motBouton');
       for (let k = 1; k <= (age <= 7 ? 1 : 3); k++) {
-        await J.attendre(() => !document.getElementById('secret').hidden, null, 'le secret ' + id); if (k === 1) await J.clic('#sNiveaux [data-n="0"]');      // un grand arrive plus loin que la première étape
+        await J.attendre(() => !document.getElementById('secret').hidden, null, 'le secret ' + id); await J.clic(`#sNiveaux [data-n="${k - 1}"]`);      // l’étape du robot : entre elles, il y en a de plus douces
         await J.attendre(k => document.querySelector(`#sNiveaux [data-n="${k - 1}"]`).hasAttribute('aria-current'), k, id + k); await J.controle(id + k); const N = s.niveaux[k - 1];
         if (id === 'toits' && k === 1) { for (let i = 0; i < S.NIVEAUX - 1; i++) await J.clic('#geste [data-a="p"]'); await J.clic('#geste [data-a="f"]'); }
         if (id === 'regle' && k === 1) { await J.eval(() => { const e = document.getElementById('bras'); e.value = 60; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }); await J.attendre(() => !document.getElementById('choix').hidden, null, 'la règle juste'); }

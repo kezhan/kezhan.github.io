@@ -62,4 +62,6 @@ ok(/OpenStreetMap contributors/.test(html), 'le crédit du plan'); L = L.concat(
 // les textes : jamais d'âge, la bonne ponctuation, une réponse parmi les choix
 L.forEach(function (s) { ok(s.niveaux.length === 3, s.id + ' : trois étapes'); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire, s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
 ok(!/\b\d+\s*ans\b(?!\. Il a attendu)/.test(sec.replace('2 600 ans', '').replace(/70 ans/g, '').replace('10 fois 7 ans', '')), 'pas d’âge'); ok(!/'/.test(L.map(function (s) { return JSON.stringify(s); }).join('')), 'apostrophes courbes'); ok(!/\d [;!?]/.test(html), 'espaces de la page');
+// les marches douces : la maternelle, puis les deux étapes plus douces
+require('../outils-jeux/marches.js')(S.LISTE, ok); require('../outils-jeux/marches.js')(F.LISTE, ok);
 console.log(n + ' contrôles, ' + ko + ' souci' + (ko > 1 ? 's' : '')); process.exit(ko ? 1 : 0);
