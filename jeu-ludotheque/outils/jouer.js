@@ -195,11 +195,11 @@ async function problemes(p, jeu) {
       ok(e.essais === 1 && net(e.s) === depart, p.taille + ' ' + jeu + ' : après l’erreur, la position revient (essais ' + e.essais + ')');
     }
     var r = await partie(p, { nom: jeu + '-pb' + (k + 1), controleA: 2 });
-    if (!r) return; ok(r.fin.indexOf('Résolu') === 0, p.taille + ' ' + jeu + ' problème ' + (k + 1) + ' : fin « ' + r.fin + ' »');
+    if (!r) return; ok(/^(Résolu|Solved)/.test(r.fin), p.taille + ' ' + jeu + ' problème ' + (k + 1) + ' : fin « ' + r.fin + ' »');
     if (k < 5) { await toucher(p, '#refaire', 'problème suivant'); await pause(p, 600); }
   }
   ok(await p.isVisible('#paquet'), p.taille + ' ' + jeu + ' : les six problèmes donnent un paquet');
-  await toucher(p, '#versEtagere', 'l’étagère'); await p.waitForSelector('#etagere:not([hidden])'); ok(/6 sur 6/.test(await p.textContent('.boite[data-jeu="' + jeu + '"] em')), p.taille + ' ' + jeu + ' : 6 sur 6 sur la boîte');
+  await toucher(p, '#versEtagere', 'l’étagère'); await p.waitForSelector('#etagere:not([hidden])'); ok(/6 (sur|out of) 6/.test(await p.textContent('.boite[data-jeu="' + jeu + '"] em')), p.taille + ' ' + jeu + ' : 6 sur 6 sur la boîte');
   dit('    ' + p.taille + ' ' + jeu + ' : six problèmes');
 }
 
@@ -218,7 +218,7 @@ async function parcours(t) {
       await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 600);
       await controler(p, jeu + ' début à deux');
       var r = await partie(p, { nom: jeu + '-' + age + '-deux' });
-      if (r) ok(/gagné|Égalité/.test(r.fin), p.taille + ' ' + jeu + ' à deux : fin « ' + r.fin + ' »');
+      if (r) ok(/gagné|Égalité|won|draw/.test(r.fin), p.taille + ' ' + jeu + ' à deux : fin « ' + r.fin + ' »');
       // la revanche, puis retour à l'étagère
       if (r) { await toucher(p, '#refaire', 'rejouer'); await pause(p, 700); ok(!(await p.isVisible('#voile')) && (await etat(p)) && !(await etat(p)).fini, p.taille + ' ' + jeu + ' : la revanche commence'); await controler(p, jeu + ' revanche'); }
       await toucher(p, '#maison', 'étagère'); await p.waitForSelector('#etagere:not([hidden])');
@@ -226,7 +226,7 @@ async function parcours(t) {
       await versPrepa(p, jeu); await regler(p, 'ordi', 1, -1);
       await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 600);
       var s = await partie(p, { nom: jeu + '-' + age + '-ordi' });
-      if (s) ok(/gagné|Égalité/.test(s.fin), p.taille + ' ' + jeu + ' contre Doudou : fin « ' + s.fin + ' »');
+      if (s) ok(/gagné|Égalité|won|draw/.test(s.fin), p.taille + ' ' + jeu + ' contre Doudou : fin « ' + s.fin + ' »');
       var lent = await p.evaluate(function () { return window.__lent; });
       ok(lent < (a === 2 ? 900 : 450), p.taille + ' ' + jeu + ' : l’ordinateur réfléchit ' + Math.round(lent) + ' ms au plus');
       dit('    ' + p.taille + ' ' + age + ' ans ' + jeu + ' : à deux ' + (r ? r.coups + ' touchers, « ' + r.fin + ' »' : 'raté') + ' ; contre Doudou ' + (s ? s.coups + ' touchers, « ' + s.fin + ' »' : 'raté') + ' ; réflexion ' + Math.round(lent) + ' ms ; ' + Math.round((Date.now() - debut) / 1000) + ' s');
@@ -392,7 +392,7 @@ scene('pannes : sauvegarde abîmée, mémoire interdite, pas de paquet.js, moins
     await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 500);
     if ((await etat(p)).demo) { await toucher(p, '#compris', 'jouer'); await pause(p, 600); }
     var r = await partie(p, { nom: 'panne-' + i });
-    ok(r && /gagné|Égalité/.test(r.fin), cas[i][0] + ' : la partie se joue jusqu’au bout (« ' + (r && r.fin) + ' »)');
+    ok(r && /gagné|Égalité|won|draw/.test(r.fin), cas[i][0] + ' : la partie se joue jusqu’au bout (« ' + (r && r.fin) + ' »)');
     if (cas[i][1].sansPaquet || cas[i][1].interdit) ok(!(await p.isVisible('#paquet')), cas[i][0] + ' : pas de paquet annoncé');
     await controler(p, cas[i][0]); await p.context().close(); sansPaquet = false;
   }
