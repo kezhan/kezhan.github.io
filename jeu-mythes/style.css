@@ -59,8 +59,22 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 .tableau i { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; border-radius: 50%; background: #ff9f1c; color: #33222f; font: 800 22px/36px "Baloo 2", sans-serif; text-align: center; }
 .rep { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; margin-bottom: 10px; padding: 8px 14px; border-radius: 18px; background: #fff; border: 3px solid #e7d4bf; text-align: left; font-weight: 800; line-height: 1.15; } .rep i { flex: none; width: 30px; height: 30px; border-radius: 50%; } .rep.juste { border-color: #2f8a4a; background: #e2f5dc; } .rep.faux { opacity: .5; }
 
+/* ---------- les marches, et ce que chacune demande ---------- */
+.marches { display: flex; justify-content: center; gap: 8px; padding: 2px 10px 12px; } .feuillet .marches { padding: 0; }
+.marche { width: 46px; height: 46px; flex: none; border-radius: 50%; background: #fff; color: var(--encre); border: 3px solid #e7d4bf; font-weight: 800; font-size: 20px; line-height: 1; } .marche.tout { background: #d9f2d0; } .marche[aria-current] { background: var(--or); border-color: var(--encre); }
+.feuillet .encore { margin: 16px 0 6px; text-align: center; font-size: 16px; }
+.deux { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+.lire { padding: 12px 16px; border-radius: 16px; background: #fff; border: 3px solid var(--or); font-size: clamp(20px, 5.4vw, 26px) !important; font-weight: 800; line-height: 1.25; text-align: center; }
+.objets { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 12px; max-width: 420px; } .objet { position: relative; width: clamp(52px, 17vw, 72px); aspect-ratio: 1; border-radius: 14px; background: #fff; border: 3px solid #e7d4bf; padding: 4px; } .objet svg { width: 100%; height: 100%; } .objet.plus { border-color: var(--or); background: #fff3cf; }
+.objet.parti { border-style: dashed; cursor: default; } .objet.parti svg { opacity: .3; } .objet.parti::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 47%, #c8372d 47% 53%, transparent 53%); }
+.objet i { position: absolute; right: -6px; top: -8px; min-width: 28px; height: 28px; border-radius: 14px; background: #ff9f1c; font: 800 18px/28px "Baloo 2", sans-serif; text-align: center; }
+.nombres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; } .nombre { min-height: 60px; border-radius: 18px; background: #fff; border: 3px solid #e7d4bf; font-size: 28px; font-weight: 800; } .nombre.faux { opacity: .45; } .nombre.juste { background: #d9f2d0; border-color: #2f8a4a; }
+.ecran { display: block; width: 150px; min-height: 54px; margin: 0 auto 10px; border-radius: 14px; background: #fff; border: 3px solid var(--or); font-size: 32px; font-weight: 800; line-height: 48px; text-align: center; } .ecran.juste { background: #d9f2d0; border-color: #2f8a4a; }
+.clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 0 auto 12px; } .pave { min-height: 50px; border-radius: 14px; background: #fff; border: 3px solid #e7d4bf; font-size: 24px; font-weight: 800; } .pave.ok { background: var(--ton); color: #fff; }
+
 /* ---------- les tailles d'écran ---------- */
 @media (max-width: 380px) { #bulle { font-size: 16.5px; } #retour, #maison { padding: 0 10px 0 6px; } header { gap: 6px; } }
 @media (min-width: 700px) and (min-height: 560px) { .e-scene #parole { height: 140px; padding-inline: max(20px, calc(50% - 420px)); } #bulle { font-size: 20px; } .images { grid-template-columns: repeat(4, 1fr); } .affiches { grid-template-columns: repeat(4, 1fr); } .affiche b { font-size: 19px; } .affiche small { font-size: 16px; } }
 @media (max-height: 480px) and (min-width: 560px) { header { padding-block: 3px; } .e-scene main { flex-direction: row-reverse; } .e-scene #parole { width: clamp(210px, 34vw, 300px); height: auto; border-top: 0; border-right: 4px solid var(--or); padding: 10px 12px; } .affiches { grid-template-columns: repeat(4, 1fr); } .images { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+@media (max-height: 480px) and (min-width: 560px) { .clavier { grid-template-columns: repeat(6, 1fr); max-width: 560px; } .objets { max-width: 640px; } .deux { max-width: 420px; margin-inline: auto; } .images { grid-template-columns: repeat(4, 1fr); } .reponse { min-height: 44px; } }
