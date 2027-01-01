@@ -45,6 +45,14 @@ window.Oreille = (function () {
     levure: ['le pain', 'p', '', 'Le boulanger me pétrit, puis me met au four.'],
     hexagone: ['l’abeille', 'a', '', 'Je vole de fleur en fleur, et je fais du miel.']
   };
+  // les sons changent avec la langue : [premier son, un mot qui commence pareil], dans chaque langue où le combat est traduit (joueurs/textes/)
+  const AILLEURS = { en: {
+    'baleine-bleue': ['w', 'window'], 't-rex': ['t', 'tiger'], volcan: ['v', 'van'], soleil: ['s', 'sock'], orage: ['s', 'stone'], squelette: ['s', 'ski'], faucon: ['f', 'fork'], renne: ['r', 'rabbit'], guepard: ['ch', 'cheese'], salamandre: ['s', 'sandwich'],
+    'pop-corn': ['p', 'pot'], pieuvre: ['o', 'orange'], araignee: ['s', 'spoon'], cameleon: ['k', 'cat'], ninja: ['n', 'nest'], flocon: ['s', 'snail'], tartine: ['t', 'toad'], 'chauve-souris': ['b', 'bag'], oignon: ['u', 'umbrella'], taupe: ['m', 'mouse'],
+    scarabee: ['b', 'bean'], colibri: ['h', 'hat'], axolotl: ['a', 'apple'], dionee: ['f', 'flower'], dauphin: ['d', 'dog'], narval: ['n', 'nose'], sapin: ['f', 'finger'], 'arc-en-ciel': ['r', 'rocket'], pharaon: ['f', 'fairy'], tardigrade: ['t', 'table'],
+    komodo: ['k', 'coat'], aimant: ['m', 'map'], boussole: ['k', 'cup'], loupe: ['m', 'mat'], 'grenouille-verre': ['f', 'friend'], cerveau: ['b', 'bread'], levure: ['b', 'brush'], hexagone: ['b', 'beach']
+  } };
+  const langue = () => window.Langues && Langues.active ? Langues.langue : 'fr', son = id => langue() === 'fr' ? MOTS[id].slice(1, 3) : (AILLEURS[langue()] || {})[id] || ['', ''];
   // ces cartes se ressemblent trop pour une devinette ou une oreille débutante : jamais ensemble
   const PROCHES = [['baleine-bleue', 'narval', 'dauphin'], ['tartine', 'levure'], ['colibri', 'hexagone'], ['tardigrade', 'axolotl'], ['salamandre', 'komodo', 'cameleon']];
   const GENRES = {
@@ -60,7 +68,7 @@ window.Oreille = (function () {
   function niveau(g) { const o = A.lire().oreille || {}, j = Joueurs.courant(); return typeof o[g] === 'number' ? o[g] : borne((j ? +j.age : 4) - 2.6); }
   const borne = n => Math.max(1, Math.min(6, n));
   function suivre(g, juste) { const n = borne(niveau(g) + (juste ? 0.3 : -0.4)), a = A.lire(); if (!a.oreille || typeof a.oreille !== 'object') a.oreille = {}; a.oreille[g] = Math.round(n * 10) / 10; A.ecrire(a); }
-  const genres = () => Object.keys(GENRES);
+  const genres = () => Object.keys(GENRES).filter(g => g !== 'son' || langue() === 'fr' || AILLEURS[langue()]);
 
   let vues = [];
   // la cible vient de l'album, et pas deux fois de suite ; les autres images aussi, puis du reste des cartes
@@ -79,8 +87,8 @@ window.Oreille = (function () {
       return { dit: deux ? a + ' et encore ' + b + '. Combien en tout ?' : 'Combien y en a-t-il ?', montre: id, groupes: deux ? [a, b] : [a], choix: [t].concat(f).sort((x, y) => x - y), ordre: [t], bien: 'Oui, ' + t + ' !', non: 'Compte avec moi : ' + Array.from({ length: t }, (_, i) => i + 1).join(', ') + '.' };
     }
     if (g === 'son') {
-      const id = tirer(x => MOTS[x][2]), m = MOTS[id], v = [m[1]], f = []; autour(id, 30, x => MOTS[x][1] !== m[1]).forEach(x => { if (f.length < images - 1 && !v.includes(MOTS[x][1])) { v.push(MOTS[x][1]); f.push(x); } });
-      return { dit: 'Quelle image commence comme « ' + m[2] + ' » ?', noms: true, choix: melange([id].concat(f)), ordre: [id], bien: 'Oui ! ' + majuscule(m[2]) + ', ' + nu(id) + '.', non: majuscule(m[2]) + ', ' + nu(id) + '. Ça commence pareil.' };
+      const id = tirer(x => son(x)[1]), m = son(id), v = [m[0]], f = []; autour(id, 30, x => son(x)[0] !== m[0]).forEach(x => { if (f.length < images - 1 && !v.includes(son(x)[0])) { v.push(son(x)[0]); f.push(x); } });
+      return { dit: 'Quelle image commence comme « ' + m[1] + ' » ?', noms: true, choix: melange([id].concat(f)), ordre: [id], bien: 'Oui ! ' + majuscule(m[1]) + ', ' + nu(id) + '.', non: majuscule(m[1]) + ', ' + nu(id) + '. Ça commence pareil.' };
     }
     if (g === 'devine') { const id = tirer(() => true); return { dit: MOTS[id][3] + ' Qui suis-je ?', choix: melange([id].concat(autour(id, images - 1, () => true))), ordre: [id], bien: 'Oui ! C’est ' + MOTS[id][0] + '.', non: 'C’est ' + MOTS[id][0] + '.' }; }
     const k = n < 3.4 ? 1 : n < 4.8 ? 2 : 3, id = tirer(() => true), l = [id].concat(autour(id, Math.max(images, k + 1) - 1, () => true)), ordre = l.slice(0, k);

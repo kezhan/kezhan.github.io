@@ -33,7 +33,8 @@
   function accueil() {
     cancelAnimationFrame(boucle); boucle = 0;
     const gens = CARTES.filter(c => V.vie(c.id)), miens = possedees(), autres = gens.filter(c => !miens.includes(c));
-    zone.innerHTML = '<section><h2>Les savoirs</h2><div class="savoirs"></div></section><section><h2>Les objets</h2><a class="vers-objets" href="objets.html">' + ['cailloux', 'boulier', 'pascaline', 'calculatrice', 'ordinateur'].map(o => '<img src="images/objet-' + o + '.webp" alt="">').join('<i aria-hidden="true">›</i>') + '<b>De mieux en mieux : essaie-les</b></a></section><section><h2>Les personnes et leurs trésors, les animaux et leurs époques</h2><div class="gens"></div></section>';
+    zone.innerHTML = '<section><div class="tete-evo langues"><h2>Les savoirs</h2></div><div class="savoirs"></div></section><section><h2>Les objets</h2><a class="vers-objets" href="objets.html">' + ['cailloux', 'boulier', 'pascaline', 'calculatrice', 'ordinateur'].map(o => '<img src="images/objet-' + o + '.webp" alt="">').join('<i aria-hidden="true">›</i>') + '<b>De mieux en mieux : essaie-les</b></a></section><section><h2>Les personnes et leurs trésors, les animaux et leurs époques</h2><div class="gens"></div></section>';
+    if (Joueurs.boutonLangue) A.un('.langues', zone).append(Joueurs.boutonLangue());
     Object.keys(V.savoirs).forEach(s => {
       const n = V.savoirs[s], fait = V.ou(s), c = n.cases[Math.min(fait, n.cases.length - 1)], b = document.createElement('button');
       b.type = 'button'; b.className = 'savoir-tuile'; b.innerHTML = '<div class="vue"></div><b>' + T(n.nom) + '</b><span>' + (fait < n.cases.length ? T((fait ? 'Ensuite : ' : 'Pour commencer : ') + c.nom) : 'Tout est compris') + '</span>' + points(fait, n.cases.length);

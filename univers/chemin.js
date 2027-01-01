@@ -15,6 +15,9 @@
   function insec(t) { return String(t).replace(/'/g, '’').replace(/ ([;:!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/-(?=(t-)?(il|elle|on|ce|ils|elles|tu|nous|vous|t|là|je)\b)/g, '-\u2060'); }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t !== undefined && t !== null) e.textContent = insec(t); return e; }
   function bouton(c, t, f) { var b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
+  // dans une autre langue : le nom traduit, pour une liste dite à voix haute et pour chercher un mot ; en français, rien ne change
+  function traduit(t) { return window.Langues && Langues.active ? Langues.t(t) : t; }
+  function noms(l) { return l.map(traduit).join(', '); }
   function met(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function une(id) { return T[id] && T[id].sorte !== 'domaine' ? T[id] : null; }
   function sorte(e) { return FORMES.filter(function (f) { return f[0] === e.forme; })[0] || FORMES[0]; }
@@ -87,10 +90,10 @@
     var h = el('h1', '', e.nom), t = phrases(), long = e.sorte === 'savoir' ? e.plus : e.texte && e.texte[1] !== e.texte[0]; h.tabIndex = -1; met(d, el('p', 'quoi', (e.quoi || sorte(e)[1]) + (e.quand ? ', ' + (e.quoi ? e.quand : e.quand.charAt(0).toLowerCase() + e.quand.slice(1)) : '')), h, el('p', 'texte', t)); dit.push(e.nom + '.', t);
     if (e.livre) { met(d, plus('Dans le livre', e.livre)); dit.push('Dans le livre : ' + e.livre); } if (e.essai) { met(d, plus('En vrai', e.essai)); dit.push('En vrai : ' + e.essai); }
     var r = el('div', 'rang'), a; if (e.lien) { a = el('a', 'gros or', e.film ? 'Voir le film' : OUVRIR[e.sorte]); a.href = e.lien; r.appendChild(a); }
-    if (v.pages > 1) r.appendChild(petitBouton('D’autres voisines', 'autres', function () { tour++; dessiner(false); dire('Voici d’autres voisines : ' + voisines().map(function (x) { return T[x.id].nom; }).join(', ') + '.'); }));
+    if (v.pages > 1) r.appendChild(petitBouton('D’autres voisines', 'autres', function () { tour++; dessiner(false); dire('Voici d’autres voisines : ' + noms(voisines().map(function (x) { return T[x.id].nom; })) + '.'); }));
     if (petit && long && !plusLong) r.appendChild(petitBouton('Plus loin', 'loin', function () { plusLong = true; dessiner(false); dire(phrases()); }));
     var f = petitBouton('Sa famille', 'famille', function () { location.hash = 'famille-' + e.dom; }); f.setAttribute('aria-label', insec('Sa famille : ' + L.domaines[e.dom])); r.appendChild(f); d.appendChild(r);
-    if (petit && v.length) dit.push('Autour : ' + v.map(function (x) { return T[x.id].nom; }).join(', ') + '.');
+    if (petit && v.length) dit.push('Autour : ' + noms(v.map(function (x) { return T[x.id].nom; })) + '.');
     if (relie && ici === relie.but) return arriver(); if (neuf) { dire(dit.filter(Boolean).join(' ')); if (clavier) h.focus({ preventScroll: true }); } var tr = $('#trace'); if (tr) tr.scrollLeft = 9999;
   }
   // sur un petit écran, il ne reste que le dessin du bouton : les mots gardent la place
@@ -193,7 +196,7 @@
     var z = el('div', 'ecran'), g = el('div', 'familles'), le = el('div', 'legende'); page.textContent = ''; page.dataset.ecran = 'familles';
     L.domaines.forEach(function (n, d) { var l = Object.keys(T).filter(function (i) { return une(i) && T[i].dom === d; }), o = l.filter(function (i) { return ON[i]; }).length, b = bouton('', n, function () { location.hash = 'famille-' + d; }); b.style.setProperty('--c', TEINTES[d]); met(b, el('small', '', l.length + ' étoiles')); if (o) met(b, el('small', 'or', o > 1 ? o + ' brillent déjà' : '1 brille déjà')); g.appendChild(b); });
     FORMES.forEach(function (f) { var a = el('span', 'astre ' + f[0]), c = el('span', 'corps'), d = el('span', 'dedans'); d.innerHTML = signe(f[0]); a.style.setProperty('--c', '#fff'); met(a, met(c, d), el('span', 'nom', f[1])); le.appendChild(a); });
-    met(page, met(z, el('h1', '', 'Les dix familles'), g, el('h2', '', 'La forme dit ce que c’est'), le)); dire('Les dix familles d’étoiles : ' + L.domaines.join(', ') + '. Touche une famille.');
+    met(page, met(z, el('h1', '', 'Les dix familles'), g, el('h2', '', 'La forme dit ce que c’est'), le)); dire('Les dix familles d’étoiles : ' + noms(L.domaines) + '. Touche une famille.');
   }
   function famille(d) {
     var z = el('div', 'ecran'); page.textContent = ''; page.dataset.ecran = 'famille'; met(z, el('h1', '', L.domaines[d]), el('p', 'doux', 'Celles qui brillent, tu les connais déjà.')); var h = bouton('gros', 'Les dix familles', function () { location.hash = 'familles'; }); z.appendChild(h);
@@ -205,9 +208,10 @@
 
   /* ---------- chercher un mot ---------- */
   function plat(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[’']/g, ' '); }
-  var index = null;
+  var index = null, ailleurs = false;      // ailleurs : la page est dans une autre langue, on y cherche les mots de cette langue
   function trouver(t) {
-    index = index || Object.keys(T).filter(une).map(function (i) { var e = T[i], q = QU.filter(function (x) { return x[1] === i; }).map(function (x) { return x[0]; }).join(' '); return { id: i, n: plat(e.nom), k: plat(i.slice(2) + ' ' + (e.notion || '')), t: ' ' + plat([e.dit, (e.texte || [])[1], e.question, q].join(' ')) }; });
+    if (ailleurs !== !!(window.Langues && Langues.active)) { ailleurs = !ailleurs; index = null; }
+    index = index || Object.keys(T).filter(une).map(function (i) { var e = T[i], q = QU.filter(function (x) { return x[1] === i; }).map(function (x) { return x[0]; }); return { id: i, n: plat(traduit(e.nom)), k: ailleurs ? '' : plat(i.slice(2) + ' ' + (e.notion || '')), t: ' ' + plat([e.dit, (e.texte || [])[1], e.question].filter(Boolean).concat(q).map(traduit).join(' ')) }; });
     var m = plat(t).trim().split(/\s+/).filter(function (x) { return x.length > 1; }).map(function (x) { return x.length > 4 ? x.replace(/s$/, '') : x; }); if (!m.length) return [];
     return index.map(function (x) { var s = 0; m.forEach(function (k) { s += x.n.indexOf(k) === 0 || x.n.indexOf(' ' + k) >= 0 ? 10 : x.k.indexOf(k) === 0 ? 7 : x.n.indexOf(k) >= 0 ? 5 : x.k.indexOf(' ' + k) >= 0 ? 4 : x.t.indexOf(' ' + k) >= 0 ? 2 : -20; }); return [s, x.id]; }).filter(function (x) { return x[0] > 0; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 12).map(function (x) { return x[1]; });
   }
@@ -218,7 +222,7 @@
       if (!i.value.trim()) { r.appendChild(el('p', '', 'Tu ne sais pas quoi chercher ? Prends une question :')); [1, 2, 3, 4].forEach(function (k) { var q = question(rang + k); r.appendChild(resultat(q[1], q[0], q)); }); } else l.forEach(function (id) { r.appendChild(resultat(id, '')); });
     }
     function resultat(id, t, q) { var b = astre(id, function () { venir(id); if (q) { depart = q[0]; garder(); } }), n = b.querySelector('.nom'); if (t) n.textContent = insec(t); n.appendChild(el('small', '', (T[id].quoi || sorte(T[id])[1]) + ' · ' + L.domaines[T[id].dom])); return b; }
-    i.addEventListener('input', function () { vois(); clearTimeout(attend); attend = setTimeout(function () { var l = trouver(i.value); if (i.isConnected && i.value.trim().length > 1) dire(l.length ? 'J’ai trouvé : ' + l.slice(0, 3).map(function (x) { return T[x].nom; }).join(', ') + '.' : 'Rien avec ce mot.'); }, 900); });
+    i.addEventListener('input', function () { vois(); clearTimeout(attend); attend = setTimeout(function () { var l = trouver(i.value); if (i.isConnected && i.value.trim().length > 1) dire(l.length ? 'J’ai trouvé : ' + noms(l.slice(0, 3).map(function (x) { return T[x].nom; })) + '.' : 'Rien avec ce mot.'); }, 900); });
     met(page, met(z, el('h1', '', 'Chercher un mot'), i, r)); vois(); dire('Écris un mot, ou touche une question.');
   }
 

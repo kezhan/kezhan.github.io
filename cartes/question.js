@@ -20,7 +20,9 @@ window.Question = (function () {
       reponses.forEach(v => {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
         if (vf) { b.className = 'q-rep ' + v; b.innerHTML = '<span class="q-mot">' + (v === 'vrai' ? '👍 Vrai' : '👎 Faux') + '</span>'; }
-        else { const c = contenuReponse(v, q, groupes); b.className = 'q-rep ' + c.genre; b.append(c.contenu); }
+        else { const c = contenuReponse(v, q, groupes); b.className = 'q-rep ' + c.genre; b.append(c.contenu);
+          // un mot de cinq lettres déborde déjà d'un bouton étroit : il rétrécit au lieu d'être coupé (« snake »), dans la langue affichée
+          const m = A.un('.q-mot', b), dit = window.Langues && Langues.active ? Langues.t(v) : String(v), lettres = Math.max(...dit.split(/[\s-]+/).map(x => x.length)); if (m && lettres > 4) m.style.setProperty('--lettres', lettres); }
         b.onclick = () => repondre(v, b);
         liste.append(b);
       });

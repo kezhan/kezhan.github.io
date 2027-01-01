@@ -4,6 +4,21 @@ const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), u
 const zone = (geo, g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.position.set(x, y, z); m.userData.g = g; return m; };
 const melange = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = h(0, i); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const aller = (S, m, x, y, z, ms, o) => { const a = m.position.clone(); return S.geste(ms, u => m.position.set(a.x + (x - a.x) * u, a.y + (y - a.y) * u, a.z + (z - a.z) * u), o); };
+// les mots que l'enfant écrit lettre par lettre, et les touches de la machine : ils changent avec la langue, le reste se traduit dans joueurs/textes/. Ils gardent à peu près les mêmes longueurs ; ceux du texte en nombres n'ont besoin que des touches A E H I L N O P U.
+const ECRITS = {
+  fr: {
+    plume: [[['LUNE', 'CHAT', 'PAPA'], ['SOLEIL', 'BATEAU', 'OISEAU'], ['ROI', 'AMI', 'MER']], [['PAPYRUS', 'SCRIBES'], ['LE CROCODILE', 'LE PHARAON VA'], ['LE NIL', 'LA MER']], [['BIBLIOTHÈQUE', 'HIÉROGLYPHE'], ['LE SCRIBE ÉCRIT', 'LA PLUME GLISSE'], ['LE LIVRE']]],
+    presse: [[['lune', 'ami', 'nez', 'sol'], ['livre', 'encre', 'plume']], [['bol', 'dos', 'pie'], ['robe', 'pied', 'bague'], ['double', 'publie', 'bipède']]],
+    touches: ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'], machine: [['PAPA', 'LUNE', 'AMI'], ['MERCI', 'LAPIN', 'SOLEIL']], paires: [['MOI', 'TOI'], ['BON', 'JOUR'], ['JE LIS', 'UN LIVRE']], titres: [['TITRE', 'LIVRE'], ['LUNDI', 'NEZ']],
+    fautes: [[['LINE', 'LUNE'], ['PULE', 'POULE'], ['LAPON', 'LAPIN']], [['PAPIILON', 'PAPILLON'], ['NUAAGE', 'NUAGE'], ['ELEPANT', 'ELEPHANT']]]
+  },
+  en: {
+    plume: [[['MOON', 'DUCK', 'STAR'], ['FLOWER', 'RABBIT', 'CASTLE'], ['KING', 'SUN', 'SEA']], [['PAPYRUS', 'SCRIBES'], ['THE CROCODILE', 'THE PYRAMID'], ['THE NILE', 'THE SEA']], [['HIEROGLYPHS', 'CIVILISATION'], ['A SCRIBE WRITES', 'THE PEN GLIDES'], ['THE BOOK']]],
+    presse: [[['moon', 'sun', 'nose', 'fish'], ['book', 'paper', 'press']], [['bed', 'dog', 'pig'], ['bread', 'bridge', 'pebble'], ['double', 'public', 'puddle']]],
+    touches: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], machine: [['MOON', 'SUN', 'CAT'], ['THANKS', 'RABBIT', 'SUMMER']], paires: [['ME', 'YOU'], ['GOOD', 'DAY'], ['I READ', 'A BOOK']], titres: [['TITLE', 'STORY'], ['PARTY', 'BOX']],
+    fautes: [[['LAON', 'LION'], ['PHNE', 'PHONE'], ['PIENO', 'PIANO']], [['APPPLE', 'APPLE'], ['PIIANO', 'PIANO'], ['ELEPANT', 'ELEPHANT']]]
+  }
+}, ecrits = () => ECRITS[window.Langues && Langues.active ? Langues.langue : 'fr'] || ECRITS.fr;
 // un socle de bois commun à la lignée
 const socle = (l, p) => piece(pave(l, .22, p, .25, .06), M.bois('#a06a3c', '#4a2812'), 0, -.22, 0);
 
@@ -64,7 +79,7 @@ plume.vue = [-.1, .98]; plume.montrer = o => { o.texte('SOLEIL'); ['rouge', 'feu
 plume.aide = t => 'Trempe la plume dans l’encrier, puis touche la feuille : elle écrit une lettre. Elle porte de l’encre pour ' + (t < 1 ? 3 : t < 3 ? 4 : 5) + ' lettres.';
 plume.defis = t => {
   const cap = t < 1 ? 3 : t < 3 ? 4 : 5, ecris = (dire, m, c, min) => ({ dire, debut: o => o.texte(m), but: o => !o.fini() ? 'Il manque des lettres. Touche la feuille.' : o.couleurs() !== c ? 'Ce n’est pas la bonne encre. Recommence avec la flèche ronde.' : !min || o.bains() <= Math.ceil(m.replace(/ /g, '').length / cap) || 'Tu as trempé ' + o.bains() + ' fois. On peut faire moins : finis toute l’encre avant de retremper.' });
-  const [a, b, c] = t < 1 ? [un(['LUNE', 'CHAT', 'PAPA']), un(['SOLEIL', 'BATEAU', 'OISEAU']), un(['ROI', 'AMI', 'MER'])] : t < 3 ? [un(['PAPYRUS', 'SCRIBES']), un(['LE CROCODILE', 'LE PHARAON VA']), un(['LE NIL', 'LA MER'])] : [un(['BIBLIOTHÈQUE', 'HIÉROGLYPHE']), un(['LE SCRIBE ÉCRIT', 'LA PLUME GLISSE']), 'LE LIVRE'], n = b.replace(/ /g, '').length;
+  const [a, b, c] = ecrits().plume[t < 1 ? 0 : t < 3 ? 1 : 2].map(un), n = b.replace(/ /g, '').length;
   return [ecris('Écris « ' + a + ' » à l’encre noire.', a, 'noir'), ecris('« ' + b + ' » a ' + n + ' lettres, et la plume en porte ' + cap + '. Écris-le en trempant le moins possible.', b, 'noir', 1), ecris('En Égypte, le rouge servait pour les titres. Écris le titre « ' + c + ' » en rouge.', c, 'rouge')];
 };
 
@@ -100,7 +115,7 @@ presse.vue = [-.28, .74]; presse.montrer = o => { o.pose('lune', ['n', 'l', 'u',
 presse.aide = () => 'Touche les lettres dans l’ordre du mot, puis le tampon noir, puis la presse. Les lettres sont à l’envers, comme dans un miroir !';
 presse.defis = t => {
   const caisse = (m, plus) => melange(m.split('').concat(plus.filter(c => !m.includes(c))).slice(0, 8)), imp = (dire, m, plus, n = 1, garde) => ({ dire, garde, ...(garde ? {} : { debut: o => o.pose(m, caisse(m, plus)) }), but: o => !o.valeur() ? 'Pose les lettres, mets de l’encre, puis touche la presse.' : o.imprime() !== m ? 'Tu as imprimé « ' + o.imprime() + ' ». Il fallait « ' + m + ' ». Remets une lettre dans la caisse en la touchant.' : o.valeur() < n ? 'Tu as ' + s1(o.valeur(), 'feuille') + '. Continue à presser.' : o.valeur() === n || n < 2 || 'Il y a trop de feuilles : ' + o.valeur() + '. Recommence avec la flèche ronde.' });
-  const a = un(t < 1 ? ['lune', 'ami', 'nez', 'sol'] : ['livre', 'encre', 'plume']), b = un(t < 1 ? ['bol', 'dos', 'pie'] : t < 3 ? ['robe', 'pied', 'bague'] : ['double', 'publie', 'bipède']), k = t < 1 ? 0 : t < 3 ? h(3, 5) : h(3, 4), p = t < 1 ? 0 : t < 3 ? 2 : 4;
+  const a = un(ecrits().presse[0][t < 1 ? 0 : 1]), b = un(ecrits().presse[1][t < 1 ? 0 : t < 3 ? 1 : 2]), k = t < 1 ? 0 : t < 3 ? h(3, 5) : h(3, 4), p = t < 1 ? 0 : t < 3 ? 2 : 4;
   return [imp('Compose et imprime le mot « ' + a + ' ».', a, ['o', 'r', 't']), imp('Attention au miroir ! Imprime « ' + b + ' », sans confondre b, d, p et q.', b, ['b', 'd', 'p', 'q']), t < 1 ? imp('Le mot est prêt : plus besoin de le recopier. Imprime 3 feuilles en tout.', b, [], 3, 1) : imp('Chaque feuille servira pour ' + p + ' pages. Il faut ' + k * p + ' pages. Continue jusqu’au bon nombre de feuilles.', b, [], k, 1)];
 };
 
@@ -115,7 +130,7 @@ function machine(S, t) {
   const F = toile(1080, 690, (x, L, H) => { x.fillStyle = '#fffaf0'; x.fillRect(0, 0, L, H); x.textAlign = 'center'; x.textBaseline = 'middle'; const n = lignes.length, w = 104; for (let k = 0; k < n; k++) { const y = H - 130 - (n - 1 - k) * 190; if (k === n - 1) for (let i = 0; i < PLACES; i++) { x.fillStyle = i === lignes[k].length ? '#f6b93b' : '#dcd3bd'; x.fillRect(72 + i * w + 12, y + 76, w - 24, 8); } x.fillStyle = '#23202c'; x.font = '700 128px "Courier New", monospace'; [...lignes[k]].forEach((c, i) => x.fillText(c, 72 + (i + .5) * w, y)); } }); F.peindre(); const fe = piece(new THREE.PlaneGeometry(3.6, 2.3), F.mat, 0, 1.38, .12, 'feuille'); fe.rotation.x = -.16; F.mat.side = THREE.DoubleSide; K.add(fe);
   const cloche = piece(new THREE.SphereGeometry(.22, 24, 14, 0, 7, 0, PI / 2), M.laiton(), 2.35, 1.82, -.6); G.add(cloche);
   // les touches rondes, cerclées de métal
-  const R = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'], touches = {}, rond = cyl(.215, .1, 28), jonc = new THREE.TorusGeometry(.215, .03, 8, 32), tige = cyl(.03, .5, 8), blanc = M.mat('#fbf6e6', .4), or = M.mat('#ffd45c', .4);
+  const R = ecrits().touches, touches = {}, rond = cyl(.215, .1, 28), jonc = new THREE.TorusGeometry(.215, .03, 8, 32), tige = cyl(.03, .5, 8), blanc = M.mat('#fbf6e6', .4), or = M.mat('#ffd45c', .4);
   R.forEach((l, r) => [...l].forEach((c, i) => { const q = new THREE.Group(); q.userData.g = c; q.position.set((i - 4.5) * .53 + r * .1 + (r === 2 ? .55 : 0), .98 - r * .16, .42 + r * .6); const b = piece(rond, blanc); q.add(b); const j = piece(jonc, acier, 0, .05, 0); j.rotation.x = PI / 2; q.add(j); q.add(piece(tige, acier, 0, -.28, 0)); q.add(plat(.36, .36, mot(c, '#1d2340', 200), 0, .054, 0)); q.add(zone(new THREE.BoxGeometry(.52, .2, .58), c, 0, .02, 0)); q.userData.b = b; q.userData.y = q.position.y; touches[c] = q; G.add(q); }));
   const esp = new THREE.Group(); esp.userData.g = ' '; esp.position.set(0, .5, 2.24); esp.add(piece(pave(3, .13, .36, .16, .04), M.mat('#e9dfc4', .4))); esp.userData.y = .5; touches[' '] = esp; G.add(esp);
   const der = () => lignes[lignes.length - 1], glisse = () => { const x = (4 - Math.min(PLACES, der().length)) * .2, a = K.position.x; S.geste(150, u => { K.position.x = a + (x - a) * u; }, { cle: 'k' }); }, montre = () => { const s = vise && t < 1 ? vise[lignes.join('|').length] : ''; Object.keys(touches).forEach(c => { if (touches[c].userData.b) touches[c].userData.b.material = c === s ? or : blanc; }); F.peindre(); glisse(); S.demander(); };
@@ -128,10 +143,10 @@ function machine(S, t) {
 machine.vue = [-.16, .62]; machine.montrer = o => { [...'BONJOUR'].forEach(c => o.toucher(c)); };
 machine.aide = () => 'Touche les lettres. Le levier rouge fait passer à la ligne. On ne peut pas effacer : si tu te trompes, prends une autre feuille avec la flèche ronde.';
 machine.defis = t => {
-  const f = (dire, m, conseil) => ({ dire, debut: o => o.modele(m), but: o => o.valeur() === m ? true : !o.valeur() ? 'La feuille est encore blanche.' : m.startsWith(o.valeur()) ? conseil || 'C’est bien parti. Continue !' : 'Ce n’est pas tout à fait cela. On ne peut pas effacer : prends une autre feuille avec la flèche ronde.' }), a = un(t < 1 ? ['PAPA', 'LUNE', 'AMI'] : ['MERCI', 'LAPIN', 'SOLEIL']);
-  if (t < 1) return [f('Écris « ' + a + ' ». La bonne touche s’allume.', a), f('Écris « MOI », un espace avec la barre du bas, puis « TOI ».', 'MOI TOI'), f('Écris « BON », passe à la ligne avec le levier rouge, puis « JOUR ».', 'BON|JOUR', 'Pousse le levier rouge pour passer à la ligne.')];
-  const c = un(t < 3 ? ['TITRE', 'LIVRE'] : ['LUNDI', 'NEZ']), e = (9 - c.length) / 2;
-  return [f('Écris « ' + a + ' ».', a), f('Écris « JE LIS », passe à la ligne, puis « UN LIVRE ».', 'JE LIS|UN LIVRE', 'Continue. Le levier rouge fait passer à la ligne.'), f('Une ligne a 9 places, et « ' + c + ' » en prend ' + c.length + '. Écris-le juste au milieu, comme un titre.', ' '.repeat(e) + c, 'Il faut autant d’espaces à gauche qu’à droite. Compte les places libres, puis partage en deux.')];
+  const f = (dire, m, conseil) => ({ dire, debut: o => o.modele(m), but: o => o.valeur() === m ? true : !o.valeur() ? 'La feuille est encore blanche.' : m.startsWith(o.valeur()) ? conseil || 'C’est bien parti. Continue !' : 'Ce n’est pas tout à fait cela. On ne peut pas effacer : prends une autre feuille avec la flèche ronde.' }), a = un(ecrits().machine[t < 1 ? 0 : 1]), [[moi, toi], [bon, jour], [lis, livre]] = ecrits().paires;
+  if (t < 1) return [f('Écris « ' + a + ' ». La bonne touche s’allume.', a), f('Écris « ' + moi + ' », un espace avec la barre du bas, puis « ' + toi + ' ».', moi + ' ' + toi), f('Écris « ' + bon + ' », passe à la ligne avec le levier rouge, puis « ' + jour + ' ».', bon + '|' + jour, 'Pousse le levier rouge pour passer à la ligne.')];
+  const c = un(ecrits().titres[t < 3 ? 0 : 1]), e = (9 - c.length) / 2;
+  return [f('Écris « ' + a + ' ».', a), f('Écris « ' + lis + ' », passe à la ligne, puis « ' + livre + ' ».', lis + '|' + livre, 'Continue. Le levier rouge fait passer à la ligne.'), f('Une ligne a 9 places, et « ' + c + ' » en prend ' + c.length + '. Écris-le juste au milieu, comme un titre.', ' '.repeat(e) + c, 'Il faut autant d’espaces à gauche qu’à droite. Compte les places libres, puis partage en deux.')];
 };
 
 // ================================================================ le texte en nombres : on corrige, on copie, et chaque lettre a son numéro
@@ -153,7 +168,7 @@ function texte(S, t) {
 texte.vue = [-.12, .5]; texte.montrer = o => o.depart('PLUME', 3);
 texte.aide = () => 'Les flèches bleues déplacent le trait rouge. « Effacer » enlève la lettre juste à gauche du trait.';
 texte.defis = t => {
-  const f = (dire, d, m, conseil, max) => ({ dire, debut: o => o.depart(d), but: o => o.valeur() !== m ? (o.valeur().length > m.length && m.length > 6 ? 'C’est trop long. Recommence avec la flèche ronde.' : conseil) : !max || o.pas() <= max || 'C’est juste ! Mais on peut aller plus vite : copie tout, colle, puis recopie tout. Essaie en ' + max + ' touches au plus.' }), [a, b] = un(t < 1 ? [['LINE', 'LUNE'], ['PULE', 'POULE'], ['LAPON', 'LAPIN']] : [['PAPIILON', 'PAPILLON'], ['NUAAGE', 'NUAGE'], ['ELEPANT', 'ELEPHANT']]), n = t < 1 ? 4 : t < 3 ? 8 : 16, k = Math.log2(n);
+  const f = (dire, d, m, conseil, max) => ({ dire, debut: o => o.depart(d), but: o => o.valeur() !== m ? (o.valeur().length > m.length && m.length > 6 ? 'C’est trop long. Recommence avec la flèche ronde.' : conseil) : !max || o.pas() <= max || 'C’est juste ! Mais on peut aller plus vite : copie tout, colle, puis recopie tout. Essaie en ' + max + ' touches au plus.' }), [a, b] = un(ecrits().fautes[t < 1 ? 0 : 1]), n = t < 1 ? 4 : t < 3 ? 8 : 16, k = Math.log2(n);
   const c = h(3, t < 1 ? 5 : 12), L = String.fromCharCode(64 + c), q = [2, 1, -1].map(i => String.fromCharCode(64 + c + i)).filter(x => x !== L);
   return [f('Il y a une faute dans « ' + a + ' ». Corrige-la pour écrire « ' + b + ' ».', a, b, 'Place le trait rouge juste après la faute, efface, puis touche la bonne lettre.'), f('Écris « HA » ' + n + ' fois de suite, pour bien rire. Sers-toi de « Tout copier » et « Coller ».', 'HA', 'HA'.repeat(n), 'Copie tout, puis colle. Chaque fois, le rire devient deux fois plus long.', t < 1 ? 0 : 2 * k),
     t < 3 ? { q: ['Dans la machine, A porte le numéro 65, B le numéro 66. Quelle lettre porte le ' + (64 + c) + ' ?', L, q[0], q[1], 'Avance dans l’alphabet en comptant : A 65, B 66, C 67…'], debut: o => o.depart('AB') } : { q: ['A porte le numéro 65. En ajoutant 32, on obtient la petite lettre. Quel est le numéro de c ?', '99', '67', '97', 'C porte le 67. 67 + 32 = 99.'], debut: o => o.depart('ABC') }];

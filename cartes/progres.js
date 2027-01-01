@@ -20,6 +20,7 @@
     zone.innerHTML = '<div class="progres"><div class="sortes" role="group" aria-label="Matière">' + Object.keys(M).map(m => '<button type="button" data-onglet="' + m + '" aria-pressed="' + (m === onglet) + '">' + M[m].icone + ' ' + M[m].nom + '</button>').join('') +
       '<button type="button" data-onglet="points" aria-pressed="' + (onglet === 'points') + '">⭐ Points</button></div><div class="chemin"></div><div class="pied"></div></div>';
     if (onglet === 'points') points(); else chemin();
+    if (Joueurs.boutonLangue) A.un('.sortes', zone).append(Joueurs.boutonLangue());
   }
   function chemin() {
     const g = A.un('.chemin', zone), l = notionsDe(onglet), tout = l.every(maitrisee), courante = tout ? null : notionCourante(onglet);

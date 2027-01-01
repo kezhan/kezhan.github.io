@@ -259,6 +259,7 @@ h1 span { color: var(--or); }
   .outils { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .paquet { min-height: 56px; } .bouton.paquet svg:first-child { width: 44px; height: 44px; }
 }
+@media (max-width: 380px) { #barre-centre { gap: 8px; font-size: 15px; } .barre { gap: 8px; } }
 /* Téléphone couché */
 @media (max-height: 460px) {
   :root { --barre: 50px; --marge: 8px; }

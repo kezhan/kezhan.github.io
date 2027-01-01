@@ -19,6 +19,8 @@
   const figure = c => c.id === 'moi' ? (ENFANTS.includes(kit && kit.allure) ? kit.allure : 'lina') : c.id;
   const tete = c => '../joueurs/heros/' + figure(c) + '.webp', dessin = c => c.id === 'moi' || E.gens(true).some(g => g.id === c.id) ? tete(c) : 'images/' + A.image(c) + '.webp', image = c => '<img src="' + dessin(c) + '" alt="" draggable="false">';
 
+  const tel = c => c && c.id === 'moi' && c.nom !== 'Moi' ? ' translate="no"' : '';      // le prénom de l'enfant ne se traduit pas
+
   // ---- la préparation
   const garder = () => { const a = A.lire(); a.kit = kit; A.ecrire(a); };
   function preparer() {
@@ -29,13 +31,13 @@
   const texteCarte = c => { const x = E.effet(kit, c.id), p = E.pourquoi(c); return { effet: E.court(x), cout: E.cout(kit, c.id), pourquoi: p }; };
   function montrer() {
     const P = E.carte(kit.perso), en = kit.energie && E.carte(kit.energie), b = E.bilan(kit), m = E.meilleure(kit, E.PLEIN), c = E.conseil(kit), mieux = c.carte && E.carte(c.carte);
-    const slot = (cle, carte, nom, bas) => '<button type="button" class="place' + (carte ? ' pleine f-' + carte.famille : '') + '" data-place="' + cle + '" aria-pressed="' + (place === cle) + '">' + (carte ? image(carte) : '<span class="vide">+</span>') + '<b>' + A.echappe(carte ? carte.nom : nom) + '</b><small>' + (bas || '&nbsp;') + '</small></button>';
+    const slot = (cle, carte, nom, bas) => '<button type="button" class="place' + (carte ? ' pleine f-' + carte.famille : '') + '" data-place="' + cle + '" aria-pressed="' + (place === cle) + '">' + (carte ? image(carte) : '<span class="vide">+</span>') + '<b' + tel(carte) + '>' + A.echappe(carte ? carte.nom : nom) + '</b><small>' + (bas || '&nbsp;') + '</small></button>';
     const cartes = Array.from({ length: E.PLACES }, (_, i) => { const id = kit.cartes[i], x = id && E.carte(id), t = x && texteCarte(x); return slot('c' + i, x, 'Une carte', t && t.effet); }).join('');
     const liste = place === 'objet' ? [] : place === 'perso' ? E.gens() : place === 'energie' ? E.energies().sort((x, y) => E.noteEnergie(kit, y) - E.noteEnergie(kit, x)) : E.triees({ perso: kit.perso, energie: kit.energie, cartes: kit.cartes.filter((x, i) => 'c' + i !== place) });
     const mien = kit.objet && O3.tresor(kit.objet), objets = place === 'objet' ? O3.siens() : [];
     const choix = place === 'objet' ? objets.map(x => '<button type="button" class="choix-carte f-outil" data-id="' + x.id + '" aria-pressed="' + (kit.objet === x.id) + '"><img src="images/objet-' + x.id + '.webp" alt="" draggable="false"><b>' + A.echappe(x.nom) + '</b><small>' + A.echappe(O3.tresor(x.id).effet) + '</small></button>').join('') + '<a class="choix-carte autre-objet" href="objets.html"><span class="vide">+</span><b>' + (objets.length ? 'En gagner un autre' : 'Essaie un objet pour gagner sa carte') + '</b></a>' : liste.map(x => {
       const pris = kit.perso === x.id || kit.energie === x.id || kit.cartes.includes(x.id), d = E.duo(place === 'perso' ? { perso: x.id, energie: kit.energie, cartes: kit.cartes } : place === 'energie' ? { perso: kit.perso, energie: x.id, cartes: kit.cartes } : kit, x.id), t = place[0] === 'c' ? texteCarte(x) : null;
-      return '<button type="button" class="choix-carte f-' + (x.famille || 'outil') + '" data-id="' + x.id + '" aria-pressed="' + pris + '">' + image(x) + '<b>' + A.echappe(x.nom) + '</b><small>' + (t ? t.effet : place === 'perso' ? 'fort en ' + E.fort(x.id) : 'énergie') + '</small>' + (d ? '<em>Duo</em>' : '') + '</button>';
+      return '<button type="button" class="choix-carte f-' + (x.famille || 'outil') + '" data-id="' + x.id + '" aria-pressed="' + pris + '">' + image(x) + '<b' + tel(x) + '>' + A.echappe(x.nom) + '</b><small>' + (t ? t.effet : place === 'perso' ? 'fort en ' + E.fort(x.id) : 'énergie') + '</small>' + (d ? '<em>Duo</em>' : '') + '</button>';
     }).join('') || '<p class="rien">Pas encore de carte ici : ouvre des paquets pour en gagner.</p>';
     const allures = place === 'perso' && kit.perso === 'moi' ? '<div class="allures" role="group" aria-label="Ta figurine">' + ENFANTS.map(x => '<button type="button" data-allure="' + x + '" aria-pressed="' + (x === kit.allure) + '" aria-label="Figurine ' + (ENFANTS.indexOf(x) + 1) + '"><img src="../joueurs/heros/' + x + '.webp" alt=""></button>').join('') + '</div>' : '';
     const d = E.duos(kit)[0], O = Tresors.siens(kit.perso), suivant = kit.perso === 'moi' ? Tresors.prochain() : null, plus = Tresors.tous(kit.perso).length - O.length;
@@ -43,8 +45,9 @@
     zone.innerHTML = '<div class="prepa"><div class="places">' + slot('perso', P, 'Qui ?', A.nombre(E.vie(kit, etoiles(P))) + ' PV') + slot('energie', en, 'Une énergie', en ? 'énergie' : '') + cartes + '</div>' +
       (petit() ? '' : '<div class="avis"><p class="conseil"><b>' + A.echappe(c.texte) + '</b>' + (mieux ? ' <button type="button" class="ajoute">Mettre ' + A.echappe(mieux.nom) + '</button>' : '') + '</p><ul class="points-kit">' + b.map(x => '<li class="' + (x.ok ? 'ok' : '') + '">' + x.nom + '</li>').join('') + '</ul><p class="frappe">Ta plus belle frappe : <b>' + A.nombre(m.force) + '</b>' + (d ? ' <span class="lien-duo">Duo : ' + A.echappe(d[2]) + '</span>' : '') + '</p></div>') + coffre.replace('Ses trésors', kit.perso === 'moi' ? 'Mes trésors' : 'Ses trésors') + allures +
       '<div class="rang-choix">' + choix + '</div><div class="pied">' + (petit() ? '' : '<button type="button" class="gros auto">Conseille-moi</button>') + '<button type="button" class="gros or lancer">Au combat !</button></div></div>';
+    if (Joueurs.boutonLangue) A.un('.pied', zone).append(Joueurs.boutonLangue());
     A.un('.prepa', zone).onclick = e => {
-      const q = e.target.closest('button'); if (!q) return; const s = A.un('.rang-choix', zone).scrollTop;
+      const q = e.target.closest('button'); if (!q || q.classList.contains('langue')) return; const s = A.un('.rang-choix', zone).scrollTop;
       if (q.dataset.place) place = q.dataset.place;
       else if (q.dataset.allure) kit.allure = q.dataset.allure;
       else if (q.dataset.id) poser(q.dataset.id);
@@ -62,7 +65,7 @@
   // ---- la scène : deux figurines qui bougent ; sans 3D, leur portrait
   function fermer3D() { scenes.forEach(x => x && x.fermer()); scenes = []; }
   function camp(x, qui) {
-    return '<div class="combattant" data-camp="' + qui + '"><div class="portrait"><img src="' + tete(x.c) + '" alt=""><span class="coup"></span></div><b class="nom">' + A.echappe(x.c.nom) + '</b><div class="vie"><i style="width:' + (100 * x.pv / x.max) + '%"></i></div><p class="chiffres"><span class="pv-reste">' + A.nombre(x.pv) + ' PV</span><span class="energie" aria-label="Énergie">' + eclairs(x) + '</span></p></div>';
+    return '<div class="combattant" data-camp="' + qui + '"><div class="portrait"><img src="' + tete(x.c) + '" alt=""><span class="coup"></span></div><b class="nom"' + tel(x.c) + '>' + A.echappe(x.c.nom) + '</b><div class="vie"><i style="width:' + (100 * x.pv / x.max) + '%"></i></div><p class="chiffres"><span class="pv-reste">' + A.nombre(x.pv) + ' PV</span><span class="energie" aria-label="Énergie">' + eclairs(x) + '</span></p></div>';
   }
   const eclairs = x => Array.from({ length: E.PLEIN }, (_, i) => '<i class="' + (i < x.en ? 'on' : '') + '"></i>').join('');
   function arene() {

@@ -1,5 +1,5 @@
 /* Les cartes des sciences : l'album, les paires et les planches à imprimer. Les cartes elles-mêmes : cartes.js (noms) et cartes-textes.js ; ici aussi, leurs étapes (cartes/evolutions.js) et ce que l'album dit de chacune.
-   Pas encore traduits : le défi, le combat, les évolutions, les progrès (les questions d'Académia et les idées de jeu-notions/) et les objets. Ces pages restent en français ; les questions des étapes, qui ne se voient que là, aussi.
+   Le défi, le combat, les évolutions, les progrès et les objets ont leurs fichiers : cartes-savoir.js, cartes-combat.js, cartes-evolution.js, cartes-etapes.js (la question de chaque étape), cartes-objets.js.
    Deux paroles rapportées (Archimède et la Terre, Noether et Dedekind) restent en français : leur texte anglais publié n'a pas pu être lu. */
 Langues.textes('en', 'cartes-album', {
   "Cartes des sciences": "Science cards",
