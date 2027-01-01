@@ -4511,3 +4511,17 @@ Aucune page n'a pu être ouverte depuis cette séance (réseau fermé) : rien n'
 - **Calculated here**: 20 miles per hour = 20 × 1.609 = 32 km/h. The game counts in km/h and rounds the limits of the map to the nearest ten (30): the panel « Vingt quoi ? » says so.
 - **Chosen by us, never told as a fact**: the ground is flat (the height tiles only see roofs there), the Thames is dug 6 m and its water drawn 2 m deep; the time on the dials; the colours of the walls; the plain walls of the Palace of Westminster and of the abbey (the map gives outlines and heights, not their stonework); the shape of the wheel's legs.
 - Map: Overture Maps 2026-12-16.0, © OpenStreetMap contributors (ODbL); ground: Terrain Tiles.
+
+## L’horloge du réveillon, six marches (`jeu-horloge/marches.js`, ticket K52, 1er janvier 2027)
+Ce que chaque année apprend vient de `jeu-programme/programmes/fr-*-maths.js`. Aucun texte officiel n’a été ouvert pour ce jeu : le réseau de la séance refusait les sites du ministère.
+
+| Marche | Ce que le jeu demande | D’où cela vient |
+|---|---|---|
+| ★ maternelle | faire venir un moment de la journée, ranger deux, trois puis quatre moments ; ni nombre ni lecture | choix du jeu : se repérer dans la journée, sans lire l’heure |
+| 1, CP | lire et placer les heures entières ; relier une heure à un moment | les trois lignes « mot à mot » de `fr-cp-maths.js` |
+| 2, CE1 | les demies et les quarts, matin et après-midi, la durée entre deux de ces instants | `fr-ce1-maths.js`, par extrait |
+| 3, CE2 | l’heure à la minute, 1 h = 60 min, ½ h = 30, ¼ h = 15, des durées, un problème à une ou deux étapes | `fr-ce2-maths.js`, **à relire dans le texte officiel** |
+| 4, CM1 | à la minute, changer d’unité, une durée entre deux instants, des problèmes | `fr-cm1-maths.js`, **à relire dans le texte officiel** |
+| 5, CM2 | les secondes, heures, minutes et secondes, des horaires, des problèmes à plusieurs étapes | `fr-cm2-maths.js`, **à relire dans le texte officiel** |
+
+Les histoires (trains, villages du Père Noël, lanternes) sont inventées ; chaque calcul est refait à partir de la phrase par `jeu-horloge/outils/solution.js`.
