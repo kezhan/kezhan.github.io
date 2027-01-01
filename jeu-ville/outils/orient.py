@@ -163,13 +163,13 @@ def batir(o):
                 else: murs(p, y0, 0, st, t, y0, T, ht=ht)
                 if mn > .5 and not escalier: plat(p, y0, ROUGE, (96, 44, 34), T)      # under the eaves
                 if escalier:
-                    d = (math.sin(math.radians(q.get('td') or 0)), -math.cos(math.radians(q.get('td') or 0))); pont(p, y1 + th, y1, d); dalles.append(('e', p, y1 + th)); stats['escaliers'] += 1
+                    d = (math.sin(math.radians(q.get('td') or 0)), -math.cos(math.radians(q.get('td') or 0))); pont(p.buffer(.6, join_style=2), y1 + th, y1, d); dalles.append(('e', p, y1 + th)); stats['escaliers'] += 1      # a little wider than drawn: no sliver of void between the stair and its terrace
                     for a2, b2 in zip(list(p.exterior.coords), list(p.exterior.coords)[1:]):      # the two sides of a stair are shut: nobody walks in under the steps
                         d2 = math.dist(a2, b2)
                         if d2 > .6 and abs((b2[0] - a2[0]) * d[0] + (b2[1] - a2[1]) * d[1]) > .75 * d2: cotes.append(LineString([a2, b2]).buffer(.7, cap_style=2))
                 elif not mn and h - th > 1.2: clos.append(p)
             else:
-                if pierre and h <= 9.6 and not (q.get('min') or 0) and imp:      # a terrace, or the tier of one that stands on a wider tier: one walks on it
+                if pierre and h <= 9.6 and not (q.get('min') or 0) and imp and not porte and not traverse(p):      # a terrace, or the tier of one that stands on a wider tier: one walks on it
                     murs(p, y0, y1, MARBRE, BLANC, y0, T, travee=2.4); plat(p, y1, MARBRE, (226, 222, 212), T, v=-1); pont(p, y1); dalles.append(('t', p, y1)); stats['terrasses'] += 1
                 else:
                     st, t = (ROUGE, couleur(q.get('fc'), ROUGE_MUR)) if fm == 'concrete' else (MARBRE, couleur(q.get('fc'), BLANC)) if pierre else (HALLE, BOIS) if fm == 'wood' or imp else (MODERNE, (204, 198, 188))
@@ -190,7 +190,7 @@ def batir(o):
             if k != 't': continue
             L = p.exterior if marches is None else p.exterior.difference(marches.buffer(.1))
             for l in getattr(L, 'geoms', [L]):
-                if l.geom_type != 'LineString' or l.length < .8: continue
+                if l.geom_type not in ('LineString', 'LinearRing') or l.length < .8: continue      # a terrace without a stair keeps its whole ring
                 r = list(l.coords)
                 for a2, b2 in zip(r, r[1:]):
                     d2 = math.dist(a2, b2); fermer.append(LineString([a2, b2]).buffer(.55, cap_style=3))      # piece by piece: a ring would be filled whole
@@ -210,11 +210,18 @@ def batir(o):
             for g in polys(M): murs(g, pied, pied + hm, ROUGE if imp else BRIQUE, ROUGE_MUR if imp else BRIQUE_GRISE, pied, T, travee=4); plat(g.buffer(.25, join_style=2), pied + hm, TUILE, JAUNE if imp else GRIS_TUILE, T); empreintes.append(g)
     # the small gates in those walls stay open: a wall must not shut a court for ever
     for f in fermer: cases.append((f, 0))
-    for k, P in [(1, q['P']) for q in ponts if q['y'][0] != q['y'][1]]: cases.append((P, 1))
+    for k, P in [(1, q['P'].buffer(-.6, join_style=2)) for q in ponts if q['y'][0] != q['y'][1]]: cases.append((P, 1))      # as wide as drawn
     for f in cotes: cases.append((f, 0))
     # the small bridges over a stream level with its banks: open, and painted
     for t in D['terrains']:
         if t.get('c') == 'bridge' and len(t['p']) > 2: P = Polygon(t['p']).buffer(0); cases.append((P.buffer(.6), 1)); peindre.append((P.buffer(.4), (226, 220, 206)))
     print('  ', V['nom'], stats, len(ponts), 'decks')
     ponts.sort(key=lambda q: max(q['y']))      # the lowest first: where terraces stand one on another, sol.js then finds the one under the feet
-    return dict(ponts=ponts, cases=cases, peindre=peindre)
+    hauts = []      # what stands more than a step above its ground: a flat terrace whole, a stair from the place where it is that high
+    for q in ponts:
+        c = q['P'].representative_point(); t = sol(c.x, c.y) - base + 1.5; y = q['y']
+        if min(y) > t: hauts.append(q['P'])
+        elif max(y) > t and y[0] != y[1]:
+            k = (t - y[0]) / (y[1] - y[0]); a, u, l = q['a'], q['u'], q['l']; m = (a[0] + u[0] * l * k, a[1] + u[1] * l * k); s = 1 if y[1] > y[0] else -1
+            hauts.append(q['P'].intersection(Polygon([(m[0] - u[1] * 9000, m[1] + u[0] * 9000), (m[0] + u[1] * 9000, m[1] - u[0] * 9000), (m[0] + u[1] * 9000 + s * u[0] * 9000, m[1] - u[0] * 9000 + s * u[1] * 9000), (m[0] - u[1] * 9000 + s * u[0] * 9000, m[1] + u[0] * 9000 + s * u[1] * 9000)])))
+    return dict(ponts=ponts, cases=cases, peindre=peindre, hauts=[h for h in hauts if not h.is_empty])

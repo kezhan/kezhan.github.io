@@ -239,6 +239,11 @@ def fabriquer(ident):
     for E in empreintes: poly(g, E.buffer(.35), 0, trou=1)
     for P, c in plus.get('cases', []): poly(g, P, c)
     G = np.array(gr); G[:3] = G[-3:] = 0; G[:, :3] = G[:, -3:] = 0
+    if plus.get('hauts'):      # a raised terrace is entered by its stairs only: the ground that touches it from the side is shut (nobody walks in under it). Measured at the very point the page asks about, with the outlines as the file holds them
+        import shapely; decks_ = shapely.ops.unary_union([Polygon(q['p']).buffer(0) for q in plus['ponts']]); shapely.prepare(decks_)
+        for h_ in plus['hauts']:
+            b_ = h_.buffer(1.5); x0, z0, x1, z1 = (int(math.floor(v)) for v in b_.bounds); X_, Z_ = np.meshgrid(np.arange(max(x0, -W), min(x1 + 2, W)), np.arange(max(z0, -H), min(z1 + 2, H)))
+            sol_ = shapely.contains_xy(b_, X_, Z_) & ~shapely.contains_xy(decks_, X_, Z_); G[Z_[sol_] + H, X_[sol_] + W] = 0
     # only what can be reached from the start is open
     if os.environ.get('GRILLE'): Image.fromarray((G * 60).astype('uint8')).save(os.environ['GRILLE'])      # to look at what shuts a court: the squares before that choice
     pieces, _ = nd.label(G > 0); l0 = np.bincount(pieces[pieces > 0]).argmax(); ouvert = pieces == l0; print(ident, 'open', round(ouvert.mean(), 2), 'closed courts', round(((G > 0) & ~ouvert).mean(), 3)); G[~ouvert] = 0; onde = Image.new('L', (gw, gh), 0); do = ImageDraw.Draw(onde); [poly(do, e, 1, trou=0) for e in eau]; G[(np.array(onde) > 0) & (G == 0)] = 4      # water: closed to feet, open to the eye
