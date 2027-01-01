@@ -317,7 +317,7 @@ Langues.textes('en', 'objets-donnees', {
   "Dix unités font une dizaine : la roue des dizaines avance d’un cran.": "Ten ones make a ten: the tens wheel moves on by one notch.",
   "Elle ne sait pas quoi calculer : c’est toi qui choisis l’opération.": "It doesn’t know what to work out: you are the one who chooses the operation.",
   "Qui choisit l’opération ?": "Who chooses the operation?",
-  "Moi": "I do",
+  "Moi": "Me",
   "La pile": "The battery",
   "La calculatrice calcule vite, mais elle ne connaît pas ton problème.": "The calculator works things out fast, but it doesn’t know your problem.",
   "Il suit la recette, même si elle est fausse. À toi de bien l’écrire !": "It follows the recipe, even if it is wrong. It’s up to you to write it well!",

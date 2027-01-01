@@ -23,7 +23,8 @@ Langues.textes('en', 'univers-temps', {
   "Hier et aujourd’hui": "Yesterday and today",
   "Tes arrière-grands-parents en ont vu une partie. La suite est à toi.": "Your great-grandparents saw part of it. What comes next is yours.",
 
-  "Il y a {n} milliards {n2} millions d’années": "{n} billion {n2} million years ago",
+  "Il y a 13 milliards 800 millions d’années": "13.8 billion years ago",
+  "Il y a 4 milliards 540 millions d’années": "4.54 billion years ago",
   "Le Big Bang": "The Big Bang",
   "Tout l’univers était serré, minuscule et brûlant. Puis il s’est mis à grandir. Il grandit encore.": "The whole universe was squeezed together, tiny and burning hot. Then it began to grow. It is still growing.",
   "Tout ce que tu touches vient de là.": "Everything you touch comes from there.",
@@ -34,7 +35,7 @@ Langues.textes('en', 'univers-temps', {
   "La Terre se forme": "The Earth takes shape",
   "Autour du jeune Soleil, des cailloux et de la poussière se rassemblent. Cela fait une boule brûlante : notre Terre.": "Around the young Sun, rocks and dust gather together. They make a burning hot ball: our Earth.",
   "L’univers avait déjà vécu deux fois plus longtemps sans elle.": "The universe had already been around twice as long without it.",
-  "Il y a au moins 3 milliards 500 millions d’années": "At least 3 billion 500 million years ago",
+  "Il y a au moins 3 milliards 500 millions d’années": "At least 3.5 billion years ago",
   "La vie, toute petite": "Life, very tiny",
   "Dans l’eau vivent des êtres si petits qu’il faudrait un microscope pour les voir.": "In the water live creatures so small that you would need a microscope to see them.",
   "Pendant presque toute l’histoire de la vie, il n’y a eu qu’eux.": "For almost the whole history of life, there was nothing else.",
