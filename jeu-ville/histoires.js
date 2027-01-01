@@ -52,7 +52,7 @@ export const HISTOIRES = {
       { t: 'q', n0: { q: 'Je voudrais la photo de…', c: ['La grande église', 'Un bateau', 'Un chat'], im: ['eglise', 'bateau', 'chatroux'], ok: 0, r: 'La grande église : Notre-Dame. Suis les flèches jusqu’à la grande place.' },
         n1: { q: 'Notre-Dame est à l’est d’ici. Sur la petite carte ronde, la lettre N montre le nord. Quand on regarde vers le nord, où est l’est ?', c: ['À droite', 'À gauche', 'Derrière'], ok: 0, r: 'À droite ! Nord devant, est à droite. Suis la Seine, la cathédrale est au bout.' },
         n2: { q: 'Notre-Dame est à 150 mètres à l’est. Tu fais un pas de 75 centimètres. Combien de pas, à peu près ?', c: ['20 pas', '200 pas', '2 000 pas'], ok: 1, r: '200 pas : deux pas font 1,50 mètre, il en faut cent fois plus pour 150 mètres.' } },
-      { t: 'photo', ou: [452, 418], vers: [540, 459], leve: .3, titre: 'Notre-Dame de Paris', nom: 'le parvis de Notre-Dame', dit: 'Tourne-toi vers la cathédrale, puis appuie sur le bouton.' },
+      { t: 'photo', ou: [452, 418], vers: [540, 459], leve: .22, titre: 'Notre-Dame de Paris', nom: 'le parvis de Notre-Dame', dit: 'Tourne-toi vers la cathédrale, puis appuie sur le bouton.' },
       { t: 'aller', ou: [352, 464], nom: 'Mamie Rose', retour: 1 },
       { t: 'q', n0: { q: 'Oh, la belle photo ! L’église a été fermée longtemps, et maintenant elle est…', c: ['Ouverte', 'Cachée'], im: ['ouvert', 'casse'], ok: 0, r: 'Ouverte ! On l’a réparée après un grand feu.' },
         n1: { q: 'Un incendie a abîmé Notre-Dame en 2019. Elle a rouvert en décembre 2024. Combien d’années de travaux, à peu près ?', c: ['5 ans', '15 ans', '50 ans'], ok: 0, r: '5 ans : de 2019 à 2024. Au Moyen Âge, il avait fallu presque deux siècles pour la bâtir.' },

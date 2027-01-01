@@ -45,6 +45,7 @@ export function missions(THREE, o) {
   const signes = {}, signe = k => { if (signes[k]) return signes[k]; const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.fillStyle = k ? '#fff' : '#f6c85f'; g.strokeStyle = '#1d2340'; g.lineWidth = 6; g.beginPath(); g.roundRect(8, 6, 80, 64, 22); g.fill(); g.stroke(); g.beginPath(); g.moveTo(34, 68); g.lineTo(48, 90); g.lineTo(60, 68); g.closePath(); g.fill(); g.stroke(); g.fillStyle = k ? '#e2543b' : '#1d2340'; g.font = '800 50px "Baloo 2", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k ? '♥' : '…', 48, k ? 41 : 30); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (signes[k] = new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true })); };
 
   let id = '', gens = {}, choses = [], suit = null, portee = null, actif = null, fete = null, sur = false, salue = {};
+  let attend = 0;      // seconds of play before everybody meets for the snack
   const S = () => o.S(), H = () => M.histoires || (M.histoires = {}), faites = v => Object.keys(HISTOIRES).filter(k => HISTOIRES[k].v === v && H()[k]).length;
   const pose = q => o.place(q[0], q[1], 0, 5, .8) || o.place(q[0], q[1], 3, 22, .8) || [q[0], q[1]], loin = q => hypot(q.x - pos.x, q.z - pos.z);
   function mettre(k, q, h) { let g = gens[k]; if (!g) g = gens[k] = { k, p: null, a: 0 }; const [x, z] = q; Object.assign(g, { x, z, y: S().haut(x, z), h: h || g.h }); if (g.p) g.p.objet.position.set(g.x, g.y, g.z); return g; }
@@ -105,7 +106,7 @@ export function missions(THREE, o) {
     const h = actif.h, k = actif.id, g = gens[h.qui], n = (H()[k] = (H()[k] || 0) + 1), bien = actif.bien > 0 && !actif.hors; o.fermer(); porter(null); suit = null; oter(c => c.etape !== undefined); delete M.fil; o.gagner('histoire-' + k, o.niveau()); if (n === 1) o.piece(bien ? 4 : 3); o.garder(); actif = null; o.Son.bruit('fete'); if (g && g.p) g.p.fete(); signer();
     o.carte({ nom: GENS[h.fin || h.qui].nom, texte: h.merci + (bien ? ' Et tu as traversé sur les passages piétons : bravo !' : ''), suite: [['Continuer', o.fermer]] }); if (h.note) note($('texte'), h.note, 'note vrai');
     if (n === 1 && h.message) o.tel.message(GENS[h.qui].nom, h.message, h.suite ? { h: h.suite } : { onglet: 'photos' }, 25);
-    if (faites(h.v) === 3 && !(M.fetes || {})[h.v]) { o.tel.message(GENS[FETES[h.v].qui[0]].nom, FETES[h.v].message, { fete: h.v }, 50); setTimeout(reunir, 50000); }
+    if (faites(h.v) === 3 && !(M.fetes || {})[h.v]) { o.tel.message(GENS[FETES[h.v].qui[0]].nom, FETES[h.v].message, { fete: h.v }, 50); attend = 50; }
   }
   function arreter() { if (!actif) return; porter(null); suit = null; oter(c => c.etape !== undefined); o.finGuide(); actif = null; delete M.fil; o.garder(); barre.hidden = true; signer(); }
   function lancer(k, e = 0) { arreter(); const h = HISTOIRES[k]; actif = { id: k, h, e, bien: 0, hors: 0 }; (M.connus || (M.connus = {}))[k] = 1; etape(); signer(); }
@@ -119,7 +120,7 @@ export function missions(THREE, o) {
     (M.connus || (M.connus = {}))[g.h] = 1;
     if (actif && actif.id === g.h) { if (actif.cible && actif.cible.voir && parle(actif.E) === g) return arrive(); return point(); }
     const debut = () => { o.fermer(); lancer(g.h); };
-    if (actif) return o.carte({ nom: N, texte: 'Je vois que tu aides déjà quelqu’un. Finis d’abord, je ne bouge pas d’ici !', suite: [['Continuer mon histoire', o.fermer], ['Aider ici plutôt', debut, true]] });
+    if (actif) return o.carte({ nom: N, texte: 'Je vois que tu aides déjà quelqu’un. Je ne bouge pas d’ici, reviens quand tu veux !', suite: [['Continuer mon histoire', o.fermer], ['Aider ici plutôt', debut, true]] });
     if (H()[g.h]) return o.carte({ nom: N, texte: h.revu, suite: [['À bientôt !', o.fermer], ['Rejouer l’histoire', debut, true]] });
     o.carte({ nom: N, texte: h.appel, suite: [['Je t’aide', debut], ['Plus tard', o.fermer, true]] });
   }
@@ -142,13 +143,13 @@ export function missions(THREE, o) {
 
   return {
     ville(v) {
-      id = v; gens = {}; choses = []; suit = null; portee = null; actif = null; fete = null; salue = {};
+      id = v; gens = {}; choses = []; attend = 0; suit = null; portee = null; actif = null; fete = null; salue = {};
       for (const k in HISTOIRES) { const h = HISTOIRES[k]; if (h.v !== v) continue; const q = pose(h.ou), g = mettre(h.qui, q, k); g.a = atan2(pos.x - g.x, pos.z - g.z); const d = { colis: ['boite', 0, -1.1], marche: ['etal', 0, -1.3], velo: ['velo', 1, .3], photo: ['banc', 0, -.18] }[k]; if (d) chose(d[0], g.x + d[1], g.z + d[2], { decor: 1 }); if (k === 'photo') g.assise = true; }
       if (faites(v) === 3 && !(M.fetes || {})[v]) reunir();
       const f = M.fil; if (f && HISTOIRES[f.id] && HISTOIRES[f.id].v === v) { actif = { id: f.id, h: HISTOIRES[f.id], e: f.e, bien: 0, hors: 0 }; const E = actif.h.etapes[f.e] || {}; if (E.porte) porter(E.porte); etape(); }
     },
     temps(dt) {
-      if (!id) return; for (const k in gens) vivre(gens[k], dt);
+      if (!id) return; for (const k in gens) vivre(gens[k], dt); if (attend > 0 && (attend -= dt) <= 0) { if (actif) attend = 10; else reunir(); }
       for (const c of choses) { if (c.saut > 0) { c.saut -= dt; c.m.position.y = c.y + abs(sin(c.saut * 12)) * .18; } if (c.k === 'chat' && !(suit && suit.c === c)) c.m.rotation.y = (c.a || 0) + sin(performance.now() / 900 + c.x) * .5; }
       if (suit && suit.c) { const c = suit.c; suivre(c, dt, 1.1); c.m.position.set(c.x, c.y, c.z); c.m.rotation.y = c.a || 0; }
       const p = o.perso(); if (portee && p) { if (portee.parent !== p.objet) p.objet.add(portee); portee.position.set(0, p.haut * (portee.userData.k === 'pompe' ? .3 : .52), .3); portee.visible = !o.enAuto(); }
