@@ -1,6 +1,6 @@
 /* The people of the village, each with a reason to be there (heroes of joueurs/heros3d.js). They come one after the other once the village is on the screen, and only move when they can be seen. */
 import { heros } from '../../joueurs/heros3d.js';
-import { foule } from '../../joueurs/foule3d.js?v=6';
+import { foule } from '../../joueurs/foule3d.js?v=7';
 // everybody else: they stroll, chat and play (joueurs/foule3d.js), at the size of the village
 export function promeneurs(m, o) {
   const signes = {}; window.VILLAGE.lieux.forEach(l => { const s = m.seuil(l.id); if (s) signes[l.id] = { x: s[0], z: s[1] }; }); const F = foule({ depart: { y: 0 }, signes, borner: q => { const s = m.carte.sorte(q.x, q.z); if (s !== 1 && s !== 2) q.x += 1; } }, m.scene, { lieu: 'village', calme: o.calme, n: 60, enfants: .4, pigeons: 12, chiens: 3, chats: 3, echelle: .72, rayon: 34, dit: o.dit });
