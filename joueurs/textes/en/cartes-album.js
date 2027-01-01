@@ -100,7 +100,7 @@ Langues.textes('en', 'cartes-album', {
   "Pas encore gagnée. Elle se gagne dans un paquet, ou en jouant à « {x} ».": "Not won yet. You can win it in a pack, or by playing “{x}”.",
   "Pas encore gagnée. Elle se gagne dans un paquet.": "Not won yet. You can win it in a pack.",
   "Comprendre": "Understand",
-  "Son histoire": "Its story",
+  "Son histoire": "The full story",
   "Ses trésors": "Their treasures",
   "Faire évoluer": "Evolve it",
   "Source : Wikipédia": "Source: Wikipedia",
