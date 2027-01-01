@@ -21,7 +21,7 @@ const CLE = /(?:CLE =|cle:) '([^']+)'/.exec(fs.readFileSync(path.join(R, jeu, li
     for (const x of age < 6 ? L : L.slice(0, 1)) {
       await ouvrir(x);
       if (age >= 6) { ok(await p.evaluate(() => __lieu.etat().niv) >= 0 && !await p.locator('#sNiveaux [data-n="-1"]').count(), 'un plus grand commence plus loin'); continue; }
-      ok(await p.evaluate(() => __lieu.etat().niv) === -1, x.id + ' : la première marche d’abord'); ok(await p.locator('#choix.images svg').count() === 2, x.id + ' : deux images'); await p.waitForTimeout(200); await tient(x.id);
+      ok(await p.evaluate(() => __lieu.etat().niv) === -1, x.id + ' : la première marche d’abord'); ok(await p.locator('#choix.images button > svg').count() === 2, x.id + ' : deux images'); await p.waitForTimeout(200); await tient(x.id);
       await entier(x.id); await image(x.id);
       await tap(`#choix [data-v="${1 - x.petit.bon}"]`); await p.waitForSelector('#aide', { state: 'visible' }); ok(await p.locator('#aide').textContent() !== '', x.id + ' : pourquoi'); await tient(x.id + ' aide'); await tap(`#choix [data-v="${x.petit.bon}"]`);
       await p.waitForSelector('#page.trouve', { state: 'visible' }); await p.waitForTimeout(120); ok(!await p.locator('#page .formule').count(), x.id + ' : pas de formule'); ok(await p.evaluate(([k, i]) => JSON.parse(localStorage.getItem(k)).faits[i] === 1, [CLE, x.id + 0]), x.id + ' est gardé'); await tient(x.id + ' trouvé'); if (x === L[0]) await image(x.id + '-trouve'); await tap('#page [data-promenade]');
