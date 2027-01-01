@@ -6,6 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { chro
 const CHEMINS = {
   'jeu-frigo': ['courses=#courses'],
   'jeu-experiences': ['fiche=.carte[data-i="pont"]', 'deviner=#go', 'etape=[data-k="0"]', '#suite!', '#suite!', '#suite!', 'observer=#suite', 'noter=[data-k="1"]', 'comprendre=#garder', '#fini!', 'carnet=#carnet'],
+  'jeu-sorties': ['lieu=[data-l="escalade"]', 'mur=[data-p="0"]', '#maison!', 'question=[data-p="1"]', 'juste=[data-r="0"]', '#maison!', 'defis=[data-p="2"]', 'souvenir=[data-d="poteau"]', 'bravo=#garder', 'carnet=#voir', '#maison!', '[data-l="metiers"]!', 'ville=[data-p="0"]', '#maison!', '#maison!', '[data-l="circulation"]!', 'carrefour=[data-p="0"]'],
   'jeu-plante': ['adopter=#adopter', 'fiche=#oui', 'feuilles=#soin', 'terre=[data-f="molles"]', 'decider=[data-t="seche"]', 'conseil=[data-g="1"]', 'photo=#suite', 'bravo=#garder', '#maison!', 'carnet=#carnet', 'enigme=#lire', '#maison!', '#maison!', '#maison!', 'docteur=#docteur', 'malade=[data-k="0"]', 'question=#toucher', 'guerie=[data-r="0"]', '#suite!', '#maison!', '#maison!', 'essais=#essais', 'essai=[data-k="0"]', 'lance=[data-v="0"]']
 };
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json', '.mp3': 'audio/mpeg' };
