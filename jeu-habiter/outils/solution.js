@@ -14,6 +14,7 @@ exports.coup = function (x, e) {
     case 'rue': return o.noms ? { p: 'n' + un(e.noms), z: 'r' + un(e.noms) } : { p: 'p' + un(e.mis), z: 'h' + un(e.mis) };
     case 'lyon': return o.temps ? { b: 0 } : { p: 'camp', z: 'z0' };
     case 'tuyaux': return o.ouvrir ? { b: 0 } : { p: 'p' + un(e.mis), z: 'z' + un(e.mis) };
+    case 'eco': return o.plan === 1 ? [{ p: 'A', z: 's2' }, { p: 'A', z: 's7' }, { p: 'N', z: 's0' }, { p: 'N', z: 's10' }][e.l.filter(Boolean).length] : { b: 0 };
     case 'gois': return { b: 0 };
     case 'marseille': return e.ou >= 0 && !e.k ? { b: 0 } : { p: 'b', z: 'z' + un(e.vus) };
     case 'cent': return e.sur ? { b: 0 } : { b: e.v >= 11 ? 3 : e.v >= 10 ? 1 : 0 };
@@ -35,6 +36,7 @@ exports.travers = function (x, e) {
     case 'rue': return o.noms ? autre(e.noms, 'n', 'r') : autre(e.mis, 'p', 'h');
     case 'lyon': return e.ou ? null : { p: 'camp', z: 'z1' };
     case 'tuyaux': return o.ouvrir ? null : autre(e.mis, 'p', 'z');
+    case 'eco': return o.plan === 1 && e.l[2] ? { p: 'N', z: 's2' } : null;
     case 'gois': return P.passe(e.h) ? null : { b: 1 };
     case 'cent': return e.v ? null : { b: 3 };
     case 'noms': return autre(e.mis, 'n', 'z');

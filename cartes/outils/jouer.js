@@ -21,7 +21,7 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
     await p.click('.savoir-tuile >> nth=0'); await p.waitForSelector('.va'); await tient('savoir'); await p.click('.va'); await tient('question'); await photo('question'); await repondre(true); await p.waitForSelector('.fete'); await p.click('.fete .gros');
     ok(await p.evaluate(() => Evoluer.ou('addition')) === 1, 'première étape'); await photo('savoir');
     await p.click('.va'); await repondre(false); await p.waitForSelector('.fete'); await tient('fête'); await photo('fete');
-    ok(/Al-Khwârizmî/.test(await p.textContent('.fete')), 'la personne du savoir arrive'); await p.click('.fete .gros');
+    ok(/Al-Khwârizmî/.test(await p.evaluate(() => document.querySelector('.fete').textContent)), 'la personne du savoir arrive'); await p.click('.fete .gros');
     let e = await p.evaluate(() => ({ f: Album.parId.addition.effet.plus, nom: Album.parId.addition.nom, k: !!Album.lire().cartes.alkhwarizmi, s: Album.parId.soustraction.effet.bouclier })); ok(e.f === 300 && e.nom === 'Addition +300' && e.k && e.s === 400, 'le pouvoir suit ' + JSON.stringify(e));
     await p.goto(B + 'cartes/evolution.html#einstein'); await p.waitForSelector('.chemin'); await tient('vie'); await photo('vie'); const pv = await p.evaluate(() => Album.parId.einstein.pv);
     for (let i = 0; i < 3; i++) { await p.click('.va'); await repondre(false); await p.waitForSelector('.fete'); if (i === 0) await photo('mue'); await p.click('.fete .gros'); }

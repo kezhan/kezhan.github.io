@@ -1,4 +1,4 @@
-/* Une ville est née ici : cinq lieux et seize situations. Les petites histoires et les vraies villes sont sourcées dans outils-jeux/sources.md ; les nombres de maisons sont un modèle inventé, et le jeu le dit.
+/* Une ville est née ici : cinq lieux et dix-sept situations. Les petites histoires et les vraies villes sont sourcées dans outils-jeux/sources.md ; les nombres de maisons sont un modèle inventé, et le jeu le dit.
  * Une situation : { id, lieu (0 à 4 ; 5 : tout le pays), niv (jamais affiché), titre, ico, init(n), scene(e), etapes, retenir, cartes: [[question, réponse]], methode, maison, jeux: [[dossier ou adresse, ce qu'on y fait]] }
  *   poser(e, pièce, endroit, Z) : ce que fait une pièce posée ; elle rend un conseil si ce n'est pas là (la pièce revient, rien n'est perdu). outils(e) : les boutons.
  *   une étape : { dit, pari } (on dit ce qu'on croit, sans note), { dit, ouvre, si, oui } (on agit), ou { dit, choix, oui, non } (la première réponse est la bonne ; elles sont mélangées à l'écran). aussi : ce que la voix ajoute. */
@@ -240,6 +240,55 @@
     retenir: 'La ville emprunte l’eau au fleuve, puis la lui rend nettoyée.',
     cartes: [['Qui nettoie l’eau, dans la station ?', 'De minuscules êtres vivants, surtout des bactéries ! On leur donne de l’air, et elles mangent les saletés. La rivière fait pareil, mais bien plus lentement.'], ['Et qui vit après nous sur le fleuve ?', 'Une autre ville, souvent. Elle prend son eau là où la nôtre est rendue. Nous avons tous des voisins en aval.']],
     methode: 'Pour tout comprendre, suis une seule chose du début à la fin.', maison: 'Filtre de l’eau avec du sable et du coton. Elle devient claire, mais ne la bois pas !', jeux: [['jeu-microscope', 'Regarde le tout petit'], ['jeu-gardiens', 'Prends soin de la planète']] });
+
+  /* la rue qui a trop chaud : trois rangées de six carrés (trottoir, route, trottoir). Il tombe 2 seaux par carré, l'égout en avale 20.
+   * Un arbre : 1 pièce, boit 2 seaux, fait de l'ombre aux carrés voisins. Un jardin de pluie : 2 pièces, boit 6 seaux. Modèle inventé, et la carte le dit. */
+  var GENS = [1, 3, 8], PLUIE = 2, AVALE = 20, SOUS = 6, VERT = { A: [1, 2], N: [2, 6] };
+  V.eco = { GENS: GENS, PLUIE: PLUIE, AVALE: AVALE, SOUS: SOUS, VERT: VERT };
+  V.coute = function (l) { return l.reduce(function (n, q) { return n + (q ? VERT[q][0] : 0); }, 0); };
+  V.reste = function (l) { return 18 * PLUIE - l.reduce(function (n, q) { return n + (q ? VERT[q][1] : 0); }, 0); };
+  V.ombre = function (l, i) { return i % 6 > 0 && l[i - 1] === 'A' || i % 6 < 5 && l[i + 1] === 'A'; };
+  function noue() { return el(0, 5, 22, 12, '#7fbf5e', S2) + el(0, 6, 16, 7, 'url(#hEau)', S1) + t('M-15 2V-10M-10 0V-14M14 3V-11M9 0V-15', 2.200, '#3f9150') + c(-10, -14, 2.600, '#f59ab0') + c(9, -15, 2.600, '#ffd34d'); }
+  D.O.noue = noue; D.O.arbreO = function () { return D.arbre(0, 19, 0.820); };
+  L.push({ id: 'eco', lieu: 1, niv: 10.5, titre: 'La rue trop chaude', ico: function () { return a(-10, 4, D.O.arbreO(), 1.050) + a(14, -14, D.O.soleil(), 0.620) + a(13, 15, noue(), 0.700); },
+    init: function () { return { l: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], k: 0, k2: 0, o: {} }; },
+    scene: function (e) {
+      var pl = e.o.apres ? e.k2 : e.k, pleut = pl > 0 && pl < 1, trop = Math.max(0, V.reste(e.l) - AVALE), eau = e.o.plan && !e.o.apres ? 0 : Math.min(1, pl * 1.300) * Math.min(1, trop / 12), s = r(-700, -560, 1760, 700, 0, pleut ? '#b9c6d8' : '#ffe9b8') + r(-700, 52, 1760, 1400, 0, '#d8d2c6'), i, X, Y;
+      s += D.bourg([[30, 50, 1.300, 't'], [84, 50, 1.300], [138, 50, 1.400, 't'], [196, 50, 1.300], [250, 50, 1.300, 't'], [314, 50, 1.400], [-40, 50, 1.300, 't'], [400, 50, 1.300, 't'], [-100, 50, 1.300], [460, 50, 1.300]], 10);
+      s += r(-700, 112, 1760, 50, 0, '#6f7388') + t('M-700 137H1060', 3, '#fff', ' stroke-dasharray="18 14" opacity=".8"') + (pleut ? '' : a(283, 6, D.O.soleil(), 0.800));
+      for (i = 0; i < 12; i++) { X = 18 + (i % 6) * 54; Y = i < 6 ? 60 : 164; s += GENS.indexOf(i) >= 0 ? r(X + 1, Y, 52, 50, 4, V.ombre(e.l, i) ? '#9fb3a0' : '#f3d5a8', S1) : e.o.plan === 1 ? D.zone('s' + i, 'Un carré de trottoir', X + 1, Y, 52, 50, r(X + 1, Y, 52, 50, 4, e.l[i] ? '#a3d277' : '#c9c3b6', S1)) : r(X + 1, Y, 52, 50, 4, e.l[i] ? '#a3d277' : '#c9c3b6', S1); }
+      s += eau ? r(-700, 112 - eau * 16, 1760, 50 + eau * 34, 10, '#5fb7de', ' opacity=".78"') + D.vague([[40, 130], [140, 146], [230, 126], [300, 148]]) : '';
+      s += r(174, 142, 22, 12, 3, '#3a3f55', S1) + t('M179 145V151M185 145V151M191 145V151', 1.800, '#aab6cc');
+      s += GENS.map(function (g, j) { var X = 45 + (g % 6) * 54, Y = (g < 6 ? 60 : 164) + 46, o = V.ombre(e.l, g); return (j === 0 ? r(X - 19, Y - 15, 38, 5, 2, '#a86f3c', S1) + t('M' + (X - 14) + ' ' + (Y - 10) + 'v9M' + (X + 14) + ' ' + (Y - 10) + 'v9', 2.600, '#7a5030') : j === 1 ? t('M' + (X - 16) + ' ' + Y + 'v-38', 2.600) + r(X - 24, Y - 44, 17, 13, 3, '#3f8fd0', S1) : '') + D.qui(X, Y - (j === 0 ? 6 : 1), 0.960, ['#7657c4', '#e8622f', '#3f9d7a'][j], ['#e8b48c', '#9a6240', '#f0c8a0'][j]) + a(X + 17, Y - 36, o ? D.coche(0, 0, 1, 8.500) : a(0, 0, D.O.soleil(), 0.440)); }).join('');
+      e.l.forEach(function (q, i) { if (!q) return; var X = 45 + (i % 6) * 54, Y = (i < 6 ? 60 : 164) + 25, d = q === 'A' ? D.arbre(0, 22, 1.050) : a(0, 2, noue(), 1.050); s += e.o.plan === 1 ? D.piece('m' + i, q === 'A' ? 'Un arbre' : 'Un jardin de pluie', X, Y, d, 50, 50) : a(X, Y, d); });
+      if (pleut) for (i = 0; i < 34; i++) { X = (i * 67) % 380 - 8; Y = (i * 41 + pl * 900) % 230; s += t('M' + X + ' ' + n1(Y) + 'l-3 11', 2.200, '#4f9fd0'); }
+      if (!e.o.plan || e.o.apres || e.o.plan === 2) { if (e.o.compte && !e.o.plan) s += tiroir(226) + x(180, 252, 17, '18 carrés, 2 seaux sur chacun') + x(180, 280, 17, 'L’égout avale 20 seaux'); return s; }
+      var nb = V.reste(e.l), L1 = 150;
+      s += D.zone('res', 'La réserve', 6, 220, 348, 78, tiroir(220));
+      s += D.piece('A', 'Un arbre', 40, 259, r(-30, -35, 60, 70, 10, '#fff', S2) + D.arbre(0, 8, 0.800) + prix(1, 2), 60, 70) + D.piece('N', 'Un jardin de pluie', 108, 259, r(-30, -35, 60, 70, 10, '#fff', S2) + a(0, -11, noue(), 1) + prix(2, 6), 60, 70);
+      s += a(160, 240, sou(), 0.900) + x(184, 246, 18, SOUS - V.coute(e.l)) + a(222, 240, D.O.goutte(), 0.560) + x(252, 246, 18, nb, nb > AVALE ? ' fill="#c43a2c"' : ' fill="#1f7a45"');
+      return s + r(L1, 257, 190, 17, 8, '#fff', S2) + r(L1, 257, 190 * nb / 36, 17, 8, nb > AVALE ? '#e8705a' : '#57b6dd', S2) + t('M' + (L1 + 190 * AVALE / 36) + ' 253V278', 3.400) + x(L1 + 190 * AVALE / 36, 291, 14, AVALE);
+    },
+    poser: function (e, q, z, Z) {
+      var de = q.charAt(0) === 'm' ? +q.slice(1) : -1, v = de >= 0 ? e.l[de] : q, i; if (z === 'res') { if (de >= 0) { e.l[de] = 0; Z.bruit('enleve'); } return; }
+      i = +z.slice(1); if (i === de) return; if (e.l[i]) return 'Ce carré est déjà planté. Choisis-en un autre.';
+      if (de < 0 && V.coute(e.l) + VERT[v][0] > SOUS) return 'Il ne reste pas assez de pièces. Remets une plantation dans la réserve, ou déplace-la.';
+      if (de >= 0) e.l[de] = 0; e.l[i] = v; Z.bruit('pose');
+    },
+    outils: function (e) { function b(k) { return [{ nom: 'Faire pleuvoir', cl: 'un', f: function (e, Z) { Z.anime(3600, function (v) { e[k] = Math.max(0.001, v); }); } }]; } return e.o.apres ? e.k2 ? [] : b('k2') : e.o.orage && !e.o.compte && !e.k ? b('k') : []; },
+    etapes: [{ dit: 'L’été, cette rue sans arbres est brûlante. Et pendant un gros orage, que devient l’eau ?', pari: ['Le sol la boit', 'Elle court vers l’égout'] },
+      { dit: 'Essaie : lance l’orage.', ouvre: 'orage', si: function (e) { return e.k >= 1; }, oui: 'Le bitume ne boit rien : l’égout est plein, et la rue est inondée !' },
+      { dit: 'La rue a 18 carrés. Il tombe 2 seaux d’eau sur chacun. L’égout en avale 20. Combien de seaux débordent ?', ouvre: 'compte', choix: ['16 seaux', '36 seaux', '2 seaux'], oui: 'Oui : 18 fois 2, c’est 36. Et 36 moins 20, c’est 16.', non: 'Compte d’abord toute l’eau qui tombe. Enlève ensuite ce que l’égout avale.' },
+      { dit: 'Avec 6 pièces, mets les trois personnes à l’ombre, et n’envoie pas plus de 20 seaux à l’égout.', debut: function (e) { e.o.plan = 1; }, si: function (e) { return V.reste(e.l) <= AVALE && GENS.every(function (g) { return V.ombre(e.l, g); }); }, oui: 'De l’ombre pour les trois, et l’eau reste dans la terre !', aussi: function () { return 'Un arbre coûte 1 pièce : il boit 2 seaux et fait de l’ombre aux carrés d’à côté. Un jardin de pluie coûte 2 pièces : il boit 6 seaux.'; } },
+      { dit: 'Le même orage revient. Ton plan tient-il ?', debut: function (e) { e.o.plan = 2; e.o.apres = 1; }, si: function (e) { return e.k2 >= 1; }, oui: 'La rue reste au sec !' },
+      { dit: 'Le jardin de pluie est creux, comme une assiette. Pourquoi ?', choix: ['L’eau y attend, le temps que la terre la boive', 'L’eau y prend de la vitesse vers l’égout', 'L’eau ne peut pas y entrer'], oui: 'Oui ! Un jardin plat la laisserait filer vers la route.', non: 'Pense à ce que l’égout n’a plus reçu. Où est passée cette eau ?' },
+      { dit: 'Pour planter, il a fallu enlever deux places de voiture. Et toi, qu’aurais-tu décidé ?', pari: ['Planter quand même', 'Garder les places', 'Chercher une autre rue'] }],
+    retenir: 'Mieux habiter : on rend de la terre à la ville. Elle boit la pluie, et les arbres donnent de l’ombre.',
+    cartes: [['Pourquoi fait-il plus chaud en ville, la nuit ?', 'Le bitume et les murs gardent la chaleur du jour, puis la rendent la nuit. Un arbre fait de l’ombre, et il rafraîchit l’air avec l’eau de ses feuilles.'], ['Ce fossé planté a-t-il un vrai nom ?', 'Oui : une noue. C’est un fossé large et peu profond. L’eau de pluie s’y arrête, puis entre doucement dans le sol.'], ['Un quartier entier peut-il être pensé ainsi ?', 'Oui, on l’appelle un écoquartier. En France, un label existe depuis 2012, avec vingt engagements. On y pense à l’eau, à la chaleur et aux déplacements.'], ['Les seaux et les pièces du jeu sont-ils vrais ?', 'Non, c’est un modèle simple, pour réfléchir. Dans une vraie rue, on mesure la pluie, la pente et le sol avant de planter.']],
+    methode: 'Un problème à plusieurs conditions : commence par la plus difficile à placer.', maison: 'Verse un verre d’eau sur le bitume, puis un autre sur la terre. Compte les secondes.', jeux: [['jeu-potager', 'Faire pousser'], ['jeu-meteo', 'Mesurer la pluie']] });
+  function n1(v) { return Math.round(v * 10) / 10; }
+  function prix(k, b) { return x(-21, 28, 16, k) + a(-9, 22, sou(), 0.540) + x(9, 28, 16, b) + a(21, 22, D.O.goutte(), 0.420); }
+  function sou() { return c(0, 1.500, 12, '#b8761a') + c(0, 0, 12, '#ffd34d', S2) + c(0, 0, 7.500, 'none', ' stroke="#c98a1c" stroke-width="1.800"'); }
 
   /* ════════ 3. LA MER ════════ */
   L.push({ id: 'gois', lieu: 2, niv: 5, titre: 'La route sous la mer', ico: ico('maree'),

@@ -12,10 +12,12 @@ import rome from './rome.js';
 import jardin from './jardin.js';
 import londres from './londres.js';
 import berlin from './berlin.js';
-import shanghai from './shanghai.js'; import wenzhou from './wenzhou.js';
+import wenzhou from './wenzhou.js';
 import seville from './seville.js';
 import oslo from './oslo.js';
-export const VILLES = { luxembourg, paris, jardin, defense, rome, londres, pekin, berlin, shanghai, wenzhou, seville, oslo };
+import shanghai from './shanghai.js';
+import tokyo from './tokyo.js';
+export const VILLES = { luxembourg, paris, jardin, defense, rome, londres, pekin, berlin, shanghai, wenzhou, seville, oslo, tokyo };
 Object.keys(VILLES).forEach(id => { VILLES[id].id = id; });
 export const ids = () => Object.keys(VILLES);
 // where the portal of a city leads: the city it names, or the next one of the list

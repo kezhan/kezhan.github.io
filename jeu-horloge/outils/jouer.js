@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--partie 1/3] [--seul "4 ans"] [--taille 390x844d,1366x768] [--captures dossier] [--lent] [--vitesse 6]
-// Joue vraiment à l'horloge du réveillon dans Chromium (Playwright) : les dix missions des 4 ans et les dix des 7 ans, aux quatre tailles d'écran
+// node outils/jouer.js [--partie 1/3] [--seul "marche 3"] [--taille 390x844d,1366x768] [--captures dossier] [--lent] [--vitesse 6]
+// Joue vraiment à l'horloge du réveillon dans Chromium (Playwright) : les six marches (★ 1 2 3 4 5), dix missions chacune, aux quatre tailles d'écran
 // (390x844, 844x390 et 1024x768 au doigt, 1366x768 à la souris). Les aiguilles sont mises à l'heure de trois façons : en touchant le cadran, en
 // faisant tourner l'aiguille, avec les flèches. À chaque mission, une ou deux erreurs d'abord (les aides doivent venir et être dites), puis la
-// bonne heure, jusqu'à minuit et au paquet de cartes. Le robot lit l'heure demandée sur la carte, comme un enfant, et l'heure affichée sur les aiguilles.
+// bonne heure ou la bonne réponse, jusqu'à minuit et au paquet de cartes. Le robot refait le calcul à partir de la phrase (solution.js), jamais à partir de la réponse du jeu.
 // À chaque étape : aucune erreur JavaScript, cibles d'au moins 44 px, rien hors de l'écran, rien de recouvert, aucun texte coupé, consigne dite.
 //   for i in 1 2 3; do node outils/jouer.js --partie $i/3 & done; wait      (pas plus de trois à la fois : la charge fausserait l'essai)
 // Lance son propre serveur sur un port libre. Code de sortie 1 au moindre échec.
@@ -154,15 +154,18 @@ async function lancer(parties) {
 }
 
 /* ───────── l'horloge ───────── */
+var S_ = require('./solution.js'), CODES = [4, 6, 7, 8, 9, 11], CLES = ['petits', '4', '7', 'minutes', 'grands', 'secondes'];
 var JOURNEE = ['reveil', 'petitdej', 'neige', 'midi', 'gouter', 'reveillon', 'dodo', 'perenoel'];
 function visible(sel) { var e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; }
 function dernier(S) { return S.page.evaluate(function () { return window.__dit.slice(-1)[0] || ''; }); }
-function lire(S) { return S.page.evaluate(function () { function deg(id) { return parseFloat(/rotate\(([-\d.]+)/.exec(document.getElementById(id).getAttribute('transform'))[1]); } var b = document.querySelector('#images .badge'); return { t: Math.round(deg('aigH') * 2), m: Math.round(deg('aigM') / 6), type: document.body.dataset.type, badge: b ? b.textContent : '', num: document.querySelector('#num').textContent, titre: document.querySelector('#titre').textContent, consigne: document.querySelector('#consigne').textContent, bravo: document.querySelector('#carte').classList.contains('bravo') }; }); }
+// m : la mission telle que le jeu la montre, en français même si la page est traduite ; t : l'heure lue sur les aiguilles, sur douze heures
+function lire(S) { return S.page.evaluate(function () { function deg(id) { return parseFloat(/rotate\(([-\d.]+)/.exec(document.getElementById(id).getAttribute('transform'))[1]); } var e = Horloge.etat(), m = e.mission; return { t: Math.round(deg('aigH') * 2) % 720, pas: e.pas, etape: e.etape, type: document.body.dataset.type, m: m && { titre: m.titre, consigne: m.consigne, badge: m.badge, t: Math.round(e.heure), choix: m.choix }, titre: document.querySelector('#titre').textContent, consigne: document.querySelector('#consigne').textContent, bravo: document.querySelector('#carte').classList.contains('bravo') }; }); }
 async function pose(S, ou) { var a = -1, i; for (i = 0; i < 200; i++) { var e = await lire(S); if (e.t === a) return e; a = e.t; await pause(60); } ok(false, ou + ' : les aiguilles ne s’arrêtent pas'); return e; }
 function mod(a, n) { return (a % n + n) % n; }
-// l'heure demandée, lue sur la carte (en minutes, sur douze heures)
-function demandee(age, e) {
-  var b = e.badge.replace(/\u00a0/g, ' '), r; if (age === 4) return +b % 12 * 60;
+// l'heure demandée, sur douze heures : l'étiquette pour les marches 1 et 2, le calcul refait ensuite
+function demandee(e) {
+  var b = S_.nu(e.m.badge), r; if (e.etape === 6) return +b % 12 * 60;
+  if (e.etape > 7) { r = S_.regler(e.m); return r === null ? null : r % 720; }
   if ((r = /^\+ (\d+) minutes/.exec(b))) return mod(e.t + +r[1], 720); if (/^\+ ½/.test(b)) return mod(e.t + 30, 720); if (/^\+ ¼/.test(b)) return mod(e.t + 15, 720);
   if ((r = /^(\d+) h moins (le quart|\d+)$/.exec(b))) return mod(r[1] * 60 - (r[2] === 'le quart' ? 15 : +r[2]), 720);
   if ((r = /^(\d+) h (\d+)$/.exec(b))) return mod(r[1] * 60 + +r[2], 720); return null;
@@ -172,58 +175,76 @@ async function doigt(S, pts) {
   S.cdp = S.cdp || await S.ctx.newCDPSession(S.page); await S.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pts[0]] });
   for (var k = 1; k < pts.length; k++) await S.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pts[k]] }); await S.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
-async function mettre(S, age, cible, facon, ou) {
+async function mettre(S, cible, facon, ou) {
   var c = await S.page.locator('#zone').boundingBox(), R = c.width / 408, ox = c.x + c.width / 2, oy = c.y + c.height / 2;
   function pt(r, deg) { var a = deg * Math.PI / 180; return { x: ox + r * R * Math.sin(a), y: oy - r * R * Math.cos(a) }; }
-  for (var essai = 0; essai < 3; essai++) {
-    var e = await pose(S, ou), d = mod(cible - e.t + 360, 720) - 360, n, pts, k; if (!d) return true;
-    if (facon === 'toucher') { if (age === 4) await doigt(S, [pt(128, cible / 2)]); else if (d % 60) { await doigt(S, [pt(150, cible % 60 * 6)]); e = await pose(S, ou); d = mod(cible - e.t + 360, 720) - 360; } }
-    if (facon === 'fleches' && Math.abs(d) <= (age === 4 ? 360 : 40)) { for (n = Math.abs(d) / (age === 4 ? 60 : 5); n > 0; n--) { await agir(S, d > 0 ? '#btnPlus' : '#btnMoins', ou); await pose(S, ou); } }
-    else if (facon !== 'toucher' || age === 7 && d) {   // l'aiguille suit le doigt : la rouge à 7 ans (un tour par heure), la verte à 4 ans
-      var a0 = age === 4 ? e.t / 2 : e.t % 60 * 6, total = age === 4 ? d / 2 : d * 6; pts = [pt(150, a0)]; n = Math.max(4, Math.ceil(Math.abs(total) / 25)); for (k = 1; k <= n; k++) pts.push(pt(150, a0 + total * k / n)); await doigt(S, pts);
+  for (var essai = 0; essai < 4; essai++) {
+    var e = await pose(S, ou), seule = e.etape <= 6, pas = e.pas, d = mod(cible - e.t + 360, 720) - 360, n, pts, k; if (!d) return true;
+    if (facon === 'toucher') { if (seule) await doigt(S, [pt(128, cible / 2)]); else if (d % 60) { await doigt(S, [pt(150, cible % 60 * 6)]); e = await pose(S, ou); d = mod(cible - e.t + 360, 720) - 360; } }
+    if (facon === 'fleches' && Math.abs(d) <= (seule ? 360 : pas * 8)) { for (n = Math.abs(d) / pas; n > 0; n--) { await agir(S, d > 0 ? '#btnPlus' : '#btnMoins', ou); await pose(S, ou); } }
+    else if (facon !== 'toucher' || !seule && d) {   // l'aiguille suit le doigt : la rouge (un tour par heure), ou la verte aux deux premières marches
+      var a0 = seule ? e.t / 2 : e.t % 60 * 6, total = seule ? d / 2 : d * 6; pts = [pt(150, a0)]; n = Math.max(4, Math.ceil(Math.abs(total) / 25)); for (k = 1; k <= n; k++) pts.push(pt(150, a0 + total * k / n)); await doigt(S, pts);
     }
-    await pause(60); e = await pose(S, ou); if (e.t === cible) return true; if (e.t % (age === 4 ? 60 : 5)) ok(false, ou + ' : l’aiguille reste entre deux crans');
+    await pause(60); e = await pose(S, ou); if (e.t === cible) return true; if (e.t % pas) ok(false, ou + ' : l’aiguille reste entre deux crans');
   }
   return ok(false, ou + ' : impossible de mettre ' + cible + ' (' + facon + '), l’horloge montre ' + e.t);
 }
-async function sonner(S, juste, age, ou) {   // la cloche ne répond pas tant que les aiguilles glissent encore : comme un enfant, on resonne
+async function sonner(S, juste, ou) {   // la cloche ne répond pas tant que les aiguilles glissent encore : comme un enfant, on resonne
   var n = await S.page.evaluate(function () { return window.__dit.length; }), k, r = false;
   for (k = 0; k < 5 && !r; k++) { await agir(S, '#btnCloche', ou); for (var j = 0; j < 40 && !r; j++) { await pause(20); r = await S.page.evaluate(function (n) { return window.__dit.length > n || !document.querySelector('#final').hidden; }, n); } }
   if (!ok(r, ou + ' : la cloche ne répond pas')) return false;
   if (juste) { var e = await S.page.evaluate(function () { return document.querySelector('#aide').hidden; }); return ok(e, ou + ' : la bonne heure est refusée ' + JSON.stringify(await lire(S))); }
-  var a = await S.page.evaluate(function () { var x = document.querySelector('#aide'); return x.hidden ? '' : x.textContent; }), dit = await dernier(S); ok(a, ou + ' : l’erreur n’est pas vue');
-  return ok(dit.replace(/\s/g, ' ').slice(0, 20) === a.replace(/\s/g, ' ').slice(0, 20), ou + ' : l’aide n’est pas dite « ' + dit + ' »');
+  return aidee(S, ou);
 }
-async function mission(S, age, i, ou) {
-  if (!await attendre(S, function (n) { return document.querySelector('#num').textContent === 'Mission ' + n + ' / 10' && !document.querySelector('#carte').classList.contains('bravo'); }, i + 1, ou + ' : la mission ne vient pas')) return false;
-  await pause(80); var e = await pose(S, ou), dit = (await dernier(S)).replace(/\s/g, ' '); ok(dit.indexOf(e.consigne.replace(/\s/g, ' ').slice(0, 25)) >= 0, ou + ' : la consigne n’est pas dite « ' + dit + ' »'); await verifier(S, ou + ' début'); await photo(S, ou + ' debut');
+async function aidee(S, ou) {
+  var a = await S.page.evaluate(function () { var x = document.querySelector('#aide'); return x.hidden ? '' : x.textContent; }), dit = await dernier(S); ok(a, ou + ' : l’erreur n’est pas vue');
+  function simple(t) { return t.replace(/\s/g, ' ').replace(/(\d+) h 00/g, '$1 heures').replace(/(\d+):00/g, '$1 o’clock').slice(0, 16); } return ok(simple(dit) === simple(a), ou + ' : l’aide n’est pas dite « ' + dit + ' »');
+}
+function bravo(S, ou) { return attendre(S, function () { return document.querySelector('#carte').classList.contains('bravo') || !document.querySelector('#final').hidden; }, 0, ou + ' : pas de bravo'); }
+async function mission(S, i, ou) {
+  if (!await attendre(S, function (n) { var e = Horloge.etat(); return e.mission && e.rang === n && !document.querySelector('#carte').classList.contains('bravo'); }, i, ou + ' : la mission ne vient pas')) return false;
+  await pause(80); var e = await pose(S, ou), dit = (await dernier(S)).replace(/\s/g, ' '); ok(dit.indexOf(e.consigne.replace(/\s/g, ' ').slice(0, 20)) >= 0, ou + ' : la consigne n’est pas dite « ' + dit + ' »'); await verifier(S, ou + ' début'); await photo(S, ou + ' debut');
+  if (e.etape === 4) ok(!/\d/.test(e.titre + e.consigne) && !await S.page.evaluate(visible, '#num') && !await S.page.evaluate(visible, '#images .badge'), ou + ' : un nombre à lire à la marche ★');
   if (e.type === 'ordre') {
     var cles = await S.page.evaluate(function () { return [].map.call(document.querySelectorAll('.tuile'), function (b) { return b.dataset.k; }); }); cles.sort(function (a, b) { return JOURNEE.indexOf(a) - JOURNEE.indexOf(b); });
     for (var k = 0; k < cles.length; k++) {
-      if (k < cles.length - 1) { await agir(S, '.tuile[data-k="' + cles[cles.length - 1] + '"]', ou + ' erreur'); await attendre(S, function (c) { return document.querySelector('.tuile[data-k="' + c + '"]').classList.contains('indice'); }, cles[k], ou + ' : la bonne image ne brille pas'); ok(/Pas encore/.test(await dernier(S)), ou + ' : l’erreur n’est pas expliquée'); await verifier(S, ou + ' erreur'); if (!k) await photo(S, ou + ' erreur'); }
+      if (k < cles.length - 1) { await agir(S, '.tuile[data-k="' + cles[cles.length - 1] + '"]', ou + ' erreur'); await attendre(S, function (c) { return document.querySelector('.tuile[data-k="' + c + '"]').classList.contains('indice'); }, cles[k], ou + ' : la bonne image ne brille pas'); await aidee(S, ou); await verifier(S, ou + ' erreur'); if (!k) await photo(S, ou + ' erreur'); }
       await agir(S, '.tuile[data-k="' + cles[k] + '"]', ou); await attendre(S, function (c) { return document.querySelector('.tuile[data-k="' + c + '"]').disabled; }, cles[k], ou + ' : la bonne image est refusée');
     }
-    if (!await attendre(S, function () { return document.querySelector('#carte').classList.contains('bravo'); }, 0, ou + ' : pas de bravo')) return false;
+    if (!await bravo(S, ou)) return false;
+  } else if (e.type === 'moment') {
+    await sonner(S, false, ou + ' erreur'); await verifier(S, ou + ' erreur 1'); await photo(S, ou + ' erreur 1');
+    for (var h = 0; h < 14 && !await S.page.evaluate(function () { return document.querySelector('#btnCloche').classList.contains('pret'); }); h++) { await agir(S, '#btnPlus', ou); await pose(S, ou); }
+    if (!await sonner(S, true, ou)) return false;
+  } else if (e.type === 'choix') {
+    var r = S_.choix(e.m), rang = r ? e.m.choix.map(r.lire).indexOf(r.v) : -1; if (!ok(rang >= 0, ou + ' : question sans réponse « ' + e.m.titre + ' »')) return false;
+    // les boutons sont mêlés, et peut-être traduits : on reconnaît la bonne réponse à sa marque, et on vérifie que le calcul du robot tombe sur elle quand la page est en français
+    var b = await S.page.evaluate(function () { return [].map.call(document.querySelectorAll('.reponse'), function (x) { return [x.textContent.replace(/\u00a0/g, ' '), x.dataset.bon, document.documentElement.lang]; }); }); ok(b.length === 3 && b.filter(function (x) { return x[1] === '1'; }).length === 1, ou + ' : trois réponses, une bonne');
+    if (b[0][2] === 'fr') ok(b.filter(function (x) { return x[1] === '1'; })[0][0] === e.m.choix[rang], ou + ' : le calcul donne « ' + e.m.choix[rang] + ' », le jeu attend autre chose');
+    for (var f = 0; f <= i % 2; f++) { await agir(S, '.reponse[data-bon="0"]:not(:disabled)', ou + ' erreur'); await pause(30); await aidee(S, ou + ' erreur'); await pose(S, ou); await pause(30); await verifier(S, ou + ' erreur ' + (f + 1)); await photo(S, ou + ' erreur ' + (f + 1)); }
+    await pose(S, ou); await agir(S, '.reponse[data-bon="1"]', ou); if (!await bravo(S, ou)) return false;
   } else {
-    var cible = demandee(age, e), facon = ['fleches', 'toucher', 'tourner'][i % 3]; if (!ok(cible !== null, ou + ' : heure illisible « ' + e.badge + ' »')) return false;
-    if (cible !== e.t) { await sonner(S, false, age, ou + ' erreur'); await verifier(S, ou + ' erreur 1'); await photo(S, ou + ' erreur 1'); }
-    if (i % 2) { await mettre(S, age, mod(cible + 60, 720), facon, ou + ' à côté'); await sonner(S, false, age, ou + ' erreur 2'); await verifier(S, ou + ' erreur 2'); await photo(S, ou + ' erreur 2'); }
-    if (!await mettre(S, age, cible, facon, ou) || !await sonner(S, true, age, ou)) return false;
+    var cible = demandee(e), facon = ['fleches', 'toucher', 'tourner'][i % 3]; if (!ok(cible !== null, ou + ' : heure illisible « ' + e.m.titre + ' »')) return false;
+    if (cible !== e.t) { await sonner(S, false, ou + ' erreur'); await verifier(S, ou + ' erreur 1'); await photo(S, ou + ' erreur 1'); } else ok(false, ou + ' : déjà à l’heure au départ');
+    if (i % 2) { await mettre(S, mod(cible + 60, 720), facon, ou + ' à côté'); await sonner(S, false, ou + ' erreur 2'); await verifier(S, ou + ' erreur 2'); await photo(S, ou + ' erreur 2'); }
+    if (!await mettre(S, cible, facon, ou) || !await sonner(S, true, ou)) return false;
   }
   if (i < 9) { await pause(40); if ((await lire(S)).bravo) { await verifier(S, ou + ' bravo'); await photo(S, ou + ' bravo'); } } return true;
 }
-async function journee(S, age, ou) {
-  await pause(80); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await agir(S, '.age[data-age="' + age + '"]', ou);
-  for (var i = 0; i < 10; i++) if (!await mission(S, age, i, ou + ' m' + (i + 1))) return;
+// sans joueur, la porte 4 mène à ★, la porte 7 à la marche 2 ; une marche finie mène à la suivante : c'est ainsi que le robot entre partout
+var PORTES = { 4: [4, {}], 6: [4, { petits: 1 }], 7: [7, {}], 8: [7, { 7: 1 }], 9: [7, { 7: 1, minutes: 1 }], 11: [7, { 7: 1, minutes: 1, grands: 1 }] };
+async function journee(S, code, ou) {
+  var porte = '.age[data-age="' + PORTES[code][0] + '"]'; await pause(80); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await agir(S, porte, ou); await pause(60); ok((await lire(S)).etape === code, ou + ' : la porte mène à une autre marche');
+  for (var i = 0; i < 10; i++) if (!await mission(S, i, ou + ' m' + (i + 1))) return;
   if (!await attendre(S, visible, '#final', ou + ' : minuit ne sonne pas')) return; await pause(100); await verifier(S, ou + ' final'); await photo(S, ou + ' final'); ok(await S.page.evaluate(visible, '#paquet'), ou + ' : pas de paquet de cartes');
-  await agir(S, '#rejouer', ou); await pause(100); ok(await S.page.evaluate(visible, '#carte'), ou + ' : on ne peut pas rejouer'); await agir(S, '#maison', ou); await pause(60);
-  await S.page.reload(); await pause(80); ok(await S.page.evaluate(visible, '.age[data-age="' + age + '"] .medaille'), ou + ' : la médaille est perdue après rechargement'); await verifier(S, ou + ' médaille');
+  ok(await S.page.evaluate(visible, '#grands') === (code !== 11), ou + ' : l’étape suivante'); ok(await S.page.evaluate(function (c) { return JSON.parse(localStorage.getItem('horloge-reveillon-v1')).fini[c]; }, CLES[CODES.indexOf(code)]) === 1, ou + ' : la journée n’est pas comptée');
+  await agir(S, '#rejouer', ou); await pause(100); ok(await S.page.evaluate(visible, '#carte') && (await lire(S)).etape === code, ou + ' : on ne peut pas rejouer'); await agir(S, '#maison', ou); await pause(60);
+  await S.page.reload(); await pause(80); ok(await S.page.evaluate(visible, porte + ' .medaille'), ou + ' : la médaille est perdue après rechargement'); await verifier(S, ou + ' médaille');
 }
-var parties = [];
-[7, 4].forEach(function (a) { TAILLES.forEach(function (t) { parties.push({ nom: a + ' ans', taille: t, faire: function (S, ou) { return journee(S, a, ou); } }); }); });
-parties.push({ nom: '7 ans, deuxième journée', taille: TAILLES[0], memo: { 'horloge-reveillon-v1': '{"fini":{"4":0,"7":1}}' }, faire: function (S, ou) { return journee(S, 7, ou); } });   // le goûter et les lanternes en minutes
-['{', 'null', '{"fini":"x","muet":3}', '{"fini":{"4":-2,"7":"abc"}}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'horloge-reveillon-v1': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await mission(S, 4, 0, ou); } }); });
-parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="7"]', ou); for (var i = 0; i < 2; i++) await mission(S, 7, i, ou + ' m' + (i + 1)); } });
-// tous les tirages possibles : la carte doit toujours pouvoir être lue, et l'heure du départ n'est jamais déjà la bonne
-parties.push({ nom: 'vingt départs', taille: [1024, 768, true], faire: async function (S, ou) { for (var k = 0; k < 20; k++) { var a = k % 2 ? 7 : 4; await agir(S, '.age[data-age="' + a + '"]', ou); await pause(150); var e = await pose(S, ou); if (e.type === 'heure') ok(demandee(a, e) !== null && demandee(a, e) !== e.t, ou + ' : départ déjà juste ' + JSON.stringify(e)); await agir(S, '#maison', ou); await pause(40); } } });
+var parties = [], etat0 = function (fini) { return { 'horloge-reveillon-v1': JSON.stringify({ muet: false, fini: fini }) }; };
+CODES.forEach(function (c, k) { TAILLES.forEach(function (t) { parties.push({ nom: 'marche ' + k, taille: t, memo: etat0(PORTES[c][1]), faire: function (S, ou) { return journee(S, c, ou); } }); }); });
+['{', 'null', '{"fini":"x","muet":3}', '{"fini":{"4":-2,"7":"abc","minutes":null}}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'horloge-reveillon-v1': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await mission(S, 0, ou); } }); });
+parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="7"]', ou); for (var i = 0; i < 4; i++) await mission(S, i, ou + ' m' + (i + 1)); } });
+// l'étape suivante, depuis la fin ; et vingt départs : l'heure du départ n'est jamais déjà la bonne
+parties.push({ nom: 'vingt départs', taille: [1024, 768, true], faire: async function (S, ou) { for (var k = 0; k < 20; k++) { await agir(S, '.age[data-age="' + (k % 2 ? 7 : 4) + '"]', ou); await pause(150); var e = await pose(S, ou); if (e.type === 'heure') ok(demandee(e) !== null && demandee(e) !== e.t, ou + ' : départ déjà juste ' + JSON.stringify(e)); await agir(S, '#maison', ou); await pause(40); } } });
 lancer(parties);

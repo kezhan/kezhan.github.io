@@ -3,7 +3,7 @@
  * True: the plan in broad lines (a street going east, straight at the west front), the cathedral and its height, the hospital on the south side, the river, the houses on the bridge. Imagined: each house, each face. Said so on the cards (epoques-textes.js).
  * Metres ; the street goes towards -z (east), +x is the south, the river side. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { G, fondre } from './boutiques.js?v=5';
+import { G, fondre } from './boutiques.js?v=6';
 import '../jeu-3d-notredame/mesures.js?v=1';      // the measures first: the cathedral is built from them
 import { cathedrale, matieres } from '../jeu-3d-notredame/cathedrale.js?v=2';
 const { PI, sin, cos, abs, max, min, floor, hypot, atan2 } = Math;

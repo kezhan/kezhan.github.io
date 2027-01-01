@@ -2,7 +2,7 @@
  * INTERIEURS[genre](o) furnishes the room and returns { bloque: [[x, z, half width, half depth]], table: { x, z } the thing to look at, temps(dt) } ; o: { s (scene), met, P, G, place, CHOSES, K, W, L, H, zc, clair, doux, fonce, BOIS, bois2, tr }.
  * SOLS[genre](g, n): the drawing of the floor, n pixels for a square metre ; MURS[genre]: [wall, foot of the wall]. A kind of shop that is not here keeps the common room. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { enfant } from './enfant.js?v=2'; import { SUITE, SOLS2, MURS2 } from './interieurs2.js?v=1'; import { SUITE3, SOLS3, MURS3 } from './interieurs3.js?v=1';
+import { enfant } from './enfant.js?v=2'; import { SUITE, SOLS2, MURS2 } from './interieurs2.js?v=1'; import { SUITE3, SOLS3, MURS3 } from './interieurs3.js?v=2';
 const { PI, sin, cos, floor } = Math, SOIE = ['#e2543b', '#3f78cf', '#f0b429', '#2f8f83', '#e98bab', '#7a5cc4', '#fff6e6', '#33456e', '#58a65c', '#f28a3c'];
 const damier = (a, b) => (g, n) => { for (let i = 0; i < 16; i++) { g.fillStyle = (i + floor(i / 4)) % 2 ? a : b; g.fillRect(i % 4 * n / 2, floor(i / 4) * n / 2, n / 2, n / 2); } g.strokeStyle = 'rgba(40,25,10,.16)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.strokeRect(i * n / 2, -4, n / 2, 9 * n); g.strokeRect(-4, i * n / 2, 9 * n, n / 2); } };
 const lames = l => (g, n) => { const h = n / 4; for (let r = 0; r < 8; r++) for (let k = -1; k < 2; k++) { g.fillStyle = l[(r * 3 + k * 5 + 7) % l.length]; const x = k * n * 1.3 + r % 3 * n * .43; g.fillRect(x, r * h, n * 1.3, h); g.strokeStyle = 'rgba(60,30,10,.28)'; g.lineWidth = 1.500; g.strokeRect(x, r * h, n * 1.3, h); } };

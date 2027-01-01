@@ -14,6 +14,7 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
   if (CAPT) await p.screenshot({ path: CAPT + '/' + id + '-depart.png' });
   // the level of the river, read in the head of the city: no street may lie under it (it would be seen flooded from above)
   const brut = require('zlib').gunzipSync(require('fs').readFileSync(__dirname + '/../villes/' + id + '.bin.gz')), niveau = JSON.parse(brut.subarray(4, 4 + brut.readUInt32LE(0)).toString()).niveau;
+  ok(await p.evaluate(() => { const e = VILLE.etat, T = VILLE.terrain; return T.case_(e.x, e.z) !== 2 && T.ouvert(e.x, e.z); }), 'on arrive à pied sur le trottoir, pas sur la chaussée');
   const r = await p.evaluate(niveau => {
     const S = VILLE.terrain, E = VILLE.etat, [dx, dz] = VILLE.depart, v = VILLE.S ? null : null, W = 1200, cle = (x, z) => (x + W) * 4096 + (z + W), vu = new Map(), file = [[Math.round(dx), Math.round(dz)]]; vu.set(cle(...file[0]), 1); let trous = 0, pire = 0;
     const haut = (x, z) => S.haut(x, z);
@@ -23,7 +24,7 @@ const { chromium } = require('playwright'); const A = process.argv.slice(2), id 
     let noyes = 0; if (niveau != null) for (const y of vu.values()) if (y < niveau - .5) noyes++;
     const pres = (x, z, r) => { for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) if (vu.has(cle(Math.round(x) + a, Math.round(z) + c))) return true; return false; };
     const gens = VILLE.acteurs().filter(q => /^p/.test(q.id) && isFinite(q.x));
-    return { noyes, depart: S.ouvert(dx, dz), cases: vu.size, trous, pire: Math.round(pire * 10) / 10, portes: E.portes.map(q => [q.id, pres(q.x, q.z, 4)]), portail: E.portail ? pres(E.portail.x, E.portail.z, 5) : null, panneaux: (VILLE.rue.panneaux || []).map(q => [q.id, pres(q.x, q.z, 3)]), boutiques: VILLE.boutiques.length, boutiquesLoin: VILLE.boutiques.filter(q => !pres(q.x, q.z, 6)).length, gens: gens.length, gensMur: gens.filter(q => !S.ouvert(q.x, q.z)).length, credit: document.querySelector('#credit p').textContent, rue: document.querySelector('#rueNom, .rueNom') ? 1 : 0 };
+    return { noyes, depart: S.ouvert(dx, dz), cases: vu.size, trous, pire: Math.round(pire * 10) / 10, portes: E.portes.map(q => [q.id, pres(q.x, q.z, 4)]), portail: E.portail ? pres(E.portail.x, E.portail.z, 5) : null, panneaux: (VILLE.rue.panneaux || []).map(q => [q.id, pres(q.x, q.z, 3)]), boutiques: VILLE.boutiques.length, boutiquesLoin: VILLE.boutiques.filter(q => !pres(q.x, q.z, 6)).length, gens: gens.length, gensMur: gens.filter(q => q.la && !S.ouvert(q.x, q.z)).length /* one who is not there yet waits, unseen, at 0,0: in Tokyo that is inside a building */, credit: document.querySelector('#credit p').textContent, rue: document.querySelector('#rueNom, .rueNom') ? 1 : 0 };
   }, niveau == null ? null : niveau);
   ok(r.depart, 'le départ est libre'); ok(r.cases > 5000, r.cases + ' mètres carrés où marcher depuis le départ'); ok(r.trous === 0, 'pas de marche de plus de 4 m sous les pieds (' + r.trous + ', la pire ' + r.pire + ' m)');
   ok(r.noyes === 0, 'aucune rue sous l’eau (' + r.noyes + ' mètres carrés sous le niveau ' + niveau + ')'); ok(r.portes.length > 0 && r.portes.every(q => q[1]), r.portes.length + ' portes de jeux, toutes rejointes à pied' + (r.portes.every(q => q[1]) ? '' : ' sauf ' + r.portes.filter(q => !q[1]).map(q => q[0]).join(', ')));

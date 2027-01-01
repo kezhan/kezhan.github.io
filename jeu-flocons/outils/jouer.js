@@ -172,13 +172,13 @@ async function defi(S, age, i, ou) {
 }
 async function serie(S, age, ou) {
   await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(60); await verifier(S, ou + ' choix'); await photo(S, ou + ' choix');
-  await agir(S, '.boule[aria-label="Défi 1"]', ou);
+  await agir(S, 'li:nth-child(1) > .boule', ou);
   for (var i = 0; i < 10; i++) {
     if (!await defi(S, age, i, ou + ' d' + (i + 1))) return;
-    if (i === 5) { await S.page.reload(); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(60); ok(await S.page.locator('.boule.fait').count() === 6, ou + ' : la progression est perdue après rechargement'); await verifier(S, ou + ' rechargé'); await photo(S, ou + ' recharge'); await agir(S, '.boule[aria-label="Défi 7"]', ou); }
+    if (i === 5) { await S.page.reload(); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(60); ok(await S.page.locator('.boule.fait').count() === 6, ou + ' : la progression est perdue après rechargement'); await verifier(S, ou + ' rechargé'); await photo(S, ou + ' recharge'); await agir(S, 'li:nth-child(7) > .boule', ou); }
   }
   ok(await S.page.evaluate(visible, '#hub-paquet'), ou + ' : pas de paquet de cartes à la fin'); await verifier(S, ou + ' tout réussi'); await photo(S, ou + ' fini');
-  await agir(S, '.boule[aria-label="Défi 3, réussi"]', ou); await defi(S, age, 2, ou + ' rejoué'); await agir(S, '#btn-retour', ou); await pause(60);
+  await agir(S, 'li:nth-child(3) > .boule.fait', ou); await defi(S, age, 2, ou + ' rejoué'); await agir(S, '#btn-retour', ou); await pause(60);
   ok(!await S.page.evaluate(visible, '#hub-paquet'), ou + ' : le paquet est donné deux fois');
 }
 async function couper(S, pts) {      // un geste sur le papier : la souris, ou un vrai doigt (CDP)

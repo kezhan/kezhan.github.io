@@ -14,7 +14,7 @@
   function etat() { var e = lire(CLE, {}); if (!e.faits || typeof e.faits !== 'object') e.faits = {}; return e; }
   function pages() { var c = lire(CARNET, {}); return Array.isArray(c.pages) ? c.pages.filter(function (x) { return x && D.un(x.i) && /^\d{4}-\d\d-\d\d$/.test(x.d); }) : []; }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = P(t); return e; }
-  function bouton(c, t, f) { var b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
+  function bouton(c, t, f) { var b = el('button', (/^fort/.test(c) ? 'c-bouton ' : /^doux/.test(c) ? 'c-bouton second ' : '') + c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
   function dire(t) { dernier = P(t); S.dire(dernier); }
   function vider() { [].forEach.call(arguments, function (x) { x.textContent = ''; }); }
   function arreter() { clearInterval(minuteur); clearInterval(battement); minuteur = battement = 0; if (S.annuler) S.annuler(); S.fermer(); }
@@ -28,7 +28,10 @@
   function mots(t) { return P(String(t).replace(/\bcm\b/g, 'centimètres').replace(/×/g, 'fois').replace(/ = /g, ' égale ')); }
 
   /* ---------- l'écran : l'image, le texte, les gestes, la suite ---------- */
-  function ecran(nom, sans) { arreter(); document.body.dataset.ecran = nom; $('defi').hidden = false; $('carnet').hidden = true; $('autour').hidden = nom !== 'accueil'; $('maison').hidden = nom === 'accueil'; $('retour').hidden = nom !== 'accueil'; vider($('texte'), $('gestes'), $('suite')); $('points').hidden = nom !== 'pas'; if (!sans) { $('image').innerHTML = I.scene(defi.i); } document.documentElement.style.setProperty('--ton', D.MATIERES[defi.m][1]); window.scrollTo(0, 0); $('cote').scrollTop = 0; }
+  // the colour of a challenge is the one of its subject at school (cahier/cahier.css)
+  var COULEUR = { musique: 'arts', arts: 'arts', nature: 'sciences', physique: 'sciences', maths: 'maths', mots: 'francais', monde: 'monde', corps: 'vivre', cuisine: 'vivre', famille: 'vivre' };
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and paper follow the age
+  function ecran(nom, sans) { arreter(); document.body.dataset.ecran = nom; $('defi').hidden = false; $('carnet').hidden = true; $('autour').hidden = nom !== 'accueil'; $('maison').hidden = nom === 'accueil'; $('retour').hidden = nom !== 'accueil'; vider($('texte'), $('gestes'), $('suite')); $('points').hidden = nom !== 'pas'; if (!sans) { $('image').innerHTML = I.scene(defi.i); } document.body.dataset.matiere = COULEUR[defi.m]; window.scrollTo(0, 0); $('cote').scrollTop = 0; }
   function phrase(b, c, t) { var x = el(b, c, t); $('texte').appendChild(x); return x; }
   function suivre(t, f) { var b = bouton('fort', t, f); $('suite').appendChild(b); return b; }
 
@@ -188,7 +191,7 @@
     if (!l.length) { z.appendChild(el('p', 'vide', 'Ton carnet est encore blanc. Après ton premier défi, il gardera ce que tu as vu.')); dire('Ton carnet est encore blanc. Après ton premier défi, il gardera ce que tu as vu.'); return; }
     function suite() {
       l.slice(n, n + 24).forEach(function (p) {
-        var d = D.un(p.i), k = J.deCle(p.d), x = el('article', 'page'), v = el('div', 'vue'), t = el('div', 'ecrit'), dit = J.enLettres(k) + '. ' + d.n + '. '; x.style.setProperty('--ton', D.MATIERES[d.m][1]); v.innerHTML = p.t ? croquis(p.t) : I.scene(d.i); if (p.t) v.classList.add('dessin'); x.appendChild(v); t.appendChild(el('small', '', J.enLettres(k) + ' ' + J.jour(k).a)); t.appendChild(el('b', '', d.n));
+        var d = D.un(p.i), k = J.deCle(p.d), x = el('article', 'page'), v = el('div', 'vue'), t = el('div', 'ecrit'), dit = J.enLettres(k) + '. ' + d.n + '. '; x.dataset.matiere = COULEUR[d.m]; v.innerHTML = p.t ? croquis(p.t) : I.scene(d.i); if (p.t) v.classList.add('dessin'); x.appendChild(v); t.appendChild(el('small', '', J.enLettres(k) + ' ' + J.jour(k).a)); t.appendChild(el('b', '', d.n));
         function ligne(a, b) { var q = el('p', '', a + ' '); q.appendChild(el('strong', '', b)); t.appendChild(q); dit += a + ' ' + b + '. '; }
         if (d.c[p.a] !== undefined) ligne('J’ai deviné :', d.c[p.a]); if (d.c[p.b] !== undefined) ligne('J’ai vu :', d.c[p.b]); if (p.v !== undefined) { if (d.v.lune) ligne('La Lune :', p.v > 0 ? J.PHASES[p.v] || '' : 'cachée'); else if (d.v.x !== undefined) ligne('J’ai mesuré :', p.v + ' ' + d.v.u); } if (p.m) ligne('Mes mots :', p.m);
         var b = bouton('rond ecoute', null, function () { dire(mots(dit)); }); b.innerHTML = $('redire').innerHTML; b.setAttribute('aria-label', 'Écouter cette page'); x.appendChild(t); x.appendChild(b); z.insertBefore(x, plus);

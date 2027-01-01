@@ -329,6 +329,7 @@ def fabriquer(ident):
             brique = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('briques', ()))      # a quarter of low houses of grey brick (the temple island of Wenzhou): the wall drawn for the lanes of Beijing
             ancien = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('anciens', ()))      # an old quarter inside a modern city (the Bund of Shanghai): stone, not glass
             if not haut and not ancien and V.get('tours_sans') and P.area > 700 and (c in ('commercial', 'office') or n and any(m_ in n for m_ in V['tours_sans'][2:])): haut = hasard.uniform(*V['tours_sans'][:2])      # a tower whose height nobody wrote: a common one, a landscape and never a fact
+            if not haut and not b.get('e'): haut = next((hasard.uniform(r_[4], r_[5]) for r_ in V.get('bas', ()) if r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3]), 0)      # a quarter of low houses (the temple of Asakusa and its street of shops): a height chosen by us, between two bounds
             if not haut: haut = hasard.uniform(13, 19) if P.area > 90 else hasard.uniform(4, 9)
             parts = [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]; total = sum(p.area for p, _ in parts)
             if n == 'Pyramide du Louvre':

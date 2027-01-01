@@ -10,9 +10,10 @@ ICI = os.path.dirname(os.path.abspath(__file__)) + '/../villes/'; PLAT, PONT = 6
 # what is known of the real ones: (a piece of the name or a point on it) -> kind of parapet, number of arches, metal arches or stone
 VRAIS = {'paris': [((-650, -230), 'pierre', 3, 0, 'Pont du Carrousel'), ('Arts', 'fer', 7, 1), ('Double', 'fer', 1, 1), ('Petit-Pont', 'pierre', 1, 0), ('Saint-Michel', 'balustre', 3, 0), ((-90, 110), 'pierre', 5, 0, 'Pont Neuf'), ((0, 0), 'pierre', 7, 0, 'Pont Neuf'), ('Change', 'balustre', 3, 0), ('Notre-Dame', 'fer', 3, 1), ('Arcole', 'fer', 1, 1), ('Saint-Louis', 'fer', 1, 1)],
          'luxembourg': [('Adolphe', 'balustre', 0, 0), ('Schlass', 'pierre', 2, 0), ('Viaduc', 'fer', 0, 0)],
-         'londres': [('Westminster', 'fer', 7, 1), ('Hungerford', 'fer', 0, 1), ('Jubilee', 'fer', 0, 1)]}
+         'londres': [('Westminster', 'fer', 7, 1), ('Hungerford', 'fer', 0, 1), ('Jubilee', 'fer', 0, 1)],
+         'tokyo': [('吾妻橋', 'fer', 3, 1), ('駒形橋', 'fer', 3, 1), ('言問橋', 'fer', 0, 1), ('隅田川橋梁', 'fer', 0, 1)]}
 
-SEC = {'londres': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
+SEC = {'londres': 1.5, 'tokyo': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
 
 def axe(P):
     R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c, d = R[:4]

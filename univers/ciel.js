@@ -169,7 +169,7 @@
   function surprise() { var l = ids.filter(function (i) { return /^[jcgshfxnpr]:/.test(i); }), a, b, c, n = 0; do { a = hasard(l); b = hasard(l); c = a === b ? [] : X.chemin(a, b); } while ((c.length < 5 || c.length > 10) && ++n < 200); partir(a, b); }
   function menu(o) {
     var z = $('#menu'); z.hidden = !o; $('#voyager').setAttribute('aria-expanded', String(!!o)); if (!o) { cadrer(); return; } choisi = null; trajet = null; $('#fiche').hidden = true; but.dist = distance(); devise(); z.textContent = ''; z.appendChild(el('h1', 'Où va-t-on ?')); z.appendChild(el('p', 'Tout ce que les humains ont appris est relié. Choisis un voyage, et avance d’étoile en étoile.')); var l = el('div', null, 'liste');
-    parler('Où va-t-on ? Choisis un voyage, et avance d’étoile en étoile. Le bouton jaune : voyage surprise. Les autres : ' + G.voyages.map(function (v) { return v[0]; }).join('. ') + '.');
+    parler('Où va-t-on ? Choisis un voyage, et avance d’étoile en étoile. Le bouton jaune : voyage surprise. Les autres : ' + G.voyages.map(function (v) { return window.Langues && Langues.active ? Langues.t(v[0]) : v[0]; }).join('. ') + '.');
     l.appendChild(bouton('Voyage surprise', 'or', surprise)); G.voyages.forEach(function (v) { l.appendChild(bouton(v[0], '', function () { partir(v[1], v[2]); })); }); z.appendChild(l); cadrer();
   }
   function devise(x) {

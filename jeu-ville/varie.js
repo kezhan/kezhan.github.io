@@ -1,5 +1,5 @@
 /* No two shops alike. varie(id) draws a personality from the name of the shop on the map: the same shop always looks the same, two bakeries never do.
- *   const D = varie('b12')          D.murs([wall, foot]) ; D.sol(draw) the floor ; D.decor({ met, G, s, W, L, H, couleur }) lamps, rug, plant, garland or frieze, pictures ; D.table round or square ; D.k a number to shift the goods
+ *   const D = varie('b12')          D.murs([wall, foot]) ; D.sol(draw) the floor ; D.decor({ met, G, s, W, L, H, couleur }) lamps, rug, plant, garland or frieze, pictures ; D.table round or square ; D.k a number to shift the goods ; D.miroir: the furniture stands the other way round, left for right (boutiques.js)
  * Nothing here stands where one walks: what it adds is flat on the floor, high on the walls, on the ceiling, or in the place of the old plant. Without an id: the plain room, as before. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
 const { PI, sin, cos, floor } = Math, GAI = ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#7a5cc4', '#f28a3c', '#e98bab', '#58a65c'];
@@ -21,9 +21,9 @@ const SOLS2 = [
 export function varie(id) {
   if (id === undefined || id === null) return null;
   let g0 = graine(id); const al = () => (g0 = g0 * 48271 % 2147483647) / 2147483647, n = k => floor(al() * k) % k; for (let i = 0; i < 4; i++) al();
-  const dh = (al() - .5) * .16, dl = (al() - .5) * .07, sol = n(4), lampe = n(4), tapis = n(4), plante = n(4), haut = n(3), vif = [n(8), n(8), n(8)], scenes = [n(4), n(4)], carree = n(2) === 1, k = n(5); if (vif[1] === vif[0]) vif[1] = (vif[0] + 3) % 8; if (vif[2] === vif[1] || vif[2] === vif[0]) vif[2] = (vif[1] + 2) % 8; if (vif[2] === vif[0]) vif[2] = (vif[2] + 1) % 8; if (scenes[1] === scenes[0]) scenes[1] = (scenes[0] + 1) % 4;
+  const dh = (al() - .5) * .16, dl = (al() - .5) * .07, sol = n(4), lampe = n(4), tapis = n(4), plante = n(4), haut = n(3), vif = [n(8), n(8), n(8)], scenes = [n(4), n(4)], carree = n(2) === 1, k = n(5), miroir = n(2) === 1; if (vif[1] === vif[0]) vif[1] = (vif[0] + 3) % 8; if (vif[2] === vif[1] || vif[2] === vif[0]) vif[2] = (vif[1] + 2) % 8; if (vif[2] === vif[0]) vif[2] = (vif[2] + 1) % 8; if (scenes[1] === scenes[0]) scenes[1] = (scenes[0] + 1) % 4;
   const C = vif.map(i => GAI[i]);
-  return { k, table: carree ? 'carree' : 'ronde', signe: [dh.toFixed(3), sol, lampe, tapis, plante, haut, vif.join(''), scenes.join('')].join('|'),
+  return { k, miroir, table: carree ? 'carree' : 'ronde', signe: [dh.toFixed(3), sol, lampe, tapis, plante, haut, vif.join(''), scenes.join(''), miroir ? 'm' : ''].join('|'),
     murs: m => [teinter(m[0], dh, dl), teinter(m[1], dh, dl)],
     sol: (dessin, a, b) => sol === 0 ? dessin : (g, q) => SOLS2[sol - 1](g, q, a, b),
     decor({ met, G, s, W, L, H, couleur }) {

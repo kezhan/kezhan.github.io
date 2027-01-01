@@ -175,7 +175,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Several cities to choose from: Luxembourg, Paris, La Défense, Rome, Oslo, Seville, Beijing, Shanghai, Wenzhou, London, Berlin, Tokyo; one may begin with the famous monuments (1 January 2027) | [GR43](GR43.md) and [GR69](FAIT.md), two sessions: the west with the city chooser, and the east |
 | Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |
 | The Jardin d'Acclimatation too (1 January 2027) | [GR69](FAIT.md), after La Défense |
-| Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](GR67.md) |
+| Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](FAIT.md) |
 | The great open-city games are only a reference for the style of play; the goal is to learn (1 January 2027) | Rule for [GR40](FAIT.md), [GR43](GR43.md) and [D14](FAIT.md): choose first what the child learns, then build the mission so that it is needed to succeed |
 | « Planifie bien » (1 January 2027) | [PLAN-VILLES.md](PLAN-VILLES.md): what each city teaches, the order, the gates, who touches what |
 | No cars that drive over each other (1 January 2027) | Open city, traffic: measured and fixed in `jeu-ville/autos.js` by the coordinating session, see [GR40](FAIT.md) |
