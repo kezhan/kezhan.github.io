@@ -27,7 +27,7 @@ for g, p in L:
     if any('is_tunnel' in (f.get('values') or []) for f in p.get('road_flags') or []) or nom not in ('paris', 'luxembourg') and sous(p): continue      # a street under the ground is not the one we stand in
     g = g.intersection(cadre)
     for l in getattr(g, 'geoms', [g]):
-        if l.geom_type == 'LineString': rues[n.strip()].append(LineString([((c[0] - X0) * kx, (Z0 - c[1]) * kz) for c in l.coords]))
+        if l.geom_type == 'LineString' and l.length > 0: rues[n.strip()].append(LineString([((c[0] - X0) * kx, (Z0 - c[1]) * kz) for c in l.coords]))
 sortie = []
 for n, l in sorted(rues.items()):
     m = linemerge(MultiLineString(l)) if len(l) > 1 else l[0]; m = m.simplify(1); q = [[round(v) for c in x.coords for v in c] for x in getattr(m, 'geoms', [m]) if x.length > 3]

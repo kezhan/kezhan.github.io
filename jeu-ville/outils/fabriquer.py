@@ -81,10 +81,11 @@ def fabriquer(ident):
         plus = __import__(V['batir']).batir(dict(V=V, D=D, W=W, H=H, base=base, sol=sol, dans=dans, hasard=hasard, over=over, tuile=tuile, face=face, tri=tri, empreintes=empreintes, noms=noms))
     else:
         entiers = [(p, b) for p, b in over if not b.get('part')]; morceaux = [(p, b) for p, b in over if b.get('part')]; dedans = STRtree([p for p, _ in morceaux])
+        fin = [0]
         def bloc(P, b, bas, haut, mur, toit, t, tt, pied, retrait, monte):
             if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda g: g.area)
-            P = P.simplify(.35)
-            if P.is_empty or P.geom_type != 'Polygon' or P.area < 6: return
+            P = P if fin[0] else P.simplify(.35)      # fin: a column, a statue, drawn as it is given
+            if P.is_empty or P.geom_type != 'Polygon' or P.area < (.3 if fin[0] else 6): return
             T = tuile(P.centroid.x, P.centroid.y); rings = [list(P.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in P.interiors if Polygon(r).area > 9]
             aire = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])); rings = [r if (aire(r) > 0) == (i == 0) else r[::-1] for i, r in enumerate(rings)]
             def rentrer(r, d):
@@ -139,6 +140,69 @@ def fabriquer(ident):
                 L = math.dist(p, q); hp, hq = h(p), h(q); u0, u1 = u0 + L / 2.5, u0
                 if max(hp, hq) < .5: continue
                 ids = face(T, [(p[0], pied, p[1], u1, 0), (q[0], pied, q[1], u0, 0), (q[0], pied + hq + .3, q[1], u0, hq), (p[0], pied + hp + .3, p[1], u1, hp)], VERRE, (206, 220, 228)); o = (aire_(list(E.exterior.coords)[:-1]) > 0); T['i'] += [ids[i] for i in ((0, 2, 1, 0, 3, 2) if o else (0, 1, 2, 0, 2, 3))]
+        # ---------- old stones in their true shape (Rome): an amphitheatre, triumphal arches, a column
+        def devant(T, ids, P3, I, dehors):      # triangles turned so that their face looks the way of « dehors » (x, y, z)
+            for a3, b3, c3 in I:
+                nrm = np.cross(np.subtract(P3[b3], P3[a3]), np.subtract(P3[c3], P3[a3])); T['i'] += [ids[a3], ids[b3], ids[c3]] if nrm @ np.array(dehors, float) > 0 else [ids[a3], ids[c3], ids[b3]]
+        def panneau(T, A, B, y0, y1, trous, t, dehors, mur=PLAT):      # a wall from A to B, between two heights, with arched openings [(centre along the wall, width, height, sill)] ; a sill of 0 is a door down to the ground
+            L = math.dist(A, B); ux, uz = (B[0] - A[0]) / L, (B[1] - A[1]) / L; bord = [(0, 0)]; dedans_ = []
+            for c, w, h, appui in sorted(trous):
+                r = w / 2; hs = max(appui + .1, appui + h - r); voute = [(c - r * math.cos(k * math.pi / 6), hs + r * math.sin(k * math.pi / 6)) for k in range(7)]
+                if appui <= 0: bord += [(c - r, 0)] + voute + [(c + r, 0)]
+                else: dedans_.append([(c - r, appui)] + voute + [(c + r, appui)])
+            bord += [(L, 0), (L, y1 - y0), (0, y1 - y0)]; P2 = bord + [p for r in dedans_ for p in r]; P3 = [(A[0] + ux * q[0], y0 + q[1], A[1] + uz * q[0]) for q in P2]
+            devant(T, face(T, [(x, y, z, q[0] / 2.7, q[1]) for (x, y, z), q in zip(P3, P2)], mur, t), P3, tri(bord, dedans_), dehors)
+        def quad(T, P3, t, dehors, mur=PLAT): devant(T, face(T, [(x, y, z, 0, 0) for x, y, z in P3], mur, t), P3, [(0, 1, 2), (0, 2, 3)], dehors)
+        def arene(E, b, n):      # the Colosseum: an oval ring of arcades, three storeys and an attic where the outer wall still stands, lower where only the inner ring is left ; the seats slope down to the arena
+            c = np.array(E.centroid.coords[0]); R4 = np.array(E.minimum_rotated_rectangle.exterior.coords[:4]); e1, e2 = R4[1] - R4[0], R4[2] - R4[1]; ua = e1 if np.linalg.norm(e1) > np.linalg.norm(e2) else e2; ua = ua / np.linalg.norm(ua); ub = np.array([-ua[1], ua[0]])
+            A_, B_, etages, attique = V.get('arene_axes', [94.5, 78, 43, 27])[:2], V.get('arene_axes', [94.5, 78, 43, 27])[2:], [10.5, 11.8, 11.7], 14; N = max(24, round(E.exterior.length / 6.8)); pts = [np.array(E.exterior.interpolate(i / N, normalized=True).coords[0]) for i in range(N)]
+            seuil = sorted(p[1] for p in pts)[int(N * 31 / 80)]; grand = [p[1] < seuil for p in pts];      # the outer wall still stands on the north side: 31 arches out of 80
+            ref = float(np.median([sol(*p) for p in pts])); T = tuile(*c)
+            trav, sombre, brique, sable = (226, 210, 182), (84, 70, 60), (190, 160, 132), (214, 190, 140); rentre = [p + (c - p) / np.linalg.norm(c - p) * 3.2 for p in pts]; th = [math.atan2((p - c) @ ub / A_[1], (p - c) @ ua / A_[0]) for p in pts]; piste = [c + ua * B_[0] * math.cos(a) + ub * B_[1] * math.sin(a) for a in th]
+            sommet = lambda i: sum(etages) + (attique if grand[i] else 0)
+            for i in range(N):
+                j = (i + 1) % N; p, q = pts[i], pts[j]; L = math.dist(p, q); m = (p + q) / 2; d = m - c; d = d / np.linalg.norm(d); out = (d[0], 0, d[1]); dans = (-d[0], 0, -d[1]); y = ref; h = min(sommet(i), sommet(j)) if grand[i] != grand[j] else sommet(i); haute = grand[i] and grand[j]
+                for k, e in enumerate(etages):
+                    panneau(T, p, q, y, y + e, [(L / 2, min(4.2, L - 1.6), 7.05 if k == 0 else 6.45, .02 if k == 0 else 1.2)], tuple(int(v * (1 - .03 * k)) for v in trav), out); y += e
+                if haute: panneau(T, p, q, y, y + attique, [(L / 2, 1.3, 2.2, 6.5)] if i % 2 else [], (232, 216, 190), out)
+                a2, b2 = rentre[i], rentre[j]; quad(T, [(a2[0], ref, a2[1]), (b2[0], ref, b2[1]), (b2[0], ref + h, b2[1]), (a2[0], ref + h, a2[1])], sombre, out)      # the shadow behind the arches
+                quad(T, [(p[0], ref + h, p[1]), (q[0], ref + h, q[1]), (b2[0], ref + h, b2[1]), (a2[0], ref + h, a2[1])], trav, (0, 1, 0))
+                hg = ref + h - 7; quad(T, [(a2[0], hg, a2[1]), (b2[0], hg, b2[1]), (b2[0], ref + h, b2[1]), (a2[0], ref + h, a2[1])], trav, dans)
+                a3, b3 = piste[i], piste[j]; quad(T, [(a2[0], hg, a2[1]), (b2[0], hg, b2[1]), (b3[0], ref + 4.5, b3[1]), (a3[0], ref + 4.5, a3[1])], brique if i % 2 else (198, 170, 142), (0, 1, 0))      # the seats
+                quad(T, [(a3[0], ref + .15, a3[1]), (b3[0], ref + .15, b3[1]), (b3[0], ref + 4.5, b3[1]), (a3[0], ref + 4.5, a3[1])], trav, dans)
+                if grand[i] != grand[j]:      # where the tall wall stops: its cut end, both ways
+                    g_, r_ = (q, b2) if grand[j] else (p, a2); bout = [(g_[0], ref + sum(etages), g_[1]), (r_[0], ref + sum(etages), r_[1]), (r_[0], ref + sum(etages) + attique, r_[1]), (g_[0], ref + sum(etages) + attique, g_[1])]; t2 = q - p; t2 = t2 / np.linalg.norm(t2); quad(T, bout, (206, 150, 110), (t2[0], 0, t2[1])); quad(T, bout, (206, 150, 110), (-t2[0], 0, -t2[1]))
+            R = [(float(p[0]), float(p[1])) for p in piste]; ids = face(T, [(x, ref + .15, z, 0, 0) for x, z in R], PLAT, sable); devant(T, ids, [(x, 0, z) for x, z in R], tri(R), (0, 1, 0))
+            empreintes.append(E); noms.setdefault(n, []).append((E, ref, sum(etages)))
+        def arc(E, b, n, haut, baies):      # a triumphal arch: one passes under it
+            R4 = np.array(E.minimum_rotated_rectangle.exterior.coords[:4]); R4 = R4 if np.linalg.norm(R4[1] - R4[0]) > np.linalg.norm(R4[2] - R4[1]) else np.roll(R4, -1, axis=0); A0, B0, B1, A1 = R4; Lg = np.linalg.norm(B0 - A0); u = (B0 - A0) / Lg; w_ = A1 - A0; prof = np.linalg.norm(w_); w_ = w_ / prof; c = R4.mean(0)
+            ref = float(min(sol(*p) for p in R4)) - .2; T = tuile(*c); marbre = (236, 228, 212); ombre = (150, 138, 122); jeu_ = (Lg - sum(x[0] for x in baies)) / (len(baies) + 1); trous = []; s = 0
+            for lw, lh in baies: s += jeu_; trous.append((s + lw / 2, lw, lh, 0)); s += lw
+            for P0, P1, sens in ((A0, B0, -w_), (A1, B1, w_)): panneau(T, P0, P1, ref, ref + haut, trous, marbre, (sens[0], 0, sens[1]))
+            for P0, P1, sens in ((A0, A1, -u), (B0, B1, u)): quad(T, [(P0[0], ref, P0[1]), (P1[0], ref, P1[1]), (P1[0], ref + haut, P1[1]), (P0[0], ref + haut, P0[1])], marbre, (sens[0], 0, sens[1]))
+            quad(T, [(A0[0], ref + haut, A0[1]), (B0[0], ref + haut, B0[1]), (B1[0], ref + haut, B1[1]), (A1[0], ref + haut, A1[1])], marbre, (0, 1, 0))
+            for cc, lw, lh, _ in trous:      # under each opening: two sides and the vault
+                r = lw / 2; hs = lh - r; prof_ = [(cc - r, 0)] + [(cc - r * math.cos(k * math.pi / 6), hs + r * math.sin(k * math.pi / 6)) for k in range(7)] + [(cc + r, 0)]
+                for (s0, y0), (s1, y1) in zip(prof_, prof_[1:]):
+                    p0, p1 = A0 + u * s0, A0 + u * s1; mil = ((s0 + s1) / 2 - cc, (y0 + y1) / 2 - hs); vers = (-mil[0] * u[0], -max(mil[1], 0) - .01, -mil[0] * u[1]); quad(T, [(p0[0], ref + y0, p0[1]), (p1[0], ref + y1, p1[1]), (p1[0] + w_[0] * prof, ref + y1, p1[1] + w_[1] * prof), (p0[0] + w_[0] * prof, ref + y0, p0[1] + w_[1] * prof)], ombre, vers)
+            s = 0
+            for k in range(len(baies) + 1):      # the piers: the only walls
+                a = s; s += jeu_; e = s; s += baies[k][0] if k < len(baies) else 0; pile = Polygon([A0 + u * a, A0 + u * e, A0 + u * e + w_ * prof, A0 + u * a + w_ * prof]); empreintes.append(pile)
+            noms.setdefault(n, []).append((E, ref, haut))
+        def fut(E, b, n, haut, diam, large, socle):      # a column alone on its base, a statue at the top
+            c = E.centroid; ref = sol(c.x, c.y) - .2; marbre = (238, 232, 220); carre = Polygon([(c.x - large / 2, c.y - large / 2), (c.x + large / 2, c.y - large / 2), (c.x + large / 2, c.y + large / 2), (c.x - large / 2, c.y + large / 2)]); rond = lambda r, k=14: Polygon([(c.x + r * math.cos(i * 2 * math.pi / k), c.y + r * math.sin(i * 2 * math.pi / k)) for i in range(k)])
+            bloc(carre, b, 0, socle, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2), b, socle, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); bloc(rond(diam / 2 + .7, 8), b, haut - 5.4, haut - 4.4, PLAT, PLAT, marbre, marbre, ref, 0, 0); fin[0] = 1; bloc(rond(.75, 8), b, haut - 4.4, haut, PLAT, PLAT, (92, 110, 96), (92, 110, 96), ref, 0, 0); fin[0] = 0
+            empreintes.append(carre); noms.setdefault(n, []).append((carre, ref, haut))
+        def temple(E, b, n, haut):      # an ancient temple: a base, a room of plain stone, columns all around (as many as the outline allows, one every 3 m or so), a beam and a low roof
+            c = E.centroid; ref = min(sol(*p) for p in list(E.exterior.coords)[::2]) - .2; pierre_ = (226, 214, 190); ombre_ = (186, 170, 142); haut = haut or b.get('h') or 14; y0, y1 = 1.5, haut - 1.6
+            bloc(E, b, 0, y0, PLAT, PLAT, ombre_, ombre_, ref, 0, 0); piece = E.buffer(-2.4, join_style=2); piece = piece if piece.geom_type == 'Polygon' and piece.area > 12 else E.buffer(-1.2, join_style=2)
+            if piece.geom_type == 'Polygon' and not piece.is_empty: bloc(piece, b, y0, y1, PLAT, PLAT, ombre_, ombre_, ref, 0, 0)
+            tour = E.buffer(-.75, join_style=2).exterior if E.buffer(-.75).geom_type == 'Polygon' else E.exterior; k = max(6, round(tour.length / 3.1))
+            for i in range(k):
+                q = tour.interpolate(i * tour.length / k); fin[0] = 1; bloc(Polygon([(q.x + .55 * math.cos(j * math.pi / 4), q.y + .55 * math.sin(j * math.pi / 4)) for j in range(8)]), b, y0, y1, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); fin[0] = 0
+            bloc(E, b, y1, haut, PLAT, PLAT, pierre_, pierre_, ref, 0, 0); toit_ = E.buffer(-1.4, join_style=2)
+            if toit_.geom_type == 'Polygon' and not toit_.is_empty: bloc(toit_, b, haut, haut + .9, PLAT, PLAT, (196, 112, 76), (196, 112, 76), ref, 0, 0)
+            empreintes.append(E); noms.setdefault(n, []).append((E, ref, haut))
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
         vides = [P.buffer(1) for P, b in entiers if b.get('n') in creux]
         for P, b in entiers:
@@ -149,6 +213,10 @@ def fabriquer(ident):
             if moderne and b.get('e') and haut < b['e'] * 2.6: haut = b['e'] * (3.9 if b['e'] > 20 else 3.1)      # a height that contradicts the floors: the floors win (a floor of a tower is about 3.9 m here, sources.md)
             if n in creux: creuser(E, b, [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area], n); continue
             if n in voutes: vouter(E, b, n, pied, haut); empreintes.append(E); noms.setdefault(n, []).append((E, pied, haut)); continue
+            if n in V.get('arenes', ()): arene(E, b, n); continue
+            if n in V.get('arcs', {}): arc(E, b, n, *V['arcs'][n]); continue
+            if n in V.get('futs', {}): fut(E, b, n, *V['futs'][n]); continue
+            if n in V.get('temples', {}): temple(E, b, n, V['temples'][n]); continue
             if n == 'Palais du Louvre': haut = 19
             if n == 'Tour Saint-Jacques': haut = 52
             if saint and haut < 14: haut = 20
@@ -159,8 +227,8 @@ def fabriquer(ident):
                 for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
             elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
             else:
-                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else CREME); tt = teinte_de([(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
-                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
+                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 or moderne and (haut > 26 or c in ('office', 'commercial', 'retail', 'hotel', 'university', 'college')) else HAUSS; t = teinte_de([(222, 210, 186)] if saint else VERRES if moderne and mur == VERRE else [tuple(x) for x in V['murs']] if V.get('murs') else CREME); tt = teinte_de([tuple(x) for x in V['toits']] if V.get('toits') else [(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE or moderne and (P.area > 500 or haut > 19) else (2.6, 1.5) if V.get('toits') else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
                 bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
                 for p, q in parts:
                     h = q.get('h') or (q['e'] * 3.2 + 1.2 if q.get('e') else 0)
@@ -318,6 +386,17 @@ def fabriquer(ident):
         if S.distance(Point(p['p'])) > 1.5 or c == 'living_street': continue
         q = S.project(Point(p['p'])); a, b = S.interpolate(max(0, q - 1)), S.interpolate(min(S.length, q + 1)); zebres.append((*p['p'], math.atan2(b.y - a.y, b.x - a.x), LARGE[c] / 10, sol(*p['p']) - base))
     rues2 = [dict(n=n, l=LARGE[c], p=[[round(x, 1), round(z, 1)] for x, z in l]) for c, l, n in rues if LineString(l).length > 3]
+    if ident not in ('paris', 'luxembourg'):      # a bit of street joined to nothing (under 150 m in all): no car can come to it or leave it, a hire station put there would be a trap
+        cle_ = lambda p: (round(p[0]), round(p[1])); N_ = {}; [N_.setdefault(cle_(r['p'][k]), []).append(i) for i, r in enumerate(rues2) for k in (0, -1)]; vu_ = {}; garde_ = set()
+        for i in range(len(rues2)):
+            if i in vu_: continue
+            f_ = [i]; vu_[i] = 1; k_ = [i]
+            while f_:
+                j = f_.pop()
+                for m in N_[cle_(rues2[j]['p'][0])] + N_[cle_(rues2[j]['p'][-1])]:
+                    if m not in vu_: vu_[m] = 1; f_.append(m); k_.append(m)
+            if sum(LineString(rues2[j]['p']).length for j in k_) >= 150: garde_.update(k_)
+        rues2 = [r for i, r in enumerate(rues2) if i in garde_]
 
     # ---------- one file: a heading in JSON, then numbers
     blocs, tete = [], dict(nom=V['nom'], W=W, H=H, base=round(base, 1), pas=pas, nx=nx, nz=nz, depart=V['depart'], portail=V['portail'], ponts=[{k: v for k, v in p.items() if k != 'P'} for p in ponts], lieux=lieux, rues=rues2, niveau=round(niveau - base, 1) if riviere else None, source=D['source'], tuiles=[]); o = 0
