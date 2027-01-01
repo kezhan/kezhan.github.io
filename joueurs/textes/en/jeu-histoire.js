@@ -3,7 +3,7 @@
 (function () {
 var T = {
   // la machine
-  "La machine à remonter le temps": "The time machine", "<1>La machine</1> <2>à remonter le temps</2>": "<1>The time</1> <2>machine</2>", "La machine": "The time", "à remonter le temps": "machine",
+  "La machine à remonter le temps": "The time machine", "La machine": "The time machine", "à remonter le temps": "through the ages",
   "Six époques à visiter, de la Préhistoire au temps des trains à vapeur : un jeu d’histoire, avec des intrus à démasquer, une frise et un carnet de voyage.": "Six ages to visit, from prehistoric times to the days of steam trains: a history game, with odd ones out to spot, a timeline and a travel diary.",
   "Un voyage dans l’histoire": "A journey through history", "Six époques à visiter. Attache ta ceinture !": "Six ages to visit. Fasten your seat belt!", "ans": "years", "<1>{n}</1> ans": "Age <1>{n}</1>", "{n} ans": "{n} years", "Je cherche et j’habille": "I search and I dress up", "Je mène l’enquête": "I’m the detective",
   "Retour à la machine": "Back to the machine", "Machine": "Machine", "Changer d’âge": "Change age", "Retour à l’accueil": "Back to the start", "Ouvrir le carnet de voyage": "Open the travel diary", "Réécouter": "Listen again", "Couper le son": "Turn the sound off", "Remettre le son": "Turn the sound on",

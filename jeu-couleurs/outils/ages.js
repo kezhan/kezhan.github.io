@@ -5,7 +5,7 @@
 function defi(page) {
   return page.evaluate(function () {
     var net = function (t) { return t.replace(/\u00a0/g, ' ').trim(); }, dit = net(document.querySelector('#consigne').textContent), f = null;
-    Defis[9].forEach(function (d) { Defis.formes(d).forEach(function (x) { if (net(x.dit) !== dit) return; if (x.genre === 'fonds') { var r = document.querySelectorAll('#trio rect[width="53"]'); if (r.length && ![].every.call(r, function (e, i) { return parseInt(e.getAttribute('fill').slice(1, 3), 16) === x.gris[i]; })) return; } if (x.genre === 'panneaux' && !x.liste.every(function (p) { return document.querySelector('#poste [aria-label="Panneau ' + p[0] + ' sur ' + p[1] + '"]'); })) return; f = x; }); }); return f ? JSON.parse(JSON.stringify(f)) : null;
+    Defis[9].forEach(function (d) { Defis.formes(d).forEach(function (x) { if (net(x.dit) !== dit) return; if (x.genre === 'fonds') { var r = document.querySelectorAll('#trio rect[width="53"]'); if (r.length && ![].every.call(r, function (e, i) { return parseInt(e.getAttribute('fill').slice(1, 3), 16) === x.gris[i]; })) return; } if (x.genre === 'panneaux' && !x.liste.every(function (p) { return [].some.call(document.querySelectorAll('#poste [aria-label]'), function (e) { return e.getAttribute('aria-label') === 'Panneau ' + p[0] + ' sur ' + p[1]; }); })) return; f = x; }); }); return f ? JSON.parse(JSON.stringify(f)) : null;
   });
 }
 async function tape(page, s) {

@@ -13,7 +13,7 @@ const nb = n => String(n).replace('.', ',').replace(/(\d)(?=(\d{3})+$)/g, '$1 ')
 const VAL = { tetard: 100000, doigt: 10000, lotus: 1000, corde: 100, anse: 10, baton: 1 };
 const NOM = { tetard: ['têtard', 'têtards'], doigt: ['doigt', 'doigts'], lotus: ['fleur de lotus', 'fleurs de lotus'], corde: ['corde', 'cordes'], anse: ['anse', 'anses'], baton: ['bâton', 'bâtons'] };
 const detail = n => Object.keys(VAL).map(s => [Math.floor(n / VAL[s]) % 10, s]).filter(x => x[0]).map(([k, s]) => `${k} ${NOM[s][k > 1 ? 1 : 0]}, donc ${nb(k * VAL[s])}`).join(' ; ');
-const mot = (x, t, u, v, taille = 60, couleur = '#5a3a1c', cote = 'center') => { x.fillStyle = couleur; x.textAlign = cote; x.font = `800 ${taille}px "Baloo 2", sans-serif`; x.fillText(t, u, v); };
+const mot = (x, t, u, v, taille = 60, couleur = '#5a3a1c', cote = 'center') => { x.fillStyle = couleur; x.textAlign = cote; x.font = `800 ${taille}px "Baloo 2", sans-serif`; x.fillText(String(t).replace(/(\d) (?=\d{3})/g, '$1\u202f'), u, v); };
 const file = (x, l, u, v, t) => l.forEach((s, i) => peintSigne(x, s, u + i * t, v, t * .92, ENC, FO));      // des signes à la suite, à partir de la gauche
 /** Un nombre au milieu de la feuille, en lignes de neuf signes au plus. */
 const dessine = (n, titre) => peintFeuille((x, l, h) => {
