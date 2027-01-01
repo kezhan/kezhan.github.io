@@ -173,3 +173,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | It must be truly interesting: take the best of what the great open-city games offer; more sessions (1 January 2027) | [GR40](GR40.md), [GR45](GR45.md), [GR56](GR56.md). Ideas only: never a name, an image, a sound or a character from those games, and nothing violent |
 | Several cities to choose from: Luxembourg, Paris, La Défense, Rome, Oslo, Seville, Beijing, Shanghai, Wenzhou, London, Berlin, Tokyo; one may begin with the famous monuments (1 January 2027) | [GR43](GR43.md) and [GR69](GR69.md), two sessions: the west with the city chooser, and the east |
 | Look at the 3D maps again and check there are no bugs (1 January 2027) | The coordinating session |
+| The Jardin d'Acclimatation too (1 January 2027) | [GR69](GR69.md), after La Défense |
+| Every room must be different each time (1 January 2027): understood as each kind of shop, and also two shops of the same kind | [GR67](GR67.md) |
