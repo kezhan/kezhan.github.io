@@ -1,6 +1,7 @@
 /* L'espace des parents (joueurs/parents.html, parents.js, parents-questions.js, prepares.js, jouets.js). On parle ici à un adulte.
  * Restent en français : les lignes des programmes officiels français (programmes.js, le cahier de l'école), qui sont des citations. */
 Langues.textes('en', 'page-parents', {
+  "Retirer le vœu « {=x} » ? {=x2} lira que ce n’est pas possible.": "Remove the wish “{x}”? {x2} will read that it is not possible.",
   "janvier {=x}": "January {x}", "février {=x}": "February {x}", "mars {=x}": "March {x}", "avril {=x}": "April {x}", "mai {=x}": "May {x}", "juin {=x}": "June {x}", "juillet {=x}": "July {x}", "août {=x}": "August {x}", "septembre {=x}": "September {x}", "octobre {=x}": "October {x}", "novembre {=x}": "November {x}", "décembre {=x}": "December {x}",
   "{=x} : {n} points": "{x}: {n} points", "{=x} : {n} point": "{x}: {n} point", "Dans la vraie vie": "In real life", "Points : {x}": "Points: {x}", "Revient : {x}": "Comes back: {x}", "La sécurité des jouets (DGCCRF)": "Toy safety (French consumer office, in French)", "Compte juste : {n} + {n2} − {n3} − {n4} = {n5}.": "It adds up: {n} + {n2} − {n3} − {n4} = {n5}.",
   "La liste choisie juste au-dessus. Une case décochée : <1/> ne la voit plus. Une tâche qui revient se rappelle toute seule, trois au plus à la fois ; l’oublier ne coûte rien.": "This is the list chosen just above. Untick a box and <1/> won’t see it any more. Regular jobs come up by themselves, three at most at a time; forgetting one costs nothing.",
@@ -120,4 +121,4 @@ Langues.textes('en', 'page-parents', {
   "jeudi": "Thursday",
   "vendredi": "Friday",
   "samedi": "Saturday"
-}, { sources: ['joueurs/parents.html', 'joueurs/parents.js', 'joueurs/parents-questions.js', 'joueurs/prepares.js', 'joueurs/jouets.js', 'joueurs/agenda-parents.js', 'joueurs/agenda.js', 'joueurs/calcul.js', 'joueurs/francais.js'], pages: ['joueurs/parents.html'], avec: ['envies', 'missions', 'jeux', 'agenda'], sansManques: true, composes: ['.'] });
+}, { sources: ['joueurs/parents.html', 'joueurs/parents.js', 'joueurs/parents-questions.js', 'joueurs/prepares.js', 'joueurs/jouets.js', 'joueurs/agenda-parents.js', 'joueurs/agenda.js', 'joueurs/calcul.js', 'joueurs/francais.js'], pages: ['joueurs/parents.html'], avec: ['envies', 'jouets', 'missions', 'jeux', 'agenda'], sansManques: true, composes: ['.'] });

@@ -38,6 +38,10 @@
   var MOTS = {}; data.mots.forEach(function (m) { MOTS[m.day] = m; });
   var LANGUES = [['fr', 'Français', 'fr-FR'], ['en', 'Anglais', 'en-GB'], ['de', 'Allemand', 'de-DE'],
                  ['lb', 'Luxembourgeois', ''], ['zh', 'Chinois', 'zh-CN']];
+  /* la langue de l'enfant d'abord, en grand ; les quatre autres ensuite */
+  var ICI = window.Joueurs && Joueurs.langue ? Joueurs.langue() : 'fr';
+  if (ICI !== 'fr' && LANGUES.some(function (l) { return l[0] === ICI; })) { LANGUES.sort(function (a, b) { return (b[0] === ICI) - (a[0] === ICI); }); if (data.world.titles) data.world.titles = data.mots.map(function (m) { return m[ICI]; }); }
+  var PHRASE = ['fr', '', 'fr-FR'];      // une phrase de la page : toujours donnée en français, traduite s'il le faut par joueurs/langues.js
   var carte = document.getElementById('cal-carte');
   var dernier = null;      // ce qui vient d'être dit : le bouton « Réécouter » le redit
   function dire(m, l) {
@@ -64,7 +68,7 @@
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>';
       if (l[0] === 'lb' && !m.lb_audio) b.disabled = true;
       b.addEventListener('click', function () { dire(m, l); });
-      var mot = document.createElement('b'); mot.textContent = m[l[0]];
+      var mot = document.createElement('b'); mot.lang = l[0]; mot.textContent = m[l[0]];
       var nom = document.createElement('span'); nom.textContent = l[1];
       li.appendChild(b); li.appendChild(mot); li.appendChild(nom); ol.appendChild(li);
     });
@@ -100,7 +104,7 @@
       if (!opened[d] && !q.has('jour')) document.dispatchEvent(new CustomEvent('porte', {detail: {id: data.id, jour: d}}));   // un point pour le joueur (../joueurs/ailleurs.js)
       opened[d] = true; keep();
     },
-    refuse: function (d) { tell(line('wait', d)); dire({ fr: line('wait', d) }, LANGUES[0]); },   // à 4 ans, on ne lit pas le message
+    refuse: function (d) { tell(line('wait', d)); dire({ fr: line('wait', d) }, PHRASE); },   // à 4 ans, on ne lit pas le message
     enter: function (d) { tell(line('open', d)); montrer(d); }
   });
   window.monde = world;
@@ -136,8 +140,8 @@
   redire.type = 'button'; redire.className = 'cal-redire'; redire.setAttribute('aria-label', 'Réécouter la consigne');
   redire.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>';
   redire.addEventListener('click', function () {
-    if (dernier) { var d = dernier; dernier = null; dire({ fr: d[0].fr, garder: false }, LANGUES[0]); return; }      // la fois d'après, la consigne revient
-    dire({ fr: (today ? 'Touche un numéro : derrière, il y a un mot.' : 'Le calendrier dort encore.') + (local || compte.hidden || !compte.textContent ? '' : ' ' + compte.textContent.replace(/(\d) h\b/g, '$1 heures').replace(/(\d) min\b/, '$1 minutes') + '.'), garder: false }, LANGUES[0]);
+    if (dernier) { var d = dernier, l = d[1] === PHRASE ? PHRASE : LANGUES[0], m = { garder: false, lb_audio: d[0].lb_audio }; m[l[0]] = d[0][l[0]]; dernier = null; dire(m, l); return; }      // la fois d'après, la consigne revient
+    dire({ fr: (today ? 'Touche un numéro : derrière, il y a un mot.' : 'Le calendrier dort encore.') + (local || compte.hidden || !compte.textContent ? '' : ' ' + compte.textContent.replace(/(\d) h\b/g, '$1 heures').replace(/(\d) min\b/, '$1 minutes') + '.'), garder: false }, PHRASE);
   });
   document.body.appendChild(redire);
   window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });

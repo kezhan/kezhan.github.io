@@ -29,7 +29,7 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
     await p.goto(B + 'cartes/evolution.html#pakicetus'); await p.waitForSelector('.savoir-tuile'); ok(true, 'une carte non gagnée renvoie à l’accueil');
     // les points de vie sont pour les personnages seulement : un pouvoir dit ce qu'il fait
     const faux = await p.evaluate(() => CARTES.filter(c => { const d = document.createElement('div'); d.innerHTML = Album.carte(c); const pv = !!d.querySelector('.pv, .forces'); return c.sorte === 'perso' ? !pv : pv || !d.querySelector('.effet').textContent || /undefined/.test(d.textContent); }).map(c => c.id)); ok(!faux.length, 'des points de vie mal placés : ' + faux);
-    await p.goto(B + 'cartes/'); await p.waitForSelector('.carte'); await p.waitForTimeout(400); await photo('album'); await p.click('.carte[data-id=einstein]'); ok(/Son histoire/.test(await p.textContent('.fiche')), 'la fiche mène à l’évolution'); await photo('fiche');
+    await p.goto(B + 'cartes/'); await p.waitForSelector('.carte'); await p.waitForTimeout(400); await photo('album'); await p.click('.carte[data-id=einstein]'); ok(await p.locator('.fiche a[href="evolution.html#einstein"]').evaluate(x => x.textContent === 'Son histoire'), 'la fiche mène à l’évolution'); await photo('fiche');
     await p.goto(B + 'cartes/duel.html'); await p.waitForSelector('.lancer'); await photo('combat'); for (const f of ['defi', 'paires', 'progres', 'imprimer']) { await p.goto(B + 'cartes/' + f + '.html'); await p.waitForTimeout(500); }
   } catch (x) { if (!x.fini) { ok(0, x.message.split('\n')[0]); await photo('arret'); } }
   await nav.close(); s.close(); console.log(L + 'x' + H + ' : ' + n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);

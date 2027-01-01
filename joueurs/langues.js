@@ -165,6 +165,7 @@
     guet = new MutationObserver(voir); guet.observe(D, REGARDER);
     var ombre = E.attachShadow; if (ombre) E.attachShadow = function () { var r = ombre.apply(this, arguments); guet.observe(r, REGARDER); return r; };
     function change(o, p, nat, apres, lit) { Object.defineProperty(o, p, { configurable: true, enumerable: nat.enumerable, get: lit || nat.get, set: function (v) { nat.set.call(this, v); try { apres(this, v); } catch (e) { noter('erreur', e.message); } } }); }
+    ['alert', 'confirm', 'prompt'].forEach(function (f) { var o = W[f]; if (o) W[f] = function (t) { var a = [].slice.call(arguments); if (t != null) a[0] = traduire(t, 'boîte'); return o.apply(W, a); }; });      // les boîtes du navigateur ne sont pas dans la page
     // tout de suite, sans attendre le guetteur : bien des jeux mesurent un texte juste après l'avoir écrit
     function ecrit(e, v) { if (e.nodeType === 3) { if (utile(v)) passer(e); } else if (utile(v) || e.parentNode && SUITE.has(e.parentNode)) passer(e); }
     change(N, 'textContent', nTexte, ecrit, function () { return this.nodeType === 3 ? source(this) : this.nodeType === 1 || this.nodeType === 11 ? francais(this) : nTexte.get.call(this); });

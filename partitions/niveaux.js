@@ -29,13 +29,13 @@ window.Scene = (function () {
     return Math.max(0, Math.min(C.notes.length - 1, n || 0));
   };
 
-  // ---- la langue des paroles : celle choisie la dernière fois, sinon celle de la chanson
+  // ---- la langue des paroles : celle choisie la dernière fois, sinon celle de l'enfant s'il ne lit pas le français, sinon celle de la chanson
   function langue(l) {
     if (C.langues.indexOf(l) < 0) l = C.langues.indexOf(C.origine) < 0 ? C.langues[0] : C.origine;
     doc.documentElement.setAttribute('data-langue', l || '');
     tous('[data-langue]').forEach(function (b) { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.getAttribute('data-langue') === l)); });
   }
-  langue(lire('partitions-langue'));
+  langue(lire('partitions-langue') || (window.Joueurs && Joueurs.langue && Joueurs.langue() !== 'fr' ? Joueurs.langue() : null));
   tous('.langues button').forEach(function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-langue'); garder('partitions-langue', l); langue(l); }); });
 
   // ---- l'écran ne se met pas en veille tant qu'on joue

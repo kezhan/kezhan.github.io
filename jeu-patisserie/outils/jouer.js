@@ -641,7 +641,7 @@ var SCENES = {
     ok(await page.locator('#age4 .ou').textContent() === '2 / 10' && await page.locator('#age7 .ou').textContent() === '1 / 10', 'ancienne sauvegarde : 2 / 10 et 1 / 10');
     ok(await page.locator('#son').getAttribute('aria-pressed') === 'true', 'ancienne sauvegarde : le son coupé est retenu');
     await toucher(j, '#age4');
-    ok(await page.locator('.case.fait').count() === 2 && await page.locator('.case.prochain').getAttribute('data-i') === '2' && await page.locator('.case[data-i="3"]').isDisabled(), 'ancienne sauvegarde : deux gâteaux en vitrine, le troisième à faire, le quatrième fermé');
+    ok(await page.locator('.case.fait').count() === 2 && await page.locator('.case.prochain').getAttribute('data-i') === '2' && await page.locator('.case[data-i="3"].libre').isEnabled() && await page.locator('.case.ferme, .case:disabled').count() === 0, 'ancienne sauvegarde : deux gâteaux en vitrine, le troisième conseillé, les autres ouverts aussi');
     await entrer(j, 4, 2); await finir(j, 4, 2); t = await lire(page);
     ok(JSON.stringify(Object.keys(t.memo).sort()) === '["fait","muet","paquets"]' && JSON.stringify(t.memo.fait) === '{"4":["sables","crepes","yaourt"],"7":["cookies"]}' && t.memo.paquets['patisserie-4-etagere-1'] === 1 && t.memo.muet === true,
       'après une recette, la sauvegarde garde la même forme : ' + JSON.stringify(t.memo));
