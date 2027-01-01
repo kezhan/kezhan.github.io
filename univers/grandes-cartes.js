@@ -19,6 +19,7 @@
   function melange(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   function vue(k, c) { var v = el('span', 'vue'); if (c) v.style.setProperty('--c', c); v.innerHTML = I.de(k); if (v.querySelector('.plat')) v.classList.add('plate'); return v; }
   function vueDe(h) { var v = el('span', 'vue'); v.innerHTML = h; return v; }
+  function entiere(t) { return /[.!?…]$/.test(t) ? t : t + '.'; }
   function signe(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   var S = { pont: signe('M2 18h20M4 18v-6M20 18v-6M4 12q8-9 16 0M9 18v-8M15 18v-8'), mains: signe('M12 3v6M12 15v6M4 6l5 4M20 6l-5 4M4 18l5-4M20 18l-5-4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'), crayon: signe('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'), jouer: signe('M7 4l13 8-13 8z'), creuser: signe('M12 3v15M5 12l7 7 7-7'), carte: signe('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'), etoile: signe('M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400l-5.300 3 1.200-6L3.400 9.300l6-.7z'), marches: signe('M3 20h4.500v-4.500H12V11h4.500V6.500H21M4 10l7-7M7 3h4v4'), photo: signe('M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7') };
 
@@ -121,7 +122,8 @@
     function pas() { var p = el('div', 'pas'); p.setAttribute('aria-hidden', 'true'); pq.forEach(function (x, n) { p.appendChild(el('i', n < k ? 'fait' : n === k ? 'la' : '')); }); return p; }
     function question(avant) {
       var q = pq[k], r = el('div', q.non ? 'choix' : 'suite'), faute = 0; d.textContent = ''; met(d, pas(), el('h2', 'surgit', q.q), r); jeu = { id: i.id, k: k, bon: q.r, non: q.non };
-      if (q.non) { var l = melange([[q.r, 1], [q.non, 0]]); l.forEach(function (x) { var b = bouton('', x[0], function () { if (x[1]) return reponse(true); b.classList.add('non'); b.disabled = true; faute++; V.dire('Pas cette fois. Alors, c’est l’autre ! Touche-la.'); }); b.dataset.bon = x[1]; r.appendChild(b); }); V.dire((avant ? avant + ' ' : '') + q.q + ' ' + l[0][0].replace(/[.!]$/, '') + ' ? Ou bien : ' + l[1][0].replace(/[.!]$/, '') + ' ?'); }
+      if (q.non) { var l = melange([[q.r, 1], [q.non, 0]]); l.forEach(function (x) { var b = bouton('', x[0], function () { if (x[1]) return reponse(true); b.classList.add('non'); b.disabled = true; faute++; V.dire('Pas cette fois. Alors, c’est l’autre ! Touche-la.'); }); b.dataset.bon = x[1]; r.appendChild(b); }); var tete = (avant ? avant + ' ' : '') + q.q + ' ', oral = tete + l[0][0].replace(/[.!]$/, '') + ' ? Ou bien : ' + l[1][0].replace(/[.!]$/, '') + ' ?';
+        if (window.Langues && Langues.dit) Langues.dit(tete + entiere(l[0][0]) + ' Ou bien : ' + entiere(l[1][0]), oral); V.dire(oral); }      // dans une autre langue, chaque réponse garde son point : on retrouve ainsi les phrases déjà traduites
       else { r.appendChild(bouton('gros oui', 'J’ai mon idée : voir', function () { reponse(false); }, S.creuser)); V.dire(q.q + ' Dis ton idée tout haut, puis regarde.'); }
     }
     function reponse(choisi) {

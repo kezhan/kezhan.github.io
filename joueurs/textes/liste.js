@@ -231,6 +231,7 @@ window.LANGUES = {
       "partitions/vive_le_vent.html": ["piano"],
       "partitions/we_wish_you_a_merry_christmas.html": ["piano"],
       "plan/": ["plan","village","jeux"],
+      "univers/grandes-cartes.html": ["univers-cartes"],
       "univers/temps.html": ["univers-temps","univers-gens","objets-liens"],
       "village/": ["village","jeux"]
     }
@@ -408,6 +409,7 @@ window.LANGUES = {
       "rues-ville",
       "secrets3d",
       "sentier-foret",
+      "univers-cartes",
       "univers-gens",
       "univers-temps",
       "village"
