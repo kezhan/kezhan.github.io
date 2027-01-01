@@ -4221,3 +4221,10 @@ Search extracts only, no page opened in full.
 ## Something new every day (`jeu-ville/surprises.js`; ticket GR45, 1 January 2027)
 
 Nothing here is taken from a source, because nothing here is a fact about the world: the five surprises (a busker, something carried off by the wind, a market day, a balloon seller, a traveller) are **made up**, and what they ask is true by construction. The tune is drawn from the date, then counted and compared by the program (how many notes, higher or lower, up or down, faster or slower) ; the prices, the change, the balloons are computed ; the day of the week is the real one of the device. The market card says that the market is made up and the square is real. No melody is copied from anywhere: three to five notes on a five-note scale, picked by the date.
+
+## Reading Chinese (`jeu-lire-chinois`), 1 January 2027
+
+- The little texts were written for this game, in simplified characters, at the level of the first two school years. No textbook was copied.
+- The poems are in the public domain: 骆宾王 咏鹅, 李白 静夜思, 孟浩然 春晓, 李绅 悯农, 王之涣 登鹳雀楼 (Tang dynasty) and 画 (author not known for sure). The text of 静夜思 is the one taught in China today (床前明月光…举头望明月); older books have small differences. The crow and the jug, 乌鸦喝水, is a fable of Aesop, retold here.
+- Written from general knowledge, not checked page by page on 1 January 2027: the poets' dates (given as « about so many years ago »), the story of Luo Binwang at seven (told as « on raconte »).
+- Calculated here: the horizon, 3.57 × √height: 1.2 m gives 4 km, 50 m gives 25 km.
