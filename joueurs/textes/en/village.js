@@ -1,5 +1,6 @@
 /* The village of the island (ile-des-jeux/village/) and the story of the bread. The village stays a French village: the signs painted on the
- * buildings (POSTE, LE PAIN, ÉCOLE) are part of the models and stay French; prices stay in euros. The game titles come from jeux.js. */
+ * buildings (POSTE, LE PAIN, ÉCOLE) are part of the models and stay French; prices stay in euros. The game titles come from jeux.js.
+ * A page is known to langues.js by its last folder: 'village/' is ile-des-jeux/village/, 'plan/' is ile-des-jeux/plan/. */
 Langues.textes('en', 'village', {
   "Le village de l’île": "The island village",
   "Le village : l’histoire du pain": "The village: the story of bread",
@@ -146,4 +147,4 @@ Langues.textes('en', 'village', {
   "Pas encore. Le pain commence par une plante.": "Not yet. Bread begins with a plant.",
   "À faire avec un grand : mélangez trois verres de farine, un verre d’eau tiède, un peu de sel et un sachet de levure de boulanger. Pétris, couvre avec un linge, attends une heure, et regarde. La pâte est devenue toute grosse ! Un grand la met au four.": "To do with a grown-up: mix three glasses of flour, one glass of warm water, a little salt and a sachet of baker’s yeast. Knead, cover with a cloth, wait one hour, and look. The dough has grown big! A grown-up puts it in the oven.",
   "Et sur le paquet de farine, cherchez ensemble : d’où vient le blé ?": "And on the bag of flour, look together: where does the wheat come from?"
-}, { pages: ['ile-des-jeux/village/'], avec: ['jeux'], sources: ['ile-des-jeux/village/index.html', 'ile-des-jeux/village/village.js', 'ile-des-jeux/village/histoire.js', 'ile-des-jeux/village/portes.js', 'ile-des-jeux/village/plan.js', 'ile-des-jeux/village/carte.js', 'ile-des-jeux/village/ateliers.js', 'ile-des-jeux/village/monde.js', 'ile-des-jeux/village/gens.js', 'ile-des-jeux/village/chemin.js'], pareil: ['{n} euro', '{n} euros', '{n} euro {n2}', '{n} euros {n2}'] });
+}, { pages: ['village/'], avec: ['jeux'], sources: ['ile-des-jeux/village/index.html', 'ile-des-jeux/village/village.js', 'ile-des-jeux/village/histoire.js', 'ile-des-jeux/village/portes.js', 'ile-des-jeux/village/plan.js', 'ile-des-jeux/village/carte.js', 'ile-des-jeux/village/ateliers.js', 'ile-des-jeux/village/monde.js', 'ile-des-jeux/village/gens.js', 'ile-des-jeux/village/chemin.js'], pareil: ['{n} euro', '{n} euros', '{n} euro {n2}', '{n} euros {n2}'] });

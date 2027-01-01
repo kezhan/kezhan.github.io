@@ -3,7 +3,7 @@
  * It touches what is on the screen, never the code: names on the map, coins, cards, and real strokes for the gestures. */
 'use strict';
 const { chromium } = require('playwright'), C = require('../../../outils-jeux/tous.js'), H = require('../histoire.js'), { option } = C;
-const TAILLES = (option('taille') || '390x844,1024x768,844x390,768x1024').split(','), PLAT = process.argv.includes('--plat'), IMG = option('images'); let echecs = 0;
+const TAILLES = (option('taille') || '1180x820,820x1180,390x844,844x390').split(','), PLAT = process.argv.includes('--plat'), IMG = option('images'); let echecs = 0;
 const NOM = { champ: 'Le champ', moulin: 'Le moulin', fournil: 'La boulangerie', boulangerie: 'La boulangerie', maison: 'La maison jaune' }, FAUX = { champ: 'La gare', moulin: 'La mairie', fournil: 'La ferme', boulangerie: 'L’école', maison: 'Les pompiers' };
 async function jouer(b, url, t) {
   const [W, h] = t.split('x').map(Number), ctx = await b.newContext({ viewport: { width: W, height: h }, hasTouch: true }), p = await ctx.newPage(), dit = [], t0 = Date.now(); let n = 0; const ok = (v, m) => { n++; if (!v) echecs++; if (!v || process.argv.includes('--tout')) console.log((v ? 'OK    ' : 'ÉCHEC ') + Math.round((Date.now() - t0) / 1000) + ' s ' + t + ' ' + m); };
