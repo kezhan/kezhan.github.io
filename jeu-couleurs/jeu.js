@@ -95,7 +95,7 @@ function dire(txt, suite) {
   if (!mem.son || !PARLE) return;
   try {
     if (!suite) speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus '));
+    var net = String(txt).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' '), dit = net.replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus '), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(net, dit) : dit);      // Langues.dit : la voix d’une autre langue retrouve la phrase écrite
     u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -1029,8 +1029,8 @@ function init() {
   $('#leon').innerHTML = leon('xMinYMax meet');
   $('#heros').innerHTML = '<div class="grand">' + leon() + '</div>' + ARC.map(function (c, i) { return '<span class="eclab e' + i + '" style="--c:' + C.hex(c) + '">' + tache() + '</span>'; }).join('');
   // « des couleurs » : une lettre, une peinture
-  var mot = $('#mot'), lettres = mot.textContent, n = 0;
-  mot.setAttribute('aria-label', lettres); mot.innerHTML = lettres.split('').map(function (l) {
+  var mot = $('#mot'), lettres = window.Langues && Langues.active ? Langues.t(mot.textContent) : mot.textContent, n = 0;
+  mot.setAttribute('translate', 'no'); mot.setAttribute('aria-label', lettres); mot.innerHTML = lettres.split('').map(function (l) {
     return l === ' ' ? ' ' : '<i aria-hidden="true" style="--c:' + C.hex(ARC[n % ARC.length]) + ';--d:' + (n++ * 0.07) + 's">' + l + '</i>';
   }).join('');
   var k = 0; $('#heros').style.setProperty('--peau', C.hex(ARC[3]));
