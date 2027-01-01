@@ -231,7 +231,10 @@ window.LANGUES = {
       "partitions/vive_le_vent.html": ["piano"],
       "partitions/we_wish_you_a_merry_christmas.html": ["piano"],
       "plan/": ["plan","village","jeux"],
+      "univers/": ["univers-chemin","noms-cartes","jeux","univers-gens","objets-liens","objets-donnees","notions","cartes","defis","univers-fils","univers-raisons","univers-jeux"],
+      "univers/ciel.html": ["univers-chemin","noms-cartes","jeux","univers-gens","objets-liens","objets-donnees","notions","cartes","defis","univers-fils","univers-raisons","univers-jeux"],
       "univers/grandes-cartes.html": ["univers-cartes"],
+      "univers/index.html": ["univers-chemin","noms-cartes","jeux","univers-gens","objets-liens","objets-donnees","notions","cartes","defis","univers-fils","univers-raisons","univers-jeux"],
       "univers/temps.html": ["univers-temps","univers-gens","objets-liens"],
       "village/": ["village","jeux"]
     }
@@ -394,6 +397,8 @@ window.LANGUES = {
       "missions",
       "missions-ville",
       "noms-cartes",
+      "notions",
+      "objets-donnees",
       "objets-liens",
       "page-joueurs",
       "page-missions",
@@ -410,7 +415,11 @@ window.LANGUES = {
       "secrets3d",
       "sentier-foret",
       "univers-cartes",
+      "univers-chemin",
+      "univers-fils",
       "univers-gens",
+      "univers-jeux",
+      "univers-raisons",
       "univers-temps",
       "village"
     ]
