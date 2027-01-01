@@ -2,9 +2,10 @@
 (function () {
 'use strict';
 var C = window.Couleurs, D = window.Defis, G = D.G, JR = window.Joueurs;
+window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'arts');      // the common style: letters, sizes and inks follow the age
 var $ = function (s) { return document.querySelector(s); };
 var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
-var ENCRE = '#2b2140', NEUTRE = [233, 226, 212];
+var ENCRE = '#1d2b4f', NEUTRE = [233, 226, 212];
 var PC = {}; C.ORDRE.forEach(function (k) { PC[k] = C.peinture(function () { var r = {}; r[k] = 1; return r; }()); });
 var LUM = [{ k: 'r', nom: 'rouge', c: [255, 40, 40], x: 0.2, motif: 'pois' }, { k: 'v', nom: 'vert', c: [40, 230, 60], x: 0.5, motif: 'damier' }, { k: 'b', nom: 'bleu', c: [50, 90, 255], x: 0.8, motif: 'vagues' }];
 
@@ -283,7 +284,7 @@ function silhouette(c, x, bas, ech, pied) {
   c.restore();
 }
 function etiquette(ctx, txt, x, y, px) {
-  ctx.font = '800 ' + px + 'px "Baloo 2", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + px + 'px Titre, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   var w = ctx.measureText(txt).width + px * 1.1, h = px * 1.55;
   ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = ENCRE; ctx.lineWidth = Math.max(1.5, px * 0.14);
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
@@ -523,7 +524,7 @@ function majOutils() {
   var ul = $('#puces'); ul.innerHTML = h;
   // pas assez de place pour toutes les gouttes (téléphone, cinq peintures) : des puces serrées, côte à côte
   // (mesurer oblige le navigateur à tout mettre en page sur-le-champ : seulement à partir de trois peintures, avant ça tient toujours)
-  ul.classList.remove('serre'); if (!ul.hidden && ul.children.length > 2 && ul.scrollHeight > ul.clientHeight + 1) ul.classList.add('serre');
+  ul.classList.remove('serre'); if (!ul.hidden && ul.children.length > 1 && ul.scrollHeight > ul.clientHeight + 1) ul.classList.add('serre');
   $('#vider').disabled = !total(etat.recette);
   if (etat.mode === 'libre') { peau(total(etat.recette) ? c : NEUTRE); $('#garder').disabled = !total(etat.recette); }
 }
@@ -676,7 +677,7 @@ var NOMC = ['rouge', 'vert', 'bleu'];
 function nomCode(c) { return C.nom(c) + ' : ' + G.code(c); }
 function blob(c, signe) {      // une tache de couleur ; sans couleur, un petit écran avec un signe
   if (c) return tache().replace('class="obj"', 'class="obj" style="--c:' + C.hex(c) + '"');
-  return '<svg class="obj" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="14" width="84" height="58" rx="9" fill="#2a2244" stroke="' + ENCRE + '" stroke-width="4"/><path d="M50 72v14M30 88h40" stroke="' + ENCRE + '" stroke-width="6" stroke-linecap="round"/><text x="50" y="54" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="32" fill="#fff">' + signe + '</text></svg>';
+  return '<svg class="obj" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="14" width="84" height="58" rx="9" fill="#2a2244" stroke="' + ENCRE + '" stroke-width="4"/><path d="M50 72v14M30 88h40" stroke="' + ENCRE + '" stroke-width="6" stroke-linecap="round"/><text x="50" y="54" text-anchor="middle" font-family="Titre, sans-serif" font-weight="800" font-size="32" fill="#fff">' + signe + '</text></svg>';
 }
 function barres(c) {      // un code dessiné : trois barres, avec les motifs des trois lumières
   return '<span class="barres">' + LUM.map(function (l, i) { return '<span><i>' + l.nom.charAt(0).toUpperCase() + '</i><em><u style="width:' + Math.round(c[i] / 2.55) + '%;background:' + C.hex(l.c) + '"></u></em><b>' + c[i] + '</b></span>'; }).join('') + '</span>';
@@ -694,7 +695,7 @@ function ecranCode() {      // ce que montre le grand écran pendant qu'on tourn
       mot(88, 122, C.nom(a), 19) + mot(200, 122, C.nom(blanc), 19) + mot(312, 122, 'toi', 19);
   } else if (a) h = '<rect x="4" y="4" width="196" height="252" fill="' + C.hex(a) + '"/><rect x="200" y="4" width="196" height="252" fill="' + C.hex(m) + '"/>' + mot(100, 226, d.genre === 'deviner' ? 'le modèle' : 'au départ', 19) + mot(300, 226, 'toi', 19);
   else h = '<rect x="4" y="4" width="392" height="252" fill="' + C.hex(m) + '"/>' + mot(200, 226, 'ton écran', 19);
-  return '<svg class="moniteur" viewBox="0 0 400 260" role="img" aria-label="Ta couleur : ' + C.nom(m) + '" font-family="Baloo 2, system-ui, sans-serif" font-weight="800" fill="' + ENCRE + '"><defs><clipPath id="coin"><rect x="4" y="4" width="392" height="252" rx="18"/></clipPath></defs><g clip-path="url(#coin)">' + h + '</g><rect x="4" y="4" width="392" height="252" rx="18" fill="none" stroke="' + ENCRE + '" stroke-width="7"/></svg>';
+  return '<svg class="moniteur" viewBox="0 0 400 260" role="img" aria-label="Ta couleur : ' + C.nom(m) + '" font-family="Titre, system-ui, sans-serif" font-weight="800" fill="' + ENCRE + '"><defs><clipPath id="coin"><rect x="4" y="4" width="392" height="252" rx="18"/></clipPath></defs><g clip-path="url(#coin)">' + h + '</g><rect x="4" y="4" width="392" height="252" rx="18" fill="none" stroke="' + ENCRE + '" stroke-width="7"/></svg>';
 }
 function majCode() {
   $('#poste').innerHTML = ecranCode(); $('#nomMelange').innerHTML = '<small>' + (etat.defi.genre === 'blanc' ? 'Ton projecteur' : 'Sur ton écran') + '</small><b>' + C.nom(etat.code) + '</b>';
@@ -728,13 +729,13 @@ function cercle(montres) {      // montres : les places découvertes
       (vu ? '' : '<text x="' + pt(i * 30, 103).split(' ')[0] + '" y="' + (+pt(i * 30, 103).split(' ')[1] + 9) + '">?</text>') + '</g>';
   }
   for (i = 0; i < 12; i++) if (montres.indexOf(i) >= 0) { var q = pt(i * 30, 106).split(' '); h += '<g class="nom">' + etage(+q[0], +q[1], G.ROUE[i][0].replace('-', '- ').split(' '), 13) + '</g>'; }
-  return '<svg class="roue" viewBox="0 0 300 300" font-family="Baloo 2, system-ui, sans-serif" font-weight="800" text-anchor="middle" font-size="26" fill="' + ENCRE + '">' + h + '<circle cx="150" cy="150" r="60" fill="#fffaf0" stroke="' + ENCRE + '" stroke-width="3"/><text x="150" y="146" font-size="15">En face</text><text x="150" y="168" font-size="18">du ' + G.ROUE[etat.defi.de][0] + '\u00a0?</text></svg>';
+  return '<svg class="roue" viewBox="0 0 300 300" font-family="Titre, system-ui, sans-serif" font-weight="800" text-anchor="middle" font-size="26" fill="' + ENCRE + '">' + h + '<circle cx="150" cy="150" r="60" fill="#fffaf0" stroke="' + ENCRE + '" stroke-width="3"/><text x="150" y="146" font-size="15">En face</text><text x="150" y="168" font-size="18">du ' + G.ROUE[etat.defi.de][0] + '\u00a0?</text></svg>';
 }
 function gris(v) { return [v, v, v]; }
 function trioDeFonds(nus) {
   var d = etat.defi, h = '';
   for (var i = 0; i < 3; i++) h += '<rect x="' + (4 + i * 131) + '" y="4" width="131" height="172" fill="' + C.hex(gris(nus ? 255 : d.fonds[i])) + '"/><rect x="' + (43 + i * 131) + '" y="' + 40 + '" width="53" height="53" fill="' + C.hex(gris(d.gris[i])) + '"/>' + mot(69.5 + i * 131, 142, 'ABC'.charAt(i), 24);
-  return '<svg class="fonds" viewBox="0 0 401 180" role="img" aria-label="Trois petits carrés gris, A, B et C, sur des fonds différents" font-family="Baloo 2, system-ui, sans-serif" font-weight="800" fill="' + ENCRE + '">' + h + '<rect x="4" y="4" width="393" height="172" fill="none" stroke="' + ENCRE + '" stroke-width="5"/></svg>';
+  return '<svg class="fonds" viewBox="0 0 401 180" role="img" aria-label="Trois petits carrés gris, A, B et C, sur des fonds différents" font-family="Titre, system-ui, sans-serif" font-weight="800" fill="' + ENCRE + '">' + h + '<rect x="4" y="4" width="393" height="172" fill="none" stroke="' + ENCRE + '" stroke-width="5"/></svg>';
 }
 var PAIRES = [[0, 1], [1, 2], [0, 2]];
 function choix(liste, cl, f) {      // une grille de boutons ; f(bouton, valeur) juge
