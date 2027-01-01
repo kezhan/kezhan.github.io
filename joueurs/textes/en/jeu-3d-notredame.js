@@ -483,4 +483,4 @@ Langues.textes('en', 'jeu-3d-notredame', {
   "Le lendemain matin : Le feu est éteint. Les tours et les murs sont debout.": "The next morning: The fire is out. The towers and the walls are standing.",
   "Vers 2022 : Une grue, des échafaudages : on répare.": "Around 2022: A crane, scaffolding: repairs are under way.",
   "8 décembre 2024 : Les portes sont ouvertes à tous, de nouveau.": "8 December 2024: The doors are open to everyone again."
-}, { avec: ['secrets3d', 'rencontres'], pareil: ['OK', 'Pont au Double', 'Pont d’Arcole', 'DES ROUTES', 'DE FRANCE', 'Charlemagne', 'Quasimodo', 'Paris {n} km', 'Paris', 'Lyon', 'Marseille'], ignore: ['<input ', '" aria-label=', 'role="button"', '^actes trois$', '^<svg '], composes: ['Tu as trouvé les dix surprises !$', '^Pousser l', ' : '] });
+}, { avec: ['secrets3d', 'rencontres'], pareil: ["{n} litres", "? litres", 'OK', 'Pont au Double', 'Pont d’Arcole', 'DES ROUTES', 'DE FRANCE', 'Charlemagne', 'Quasimodo', 'Paris {n} km', 'Paris', 'Lyon', 'Marseille'], ignore: ['<input ', '" aria-label=', 'role="button"', '^actes trois$', '^<svg '], composes: ['Tu as trouvé les dix surprises !$', '^Pousser l', ' : '] });
