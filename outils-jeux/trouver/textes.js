@@ -140,7 +140,7 @@ module.exports = {
   'jeu-histoire': ['les grandes périodes de l’histoire', 'Visiter six époques, de la Préhistoire aux trains à vapeur, démasquer l’objet qui n’est pas à sa place et compléter une frise.'],
   'jeu-frise': ['frise chronologique, histoire du monde', 'L’Europe, l’Afrique, l’Asie, les Amériques et l’Océanie sur une seule frise : dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.'],
   'jeu-musee': ['chefs-d’œuvre expliqués aux enfants', 'Soixante œuvres du monde entier, de la grotte Chauvet à Kirikou : livres, tableaux, monuments, musiques, films. Chacune se découvre par un geste.'],
-  'jeu-3d-chateau': ['le Moyen Âge en 3D', 'Visiter un château fort en 3D : baisser le pont-levis, monter au donjon, comprendre à quoi servent les douves et les remparts. Vingt-quatre missions.'],
+  'jeu-3d-chateau': ['le Moyen Âge en 3D', 'Visiter un château fort en 3D : baisser le pont-levis, monter au donjon, comprendre à quoi servent les douves et les remparts. Trente-deux missions.'],
   'jeu-3d-egypte': ['l’Égypte ancienne en 3D', 'Se promener au bord du Nil en 3D, suivre le chantier d’une pyramide, lire les signes du scribe, entrer dans un tombeau peint.'],
   'jeu-calendrier': ['jours, mois et saisons', 'Se repérer dans le temps : matin, midi et soir, les jours de la semaine, les mois, les saisons, puis le calendrier, avec un petit loir.'],
   /* bouger, sortir */

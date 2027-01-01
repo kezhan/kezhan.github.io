@@ -10,6 +10,8 @@ const BASE = `http://localhost:${PORT}/jeu-3d-chateau/index.html`;
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const LEGER = 'test&vite&q=2&pr=.3';
 let rate = 0;
+// PART=1/3 : un essai sur trois seulement, pour les jouer en plusieurs robots à la fois
+const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number), voulu = n => n % PARTS === PART - 1;
 const dit = (ok, quoi, detail = '') => { console.log((ok ? '  ✓ ' : '  ✗ ') + quoi + (detail ? ' — ' + detail : '')); if (!ok) rate++; };
 
 async function ouvre(nav, opts = {}, w = 1024, h = 768) {
@@ -45,36 +47,36 @@ async function tapeSur(page, sel) {
 (async () => {
   const nav = await chromium.launch({ args: ARGS });
 
-  console.log('Sans WebGL');
-  { const { ctx, page, erreurs } = await ouvre(nav);
+  if (voulu(1)) console.log('Sans WebGL');
+  if (voulu(1)) { const { ctx, page, erreurs } = await ouvre(nav);
     await page.goto(BASE + '?sansgl=1'); await page.waitForTimeout(800);
     dit(await page.locator('#sansgl').isVisible(), 'le message s’affiche');
     dit(await page.locator('#sansgl a.gros').getAttribute('href') === '../jeux/', 'le retour aux jeux est proposé');
     dit(!(await page.locator('#charge').isVisible()), 'l’écran de chargement est caché');
     dit(!erreurs.length, 'aucune erreur', erreurs.join(' | ')); await capture(page, 'sansgl'); await ctx.close(); }
 
-  console.log('Sauvegarde abîmée');
-  for (const [valeur, attendu] of [['null', 0], ['[]', 0], ['pas du json', 0], ['{"4":"x"}', 0], ['42', 0], ['{"4":[99,-1,"a",0,0.5]}', 1], ['{"4":{"0":1}}', 0]]) {
+  if (voulu(2)) console.log('Sauvegarde abîmée');
+  if (voulu(2)) for (const [valeur, attendu] of [['null', 0], ['[]', 0], ['pas du json', 0], ['{"4":"x"}', 0], ['42', 0], ['{"4":[99,-1,"a",0,0.5]}', 1], ['{"4":{"0":1}}', 0]]) {
     const { ctx, page, erreurs } = await ouvre(nav);
     await page.addInitScript(v => { if (!sessionStorage.getItem('pose')) { localStorage.setItem('chateau-fort', v); sessionStorage.setItem('pose', '1'); } }, valeur);
     await page.goto(BASE + '?' + LEGER); await pret(page, 'accueil');
     await tapeSur(page, '.age[data-age="4"]'); await pret(page, 'plan');
     const r = await page.evaluate(() => ({ faites: document.querySelectorAll('.mission.faite').length, ouvertes: [...document.querySelectorAll('.mission')].filter(b => !b.disabled).length }));
-    dit(r.faites === attendu && r.ouvertes === attendu + 1 && !erreurs.length, `« ${valeur} » : le plan s’ouvre (${r.faites} réussie(s), ${r.ouvertes} ouverte(s))`, erreurs.join(' | '));
+    dit(r.faites === attendu && r.ouvertes === 9 && !erreurs.length, `« ${valeur} » : le plan s’ouvre (${r.faites} réussie(s), ${r.ouvertes} ouverte(s))`, erreurs.join(' | '));
     if (valeur === 'null') { await tapeSur(page, '.mission.suivante'); await pret(page, 'jeu'); await joueM1(page); const s = await page.evaluate(() => localStorage.getItem('chateau-fort')); dit(s === '{"4":[0]}', 'après une mission, la sauvegarde est réparée', s); }
     await ctx.close();
   }
 
-  console.log('Paquet de cartes absent (../cartes/paquet.js introuvable)');
-  { const { ctx, page, erreurs } = await ouvre(nav);
+  if (voulu(3)) console.log('Paquet de cartes absent (../cartes/paquet.js introuvable)');
+  if (voulu(3)) { const { ctx, page, erreurs } = await ouvre(nav);
     await page.route('**/cartes/paquet.js', r => r.fulfill({ status: 404, body: 'absent' }));
     await page.goto(BASE + '?' + LEGER + '&age=4&m=1'); await pret(page, 'jeu'); await joueM1(page);
     dit(await page.locator('#fin').isVisible() && !(await page.locator('#paquet').isVisible()), 'la mission se termine, sans bouton de paquet');
     dit((await page.evaluate(() => localStorage.getItem('chateau-fort'))) === '{"4":[0]}', 'la progression est gardée');
     const autres = erreurs.filter(e => !/404|paquet\.js|MIME/.test(e)); dit(!autres.length, 'aucune autre erreur que le fichier manquant', autres.join(' | ')); await ctx.close(); }
 
-  console.log('Mouvement réduit');
-  { const { ctx, page, erreurs } = await ouvre(nav, { reducedMotion: 'reduce' });
+  if (voulu(4)) console.log('Mouvement réduit');
+  if (voulu(4)) { const { ctx, page, erreurs } = await ouvre(nav, { reducedMotion: 'reduce' });
     await page.goto(BASE + '?test&q=2&pr=.3&age=4&m=2'); await pret(page, 'jeu');      // vitesse réelle : les animations sont écourtées par le jeu lui-même
     const t0 = Date.now();
     while (Date.now() - t0 < 200000) {      // en rendu logiciel le jeu tourne au ralenti : on laisse le temps
@@ -87,8 +89,8 @@ async function tapeSur(page, sel) {
     dit(true, 'la mission du pont-levis (4 ans) se joue jusqu’au bout', ((Date.now() - t0) / 1000).toFixed(0) + ' s');
     dit(!erreurs.length, 'aucune erreur', erreurs.join(' | ')); await capture(page, 'mouvement-reduit'); await ctx.close(); }
 
-  console.log('Son coupé, puis ni voix ni son');
-  { const { ctx, page, erreurs } = await ouvre(nav);
+  if (voulu(5)) console.log('Son coupé, puis ni voix ni son');
+  if (voulu(5)) { const { ctx, page, erreurs } = await ouvre(nav);
     await page.addInitScript(() => { window.__dits = 0; const s = window.speechSynthesis; if (s) { const v = s.speak.bind(s); s.speak = u => { window.__dits++; v(u); }; } });
     await page.goto(BASE + '?' + LEGER); await pret(page, 'accueil');
     await tapeSur(page, '#son');
@@ -103,8 +105,8 @@ async function tapeSur(page, sel) {
     await page.goto(BASE + '?' + LEGER + '&age=4&m=1'); await pret(page, 'jeu'); await joueM1(page);
     dit(!erreurs.length, 'sans synthèse vocale ni AudioContext : la mission se joue, aucune erreur', erreurs.join(' | ')); await ctx.close(); }
 
-  console.log('Gestes au doigt');
-  { const { ctx, page, erreurs } = await ouvre(nav);
+  if (voulu(6)) console.log('Gestes au doigt');
+  if (voulu(6)) { const { ctx, page, erreurs } = await ouvre(nav);
     const cdp = await ctx.newCDPSession(page);
     const doigts = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id, radiusX: 12, radiusY: 12, force: 1 })) });
     await page.goto(BASE + '?test&q=2&pr=.3&age=4&m=1'); await pret(page, 'jeu'); await calme(page);
@@ -147,8 +149,8 @@ async function tapeSur(page, sel) {
     await page.waitForFunction(k => window.chateauTest.etat().etape > k, s0.etape, { timeout: 90000 }).then(() => dit(true, 'un toucher long et tremblé est compris', duree), () => dit(false, 'un toucher long et tremblé est compris', duree));
     dit(!erreurs.length, 'aucune erreur', erreurs.join(' | ')); await ctx.close(); }
 
-  console.log('Rechargement en pleine mission, retour aux missions en pleine animation');
-  { const { ctx, page, erreurs } = await ouvre(nav);
+  if (voulu(7)) console.log('Rechargement en pleine mission, retour aux missions en pleine animation');
+  if (voulu(7)) { const { ctx, page, erreurs } = await ouvre(nav);
     await page.goto(BASE + '?' + LEGER); await pret(page, 'accueil');
     await tapeSur(page, '.age[data-age="4"]'); await pret(page, 'plan'); await tapeSur(page, '.mission.suivante'); await pret(page, 'jeu'); await joueM1(page);
     await tapeSur(page, '#finSuite'); await page.waitForFunction(() => window.chateauTest.etat().mission === 2 && window.chateauTest.etat().ecran === 'jeu');
@@ -163,9 +165,9 @@ async function tapeSur(page, sel) {
     dit(r.faites === 1 && r.suivante === 1, 'après rechargement : la mission 1 reste réussie, la 2 est à refaire', JSON.stringify(r));
     dit(!erreurs.length, 'aucune erreur', erreurs.join(' | ')); await ctx.close(); }
 
-  console.log('Écran qui tourne en pleine mission, onglet caché');
-  { const { ctx, page, erreurs } = await ouvre(nav, {}, 1180, 820);
-    await page.goto(BASE + '?' + LEGER + '&age=7&m=2'); await pret(page, 'jeu'); await page.locator('#choix .option').first().waitFor();
+  if (voulu(8)) console.log('Écran qui tourne en pleine mission, onglet caché');
+  if (voulu(8)) { const { ctx, page, erreurs } = await ouvre(nav, {}, 1180, 820);
+    await page.goto(BASE + '?' + LEGER + '&age=7&m=4'); await pret(page, 'jeu'); await page.locator('#choix .option').first().waitFor();
     await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(700);
     let hors = await page.evaluate(() => [...document.querySelectorAll('#consigne, .option, #haut a, #haut button, #num')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.top < -1); }).length);
     const c = await page.evaluate(() => { const t = document.getElementById('toile'); return t.width / t.height; });
@@ -184,8 +186,8 @@ async function tapeSur(page, sel) {
     dit(d > b, 'onglet de retour : le rendu reprend', `${d - b} image(s) en 1,5 s`);
     dit(!erreurs.length, 'aucune erreur', erreurs.join(' | ')); await ctx.close(); }
 
-  console.log('Écran de fin : la scène, presque cachée, n’est plus redessinée à chaque image');
-  { const { ctx, page } = await ouvre(nav);
+  if (voulu(9)) console.log('Écran de fin : la scène, presque cachée, n’est plus redessinée à chaque image');
+  if (voulu(9)) { const { ctx, page } = await ouvre(nav);
     await page.goto(BASE + '?' + LEGER + '&age=4&m=1'); await pret(page, 'jeu');
     const compte = () => page.evaluate(() => new Promise(f => { const R = window.chateauTest.M.rendu, a = R.info.render.frame; let n = 0; const t0 = performance.now(); const g = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(g); else f({ rendues: R.info.render.frame - a, images: n }); }; requestAnimationFrame(g); }));
     await calme(page); const jeu = await compte(); await joueM1(page); await page.waitForTimeout(1500); const fin = await compte();

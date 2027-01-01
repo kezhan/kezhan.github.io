@@ -26,11 +26,11 @@ Rien ici n'est chargé par le jeu : ce dossier sert seulement à refaire les mod
 
 Le jeu accepte `?test` (expose `window.chateauTest` : l'état, l'étape en cours, et pour chaque zone, personnage
 ou vieux château un point de l'écran où le doigt l'atteint), `&vite` (animations et caméra accélérées), `&tout`
-(toutes les missions ouvertes), `&age=7&m=3` (aller droit à une mission), `&q=0|1|2` (fixer la qualité : 0 la plus
+(toutes les missions ouvertes), `&age=7&m=3` (marches 4, 6, 7, 8, 9 et 11) (aller droit à une mission), `&q=0|1|2` (fixer la qualité : 0 la plus
 belle), `&pr=.3` (fixer la résolution de la scène) et `&sansgl=1` (le message affiché sans WebGL).
 
     python3 -m http.server 8803                               # à la racine du site
-    node jeu-3d-chateau/outils/essai.js 4 1180 820 captures/  # âge, largeur, hauteur, dossier des captures
+    node jeu-3d-chateau/outils/essai.js 4 1180 820 captures/  # marche, largeur, hauteur, dossier des captures
     node jeu-3d-chateau/outils/essai.js 7 390 844 captures/ lent   # « lent » : vitesse et qualité réelles
     node jeu-3d-chateau/outils/essai-divers.js captures/
 
@@ -49,20 +49,33 @@ ni voix ni son, pincement à deux doigts, toucher long et tremblé, glisser, rec
 
 `avant-apres/` garde quelques captures d'avant et d'après le contrôle qualité.
 
-## La série difficile (`donnees9.js`)
+## Les six marches (`marches.js`)
 
-Huit missions pour la suite : le plan vu du ciel (échelles), le tour et la surface, la corde à treize nœuds, l'échelle d'assaut,
-le chantier en chiffres, tenir un siège, le trébuchet, pourquoi les châteaux changent. Elle s'ouvre par la seconde porte quand le niveau de
-l'enfant (`joueurs.js`) atteint 8,8 ou quand les huit missions de la série 7 sont réussies ; « Plus facile » et « Plus difficile »
-changent de série à tout moment, et `?age=9&m=3` y va tout droit. Une erreur ou une réussite du premier coup fait bouger le niveau de l'enfant,
+L'enfant voit ★ 1 2 3 4 5 ; dans le code et dans l'adresse, ce sont 4, 6, 7, 8, 9 et 11. Tout est ouvert ; le niveau du joueur choisit seulement la marche où l'on commence (`marche0`).
+
+| Marche | Missions |
+|---|---|
+| ★ (rien à lire, aucun nombre) | les huit premières, et « Avant, après » |
+| 1 | compter les chevaliers, la farine, lis et touche, le mur qui monte |
+| 2 | la visite, les gens, le chantier, les flèches |
+| 3 | à quoi ça sert, la vie, la défense, de la motte au château, le repas |
+| 4 | le défi, le plan, le tour et la surface, le siège, pourquoi les châteaux changent |
+| 5 | la corde, l'échelle, le chantier en chiffres, le trébuchet, faut-il relever une ruine |
+
+Les missions ajoutées sont dans `donnees-neuves.js`. Une mission garde sa place d'origine dans la sauvegarde (`cle : [liste, rang]`, listes 4, 6, 7, 9 et 11) et dans le nom de son paquet de cartes : on peut la changer de marche sans effacer ce qui est réussi. Jusqu'à la marche 7, tout ce qui s'écrit se dit, sauf le mot à lire (`mot`). L'étape `libre` demande un avis : ni bonne ni mauvaise réponse, rien n'est compté.
+
+## Les missions de mesure (`donnees9.js`)
+
+Huit missions des marches 4 et 5 : le plan vu du ciel (échelles), le tour et la surface, la corde à treize nœuds, l'échelle d'assaut,
+le chantier en chiffres, tenir un siège, le trébuchet, pourquoi les châteaux changent. Une erreur ou une réussite du premier coup fait bouger le niveau de l'enfant,
 jamais dans une mission déjà réussie.
 
 Le château modélisé est à l'échelle 1 (une unité = un mètre) : 40 m entre les centres des tours, 68 m d'un bord des douves à l'autre, donjon de
 10 m de côté et 25 m de haut, chemin de ronde à 9 m. Les questions se servent de ces mesures, tracées dans la scène.
 
-    node jeu-3d-chateau/verifier.js                                # les 24 missions ; la série difficile est recalculée à part
+    node jeu-3d-chateau/verifier.js                                # les 32 missions ; celles qui ont des nombres sont recalculées à part
     node jeu-3d-chateau/outils/essai.js 9 1024 768 captures/ vite  # la série jouée au doigt, toutes les erreurs comprises
-    node outils-jeux/ages.js jeu-3d-chateau --ensemble=1           # la série ouverte selon l'enfant
+    node outils-jeux/ages.js jeu-3d-chateau --ensemble=1           # la marche ouverte selon l'enfant
 
 | Fait | Source |
 | --- | --- |

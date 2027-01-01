@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="modulepreload" href="lib/three-gltf.min.js">
 <link rel="modulepreload" href="jeu.js">
 <link rel="modulepreload" href="monde.js">
@@ -71,6 +71,7 @@
 
   <section id="plan" hidden>
     <h2 id="planTitre">Les missions</h2>
+    <div id="marches" role="group" aria-label="Les étapes, de la plus facile à la plus difficile"></div>
     <div id="missions"></div>
     <div class="passer"><button type="button" class="palier plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg> Plus facile</button>
       <button type="button" class="palier plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg> Plus difficile</button>
@@ -117,6 +118,6 @@
     }
   })();
 </script>
-<script type="module" src="jeu.js?v=4"></script>
+<script type="module" src="jeu.js?v=5"></script>
 </body>
 </html>
