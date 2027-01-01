@@ -1,7 +1,7 @@
 /* Wenzhou: Jiangxin island in the Ou River, its two pagodas, and the old quay of the city on the south bank, with a ferry between them. Everything of this city is in this file.
  * Facts: outils-jeux/sources.md, « Curiopolis : Wenzhou ». What is drawn by us (the pagodas, placed on footprints that the map leaves without a name) is said there too. */
 export default {
-  nom: 'Wenzhou', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [28.027788, 120.644779], regard: [28.0301, 120.6440],
+  nom: 'Wenzhou', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [28.027788, 120.644779], arrivee: [28.03000, 120.64429], regard: [28.03029, 120.64483],
   dit: 'une île dans le fleuve et un vieux port', hop: 'Hop ! Wenzhou. Ici, bonjour se dit 你好 : « ni hao ».', portail: 'shanghai',
   credit: 'Terrain Tiles',
   drapeau: ['0 0 30 20', '<path fill="#EE1C25" d="M0 0h30v20H0z"/><path fill="#FFFF00" d="M5.00 2.00L5.67 4.07L7.85 4.07L6.09 5.35L6.76 7.43L5.00 6.15L3.24 7.43L3.91 5.35L2.15 4.07L4.33 4.07zM9.14 2.51L9.62 1.97L9.25 1.34L9.91 1.63L10.39 1.08L10.33 1.80L11.00 2.09L10.29 2.25L10.22 2.97L9.85 2.35zM11.01 4.14L11.66 3.82L11.56 3.10L12.07 3.62L12.72 3.30L12.38 3.95L12.88 4.47L12.17 4.34L11.83 4.99L11.73 4.27zM11.04 6.73L11.76 6.70L11.96 6.00L12.21 6.68L12.94 6.66L12.37 7.10L12.62 7.79L12.01 7.38L11.44 7.83L11.64 7.13zM9.22 8.38L9.90 8.63L10.35 8.06L10.32 8.79L11.00 9.05L10.30 9.24L10.26 9.96L9.87 9.36L9.16 9.55L9.62 8.98z"/>'],
