@@ -81,7 +81,8 @@ const TEINTES = [
 export const M = {
   pret: false, rendu: null, scene: null, cam: null, toile: null,
   betes: {}, jeep: null, niveau: 0, ips: 0,
-  theta: 0, lieuIci: 0, enRoute: false, perdu: false, surArrivee: null, surImage: null, surPerte: null, surRetour: null
+  theta: 0, lieuIci: 0, enRoute: false, perdu: false, surArrivee: null, surImage: null, surPerte: null, surRetour: null,
+  releve: null                                            // un relevé vu du ciel (releves.js) : il prend l'appareil et la lumière, et les animaux vivants se cachent
 };
 let soleil, hemi, halo;
 const airs = {};                                         // poussière, insectes, neige, pluie, rais : chacun dans son milieu
@@ -193,7 +194,7 @@ function fabriqueSol() {
   for (const [n, o] of Object.entries({ poussiere: N.air('poussiere'), insectes: N.air('insectes', { base: .3 }), pollen: N.air('pollen'), lucioles: N.air('lucioles', { n: 22 }), neige: N.air('neige'), pluie: N.pluie() })) { airs[n] = o; M.scene.add(o); }
   const al = graine(8), rs = []; for (let i = 0; i < 14; i++) { const p = lieu(1, 6 + al() * 26, (i + al() - 7) * 3.6); rs.push({ x: p.x, y: hauteur(p.x, p.z), z: p.z, l: .7 + al() * 1.5, h: 17 + al() * 6 }); }
   airs.rais = N.rais(rs, { force: .15 }); M.scene.add(airs.rais);
-  const vols = N.oiseaux(9, { R: 46, haut: 24 }); lieu(0, 58, 6, vols.position); groupes[0].add(vols);
+  const vols = N.oiseaux(9, { R: 46, haut: 24 }); lieu(0, 58, 6, vols.position); vols.name = 'vol'; groupes[0].add(vols);
 
   // le halo qui montre un animal quand on aide l'enfant
   halo = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: .9, depthWrite: false, fog: false, toneMapped: false }));
@@ -514,6 +515,7 @@ function calculeAffut() {
   affut.R = R; affut.H = H; affut.tang = Math.tan((bh[0] + bh[1]) / 2); affut.fait = true;
 }
 function cadre(dt, direct) {
+  if (M.releve) { M.releve.cadre(dt); vue.bouge = false; return; }
   const th = M.theta, k = M.lieuIci;
   if (!affut.fait) calculeAffut();
   const F = zone.vb - zone.vh;
@@ -592,6 +594,27 @@ function ambiance() {
   // le soleil suit la jeep : l'ombre couvre la clairière
   surPiste(M.theta, 8, 0, soleil.target.position);
   soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 74);
+  if (M.releve) lumiereReleve(M.releve);
+}
+// Pendant un relevé : pas de brume (on voit de haut), pas d'herbes ni de bêtes vivantes, et au besoin une autre heure.
+function lumiereReleve(R) {
+  M.scene.fog.near = 900; M.scene.fog.far = 1000;
+  for (const a of Object.values(airs)) a.visible = false;
+  for (let m = 0; m < 4; m++) { herbes[m].visible = false; groupes[m].visible = m === R.k; }
+  for (const o of groupes[R.k].children) { if (o.name === 'bloc') o.visible = !R.sansBlocs; if (o.name === 'vol') o.visible = false; }
+  for (const b of liste) b.g.visible = R.garde === b.id;
+  const l = R.lumiere; if (!l) return;
+  if (l.az) { dirSoleil.set(Math.cos(l.az[0]) * Math.cos(l.az[1]), Math.sin(l.az[1]), Math.sin(l.az[0]) * Math.cos(l.az[1])); N.U.nSoleil.value.copy(dirSoleil); soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 74); }
+  if (l.force) { hemi.intensity = l.force[0]; soleil.intensity = l.force[1]; } if (l.teinte) { soleil.color.set(l.teinte); hemi.color.set(l.teinte); }
+}
+/** Ouvre un relevé (voir releves.js), ou le ferme avec null : le paysage redevient comme avant. */
+export function releve(R) {
+  const avant = M.releve; M.releve = R; M.jeep.visible = !R; halo.visible = false;
+  for (const a of Object.values(airs)) a.visible = true;
+  if (avant) for (const o of groupes[avant.k].children) if (/^(bloc|vol)$/.test(o.name)) o.visible = true;
+  if (R) { M.enRoute = false; M.theta = R.k * Math.PI / 2 + ARRET / RT; M.lieuIci = R.k; vue.zoom = null; placeJeep(); }
+  else if (avant) { M.cam.up.set(0, 1, 0); vue.dyMis = 9; vue.saut = true; affut.fait = false; }
+  soleil.shadow.needsUpdate = true;
 }
 
 // ------------------------------------------------------------------ chargement
@@ -741,13 +764,13 @@ function image(t) {
   if (pas > 1 && ++tic % pas) return;
   const dt = Math.min(.05 * pas, (t - dernier) / 1000 || .016); dernier = t; temps += dt;
   avance(dt); placeJeep(); ambiance();
-  for (const b of liste) if (b.g.visible) b.anime(dt, temps, jeep.g.position);
+  for (const b of liste) if (b.g.visible) { b.anime(dt, temps, jeep.g.position); if (M.releve && M.releve.tient) M.releve.tient(b); }
   cadre(dt, false);
   if (halo.visible) {
     const b = M.betes[halo.userData.id]; halo.position.copy(b.g.position); halo.position.y += .12;
     const s = Math.max(1.6, b.rayon * 1.5) * (1 + Math.sin(temps * 5) * .1); halo.scale.set(s, 1, s);
   }
-  N.pas(liste.filter(b => b.g.visible).map(b => ({ x: b.g.position.x, y: b.g.position.y, z: b.g.position.z, r: Math.max(.7, b.long * .5) })));
+  if (!M.releve) N.pas(liste.filter(b => b.g.visible).map(b => ({ x: b.g.position.x, y: b.g.position.y, z: b.g.position.z, r: Math.max(.7, b.long * .5) })));
   N.image(dt, M.cam);
   soleil.shadow.needsUpdate = ++nOmbre % 2 === 0 || M.enRoute || vue.bouge;
   M.rendu.render(M.scene, M.cam);
