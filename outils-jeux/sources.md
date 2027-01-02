@@ -4925,3 +4925,11 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | 8 whole hotels, 616 m, 16 m left, about a fifth ; 86 years ; eight times higher | worked out: 8 × 77 = 616 ; 632 − 616 = 16 ; 16 / 77 = 0,21 ; 2015 − 1929 = 86 |
 | Five hotels and a bit for Jin Mao | counted in the game: its roof stands at 396 m there (385 = 5 × 77) ; with the real « a little over 420 m » of the table above it is five too ; the text gives no number |
 | The copies, the bar, the number | invented for the game |
+
+## Open city: an evening at the theatre or the cinema (`jeu-ville/soiree.js`, `salle-spectacle.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (paragraphs of the pages):
+  - Somebody gives the signal to the crew and sometimes to the actors during a performance: « The DSM prompts actors and will usually cue technical crew members and sometimes cast », `https://en.wikipedia.org/wiki/Stage_management`. The game only says « somebody does this job in the shadows ».
+  - The noises of a film are made afterwards: « Foley sounds are added to the film in post-production after the film has been shot », `https://en.wikipedia.org/wiki/Foley_(filmmaking)`.
+  - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
+- **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
+- **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
