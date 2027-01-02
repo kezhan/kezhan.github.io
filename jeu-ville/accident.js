@@ -1,6 +1,6 @@
 /* Bumped by a car because one did not look: no blood, no fright. Protect, call, help ; the ambulance, and the ride inside it (ambulance.js) ; the hospital ; a plaster one draws on (platre.js) and six weeks, speeded up ; then who pays, and what an insurance is.
  * accident(o) → { tomber(), soigner(), assurance(), platre: seconds left, temps(dt) } ; o: { $, M, carte, bouton, fermer, garder, Son, niveau, age, gagner, dire, tr, ville(), assis(oui), hopital(f): shows the room then f(), habiller } */
-import { dessin } from './icones.js?v=2'; import { cote } from './cote.js?v=1'; import { trajet } from './ambulance.js?v=1'; import { dessiner, apercu } from './platre.js?v=1';
+import { dessin } from './icones.js?v=4'; import { cote } from './cote.js?v=1'; import { trajet } from './ambulance.js?v=1'; import { dessiner, apercu } from './platre.js?v=1';
 const { random, max, min, ceil } = Math;
 export const DUREE = 90, SEMAINES = 6;      // seconds here, weeks in life
 export function accident(o) {
