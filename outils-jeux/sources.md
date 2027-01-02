@@ -4993,3 +4993,53 @@ No page could be opened from here: only the summaries a web search gave back wer
 | Wet clothes keep no air, and water carries heat away faster than air ; the raincoat goes on top ; a thin raincoat stops water, not cold | the search summaries (a health page: wet clothing greatly increases heat loss ; water draws heat faster than air) |
 | In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
 | The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
+
+## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
+
+| What the game says | Where it comes from |
+|---|---|
+| Apples: August to April | « Pomme » is in the lists of August, September, October, November, December, January, February, March, April ; not in May, June, July |
+| Pears: August to March | « Poire » in August to March ; not in April to July |
+| Clementines: November to February | « Clémentine » in November, December, January, February only |
+| Oranges: January to March | « Orange » in January, February, March only |
+| Strawberries: May to July | « Fraise » in May, June, July (« Fraise des bois », another line of the calendar, runs later and is not used) |
+| Cherries: June and July | « Cerise » in June and July only |
+| Peaches: June to September | « Pêche » in June, July, August, September (« Pêche de vigne », another line, is not used) |
+| Plums: July to September | « Prune » in July, August, September |
+| The month shown | the month of the day one plays ; the seasons are said to be those of France, whatever the city of the game |
+- **Invented, and the last card says so**: the stall, the two sellers, every price, the weight of a handful (about 250 g), the fruit « from far away » on the stall. That a fruit out of season costs more here is the game's own price, not a fact read.
+- Worked out: the price of a kilo from a price for 2 kg, 400 g, 250 g or 100 g ; the price from the weight counted by 100 g ; the change, from the price up to the note.
+
+## Open city: the library (`jeu-ville/pret.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Library_classification`. The French page tried first, `fr.wikipedia.org/wiki/Cote_(bibliothéconomie)`, does not exist (404).
+
+| What the game says | Where it comes from |
+|---|---|
+| The shelf mark is the address of the book | « a call number (essentially a book's address) based on the classification system in use at the particular library will be assigned to the work » |
+| A book has only one place | « each work can only be placed in one class. This is due to shelving purposes: A book can have only one physical place » |
+| A number for the subject, then letters | « Firstly, the subject or topic of the material is ascertained » ; « Most classification systems like the Dewey Decimal Classification (DDC) and Library of Congress Classification also add a cutter number to each work which adds a code for the main entry (primary access point) of the work (e.g. author) ». The game's three letters stand for that code ; it does not say whose letters they are |
+- **Invented, and the card says so**: the nine books and their titles, every shelf mark, the three bays and their names (the numbers are not those of any real classification), the coloured dots of the small ones, the length of the loan (one week, three weeks, 30 days), the reader's card and its number.
+- Worked out: the order of the marks (by number, then by letters ; numbers with a point digit after digit) ; the day of return from the real day one plays (7, 21 or 30 days later) ; the days early or late.
+
+## Open city: the post office (`jeu-ville/courrier.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: `https://www.laposte.fr/conseils-pratiques/bien-rediger-l-adresse-d-une-lettre-ou-d-un-colis` (the page « Bien rédiger l'adresse d'une lettre ou d'un colis »). The help page tried first (`aide.laposte.fr/contenu/comment-rediger-l-adresse-sur-mon-courrier`) only gave the home of the help: nothing taken from it.
+
+| What the game says | Where it comes from |
+|---|---|
+| The address goes from the name to the town | « Des informations ordonnées du nom à la commune du destinataire » |
+| One's own address goes on the back: a lost letter can come home | « En cas de problème de distribution, votre courrier ne sera jamais perdu si vous pensez à inscrire votre adresse d'expéditeur au dos de l'enveloppe. » |
+| The stamp goes top right, above the address | « l'affranchissement doit désormais figurer sur une seule ligne (en haut à droite au-dessus de l'adresse du destinataire) » |
+| The town's line in capitals | « Les 3 dernières lignes en majuscules » (the game only writes the town so: the street keeps its small letters, to be read by a child ; it is a simplification) |
+- **Invented, and the last card says so**: Mei, her address and the town's code, the weights of a sheet, a photo and an envelope, the three prices and their limits (20 g, 100 g, 250 g: no real tariff is quoted), the hour of the collection (16 h), the answer that comes another day.
+- Worked out: the weight from what was slipped in, the price from the table, today or tomorrow from the city's hour.
+
+## Open city: the station and its train (`jeu-ville/quai.js`, ticket GR44, 2 January 2027)
+- **Read, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Passenger_information_system`. Three French pages tried first do not exist (404): `fr.wikipedia.org/wiki/Tableau_d'affichage_(transport)`, `Repère_de_quai`, `Composition_des_trains`.
+
+| What the game says | Where it comes from |
+|---|---|
+| In a real station a large board shows the trains that leave, and sometimes all their stops | « concourses and ticket offices have large screen displays that show all of the services available at the station for the next hour or more and, at major stations, the full route of the service » |
+| … and their delays | « It shows current train times compared to the published timetable, as well as known delays and expected arrival and departure times of the trains. » |
+- **Not sourced, so not claimed about the real world**: that the platform is on the board and not on the ticket, that a sign tells where each coach stops, that odd and even seats face each other across the aisle. They are rules of this game's station only ; the ticket's small line speaks of this ticket and this board.
+- **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
