@@ -5,15 +5,18 @@
  * o: { place({ x, z, r }) keeps a place free of parked cars, THREE, scene(), S(), pos, tete: { get(), set(lacet, tangage) }, autos(), rues(), cote(), niveau(), dire, carte, fermer, son, barre(text, seconds), gagner, su, arret() }
  * The first kind is « traverser »: really cross a street, where the cars come from the side one has to look at.
  *   m: { sorte: 'traverser', qui, nom, fait, chez: [lat, lon] where the one who asks stands (far pavement), ou: [lat, lon] the middle of the street, at the island,
- *        de: [lat, lon] a point of the pavement one starts from, droit: metres along the street to the place without an island (level 2), cloche: seconds before the bell (level 2), textes }
+ *        de: [lat, lon] a point of the pavement one starts from, droit: metres along the street to the place without an island (level 2), textes }
+ * Before the step one has looked where the cars come from AND the other way (« regards »): the rule one takes home is « look where they come from, and both ways », not « right first ».
+ * At 11 nothing presses: the one who waits holds a watch, one bets which way is quicker (straight across, or by the island), tries one, then the other on the way back if one likes, and the real times are compared.
  * The cars are the city's own (monde.js): the mission only sends them along the street. Nobody is ever hit: the foot stops before the lane, and the engine holds the child. */
 const { sin, cos, abs, min, max, hypot, atan2, PI, random } = Math;
 // the words every crossing shares ; a city's own words (who asks, what is carried) are in its file and come over these
 const MOTS = {
   yeuxDroite: 'Tes yeux d’abord ! Tourne la tête à droite : les voitures viennent de là.', yeuxGauche: 'Tes yeux d’abord ! Tourne la tête à gauche : les voitures viennent de là.',
-  tutDroite: 'Tûût ! Elle arrivait de ta droite. Regarde d’abord de ce côté.', tutGauche: 'Tûût ! Elle arrivait de ta gauche. Regarde d’abord de ce côté.',
+  tutDroite: 'Tûût ! Elle arrivait de ta droite. Regarde d’où viennent les voitures.', tutGauche: 'Tûût ! Elle arrivait de ta gauche. Regarde d’où viennent les voitures.',
   encoreDroite: 'Tûût ! Il en venait encore une, à droite. Attends que la rue soit vide.', encoreGauche: 'Tûût ! Il en venait encore une, à gauche. Attends que la rue soit vide.',
-  parIle: 'Par les pas dorés ! C’est là que l’on traverse.', vasY: 'Plus personne : la rue est vide. Vas-y !'
+  parIle: 'Par les pas dorés ! C’est là que l’on traverse.', vasY: 'Plus personne : la rue est vide. Vas-y !',
+  autreCote: 'Et de l’autre côté ? Regarde des deux côtés avant d’avancer.'
 };
 const VITE = 1.8, AMONT = 70, LIBRE = 50, LIBRE2 = 64, VOIT = .7;      // walking speed (m/s) ; where the cars are sent from, how far a lane must be empty (one half, the whole street), how wide the head must turn (rad from the street's own line)
 
@@ -58,14 +61,14 @@ export function faire(o) {
     const cote = d => { const cap = atan2(ile.tg[0] * d, ile.tg[1] * d); return (-cos(cap) * larg * k) * ile.n[0] + (sin(cap) * larg * k) * ile.n[1]; }, dN = cote(1) > 0 ? 1 : -1, am = d => [-ile.tg[0] * d, -ile.tg[1] * d];
     G = { R, dN, ile, droit, am, chez, sources: [source(R, m.s, -1), source(R, m.s, 1)], h: S.haut(c[0], c[1]) };
     // the places where one waits. vers: where one walks next ; voies: the lanes one is about to cross, each with the side its cars come from
-    const L = (x, vers, voies, s, sur) => ({ x, vers, voies: voies.map(d => ({ d, am: am(d) })), s, sur: !!sur });
-    G.aller = [L(ile.a, ile.c, [dN], ile.s), L(ile.c, ile.b, [-dN], ile.s, true)]; G.retour = [L(ile.b, ile.c, [-dN], ile.s), L(ile.c, ile.a, [dN], ile.s, true)]; G.direct = [L(droit.a, droit.b, [dN, -dN], droit.s)];
+    const L = (x, vers, voies, s, sur) => ({ x, vers, voies: voies.map(d => ({ d, am: am(d) })), regards: voies.length > 1 ? voies.map(am) : [am(voies[0]), am(-voies[0])], s, sur: !!sur });      /* regards: where one must have looked before the step: each lane's side, and the other way when there is one lane only */
+    G.aller = [L(ile.a, ile.c, [dN], ile.s), L(ile.c, ile.b, [-dN], ile.s, true)]; G.retour = [L(ile.b, ile.c, [-dN], ile.s), L(ile.c, ile.a, [dN], ile.s, true)]; G.direct = [L(droit.a, droit.b, [dN, -dN], droit.s)]; G.directRetour = [L(droit.b, droit.a, [-dN, dN], droit.s)];
     const y = G.h; // the island: a pale slab and two posts
     { const w = 1.6, l = 5.2, b = new T.Mesh(new T.BoxGeometry(l, .16, w), new T.MeshLambertMaterial({ color: '#d9d4c7' })); b.position.set(ile.c[0], y + .08, ile.c[1]); b.rotation.y = -atan2(ile.tg[1], ile.tg[0]); g.add(b);
       for (const u of [-1, 1]) { const po = new T.Mesh(new T.CylinderGeometry(.15, .18, .44, 10), new T.MeshLambertMaterial({ color: '#f7f5ee' })), ha = new T.Mesh(new T.SphereGeometry(.18, 10, 8), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#8a6200' })); po.position.set(ile.c[0] + ile.tg[0] * u * 2.3, y + .38, ile.c[1] + ile.tg[1] * u * 2.3); ha.position.copy(po.position); ha.position.y += .29;      /* low posts: from the island one looks along the street, over them */ g.add(po, ha); } }
     const face = q => atan2(-(q.vers[1] - q.x[1]), q.vers[0] - q.x[0]) - PI / 2;      // the picture's top away from whoever stands there
     const marque = (q, haut = 0) => sol(pasDessin, 1.15, 1.15, q.x[0], q.x[1], S.haut(q.x[0], q.x[1]) + haut + .04, face(q));
-    G.marques = [marque(G.aller[0]), marque(G.aller[1], .16), marque(G.retour[0]), marque(G.direct[0])];
+    G.marques = [marque(G.aller[0]), marque(G.aller[1], .16), marque(G.retour[0]), marque(G.direct[0]), marque(G.directRetour[0])];
     // at 5: two eyes and an arrow on the road, in front of each place, towards the side the cars come from
     const fleche = (q, haut = 0) => { const a = q.voies[0].am, u = [q.vers[0] - q.x[0], q.vers[1] - q.x[1]], d = hypot(u[0], u[1]) || 1, x = q.x[0] + u[0] / d * (q.sur ? 3.3 : 4.1), z = q.x[1] + u[1] / d * (q.sur ? 3.3 : 4.1); return sol(yeuxDessin, 3.3, 1.5, x, z, S.haut(x, z) + haut + .05, atan2(-a[1], a[0])); };
     G.fleches = [fleche(G.aller[0]), fleche(G.aller[1]), fleche(G.retour[0]), fleche(G.retour[1])];
@@ -75,49 +78,61 @@ export function faire(o) {
     return { nom: M.qui, x: chez[0], z: chez[1], sorte: 'faire' }; }
   const depart = () => niv() === 2 ? G.direct[0] : G.aller[0];
   function montrer() { if (!G) return; const n = niv(), su = o.su(M.fait), d = depart(), retour = e && e.retour, porte = e && e.porte; G.pomme.visible = !porte && !su && !retour; G.pomme.position.set(d.x[0] + G.ile.tg[0] * .75, o.S().haut(d.x[0], d.x[1]), d.x[1] + G.ile.tg[1] * .75);
-    const ou = retour ? G.ile.a : d.x; G.etoile.visible = !su && (!porte || retour); G.etoile.position.set(ou[0], o.S().haut(ou[0], ou[1]) + 2.6, ou[1]);
-    G.fleches.forEach((f, i) => { f.visible = n === 0 && !su && i < 2; }); G.marques[2].visible = n === 1; G.marques[3].visible = n === 2; }
+    const ou = retour ? e.retourL[0].x : d.x; G.etoile.visible = !su && (!porte || retour); G.etoile.position.set(ou[0], o.S().haut(ou[0], ou[1]) + 2.6, ou[1]);
+    G.fleches.forEach((f, i) => { f.visible = n === 0 && !su && i < 2; }); G.marques[2].visible = n >= 1; G.marques[3].visible = G.marques[4].visible = n === 2; }
 
   // ---- the crossing itself. e: { ph: 'regarde' | 'marche' | 'oups' | 'porte', l the list of places, i, vu: [seconds left for each lane], fixe, … }
   const lieu = () => e.l[e.i];
-  function prendre(l, i) { const q = l[i]; if (o.place) o.place(G.place); e = { ...(e || {}), ditVide: false, aide: false, ph: 'regarde', l, i, vu: q.voies.map(() => 0), fixe: q.voies.map(() => 0), pret: false, depuis: 0 }; o.arret(); o.pos.x = q.x[0]; o.pos.z = q.x[1]; o.tete.set(atan2(q.vers[0] - q.x[0], -(q.vers[1] - q.x[1])), -.13); }
-  function commencer() { const n = niv(), l = n === 2 ? G.direct : G.aller; e = { porte: true, fautes: 0, bateau: 1, cloche: n === 2 ? M.cloche || 70 : 0, prochains: [2, 5], pasVu: 0 }; prendre(l, 0); o.son('juste'); dit(n === 2 ? 'prise2' : 'prise', 8000); montrer(); barre(); }
-  const barre = () => { if (!e) return o.barre('', null); o.barre(M.textes[e.retour ? 'barreRetour' : 'barre'], e.cloche ? max(0, e.cloche) : null); };
+  function prendre(l, i) { const q = l[i]; if (o.place) o.place(G.place); e = { ...(e || {}), ditVide: false, ditAutre: false, aide: false, ph: 'regarde', l, i, vu: q.regards.map(() => 0), fixe: q.regards.map(() => 0), pret: false, depuis: 0 }; if (i === 0 && niv() === 2) { e.montre = 0; e.chemin = l === G.direct || l === G.directRetour ? 'droit' : 'ile'; }      /* at 11 the watch starts at the kerb of the way one takes */ o.arret(); o.pos.x = q.x[0]; o.pos.z = q.x[1]; o.tete.set(atan2(q.vers[0] - q.x[0], -(q.vers[1] - q.x[1])), -.13); }
+  function commencer() { const n = niv(); e = { porte: true, fautes: 0, montre: null, temps: {}, pari: null, retourL: G.retour }; o.son('juste');
+    if (n === 2) { e.ph = 'pari'; o.arret(); montrer(); barre(); const X = M.textes, parie = p => () => { o.fermer(); if (e && e.ph === 'pari') { e.pari = p; prendre(G.direct, 0); dit('prise2', 8000); montrer(); barre(); } }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.pariIle, parie('ile')], [X.pariDroit, parie('droit')]] }); return; }      /* at 11: a bet first, then the watch */
+    prendre(G.aller, 0); dit(n === 0 ? 'prise0' : 'prise', 8000); montrer(); barre(); }
+  const barre = () => { if (!e) return o.barre('', null); o.barre(M.textes[e.retour ? 'barreRetour' : 'barre'], e.montre === null || e.montre === undefined ? null : max(1, e.montre)); };
   const regardeVers = am => { const l = o.tete.get(), v = [sin(l), -cos(l)]; return Math.acos(max(-1, min(1, v[0] * am[0] + v[1] * am[1]))) < VOIT; };
   const cote = (q, am) => { const f = [q.vers[0] - q.x[0], q.vers[1] - q.x[1]]; return -f[1] * am[0] + f[0] * am[1] > 0 ? 'droite' : 'gauche'; };      // seen by whoever faces the other pavement
   function clair(q, j) { const v = q.voies[j], u = avant(G.R, q.s, v.d); return u > (q.voies.length > 1 ? (j ? LIBRE2 : LIBRE) : LIBRE); }
-  function va() { if (!e || e.ph !== 'regarde') return; const q = lieu(), vus = e.vu.map(v => v > 0), clairs = q.voies.map((v, j) => clair(q, j)), j = clairs.indexOf(false);
+  function va() { if (!e || e.ph !== 'regarde') return; const q = lieu(), vus = e.vu.map(v => v > 0), clairs = q.voies.map((v, j) => clair(q, j)), j = clairs.indexOf(false), nv = q.voies.length;
     if (j < 0 && vus.every(Boolean)) { e.ph = 'marche'; e.pas = 0; o.son('pas'); return; }
-    e.fautes++; const k = j < 0 ? vus.indexOf(false) : j, c = cote(q, q.voies[k].am);
-    if (j < 0) { o.son('non'); dit(c === 'droite' ? 'yeuxDroite' : 'yeuxGauche', 5000); return; }      /* the street is empty, but the eyes did not look: the feet stay */
+    e.fautes++; const k = j < 0 ? vus.indexOf(false) : j, c = cote(q, q.regards[k]);
+    if (j < 0) { o.son('non'); dit(k >= nv ? 'autreCote' : c === 'droite' ? 'yeuxDroite' : 'yeuxGauche', 5000); return; }      /* the street is empty, but the eyes did not look, or looked one way only: the feet stay */
     e.ph = 'oups'; e.t = 0; e.voie = q.voies[k].d; e.klaxon = false; e.mot = (vus[k] ? 'encore' : 'tut') + (c === 'droite' ? 'Droite' : 'Gauche'); }
-  function livrer() { const n = niv(); o.son('fete'); if (D && D.p && D.p.geste) D.p.geste('Cheering'); e.porte = false;
-    if (n === 1 && !e.retour) { e.retour = true; e.ph = 'libre'; montrer(); barre(); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes.merciRetour, suite: [[M.textes.ouiRetour, o.fermer]] }); return; }
+  const secondes = t => ' ' + max(1, round(t)) + ' s. ';
+  function livrer() { const n = niv(), X = M.textes; o.son('fete'); if (D && D.p && D.p.geste) D.p.geste('Cheering'); e.porte = false;
+    if (n === 1 && !e.retour) { e.retour = true; e.retourL = G.retour; e.ph = 'libre'; montrer(); barre(); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merciRetour, suite: [[X.ouiRetour, o.fermer]] }); return; }
+    if (n === 2 && !e.retour) { const c = e.chemin; e.retour = true; e.retourL = c === 'droit' ? G.retour : G.directRetour; e.ph = 'libre'; montrer(); barre();      /* the watch is read ; the other way is offered for the way back, and may be refused */
+      o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci2 + ' ' + X[c === 'droit' ? 'tDroit' : 'tIle'] + secondes(e.temps[c]) + X.proposer, suite: [[X.autreChemin, o.fermer], [X.assez, () => { o.fermer(); if (e) finir(); }]] }); return; }
     finir(); }
-  function finir() { const n = niv(), b = e.bateau, f = e.fautes; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[n === 2 ? (b > 1 ? 'fin2tard' : 'fin2') : n === 1 ? 'fin1' : 'fin0'], suite: [['Continuer', o.fermer]] }); G.fautes = f; G.bateau = b; }
+  function finir() { const n = niv(), X = M.textes, T2 = e.temps, f = e.fautes, pari = e.pari; let texte = X[n === 1 ? 'fin1' : 'fin0'];
+    if (n === 2) { const deux = T2.droit !== undefined && T2.ile !== undefined, gagne = deux ? (T2.ile <= T2.droit ? 'ile' : 'droit') : null;
+      texte = (e.retour && deux ? X.signe + ' ' : '') + (T2.droit !== undefined ? X.tDroit + secondes(T2.droit) : '') + (T2.ile !== undefined ? X.tIle + secondes(T2.ile) : '') + (deux ? X[gagne === 'ile' ? 'fin2ile' : 'fin2droit'] + (pari === gagne ? ' ' + X.pariJuste : pari && gagne === 'ile' ? ' ' + X.pariFaux : '') : X.fin2un); }
+    texte += ' ' + X[n === 0 ? 'chezToi0' : 'chezToi']; G.fautes = f; G.temps = { ...T2 }; G.pari = pari; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
 
   function tempsTraverser(dt, occupe) { const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5; tenirLaRoute();
     const d0 = depart(), loin = hypot(p.x - G.ile.c[0], p.z - G.ile.c[1]); if (loin > 120) { if (e && e.ph !== 'libre') { e = null; o.barre('', null); montrer(); } return; }
     // the traffic of the street. As long as nobody has looked towards a lane, its cars keep coming ; looked at, the last ones pass and the lane empties. At 11 the cars come by the clock, whoever looks.
+    // at 11, one clock of 48 s for both lanes: one lane is empty eight seconds in every sixteen, the other is empty when the first is not, and both are empty together only once in the 48, for eight seconds: by the island two short waits, straight across one rare one (a car sent is at the crossing 8 s later, and a lane counts as taken from 7.5 s before it to its passing). Whoever looks or not.
+    if ((!su || e) && n === 2) { const avantH = G.h2 === undefined ? -1 : G.h2; G.h2 = (avantH < 0 ? 0 : avantH + dt); const HEURES = [[0, 16, 32], [7.5, 9, 23.5, 25]]; for (const j of [0, 1]) for (const h of HEURES[j]) { const k0 = Math.floor((avantH - h) / 48), k1 = Math.floor((G.h2 - h) / 48); if (k1 > k0 || avantH < 0 && h === 0) envoyer(G.R, G.ile.s, j ? 1 : -1); } }
     if (!su || e) for (const j of [0, 1]) { const d = j ? 1 : -1; let veut = 'peu'; if (n === 2) veut = 'horloge'; else if (e && e.ph === 'regarde') { const k = lieu().voies.findIndex(v => v.d === d); if (k >= 0) veut = e.vu[k] > 0 ? 'rien' : 'flot'; } else if (e && (e.ph === 'marche' || e.ph === 'oups')) veut = 'rien'; else if (!e && hypot(p.x - d0.x[0], p.z - d0.x[1]) < 28 && d === d0.voies[0].d) veut = 'flot';
       G.tic = G.tic || [1, 3]; G.tic[j] -= dt; if (G.tic[j] > 0 || veut === 'rien') { if (veut === 'rien') G.tic[j] = max(G.tic[j], .6); continue; }
-      if (n === 2) { G.rang = G.rang || [0, 0]; const per = j ? [3.2, 3.2, 12.5] : [3.4, 11.5]; if (envoyer(G.R, G.ile.s, d)) { G.tic[j] = per[G.rang[j] % per.length]; G.rang[j]++; } else G.tic[j] = 1; continue; }
+      if (n === 2) continue;
       if (envoyer(G.R, G.ile.s, d)) G.tic[j] = veut === 'flot' ? 4.1 : 8 + random() * 6; else G.tic[j] = 1; }
     if (occupe) return;
     if (!e) { if (!su && hypot(p.x - d0.x[0], p.z - d0.x[1]) < 1.6) commencer(); return; }
-    if (e.cloche) { e.cloche -= dt; if (e.cloche <= 0) { e.cloche = M.cloche || 70; e.bateau++; o.son('non'); dit('cloche', 6000); } barre(); }
+    if (e.ph === 'pari') { prendre(G.direct, 0); dit('prise2', 8000); montrer(); barre(); return; }      /* the card of the bet was closed without a bet: one goes on, with no bet */
+    if (e.montre !== null && e.montre !== undefined && e.ph !== 'libre') { e.montre += dt; barre(); }
     if (e.ph === 'libre') {      // free feet: towards the one who waits, back to the gold steps one has left, or (at 8) to the gold steps of the way back
       const sur = q => hypot(p.x - q.x[0], p.z - q.x[1]) < 1.6;
-      if (e.retour) { if (sur(G.retour[0])) { prendre(G.retour, 0); dit('retour', 6500); } return; }
+      if (e.retour) { if (sur(e.retourL[0])) { prendre(e.retourL, 0); dit('retour', 6500); barre(); } return; }
       if (e.traverse) { if (hypot(p.x - G.chez[0], p.z - G.chez[1]) < 3.1) livrer(); return; }
-      if (sur(G.aller[0])) prendre(G.aller, 0); else if (n === 2 && sur(G.direct[0])) prendre(G.direct, 0);
+      if (sur(G.aller[0])) { prendre(G.aller, 0); barre(); } else if (n === 2 && sur(G.direct[0])) { prendre(G.direct, 0); barre(); }
       return; }
     const q = lieu();
-    if (e.ph === 'regarde') { p.x = q.x[0]; p.z = q.x[1]; e.depuis += dt; q.voies.forEach((v, j) => { if (regardeVers(v.am)) { e.fixe[j] += dt; if (e.fixe[j] > .35) e.vu[j] = n === 0 ? 6 : 4; } else { e.fixe[j] = 0; e.vu[j] = max(0, e.vu[j] - dt); } });
+    if (e.ph === 'regarde') { p.x = q.x[0]; p.z = q.x[1]; e.depuis += dt; q.regards.forEach((am, j) => { if (regardeVers(am)) { e.fixe[j] += dt; if (e.fixe[j] > .35) e.vu[j] = n === 0 ? 8 : 6; } else { e.fixe[j] = 0; e.vu[j] = max(0, e.vu[j] - dt); } });
+      if (n === 0 && !e.ditAutre && !e.vu.every(v => v > 0) && q.voies.every((v, j) => e.vu[j] > 0 && clair(q, j))) { e.autre = (e.autre || 0) + dt; if (e.autre > 2.2) { e.ditAutre = true; dit('autreCote', 4500); } } else e.autre = 0;      /* at 5: the cars' side is looked at and empty, the other way not yet: a voice asks for it, once */
       if (n === 0 && !e.ditVide && e.vu.every(v => v > 0) && q.voies.every((v, j) => clair(q, j))) { e.vide = (e.vide || 0) + dt; if (e.vide > 2.5) { e.ditVide = true; dit('vasY', 4500); } } else e.vide = 0;      /* at 5: the street is empty and one still waits: a voice says so, once */
       if (e.depuis > 9 && !e.aide && e.vu.every(v => v <= 0)) { e.aide = true; dit(cote(q, q.voies[0].am) === 'droite' ? 'yeuxDroite' : 'yeuxGauche', 5500); } return; }
     if (e.ph === 'marche') { const dx = q.vers[0] - p.x, dz = q.vers[1] - p.z, d = hypot(dx, dz), a = VITE * dt; e.pas += dt; if (e.pas > .45) { e.pas = 0; o.son('pas'); }
-      if (d <= a) { p.x = q.vers[0]; p.z = q.vers[1]; if (e.i + 1 < e.l.length) { prendre(e.l, e.i + 1); if (!e.ditIle) { e.ditIle = true; dit(e.retour ? 'ileRetour' : 'ile', 6500); } } else if (e.retour) finir(); else { e.ph = 'libre'; e.traverse = true; o.tete.set(atan2(G.chez[0] - p.x, -(G.chez[1] - p.z)), -.05); dit('arrive', 5000); } }
+      if (d <= a) { p.x = q.vers[0]; p.z = q.vers[1]; if (e.i + 1 < e.l.length) { prendre(e.l, e.i + 1); if (!e.ditIle) { e.ditIle = true; dit(e.retour ? 'ileRetour' : 'ile', 6500); } } else { if (e.montre !== null && e.montre !== undefined) { e.temps[e.chemin] = e.montre; e.montre = null; } if (e.retour) finir(); else { e.ph = 'libre'; e.traverse = true; barre(); o.tete.set(atan2(G.chez[0] - p.x, -(G.chez[1] - p.z)), -.05); dit('arrive', 5000); } } }
       else { p.x += dx / d * a; p.z += dz / d * a; } return; }
     if (e.ph === 'oups') { e.t += dt; const u = [q.vers[0] - q.x[0], q.vers[1] - q.x[1]], L = hypot(u[0], u[1]) || 1, k = e.t < .45 ? e.t / .45 : e.t < 1.5 ? 1 : max(0, 1 - (e.t - 1.5) / .4), av = q.sur ? .45 : 1.25; p.x = q.x[0] + u[0] / L * av * k; p.z = q.x[1] + u[1] / L * av * k;
       if (!e.klaxon && e.t > .3) { e.klaxon = true; o.son('klaxon'); dit(e.mot, 6500); }
@@ -130,14 +145,14 @@ export function faire(o) {
     get actif() { return !!e; }, get tient() { return !!e && e.ph !== 'libre'; },
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...MOTS, ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M || M.sorte !== 'traverser') { M = null; return null; } g = new T.Group(); o.scene().add(g); const d = ouvrirTraverser(metres); if (!d) { g.removeFromParent(); M = g = null; return null; } montrer(); return D = d; },
     qui(d) { D = d; },      // the one who asks, once he stands in the street (his model comes later: d.p)
-    parler() { if (!M) return; if (e && e.porte && e.traverse) return livrer(); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : e && e.retour ? 'merciRetour' : e && e.porte ? 'parIle' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    parler() { if (!M) return; if (e && e.porte && e.traverse) return livrer(); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : e && e.retour ? (niv() === 2 ? 'retour2' : 'merciRetour') : e && e.porte ? 'parIle' : 'demande'], suite: [['Continuer', o.fermer]] }); },
     temps(dt, occupe) { if (M && G) { const a = e && e.ph, n = niv(); if (G.n !== n) { G.n = n; if (e) { e = null; o.barre('', null); } montrer(); } tempsTraverser(dt, occupe); if ((e && e.ph) !== a) montrer(); } },
-    manche(az) { if (!e) return; const haut = az > .55, bas = az < -.55; if (haut && !e.pret) va(); e.pret = haut; if (bas && e.ph === 'regarde' && !lieu().sur && e.depuis > .6) { const q = lieu(), u = [q.vers[0] - q.x[0], q.vers[1] - q.x[1]], L = hypot(u[0], u[1]) || 1; o.pos.x = q.x[0] - u[0] / L * 2.4; o.pos.z = q.x[1] - u[1] / L * 2.4; e.ph = 'libre'; } },
+    manche(az) { if (!e) return; const haut = az > .55, bas = az < -.55; if (haut && !e.pret) va(); e.pret = haut; if (bas && e.ph === 'regarde' && !lieu().sur && e.depuis > .6) { const q = lieu(), u = [q.vers[0] - q.x[0], q.vers[1] - q.x[1]], L = hypot(u[0], u[1]) || 1; o.pos.x = q.x[0] - u[0] / L * 2.4; o.pos.z = q.x[1] - u[1] / L * 2.4; e.ph = 'libre'; e.montre = null; barre(); } },
     bouton() { return e && e.ph === 'regarde' ? { t: 'J’y vais', f: va } : null; },
-    mission() { if (!M || !G || o.su(M.fait)) return null; const d = e && e.retour ? { x: G.ile.a } : depart(); return { x: d.x[0], z: d.x[1], id: M.fait }; },
+    mission() { if (!M || !G || o.su(M.fait)) return null; const d = e && e.retour ? e.retourL[0] : depart(); return { x: d.x[0], z: d.x[1], id: M.fait }; },
     etat() { if (!M || !G) return null; const q = e && e.l ? lieu() : null, p = o.pos; let pres2 = 99; for (const a of o.autos()) if (a.r >= 0 && a.o.visible) pres2 = min(pres2, hypot(a.x - p.x, a.z - p.z));
-      return { ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', i: e ? e.i : -1, niveau: niv(), porte: !!(e && e.porte), retour: !!(e && e.retour), fautes: e ? e.fautes : G.fautes || 0, bateau: e ? e.bateau : G.bateau || 0, cloche: e ? e.cloche : 0, vu: e && e.vu ? e.vu.map(v => v > 0) : [], clair: q ? q.voies.map((v, j) => clair(q, j)) : [], avant: q ? q.voies.map(v => round(avant(G.R, q.s, v.d))) : [],
-        lieu: q ? { x: q.x, vers: q.vers, voies: q.voies.map(v => ({ d: v.d, am: v.am, cote: cote(q, v.am) })) } : null, depart: depart().x, autre: niv() === 2 ? G.aller[0].x : null, retourDe: G.retour[0].x, chez: G.chez, auto: +pres2.toFixed(2), dN: G.dN, rue: G.R, larg: [G.ile.wa, G.ile.wb] }; },
+      return { ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', i: e ? e.i : -1, niveau: niv(), porte: !!(e && e.porte), retour: !!(e && e.retour), fautes: e ? e.fautes : G.fautes || 0, montre: e && e.montre !== undefined ? e.montre : null, temps: e ? e.temps : G.temps || {}, pari: e ? e.pari : G.pari || null, chemin: e ? e.chemin || null : null, vu: e && e.vu ? e.vu.map(v => v > 0) : [], clair: q ? q.voies.map((v, j) => clair(q, j)) : [], avant: q ? q.voies.map(v => round(avant(G.R, q.s, v.d))) : [],
+        lieu: q ? { x: q.x, vers: q.vers, voies: q.voies.map(v => ({ d: v.d, am: v.am, cote: cote(q, v.am) })), regards: q.regards.map((am, k) => ({ am, cote: cote(q, am), voie: k < q.voies.length })) } : null, depart: depart().x, autre: niv() === 2 ? G.aller[0].x : null, retourDe: (e && e.retourL || G.retour)[0].x, chez: G.chez, auto: +pres2.toFixed(2), dN: G.dN, rue: G.R, larg: [G.ile.wa, G.ile.wb] }; },
     arreter() { if (e) { e = null; o.barre('', null); montrer(); } }
   };
 }

@@ -28,22 +28,32 @@ export default {
   // the mission of London is one that one DOES (faire.js, GR74): carry Newton's apple across Bridge Street, by the island. Nothing is asked: whoever looks where the cars come from gets across.
   // The place is 55 m from the traffic lights of the Embankment: nearer, the cars that wait at the red light stand in a queue across the crossing, and the street is never empty.
   // ou: the middle of the street, where the island is drawn ; de: the pavement one starts from ; chez: where Newton waits ; droit: the place without an island, metres along the street (level 2) ; cloche: seconds before the bell (level 2). The boat is invented.
-  faire: { sorte: 'traverser', qui: 'newton', nom: 'Newton', fait: 'londres-traverser', ou: [51.500978, -0.125233], de: [51.501049, -0.125231], chez: [51.500896, -0.125191], droit: 16, cloche: 70,
+  faire: { sorte: 'traverser', qui: 'newton', nom: 'Newton', fait: 'londres-traverser', ou: [51.500978, -0.125233], de: [51.501049, -0.125231], chez: [51.500896, -0.125191], droit: 16,
     textes: {
       demande: 'Ma pomme ! Elle a roulé de l’autre côté de la rue, sous l’étoile dorée. Tu me la rapportes ? Traverse par les pas dorés.',
       deja: 'Merci encore pour ma pomme !',
       barre: 'Porte la pomme à Newton', barreRetour: 'Retourne d’où tu viens',
-      prise: 'La pomme de Newton ! Il t’attend en face. Regarde d’où viennent les voitures, puis avance.',
-      prise2: 'La pomme de Newton ! Son bateau part quand la cloche sonne. Ici, on traverse toute la rue d’un coup. Plus loin, il y a un îlot : recule pour y aller.',
+      prise0: 'La pomme de Newton ! Un grand traverse avec toi, main dans la main : c’est toujours comme ça. Regardez d’où viennent les voitures, puis des deux côtés.',
+      prise: 'La pomme de Newton ! Il t’attend en face. Regarde d’où viennent les voitures, puis des deux côtés, et avance.',
+      pari: 'Ma montre est prête ! Deux chemins pour m’apporter la pomme : tout droit, toute la rue d’un coup ; ou par l’îlot, plus loin, une moitié à la fois. Lequel sera le plus rapide ? Prends tout ton temps : ma montre ne presse personne.',
+      pariIle: 'Je parie : par l’îlot', pariDroit: 'Je parie : tout droit',
+      prise2: 'La montre tourne, sans te presser. Ici, on traverse toute la rue d’un coup. L’îlot est plus loin : recule pour y aller.',
       ile: 'Te voilà sur l’îlot, au milieu de la rue. Et maintenant, d’où viennent-elles ?', ileRetour: 'Te voilà sur l’îlot, au milieu de la rue. Et maintenant, d’où viennent-elles ?',
       arrive: 'Tu as traversé ! Va donner la pomme à Newton.',
       merciRetour: 'Ma pomme ! Merci. Maintenant, retourne d’où tu viens : l’étoile t’y attend. De ce côté-ci, d’où viendront les premières voitures ? À toi de le voir.', ouiRetour: 'J’y retourne',
-      retour: 'De ce côté aussi, regarde d’où elles viennent avant d’avancer.',
-      cloche: 'Dong ! La cloche a sonné : ce bateau est parti. Le suivant arrive.',
-      fin0: 'Ma pomme ! Merci ! Tu as regardé avant d’avancer : à droite d’abord, puis à gauche, au milieu. Ici, les voitures roulent à gauche.',
-      fin1: 'Newton te fait signe, de l’autre côté. Dans les deux sens, c’était pareil : d’abord à droite, et au milieu, à gauche. C’est parce qu’ici les voitures roulent à gauche. À Paris, c’est le contraire !',
-      fin2: 'Juste à temps pour le bateau ! Par l’îlot, on traverse une moitié à la fois : deux petites attentes. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.',
-      fin2tard: 'La cloche a sonné avant toi : nous prendrons le bateau suivant. Par l’îlot, on traverse une moitié à la fois : deux petites attentes. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.'
+      retour: 'De ce côté aussi, regarde d’où elles viennent, et des deux côtés, avant d’avancer.',
+      merci2: 'Ma pomme ! Merci.', tDroit: 'Tout droit :', tIle: 'Par l’îlot :',
+      proposer: 'Veux-tu essayer l’autre chemin, pour le retour ? Ma montre comptera encore, et rien ne presse.', autreChemin: 'J’essaie l’autre chemin', assez: 'J’ai fini',
+      retour2: 'Ma montre t’attend : traverse par l’autre chemin, sous l’étoile, quand tu veux.',
+      signe: 'Newton te fait signe, de l’autre côté.',
+      fin0: 'Ma pomme ! Merci ! Tu as regardé d’où venaient les voitures, et des deux côtés. Dans la vraie rue, tu traverses toujours avec un grand.',
+      fin1: 'Newton te fait signe, de l’autre côté. À l’aller comme au retour, les premières voitures venaient de ta droite, et au milieu, de ta gauche : ici, elles roulent à gauche.',
+      fin2ile: 'Deux petites attentes ont été plus courtes qu’une seule : tout droit, il faut que les deux sens soient vides en même temps, et c’est rare. Le chemin prudent est souvent le plus rapide.',
+      fin2droit: 'Cette fois, tout droit a été plus rapide. Le plus souvent, c’est l’inverse : deux petites attentes sont plus courtes qu’une seule, rare.',
+      fin2un: 'Par l’îlot, on traverse une moitié à la fois : deux petites attentes. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.',
+      pariJuste: 'Ton pari était le bon.', pariFaux: 'Ton pari disait l’inverse : maintenant, tu l’as mesuré.',
+      chezToi0: 'Chez toi, en France ou au Luxembourg, les premières voitures viennent de la gauche.',
+      chezToi: 'Chez toi, en France ou au Luxembourg, les voitures roulent à droite : les premières viennent de la gauche. Partout, regarde d’où elles viennent, puis des deux côtés, avant d’avancer.'
     } },
   // where the names of the streets come from: r the names (as in londres-rues.json), q, c, ok, d what is told, p one step further
   rues: [
