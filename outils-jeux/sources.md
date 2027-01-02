@@ -5023,6 +5023,25 @@ Search extracts only: no official text was opened (gov.uk and education.gouv.fr 
 | France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
 
 Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
+
+## The kitchen garden in six steps (K52, `jeu-potager`, 2 January 2027)
+
+Search extracts only: no page was opened. Sites are named, not pages, where the extract did not separate them.
+
+| What the game says | Result | Source |
+|---|---|---|
+| Sweetcorn: 2 seeds in each hole | extract: 2 to 3 | un-jardin-bio.com, table of sowing depths and distances |
+| Beans: 3 seeds in each hole | extract: 3 to 4, 3 to 5 or 5 to 6, depending on the site | the same search |
+| Radishes: one seed in each place | extract: one every 2 to 3 cm, in spring | consoglobe.com, jardiner-malin.fr |
+| Tulip bulbs every 10 cm, in autumn | extract: at least 10 cm ; other sites say 15 to 30 | bricomarche.com, truffaut.com, jardiner-malin.fr |
+| Garlic every 15 cm, in autumn | extract: 10 to 15 cm, October and November | jardiner-malin.fr, habitatpresto.com |
+| Strawberry plants every 30 cm, in autumn | extract: 30 to 40 cm, September and October | terrevivante.org, jardiner-malin.fr |
+| The onion drinks little, the courgette a lot, the tomato and the lettuce in between | extract: onions watered only in drought, courgettes greedy | gardena.com, jardiner-malin.fr |
+| In waterlogged soil the roots lack air | extract | futura-sciences.com, consoglobe.com |
+
+Not found: the height of a bean plant or a sunflower week by week. Those heights, and the number of drops on each label, are examples made up for the game.
+
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
