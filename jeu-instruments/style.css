@@ -139,3 +139,5 @@ h1 { margin: 0 0 6px; font-size: clamp(25px, 5.4vmin, 44px); line-height: 1; col
 /* la question à creuser, sous les instruments (joueurs/creuser.js) : sur un téléphone, les cartes lui laissent la place, rien ne défile */
 .e-accueil #page [data-creuser] { flex: none; }
 @media (orientation: portrait) and (max-width: 480px) { .e-accueil #page:has(.creuser-entree) { gap: 8px; } .e-accueil #page:has(.creuser-entree) .trois { flex: 1 1 auto; min-height: 0; } .e-accueil #page:has(.creuser-entree) .ins { min-height: 0; } .e-accueil .creuser-entree { font-size: 16px !important; min-height: 46px !important; padding: 3px 12px !important; } }
+/* petit téléphone couché : le nom du niveau (« Boum, tchac en rythme », « Avec le charleston ») tient en entier sur ses deux lignes */
+@media (orientation: landscape) and (max-width: 700px) { #choix button { padding: 0 8px; } #choix b { font-size: 13px; } }
