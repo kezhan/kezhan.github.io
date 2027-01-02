@@ -1,0 +1,101 @@
+/* The hall of a theatre or of a cinema, where one has a seat (soiree.js): six rows A to F on a floor that rises towards the back, eight seats in each, a stage or a screen.
+ * Row and number are coordinates: place(r, k) is where seat k (0 to 7, from the left when one faces the stage) of row r (0 = A, nearest the stage) stands.
+ * auditorium({ genre, prises, chapeau, tr, couleurs }) → the words of salle.js for whoever walks in it ({ scene, cadres, guide, sortie, L, W, S, fermer }), and:
+ *   .proche(pos) what the yellow button offers ; .choisir = (r, k) => … is called when one sits down ; .asseoir(r, k) the eye goes to that seat ; .lever()
+ *   .vue(cam, r, k) puts a camera in that seat ; .photo(rendu, r, k, toile) draws what one sees from it ; .lumiere(0…1) ; .rideau(0…1) ; .joue(i) the artist i does its turn ; .salue() ; .bravo() ; .amis([[r, k]…])
+ * The hall is made up: it is not the inside of any real one. */
+import { THREE, toile } from '../joueurs/promenade3d.js';
+const { PI, sin, cos, abs, max, min, floor, hypot } = Math;
+export const RANGS = 'ABCDEF', PAR_RANG = 8, TEINTES = ['#e2543b', '#f0b429', '#58a65c', '#3f78cf', '#8f3f8a', '#d9601e'];
+const W = 6.4, L = 18.5, SCENE = -L + 4.2, HS = 1, PAS = 1.5, ZA = SCENE + 2.3, PENTE = .17 / PAS, PILIERS = [[-2.02, ZA + 2.25 * PAS + .1], [2.02, ZA + 2.25 * PAS + .1]];
+const sol = z => max(0, min(5.6 * PAS, z - ZA + .4)) * PENTE;
+export const place = (r, k) => { const x = (k < 4 ? -1 : 1) * (.9 + .75 * (k < 4 ? 3 - k : k - 4)), z = ZA + r * PAS; return { x, z, y: sol(z) }; };
+// the seats from which a pillar hides a part of the stage: those just behind it
+export const genee = (r, k) => r === 3 && (k === 1 || k === 2 || k === 5 || k === 6);
+
+const GAMMA = Uint8Array.from({ length: 256 }, (_, i) => Math.round(255 * (i / 255 <= .0031308 ? 12.92 * i / 255 : 1.055 * Math.pow(i / 255, 1 / 2.4) - .055)));
+export function auditorium(o) {
+  const s = new THREE.Scene(), cinema = o.genre === 'cinema', tr = o.tr || (t => t), prises = o.prises || new Set(), garde = [];
+  s.background = new THREE.Color('#1a1420'); s.fog = new THREE.Fog('#1a1420', 40, 90);
+  const ciel = new THREE.HemisphereLight('#fff1dc', '#5a3a30', 2.3), lampe = new THREE.DirectionalLight('#ffe9c8', 1.1), rampe = new THREE.SpotLight('#fff6e0', 0, 30, .95, .75, .5); lampe.position.set(2, 10, 6); rampe.position.set(0, 7.5, SCENE + 4.5); rampe.target.position.set(0, HS + .6, SCENE - 2); s.add(ciel, lampe, rampe, rampe.target);
+  const mat = (color, p) => { const m = new THREE.MeshLambertMaterial(Object.assign({ color }, p)); garde.push(m); return m; }, geo = g => { garde.push(g); return g; };
+  const boite = (w, h, d, m, x, y, z) => { const q = new THREE.Mesh(geo(new THREE.BoxGeometry(w, h, d)), m); q.position.set(x, y, z); s.add(q); return q; };
+  const image = (w, h, f) => { const t = toile(w, h, f); garde.push(t); return t; };
+  const ROUGE = mat('#9c1f3a'), VELOURS = mat('#b3263f'), BOIS = mat('#6b4630'), OR = mat('#d9a441'), MUR = mat(cinema ? '#2f2a4a' : '#7a3340'), CREME = mat('#f3e3c4'), NOIR = mat('#231c2c');
+  // the floor: flat in front of the stage, then it rises, then flat again at the back, where the door is
+  { const g = geo(new THREE.PlaneGeometry(2 * W, L, 1, 60)); g.rotateX(-PI / 2); g.translate(0, 0, -L / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, sol(p.getZ(i))); g.computeVertexNormals(); const tapis = image(256, 256, (c, w) => { c.fillStyle = cinema ? '#3a3560' : '#7d2a3a'; c.fillRect(0, 0, w, w); c.fillStyle = 'rgba(255,220,150,.13)'; for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) if ((i + j) % 2) { c.beginPath(); c.arc(i * 16 + 8, j * 16 + 8, 3, 0, 7); c.fill(); } }); tapis.wrapS = tapis.wrapT = THREE.RepeatWrapping; tapis.repeat.set(8, 12); s.add(new THREE.Mesh(g, mat('#fff', { map: tapis }))); }
+  const H = 8.2; [[.3, H, L, -W - .15, H / 2, -L / 2], [.3, H, L, W + .15, H / 2, -L / 2], [2 * W + .6, H, .3, 0, H / 2, -L - .15], [2 * W + .6, .3, L + .6, 0, H + .15, -L / 2]].forEach(b => boite(b[0], b[1], b[2], MUR, b[3], b[4], b[5]));
+  [-1, 1].forEach(k => boite((2 * W - 2.6) / 2, H, .3, MUR, k * (1.3 + (W - 1.3) / 2), H / 2, .15)); boite(2.6, H - 3.4 - sol(0), .3, MUR, 0, sol(0) + 3.4 + (H - 3.4 - sol(0)) / 2, .15); boite(2.6, 3.4, .1, mat('#f6d99a'), 0, sol(0) + 1.7, .3);
+  // wall lamps, which go down with the light of the hall
+  const appliques = mat('#ffe2a0', { emissive: '#ffcf70', emissiveIntensity: 1 }); for (let i = 0; i < 5; i++) [-1, 1].forEach(k => { const q = new THREE.Mesh(geo(new THREE.SphereGeometry(.22, 12, 8)), appliques); q.position.set(k * (W - .2), 3.6 + sol(-2.5 - i * 3) , -2.5 - i * 3); s.add(q); });
+  // the stage, its frame and its curtain
+  boite(2 * W, HS, 4.2, BOIS, 0, HS / 2, -L + 2.1); boite(2 * W, .06, 4.2, mat('#c98f5a'), 0, HS + .03, -L + 2.1); boite(2 * W, .16, .1, OR, 0, HS - .05, SCENE + .06);
+  [-1, 1].forEach(k => boite(1.5, H, .5, ROUGE, k * (W - .75), H / 2, SCENE + .3)); boite(2 * W, 1.5, .5, ROUGE, 0, H - .75, SCENE + .3); boite(2 * W - 3, .14, .56, OR, 0, H - 1.55, SCENE + .3);
+  const LF = 2 * W - 3, HF = H - 1.5 - HS, fond = new THREE.Mesh(geo(new THREE.PlaneGeometry(LF + 1.4, HF + .4)), new THREE.MeshLambertMaterial({ map: image(1024, 512, (c, w, h) => decor(c, w, h, o.genre, o.spectacle)) })); garde.push(fond.material); fond.position.set(0, HS + HF / 2, -L + .35); s.add(fond);
+  const plis = image(256, 64, (c, w, h) => { for (let i = 0; i < 16; i++) { const g = c.createLinearGradient(i * 16, 0, i * 16 + 16, 0); g.addColorStop(0, '#7d1830'); g.addColorStop(.5, '#c22f4c'); g.addColorStop(1, '#7d1830'); c.fillStyle = g; c.fillRect(i * 16, 0, 16, h); } }); plis.wrapS = THREE.RepeatWrapping;
+  const pans = [-1, 1].map(k => { const q = new THREE.Mesh(geo(new THREE.PlaneGeometry(LF / 2 + .2, HF + .3)), mat('#fff', { map: plis })); q.position.set(k * LF / 4, HS + HF / 2, SCENE + .12); s.add(q); return q; });
+  let ouvertRideau = 0; const rideau = k => { ouvertRideau = k; pans.forEach((q, i) => { const e = 1 - .86 * k; q.scale.x = e; q.position.x = (i ? 1 : -1) * (LF / 2 - LF / 4 * e); }); };
+  // the two pillars that hold the roof: from just behind them, one sees less
+  PILIERS.forEach(([x, z]) => { const q = new THREE.Mesh(geo(new THREE.CylinderGeometry(.2, .2, H, 16)), CREME); q.position.set(x, H / 2, z); const c = new THREE.Mesh(geo(new THREE.CylinderGeometry(.34, .22, .4, 16)), OR); c.position.set(x, H - .4, z); s.add(q, c); });
+  // the seats: the number is on the back, the letter of the row stands at both ends, on a panel of the colour of the row
+  const nS = RANGS.length * PAR_RANG, assise = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(.62, .16, .54)), VELOURS, nS), dossier = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(.62, .6, .12)), VELOURS, nS), pied = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(.5, .42, .4)), NOIR, nS), M4 = new THREE.Matrix4();
+  const chiffres = Array.from({ length: PAR_RANG }, (_, k) => new THREE.MeshBasicMaterial({ map: image(128, 128, (c, w) => { c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(w / 2, w / 2, 58, 0, 7); c.fill(); c.fillStyle = '#231c2c'; c.font = '800 92px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(k + 1), w / 2, w / 2 + 6); }), transparent: true })), rond = geo(new THREE.PlaneGeometry(.34, .34)); garde.push(...chiffres);
+  for (let r = 0; r < RANGS.length; r++) { for (let k = 0; k < PAR_RANG; k++) { const p = place(r, k), i = r * PAR_RANG + k; assise.setMatrixAt(i, M4.makeTranslation(p.x, p.y + .5, p.z)); dossier.setMatrixAt(i, M4.makeTranslation(p.x, p.y + .8, p.z + .3)); pied.setMatrixAt(i, M4.makeTranslation(p.x, p.y + .21, p.z + .05)); const n = new THREE.Mesh(rond, chiffres[k]); n.position.set(p.x, p.y + .88, p.z + .37); s.add(n); }
+    const z = ZA + r * PAS, lettre = new THREE.MeshBasicMaterial({ map: image(160, 160, (c, w) => { c.fillStyle = TEINTES[r]; c.beginPath(); c.roundRect(4, 4, w - 8, w - 8, 30); c.fill(); c.fillStyle = '#fff'; c.font = '800 120px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(RANGS[r], w / 2, w / 2 + 8); }) }); garde.push(lettre);
+    [-3.72, -.36, .36, 3.72].forEach(x => { boite(.1, .95, .5, mat(TEINTES[r]), x, sol(z) + .47, z + .1); const q = new THREE.Mesh(geo(new THREE.PlaneGeometry(.44, .44)), lettre); q.position.set(x, sol(z) + .62, z + .36); s.add(q); const f = new THREE.Mesh(q.geometry, lettre); f.rotation.y = x < -1 || (x > 0 && x < 1) ? -PI / 2 : PI / 2; f.position.set(x + (x < -1 || (x > 0 && x < 1) ? -.06 : .06), sol(z) + .62, z + .1); s.add(f); }); }
+  s.add(assise, dossier, pied);
+  // the other spectators: a round body, a big head ; somebody tall with a hat sits in row B
+  const gens = [], corps = geo(new THREE.CapsuleGeometry(.23, .42, 4, 10)), tete = geo(new THREE.SphereGeometry(.21, 14, 10)), PEAUX = ['#f2c9a0', '#d9a070', '#a86b45', '#f7dcc0', '#7d4f30'], HABITS = ['#3f78cf', '#58a65c', '#f0b429', '#e2543b', '#8f3f8a', '#1f8f8a', '#d9601e', '#5a6a86'];
+  const assis = (r, k, i, grand) => { const p = place(r, k), g = new THREE.Group(), c = new THREE.Mesh(corps, mat(HABITS[i % 8])), t = new THREE.Mesh(tete, mat(PEAUX[i % 5])), e = grand ? 1.28 : .86 + (i * 7 % 5) * .05; c.position.y = .78; t.position.y = 1.24; g.add(c, t); const ch = new THREE.Mesh(geo(new THREE.SphereGeometry(.225, 12, 8, 0, 7, 0, PI * .55)), mat(['#3a2a20', '#6b4a2c', '#d9b45a', '#2b2f3c', '#8a8f9a'][i * 3 % 5])); ch.position.y = 1.26; ch.rotation.x = .35; g.add(ch);
+    if (grand) { const h = new THREE.Mesh(geo(new THREE.CylinderGeometry(.19, .19, .36, 16)), NOIR), b = new THREE.Mesh(geo(new THREE.CylinderGeometry(.31, .31, .03, 16)), NOIR); h.position.y = 1.6; b.position.y = 1.43; g.add(h, b); } g.scale.setScalar(e); g.position.set(p.x, p.y + .08, p.z + .02); g.rotation.y = PI; s.add(g); gens.push({ g, y: g.position.y, i }); return g; };
+  let n = 0; prises.forEach(c => { const r = floor(c / PAR_RANG), k = c % PAR_RANG; assis(r, k, ++n, c === o.chapeau); });
+  const amis = l => l.forEach(([r, k], i) => assis(r, k, 40 + i * 3));
+  // the artists: three, with a big head, each of one colour ; in the cinema, the film is three pictures on the screen
+  const ARTS = ['#e2543b', '#f0b429', '#3f78cf'], artistes = ARTS.map((c, i) => { const g = new THREE.Group(), b = new THREE.Mesh(geo(new THREE.CapsuleGeometry(.3, .5, 4, 12)), mat(c)), t = new THREE.Mesh(geo(new THREE.SphereGeometry(.36, 18, 12)), mat('#f7dcc0')); b.position.y = .56; t.position.y = 1.34; g.add(b, t); [-1, 1].forEach(k => { const e = new THREE.Mesh(geo(new THREE.SphereGeometry(.05, 8, 6)), NOIR); e.position.set(k * .13, 1.38, .32); g.add(e); const m = new THREE.Mesh(geo(new THREE.CapsuleGeometry(.08, .34, 4, 8)), mat(c)); m.position.set(k * .4, .72, 0); m.rotation.z = k * .35; g.add(m); g['bras' + k] = m; });
+    const ch = new THREE.Mesh(geo(new THREE.ConeGeometry(.24, .4, 14)), mat(c)); ch.position.y = 1.84; g.add(ch); g.position.set((i - 1) * 2.1, HS + .06, -L + 2.3); g.visible = !cinema; s.add(g); return { g, t: 9, x: g.position.x }; });
+  // the film: three pictures drawn on the screen, one at a time
+  let vues = null, ecran = null; if (cinema) { vues = [0, 1, 2, 3].map(i => image(512, 256, (c, w, h) => film(c, w, h, i))); ecran = new THREE.Mesh(geo(new THREE.PlaneGeometry(LF - 1, (LF - 1) / 2)), new THREE.MeshBasicMaterial({ map: vues[3] })); garde.push(ecran.material); ecran.position.set(0, HS + HF / 2 + .2, -L + .5); s.add(ecran); }
+  let tJoue = 9, salut = 0, bravos = 0, t0 = 0, lum = 1, lumVoulue = 1;
+  const joue = i => { tJoue = 0; if (cinema) { ecran.material.map = vues[i]; ecran.material.needsUpdate = true; } else artistes.forEach((a, j) => { if (o.ensemble || j === i) { a.t = 0; a.m = i; } }); };
+  const eclairer = k => { lum = k; ciel.intensity = .16 + 2.14 * k; lampe.intensity = 1.1 * k; appliques.emissiveIntensity = .06 + .94 * k; rampe.intensity = (1 - k) * (cinema ? 14 : 42); if (ecran) ecran.material.color.setScalar(.45 + .55 * (1 - k)); };
+  eclairer(1); rideau(0);
+  // where one walks: the aisles and between the rows ; not through the seats, the pillars or onto the stage
+  const libre = (x, z, r) => { if (abs(x) > W - .25 - r || z > -.15 - r || z < SCENE + .35 + r) return false; for (const [px, pz] of PILIERS) if (hypot(x - px, z - pz) < .2 + r) return false; const q = min(r, .16), i = Math.round((z + .15 - ZA) / PAS), zr = ZA + i * PAS + .15; if (i >= 0 && i < RANGS.length && abs(z - zr) < .3 + q && abs(x) > .58 - q && abs(x) < 3.5 + q) return false; return true; };
+  let mien = null, photoRT = null, decale = false; const eyeY = 1.2, la = { scene: s, cadres: [], guide: null, sortie: { x: 0, z: -.6 }, L, W, salle: true,
+    S: { haut: (x, z) => sol(z), terre: (x, z) => sol(z), sur: () => null, case_: (x, z) => libre(x, z, .05) ? 1 : 0, passe: (x, z, y, x2, z2, r = .35) => !mien && libre(x2, z2, r) },
+    fermer() { s.traverse(q => { if (q.material && q.material.map && !garde.includes(q.material.map)) q.material.map.dispose(); }); garde.forEach(q => q.dispose()); [assise, dossier, pied].forEach(q => q.dispose()); },
+    // the nearest seat, when one stands just in front of it or in the aisle beside it
+    prise: (r, k) => prises.has(r * PAR_RANG + k),
+    proche(pos) { if (mien) return la.suite ? la.suite() : null; let d0 = 1.15, b = null; for (let r = 0; r < RANGS.length; r++) for (let k = 0; k < PAR_RANG; k++) { const p = place(r, k), d = hypot(p.x - pos.x, p.z - .55 - pos.z); if (d < d0) { d0 = d; b = [r, k]; } } return b && la.choisir ? { t: 'M’asseoir ici', f: () => la.choisir(b[0], b[1]) } : null; },
+    vue(cam, r, k) { const p = place(r, k); cam.position.set(p.x, p.y + eyeY, p.z - .02); cam.lookAt(p.x * .25, HS + 1.5, -L + 1.5); },
+    asseoir(r, k) { mien = [r, k]; }, lever() { mien = null; }, get assis() { return mien; },
+    // seated, the eye is in the seat ; the card of the show takes the right of a wide screen or the bottom of an upright one, so the picture is pushed to what is left
+    oeil(cam, cv) { if (!mien) { if (decale) { decale = false; cam.clearViewOffset(); } return false; } la.vue(cam, mien[0], mien[1]); cam.position.y += sin(t0 * .9) * .004; const w = cv.clientWidth, h = cv.clientHeight; cam.fov = w < h ? 72 : 56; if (w >= 800) cam.setViewOffset(w, h, min(230, w * .2), 0, w, h); else cam.setViewOffset(w, h, 0, w < h ? h * .22 : 0, w, h); decale = true; return true; },
+    // what one sees from a seat, drawn on a canvas: the hall is rendered apart, twice as fine, then read back (a render apart stays in linear light: it is brought back to the light of a screen)
+    photo(rendu, r, k, cible) { const w = cible.width * 2, h = cible.height * 2, c = new THREE.PerspectiveCamera(50, w / h, .15, 80); if (!photoRT) { photoRT = new THREE.WebGLRenderTarget(w, h); garde.push(photoRT); } la.vue(c, r, k); c.updateMatrixWorld(); const avant = rendu.getRenderTarget(), px = new Uint8Array(w * h * 4); rendu.setRenderTarget(photoRT); rendu.render(s, c); rendu.readRenderTargetPixels(photoRT, 0, 0, w, h, px); rendu.setRenderTarget(avant);
+      const t = document.createElement('canvas'); t.width = w; t.height = h; const g = t.getContext('2d'), im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) { const a = (h - 1 - y) * w * 4, b = y * w * 4; for (let x = 0; x < w * 4; x += 4) { d[b + x] = GAMMA[px[a + x]]; d[b + x + 1] = GAMMA[px[a + x + 1]]; d[b + x + 2] = GAMMA[px[a + x + 2]]; d[b + x + 3] = 255; } } g.putImageData(im, 0, 0); const q = cible.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(t, 0, 0, cible.width, cible.height); },
+    lumiere(k) { lumVoulue = k; }, eclairer, rideau(k, vite) { la.rideauVoulu = k; if (vite) rideau(k); }, rideauVoulu: 0, joue, amis, salue() { salut = 2.4; }, bravo() { bravos = 1; },
+    temps(dt) { t0 += dt; if (abs(lum - lumVoulue) > .004) eclairer(lum + (lumVoulue - lum) * min(1, dt * 1.6)); if (abs(ouvertRideau - la.rideauVoulu) > .004) rideau(ouvertRideau + (la.rideauVoulu - ouvertRideau) * min(1, dt * 1.4));
+      artistes.forEach((a, j) => { const g = a.g; a.t += dt; const u = min(1, a.t / .8), v = sin(u * PI); g.position.y = HS + .06; g.rotation.set(0, 0, 0); g['bras-1'].rotation.z = -.35; g.bras1.rotation.z = .35;
+        if (u < 1) { if (a.m === 0) { g.position.y += v * .7; g['bras-1'].rotation.z = -.35 - v * 2; g.bras1.rotation.z = .35 + v * 2; } else if (a.m === 1) g.rotation.y = u * PI * 2; else { g.rotation.x = v * .7; } } else g.position.y += abs(sin(t0 * 2 + j)) * .03;
+        if (salut > 0) g.rotation.x = sin(min(1, (2.4 - salut) / 1.2) * PI) * .8; });
+      if (salut > 0) salut -= dt; bravos = max(0, bravos - dt * 1.2); gens.forEach(q => { q.g.position.y = q.y + bravos * abs(sin(t0 * 11 + q.i)) * .07; }); } };
+  return la;
+}
+
+// ---------- what is painted behind the artists, by kind of show
+function decor(c, w, h, genre, sp) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  if (genre === 'cinema') { c.fillStyle = '#14101c'; c.fillRect(0, 0, w, h); return; }
+  if (sp === 'danse') { g.addColorStop(0, '#1b2a5e'); g.addColorStop(1, '#6a5aa8'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(w * .76, h * .28, 58, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 40; i++) { c.beginPath(); c.arc((i * 197) % w, (i * 89) % (h * .7), 2 + i % 3, 0, 7); c.fill(); } c.fillStyle = '#243a6b'; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 170 - 40, h); c.lineTo(i * 170 + 45, h * .45); c.lineTo(i * 170 + 130, h); c.fill(); } return; }
+  if (sp === 'concert') { g.addColorStop(0, '#5a2f1c'); g.addColorStop(1, '#a8743f'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 19; i++) { const x = w / 2 + (i - 9) * 34, t = 120 + (9 - abs(i - 9)) * 26; c.fillStyle = i % 2 ? '#e6c56a' : '#d9b04e'; c.fillRect(x - 12, h - 60 - t, 24, t); c.fillStyle = '#6b4630'; c.fillRect(x - 12, h - 92, 24, 8); } c.fillStyle = '#6b4630'; c.fillRect(w / 2 - 350, h - 62, 700, 62); return; }
+  g.addColorStop(0, '#8fd0ee'); g.addColorStop(1, '#e8f4d8'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#7fb86a'; c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * .3, h * .5, w * .6, h * .8); c.quadraticCurveTo(w * .8, h * .62, w, h * .78); c.lineTo(w, h); c.fill();
+  c.fillStyle = '#f3e3c4'; c.fillRect(w * .62, h * .36, 190, 190); c.fillStyle = '#c8553d'; c.beginPath(); c.moveTo(w * .62 - 24, h * .36); c.lineTo(w * .62 + 95, h * .14); c.lineTo(w * .62 + 214, h * .36); c.fill(); c.fillStyle = '#6b4630'; c.fillRect(w * .62 + 70, h * .36 + 90, 52, 100); c.fillStyle = '#4f9a4a'; c.beginPath(); c.arc(w * .2, h * .42, 80, 0, 7); c.fill(); c.fillStyle = '#6b4630'; c.fillRect(w * .2 - 12, h * .5, 24, 150);
+}
+// the silent film: rain, a horse, a door ; and the white screen before it begins
+function film(c, w, h, i) {
+  c.fillStyle = i === 3 ? '#f4f1e8' : ['#5a6a86', '#e8d9a8', '#6b4a5e'][i]; c.fillRect(0, 0, w, h); c.lineCap = 'round'; c.lineJoin = 'round';
+  if (i === 0) { c.fillStyle = '#d7dde8'; [[150, 70, 60], [215, 60, 75], [290, 75, 55], [230, 95, 70]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r * .7, 0, 7); c.fill(); }); c.strokeStyle = '#bfe0f8'; c.lineWidth = 7; for (let k = 0; k < 14; k++) { const x = 90 + k * 26, y = 140 + (k * 37) % 70; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 10, y + 28); c.stroke(); } }
+  if (i === 1) { c.fillStyle = '#6b4630'; c.beginPath(); c.ellipse(250, 130, 95, 44, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(352, 82, 40, 24, -.7, 0, 7); c.fill(); c.strokeStyle = '#6b4630'; c.lineWidth = 16; [[190, 160, 170, 225], [225, 168, 240, 228], [290, 168, 275, 228], [320, 158, 345, 222]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); }); c.lineWidth = 10; c.beginPath(); c.moveTo(158, 118); c.quadraticCurveTo(120, 130, 118, 175); c.stroke(); }
+  if (i === 2) { c.fillStyle = '#c98f5a'; c.fillRect(196, 36, 120, 200); c.strokeStyle = '#6b4630'; c.lineWidth = 8; c.strokeRect(196, 36, 120, 200); c.strokeRect(214, 56, 84, 70); c.strokeRect(214, 146, 84, 70); c.fillStyle = '#f0b429'; c.beginPath(); c.arc(298, 138, 9, 0, 7); c.fill(); }
+}

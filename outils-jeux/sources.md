@@ -4822,3 +4822,11 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
 - **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
 - Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.
+
+## Open city: an evening at the theatre or the cinema (`jeu-ville/soiree.js`, `salle-spectacle.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (paragraphs of the pages):
+  - Somebody gives the signal to the crew and sometimes to the actors during a performance: « The DSM prompts actors and will usually cue technical crew members and sometimes cast », `https://en.wikipedia.org/wiki/Stage_management`. The game only says « somebody does this job in the shadows ».
+  - The noises of a film are made afterwards: « Foley sounds are added to the film in post-production after the film has been shot », `https://en.wikipedia.org/wiki/Foley_(filmmaking)`.
+  - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
+- **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
+- **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
