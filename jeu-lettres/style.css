@@ -34,6 +34,7 @@ body[data-ecran="ecrire"] { position: fixed; inset: 0; overscroll-behavior: none
 #craie { flex: 1; min-width: 0; margin: 0; font: 700 clamp(17px, 2.3vw, 25px)/1.15 var(--f-titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 0 1px rgba(255, 255, 255, .5); letter-spacing: .3px; }
 #craie small { font-weight: 500; opacity: .85; font-size: .8em; margin-left: .5em; }
+@media (max-width: 1150px) { #craie { line-height: 1.1; } #craie small { display: block; margin-left: 0; } }      /* avec la pastille du joueur, titre et consigne ne tiennent pas côte à côte */
 #perles { display: flex; gap: 6px; flex: none; }
 #perles i { width: 16px; height: 16px; border-radius: 50%; border: 2px dashed rgba(246, 243, 230, .6); }
 #perles i.ok { border: 0; background: var(--or); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .15); animation: pop .4s; }

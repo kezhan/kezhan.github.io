@@ -11,7 +11,7 @@ function texte(J, s) { return J.eval(function (s) { return document.querySelecto
 async function fiche(J, nom, erreur) {
   var e = await etat(J), rang = e.rang, garde = 0, c, t, dit;
   if (e.question) {
-    e.q = await J.eval(function (q) { function t(x) { return window.Langues && Langues.t ? Langues.t(x) : x; } var n = {}; Object.keys(q.non).forEach(function (k) { n[k] = t(q.non[k]); }); return { texte: t(q.texte), dit: t(q.dit), oui: t(q.oui), non: n, bon: q.bon }; }, e.q); ['texte', 'dit', 'oui'].forEach(function (k) { e.q[k] = e.q[k].replace(/\u00a0/g, ' '); });
+    ['texte', 'dit', 'oui'].forEach(function (k) { e.q[k] = e.q[k].replace(/\u00a0/g, ' '); });      // langues.js jouer rend toujours le texte d'origine : rien à traduire ici
     J.verifie(await texte(J, '#qTxt') === e.q.texte, 'la question s’affiche'); J.verifie((await J.dit()).some(function (x) { return x.indexOf(e.q.dit) === 0; }), 'la question est dite : ' + e.q.dit); await J.controle(nom + ' question');
     J.verifie(await J.eval(function () { return window.EcoleLettres.trait() === null && getComputedStyle(document.querySelector('#modele .f')).visibility === 'hidden'; }), 'le modèle ne montre pas la réponse');
     if (erreur) { c = e.ordre.filter(function (x) { return x !== e.q.bon; })[0]; await J.clic('.tuile[data-c="' + e.ordre.indexOf(c) + '"]'); t = await conseil(J); J.verifie(t === e.q.non[c], 'l’erreur « ' + c + ' » est expliquée : ' + t); dit = await J.dit(); J.verifie(dit.indexOf(t) >= 0, 'et dite à voix haute'); await J.controle(nom + ' aide'); }

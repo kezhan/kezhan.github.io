@@ -174,7 +174,7 @@ async function tracer(S, mode, ou) {
 }
 async function conseil(S, motif, ou) {
   var a = await S.page.evaluate(function () { var c = document.querySelector('#conseil'); return c.hidden ? '' : c.innerText.replace(/\s/g, ' '); });
-  if (!ok(LANGUE === 'fr' ? motif.test(a) : a && !/[éèàç]| le | la /.test(a), ou + ' : conseil attendu ' + motif + ', lu « ' + a + ' »')) return; var d = await dernier(S); function m(x) { return x.replace(/[“”«»\s]/g, ''); } ok(d === a || LANGUE === 'livre' && d.length > 2 && m(a).indexOf(m(d)) >= 0, ou + ' : le conseil n’est pas dit, mais « ' + d + ' »');
+  if (!ok(LANGUE === 'fr' ? motif.test(a) : a && !(LANGUE === 'en' ? /[éèàç]| le | la / : / le | la /).test(a), ou + ' : conseil attendu ' + motif + ', lu « ' + a + ' »')) return; var d = await dernier(S); function m(x) { return x.replace(/[“”«»\s]/g, ''); } ok(d === a || LANGUE === 'livre' && d.length > 2 && m(a).indexOf(m(d)) >= 0, ou + ' : le conseil n’est pas dit, mais « ' + d + ' »');
 }
 // la question d'une page d'énigmes : une mauvaise réponse est expliquée et dite, la bonne donne la règle, puis on écrit
 async function question(S, fautes, ou) {
@@ -210,8 +210,8 @@ async function page(S, age, i, ou) {
   if (!age && !(await etat(S)).question) ok(/coccinelle avec ton doigt|ladybird with your finger/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');
   for (var f = 0; f < total; f++) {
     if (!await attendre(S, function (r) { var e = window.EcoleLettres.etat(); return e.ecran === 'ecrire' && e.rang === r && !e.fini; }, f, ou + ' : le modèle ' + (f + 1) + ' ne vient pas')) return false;
-    var nom = ou + ' ' + (f + 1); await verifier(S, nom); await photo(S, nom); if (await modele(S, age, !f, nom) === false) return false;
-    if (!f) { await verifier(S, nom + ' bravo'); await photo(S, nom + ' bravo'); } ok(await S.page.locator('#etoiles .ok').count() >= 1, nom + ' : aucune étoile');
+    var nom = ou + ' ' + (f + 1); await verifier(S, nom); await photo(S, nom); if (await modele(S, age, !f, nom) === false) return false; ok(await S.page.locator('#etoiles .ok').count() >= 1, nom + ' : aucune étoile');
+    if (!f) { await verifier(S, nom + ' bravo'); await photo(S, nom + ' bravo'); }
     if (await S.page.isEnabled('#suivant')) await S.page.evaluate(function () { var b = document.querySelector('#suivant'); if (!b.disabled) b.click(); });
   }
   if (!await attendre(S, function () { return document.querySelector('#fin').classList.contains('suiteVue') && window.EcoleLettres.etat().ecran === 'fin'; }, 0, ou + ' : la page ne finit pas', 20000)) return false;
