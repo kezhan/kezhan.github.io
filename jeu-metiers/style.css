@@ -1,3 +1,4 @@
+@font-face { font-family: "Baloo 2"; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 /* La ville des métiers : papier crème, contours à l'encre, couleurs franches (comme les autres jeux du site). */
 :root {
   --encre: #2b2140; --papier: #fbf1dc; --creme: #fffaf0; --soleil: #ffc93c; --corail: #ff6b5e; --menthe: #3dbb7d; --ciel: #3aa7e8; --herbe: #9bd67a;
