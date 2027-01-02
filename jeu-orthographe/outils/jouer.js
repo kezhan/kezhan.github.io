@@ -1,9 +1,8 @@
-// Joue réellement « La chasse aux mots » dans Chromium (Playwright), au toucher : toutes les missions des deux âges,
-// à cinq tailles d'écran, avec une erreur volontaire au début de chaque mission (pour lire l'aide), puis des épreuves
-// (double toucher, deux doigts, sauvegarde abîmée, stockage interdit, pas de voix, pas de paquet de cartes, rechargement,
-// mouvement réduit, son coupé). Sort avec le code 1 à la moindre anomalie.
+// Joue réellement « La chasse aux mots » dans Chromium (Playwright), au toucher : toutes les missions des six étapes, avec une erreur voulue au début de chaque mission (pour lire l'aide),
+// puis des épreuves (double toucher, deux doigts, sauvegarde abîmée, stockage interdit, pas de voix, pas de paquet de cartes, rechargement, mouvement réduit, son coupé). Sort avec le code 1 à la moindre anomalie.
 //   (depuis la racine du site)  python3 -m http.server 8811 &
-//   node jeu-orthographe/outils/jouer.js [dossier des captures]      options : --vite (une taille)  --taille=390x844  --sans-epreuves  --sans-parcours
+//   node jeu-orthographe/outils/jouer.js [dossier des captures]      options : --anglais (l'orthographe de l'anglais)  --etapes=0,3  --vite (une taille)  --taille=390x844  --sans-epreuves  --sans-parcours
+// Deux étapes sont jouées à la fois. L'adresse du jeu se change avec JEU_URL.
 // node jeu-orthographe/outils/jouer.js --mesure   : fluidité, processeur ralenti 4 fois (JSON sur la sortie standard)
 'use strict';
 var fs = require('fs'), path = require('path');
@@ -12,6 +11,7 @@ var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
 var args = process.argv.slice(2), dossier = args.filter(function (a) { return a[0] !== '-'; })[0] || '';
 var uneTaille = (args.filter(function (a) { return /^--taille=/.test(a); })[0] || '').slice(9);
 if (uneTaille) TAILLES = [uneTaille.split('x').map(Number)]; else if (args.indexOf('--vite') >= 0) TAILLES = [TAILLES[0]];
+var ANGLAIS = args.indexOf('--anglais') >= 0, ETAPES = ((args.filter(function (a) { return /^--etapes=/.test(a); })[0] || '').slice(9) || '0,1,2,3,4,5').split(',').map(Number), mains = require('./mains.js');
 var soucis = [];
 function souci(t) { if (soucis.indexOf(t) < 0) { soucis.push(t); console.error('  !! ' + t); } }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -24,6 +24,7 @@ async function ouvrir(nav, o) {
   p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource|net::ERR/i.test(m.text())) p.erreurs.push('console : ' + m.text()); });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
   if (o.sansPaquet) await ctx.route(/cartes\/paquet\.js/, function (r) { r.abort(); });
+  if (ANGLAIS) await p.addInitScript(function () { try { localStorage.setItem('joueurs-langue', '{"l":"en"}'); } catch (e) { /* stockage interdit */ } });
   if (o.avant) await p.addInitScript(o.avant, o.arg);
   await p.goto(URL_JEU, { waitUntil: 'load' }); await pause(150);
   return p;
@@ -82,8 +83,8 @@ async function tour(p, ou, fauter, vues) {
   var e = await attendre(p, function (x) { return x.bravo || (x.ecran === 'jeu' && x.q && !x.fini); }, 9000, ou, 'la question n’arrive pas');
   if (e.bravo) return e;
   var q = e.q, consigne = await p.locator('#consigne').textContent(), fautes = e.fautes;
-  ou += ' [' + q.t + ' ' + (q.mot || q.avant + q.bon) + ']';
-  if (vues) vues[q.t + ' ' + (q.mot || '') + (q.avant || '') + '|' + (q.apres || '')] = 1;
+  ou += ' [' + q.t + ' ' + (q.cle || q.mot || q.ecrit || q.texte || q.lettre || q.avant + q.bon) + ']';
+  if (vues) vues[q.t + ' ' + (q.cle || q.mot || q.ecrit || q.texte || q.lettre || '') + (q.avant || '') + '|' + (q.apres || '')] = 1;
   if (!consigne.trim()) souci(ou + ' : consigne vide');
   await pause(300); await inspecter(p, ou);
   async function aideLue(quoi) {
@@ -92,26 +93,7 @@ async function tour(p, ou, fauter, vues) {
     if (x.fini || x.fautes <= fautes) souci(ou + ' : une erreur n’est pas comptée');
     await inspecter(p, ou + ' (aide)');
   }
-  if (q.t === 'syllabes') {
-    var n = await p.evaluate(function (m) { return window.Mots.LEX[m].syll.length; }, q.mot);
-    async function taper(k) { for (var i = 0; i < k; i++) { await toucher(p, '.tam', ou); await pause(60); } await toucher(p, '.fini', ou); }
-    if (fauter) { await taper(n + 1); await aideLue('un mauvais compte'); await attendre(p, function (x) { return !x.occupe; }, 6000, ou, 'le tambour reste bloqué'); }
-    await taper(n);
-  } else if (q.t === 'ecrire') {
-    var L = await p.evaluate(function (a) { return Array.from(a[1] === 4 ? window.Mots.LEX[a[0]].mot.toUpperCase() : window.Mots.LEX[a[0]].mot); }, [q.mot, e.age]);
-    function tuile(l) { return '.tuiles .tuile[data-l="' + l + '"]:not(:disabled)'; }
-    if (fauter && q.modele) { await toucher(p, tuile(L.filter(function (l) { return l !== L[0]; })[0]), ou); await aideLue('une mauvaise lettre'); }
-    if (fauter && !q.modele) { var faux = L.slice(1).concat(L[0]); for (var j = 0; j < faux.length; j++) { await toucher(p, tuile(faux[j]), ou); await pause(40); } await pause(500); await aideLue('un mot mal écrit'); }
-    var cases = await p.locator('.cases .case').evaluateAll(function (t) { return t.map(function (c) { return c.textContent; }); });
-    for (var i = 0; i < L.length; i++) if (!cases[i]) { await toucher(p, tuile(L[i]), ou); await pause(40); }
-  } else {
-    var bon = q.bon || (q.t === 'lettre' || q.t === 'debut' ? null : q.choix[0]);
-    if (q.t === 'lettre') bon = await p.evaluate(function (m) { return window.Mots.LEX[m].mot.charAt(0).toUpperCase(); }, q.mot);
-    if (q.t === 'debut') bon = await p.evaluate(function (q) { var X = window.Mots.LEX; return q.choix.filter(function (c) { return X[c].son === X[q.mot].son; })[0]; }, q);
-    if (await p.locator('.choix .rep[data-v="' + bon + '"]').count() !== 1) souci(ou + ' : il faut une bonne réponse, une seule');
-    if (fauter) { await toucher(p, '.choix .rep:not([data-v="' + bon + '"])', ou); await aideLue('une erreur'); }
-    await toucher(p, '.choix .rep[data-v="' + bon + '"]', ou);
-  }
+  await mains.repondre(p, fauter, function (page, sel) { return toucher(page, sel, ou); }, function () { return aideLue('une erreur'); });
   await attendre(p, function (x) { return x.fini; }, 5000, ou, 'la bonne réponse n’est pas reconnue');
   var b = await p.locator('#consigne').textContent();
   if (b.length < 15 || (await p.locator('#bulle').getAttribute('data-genre')) !== 'bravo') souci(ou + ' : rien à retenir après la réussite (« ' + b + ' »)');
@@ -130,55 +112,57 @@ async function mission(p, age, i, ou, capture, vues) {
   await pause(500); await inspecter(p, ou + ' (bravo)');
   return n;
 }
-async function parcours(nav, w, h, age) {
-  var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h }), vues = {};
-  function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
+async function versEtape(p, k, ou) { await toucher(p, '.age[data-age="' + (k ? 7 : 4) + '"]', ou); await pause(300); await toucher(p, '.marche[data-m="' + k + '"]', ou); await pause(300); }
+async function parcours(nav, w, h, k) {
+  var ou0 = (ANGLAIS ? 'step ' : 'étape ') + k + ' ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h }), vues = {}, ids;
+  function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + k + '-' + nom + '.png') }) : Promise.resolve(); }
   try {
-    await inspecter(p, ou0 + ' accueil'); if (age === 4) await cap('accueil');
-    await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(300);
-    await inspecter(p, ou0 + ' missions'); await cap('carte');
-    var nbm = await p.locator('#missions .mission').count();
-    for (var i = 0; i < nbm; i++) {
-      var ou = ou0 + ' mission ' + (i + 1), ii = i;
-      await mission(p, age, i, ou, function (n) { return cap('m' + (ii + 1) + '-' + n); }, vues);
-      if (i === 0 || i === nbm - 1) await cap('bravo' + (i + 1));
+    await inspecter(p, ou0 + ' accueil'); if (k === ETAPES[0]) await cap('accueil');
+    await versEtape(p, k, ou0); await inspecter(p, ou0 + ' missions'); await cap('carte');
+    ids = await p.evaluate(function (k) { return Chasse.marches[k].map(function (m) { return m.serie + '-' + m.id; }); }, k);
+    if (await p.locator('#missions .mission').count() !== ids.length || await p.locator('.mission.prochain').count() !== 1) souci(ou0 + ' : missions ou conseil absents');
+    for (var i = 0; i < ids.length; i++) {
+      var ou = ou0 + ' ' + ids[i], ii = i; await p.locator('#missions li:nth-child(' + (i + 1) + ')').scrollIntoViewIfNeeded();
+      await mission(p, k, i, ou, function (n) { return cap('m' + String(ii + 1).padStart(2, '0') + '-' + n); }, vues);
+      if (i === 0 || i === ids.length - 1) await cap('bravo' + (i + 1));
       if (!(await p.locator('#paquet').isVisible())) souci(ou + ' : pas de paquet de cartes offert');
       await toucher(p, '#versCarte', ou); await pause(250);
     }
     await cap('carte-finie');
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('chasse-aux-mots')); });
-    if (Object.keys(mem.p[age]).length !== nbm) souci(ou0 + ' : sauvegarde incomplète');
-    await p.reload(); await pause(200); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(200);
-    if (await p.locator('#missions .mission.fait').count() !== nbm) souci(ou0 + ' : étoiles perdues au rechargement');
-    await mission(p, age, 0, ou0 + ' (rejouée)');
+    ids.forEach(function (x) { if (!(mem.p[x.charAt(0)][x.slice(2)] >= 1)) souci(ou0 + ' : sauvegarde incomplète, ' + x); });
+    await p.reload(); await pause(300); await versEtape(p, k, ou0);
+    if (await p.locator('#missions .mission.fait').count() !== ids.length || !await p.locator('.marche.ici.faite').count()) souci(ou0 + ' : étoiles perdues au rechargement');
+    await mission(p, k, 0, ou0 + ' (rejouée)');
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
-  } catch (e) { if (!/bloqué|sans fin/.test(e.message)) souci(ou0 + ' : ' + e.message); if (dossier) await cap('ECHEC'); }
+  } catch (e) { souci(ou0 + ' : ' + e.message); if (dossier) await cap('ECHEC'); }
   await fermer(p, ou0);
   return Object.keys(vues).length;
 }
 
 /* ───────────── épreuves ───────────── */
 async function epreuves(nav) {
+  var LETTRE = '#missions li:nth-child(' + (ANGLAIS ? 9 : 7) + ') .mission';      // « La première lettre »
   var p, e, ou, b;
   // 1. double toucher sur la bonne réponse, puis sur « suivant » : une seule question passée ; à la dernière, la fête reste ouverte
   ou = 'double toucher'; p = await ouvrir(nav, {});
-  await toucher(p, '.age[data-age="4"]', ou); await pause(200); await toucher(p, '#missions li:nth-child(1) .mission', ou); await pause(300);
-  var X = await p.evaluate(function () { var o = {}, L = window.Mots.LEX; Object.keys(L).forEach(function (k) { o[k] = L[k].mot.charAt(0).toUpperCase(); }); return o; });
-  for (var k = 0; k < 5; k++) {
+  await toucher(p, '.age[data-age="4"]', ou); await pause(200); await toucher(p, LETTRE, ou); await pause(300);
+  var X = await p.evaluate(function () { var o = {}, L = Chasse.anglais ? Mots.EN.LEX : Mots.LEX; Object.keys(L).forEach(function (k) { o[k] = Chasse.anglais ? L[k].mot.charAt(0) : L[k].mot.charAt(0).toUpperCase(); }); return o; });
+  var NB = 4 + (ANGLAIS ? 0 : 1); for (var k = 0; k < NB; k++) {
     e = await etat(p); b = await p.locator('.choix .rep[data-v="' + X[e.q.mot] + '"]').boundingBox(); await p.touchscreen.tap(b.x + 20, b.y + 20); await p.touchscreen.tap(b.x + 20, b.y + 20); await pause(150);
     b = await p.locator('#suivant').boundingBox(); await p.touchscreen.tap(b.x + 20, b.y + 20); await p.touchscreen.tap(b.x + 20, b.y + 20); await pause(250);
-    e = await etat(p); if (k < 4 && (e.qi !== k + 1 || e.bravo)) souci(ou + ' : après la question ' + (k + 1) + ', ' + JSON.stringify([e.qi, e.bravo]));
+    e = await etat(p); if (k < NB - 1 && (e.qi !== k + 1 || e.bravo)) souci(ou + ' : après la question ' + (k + 1) + ', ' + JSON.stringify([e.qi, e.bravo]));
   }
   if (!e.bravo) souci(ou + ' sur le dernier « suivant » : la fête a disparu');
   await toucher(p, '#versCarte', ou); await pause(200);
   // 2. deux doigts en même temps : la bonne et une mauvaise réponse
-  await toucher(p, '#missions li:nth-child(1) .mission', ou); await pause(300); e = await etat(p);
+  await toucher(p, LETTRE, ou); await pause(300); e = await etat(p);
   var c = await p.context().newCDPSession(p), bon = await p.locator('.choix .rep[data-v="' + X[e.q.mot] + '"]').boundingBox(), faux = await p.locator('.choix .rep:not([data-v="' + X[e.q.mot] + '"])').first().boundingBox();
   await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: faux.x + 30, y: faux.y + 30, id: 1 }, { x: bon.x + 30, y: bon.y + 30, id: 2 }] });
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(300);
   e = await etat(p); if (e.qi !== 0 || e.ecran !== 'jeu') souci('deux doigts : ' + JSON.stringify(e));
   // 3. retour aux missions en pleine question, puis relance : on repart du début
-  await toucher(p, '#maison', 'retour'); await pause(200); await toucher(p, '#missions li:nth-child(1) .mission', 'retour'); await pause(1200);
+  await toucher(p, '#maison', 'retour'); await pause(200); await toucher(p, LETTRE, 'retour'); await pause(1200);
   e = await etat(p); if (e.ecran !== 'jeu' || e.qi !== 0 || e.fini) souci('retour en cours de question : ' + JSON.stringify(e));
   // 4. son coupé : gardé après rechargement
   await toucher(p, '#son', 'son'); await p.reload(); await pause(200);
@@ -252,7 +236,7 @@ async function mesure(nav) {
   }
   await p.touchscreen.tap(600, 30); await scene('accueil');
   await reaction('missions', '.age[data-age="4"]'); await scene('missions');
-  await reaction('jeu', '#missions li:nth-child(1) .mission'); await scene('en jeu, au repos');
+  await reaction('jeu', '#missions li:nth-child(7) .mission'); await scene('en jeu, au repos');
   async function bonne() { var e = await etat(p); return '.choix .rep[data-v="' + (await p.evaluate(function (m) { return window.Mots.LEX[m].mot.charAt(0).toUpperCase(); }, e.q.mot)) + '"]'; }
   var B = await bonne(); await reaction('aide (erreur)', '.choix .rep:not(' + B.slice(B.indexOf('[')) + ')'); await scene('en jeu, aide affichée', null, 2000);
   await reaction('bravo (bonne réponse)', B); await scene('en jeu, explication', null, 2000);
@@ -269,10 +253,9 @@ async function mesure(nav) {
   var nav = await require('playwright').chromium.launch();
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
-  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var age = 4; age <= 7; age += 3) {
-    var n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
-    console.log(age + ' ans, ' + TAILLES[t].join('×') + ' : ' + n + ' questions différentes jouées');
-  }
+  var travail = []; if (args.indexOf('--sans-parcours') < 0) TAILLES.forEach(function (T) { ETAPES.forEach(function (k) { travail.push([T, k]); }); });
+  async function main() { var x; while ((x = travail.shift())) console.log('étape ' + x[1] + ', ' + x[0].join('×') + ' : ' + await parcours(nav, x[0][0], x[0][1], x[1]) + ' questions différentes jouées'); }
+  await Promise.all([main(), main()]);
   if (args.indexOf('--sans-epreuves') < 0) await epreuves(nav);
   await nav.close();
   console.log(soucis.length ? soucis.length + ' anomalie(s)' : 'Tout est bon.');

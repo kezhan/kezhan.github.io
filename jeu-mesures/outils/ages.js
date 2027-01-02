@@ -32,12 +32,12 @@ module.exports = {
   pret: function () { return !!window.Mesures && !!Mesures.essai && !!document.querySelector('.porte .dessin svg'); },
   partie: async function (J, age) {
     await J.controle('accueil'); await J.clic(age <= 5 ? '#age4' : '#age7'); await J.pause(600); await J.controle('carte');
-    var c = await J.eval(function () { return { i: +document.querySelector('.etabli.prochain').dataset.i, n: Mesures.essai.liste().length, vus: document.querySelectorAll('.etabli').length, autre: !document.querySelector('#autrePage').hidden }; }), i;
-    J.note('départ à l’établi ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.i === { 3: 0, 5: 2, 7: 0, 9: 8, 12: 15 }[age] && c.n === (age <= 5 ? 6 : age < 9 ? 9 : 18) && c.vus === (age <= 5 ? 6 : 9) && c.autre === age >= 9, age + ' ans : atelier ' + JSON.stringify(c));
-    if (c.autre) { await J.clic('#autrePage'); await J.pause(400); await J.controle('autre page'); await J.clic('#autrePage'); await J.pause(300); }
+    var c = await J.eval(function () { return { m: +document.querySelector('.marche.ici').dataset.m, i: +document.querySelector('.etabli.prochain').dataset.i, n: Mesures.essai.liste().length, vus: document.querySelectorAll('.etabli').length, ronds: document.querySelectorAll('.marche').length }; }), id;
+    J.note('départ à l’étape ' + c.m + ', établi ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.m === { 3: 0, 5: 0, 7: 2, 9: 4, 12: 5 }[age] && c.i === 0 && c.vus === c.n && c.ronds === 6, age + ' ans : atelier ' + JSON.stringify(c));
+    for (var m = 0; m < 6; m++) { await J.clic('.marche[data-m="' + m + '"]'); await J.pause(250); await J.controle('carte ' + m); } await J.clic('.marche[data-m="' + c.m + '"]'); await J.pause(250);
     await J.page.locator('.etabli.prochain').tap({ force: true }); await J.pause(500); await J.controle('premier');
     J.verifie(await J.eval(function () { return Mesures.jeu.defis.length; }) === (age === 3 ? 3 : 5), 'nombre de défis');
-    for (i of age === 3 ? [0, 1, 2] : age === 5 ? [2] : age === 7 ? [6] : age === 9 ? [9, 10, 11, 12, 13] : [14, 15, 16, 17]) { await J.eval(function (i) { Mesures.essai.lancer(i); }, i); await etabli(J, age === 3 ? 3 : 5, age >= 9); if (i === 17 || i === 0) await J.controle('fete'); }
+    for (id of { 3: ['tailles', 'cubes', 'circuit'], 5: ['circuit'], 7: ['convertir'], 9: ['contour', 'virgule', 'heures', 'doses'], 12: ['surface', 'triangle', 'angles', 'volume', 'echelle', 'chantier'] }[age]) { await J.eval(function (id) { Mesures.ETAPES().forEach(function (l, m) { l.forEach(function (a, i) { if (a.id === id) { Mesures.essai.etape(m); Mesures.essai.lancer(i); } }); }); }, id); await etabli(J, age === 3 ? 3 : 5, age >= 9); if (id === 'chantier' || id === 'tailles') await J.controle('fete'); }
     J.verifie(await J.eval(function () { return !!JSON.parse(localStorage.getItem('joueurs-crans-essai1')); }), 'les réussites sont notées');
   }
 };

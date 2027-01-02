@@ -24,6 +24,9 @@
   function mcm(cm) { var m = Math.floor(cm / 100), c = cm % 100; return m ? q(m, 'm') + (c ? NB + q(c, 'cm') : '') : q(c, 'cm'); }
   function cmmm(mm) { var c = Math.floor(mm / 10), r = mm % 10; return c ? q(c, 'cm') + (r ? NB + q(r, 'mm') : '') : q(r, 'mm'); }
   function kgg(g) { var k = Math.floor(g / 1000), r = g % 1000; return k ? q(k, 'kg') + (r ? NB + q(r, 'g') : '') : q(r, 'g'); }
+  // the decilitre and the centilitre are not used in British schools: on the English page they become millilitres
+  M.EN = !!(racine.Joueurs && racine.Joueurs.langue && racine.Joueurs.langue() === 'en');
+  function dl(n) { return M.EN ? q(n * 100, 'ml') : q(n, 'dL'); }
   M.nombre = nombre; M.q = q; M.mcm = mcm; M.cmmm = cmmm; M.kgg = kgg;
 
   /* ───────── les établis ───────── */
@@ -82,14 +85,14 @@
   M.COURTS = [{ nom: 'bougie', dit: 'souffler une bougie' }, { nom: 'ampoule', dit: 'allumer la lumière' }, { nom: 'bulle', dit: 'éclater une bulle de savon' }, { nom: 'porte', dit: 'ouvrir la porte' }, { nom: 'clin', dit: 'cligner des yeux' }];
   M.LONGS = [{ nom: 'nuit', dit: 'dormir toute la nuit' }, { nom: 'fleur', dit: 'regarder une fleur pousser' }, { nom: 'maison', dit: 'construire une maison' }, { nom: 'gateau', dit: 'faire cuire un gâteau' }];
   M.INSTRUMENTS = { regle: 'la règle', ruban: 'le mètre ruban', balance: 'la balance', verre: 'le verre gradué', chrono: 'le chronomètre' };
-  M.UNITES = { mm: 'millimètre', cm: 'centimètre', m: 'mètre', km: 'kilomètre', g: 'gramme', kg: 'kilogramme', L: 'litre', dL: 'décilitre', cL: 'centilitre', s: 'seconde', min: 'minute', h: 'heure', t: 'tonne', '°': 'degré' };
+  M.UNITES = { mm: 'millimètre', cm: 'centimètre', m: 'mètre', km: 'kilomètre', g: 'gramme', kg: 'kilogramme', L: 'litre', dL: 'décilitre', cL: 'centilitre', ml: 'millilitre', s: 'seconde', min: 'minute', h: 'heure', t: 'tonne', '°': 'degré' };
   // les unités de deux mots, et ce que l'on compte
   M.UNITES2 = { 'cm²': 'centimètres carrés', 'm²': 'mètres carrés' };
   M.unites = function (u) { return M.UNITES2[u] || (M.UNITES[u] ? M.UNITES[u] + 's' : u); };
   // ce que mesure chaque instrument, chaque unité ; et les unités, de la plus petite à la plus grande
   M.SERT = { regle: 'une longueur', ruban: 'une longueur', balance: 'une masse', verre: 'une contenance', chrono: 'une durée' };
-  M.MESURE = { mm: 'une longueur', cm: 'une longueur', m: 'une longueur', km: 'une longueur', g: 'une masse', kg: 'une masse', L: 'une contenance', dL: 'une contenance', cL: 'une contenance', s: 'une durée', min: 'une durée', h: 'une durée' };
-  M.ORDRE = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'cL', 'dL', 'L', 's', 'min', 'h'];
+  M.MESURE = { mm: 'une longueur', cm: 'une longueur', m: 'une longueur', km: 'une longueur', g: 'une masse', kg: 'une masse', L: 'une contenance', dL: 'une contenance', cL: 'une contenance', ml: 'une contenance', s: 'une durée', min: 'une durée', h: 'une durée' };
+  M.ORDRE = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'cL', 'dL', 'L', 's', 'min', 'h'];
   function leLa(u) { return ({ s: 'La ', min: 'La ', h: 'L’' }[u] || 'Le ') + M.UNITES[u]; }
   M.QUESTIONS = [
     { quoi: 'la longueur d’un clou', picto: 'clou', instrument: 'regle', unite: 'cm', unites: ['cm', 'm', 'kg'] },
@@ -226,13 +229,17 @@
       { type: 'doser', g: cible, masses: [500, 200, 100, 50], pas: 10, max: 1200, dit: 'Il faut ' + q(cible, 'g') + ' de clous. Pose les bonnes masses, puis ajoute des clous jusqu’à l’équilibre.' }];
   };
   GEN[7].verres = function (r) {
-    var a = ent(r, 3, 9), b = pris(r, [15, 25, 35, 45]);
-    function tr(p, i) { p = pris(r, p); return { type: 'transvaser', pots: [p[0], p[1]], cible: p[2], u: 'dL', coups: [2, 4, 6][i],
-      dit: 'Deux pots sans graduations\u00a0: ' + q(p[0], 'dL') + ' et ' + q(p[1], 'dL') + '. Remplis, vide et transvase pour obtenir exactement ' + q(p[2], 'dL') + ' dans un pot.' }; }
+    var a = ent(r, 3, 9), b = pris(r, [15, 25, 35, 45]), pot = M.EN ? 'L' : 'dL';
+    function tr(p, i) { p = pris(r, p); return { type: 'transvaser', pots: [p[0], p[1]], cible: p[2], u: pot, coups: [2, 4, 6][i],
+      dit: 'Deux pots sans graduations\u00a0: ' + q(p[0], pot) + ' et ' + q(p[1], pot) + '. Remplis, vide et transvase pour obtenir exactement ' + q(p[2], pot) + ' dans un pot.' }; }
+    var v1 = M.EN ? { type: 'verser', cap: 1000, pas: 100, chiffres: 100, u: 'ml', cible: a * 100 } : { type: 'verser', cap: 10, pas: 1, chiffres: 1, u: 'dL', cible: a };
+    var v2 = M.EN ? { type: 'verser', cap: 500, pas: 50, chiffres: 100, u: 'ml', cible: b * 10 } : { type: 'verser', cap: 50, pas: 5, chiffres: 10, u: 'cL', cible: b };
+    v1.dit = 'Ouvre le robinet et verse exactement ' + q(v1.cible, v1.u) + ' d’eau dans le grand verre gradué.';
+    v2.dit = 'Verse exactement ' + q(v2.cible, v2.u) + '. Un trait vaut ' + q(v2.pas, v2.u) + '\u00a0: vise entre deux nombres.';
     return [
-      { type: 'verser', cap: 10, pas: 1, chiffres: 1, u: 'dL', cible: a, dit: 'Ouvre le robinet et verse exactement ' + q(a, 'dL') + ' d’eau dans le grand verre gradué.' },
+      v1,
       tr([[3, 2, 1], [5, 3, 2], [5, 2, 3], [4, 3, 1]], 0),
-      { type: 'verser', cap: 50, pas: 5, chiffres: 10, u: 'cL', cible: b, dit: 'Verse exactement ' + q(b, 'cL') + '. Un trait vaut 5' + NB + 'cL\u00a0: vise entre deux nombres.' },
+      v2,
       tr([[4, 3, 2], [5, 2, 1], [5, 4, 3], [5, 3, 1]], 1), tr([[5, 3, 4], [7, 5, 4]], 2)
     ];
   };
@@ -241,7 +248,8 @@
     melange(r, M.QUESTIONS).forEach(function (x) { if (!parOutil[x.instrument]) parOutil[x.instrument] = x; });
     return melange(r, Object.keys(parOutil)).map(function (k) {
       var x = parOutil[k];
-      return { type: 'outil', quoi: x.quoi, picto: x.picto, instrument: x.instrument, unite: x.unite, unites: melange(r, x.unites),
+      function ml(u) { return M.EN && u === 'cL' ? 'ml' : u; }
+      return { type: 'outil', quoi: x.quoi, picto: x.picto, instrument: x.instrument, unite: ml(x.unite), unites: melange(r, x.unites).map(ml),
         dit: 'Pour mesurer ' + x.quoi + ', quel instrument choisis-tu\u00a0?', dit2: 'Et avec quelle unité\u00a0?' };
     });
   };
@@ -253,7 +261,7 @@
     var a = ent(r, 2, 9), m = ent(r, 1, 2), c = ent(r, 1, 9) * 5, autre = m * 100 + c + pris(r, [-15, -5, 0, 0, 5, 10]), l = ent(r, 2, 5);
     function conv(texte, u, v, aide, methode) { return { type: 'conv', texte: texte, champs: champs([u], [v]), memo: aide, methode: methode, voix: 'Complète l’égalité. ' + texte + '\u00a0?', dit: 'Complète l’égalité. ' + aide + '.' }; }
     function fois(k, une) { return 'C’est ' + k + ' fois ' + une + '. Compte de ' + une.replace(/\D+$/, '') + ' en ' + une.replace(/\D+$/, '') + '.'; }
-    var d5 = pris(r, [0, 1, 2]), dl = l * 10 + pris(r, [-5, 0, 5]);
+    var d5 = pris(r, [0, 1, 2]), dc = l * 10 + pris(r, [-5, 0, 5]);
     var pese = pris(r, [600, 800, 900, 1000, 1000, 1100]), petit = ent(r, 2, 3);
     // CE1 : mètres et centimètres, kilogramme et grammes, sans dépasser mille ; le reste est un défi, posé en dernier
     var l5 = [
@@ -262,7 +270,8 @@
       compare(mcm(m * 100 + c), m * 100 + c, q(autre, 'cm'), autre, 'cm'),
       conv(mcm(m * 100 + c + 5) + ' = … cm', 'cm', m * 100 + c + 5, '1' + NB + 'm = 100' + NB + 'cm', 'Change d’abord ' + q(m, 'm') + ' en centimètres, puis ajoute les ' + q(c + 5, 'cm') + '.'),
       d5 === 0 ? conv(q(petit, 'kg') + ' = … g', 'g', petit * 1000, '1' + NB + 'kg = ' + q(1000, 'g'), fois(petit, q(1000, 'g')))
-        : d5 === 1 ? conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL', fois(l, q(10, 'dL'))) : compare(q(dl, 'dL'), dl, q(l, 'L'), l * 10, 'dL')
+        : d5 === 1 ? (M.EN ? conv(q(l, 'L') + ' = … ml', 'ml', l * 1000, '1' + NB + 'L = ' + q(1000, 'ml'), fois(l, q(1000, 'ml'))) : conv(q(l, 'L') + ' = … dL', 'dL', l * 10, '1' + NB + 'L = 10' + NB + 'dL', fois(l, q(10, 'dL'))))
+          : M.EN ? compare(q(dc * 100, 'ml'), dc * 100, q(l, 'L'), l * 1000, 'ml') : compare(q(dc, 'dL'), dc, q(l, 'L'), l * 10, 'dL')
     ];
     l5[4].dit = 'Défi\u00a0! ' + l5[4].dit;
     return l5;
@@ -275,7 +284,7 @@
     function (r) { var a = ent(r, 5, 11) * 5, b = ent(r, 4, 9) * 5; return { texte: 'Bricole colle bout à bout une baguette de ' + q(a, 'cm') + ' et une baguette de ' + q(b, 'cm') + '. Quelle longueur obtient-il\u00a0?', u: 'cm', v: a + b, calcul: a + ' + ' + b + ' = ' + (a + b) + (a + b === 100 ? ', c’est 1' + NB + 'm' : ''), picto: 'regle', indice: 'Bout à bout, les deux longueurs s’ajoutent.' }; },
     function (r) { var l = pris(r, [40, 60, 80, 100]); return { texte: 'Bricole scie une baguette de ' + mcm(l) + ' en 2 morceaux de même longueur. Combien de centimètres mesure chaque morceau\u00a0?', u: 'cm', v: l / 2, calcul: l / 2 + ' + ' + l / 2 + ' = ' + l, picto: 'regle', indice: 'Partage en deux' + (l === 100 ? ' les 100' + NB + 'cm de la baguette' : ' la longueur de la baguette') + '\u00a0: les deux moitiés sont pareilles.' }; },
     function (r) { var a = ent(r, 10, 16) * 50, b = ent(r, 2, 5) * 50; return { texte: 'Le maillet pèse ' + q(a, 'g') + ' et le tournevis ' + q(b, 'g') + '. Combien de grammes le maillet pèse-t-il de plus\u00a0?', u: 'g', v: a - b, calcul: a + ' − ' + b + ' = ' + (a - b), picto: 'balance', indice: 'Cherche la différence\u00a0: de ' + q(b, 'g') + ' pour aller à ' + q(a, 'g') + ', combien faut-il ajouter\u00a0?' }; },
-    function (r) { var v = pris(r, [2, 5]); return { texte: 'Une bouteille contient 1' + NB + 'L de vernis. Combien de petits pots de ' + q(v, 'dL') + ' peut-on remplir\u00a0?', u: 'pots', v: 10 / v, calcul: '1' + NB + 'L = 10' + NB + 'dL, et ' + Array(10 / v).fill(v).join(' + ') + ' = 10', picto: 'verre', indice: 'Change 1' + NB + 'L en décilitres, puis compte de ' + v + ' en ' + v + '.' }; }
+    function (r) { var v = pris(r, [2, 5]); return { texte: 'Une bouteille contient 1' + NB + 'L de vernis. Combien de petits pots de ' + dl(v) + ' peut-on remplir\u00a0?', u: 'pots', v: 10 / v, calcul: M.EN ? '1' + NB + 'L = ' + q(1000, 'ml') + ', et ' + Array(10 / v).fill(v * 100).join(' + ') + ' = ' + nombre(1000) : '1' + NB + 'L = 10' + NB + 'dL, et ' + Array(10 / v).fill(v).join(' + ') + ' = 10', picto: 'verre', indice: 'Change 1' + NB + 'L en ' + (M.EN ? 'millilitres' : 'décilitres') + ', puis compte de ' + (M.EN ? v * 100 : v) + ' en ' + (M.EN ? v * 100 : v) + '.' }; }
   ];
   var RANG = [5, 6, 2, 3, 1, 4, 7, 8];                    // la difficulté de chaque énoncé : une étape et de petits nombres d'abord, les décilitres en dernier
   M.RANG = RANG; M.NB_PROBLEMES = PROBLEMES.length;
@@ -288,14 +297,14 @@
   };
   GEN[7].plan = function (r) {
     var objet = pris(r, Object.keys(M.PLANS)), P = M.PLANS[objet], a = ent(r, 5, 9) * 10, b = pris(r, [0, 1]) ? ent(r, 2, 6) * 10 + 5 : sansDizaine(r, 23, 67);
-    var g = pris(r, [250, 350, 550, 650, 700, 750]), dl = ent(r, 2, 8);
-    var plan = { objet: objet, cotes: { a: cmmm(a), b: cmmm(b), clous: q(g, 'g'), peinture: q(dl, 'dL') } };
+    var g = pris(r, [250, 350, 550, 650, 700, 750]), eau = ent(r, 2, 8), fois = M.EN ? 100 : 1;
+    var plan = { objet: objet, cotes: { a: cmmm(a), b: cmmm(b), clous: q(g, 'g'), peinture: dl(eau) } };
     function etape(d, vise) { d.plan = { objet: objet, cotes: plan.cotes, vise: vise }; return d; }
     return [
       etape({ type: 'couper', mm: a, regle: { cm: 10, debut: 0 }, piece: P.a, dit: 'On fabrique ' + P.un + '\u00a0! Lis le plan\u00a0: quelle longueur pour ' + P.a + '\u00a0? Mesure, place la scie, et coupe.' }, 'a'),
       etape({ type: 'couper', mm: b, regle: { cm: 7, debut: 0 }, piece: P.b, dit: 'Maintenant ' + P.b + '. Lis sa longueur sur le plan, et scie au millimètre près.' }, 'b'),
       etape({ type: 'doser', g: g, masses: [500, 200, 100, 50], pas: 10, max: 1200, dit: 'Combien de clous faut-il\u00a0? Lis le plan, pose les masses, puis ajoute des clous jusqu’à l’équilibre.' }, 'clous'),
-      etape({ type: 'verser', cap: 10, pas: 1, chiffres: 1, u: 'dL', cible: dl, peinture: true, dit: 'Et la peinture\u00a0? Lis le plan et verse la bonne quantité dans le verre gradué.' }, 'peinture'),
+      etape({ type: 'verser', cap: 10 * fois, pas: fois, chiffres: fois, u: M.EN ? 'ml' : 'dL', cible: eau * fois, peinture: true, dit: 'Et la peinture\u00a0? Lis le plan et verse la bonne quantité dans le verre gradué.' }, 'peinture'),
       etape({ type: 'montage', objet: objet, dit: 'Tout est mesuré\u00a0! Appuie sur le marteau pour assembler ' + P.un + '.' }, '')
     ];
   };
@@ -325,7 +334,7 @@
     d.memo = '1' + NB + g + ' = ' + q(base, u); return d;
   }
   GEN[7].virgule = function (r) {
-    return [conversion(r, 'm', 'cm', 100, 5, 115, 495), conversion(r, 'cm', 'mm', 10, 1, 21, 98), face(r, 'kg', 'g', 1000, 100, 1100, 4900), conversion(r, 'L', 'cL', 100, 5, 105, 395),
+    return [conversion(r, 'm', 'cm', 100, 5, 115, 495), conversion(r, 'cm', 'mm', 10, 1, 21, 98), face(r, 'kg', 'g', 1000, 100, 1100, 4900), M.EN ? conversion(r, 'L', 'ml', 1000, 50, 1050, 3950) : conversion(r, 'L', 'cL', 100, 5, 105, 395),
       pris(r, [0, 1]) ? conversion(r, 'km', 'm', 1000, 50, 1050, 6950) : conversion(r, 't', 'kg', 1000, 100, 1100, 9900)];
   };
   GEN[7].heures = function (r) {
@@ -370,7 +379,7 @@
       pb('Avec 1' + NB + 'L de peinture, Bricole couvre ' + q(p, 'm²') + '. Combien de litres faut-il pour ' + q(p * l, 'm²') + '\u00a0?', 'L', l, l + ' × ' + p + ' = ' + p * l, 'Cherche combien de fois ' + p + ' il y a dans ' + p * l + '.', 'peinture'),
       pb(n + ' boîtes de vis pèsent ' + q(n * g, 'g') + '. Combien pèsent ' + n2 + ' boîtes\u00a0?', 'g', n2 * g, 'une boîte pèse ' + g + ', et ' + n2 + ' × ' + g + ' = ' + nombre(n2 * g), 'Cherche d’abord combien pèse une seule boîte.', 'vis'),
       pb('Le robinet donne ' + q(d, 'L') + ' par minute. Combien de minutes faut-il pour remplir une cuve de ' + q(d * t, 'L') + '\u00a0?', 'min', t, t + ' × ' + d + ' = ' + d * t, 'Cherche combien de fois ' + d + ' il y a dans ' + d * t + '.', 'seau'),
-      pb('Pour la colle, il faut 1 dose de poudre et ' + eau + ' doses d’eau. Bricole veut ' + q((eau + 1) * tot, 'dL') + ' de colle en tout. Combien de décilitres de poudre met-il\u00a0?', 'dL', tot, 'un mélange fait ' + (eau + 1) + ' doses, et ' + (eau + 1) + ' × ' + tot + ' = ' + (eau + 1) * tot, 'Une dose de poudre et ' + eau + ' doses d’eau, cela fait ' + (eau + 1) + ' doses.', 'verre'),
+      pb('Pour la colle, il faut 1 dose de poudre et ' + eau + ' doses d’eau. Bricole veut ' + q((eau + 1) * tot * (M.EN ? 100 : 1), M.EN ? 'ml' : 'dL') + ' de colle en tout. Combien de ' + (M.EN ? 'millilitres' : 'décilitres') + ' de poudre met-il\u00a0?', M.EN ? 'ml' : 'dL', tot * (M.EN ? 100 : 1), 'un mélange fait ' + (eau + 1) + ' doses, et ' + (eau + 1) + ' × ' + tot * (M.EN ? 100 : 1) + ' = ' + nombre((eau + 1) * tot * (M.EN ? 100 : 1)), 'Une dose de poudre et ' + eau + ' doses d’eau, cela fait ' + (eau + 1) + ' doses.', 'verre'),
       pb('En ' + q(k1, 'min') + ', la scie coupe ' + k1 / 2 * k + ' planches. Combien en coupe-t-elle en ' + q(k2, 'min') + '\u00a0?', 'planches', k2 / 2 * k, 'en ' + q(2, 'min') + ', elle en coupe ' + k + ', et ' + k2 / 2 + ' × ' + k + ' = ' + k2 / 2 * k, 'Cherche d’abord combien elle en coupe en ' + q(2, 'min') + '.', 'chrono')
     ];
   };
@@ -429,9 +438,13 @@
     balance: function (r) { return GEN[4].balance(r).slice(0, 3); }
   };
 
+  // what annees.js needs to build the benches of each school year
+  M.interne = { alea: alea, ent: ent, pris: pris, melange: melange, somme: somme, champs: champs, pb: pb, fig: fig, sansDizaine: sansDizaine, montre: montre, hm: hm, deuxCotes: deuxCotes, GEN: GEN, PETIT: PETIT, NB: NB };
+  M.JUGES = {}; M.SOLUTIONS = {};
+
   // cran : la difficulté du joueur (Joueurs.difficulte), rien sans joueur
   M.defis = function (age, id, graine, cran) {
-    var petit = +age === 4 && cran > 0 && cran < 4, d = (petit ? PETIT : GEN[age])[id](alea((graine || 0) + id.length * 977 + age));
+    var petit = +age === 4 && cran > 0 && cran < 4, d = (petit && PETIT[id] ? PETIT : GEN[age])[id](alea((graine || 0) + id.length * 977 + age));
     d.forEach(function (x, i) { x.k = i; x.act = id; x.age = age; });
     return d;
   };
@@ -465,6 +478,7 @@
   function saisie(d, e) { return pareil(e.rep || [], d.champs.map(function (c) { return c.v; })); }
   M.juge = function (d, e) {
     var ok = false, aide = '', t, s;
+    if (M.JUGES[d.type]) return M.JUGES[d.type](d, e);
     switch (d.type) {
       case 'touche': case 'bocaux': case 'vie': case 'sabliers': case 'lourd': case 'circuit': case 'compare':
         ok = e.choix === d.rep;
@@ -530,6 +544,7 @@
   // un état gagnant, construit seulement avec ce que le défi fournit
   M.resoudre = function (d) {
     var t, c, e;
+    if (M.SOLUTIONS[d.type]) return M.SOLUTIONS[d.type](d);
     switch (d.type) {
       case 'touche': case 'bocaux': case 'vie': case 'sabliers': case 'lourd': case 'circuit': case 'compare': return { choix: d.rep };
       case 'ranger':

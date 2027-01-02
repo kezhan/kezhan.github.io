@@ -263,5 +263,13 @@
   function etoileSvg(cls) { return '<svg class="' + (cls || 'et') + '" viewBox="0 0 100 100" aria-hidden="true"><path d="' + etoile(50, 54, 46, 20, 5) + '"/></svg>'; }
   var cadenas = '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 18v-6a8 8 0 0 1 16 0v6" fill="none"/><rect x="7" y="18" width="26" height="18" rx="5"/></svg>';
 
-  window.Dessins = { img: img, malle: malle, renarde: renarde, chapiteau: chapiteau, etoile: etoileSvg, cadenas: cadenas, a: function (id) { return !!I[id]; } };
+  // la table et le panier de « Où va-t-il ? » : les cinq places sont des boutons posés par-dessus (style.css, .z-…)
+  function scene() {
+    var tresse = '', i; for (i = 0; i < 5; i++) tresse += '<path class="t" d="M' + (586 + i * 32) + ' 262l' + (i - 2) * -3 + ' 124"/>';
+    return '<svg class="img scene" viewBox="0 0 900 420" aria-hidden="true" focusable="false"><path class="n" d="M0 386h900v34H0z" fill="#e9b96a"/><path class="t" d="M0 386h900"/>' +
+      '<path d="M66 208h22v178H66zM312 208h22v178h-22z" fill="#a9683a"/><rect x="36" y="186" width="328" height="26" rx="8" fill="#c98a4f"/>' +
+      '<path d="M558 262h180l-20 124H578z" fill="#e0a85a"/>' + tresse + '<path class="t" d="M568 304h160M574 346h148"/><rect x="546" y="246" width="204" height="24" rx="12" fill="#c98a4f"/></svg>';
+  }
+
+  window.Dessins = { scene: scene, img: img, malle: malle, renarde: renarde, chapiteau: chapiteau, etoile: etoileSvg, cadenas: cadenas, a: function (id) { return !!I[id]; } };
 })();
