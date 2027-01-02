@@ -206,7 +206,7 @@ async function lignes(nav, l, h, base, L) {
   await p.close();
 }
 // une question finie laisse toujours quelque chose à voir : un texte ou un dessin visible dans la scène, l'emblème ne compte pas (une règle CSS d'un autre geste avait caché la phrase transformée)
-const SCENE_VIDE = () => { const s = document.querySelector('#scene'), voit = e => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.embleme'); }; if ([...s.querySelectorAll('svg, img, canvas')].some(voit)) return false; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && voit(w.currentNode.parentElement)) return false; return true; };
+const SCENE_VIDE = () => { const s = document.querySelector('#scene'), voit = e => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.embleme'); }; if ([...s.querySelectorAll('svg, img, canvas, .face3')].some(voit)) return false; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && voit(w.currentNode.parentElement)) return false; return true; };
 async function erreurs(nav, base, L) {
   const p = await ouvrir(nav, ...(opt('erreurs') || '360x640').split('x').map(Number), base), c = s => p.locator(s).first().click({ timeout: 1500 });
   for (const { id, cle } of L) for (const k of [0, 3]) try {
