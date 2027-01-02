@@ -4943,3 +4943,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
   - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
 - **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
 - **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
+
+## Curiopolis : le Jardin d’Acclimatation, each boarder led to where it thrives (`jeu-ville/faire2.js`, « mener », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says only what « Curiopolis : le Jardin d’Acclimatation » above holds (itself read in search extracts).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The alpaca comes from very high, cold mountains, under thick wool | the table above (the Andes, 3 500 to 5 000 m) |
+| The lory: a small parrot of warm countries ; its tongue ends in a brush, for the nectar of flowers | the table above |
+| The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
+| To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
+| The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
