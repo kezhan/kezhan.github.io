@@ -4374,11 +4374,15 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 | L’opéra : ouvert en 2008, toit de marbre blanc en pente depuis le bord de l’eau, ouvert à tous gratuitement | Snøhetta, 2008 (2007 pour la fin du chantier selon un autre) ; toit public, toujours ouvert, gratuit | visitnorway.com, dezeen.com, snohetta.com |
 | La forteresse d’Akershus : le roi Håkon V la fait bâtir quand Oslo devient capitale, en 1299 | « when Oslo became capital in 1299, King Håkon V ordered the construction of Akershus » | lonelyplanet.com |
 | Le musée Munch : ouvert au bord de l’eau le 22 octobre 2021, treize étages ; Munch, peintre du « Cri » | ouvert le 22 octobre 2021 à Bjørvika ; 13 étages en tout (11 d’expositions) ; « Le Cri » de 1910 y est montré | munch.no, en.wikipedia.org (Munch Museum), royalcourt.no |
-| La mairie : briques, deux tours, ouverte en 1950 ; le prix Nobel de la paix y est remis chaque 10 décembre | ouverte le 15 mai 1950, façades de briques ; cérémonie le 10 décembre ; la tour est a un carillon de 49 cloches | en.wikipedia.org (Oslo City Hall), nobelprize.org |
+| Le prix Nobel de la paix est remis chaque 10 décembre à la mairie ; Nobel a demandé qu'il soit décidé en Norvège, sans écrire pourquoi | le testament confie ce prix à un comité norvégien, aucune raison laissée ; cérémonie à la mairie depuis 1990 | nobelprize.org (2 janvier 2027) |
+| Munch a donné par testament à la ville d'Oslo toutes les œuvres qu'il avait gardées, « des milliers » | environ 1 200 peintures, 7 050 dessins, 18 322 estampes | munchmuseet.no (2 janvier 2027) |
+| La forteresse est sur une pointe de terre au-dessus du port, « vers 1299 » | sur un promontoire au-dessus du fjord, ordre du roi Håkon V vers 1299 | snl.no, historyhit.com (2 janvier 2027) |
+| Les heures de l'horloge : décembre 9 h 15 et 15 h 15, juin 4 h et 22 h 45 | 21 décembre : 9 h 18 et 15 h 12 ; 21 juin : 3 h 53 et 22 h 44 | nyc.no, alpenglowapp.com, sunrisesunset.io (2 janvier 2027) |
 
 - **Déduit, pas lu** : « à 4 heures ou à 5 heures de l’après-midi en décembre il fait nuit » et « le soleil se lève en milieu de matinée » viennent des 6 heures de jour autour de midi ; aucun extrait ne donnait les heures de lever et de coucher. « À 5 heures du soir en juin il fait grand jour » vient des 19 heures de jour.
 - **Savoir commun, sans extrait** : la Terre penchée explique les saisons ; un fjord est un bras de mer. Le drapeau est dessiné de mémoire.
-- **Choisi par nous** : l’opéra est une colline blanche du sol (13 m, on y monte de tous les côtés) avec une halle de verre en haut ; le vrai toit ne monte que de deux côtés et plus haut. La mairie est hors de la carte : le panneau le dit.
+- **Déduit, pas lu** (GR72, 2 janvier 2027) : la forteresse est là « pour voir venir les bateaux » (un extrait disait seulement où elle est). **Savoir commun, sans extrait** : Nobel était suédois ; un bateau va du fjord d'Oslo à la France par la mer.
+- **L'opéra est plat dans le jeu** (mesuré le 2 janvier 2027 : moins de 3 m partout) : la colline blanche de 13 m prévue dans `outils/villes.json` n'est dans aucune version de `oslo.bin.gz`. Les plaques disent donc « En vrai, le toit… » et ne demandent plus d'y monter. Voir GR72.
 - **Non fait** : la neige du plan des villes n’est pas traitée (aucun fait lu) ; le jeu ne montre pas la longueur du jour, elle s’apprend par les plaques et les questions.
 
 ## Curiopolis : Séville (`jeu-ville/villes/seville.js`, ticket GR69, 1er janvier 2027)
