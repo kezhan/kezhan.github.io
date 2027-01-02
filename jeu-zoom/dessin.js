@@ -42,7 +42,7 @@ export function dessin(cv, S) {
     const a2 = doux(1.4e5, 4e4, V), a3 = doux(4e6, 1.5e6, V); if (a3) { g.globalAlpha = al * a3; bati.forEach(o => { const f = forme(o); if (dansVue(f)) { g.beginPath(); trace(f, true); g.fillStyle = '#d9cbb4'; g.fill(); } }); }
     if (V < 8e6) { g.globalAlpha = al * doux(8e6, 3e6, V); g.strokeStyle = '#7fb8d8'; g.lineWidth = V < 4e5 ? 3 : 1.6; fleuves.forEach(o => { const f = forme(o); if (dansVue(f)) { g.beginPath(); trace(f, false); g.stroke(); } }); }
     g.globalAlpha = al; if (V > 3e4) { g.strokeStyle = 'rgba(122,88,60,.75)'; g.lineWidth = V < 5e6 ? 1.8 : 1; g.beginPath(); montres.forEach(p => formes(p).forEach(f => { if (dansVue(f)) trace(f, true); })); g.stroke(); const m = pays.find(p => p.code === chez); if (fin) { g.strokeStyle = '#e2543b'; g.lineWidth = 3; g.beginPath(); formes(m).forEach(f => { if (dansVue(f)) trace(f, true); }); g.stroke(); } }
-    if (a2) ville(a2 * al, V); g.restore(); if (al > .5) noms(V, montres);
+    if (a2) ville(a2 * al, V); g.restore(); if (al > .5 && !S.sansNoms) noms(V, montres);
   }
   function ville(al, V) {
     const m = MAISONS[S.de], P = plans[S.de]; if (!P) { plan(S.de); return; } const [x, y, z] = vu(vers(m.lat, m.lon)); if (z < 0) return; const e = 1 / mpp, c = P.cadre; if (x + c[2] * e < 0 || x + c[0] * e > L || y + c[3] * e < 0 || y + c[1] * e > H) return;
@@ -51,9 +51,9 @@ export function dessin(cv, S) {
   }
   function noms(V, montres) {
     const halo = 'rgba(255,253,244,.92)', dansEcran = (x, y) => x > 10 && x < L - 10 && y > S.zone[1] - 6 && y < S.zone[1] + S.zone[3] + 14, chez = MAISONS[S.de];
-    if (V > 1.2e5 && V < 9e6) montres.slice().sort((a, c) => a.rang - c.rang).forEach(p => { const petit = V < 3e5 ? 9 : V < 2.4e6 ? 7 : V < 5e6 ? 5 : 3; if (p.rang > petit) return; const [x, y, z] = vu(vers(p.lat, p.lon)); if (z < .1 || !dansEcran(x, y)) return; nommer(p.nom, x, y, p.rang < 4 ? 17 : 14, '#7a4a2a', { halo, g: 800 }); });
+    if (V > 1.2e5 && V < 9e6) montres.slice().sort((a, c) => a.rang - c.rang).forEach(p => { const petit = V < 3e5 ? 9 : V < 2.4e6 ? 7 : V < 5e6 ? 5 : 3; if (p.rang > petit || (S.tus && S.tus.includes(p.nom))) return; const [x, y, z] = vu(vers(p.lat, p.lon)); if (z < .1 || !dansEcran(x, y)) return; nommer(p.nom, x, y, p.rang < 4 ? 17 : 14, '#7a4a2a', { halo, g: 800 }); });
     if (V < 1.5e5) { if (V > 1.6e4) { const p = vu(vers(chez.lat, chez.lon)); nommer(chez.ville, p[0], p[1] - 16, 20, '#1d2340', { halo, g: 800 }); } }
-    else if (V < 6e6) { const lim = V < 5e5 ? 60 : V < 1.2e6 ? 5 : V < 3e6 ? 3 : 0; for (const [n, la, lo, r, pop] of VILLES) { const moi = n === chez.ville; if (!moi && (r > lim || (V > 3e6 && pop < 2500))) continue; const [x, y, z] = vu(vers(la, lo)); if (z < 0 || !dansEcran(x, y)) continue; const t = moi ? 17 : 13; if (!libre(x - 5, y - 5, 10, 10)) continue; g.beginPath(); g.arc(x, y, moi ? 6 : 3.5, 0, TAU); g.fillStyle = moi ? '#e2543b' : '#5a4634'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fffdf4'; g.stroke(); nommer(n, x, y - (moi ? 17 : 12), t, moi ? '#a92f1a' : '#3a2f28', { halo }); } }
+    else if (V < 6e6) { const lim = V < 5e5 ? 60 : V < 1.2e6 ? 5 : V < 3e6 ? 3 : 0; for (const [n, la, lo, r, pop] of VILLES) { const moi = n === chez.ville; if (S.tus && S.tus.includes(n)) continue; if (!moi && (r > lim || (V > 3e6 && pop < 2500))) continue; const [x, y, z] = vu(vers(la, lo)); if (z < 0 || !dansEcran(x, y)) continue; const t = moi ? 17 : 13; if (!libre(x - 5, y - 5, 10, 10)) continue; g.beginPath(); g.arc(x, y, moi ? 6 : 3.5, 0, TAU); g.fillStyle = moi ? '#e2543b' : '#5a4634'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fffdf4'; g.stroke(); nommer(n, x, y - (moi ? 17 : 12), t, moi ? '#a92f1a' : '#3a2f28', { halo }); } }
   }
   T.paysA = (x, y) => { const s = T.sol(x, y); if (!s) return null; const c = document.createElement('canvas').getContext('2d'), p = pays.find(q => formes(q).some(f => { if (!dansVue(f)) return false; const P = new Path2D(); for (let i = 0; i < f.n; i++) { let [a, d, z] = DP(f.v, i * 3); if (z < 0) { const r = hypot(a, d) || 1; a /= r; d /= r; } a = cx + R * a; d = cy - R * d; i ? P.lineTo(a, d) : P.moveTo(a, d); } P.closePath(); return c.isPointInPath(P, x, y, 'evenodd'); })); return p || null; };
 
@@ -119,7 +119,7 @@ export function dessin(cv, S) {
   }
   T.peindre = () => {
     poser(); g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; T.touches = []; const V = 10 ** S.u, m = S.ouvert > .01 ? 0 : doux(1.05e7, 5.2e6, V); prises = S.prises ? S.prises.slice() : [];
-    if (m < 1) { fond(); if (S.u > 8) { camera(); galaxie(); } if (S.u < 11.6) boule(V); } if (m > 0) carte(m); if (V < 6e8) volcans(); coupe(); if (S.u > 7.7) { lune(); soleil(); tailles(); etoiles(); anneaux(); }
+    if (m < 1) { fond(); if (S.u > 8) { camera(); galaxie(); } if (S.u < 11.6) boule(V); } if (m > 0) carte(m); if (V < 6e8) volcans(); coupe(); if (S.u > 7.7) { lune(); soleil(); tailles(); etoiles(); anneaux(); } if (S.dessus) S.dessus(g);
   };
 
   return T;
