@@ -281,6 +281,7 @@ window.LANGUES = {
       "cahier-francais",
       "cahier-francais-gestes",
       "cahier-gestes",
+      "cahier-histoires",
       "cahier-mots",
       "calcul",
       "calendriers",
