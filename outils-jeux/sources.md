@@ -4721,3 +4721,16 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
 - Invented: Galileo in Oslo, his clock and his notebook.
 
+
+## La comparaison des années d'école : l'Angleterre (joueurs/programmes.js, ticket B15)
+Consulté le 2 janvier 2027. **Aucune page de gov.uk n'a pu être ouverte** (réseau de la séance) : tout vient de réponses de recherche limitées à gov.uk, qui résument le texte officiel. Chaque case est donc marquée « extrait », comme celles des trois autres pays. Ce qu'une réponse ne disait pas, ou disait de façon contradictoire, reste « non vérifié ».
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Key stage 1 : 5 à 7 ans, Years 1 et 2 ; key stage 2 : 7 à 11, Years 3 à 6 ; key stage 3 : 11 à 14, Years 7 à 9 ; key stage 4 : 14 à 16, Years 10 et 11 | confirmé | [Programme d'ensemble, key stages 1 et 2](https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf) | extrait |
+| Mathématiques, année par année, et key stages 3 et 4 (26 cases) | confirmé | [Mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) | extrait |
+| Laissés « non vérifié » : fractions de même dénominateur, ordre des opérations, multiplier et diviser des fractions, développer k(a + b), puissances | les réponses se contredisent ou ne disent rien | même page | à relire |
+| Year 1 plantes, Year 3 lumière, Year 4 circuits et états de la matière (le titre seulement), Year 5 la Terre et l'espace | confirmé | [Science programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) | extrait |
+| Year 1 : plus de quarante phonèmes ; key stage 1 : cartes du monde, atlas et globes ; une langue étrangère aux key stages 2 et 3 | confirmé | programme d'ensemble ; [géographie](https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study/national-curriculum-in-england-geography-programmes-of-study) ; [langues](https://www.gov.uk/government/publications/national-curriculum-in-england-languages-progammes-of-study) | extrait |
+| Un nouveau programme est en consultation (CP 1711) | confirmé par le titre du document | [Consultation](https://consult.education.gov.uk/curriculum-strategy/education-for-all-a-national-curriculum/) | extrait |
+| « CP (like Year 2) » : la classe anglaise des enfants du même âge | déduit des âges, pas une équivalence officielle | — | — |
