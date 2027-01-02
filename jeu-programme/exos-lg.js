@@ -185,4 +185,5 @@
   var ATTACHE = [['e', 'une petite boucle'], ['l', 'une grande boucle'], ['ee', 'une petite boucle, puis une autre'], ['le', 'une grande boucle, puis une petite'], ['elle', 'une petite, deux grandes, une petite']];
   X.cursiveLg = function (k) { var x = ATTACHE[k]; return tracer(monde.Lettres.mot(x[0])[0], k > 2 ? 'Trace le mot ' + x[0] + ', sans lever ton doigt.' : k === 2 ? 'Trace deux fois la lettre E, sans lever ton doigt.' : 'Trace la lettre ' + x[0].toUpperCase() + ' attachée, avec ton doigt.', maj(x[1]) + '. ' + (k > 2 ? 'Les lettres se donnent la main : c’est un mot.' : 'On monte, on tourne, on redescend.'), x[0]); };
   O.lg.nom = nom;
+  monde.Exos.outils.elider('familleLg');
 })(typeof window === 'undefined' ? global : window);

@@ -141,4 +141,5 @@
   X.debattreF = K.debat(D.DEBATS);
   K.durs = function (L) { return function (k) { var m = un(L[k < 2 ? 0 : 1]); return H.ecrire([m], { cache: true, dit: 'Regarde bien. Le modèle se cache quand tu écris !', voix: Cap(m) + '. Regarde bien, puis écris. Le modèle se cache quand tu commences.', vue: '<p class="mot modele">' + m + '</p>', piste: 'Touche « Revoir le modèle », et retiens un morceau à la fois.', aide: 'On écrit ' + guil(m) + '.' }); }; };
   X.motsdursF = K.durs(D.MOTSDURS);
+  monde.Exos.outils.elider('infinitifouF');
 })(typeof window === 'undefined' ? global : window);

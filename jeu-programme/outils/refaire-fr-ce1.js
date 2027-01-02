@@ -120,7 +120,7 @@ var INTRUS = liste('danger terrible laine joue champ fleuve ventre coffre boisso
 R.intrusF = function (k, q) { var t = []; cibles(q.vue).forEach(function (m, i) { if (INTRUS.indexOf(m) >= 0) t.push(i); }); return [t, [q.bon]]; };
 var ORDRE = new Intl.Collator('fr').compare;
 R.alphabetF = function (k, q) { var t = q.items.map(nom); return [t.slice().sort(ORDRE), q.bon.map(function (i) { return t[i]; })]; };
-R.dicoF = function (k, q) { return seule(q, function (p) { var x = /^de (\S+) à (\S+)$/.exec(p); return ORDRE(x[1], q.mot) < 0 && ORDRE(q.mot, x[2]) < 0; }); };
+R.dicoF = function (k, q) { return seule(q, function (p) { var x = /^d(?:e |’)(\S+) à (\S+)$/.exec(p); return ORDRE(x[1], q.mot) < 0 && ORDRE(q.mot, x[2]) < 0; }); };
 var SENS = table('fraise = un dessert très froid\ncoiffe = un miroir\nlac = de l’eau gelée\nveste = ce qui ferme un vêtement\nnez = une petite bosse sur la peau\nlampe = ce qu’on pousse pour allumer\npain = de l’argent\ncuisine = une partie de la maison\nloup = une histoire jouée au théâtre\nroi = un carton pour jouer\npirate = le dessin d’un pays\nMamie = un petit mot envoyé par la poste\nfromage = un petit animal\nclique = un objet pour l’ordinateur\nchêne = une partie de l’arbre\ndessine = un morceau de papier\nchien = une partie de la bouche\nMei = les mots qu’on parle dans un pays');
 R.sensF = function (k, q) { var p = plat(texte(q.vue)), c = Object.keys(SENS).filter(function (m) { return p.indexOf(plat(m)) >= 0; }); return c.length !== 1 ? ['un seul indice', c] : seule(q, function (s) { return s === SENS[c[0]]; }); };
 

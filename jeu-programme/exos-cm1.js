@@ -663,4 +663,5 @@
   Object.keys(PISTES).forEach(function (n) { var f = X[n + 'Q'], p = PISTES[n]; X[n + 'Q'] = function (k) { var q = f(k), t = typeof p === 'string' ? p : p[k]; if (!q.piste && t) q.piste = typeof t === 'function' ? t(q) : t; return q; }; });
 
   monde.CM1 = { V: V, F: F, L6: L6, autres: autres, ident: ident, indices: indices, virgule: virgule, deux: deux, signe: signe, droite: droite, dc: dc, bandes: bandes };
+  monde.Exos.outils.elider('pb1Q');
 })(typeof window === 'undefined' ? global : window);

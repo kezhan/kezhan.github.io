@@ -36,7 +36,6 @@ var MOTS_CAHIER = {
   MOTS_CAHIER["mille-{x}"] = MOTS_CAHIER["Mille-{x}"] = "one thousand {x}"; MOTS_CAHIER["Mille-{x}"] = "One thousand {x}"; MOTS_CAHIER["{x}-mille"] = "{x} thousand"; MOTS_CAHIER["{x}-mille-{x2}"] = "{x} thousand {x2}"; for (n = 1; n < 100; n++) { MOTS_CAHIER["{x}-mille-" + fr(n)] = "{x} thousand and " + en(n); MOTS_CAHIER["mille-" + fr(n)] = "one thousand and " + en(n); MOTS_CAHIER["Mille-" + fr(n)] = "One thousand and " + en(n); }
   MOTS_CAHIER["mille"] = "one thousand"; MOTS_CAHIER["cent"] = "one hundred";
   for (n = 2; n <= 100; n++) MOTS_CAHIER[fr(n).replace(/e$|s$/, "").replace(/q$/, "qu").replace(/cinq$/, "cinqu").replace(/f$/, "v").replace(/troi$/, "trois") + "ième"] = en(n).replace(/one$/, "first").replace(/two$/, "second").replace(/three$/, "third").replace(/ve$/, "f").replace(/eight$/, "eigh").replace(/nine$/, "nin").replace(/y$/, "ie").replace(/(first|second|third)$|$/, function (a, b) { return b || "th"; });
-  for (n = 3; n <= 100; n += 10) MOTS_CAHIER[fr(n).replace(/s$/, "") + "ième"] = MOTS_CAHIER[fr(n) + "ième"] || "third";      // « vingt-troiième » : écrit ainsi par exos.js
   // les trous : « 3 km = ? m », et les durées en mots
   ["{n} {u}", "{n} {u} {n2} {v}", "{n} {u} et {n2} {v}"].forEach(function (a) { MOTS_CAHIER[a + " = <1>?</1> {w}"] = a.replace(" et ", " and ") + " = <1>?</1> {w}"; });
   MOTS_CAHIER["{x} = <1>?</1> min"] = "{x} = <1>?</1> min";
