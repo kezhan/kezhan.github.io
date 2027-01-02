@@ -276,5 +276,5 @@ body.portrait #choix.phrases:has(.vrai) .choix:not(.vrai) { display: none; } /* 
 }
 @media (max-width: 560px) { #series button { padding: 0 12px; font-size: 16px; } }
 /* three tools side by side: their words stay whole with the real letters */
-@media (min-width: 600px) { #actions:has(button:nth-child(3)) button { padding-inline: 1px; font-size: 16px !important; letter-spacing: -.1px; } body.portrait #actions:has(button:nth-child(3)) button { font-size: 21px !important; } }
+@media (min-width: 600px) { #actions:has(button:nth-child(3)) button { padding-inline: 1px; font-size: clamp(14px, 1.35vw, 16px) !important; letter-spacing: -.1px; } body.portrait #actions:has(button:nth-child(3)) button { font-size: 21px !important; } }
 body[data-age="4"].portrait .choix { padding: 5px 3px; font-size: 24px; line-height: 1.1; }
