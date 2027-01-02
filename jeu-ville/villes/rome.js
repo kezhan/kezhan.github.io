@@ -45,7 +45,7 @@ export default {
       pari: 'La pierre du haut est posée. Mais il manque une pierre sur le côté. Si j’enlève le bois maintenant, combien de pierres vont tomber ? Fais ton pari.', p0: 'Aucune', p1: 'Une ou deux', p6: 'Les six',
       prise2: 'Voyons ! Mets-toi devant l’arche, enlève le bois, et compte.',
       fin0: 'Tu es passé sous mon arche ! La pierre du haut ferme l’arche : alors les pierres se tiennent entre elles, sans le bois.',
-      fin1: 'Deux arches qui tiennent ! Une pierre en coin est plus large en haut qu’en bas : serrée entre ses voisines, elle ne peut pas glisser. Un bloc aux côtés droits, lui, passe au travers.',
+      fin1: 'Deux arches qui tiennent ! La pierre en coin est plus large en haut : serrée entre ses voisines, elle ne glisse pas. Le bloc aux côtés droits passe au travers.',
       chezToi: 'Chez toi, cherche un arc de pierre ou de brique, sur une porte ou sous un pont, et regarde la forme de ses pierres.',
       compte: 'Pierres tombées quand il en manquait une seule :', pariJuste: 'Ton pari était le bon.', pariFaux: 'Ton pari disait moins : maintenant, tu les as comptées.', fin2: 'Une fois l’arche fermée, plus rien n’a bougé.',
       sens: 'La pierre du haut n’est pas magique : c’est seulement la dernière posée. Chaque pierre en coin pousse sur ses voisines, et toutes se tiennent. Qu’il en manque une, et les autres glissent.' } },

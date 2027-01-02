@@ -57,7 +57,7 @@ function sorteArche(o, aide) {
     G.pierres.forEach(s => { if (!s.chute) return; s.chute = null; if (s === G.bloc) { s.etat = 'sol'; s.lieu = -1; voler(s, auSol(s, s.sol), .8); } else voler(s, enPlace(s, s.lieu), .8); }); }
   function prendre(s) { const autre = porte(); if (autre) { autre.etat = 'sol'; voler(autre, auSol(autre, autre.sol)); } s.etat = 'porte'; s.vol = null; o.son('juste'); if (!e.dits.pris) { e.dits.pris = true; dit(niv() === 0 ? 'pris0' : 'pris', 6000); } montrer(); }
   function mettre(s) { const i = cfg().manque, la = G.pierres.find(q => q.etat === 'pose' && q.lieu === i); if (la) { la.etat = 'sol'; la.lieu = -1; voler(la, auSol(la, la.sol)); }      /* the place is taken: the stone that was there goes back to the ground */ s.etat = 'pose'; s.lieu = i; voler(s, enPlace(s, i)); o.son('pas'); o.arret(); regarder(); dit(s.coin ? (niv() === 0 ? 'posee0' : 'posee') : 'poseeBloc', 6500); montrer(); }
-  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); e.ph = 'voile'; o.voile(M.textes.plusTard, () => { if (!e) return; debut(e.tour + 1); dit('prise1b', 9000); }); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); e.ph = 'voile'; o.voile(M.textes.plusTard, () => { if (!e) return; debut(e.tour + 1); const q = monde(0, -5.2); o.arret(); o.pos.x = q[0]; o.pos.z = q[1]; regarder();      /* the new arch is seen from in front, whole */ dit('prise1b', 9000); }); }
   function passe() { const n = niv(), X = M.textes; o.son('fete'); if (D && D.p && D.p.geste) D.p.geste('Cheering');
     if (e.tour + 1 < TOURS[n].length) { e.ph = 'carte'; o.barre('', null); montrer(); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui, suite]] }); return; }
     const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.compte + ' ' + e.compte + '.' + (p === 6 ? ' ' + X.pariJuste : p !== null ? ' ' + X.pariFaux : '') + ' ' + X.fin2;
@@ -80,7 +80,7 @@ function sorteArche(o, aide) {
     const po = e && porte(); if (po) { bouge = true; const c = o.cap(), [X, Z] = local(p.x + cos(c) * .5 + sin(c) * .2, p.z - sin(c) * .5 + cos(c) * .2); po.p = [X, .95 + sin(t * 5) * .015, Z]; po.r = po.coin ? PI / 2 - milieu(po.id) : 0; po.k = .62; }
     if (bouge) montrer();
     if (occupe) return;
-    if (!e) { const [X, Z] = local(p.x, p.z); if (!su && abs(X) < 3.2 && Z < -.8 && Z > -6.5) commencer(); return; }      /* the mission begins in front of the arch: beside it, one may talk to the one who asks first */
+    if (!e) { const [X, Z] = local(p.x, p.z); const la = abs(X) < 3.2 && Z < -.8 && Z > -6.5; if (!la) G.quitte = false; else if (!su && !G.quitte) commencer(); return; }      /* the mission begins in front of the arch: beside it, one may talk to the one who asks first */
     if (e.ph === 'pari') { e.ph = 'libre'; dit('prise2', 9000); montrer(); return; }      /* the card of the bet was closed without a bet: one goes on, with no bet */
     if (e.ph === 'carte') return suite();
     if (e.ph === 'tient') { const [X, Z] = local(p.x, p.z); if (e.z !== undefined && e.z * Z < 0 && abs(X) < RI - .1) e.passe = true; e.z = Z || e.z; if (e.passe && abs(Z) > 1.1) passe(); return; }
@@ -98,7 +98,7 @@ function sorteArche(o, aide) {
     temps, mission() { if (!M || !G || o.su(M.fait)) return null; return { x: G.c[0], z: G.c[1], id: M.fait }; },
     etat() { if (!M || !G) return null; const c = cfg(), po = e && porte(); return { sorte: 'arche', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: niv(), tour: e ? e.tour : 0, tours: TOURS[niv()].length, manque: c.manque, complet: complet(), pleine: pleine(), bois: G.kBois < .5, porte: po ? po.id : null, fautes: e ? e.fautes : G.fautes || 0, tombees: e ? e.tombees : G.tombees || null, compte: e ? e.compte : null, pari: e ? e.pari : G.pari === undefined ? null : G.pari, essai: !!(e && e.essai),
       pierres: G.pierres.filter(s => s.etat !== 'cache').map(s => { const [x, z] = monde(s.p[0], s.p[2]); return { id: s.id, coin: s.coin, etat: s.etat, lieu: s.lieu, x, z, y: s.p[1], vol: !!s.vol || !!s.chute }; }), centre: G.c, devant: monde(-1.3, -3.3), pose: monde(0, -1.4), dessous: monde(0, 0), apres: monde(0, G.passe), cote: monde(-(RI + PIL + 1.6), -.2), chez: G.chez, auto: 99 }; },
-    fin() { if (e) { e = null; o.barre('', null); ranger(o.su(M.fait)); } }
+    fin() { if (e) { e = null; o.barre('', null); ranger(o.su(M.fait)); G.quitte = true; } }      /* left by the cross: one steps away before the arch takes one again */
   };
 }
 
