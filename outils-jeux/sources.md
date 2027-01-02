@@ -4645,7 +4645,7 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 | 2, CE1 | lire et écrire une fraction plus petite que 1, numérateur et dénominateur, comparer un tiers et un sixième, ajouter et enlever des parts pareilles, ce qui manque pour faire 1 | `ce1/fracun`, `frac`, `motsfrac`, `compfrac`, `compun`, `addfrac` |
 | 3, CE2 | fractions égales, mesurer avec une unité, la bande graduée, ranger, un demi et un quart | `ce2/egalfrac`, `mesfrac`, `compfrac`, `addfrac` |
 | 4, CM1 | au-delà de 1, droite graduée, fractions égales, ranger autour de 1, sommes plus grandes que 1, dixièmes, centièmes, la virgule | `cm1/fracplus`, `fracent`, `compfrac`, `egalfrac`, `fracdroite`, `addfrac`, `dixiemes`, à relire |
-| 5, CM2 | fraction d’une quantité, simplifier, comparer et additionner quand un dénominateur est multiple de l’autre, fraction × entier, millièmes, pour cent | `fr-cm2-maths.js`, partie des fractions, à relire |
+| 5, CM2 | fraction d’une quantité, simplifier, comparer et additionner quand un dénominateur est multiple de l’autre, fraction × entier, millièmes, pour cent | `cm2/fracde`, `egalfrac`, `compfrac`, `addfrac`, `foisfrac`, `milliemes`, `pourcent`, à relire |
 
 - Peut-être au-delà du CM2, gardé parce que le jeu l’avait déjà : « Un morceau de morceau » (une fraction d’une fraction), et peut-être « Pour cent ». Ce sont les deux dernières activités de la marche 5.
 - Calculé : un litre vaut 1 000 millilitres, donc 250 mL font 250/1000 de litre. Inventé pour le jeu : les commandes de la pizzeria, les prix, les quantités de sauce.
