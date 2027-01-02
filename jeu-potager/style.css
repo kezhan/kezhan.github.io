@@ -421,12 +421,71 @@ button.reglage:disabled { box-shadow: none; }
   .saisons { gap: 4px; } .saison { gap: 2px; padding: 2px 6px 6px; border-width: 3px; } .saison header svg, .ruban { width: 20px; height: 20px; } .saison h3 { font-size: 16px; } .carres { gap: 6px; } .titre-jardin { margin-bottom: 3px; } .carre { min-height: 44px; }
 }
 @media (orientation: portrait) and (min-width: 600px) { .pastille[class*="s-"] b { display: block; } .pastille[class*="s-"] { padding: 0 14px 0 8px; } #btn-jardin span, #lien-jeux span { display: inline; } #btn-jardin, #lien-jeux { padding: 0 14px 0 8px; } }
-/* ---------- Les niveaux, au-dessus du jardin ---------- */
-.tete-jardin { flex: none; align-self: center; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; } .tete-jardin .titre-jardin { margin-bottom: 0; }
-.niveau { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 14px 2px 10px; font-size: 16px; white-space: nowrap; } .niveau svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .niveau[hidden] { display: none; }
-@media (max-width: 760px) and (orientation: portrait) { .tete-jardin:has(.niveau:not([hidden])) .titre-jardin { display: none; } }
-body[data-serie="9"] .carre-titre { font-size: clamp(12.500px, calc(var(--u) * 1.75), 19px); }
-@media (max-height: 460px) { .tete-jardin:has(.niveau:not([hidden])) { position: fixed; top: 2px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 6; } .tete-jardin:has(.niveau:not([hidden])) .titre-jardin { display: none; } .niveau { font-size: 14px; border-width: 2.500px; box-shadow: 0 2px 0 var(--encre); } }
+/* ---------- Les six étapes, au-dessus du jardin ---------- */
+.tete-jardin { flex: none; align-self: center; display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; } .tete-jardin .titre-jardin { margin-bottom: 0; }
+.marches { display: flex; gap: 8px; } .marche { width: 48px; height: 48px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: var(--papier); box-shadow: 0 3px 0 var(--encre); font-size: 22px; font-weight: 800; line-height: 1; }
+.marche.faite { background: #cdeab2; } .marche.ici { background: var(--or); outline: 3px solid #fff; } .marche:active { transform: translateY(2px); box-shadow: none; }
+body[data-marche="4"] .carre-titre, body[data-marche="5"] .carre-titre { font-size: clamp(12.500px, calc(var(--u) * 1.75), 19px); }
+/* deux ou trois carrés par saison : la terre en haut, le titre dessous */
+.carres.n2 { grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); } .carres.n3 { grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); }
+.carres .carre { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 6px 6px; text-align: center; } .carres .terre { flex: 1 1 0; height: auto; min-height: 0; max-height: none; max-width: 100%; } .carres .carre-titre { flex: none; }
+@media (orientation: portrait) { .carres.n2 .carre { flex-direction: row; gap: 12px; padding: 8px 10px; text-align: left; justify-content: flex-start; } .carres.n2 .terre { flex: none; height: min(100%, 130px, 20cqw); } .carres.n2 .carre-titre { flex: 1; } }
+.medaille > b { font-size: clamp(38px, 9vmin, 70px); line-height: 1; }
+@media (max-width: 760px) and (orientation: portrait) { .tete-jardin .titre-jardin { display: none; } .carres.n2 .carre { gap: 8px; padding: 5px 6px; } .carres .carre { padding: 6px 3px 4px; gap: 2px; } }
+@media (max-width: 480px) { .marches { gap: 7px; } .marche { width: 44px; height: 44px; } }
+@media (max-height: 460px) { .tete-jardin { position: fixed; top: 2px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 6; } .tete-jardin .titre-jardin { display: none; } .marches { gap: 6px; } .marche { width: 44px; height: 44px; font-size: 19px; border-width: 2.500px; box-shadow: none; } .carres .carre { padding: 4px 3px 2px; gap: 1px; } }
+
+/* ---------- Semer en comptant ---------- */
+.sc-semis, .sc-arrosage, .sc-cordeau { flex-direction: column; gap: clamp(6px, 2.4cqh, 18px); } .sc-semis .gros, .sc-arrosage .gros { flex: none; }
+.etiquette-semis { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 16px 2px 8px; border: 4px solid var(--encre); border-radius: 18px; background: var(--papier); } .etiquette-semis i { width: clamp(40px, 11cqh, 72px); aspect-ratio: 1; } .etiquette-semis .grain { width: clamp(22px, 6cqh, 38px); margin-left: -8px; } .etiquette-semis b { font-size: clamp(26px, 8cqh, 50px); line-height: 1; }
+.sillon { flex: none; width: min(100%, 1000px); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 1cqw, 12px); padding: clamp(40px, 15cqh, 110px) clamp(6px, 1.4cqw, 16px) clamp(8px, 2cqh, 16px); border: 5px solid var(--encre); border-radius: 26px; background: linear-gradient(var(--ciel2), var(--ciel3) 42%, #8a5a34 42.100%, #7a4c2a); }
+.trou { position: relative; min-width: 0; height: clamp(64px, 26cqh, 170px); padding: 0; border: 0; background: none; } .trou::before { content: ""; position: absolute; left: 50%; top: 6%; width: min(96%, 150px); height: 90%; transform: translateX(-50%); border-radius: 12% 12% 50% 50%; background: #4b2c17; box-shadow: inset 0 0 0 4px #5f3a20; transition: background .5s; }
+.trou.couvert::before { background: #6d4225; box-shadow: none; } .trou.manque::before { box-shadow: inset 0 0 0 5px var(--or), 0 0 0 5px var(--or); animation: cueille 1.1s infinite; }
+.trou-dedans { position: absolute; inset: 22% 8% 10%; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2px; } .trou-dedans i { width: min(46%, 50px, 13cqh); aspect-ratio: 1; animation: graine-tombe .35s ease-in; } .trou.couvert .trou-dedans { opacity: .4; transition: opacity .5s; }
+@keyframes graine-tombe { from { transform: translateY(-90px); } }
+.trou-pousse { position: absolute; left: 0; right: 0; bottom: 92%; height: clamp(34px, 12cqh, 84px); display: flex; justify-content: center; align-items: flex-end; } .trou-pousse i { flex: 0 1 46px; min-width: 0; margin: 0 -3px; animation: germer 1.4s ease-out both; transform-origin: 50% 100%; } .trou-pousse svg { display: block; width: 100%; }
+@keyframes germer { from { transform: scale(0); } } .gourmand-trou { position: absolute; left: 50%; top: -34%; width: min(90%, 90px); aspect-ratio: 1; margin-left: max(-45%, -45px); animation: pop .4s; z-index: 2; }
+
+/* ---------- Arroser juste assez ---------- */
+.soifs { flex: 0 1 auto; min-height: 0; width: min(100%, 900px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.6cqw, 20px); }
+.soif { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 6px 4px; border: 4px solid var(--encre); border-radius: 24px; background: linear-gradient(var(--ciel1), var(--ciel3)); box-shadow: 0 5px 0 var(--encre); overflow: hidden; } .soif:active { transform: translateY(3px); }
+.soif-dose { align-self: flex-start; display: flex; align-items: center; padding: 0 8px 0 10px; border: 3px solid var(--encre); border-radius: 14px; background: #fff; } .soif-dose b { font-size: clamp(22px, 8cqh, 42px); line-height: 1.1; } .soif-dose i { width: clamp(22px, 7cqh, 38px); aspect-ratio: 1; }
+.soif-plante { height: min(26cqh, 24cqw, 190px); aspect-ratio: 1; margin-top: -6px; } .soif-terre { align-self: stretch; height: clamp(34px, 13cqh, 76px); display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0 2px; border-radius: 12px; background: color-mix(in srgb, #a8703a, #4b2c17 calc(var(--eau, 0) * 100%)); transition: background .4s; }
+.soif-terre i { flex: 0 1 clamp(22px, 9cqh, 46px); min-width: 0; aspect-ratio: 1; animation: pop .3s; } .soif-terre svg path { stroke: #fff; stroke-width: 3px; } .soif-terre .de-pluie { opacity: .8; } .soif-nom { font-size: clamp(14px, 4cqh, 22px); font-weight: 800; line-height: 1.25; }
+.soif-arrosoir { position: absolute; right: 4%; top: 2%; width: 36%; max-width: 110px; aspect-ratio: 1; opacity: 0; } .soif.verse .soif-arrosoir { animation: verser .6s; } @keyframes verser { 20%, 70% { opacity: 1; transform: rotate(-28deg); } }
+.soif.noyee .soif-terre { background: #4fa3d8; } .soif.noyee .soif-plante { transform: rotate(14deg) translateY(6%); filter: saturate(.5); transition: transform .4s; } .soif.manque { box-shadow: 0 5px 0 var(--encre), 0 0 0 8px rgba(242, 193, 78, .8); } .soif.contente .soif-plante { animation: saute .5s 2; }
+
+/* ---------- Planter au cordeau ---------- */
+.commandes { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.4cqw, 16px); } .commandes .gros { min-width: 0; }
+.cran-moins, .cran-plus { flex: none; width: clamp(48px, 12cqh, 64px); aspect-ratio: 1; padding: 0; border: 4px solid var(--encre); border-radius: 50%; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font-size: 32px; font-weight: 800; line-height: .9; } .cran-moins:active, .cran-plus:active { transform: translateY(3px); box-shadow: none; }
+.cran-valeur { min-width: 4.4em; padding: 2px 8px; border: 4px solid var(--encre); border-radius: 14px; background: #fff; font-size: clamp(18px, 5cqh, 28px); font-weight: 800; line-height: 1.3; text-align: center; white-space: nowrap; }
+.pas-rang { display: flex; align-items: center; gap: 4px; padding: 2px 10px; border: 3px solid var(--encre); border-radius: 16px; background: var(--papier); font-size: clamp(16px, 4.4cqh, 24px); white-space: nowrap; } .pas-rang i { width: clamp(28px, 8cqh, 48px); aspect-ratio: 1; } .pas-rang b { padding: 0 8px; border-bottom: 4px solid var(--tomate); line-height: 1.1; }
+.rang-plante { flex: none; width: min(100%, 1080px); height: clamp(130px, 56cqh, 380px); padding: 0 clamp(26px, 6cqw, 74px); border: 5px solid var(--encre); border-radius: 26px; background: linear-gradient(var(--ciel1), var(--ciel3) 46%, #8a5a34 46.100%, #7a4c2a 72%, #6d4225); touch-action: none; cursor: ew-resize; }
+.rang-dedans { position: relative; height: 100%; } .fil { position: absolute; left: -2%; right: -2%; top: 40%; height: 3px; background: #fff; box-shadow: 0 0 0 1px var(--encre); }
+.plante-rang { position: absolute; bottom: 36%; width: min(calc(92% / var(--n)), 30cqh, 110px); aspect-ratio: 1; transform: translateX(-50%); transition: bottom .8s; } .plante-rang.pose { animation: poser .35s; } .plante-rang.leve { bottom: 46%; } @keyframes poser { from { bottom: 70%; } }
+.marque { position: absolute; top: 14%; bottom: 26%; width: 5px; margin-left: -2.500px; border-radius: 3px; background: var(--tomate); } .marque::before { content: ""; position: absolute; left: 50%; top: -6px; width: 26px; height: 26px; margin-left: -13px; border: 3px solid var(--encre); border-radius: 50% 50% 50% 4px; background: var(--tomate); transform: rotate(-45deg); }
+.metre { position: absolute; left: 0; right: 0; bottom: 3%; height: 23%; min-height: 34px; } .metre::before { content: ""; position: absolute; inset: 0 -25px; border: 3px solid var(--encre); border-radius: 6px; background: #f7dc8f; } .metre i { position: absolute; top: 0; width: 2px; height: 24%; margin-left: -1px; background: var(--encre); font-style: normal; } .metre .dix { height: 40%; } .metre b { position: absolute; top: 96%; left: 50%; transform: translateX(-50%); font-size: clamp(12px, 3.6cqh, 20px); line-height: 1.1; }
+.ecart { position: absolute; top: 24%; height: 12%; min-height: 22px; border: 3px solid var(--tomate); border-top: 0; display: grid; place-items: center; visibility: hidden; z-index: 2; } .ecart.montre { visibility: visible; } .ecart b { padding: 0 6px; border-radius: 8px; background: #fff; white-space: nowrap; font-size: clamp(14px, 4cqh, 20px); line-height: 1.2; }
+
+/* ---------- Le carnet de mesures ---------- */
+.sc-mesure { gap: clamp(8px, 2cqw, 26px); }
+.mesure-plante { flex: none; height: min(100cqh - 8px, 46cqw); aspect-ratio: 150 / 230; border: 5px solid var(--encre); border-radius: 22px; overflow: hidden; background: linear-gradient(var(--ciel1), var(--ciel3)); }
+.carnet { flex: 0 1 440px; min-width: 0; height: min(100cqh - 8px, 460px); display: flex; flex-direction: column; padding: 4px 12px 8px; border: 5px solid var(--encre); border-radius: 22px; background: #fffdf5; } .carnet h3 { flex: none; text-align: center; font-size: clamp(16px, 5cqh, 26px); line-height: 1.2; }
+.barres { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 1cqw, 12px); touch-action: none; cursor: ns-resize; }
+.barre-sem { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; } .barre-sem::after { content: ""; position: absolute; left: 0; right: 0; bottom: 20px; border-top: 3px solid var(--encre); }
+.barre-sem i { width: 76%; border-radius: 8px 8px 0 0; background: #b9d8a0; } .barre-sem.ici i { background: var(--or); min-height: 4px; } .barre-sem.grand i { background: var(--tomate); } .barre-sem b { visibility: hidden; font-size: clamp(14px, 4cqh, 20px); line-height: 22px; } .barre-sem.ici b, .barre-sem.faite b { visibility: visible; } .barre-sem em { flex: none; height: 22px; font-style: normal; font-size: 16px; font-weight: 800; line-height: 24px; } .barre-sem.ici em { padding: 0 8px; border-radius: 0 0 9px 9px; background: var(--or); }
+.sc-mesure .commandes { display: grid; grid-template-columns: auto auto; justify-items: center; gap: clamp(6px, 3cqh, 20px) 12px; } .sc-mesure .commandes > .file, .sc-mesure .commandes > .gros { grid-column: 1 / 3; } .sc-mesure .cran-valeur { grid-area: 2 / 1 / 3 / 3; } .sc-mesure .cran-moins { grid-row: 3; } .sc-mesure .cran-plus { grid-row: 3; }
+@container (max-aspect-ratio: 1/1) {
+  .sc-mesure { flex-wrap: wrap; align-content: center; } .mesure-plante { height: min(100cqh - 120px, 74cqw); } .carnet { flex: 1 1 0; height: min(100cqh - 120px, 74cqw); padding: 4px 6px 6px; } .barres { gap: 2px; }
+  .sc-mesure .commandes { flex-basis: 100%; display: flex; flex-wrap: wrap; } .sc-mesure .commandes > .file { flex-basis: 100%; } .soifs { gap: 6px; } .soif-plante { height: min(24cqh, 27cqw); } .soif-dose b { font-size: 28px; }
+  .sc-cordeau .commandes { display: grid; grid-template-columns: repeat(4, auto); } .sc-cordeau .pas-rang { grid-column: 1 / -1; justify-self: center; } .metre .un-sur-deux b { display: none; } .rang-plante { height: min(46cqh, 300px); } .trou { height: min(24cqh, 130px); }
+}
+@container (min-aspect-ratio: 2/1) and (max-height: 280px) {
+  .sc-semis { display: grid; grid-template: auto auto / auto minmax(0, 1fr); gap: 6px 10px; align-content: center; justify-items: center; } .sc-semis .file { display: none; } .sc-semis .sillon { grid-area: 1 / 2 / 3 / 3; padding-top: 50px; } .trou { height: min(100cqh - 86px, 150px); } .trou-pousse { height: 44px; }
+  .sc-arrosage { flex-direction: row; } .sc-arrosage .file { flex-direction: column; } .soif { padding: 3px 4px 1px; border-width: 3px; } .soif-plante { height: 36cqh; margin-top: -34px; } .soif-terre { height: 40px; } .soif-terre i { flex-basis: 30px; } .soif-nom { font-size: 14px; }
+  .sc-cordeau { gap: 5px; } .sc-cordeau .file { display: none; } .rang-plante { height: calc(100cqh - 62px); } .cran-moins, .cran-plus { width: 48px; } .plante-rang { width: min(calc(92% / var(--n)), 34cqh); } .ecart { top: 14%; }
+  .mesure-plante { height: 100cqh; border-width: 3px; } .carnet { height: 100cqh; border-width: 3px; padding: 0 10px 2px; } .carnet h3 { font-size: 15px; } .sc-mesure .commandes { gap: 6px 10px; }
+}
 .vols { margin-left: 8px; color: #ffe08a; white-space: nowrap; }
 
 /* ---------- Série difficile : les problèmes ---------- */
@@ -482,3 +541,5 @@ body[data-serie="9"] .carre-titre { font-size: clamp(12.500px, calc(var(--u) * 1
   .nuage, .rayons-fete { animation: none; }
 }
 @media (max-width: 480px) { .barre:has(#reecouter:not([hidden])) .pastille { display: none; } }   /* à 4 ans, le bouton pour réécouter prend la place de l'âge */
+.finale { max-width: calc(100vw - 24px); } .finale .amis { flex-wrap: wrap; justify-content: center; gap: 4px 8px; max-width: min(100%, 620px); } .finale .amis span { width: clamp(38px, 11vmin, 84px); }
+@media (max-height: 460px) { .finale .amis { flex-wrap: nowrap; } .finale .amis span { width: 40px; } }

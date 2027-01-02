@@ -635,9 +635,11 @@ function sorteArpenter(o) {
   const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0;
   const niv = () => min(2, o.niveau()), dit = (k, ms = 9000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, mat = c => new T.MeshLambertMaterial({ color: c }), pont = () => M.ponts[PA[niv()][e ? e.i : 0]];
   function dessiner() { const st = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; st[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(st, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile);
-    G.planches = new T.Group(); g.add(G.planches); G.geoP = new T.BoxGeometry(2.2, .06, .7); G.matP = mat('#c98a3c'); G.compte = panneau(T); G.compte.visible = false; g.add(G.compte); G.faits = M.ponts.map(() => { const p = panneau(T, 2.2, .95); p.visible = false; g.add(p); return p; });
+    G.geoP = new T.BoxGeometry(2.2, .06, .7); G.matP = new T.MeshLambertMaterial({ color: '#fff' }); G.planches = new T.InstancedMesh(G.geoP, G.matP, 64); G.planches.count = 0; G.planches.frustumCulled = false; g.add(G.planches); G.posees = 0; G.pale = new T.Color('#e9e2d0'); G.bois = new T.Color('#c9812c'); G.compte = panneau(T); G.compte.visible = false; g.add(G.compte); G.faits = M.ponts.map(() => { const p = panneau(T, 2.2, .95); p.visible = false; g.add(p); return p; });
     G.bornes = M.ponts.map(P => [P.a, P.b].map(q => { const S = o.S(), b = new T.Mesh(new T.CylinderGeometry(.16, .2, 1.1, 10), mat('#d7263d')); b.position.set(q[0], S.haut(q[0], q[1]) + .55, q[1]); b.visible = false; g.add(b); return b; })); }
-  const vider = () => { while (G.planches.children.length) G.planches.remove(G.planches.children[0]); G.compte.visible = false; };
+  const vider = () => { G.planches.count = 0; G.posees = 0; G.compte.visible = false; };
+  // the whole way is laid out pale from the post one leaves ; a plank turns to wood when one has walked it
+  function tracer() { const S = o.S(), m = new T.Matrix4(), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), atan2(e.u[0], e.u[1])), un = new T.Vector3(1, 1, 1), nb = min(64, floor(round(e.L) / 2)); for (let k = 0; k < nb; k++) { const x = e.A[0] + e.u[0] * (k * 2 + 1), z = e.A[1] + e.u[1] * (k * 2 + 1); m.compose(new T.Vector3(x, S.haut(x, z) + .2, z), q, un); G.planches.setMatrixAt(k, m); G.planches.setColorAt(k, G.pale); } G.planches.count = nb; G.planches.instanceMatrix.needsUpdate = true; G.planches.instanceColor.needsUpdate = true; G.posees = 0; }
   function montrer() { if (!G) return; const su = o.su(M.fait), S = o.S(), n = niv(); let q = null; if (!su) { if (!e) q = M.chez ? M.ponts[PA[n][0]].a : null; else if (e.ph === 'va') { const P = pont(), p = o.pos; q = hypot(p.x - P.a[0], p.z - P.a[1]) < hypot(p.x - P.b[0], p.z - P.b[1]) ? P.a : P.b; } }
     G.etoile.visible = !!q; if (q) G.etoile.position.set(q[0], S.haut(q[0], q[1]) + 2.8, q[1]); G.bornes.forEach((B, k) => B.forEach(b => { b.visible = !su && !!e && PA[n][e.i] === k; })); }
   const barre = () => o.barre(e ? M.textes.barre : '', null);
@@ -657,12 +659,12 @@ function sorteArpenter(o) {
     if (e.ph === 'pari') return aller(0);
     if (e.ph === 'carte') return suite();
     const P = pont(); if (hypot(p.x - P.a[0], p.z - P.a[1]) > 900) { e = null; o.barre('', null); vider(); montrer(); return; }
-    if (e.ph === 'va') { for (const [A, B] of [[P.a, P.b], [P.b, P.a]]) if (hypot(p.x - A[0], p.z - A[1]) < BORD) { const L = hypot(B[0] - A[0], B[1] - A[1]); e.ph = 'compte'; e.A = A; e.B = B; e.L = L; e.u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L]; e.n = 0; e.s = 0; vider(); montrer(); dit(n === 0 ? 'compte0' : 'compte', 9000); } if (e.ph === 'va') montrer(); return; }
+    if (e.ph === 'va') { for (const [A, B] of [[P.a, P.b], [P.b, P.a]]) if (hypot(p.x - A[0], p.z - A[1]) < BORD) { const L = hypot(B[0] - A[0], B[1] - A[1]); e.ph = 'compte'; e.A = A; e.B = B; e.L = L; e.u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L]; e.n = 0; e.s = 0; vider(); tracer(); montrer(); dit(n === 0 ? 'compte0' : 'compte', 9000); } if (e.ph === 'va') montrer(); return; }
     // counting: how far along the bridge, from the bank one left
     const dx = p.x - e.A[0], dz = p.z - e.A[1], s = dx * e.u[0] + dz * e.u[1], cote = abs(dx * e.u[1] - dz * e.u[0]); e.s = s;
     if (cote > COTEA || s < -BORD - 2) { e.ph = 'va'; e.essais++; vider(); montrer(); o.son('non'); dit('quitte', 9000); return; }
     const nb = max(0, min(round(e.L), floor(s))); if (nb > e.n) o.son('pas'); e.n = max(e.n, nb);
-    for (let k = G.planches.children.length; k < floor(e.n / 2); k++) { const q = new T.Mesh(G.geoP, G.matP), x = e.A[0] + e.u[0] * (k * 2 + 1), z = e.A[1] + e.u[1] * (k * 2 + 1); q.position.set(x, S.haut(x, z) + .2, z); q.rotation.y = atan2(e.u[0], e.u[1]); G.planches.add(q); }
+    for (; G.posees < min(G.planches.count, floor(e.n / 2)); G.posees++) { G.planches.setColorAt(G.posees, G.bois); G.planches.instanceColor.needsUpdate = true; }
     const ax = e.A[0] + e.u[0] * (max(0, s) + 5), az = e.A[1] + e.u[1] * (max(0, s) + 5); G.compte.visible = true; G.compte.ecrire(String(e.n)); G.compte.position.set(ax, S.haut(p.x, p.z) + 2.9, az);
     if (s >= e.L - 1) mesure(e.L); }
   return {
@@ -671,7 +673,7 @@ function sorteArpenter(o) {
     qui(d) { D = d; }, manche: () => false, bouton: () => null,
     parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
     temps, mission() { if (!M || !G || o.su(M.fait) || !G.etoile.visible) return null; return { x: G.etoile.position.x, z: G.etoile.position.z, id: M.fait }; },
-    etat() { if (!M || !G) return null; const n = niv(), P = M.ponts[PA[n][e ? e.i : 0]]; return { sorte: 'arpenter', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, ponts: PA[n].length, a: P.a, b: P.b, long: hypot(P.b[0] - P.a[0], P.b[1] - P.a[1]), n: e && e.ph === 'compte' ? e.n : 0, s: e && e.ph === 'compte' ? e.s : 0, planches: G.planches.children.length, mes: e ? e.mes : G.mes || [], essais: e ? e.essais : G.essais || 0,
+    etat() { if (!M || !G) return null; const n = niv(), P = M.ponts[PA[n][e ? e.i : 0]]; return { sorte: 'arpenter', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, ponts: PA[n].length, a: P.a, b: P.b, long: hypot(P.b[0] - P.a[0], P.b[1] - P.a[1]), n: e && e.ph === 'compte' ? e.n : 0, s: e && e.ph === 'compte' ? e.s : 0, planches: G.posees, tracees: G.planches.count, mes: e ? e.mes : G.mes || [], essais: e ? e.essais : G.essais || 0,
       pari: e ? e.pari : G.pari === undefined ? null : G.pari, chez: M.chez, auto: 99 }; },
     fin() { if (e) { e = null; o.barre('', null); vider(); G.quitte = true; montrer(); } }
   };
@@ -720,12 +722,12 @@ function sorteRampe(o) {
     if (hypot(dx, dz) > 90) { e = null; o.barre('', null); G.rampe.visible = G.pous.visible = G.board.visible = false; montrer(); return; }
     const ecrit = L => { if (n === 0) { G.board.visible = false; return; } const q = ou(.1, ACOTE - 2.6), k = max(.3, min(1.5, hypot(p.x - q[0], p.z - q[1]) / 11)); G.board.scale.set(3.4 * k, 1.3 * k, 1); G.board.visible = L > 1; G.board.ecrire('↑ ' + String(h).replace('.', ',') + '   → ' + round(L)); G.board.position.set(q[0], G.y + max(1, h * .6), q[1]); };
     o.tete.set(G.lacet, -.1); { const c = dx * M.vers[1] - dz * M.vers[0], k = min(1, dt * 5) * c; p.x -= M.vers[1] * k; p.z += M.vers[0] * k; }      /* the lane is a rail: the feet are brought back onto it, so that pulling the stick down only backs away */
-    if (e.ph === 'recule') { if (cote < 5) e.far = max(e.far, d); e.L = e.far; poser(e.L, 0); ecrit(e.L); if (n === 0) G.matR.color.set(h / max(.1, e.L) <= PENTE ? '#2f8f5b' : '#c98a3c');
+    if (e.ph === 'recule') { if (cote < 5) e.far = max(e.far, d); e.L = e.far; poser(e.L, 0); ecrit(e.L); { const doux = h / max(.1, e.L) <= PENTE; if (n < 2) G.matR.color.set(doux ? '#2f8f5b' : '#c98a3c'); if (doux !== !!e.doux) { e.doux = doux; if (doux && n < 2) { o.son('juste'); dit('douce', 12000); } } }      /* the word follows the ramp: as soon as it is long enough, it says so (not at 11: there one reads the numbers) */
       if (e.far >= 3 && d < e.far - RETOUR) { e.ph = 'pousse'; e.s = 0; o.son('pas'); } return; }
-    if (e.ph === 'pousse') { if (d > e.L + .5) { e.ph = 'recule'; e.far = d; return; } e.s = min(e.L, max(0, e.L - RETOUR - d) * e.L / max(1, e.L - RETOUR - 2.5)); poser(e.L, e.s);      /* the top is reached 2,5 m before the wall */ ecrit(e.L); const raide = h / e.L > PENTE + 1e-6;
+    if (e.ph === 'pousse') { if (d > e.L + .5) { e.ph = 'recule'; e.far = d; e.doux = h / e.L <= PENTE; return; } e.s = min(e.L, max(0, e.L - RETOUR - d) * e.L / max(1, e.L - RETOUR - 2.5)); poser(e.L, e.s);      /* the top is reached 2,5 m before the wall */ ecrit(e.L); const raide = h / e.L > PENTE + 1e-6;
       if (raide && e.s > min(e.L * .45, 5)) { e.ph = 'glisse'; e.t = 0; e.essais++; o.son('non'); G.matR.color.set('#d7263d'); o.dire(M.textes.raide + ' ' + String(h).replace('.', ',') + '. ' + M.textes.raide2 + ' ' + round(e.L) + '. ' + M.textes[n === 0 ? 'raide0' : 'raide3'], 10000); return; }
       if (!raide && e.s >= e.L - .6) { poser(e.L, e.L); enHaut(); } return; }
-    if (e.ph === 'glisse') { e.t += dt; e.s = max(0, e.s - dt * (2 + e.t * 6)); poser(e.L, e.s); if (e.t > 2.2) { e.ph = 'recule'; e.far = d; e.L = d; G.matR.color.set('#c98a3c'); } } }
+    if (e.ph === 'glisse') { e.t += dt; e.s = max(0, e.s - dt * (2 + e.t * 6)); poser(e.L, e.s); if (e.t > 2.2) { e.ph = 'recule'; e.far = d; e.L = d; e.doux = false; G.matR.color.set('#c98a3c'); dit('encore', 12000); } } }
   return {
     get actif() { return !!e; }, tient: false, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 8 : 0; },
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; const l = hypot(M.vers[0], M.vers[1]); M.vers = [M.vers[0] / l, M.vers[1] / l]; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
@@ -733,7 +735,7 @@ function sorteRampe(o) {
     parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
     temps, mission() { if (!M || !G || o.su(M.fait) || e) return null; return { x: G.dq[0], z: G.dq[1], id: M.fait }; },
     etat() { if (!M || !G) return null; const n = niv(), h = HR[n][e ? e.i : 0]; return { sorte: 'rampe', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, murs: HR[n], h, L: e ? e.L : 0, s: e ? e.s : 0, limite: PENTE, faut: h / PENTE, max: LMAX, essais: e ? e.essais : G.essais || 0, pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e ? null : G.mesure || null,
-      ici: M.ici, vers: M.vers, disque: G.dq, chez: M.chez, vert: n === 0 && !!e && h / max(.1, e.L) <= PENTE, auto: 99 }; },
+      ici: M.ici, vers: M.vers, disque: G.dq, chez: M.chez, vert: n < 2 && !!e && h / max(.1, e.L) <= PENTE, auto: 99 }; },
     fin() { if (e) { o.tete.set(o.tete.get(), -.16); e = null; o.barre('', null); G.rampe.visible = G.pous.visible = G.board.visible = false; G.quitte = true; montrer(); } }
   };
 }

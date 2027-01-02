@@ -64,7 +64,8 @@ export function missions(THREE, o) {
   // ---------- the line at the top: where the story goes now
   const barre = document.createElement('button'); barre.type = 'button'; barre.id = 'fil'; barre.hidden = true; barre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6-3 12-3-12z" fill="#e2543b" stroke="#1d2340" stroke-width="1.6" stroke-linejoin="round"/></svg><b></b><span></span><i></i>'; barre.setAttribute('aria-label', 'Mon histoire'); document.body.appendChild(barre);
   const [fleche, bNom, bLoin, bSens] = barre.children; barre.onclick = () => { if (actif && o.libre()) point(); };
-  function montrer() { const c = actif && actif.cible; barre.hidden = !c || !o.libre(); if (!c || barre.hidden) return; const d = loin(c), a = atan2(c.x - pos.x, -(c.z - pos.z)), s = ROSE[(round(a / (PI / 4)) + 8) % 8]; if (bNom.textContent !== c.nom) bNom.textContent = c.nom; const t = d < 12 ? '' : round(d / 5) * 5 + ' m'; if (bLoin.textContent !== t) bLoin.textContent = t; const u = d < 12 || o.niveau() < 1 ? '' : s; if (bSens.textContent !== u) bSens.textContent = u; fleche.style.transform = `rotate(${a - o.lacet()}rad)`; }
+  function montrer() { const c = actif && actif.cible; if (actif && actif.geste && actif.E.t === 'arpenter' && o.libre()) { const n = String(round(hypot(pos.x - actif.geste.de[0], pos.z - actif.geste.de[1]))); barre.hidden = false; const t = o.tr ? o.tr(actif.E.nom) : actif.E.nom; if (bNom.textContent !== t) bNom.textContent = t; if (bLoin.textContent !== n) bLoin.textContent = n; bSens.textContent = ''; fleche.style.transform = ''; return; }
+    barre.hidden = !c || !o.libre(); if (!c || barre.hidden) return; const d = loin(c), a = atan2(c.x - pos.x, -(c.z - pos.z)), s = ROSE[(round(a / (PI / 4)) + 8) % 8]; if (bNom.textContent !== c.nom) bNom.textContent = c.nom; const t = d < 12 ? '' : round(d / 5) * 5 + ' m'; if (bLoin.textContent !== t) bLoin.textContent = t; const u = d < 12 || o.niveau() < 1 ? '' : s; if (bSens.textContent !== u) bSens.textContent = u; fleche.style.transform = `rotate(${a - o.lacet()}rad)`; }
   function point() { const h = actif.h, c = actif.cible; o.carte({ nom: h.titre, texte: c ? 'Ton histoire continue par là. Prends ton temps : rien ne presse.' : 'Ton histoire continue.', suite: [['Montre-moi le chemin', () => { o.fermer(); if (c) o.guider(c); }], ...(c && loin(c) > 150 ? [['Y aller en bus', () => { o.fermer(); o.bus({ x: c.x, z: c.z, nx: 0, nz: 0, g: 1 }); }, true]] : []), ['Arrêter cette histoire', () => { o.fermer(); arreter(); o.dire('L’histoire t’attend. Tu la reprendras quand tu voudras.', 5000); }, true], ['Continuer', o.fermer, true]] }); note($('texte'), 'Étape {n} sur {m}'.replace('{n}', actif.e + 1).replace('{m}', h.etapes.length)); }
   const note = (ou, t, cl = 'note') => { const p = document.createElement('p'); p.className = cl; p.textContent = t; ou.after(p); return p; };
 
@@ -92,13 +93,23 @@ export function missions(THREE, o) {
     carteDe(E, E.q); let n = 0; const b = o.bouton($('choix'), E.mot, () => { n++; k.textContent = n; o.Son.bruit('saut'); if (M.age < 9) o.Son.dire(String(n)); if (n >= E.n) { b.disabled = true; setTimeout(() => juste(E), 500); } }), k = document.createElement('em'); k.textContent = '0'; b.prepend(image('pompe')); b.append(k); $('choix').classList.add('images', 'ordre');
   }
 
+  // ---------- a question answered by doing (GR74): « tourner », turn oneself towards a direction (vers: N, E, S or O) ; « arpenter », walk m metres (± tol) from the one who asks, the way of sens, counted as steps in the line at the top.
+  // One button says « here » ; a wrong « here » costs nothing and is told why (non: what one is facing ; court, long, envers: where one stands).
+  const CAPS = { N: 0, E: PI / 2, S: PI, O: -PI / 2 }, ecart = (a, b) => atan2(sin(a - b), cos(a - b));
+  function geste(E) { const g = parle(E), de = [g.x, g.z]; carteDe(E, E.q, [[E.va, () => { o.fermer(); if (!actif) return; actif.geste = { de, faux: 0 }; if (E.porte) porter(E.porte); }]]); }
+  function ici() { const E = actif.E, G = actif.geste; let bon, mot;
+    if (E.t === 'tourner') { const a = o.lacet(), k = Object.keys(CAPS).reduce((m, c) => abs(ecart(a, CAPS[c])) < abs(ecart(a, CAPS[m])) ? c : m, 'N'); bon = abs(ecart(a, CAPS[E.vers])) < .5; mot = E.non[k]; }
+    else { const dx = pos.x - G.de[0], dz = pos.z - G.de[1], d = hypot(dx, dz), sens = dx * E.sens[0] + dz * E.sens[1] > d * .8; bon = sens && abs(d - E.m) <= E.tol; mot = E.compte + ' ' + round(d) + '. ' + (!sens && d > 30 ? E.envers : d < E.m ? E.court : E.long); }
+    if (!bon) { G.faux++; o.Son.bruit('non'); return o.dire(mot, 9000); }
+    actif.geste = null; o.Son.bruit('juste'); const g = parle(E); if (g && g.p && loin(g) < 12) g.p.fete(); o.carte({ nom: GENS[E.par || E.qui || actif.h.qui].nom, texte: E.r, suite: [['Continuer', suivant]] }); }
+
   // ---------- one step after the other
   const lieuDe = E => { const g = gens[actif.h.qui]; if (E.retour) return [g.x, g.z]; return pose(E.relatif ? [g.x + E.ou[0], g.z + E.ou[1]] : E.ou); };
   function etape() {
     const h = actif.h, e = h.etapes[actif.e]; if (!e) return finir(); const E = actif.E = Object.assign({}, e, e['n' + min(2, o.niveau())]); M.fil = { id: actif.id, e: actif.e, j: J() }; o.garder(); actif.cible = null; actif.vu = false;
-    if (E.t === 'q' || E.t === 'ordre' || E.t === 'compter') {      // somebody speaks: if they are not there, one goes to them first
+    actif.geste = null; if (E.t === 'q' || E.t === 'ordre' || E.t === 'compter' || E.t === 'tourner' || E.t === 'arpenter') {      // somebody speaks: if they are not there, one goes to them first
       const g = parle(E); if (!g || loin(g) > 7 || !o.libre()) { if (!g) { const a = h.etapes.slice(0, actif.e).reverse().find(x => x.qui === E.qui && x.ou); mettre(E.qui, pose(a ? a.ou : h.ou)); } const q = parle(E); actif.cible = { x: q.x, z: q.z, nom: qui(E), voir: true }; return; }
-      return E.t === 'q' ? question(E) : E.t === 'ordre' ? ordre(E) : compter(E);
+      return E.t === 'q' ? question(E) : E.t === 'ordre' ? ordre(E) : E.t === 'compter' ? compter(E) : geste(E);
     }
     const [x, z] = lieuDe(E); actif.cible = { x, z, nom: E.nom };
     if (E.porte) porter(E.porte); if (E.qui && !E.retour) mettre(E.qui, [x, z]); if (E.chose && !choses.some(c => c.k === E.chose)) chose(E.chose, x + .9, z + .4, { etape: 1 });
@@ -178,6 +189,7 @@ export function missions(THREE, o) {
       if (!id || o.enAuto()) return null; let r = null, m = 3; for (const k in gens) { const g = gens[k], d = loin(g); if (g.p && d < m && !(suit && suit.g === g)) { m = d; r = { t: 'Parler', f: () => parler(g) }; } }
       for (const c of choses) if (c.etape && (c.oui || c.non)) { const d = loin(c); if (d < 2.8 && d < m + .5) { m = d; r = { t: actif && actif.E && actif.E.regarde || 'Regarder le chat', f: () => regarder(c) }; } }
       if (actif && actif.E && actif.E.t === 'photo' && actif.cible && loin(actif.cible) < 14) r = { t: 'Prendre la photo', f: photo };
+      if (actif && actif.geste) r = { t: actif.E.t === 'tourner' ? 'C’est par là !' : 'J’y suis !', f: ici };
       return r;
     },
     touche(pres) { if (!id) return null; for (const k in gens) { const g = gens[k]; if (g.p && g.p.objet.visible && loin(g) < 60 && pres(g, 1, 1)) return { x: g.x, z: g.z, r: 1.8, f: () => parler(g) }; } for (const c of choses) if (c.etape && (c.oui || c.non) && pres(c, .3, .7)) return { x: c.x, z: c.z, r: 1.4, f: () => regarder(c) }; return null; },
@@ -191,7 +203,7 @@ export function missions(THREE, o) {
     demain(n = 1) { const v = id; arreter(); for (const k in gens) if (gens[k].p) gens[k].p.objet.removeFromParent(); oter(() => true); decale += n; this.ville(v); },
     fin() { id = ''; barre.hidden = true; porter(null); gens = {}; choses = []; suit = null; actif = null; fete = null; },
     // for the robots
-    get etat() { return { id, actif: actif && { id: actif.id, e: actif.e, t: actif.E && actif.E.t, cible: actif.cible, bien: actif.bien, hors: actif.hors }, gens: Object.keys(gens).map(k => ({ k, x: gens[k].x, z: gens[k].z, h: gens[k].h, la: !!gens[k].p })), choses: choses.map(c => ({ k: c.k, x: c.x, z: c.z, ok: !!c.ok, etape: c.etape })), porte: portee && portee.userData.k, suit: !!suit, fete: !!fete, faites: H(), jour: J(), surprise: surprise && surprise.sorte }; },
+    get etat() { return { id, actif: actif && { id: actif.id, e: actif.e, t: actif.E && actif.E.t, cible: actif.cible, bien: actif.bien, hors: actif.hors, geste: actif.geste ? { faux: actif.geste.faux, de: actif.geste.de } : null }, gens: Object.keys(gens).map(k => ({ k, x: gens[k].x, z: gens[k].z, h: gens[k].h, la: !!gens[k].p })), choses: choses.map(c => ({ k: c.k, x: c.x, z: c.z, ok: !!c.ok, etape: c.etape })), porte: portee && portee.userData.k, suit: !!suit, fete: !!fete, faites: H(), jour: J(), surprise: surprise && surprise.sorte }; },
     lancer, parler: k => parler(gens[k]), reunir, arreter, HISTOIRES, GENS
   };
 }
