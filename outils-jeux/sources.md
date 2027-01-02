@@ -5168,3 +5168,6 @@ Nothing here comes from a source. The price of sewing a strap, of a new bag, how
 
 ## Open city: a stand owned by several, one stand or three (K50, the youngest part)
 Nothing here comes from a source. What the big stand gives back, what each of the three stands gains or loses by the weather, and the weather of each week are invented for the game; the cards say so, and that it is not advice.
+
+## Open city: knife and fork at the restaurant (GR76, point 1)
+No fact comes from a source here. The gestures (hold with the fork, saw with the knife, pass the knife handle first, lay it with the blade inwards) are the ones the author asked for in the ticket; the dishes are invented.
