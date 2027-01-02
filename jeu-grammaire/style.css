@@ -352,3 +352,5 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 @media (max-height: 520px) and (orientation: landscape) {
   #affiches.n12 .affiche, #affiches.n14 .affiche { padding-inline: 2px; } #affiches.n12 .nom, #affiches.n14 .nom { font-size: 12.5px; letter-spacing: -.02em; } #affiches.n12 .sous, #affiches.n14 .sous { display: none; }
 }
+/* au lycée et chez les adultes, « un jour » passait sous le numéro de son affiche */
+[data-niveau=lycee] #affiches .affiche .glyphe.long, [data-niveau=universite] #affiches .affiche .glyphe.long, [data-niveau=adulte] #affiches .affiche .glyphe.long { font-size: clamp(18px, 2.7vh, 24px); }

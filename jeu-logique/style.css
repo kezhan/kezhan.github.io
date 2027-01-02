@@ -483,3 +483,6 @@ body[data-age="4"] .billet .jeton { width: 72px; } .billet .lien { min-width: 6p
   .coffre { width: 64%; } .pancarte { align-self: stretch; } .vf { gap: 3px; } .cahier .marqueVF { min-height: 44px; padding: 0; font-size: .9rem; } .colonneC { padding: 4px 3px; }
 }
 .billet.montre { animation: none; outline: 5px solid var(--jaune); outline-offset: 1px; }      /* a full-width note must not grow past the edge of a phone */
+/* « labyrinthe » et « commence ? » se coupaient en deux dans ces petits pots : lettres simples et serrées à partir du lycée, trois pots de front sur un très petit téléphone */
+@media (max-width: 560px) { [data-niveau=lycee] .plant .nomP, [data-niveau=universite] .plant .nomP, [data-niveau=adulte] .plant .nomP { font-family: Copie, system-ui, sans-serif; letter-spacing: -.02em; margin-inline: -3px; } }
+@media (max-width: 380px) { .allee, .allee[data-n] { grid-template-columns: repeat(3, 1fr); } }
