@@ -92,13 +92,23 @@ def poser(ident, dire, plat=False):
         haut = max(q['y']); n = 0; rues = [(LineString(r['p']), r['l']) for r in T['rues'] if len(r['p']) > 1 and LineString(r['p']).distance(P) < 12]; gr = np.frombuffer(bytes(brut[O + T['grille']:O + T['grille'] + 4 * W * H]), 'u1').reshape(2 * H, 2 * W).copy(); m = 0
         for j in range(nz):
             for i in range(nx):
-                if ht[j, i] < haut and B.distance(Point(-W + i * pas, -H + j * pas)) < 2.9 and not P.buffer(-3).contains(Point(-W + i * pas, -H + j * pas)): ht[j, i] = haut; n += 1
+                x, z = -W + i * pas, -H + j * pas; e = min(1, max(0, ((x - q['a'][0]) * u[0] + (z - q['a'][1]) * u[1]) / q['l'])); haut = q['y'][0] + (q['y'][1] - q['y'][0]) * e      # the height of the deck at that end
+                if abs(ht[j, i] - haut) > .05 and ht[j, i] < haut + 1.5 and B.distance(Point(x, z)) < 2.9 and not P.buffer(-3).contains(Point(x, z)): ht[j, i] = haut; n += 1
         x1, z1, x2, z2 = B.bounds
         for z in range(int(z1) - 1, int(z2) + 2):
             for x in range(int(x1) - 1, int(x2) + 2):
                 if gr[z + H, x + W] == 0 and B.distance(Point(x + .5, z + .5)) < 1.6: gr[z + H, x + W] = 2 if any(l.distance(Point(x + .5, z + .5)) < w / 2 for l, w in rues) else 1; m += 1
-        print('   ends of the bridge at', c, ':', n, 'points of the ground raised to', round(float(haut), 1), ',', m, 'squares opened again')
+        print('   ends of the bridge at', c, ':', n, 'points of the ground put at the height of the deck,', m, 'squares opened again')
         if not dire: struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel()); brut[O + T['grille']:O + T['grille'] + 4 * W * H] = gr.tobytes()
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--percer=')]:      # --percer=x,z : the street at that point is opened to the feet, 1.3 m each side of its line, where the squares of its houses left only a thread (Rue du Rham in Luxembourg: the whole Rham plateau was an island once the rock faces were shut)
+        from shapely.geometry import LineString, Point
+        x0, z0 = map(float, c.split(',')); r = min(T['rues'], key=lambda r: LineString(r['p']).distance(Point(x0, z0)) if len(r['p']) > 1 else 1e9); l = LineString(r['p']); gr = np.frombuffer(bytes(brut[O + T['grille']:O + T['grille'] + 4 * W * H]), 'u1').reshape(2 * H, 2 * W).copy(); m = 0
+        x1, z1, x2, z2 = l.buffer(2).bounds
+        for z in range(int(z1) - 1, int(z2) + 2):
+            for x in range(int(x1) - 1, int(x2) + 2):
+                if gr[z + H, x + W] == 0 and l.distance(Point(x + .5, z + .5)) < 1.3: gr[z + H, x + W] = 2; m += 1
+        print('   opened through its houses:', r['n'], m, 'squares')
+        if not dire: brut[O + T['grille']:O + T['grille'] + 4 * W * H] = gr.tobytes()
     if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
         n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
         if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
