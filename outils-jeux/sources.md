@@ -4973,3 +4973,13 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The town's line in capitals | « Les 3 dernières lignes en majuscules » (the game only writes the town so: the street keeps its small letters, to be read by a child ; it is a simplification) |
 - **Invented, and the last card says so**: Mei, her address and the town's code, the weights of a sheet, a photo and an envelope, the three prices and their limits (20 g, 100 g, 250 g: no real tariff is quoted), the hour of the collection (16 h), the answer that comes another day.
 - Worked out: the weight from what was slipped in, the price from the table, today or tomorrow from the city's hour.
+
+## Open city: the station and its train (`jeu-ville/quai.js`, ticket GR44, 2 January 2027)
+- **Read, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Passenger_information_system`. Three French pages tried first do not exist (404): `fr.wikipedia.org/wiki/Tableau_d'affichage_(transport)`, `Repère_de_quai`, `Composition_des_trains`.
+
+| What the game says | Where it comes from |
+|---|---|
+| In a real station a large board shows the trains that leave, and sometimes all their stops | « concourses and ticket offices have large screen displays that show all of the services available at the station for the next hour or more and, at major stations, the full route of the service » |
+| … and their delays | « It shows current train times compared to the published timetable, as well as known delays and expected arrival and departure times of the trains. » |
+- **Not sourced, so not claimed about the real world**: that the platform is on the board and not on the ticket, that a sign tells where each coach stops, that odd and even seats face each other across the aisle. They are rules of this game's station only ; the ticket's small line speaks of this ticket and this board.
+- **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
