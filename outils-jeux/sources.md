@@ -4944,3 +4944,25 @@ The texts, the errands and the notes were written here; none is taken from a tex
   - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
 - **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
 - **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
+
+## Open city: the small real task before a hidden game (`jeu-ville/avant.js`, `avant-lieux.js`; ticket GR47, 2 January 2027)
+« Avant le jeu ». Nothing new was looked up: each task repeats one fact that the game behind it already teaches, with that game's own words and sources.
+- Road signs (a triangle edged with red warns, a round sign edged with red forbids, a blue round one orders, a blue square informs), and the eight signs drawn: `jeu-route` (its lines above: Sécurité routière, Code de la route).
+- Washing hands, in order (wet, soap, rub, rinse, dry): `jeu-sante` (« Je mouille, je frotte avec le savon, je rince, je sèche. »).
+- A tighter string sounds higher; a shorter bar or string sounds higher: `jeu-instruments`, `jeu-notes`, `jeu-son`. The notes of the xylophone are the scale of C of `jeu-ville/voix.js` and `rue.js`.
+- A leaf is made of cells: `jeu-microscope`. From wheat to bread: `jeu-metiers`. Seed, shoot, flower, fruit: `jeu-potager`.
+- One litre is 1 000 millilitres; « 17 h » is 5 on a clock face: definitions.
+- Numbers in the language of the city: German, Luxembourgish and Chinese copied from `ile-aux-mots/js/nombres.js` (same rules for the tens, the robot compares a few), Spanish from 1 to 12 from `jeu-espagnol/donnees.js`. Luxembourgish is written, never said by the device. Rome, Oslo and Tokyo have no number here: the site teaches none in Italian, Norwegian or Japanese yet.
+- Not claimed: what a letter costs by weight, what a hydrant plate says in real life (ours only carries a number), which animal left the track. The family names on the books are common French names, of nobody.
+- The drawings are ours (canvas).
+
+## Curiopolis : le Jardin d’Acclimatation, each boarder led to where it thrives (`jeu-ville/faire2.js`, « mener », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says only what « Curiopolis : le Jardin d’Acclimatation » above holds (itself read in search extracts).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The alpaca comes from very high, cold mountains, under thick wool | the table above (the Andes, 3 500 to 5 000 m) |
+| The lory: a small parrot of warm countries ; its tongue ends in a brush, for the nectar of flowers | the table above |
+| The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
+| To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
+| The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |

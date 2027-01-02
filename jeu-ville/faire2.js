@@ -561,10 +561,10 @@ function sorteMener(o) {
   function dessiner() { const S = o.S(), ici = M.ici; const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(ici[0], S.haut(ici[0], ici[1]) + .04, ici[1]); g.add(d); G.disque = d;
     const st = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; st[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(st, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile);
     G.lieux = {}; for (const k in M.lieux) G.lieux[k] = lieu(k, M.lieux[k][0], M.lieux[k][1]); G.btes = {}; for (const k of ['alpaga', 'lori', 'vers']) { const a = animal(k); a.visible = false; g.add(a); G.btes[k] = a; } }
-  function montrer() { if (!G) return; const su = o.su(M.fait), n = niv(); G.disque.visible = !su && !e; for (const k in G.lieux) G.lieux[k].visible = LM[n].includes(k) || su; G.etoile.visible = !su && !e; const S = o.S(); if (G.etoile.visible) G.etoile.position.set(M.ici[0], S.haut(M.ici[0], M.ici[1]) + 2.6, M.ici[1]); }
+  function montrer() { if (!G) return; const su = o.su(M.fait), n = niv(); G.disque.visible = !su && !e; for (const k in G.lieux) G.lieux[k].visible = LM[n].includes(k) || su; G.etoile.visible = !su && (!e || (e.ph === 'mene' && !e.pris)); const S = o.S(); if (G.etoile.visible) G.etoile.position.set(M.ici[0], S.haut(M.ici[0], M.ici[1]) + 2.6, M.ici[1]); }
   const barre = () => o.barre(e ? M.textes.barre : '', null);
   // boarder number i comes out at the disc and follows
-  function venir(i) { const n = niv(), k = AM[n][i], a = G.btes[k], S = o.S(); e.i = i; e.k = k; e.ph = 'mene'; e.t = 0; e.la = null; e.vus = []; a.visible = true; a.position.set(M.ici[0] + 1.2, S.haut(M.ici[0] + 1.2, M.ici[1]), M.ici[1] + .6); a.mange = false; barre(); montrer(); dit(k + (n === 0 ? '0' : ''), 11000); }
+  function venir(i) { const n = niv(), k = AM[n][i], a = G.btes[k], S = o.S(); e.i = i; e.k = k; e.ph = 'mene'; e.t = 0; e.la = null; e.vus = []; e.pris = false; a.visible = true; a.position.set(M.ici[0] + 1.2, S.haut(M.ici[0] + 1.2, M.ici[1]), M.ici[1] + .6); a.mange = false; barre(); montrer(); dit(k + (n === 0 ? '0' : ''), 11000); }
   function commencer() { const n = niv(), X = M.textes; e = { i: 0, ph: 'mene', pari: null, essais: 0, essaisVers: 0 }; for (const k in G.btes) { G.btes[k].visible = false; G.btes[k].mange = false; } o.son('juste');
     if (n === 2) { e.ph = 'pari'; o.arret(); barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); venir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else venir(0); }
   function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); venir(e.i + 1); }
@@ -573,7 +573,7 @@ function sorteMener(o) {
     const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + e.essaisVers + '. ' + X.seul + ' ' + (p === 2 ? X.pariJuste : X.pariFaux); G.pari = p; G.essais = e.essais; G.essaisVers = e.essaisVers; e = null; o.barre('', null); o.gagner(M.fait); montrer();
     if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
   function bouger(a, dt) { const S = o.S(), ph = a.etatA || 'suit'; a.position.y = S.haut(a.position.x, a.position.z) + (a.sorte === 'lori' ? sin(t * 5) * .05 : 0); if (a.ailes) a.ailes.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * sin(t * (ph === 'suit' ? 22 : 6)) * .7; });
-    a.tete.rotation.x = ph === 'mange' ? .75 + sin(t * 7) * .2 : 0; a.rotation.z = ph === 'boude' ? sin(t * 38) * .035 : 0; a.scale.y = ph === 'boude' && a.sorte === 'alpaga' ? .72 : 1; if (a.vers) a.vers.forEach((v, i) => { v.rotation.y = i + (ph === 'mange' ? sin(t * 9 + i) * .6 : ph === 'boude' ? 0 : sin(t * 2 + i) * .2); v.scale.z = ph === 'boude' ? 1.4 : 2.6; }); }
+    a.tete.rotation.x = ph === 'mange' ? .75 + sin(t * 7) * .2 : 0; a.rotation.z = ph === 'boude' ? sin(t * 38) * .035 : 0; const ech = a.sorte === 'alpaga' ? .78 : 1; a.scale.set(ech, ech * (ph === 'boude' && a.sorte === 'alpaga' ? .72 : 1), ech); if (a.vers) a.vers.forEach((v, i) => { v.rotation.y = i + (ph === 'mange' ? sin(t * 9 + i) * .6 : ph === 'boude' ? 0 : sin(t * 2 + i) * .2); v.scale.z = ph === 'boude' ? 1.4 : 2.6; }); }
   function vers(a, x, z, v, dt) { const dx = x - a.position.x, dz = z - a.position.z, d = hypot(dx, dz); if (d < .05) return 0; const pas = min(d, v * dt); a.position.x += dx / d * pas; a.position.z += dz / d * pas; const c = atan2(dx, dz); a.rotation.y += atan2(sin(c - a.rotation.y), cos(c - a.rotation.y)) * min(1, dt * 8); return d; }
   function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
     for (const k in G.btes) if (G.btes[k].visible) bouger(G.btes[k], dt);
@@ -583,11 +583,12 @@ function sorteMener(o) {
     if (e.ph === 'carte') { if (!occupe) suite(); return; }
     if (e.ph === 'pari') { if (!occupe) venir(0); return; }
     if (occupe) return;
-    const a = G.btes[e.k]; e.t += dt;
+    const a = G.btes[e.k]; e.t += dt; G.etoile.visible = e.ph === 'mene' && !e.pris;
     if (e.ph === 'mange') { a.etatA = 'mange'; const q = M.lieux[CHEZ[e.k]]; vers(a, q[0], q[1] + .5, 2, dt); if (e.t > 3) { a.mange = true; content(); } return; }
     if (e.ph === 'boude') { a.etatA = 'boude'; if (e.t > 2.4) { e.ph = 'mene'; e.t = 0; } return; }
     // it follows: a little behind the child, never on top of them
-    a.etatA = 'suit'; const d = hypot(p.x - a.position.x, p.z - a.position.z); if (d > SUIT) vers(a, p.x, p.z, min(6, 1.5 + (d - SUIT) * 3), dt);
+    a.etatA = 'suit'; const d = hypot(p.x - a.position.x, p.z - a.position.z); if (!e.pris) { if (d < 3.2) e.pris = true; else return; }      /* it waits at the disc until one comes for it */
+    if (d > SUIT) vers(a, p.x, p.z, min(6, 1.5 + (d - SUIT) * 3), dt);
     let dans = null; for (const k of LM[n]) { const q = M.lieux[k]; if (hypot(a.position.x - q[0], a.position.z - q[1]) < RL && hypot(p.x - q[0], p.z - q[1]) < RL + 2.5) dans = k; }
     if (!dans) { if (e.la) { const q = M.lieux[e.la]; if (hypot(a.position.x - q[0], a.position.z - q[1]) > RL + 1.5) e.la = null; } return; }
     if (dans === e.la) return; e.la = dans; e.t = 0; if (!e.vus.includes(dans)) { e.vus.push(dans); if (e.k === 'vers') e.essaisVers++; }
@@ -597,8 +598,8 @@ function sorteMener(o) {
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
     qui(d) { D = d; }, manche: () => false, bouton: () => null,
     parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
-    temps, mission() { if (!M || !G || o.su(M.fait)) return null; if (!e) return { x: M.ici[0], z: M.ici[1], id: M.fait }; return null; },
-    etat() { if (!M || !G) return null; const n = niv(), a = e && e.k ? G.btes[e.k] : null; return { sorte: 'mener', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, betes: AM[n], bete: e ? e.k || null : null, chezElle: e && e.k ? CHEZ[e.k] : null, lieux: LM[n].map(k => [k, M.lieux[k][0], M.lieux[k][1]]), ou: a ? [a.position.x, a.position.z] : null, la: e ? e.la : null, essais: e ? e.essais : G.essais || 0, essaisVers: e ? e.essaisVers : G.essaisVers || 0,
+    temps, mission() { if (!M || !G || o.su(M.fait)) return null; if (!e || (e.ph === 'mene' && !e.pris)) return { x: M.ici[0], z: M.ici[1], id: M.fait }; return null; },
+    etat() { if (!M || !G) return null; const n = niv(), a = e && e.k ? G.btes[e.k] : null; return { sorte: 'mener', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, betes: AM[n], bete: e ? e.k || null : null, chezElle: e && e.k ? CHEZ[e.k] : null, lieux: LM[n].map(k => [k, M.lieux[k][0], M.lieux[k][1]]), ou: a ? [a.position.x, a.position.z] : null, la: e ? e.la : null, prise: !!(e && e.pris), essais: e ? e.essais : G.essais || 0, essaisVers: e ? e.essaisVers : G.essaisVers || 0,
       contentes: Object.keys(G.btes).filter(k => G.btes[k].mange), pari: e ? e.pari : G.pari === undefined ? null : G.pari, ici: M.ici, chez: M.chez, auto: 99 }; },
     fin() { if (e) { e = null; o.barre('', null); for (const k in G.btes) G.btes[k].visible = false; G.quitte = true; montrer(); } }
   };
