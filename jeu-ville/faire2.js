@@ -319,13 +319,19 @@ function sorteSecouer(o) {
  * At the gate's line the eyes lift: a lantern stands on the middle line, and one sees how far beside it one has come. Too far: a word says which way the needle had turned, and one starts again from the disc.
  *   m: { sorte: 'cap', qui, nom, fait, axe: x of the middle line (the city's metres), legs: [{ de: z of the disc, a: z of the line where the eyes lift, porte: [x, z] where one walks next }…], chez: [x, z], textes }
  * 5: one leg, eyes free: keep N on top and walk ; one ends in the middle door. 8: two legs, eyes down ; the second twice as long, starting turned the other way. 11: a bet first (10 degrees off, how far beside ?), one leg, then the gap measured and the angle it makes. */
-const TOLC = [5, 4, 3], TC = [1, 2, 1], VITC = 3.4, BAS = -.62;      // how far beside the middle still counts, by level (m) ; how many legs ; walking speed with the eyes down (m/s) ; how far down one looks
+const TOLC = [6, 5, 4.5], TC = [1, 2, 1], VITC = 3.4, BAS = -.62, OEILC = 1.5;      // how far beside the middle still counts, by level (m) ; how many legs ; walking speed with the eyes down (m/s) ; how far down one looks
 function sorteCap(o) {
   const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, man = [0, 0];
   const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, leg = () => M.legs[e ? e.leg : 0], sens = L => L.a < L.de ? -1 : 1;
   function dessiner() { const S = o.S(), mat = c => new T.MeshLambertMaterial({ color: c }); G.disques = M.legs.map(L => { const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(M.axe, S.haut(M.axe, L.de) + .04, L.de); g.add(d); return d; });
     G.lanterne = new T.Group(); const pied = new T.Mesh(new T.CylinderGeometry(.09, .09, 2.2, 8), mat('#7a1f1f')); pied.position.y = 1.1; const feu = new T.Mesh(new T.SphereGeometry(.42, 14, 10), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#a86a00' })); feu.position.y = 2.5; G.lanterne.add(pied, feu); G.lanterne.visible = false; g.add(G.lanterne);
-    G.ruban = new T.Group(); g.add(G.ruban); G.matRuban = mat('#d7263d');
+    G.ruban = new T.Group(); g.add(G.ruban); G.matRuban = mat('#d7263d'); G.bout = new T.Mesh(new T.BoxGeometry(.22, .04, 1), G.matRuban); G.bout.visible = false; g.add(G.bout);      // the ribbon's end, unrolling just ahead of the feet: walking is felt
+    // the compass held in the hands, large in the lower middle of the view while the eyes are down: a dial that turns (N in red), under a fixed mark
+    { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.translate(128, 128); x.fillStyle = '#fff6dc'; x.beginPath(); x.arc(0, 0, 124, 0, 2 * PI); x.fill(); x.lineWidth = 8; x.strokeStyle = '#20243c'; x.stroke();
+      for (let i = 0; i < 16; i++) { x.save(); x.rotate(i * PI / 8); x.fillStyle = '#20243c'; x.fillRect(-2, -118, 4, i % 4 ? 12 : 22); x.restore(); } x.fillStyle = '#d7263d'; x.beginPath(); x.moveTo(0, -70); x.lineTo(16, 0); x.lineTo(-16, 0); x.fill(); x.fillStyle = '#20243c'; x.beginPath(); x.moveTo(0, 70); x.lineTo(16, 0); x.lineTo(-16, 0); x.fill();
+      x.fillStyle = '#d7263d'; x.font = 'bold 44px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', 0, -92);
+      const bm = op => new T.MeshBasicMaterial({ ...op, transparent: true, depthTest: false, depthWrite: false }); G.main = new T.Group(); G.main.rotation.order = 'YXZ'; G.cadran = new T.Mesh(new T.CircleGeometry(.17, 40), bm({ map: new T.CanvasTexture(c) })); G.cadran.position.set(0, -.2, -1); G.cadran.renderOrder = 998;
+      const rep = new T.Shape(); rep.moveTo(0, -.045); rep.lineTo(.035, .02); rep.lineTo(-.035, .02); const repere = new T.Mesh(new T.ShapeGeometry(rep), bm({ color: '#20243c' })); repere.position.set(0, -.2 + .2, -1); repere.renderOrder = 999; G.main.add(G.cadran, repere); G.main.visible = false; g.add(G.main); }
     const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile); }
   const vider = () => { while (G.ruban.children.length) { const m = G.ruban.children.pop(); m.geometry.dispose(); } };
   function montrer() { if (!G) return; const su = o.su(M.fait), S = o.S(), i = e ? e.leg : 0, L = M.legs[i]; G.disques.forEach((d, k) => { d.visible = !su && k === i && (!e || e.ph === 'va'); });
@@ -347,10 +353,12 @@ function sorteCap(o) {
   function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), S = o.S(); t += dt; G.etoile.rotation.y = t * 1.5;
     if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; } montrer(); }
     if (e && hypot(p.x - M.axe, p.z - leg().de) > 260) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; montrer(); return; }
-    const tenu = !!e && n > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari');
+    const tenu = !!e && n > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari'); if (!tenu || e.ph !== 'marche' || occupe) { G.main.visible = false; G.bout.visible = false; }
     if (tenu && !occupe && e.ph === 'marche') {      // eyes on the ground: the stick turns (slowly at first, so that a short push turns a little) and walks
-      const [az, ax] = man; e.tt = abs(ax) > .2 ? e.tt + dt : 0; e.cap += ax * min(1, .08 + e.tt * 1.6) * 1.5 * dt; if (az > .2) { const X = p.x + sin(e.cap) * VITC * az * dt, Z = p.z - cos(e.cap) * VITC * az * dt; if (S.passe(p.x, p.z, p.y, X, Z, .35)) { p.x = X; p.z = Z; } } o.arret(); o.tete.set(e.cap, BAS); }
-    else if (tenu) { o.arret(); e.t += occupe ? 0 : dt; if (e.ph === 'rate' && e.t >= 0) { const L2 = leg(), vers = atan2(M.axe - p.x, -(L2.a - sens(L2) * 6 - p.z)); let d = vers - e.cap; d = atan2(sin(d), cos(d)); e.cap += d * min(1, dt * 2.2); }      /* missed: the eyes lift, and the head turns to the lantern: one sees how far it is */
+      const [az, ax] = man; e.tt = abs(ax) > .2 ? e.tt + dt : 0; e.cap += ax * min(1, .08 + e.tt * 1.6) * 1.5 * dt; if (az > .2) { const X = p.x + sin(e.cap) * VITC * az * dt, Z = p.z - cos(e.cap) * VITC * az * dt; if (S.passe(p.x, p.z, p.y, X, Z, .35)) { p.x = X; p.z = Z; } } o.arret(); o.tete.set(e.cap, BAS);
+      G.main.visible = true; G.main.position.set(p.x, S.haut(p.x, p.z) + OEILC, p.z); G.main.rotation.set(BAS, -e.cap, 0); G.cadran.rotation.z = e.cap;
+      const a = e.pose, bx = p.x + sin(e.cap) * 1.1, bz = p.z - cos(e.cap) * 1.1, l = hypot(bx - a[0], bz - a[1]); G.bout.visible = l > .3; G.bout.scale.z = max(.01, l); G.bout.position.set((a[0] + bx) / 2, S.haut(p.x, p.z) + .05, (a[1] + bz) / 2); G.bout.rotation.y = atan2(bx - a[0], bz - a[1]); }
+    else if (tenu) { G.main.visible = false; G.bout.visible = false; o.arret(); e.t += occupe ? 0 : dt; if (e.ph === 'rate' && e.t >= 0) { const L2 = leg(), vers = atan2(M.axe - p.x, -(L2.a - sens(L2) * 6 - p.z)); let d = vers - e.cap; d = atan2(sin(d), cos(d)); e.cap += d * min(1, dt * 2.2); }      /* missed: the eyes lift, and the head turns to the lantern: one sees how far it is */
       o.tete.set(e.cap === undefined ? 0 : e.cap, e.ph === 'rate' ? max(BAS, -.05 - max(0, .57 - e.t)) : BAS); }
     if (occupe) return;
     if (!e) { const la = hypot(p.x - M.axe, p.z - M.legs[0].de) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
@@ -367,7 +375,7 @@ function sorteCap(o) {
     qui(d) { D = d; }, manche(az, ax) { man = [az || 0, ax || 0]; return !!e; }, bouton: () => null,
     parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
     temps, mission() { if (!M || !G || o.su(M.fait) || !G.etoile.visible) return null; return { x: G.etoile.position.x, z: G.etoile.position.z, id: M.fait }; },
-    etat() { if (!M || !G) return null; const n = niv(), L = M.legs[e ? e.leg : 0]; return { sorte: 'cap', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, leg: e ? e.leg : 0, legs: TC[n], tol: TOLC[n], axe: M.axe, de: L.de, a: L.a, porte: L.porte, cap: e && e.cap !== undefined ? e.cap : null, ecart: e ? e.ecart : null, yeux: !!e && n > 0 && e.ph === 'marche', ruban: G.ruban.children.length, lanterne: G.lanterne.visible, essais: e ? e.essais : G.essais || 0,
+    etat() { if (!M || !G) return null; const n = niv(), L = M.legs[e ? e.leg : 0]; return { sorte: 'cap', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, leg: e ? e.leg : 0, legs: TC[n], tol: TOLC[n], axe: M.axe, de: L.de, a: L.a, porte: L.porte, cap: e && e.cap !== undefined ? e.cap : null, ecart: e ? e.ecart : null, yeux: !!e && n > 0 && e.ph === 'marche', boussole: !!G.main && G.main.visible, ruban: G.ruban.children.length, lanterne: G.lanterne.visible, essais: e ? e.essais : G.essais || 0,
       pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e && e.mesures.length ? e.mesures[e.mesures.length - 1] : G.mesure || null, chez: M.chez, auto: 99 }; },
     fin() { if (e) { if (niv() > 0) o.tete.set(o.tete.get(), -.16); e = null; o.barre('', null); vider(); G.lanterne.visible = false; G.quitte = true; montrer(); } }
   };
@@ -508,7 +516,7 @@ function sorteCharger(o) {
     // the boat goes to where its load puts it
     const charge = e ? somme() : 0, ang = e ? pente() : 0, k = min(1, dt * 2.4); G.enf = (G.enf || 0) + (TRAIT * charge / CAP[n] - (G.enf || 0)) * k; G.ang = (G.ang || 0) + (ang - (G.ang || 0)) * k; G.roulis.rotation.z = G.ang + sin(t * 1.3) * .006; G.roulis.position.y = -G.enf + sin(t * .9) * .03;
     if (!e) { if (G.part > 0) { G.part = max(0, G.part - dt); G.dz += dt * 2.5; G.bateau.position.set(G.c[0] + G.f[0] * G.dz, G.eau, G.c[1] + G.f[1] * G.dz); if (!G.part) montrer(); } if (occupe) return; const la = hypot(p.x - M.ici[0], p.z - M.ici[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
-    o.arret(); p.x = G.vue[0]; p.z = G.vue[1]; o.tete.set(G.lacet, -.13);
+    o.arret(); p.x = G.vue[0]; p.z = G.vue[1]; o.tete.set(G.lacet, .1);      /* looked at from a little below the horizon line: the mast, its flag and the hanging crate sit under the messages, not behind them */
     if (e.ph === 'carte') { if (!occupe) suite(); return; }
     if (e.ph === 'pari') { if (!occupe) partir(0); return; }
     if (e.ph === 'part') { e.t += dt; G.dz += dt * 2.5; G.bateau.position.set(G.c[0] + G.f[0] * G.dz, G.eau, G.c[1] + G.f[1] * G.dz); if (e.t > 2.6 && !occupe) { G.part = 6; arrive(); } return; }
