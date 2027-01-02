@@ -41,7 +41,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Le site
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
-- [E1](tickets/E1.md) La police dans le site
 - [E3](tickets/E3.md) La voix du système
 - [F1](tickets/F1.md) Jeux de Noël : séries difficiles
 - [G1](tickets/G1.md) Réécouter les 30 sons chinois (il faut une personne)
