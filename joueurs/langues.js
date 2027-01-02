@@ -200,7 +200,7 @@
   function enClasse(e) { for (; e; e = e.parentNode) if (e.nodeType === 1 && e.hasAttribute('data-consignes')) return nLire.call(e, 'data-consignes'); return ''; }
   function instruire(e, nom) {      // e : un texte ou un élément, sous data-consignes
     var s, r, n; if (e.nodeType === 3) { s = source(e); r = connue(s, nom); if (r !== null && r !== data(e)) { TEXTE.set(e, [s, r]); nData.set.call(e, r); if (e.parentNode.childNodes.length === 1 && !e.parentNode.hasAttribute('data-consignes')) nPoser.call(e.parentNode, 'lang', langue); } return; } if (e.nodeType !== 1) return;
-    s = nLire.call(e, 'aria-label'); if (s && (r = connue(s, nom)) !== null) { n = ATTR.get(e); if (!n) ATTR.set(e, n = {}); n['aria-label'] = [s, r]; nPoser.call(e, 'aria-label', r); nPoser.call(e, 'data-fr', s); } for (n = e.firstChild; n; n = n.nextSibling) instruire(n, nom);
+    s = nLire.call(e, 'aria-label'); n = ATTR.get(e); /* déjà écrit, ou pareil dans les deux langues (« place 1 ») : réécrire réveillerait le guet sans fin */ if (s && !(n && n['aria-label'] && n['aria-label'][1] === s) && (r = connue(s, nom)) !== null && r !== s) { if (!n) ATTR.set(e, n = {}); n['aria-label'] = [s, r]; nPoser.call(e, 'aria-label', r); nPoser.call(e, 'data-fr', s); } for (n = e.firstChild; n; n = n.nextSibling) instruire(n, nom);
   }
 
   /* ---------- la voix ---------- */
