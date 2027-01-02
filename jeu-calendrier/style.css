@@ -614,10 +614,12 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
 }
 
 /* la question à creuser, sous les étapes (joueurs/creuser.js) : serrée, et sur une ligne quand l'écran est large et bas, pour que la carte tienne sans défiler */
-#carte [data-creuser] { margin: 10px 0 0; }
+#carte [data-creuser] { margin: 18px 0 0 !important; }
 @media (min-width: 700px) and (max-height: 800px) {
   #carte .creuser-entree { min-height: 46px !important; padding: 2px 18px !important; font-size: 17px !important; } #carte .creuser-entree small { display: inline !important; margin-right: .5em; }
-  #carte:has(.creuser-entree) .choix { margin-top: 6px; } #carte [data-creuser] { margin-top: 6px; }
+  #carte:has(.creuser-entree) .choix { margin-top: 6px; } #carte [data-creuser] { margin-top: 14px !important; }
 }
-@media (min-width: 700px) and (min-height: 600px) and (max-height: 800px) { #carte:has(.creuser-entree) #etapes { gap: 9px 16px; margin-top: 12px; } }
-@media (max-width: 620px) { #carte:has(.creuser-entree) #etapes { gap: 4px; margin-top: 6px; } #carte [data-creuser] { margin-top: 5px; } #carte:has(.creuser-entree) .choix { margin-top: 7px; } }
+@media (min-width: 700px) and (min-height: 600px) and (max-height: 800px) { #carte:has(.creuser-entree) #etapes { gap: 8px 16px; margin-top: 10px; } }
+@media (max-width: 620px) { #carte:has(.creuser-entree) #etapes { gap: 4px; margin-top: 6px; } #carte [data-creuser] { margin-top: 5px !important; } #carte:has(.creuser-entree) .choix { margin-top: 5px; } }
+@media (min-width: 700px) and (min-height: 801px) { #carte:has(.creuser-entree) #etapes { gap: 11px 16px; } }
+@media (max-height: 500px) { #carte [data-creuser] { margin-top: 2px !important; } }
