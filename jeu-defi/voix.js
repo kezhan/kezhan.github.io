@@ -4,10 +4,12 @@ window.Son = (function () {
   'use strict';
   var S = { muet: false }, ctx = null, voix = null, micro = null;
   function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }); voix = l.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
+  // une question écrite en anglais (« Derrière un mot ») se dit avec une voix anglaise
+  function anglaise() { var l = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); return l.filter(function (v) { return /en[-_]GB/i.test(v.lang); })[0] || l[0] || null; }
   choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   function contexte() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
-  S.dire = function (t) { S.taire(); if (S.muet || document.hidden || !t || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } };
+  S.dire = function (t, lg) { S.taire(); if (S.muet || document.hidden || !t || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = lg === 'en' ? 'en-GB' : 'fr-FR'; var v = lg === 'en' ? anglaise() : voix; if (v) u.voice = v; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } };
   function note(f, t, d, a, type) { var o = ctx.createOscillator(), g = ctx.createGain(), T = ctx.currentTime + t; o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(a, T + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, T + d); o.connect(g); g.connect(ctx.destination); o.start(T); o.stop(T + d + 0.03); }
   var BRUITS = { pas: function () { note(520, 0, 0.1, 0.05); }, choix: function () { note(440, 0, 0.12, 0.05); note(660, 0.06, 0.14, 0.04); }, non: function () { note(220, 0, 0.16, 0.05, 'triangle'); note(196, 0.1, 0.18, 0.05, 'triangle'); }, juste: function () { [523.25, 659.26, 783.99, 1046.5].forEach(function (f, i) { note(f, i * 0.09, 0.32, 0.05); }); }, fini: function () { [784, 784, 1046.5].forEach(function (f, i) { note(f, i * 0.22, 0.4, 0.08); }); },
     tic: function () { note(1050, 0, 0.06, 0.08, 'triangle'); },

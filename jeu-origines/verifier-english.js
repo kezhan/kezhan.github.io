@@ -36,5 +36,6 @@ H.L.forEach(h => {
   }
 });
 ok(Object.values(touches).every(k => k <= 9), 'un geste reste court ' + JSON.stringify(touches));
-const code = lu('english.js').replace(/^\s*\/[/*].*$/gm, ''); ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(code) && !/\b(4|7|10) years old\b/.test(code), 'rien ne sort de l’appareil, pas d’âge affiché');
+const code = (lu('english.js') + '\n' + lu('english-words.js')).replace(/^\s*\/[/*].*$/gm, ''); ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(code) && !/\b(4|7|10) years old\b/.test(code), 'rien ne sort de l’appareil, pas d’âge affiché');
+{ const W = require('./english-words.js'); W.L.forEach(h => { const c = W.carte(h), t = c.r[c.j]; ok(c.r.length === 3 && c.etonne === h.etonne && c.vers.endsWith('#' + h.id) && !/^(Mr|I|God|English|French|Latin|Greek)\b/.test(t), h.id + ' : la question du défi du jour (la réponse y commence par une minuscule)'); }); }
 console.log(n + ' contrôles, ' + ko + ' échec' + (ko > 1 ? 's' : '') + ' ; touchers : ' + JSON.stringify(touches)); process.exit(ko ? 1 : 0);
