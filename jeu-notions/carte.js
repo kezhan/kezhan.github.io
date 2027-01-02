@@ -40,7 +40,8 @@ window.CarteIdees = function (A) {
     // une idée préparée par une autre famille seulement : la petite image dit d'où elle vient
     if (!dedans.length && c.avant.length) { var d = astre(c.avant[0]); d.className = 'astre venue'; b.appendChild(d); }
     p.appendChild(el('b', A.propre(c.nom))); p.appendChild(document.createTextNode(' ')); p.appendChild(el('span', A.propre(c.court), 'court')); b.appendChild(p);
-    b.appendChild(el('span', '. ' + (A.vu(c.id) ? 'Comprise.' : c === suite ? 'La prochaine à découvrir.' : 'À découvrir.') + (c.avant.length ? ' Vient après : ' + c.avant.map(function (a) { return A.cases[a].nom; }).join(', ') + '.' : ''), 'cache'));
+    b.appendChild(el('span', '. ' + (A.vu(c.id) ? 'Comprise.' : c === suite ? 'La prochaine à découvrir.' : 'À découvrir.'), 'cache'));
+    if (c.avant.length) { var apres = b.lastChild; apres.appendChild(el('span', ' Vient après : ')); c.avant.forEach(function (a, i) { if (i) apres.appendChild(document.createTextNode(', ')); apres.appendChild(el('span', A.cases[a].nom)); }); apres.appendChild(document.createTextNode('.')); }      // un nom par morceau : chacun se traduit
     ['pointerenter', 'focus'].forEach(function (x) { b.addEventListener(x, function () { proches(c.id); }); }); ['pointerleave', 'blur'].forEach(function (x) { b.addEventListener(x, function () { proches(null); }); }); return b;
   }
   function proches(id) { document.querySelectorAll('#liens .route').forEach(function (r) { r.classList.toggle('proche', id !== null && (r.dataset.de === id || r.dataset.a === id)); }); }

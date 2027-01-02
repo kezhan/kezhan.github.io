@@ -107,10 +107,7 @@ main { position: fixed; inset: 0; }
 .etape.ici { background: #fff1b8; }
 .etape.ici::after { content: ""; position: absolute; inset: -9px; border: 4px solid var(--soleil); border-radius: 28px; animation: halo 1s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes halo { to { opacity: .25; transform: scale(1.03); } }
-.etape.ferme { background: #eadfc9; box-shadow: 0 6px 0 #8d829c; border-color: #8d829c; color: #8d829c; }
-.etape.ferme .ico { opacity: .4; filter: grayscale(1); } .etape.ferme .no { background: #8d829c; border-color: #8d829c; }
-.etape.ferme .etat svg { fill: #cfc6d8; stroke: #6f6580; }
-.etape:not(.ferme):active { transform: translateY(5px); box-shadow: 0 1px 0 var(--encre); }
+.etape:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--encre); }
 body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weight: 700; }
 
 /* ───────────── le jeu : ardoise, scène, réponse ───────────── */
@@ -375,10 +372,18 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
   .etape .nom { font-size: 19px; } body[data-age="4"] .etape .nom { font-size: 17px; }
 }
 
-/* le grand marché : le bouton d'une carte à l'autre, le pavé avec la virgule, les lots à comparer */
+/* le grand marché : les boutons des six marches, le pavé avec la virgule, les lots à comparer */
 .tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; }
-#autrePage { min-height: 46px; border: 3px solid var(--encre); border-radius: 999px; background: var(--soleil); box-shadow: 0 4px 0 var(--encre); padding: 2px 18px; font: 800 18px/1.1 "Baloo 2", sans-serif; color: var(--encre); }
-#autrePage:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#marches { display: flex; gap: clamp(4px, 1.6vw, 10px); justify-content: center; }
+.marche { flex: none; width: 48px; height: 48px; border: 3.5px solid var(--encre); border-radius: 50%; background: var(--creme); color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 23px/1 "Baloo 2", sans-serif; padding: 0; }
+.marche.faite { background: #cdeed6; } .marche.ici { background: var(--soleil); box-shadow: 0 4px 0 var(--encre), 0 0 0 3px #fff; } .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+/* six ou huit étapes : des rangées pleines */
+@media (orientation: landscape) and (min-width: 640px) { #etapes[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } #etapes[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* deux ou trois bourses à comparer ; un total à choisir */
+.cartes.bourses { --mm: calc(var(--mm0) * 1.05); } .cartes.bourses .billet { --mm: calc(var(--mm0) * .68); }
+.bourses .combien { padding: 0 .4em; right: -4px; white-space: nowrap; }
+.contenu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(4px, 1vmin, 12px); }
+.cartes.mots, .cartes.mots:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cartes.mots .carte { min-height: clamp(64px, 13vmin, 110px); } .cartes.mots b { font: 800 clamp(24px, 5.4vmin, 46px)/1 "Baloo 2", sans-serif; white-space: nowrap; }
 .avec-ok { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 30%); gap: clamp(5px, 1.1vmin, 10px); }
 .avec-ok .ok { border: 3.5px solid var(--encre); border-radius: 18px; background: var(--vert); box-shadow: 0 5px 0 var(--encre); padding: 0; min-height: 46px; }
 .avec-ok .ok svg { width: 34px; height: 34px; margin: auto; display: block; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
@@ -416,4 +421,10 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
   .etals { gap: 5px; } .etals:has(.bourse-vue) .article, .etals:has(.bourse-vue) .bourse-vue { padding: 3px 5px 6px; } .etals:has(.bourse-vue) { --mm: 1.1px; flex-wrap: nowrap; }
   .bourse.etale { gap: 0; --mm: calc(var(--mm0) * .92); } .bourse.etale.beaucoup { --mm: calc(var(--mm0) * .9); }
   .bas:has(.bourse.etale) .gros { padding: 8px 10px; font-size: 19px; } .bas:has(.bourse.etale) .gros svg { display: none; } .bourse.etale { padding-left: 2px; padding-right: 2px; }
+}
+/* téléphone couché : les articles restent sur une seule rangée */
+@media (orientation: landscape) and (max-height: 480px) {
+  .etals { flex-wrap: nowrap; gap: 6px; } .etals .article { padding: 4px 6px 7px; min-width: 0; } .etals:has(> :nth-child(3)) { --mm: 1.1px; } .etals:has(> :nth-child(3)) .article > .objet { width: clamp(30px, min(26cqh, 15cqw), 64px); } .etals:has(> :nth-child(3)) .etiq b { font-size: 15px; } .etals:has(> :nth-child(3)) .etiq.long b { font-size: 12px; }
+  .etals:has(> :nth-child(4)) { --mm: .85px; gap: 4px; } .etals:has(> :nth-child(4)) .article, .etals:has(> :nth-child(4)) .bourse-vue { padding: 3px 4px 6px; } .etals:has(> :nth-child(4)) .article > .objet { width: 30px; } .etals:has(> :nth-child(4)) .etiq b { font-size: 13px; }
+  .etals:has(> :nth-child(3)) .etiq { padding: 2px 5px 3px 9px; } .etals:has(> :nth-child(3)) .etiq::before { left: 5px; width: 5px; height: 5px; } .etals:has(> :nth-child(3)) .bourse-vue { padding: 5px 7px 8px; } .etals:has(> :nth-child(3)) .bourse-vue b { font-size: 20px; }
 }

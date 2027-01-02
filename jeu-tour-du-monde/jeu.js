@@ -470,7 +470,7 @@
     const ecrit = (t, q) => { if (q.z < 0.25) return; ctx.strokeText(t, q.x, q.y + gros * 0.35); ctx.fillText(t, q.x, q.y + gros * 0.35); };
     const lam = Math.round((vue.lam - 45) / 10) * 10 + 5, phi = -15;       // les latitudes en colonne à gauche, les longitudes en rangée sous l'équateur
     DIZAINES.p.forEach(([a]) => { if (!(a % pas)) ecrit(Math.abs(a) + '°' + (a > 0 ? ' N' : a < 0 ? ' S' : ''), projeter(a, lam)); });
-    DIZAINES.m.forEach(([o]) => { if (!(o % pas)) ecrit(Math.abs(o) + '°' + (o > 0 && o < 180 ? ' E' : o < 0 ? ' O' : ''), projeter(phi, o)); });
+    DIZAINES.m.forEach(([o]) => { if (!(o % pas)) ecrit(Math.abs(o) + '°' + (o > 0 && o < 180 ? ' E' : o < 0 ? (anglais() ? ' W' : ' O') : ''), projeter(phi, o)); });
   }
 
   /* ----- les noms sur la carte (7 ans) : tous les pays assez grands à l'écran, sauf celui qu'on cherche ; les océans, sauf quand on en cherche un ----- */
@@ -673,6 +673,10 @@
   let voixFr = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voixFr = v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if ('speechSynthesis' in window) { chercherVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', chercherVoix); }
+  // ce que joueurs/langues.js laisse passer, faute d'un vrai mot : l'heure seule (« 17 h ») et le O de l'ouest
+  const anglais = () => !!(window.Langues && window.Langues.active && window.Langues.langue === 'en');
+  const ecrit = t => anglais() ? String(t).replace(/^(\d+)\sh$/, '$1:00') : t;
+  const boussole = () => anglais() ? divers.boussole.replace('>O</text>', '>W</text>') : divers.boussole;
   // les noms étrangers, au milieu d'une phrase française : la voix française les lit dans une écriture qui la guide, et prévient que c'est à peu près
   const NOMS_ETRANGERS = [[/Papai Noel/g, 'Papaï Noël'], [/Genna/g, 'Guénna'], [/Simbang Gabi/g, 'Simmbang Gabi'], [/\bparols?\b/g, 'parol'], [/fanous/g, 'fanousse'], [/Diwali/g, 'Diwali'], [/\bdiyas?\b/g, 'diya'], [/Las Posadas/g, 'Lass Possadass'], [/piñata/g, 'pignata']];
   const pourLaVoix = t => { const u = NOMS_ETRANGERS.reduce((x, [mot, dit]) => x.replace(mot, dit), t); return NOMS_ETRANGERS.some(([mot]) => t.search(mot) >= 0) ? u + ' Ma voix dit les mots étrangers à peu près.' : u; };
@@ -758,7 +762,7 @@
   function figure(f) {
     if (!f) return '';
     if (f.type === 'barres') { const m = Math.max(...f.lignes.map(l => l[1])); return `<b>${f.titre}</b><div class="barres">${f.lignes.map(l => `<span>${l[0]}</span><i><u style="width:${(100 * l[1] / m).toFixed(1)}%"></u></i><em>${nombre(l[1])}</em>`).join('')}</div>`; }
-    return `<b>${f.titre}</b><table><tr>${f.tete.map(t => `<th>${t}</th>`).join('')}</tr>${f.lignes.map(l => `<tr>${l.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</table>`;
+    return `<b>${f.titre}</b><table><tr>${f.tete.map(t => `<th>${t}</th>`).join('')}</tr>${f.lignes.map(l => `<tr>${l.map((c, i) => i ? `<td>${ecrit(c)}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</table>`;
   }
   const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
   const figureDite = f => !f ? '' : f.titre + '. ' + f.lignes.map(l => l[0] + ' : ' + l.slice(1).map((c, i) => (f.tete && f.tete.length > 2 ? f.tete[i + 1] + ', ' : '') + c).join(' ; ')).join('. ') + '.';
@@ -816,7 +820,7 @@
     q.choix = enMots ? melanger(q.x.c) : null; q.rang = 0; dessinerChoix(q);
     if (etat.serie === 3) placerDuo(q);
     if (q.x) {
-      vig.innerHTML = q.enigme ? divers.boussole : q.type === 'ocean' ? divers.vague : divers.globe;
+      vig.innerHTML = q.enigme ? boussole() : q.type === 'ocean' ? divers.vague : divers.globe;
       consigne = q.x.t; parle = (q.enigme ? 'Pays mystère. ' : '') + q.x.t + (neLitPas() ? ' ' + figureDite(fig) + choixDits(q) : '');
       if (q.type === 'pays' && vue.zoom < 1.3 && !premiere && !q.x.grille) tourner(vue.phi, vue.lam, 1.4, 600);
       else if (vue.zoom > 1.05 && q.type !== 'pays') tourner(vue.phi, vue.lam, 1, 500);
@@ -842,7 +846,7 @@
       consigne = q.retour ? `Pour rentrer en France, il reste un océan à traverser. Touche <em>${o.le}</em>&nbsp;!` : `En route, nous survolons ${o.le}. Touche <em>${o.le}</em>&nbsp;!`;
       parle = consigne;
     } else {
-      vig.innerHTML = divers.boussole;
+      vig.innerHTML = boussole();
       consigne = `Trouve <em>${q.s.le}</em>&nbsp;!`; parle = consigne + ' ' + q.s.indices[0];
       if (vue.zoom < 1.45 && !premiere) tourner(vue.phi, vue.lam, 1.5, 600);
     }
@@ -857,7 +861,7 @@
     z.className = 'reponses' + (q.type === 'paire' ? ' images' : '');
     const ajouter = (html, nom, juste) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.dataset.nom = nom; b.setAttribute('aria-label', nom); b.onclick = () => repondre(b, juste); z.appendChild(b); };
     if (q.type === 'paire') for (const n of melanger([q.s.animal, q.s.paire.autre])) ajouter(animaux[n], LE[n], () => n === q.s.animal);
-    else for (const m of q.choix) ajouter(`<span>${m}</span>`, m, () => m === q.x.c[q.rang]);
+    else for (const m of q.choix) ajouter(`<span>${ecrit(m)}</span>`, m, () => m === q.x.c[q.rang]);
   }
   const LE = Object.fromEntries(VOYAGE4.map(s => [s.animal, s.le]));
   async function repondre(b, juste) {
@@ -942,7 +946,7 @@
     if ($('#btn-aide').dataset.mode === 'indice') { if (etat.q.x && etat.q.x.aide) etat.montre = true; etat.nbIndices++; majIndices(); const l = indicesDe(etat.q); dire(l[Math.min(l.length - 1, etat.q.type === 'pays' && !etat.q.x ? etat.nbIndices : etat.nbIndices - 2)]); }
     else montrer();
   };
-  $('#btn-dire').onclick = () => { audio(); const s = muet; muet = false; dire($('#consigne').innerHTML + ' ' + (etat.q && etat.q.x ? figureDite(G.FIGURES[etat.q.x.fig]) + choixDits(etat.q) + ' ' : '') + [...$('#indices').children].map(li => li.textContent).join(' ')); muet = s; };
+  $('#btn-dire').onclick = () => { audio(); const s = muet; muet = false; dire($('#consigne').textContent + ' ' + (etat.q && etat.q.x ? figureDite(G.FIGURES[etat.q.x.fig]) + choixDits(etat.q) + ' ' : '') + [...$('#indices').children].map(li => li.textContent).join(' ')); muet = s; };
 
   /* ----- 4 ans : on touche les pastilles ----- */
   async function toucherAnimal(s, p) {

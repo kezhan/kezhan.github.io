@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=e1">
+<link rel="stylesheet" href="style.css?v=e2">
 </head>
 <body data-ecran="accueil">
 
@@ -44,7 +44,7 @@
   </section>
 
   <section id="carte" hidden>
-    <div class="tete"><h2 id="carteTitre">Choisis une étape</h2><button type="button" id="autrePage" hidden>Le grand marché</button></div>
+    <div class="tete"><h2 id="carteTitre">Choisis une étape</h2><div id="marches" role="group" aria-label="Les marches"></div></div>
     <ol id="etapes"></ol>
   </section>
 
@@ -80,8 +80,8 @@
 <canvas id="fete" aria-hidden="true"></canvas>
 
 <script src="../cartes/paquet.js"></script>
-<script src="monnaie.js"></script>
+<script src="monnaie.js?v=2"></script>
 <script src="dessins.js"></script>
-<script src="jeu.js?v=4"></script>
+<script src="jeu.js?v=5"></script>
 </body>
 </html>

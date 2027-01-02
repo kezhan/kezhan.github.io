@@ -11,9 +11,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
-- [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
 - [B14](tickets/B14.md) English, games 13: the ten games other sessions held on 28 December
 - [B15](tickets/B15.md) English, the remaining shared pages
+- [B17](tickets/B17.md) English: the questions of the school notebook
 - [B16](tickets/B16.md) English pages found by search engines (hreflang)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)

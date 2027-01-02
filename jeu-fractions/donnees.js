@@ -23,7 +23,7 @@
 
   /* ───────── les mots ───────── */
   var NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'];
-  var PARTS = { 2: 'demi', 3: 'tiers', 4: 'quart', 6: 'sixième', 8: 'huitième', 5: 'cinquième', 10: 'dixième', 12: 'douzième' };
+  var PARTS = { 2: 'demi', 3: 'tiers', 4: 'quart', 6: 'sixième', 8: 'huitième', 5: 'cinquième', 10: 'dixième', 12: 'douzième', 100: 'centième', 1000: 'millième' };
   function mots(a, b) {
     if (b === 1) return NOMBRES[a] || String(a);
     return (NOMBRES[a] || a) + ' ' + PARTS[b] + (a > 1 && b !== 3 ? 's' : '');
@@ -78,7 +78,7 @@
       { id: 'commande', nom: 'Les commandes' },
       { id: 'comparer', nom: 'Qui en a le plus' + NB + '?' },
       { id: 'addition', nom: 'Additionner des parts' },
-      { id: 'quantite', nom: 'La moitié des olives' },
+      { id: 'quantite', nom: 'Une fraction des olives' },
       { id: 'equiv', nom: 'Autant, autrement' },
       { id: 'bande', nom: 'La bande graduée' }
     ]
@@ -95,9 +95,33 @@
     { id: 'pourcent', nom: 'Pour cent' },
     { id: 'morceau', nom: 'Un morceau de morceau' }
   ];
-  // l'âge où chaque activité devient naturelle, dans l'ordre de la carte (pour Joueurs.avance), et le savoir de joueurs/calcul.js qui l'ouvre aussi
-  var DES = { 4: [3, 3.4, 4.1, 4.4, 4.7, 5], 7: [6.5, 6.8, 7.2, 7.6, 7.9, 8.2, 8.6, 8.8, 9, 9.3, 9.6, 9.9, 10.3, 10.7, 11.1, 11.6] };
-  function liste(age) { return +age === 7 ? ACT[7].concat(GRANDS) : ACT[age]; }
+  // Une marche par année d'école (K52) : ce qui manquait, du CP au CM2. Elles suivent les grandes recettes (les parties déjà gagnées restent les mêmes).
+  var NEUVES = [
+    { id: 'moitiedes', nom: 'La moitié du bol' }, { id: 'amis4', nom: 'Trois amis, quatre amis' }, { id: 'double', nom: 'Deux fois plus' }, { id: 'combien', nom: 'Combien chacun' + NB + '?' }, { id: 'paquets', nom: 'Combien de pizzas' + NB + '?' }, { id: 'moitienb', nom: 'La moitié, le double' },
+    { id: 'motsfrac', nom: 'Le haut et le bas' }, { id: 'compun', nom: 'La plus grande part' }, { id: 'mange', nom: 'Il en mange, il en reste' }, { id: 'complete', nom: 'Ce qui manque' },
+    { id: 'mesure', nom: 'Mesurer la baguette' }, { id: 'ranger', nom: 'Ranger les fractions' }, { id: 'addquart', nom: 'Un demi et un quart' },
+    { id: 'droite', nom: 'Plus loin que 1' }, { id: 'egales', nom: 'Couper plus petit' }, { id: 'rangerun', nom: 'Plus ou moins que 1' }, { id: 'sommegrande', nom: 'Ajouter, enlever' }, { id: 'dixiemes', nom: 'Dixièmes et centièmes' }, { id: 'decimale', nom: 'D’où vient la virgule' },
+    { id: 'fois', nom: 'Trois fois trois quarts' }, { id: 'milliemes', nom: 'Les millièmes' }
+  ];
+  // Les six marches : ★ (sans lecture), puis une par année d'école, du CP au CM2. Tout est ouvert.
+  var MARCHES = [
+    ['partage', 'coupe', 'moitie', 'repare', 'juste', 'autant'],
+    ['moitiedes', 'amis4', 'double', 'combien', 'paquets', 'moitienb'],
+    ['parts', 'lire', 'motsfrac', 'commande', 'compun', 'addition', 'mange', 'complete'],
+    ['comparer', 'equiv', 'mesure', 'bande', 'ranger', 'addquart'],
+    ['plusquun', 'droite', 'egales', 'rangerun', 'sommegrande', 'dixiemes', 'decimale', 'virgule'],
+    ['quantite', 'grandtas', 'simple', 'compagrand', 'partsdiff', 'fois', 'milliemes', 'pourcent', 'morceau']
+  ];
+  function ageDe(m) { return m ? 7 : 4; }
+  function etape(m) { return MARCHES[m].map(function (id) { return liste(ageDe(m)).filter(function (a) { return a.id === id; })[0]; }); }
+  // la marche proposée en entrant par une porte : d'après le niveau du joueur (rien sans joueur), puis la suivante quand elle est finie
+  function marche0(age, cran, finie) {
+    var m; if (+age === 4 && (!cran && !finie(0) || cran > 0 && (cran < 5 || cran < 6 && !finie(0)))) return 0;
+    m = cran >= 10.5 ? 5 : cran >= 9 ? 4 : cran >= 8 ? 3 : cran >= 7 ? 2 : 1; while (m < 5 && finie(m)) m++; return m;
+  }
+  // l'âge où chaque activité de la première marche devient naturelle, dans l'ordre (pour Joueurs.avance)
+  var DES = { 4: [3, 3.4, 4.1, 4.4, 4.7, 5] };
+  function liste(age) { return +age === 7 ? ACT[7].concat(GRANDS, NEUVES) : ACT[age]; }
 
   /* ───────── les défis de chaque activité ───────── */
   var GEN = {};
@@ -343,7 +367,7 @@
       [[[5, 12], [1, 2]], [[3, 5], [1, 2]], [[7, 12], [1, 2]], [[4, 10], [1, 2]]],
       [[[5, 8], [3, 4]], [[7, 10], [4, 5]], [[5, 12], [1, 3]], [[5, 6], [2, 3]]],
       [[[4, 6], [8, 12]], [[6, 10], [3, 5]], [[9, 12], [3, 4]], [[4, 5], [8, 10]]],
-      [[[2, 3], [3, 4]], [[4, 5], [5, 6]], [[3, 8], [2, 5]], [[5, 8], [3, 5]], [[7, 8], [5, 6]]]
+      [[[3, 4], [7, 12]], [[5, 6], [9, 12]], [[2, 5], [3, 10]], [[7, 12], [2, 3]], [[7, 8], [3, 4]]]
     ];
     return niveaux.map(function (n, k) {
       var p = pris(r, n), amis = deuxAmis(r); if (r() < 0.5) p = [p[1], p[0]];
@@ -360,11 +384,12 @@
         aide: k < 3 ? 'Pour passer de ' + b + ' à ' + B + ' parts, on divise par ' + f + '. Fais pareil en haut.' : 'Cherche le plus grand nombre qui divise à la fois ' + a + ' et ' + b + '. Ici, c’est ' + f + '.', mot: fr(a, b) + ' = ' + fr(A, B) + '.' };
     });
   };
-  GEN.partsdiff = function (r) {
-    var conf = [pris(r, [[1, 2, 1, 4], [1, 2, 3, 8], [1, 2, 1, 6]]), pris(r, [[1, 3, 1, 6], [2, 3, 1, 6], [3, 4, 1, 8], [1, 5, 3, 10]]), pris(r, [[3, 4, 1, 2, 1], [5, 6, 1, 3, 1], [7, 8, 1, 4, 1], [9, 10, 2, 5, 1]]), pris(r, [[1, 2, 1, 3], [1, 3, 1, 4], [1, 2, 2, 5]]), pris(r, [[2, 3, 1, 4], [3, 10, 1, 2], [2, 3, 1, 2, 1], [3, 4, 1, 3, 1], [3, 4, 2, 3, 1]])];
+  // au programme du CM2 : l'un des dénominateurs est un multiple de l'autre
+  GEN.partsdiff = function (r) { return deuxFractions([pris(r, [[1, 2, 1, 4], [1, 2, 3, 8], [1, 2, 1, 6]]), pris(r, [[1, 3, 1, 6], [2, 3, 1, 6], [3, 4, 1, 8], [1, 5, 3, 10]]), pris(r, [[3, 4, 1, 2, 1], [5, 6, 1, 3, 1], [7, 8, 1, 4, 1], [9, 10, 2, 5, 1]]), pris(r, [[1, 3, 5, 12], [1, 4, 5, 12], [2, 5, 3, 10]]), pris(r, [[3, 10, 1, 2], [11, 12, 2, 3, 1], [11, 12, 3, 4, 1], [5, 4, 3, 8, 1], [7, 6, 2, 3, 1]])]); };
+  function deuxFractions(conf) {
     return conf.map(function (c) {
       var a = c[0], b = c[1], x = c[2], y = c[3], moins = c[4] ? 1 : 0, m = ppcm(b, y), A = a * m / b, X = x * m / y, s = moins ? A - X : A + X, op = NB + (moins ? '\u2212' : '+') + NB, ch = [[a, b, A], [x, y, X]].filter(function (q) { return q[1] !== m; }).map(function (q) { return fr(q[0], q[1]) + ' = ' + fr(q[2], m); });
-      return { type: 'calcul', num: s, den: m, op: moins, a: [a, b], b: [x, y], vue: { f: 'deux', a: [a, b], b: [x, y], op: moins }, dit: 'Combien font ' + fr(a, b) + op + fr(x, y) + NB + '? Attention, les parts n’ont pas la même taille.', aide: 'Coupe tout en ' + desParts(m) + NB + ': ' + ch.join(', et ') + '.', mot: fr(A, m) + op + fr(X, m) + ' = ' + fr(s, m) + '.' };
+      return { type: 'calcul', num: s, den: m, op: moins, a: [a, b], b: [x, y], vue: { f: 'deux', a: [a, b], b: [x, y], op: moins, m: m }, dit: 'Combien font ' + fr(a, b) + op + fr(x, y) + NB + '? Attention, les parts n’ont pas la même taille.', aide: 'Coupe tout en ' + desParts(m) + NB + ': ' + ch.join(', et ') + '.', mot: fr(A, m) + op + fr(X, m) + ' = ' + fr(s, m) + '.' };
     });
   };
   GEN.virgule = function (r) {
@@ -393,6 +418,181 @@
       return { type: 'calcul', num: a * x, den: b * y, a: [a, b], b: [x, y], vue: { f: 'aire', a: [a, b], b: [x, y] }, dit: 'Il reste ' + fr(a, b) + ' d’un gâteau. ' + cap(AMIS[ami].le) + ' mange ' + fr(x, y) + ' de ce reste. Quelle fraction du gâteau entier est-ce' + NB + '?',
         aide: 'Le gâteau entier ferait ' + b * y + ' petites parts égales' + NB + ': c’est le nombre du bas. En haut, compte les parts mangées.', mot: fr(x, y) + ' de ' + fr(a, b) + ', c’est ' + fr(a * x, b * y) + '.' };
     });
+  };
+
+  /* ───────── une marche par année d'école (K52) : ce qui manquait, du CP au CM2 ─────────
+     Au CP, aucune fraction écrite : la moitié, le double, le partage. d.fin : la phrase de la fin, quand celle du type parlerait de fractions. */
+  GEN.moitiedes = function (r) {
+    var sortes = melange(r, Object.keys(GARN));
+    return [4, 6, 8, 10, 12].map(function (t, k) {
+      var s = sortes[k % 4], g = GARN[s];
+      return { type: 'quantite', sorte: s, total: t, num: 1, den: 2, fin: 'La moitié de ' + t + ', c’est ' + t / 2 + '.', dit: k === 0 ? 'Il y a ' + t + ' ' + g.des + '. Mets-en la moitié sur la pizza, puis sonne la cloche.' : 'Mets la moitié des ' + t + ' ' + g.des + ' sur la pizza.' };
+    });
+  };
+  GEN.amis4 = function (r) {
+    var conf = [pris(r, [[9, 3], [6, 3]]), [8, 4], [12, 3], [10, 2], [12, 4]], sortes = melange(r, Object.keys(GARN));
+    return conf.map(function (c, k) {
+      var s = sortes[k % 4], n = c[1];
+      return { type: 'partage', sorte: s, total: c[0], amis: deuxAmis(r, n), fin: c[0] + ' partagé en ' + n + ', ça fait ' + c[0] / n + ' pour chacun.', dit: 'Ils sont ' + NOMBRES[n] + NB + '! Partage les ' + c[0] + ' ' + GARN[s].des + '. Tout le monde doit en avoir autant.' };
+    });
+  };
+  GEN.double = function (r) {
+    var s = melange(r, Object.keys(GARN)), conf = [[[s[0], 2]], [[s[1], 3]], [[s[2], 1], [s[3], 2]], [[s[2], 4]], [[s[0], 3], [s[1], 1]]];
+    return conf.map(function (c, k) {
+      var modele = {}, vu = {}, bols = c.map(function (x) { vu[x[0]] = x[1]; modele[x[0]] = 2 * x[1]; return x[0]; }), n = c[0][1];
+      return { type: 'garnir', plus: k ? 'Puis sonne la cloche.' : '', modele: modele, vu: vu, bols: melange(r, bols), fin: c.length === 1 ? 'Le double de ' + n + ', c’est ' + 2 * n + '.' : 'Tu as mis le double de chaque garniture.',
+        dit: c.length === 1 ? 'Pipo a mis ' + n + ' ' + GARN[c[0][0]].des + '. Mets-en deux fois plus sur ta pizza' + NB + ': le double.' : 'Pour chaque garniture, mets deux fois plus que Pipo.' };
+    });
+  };
+  GEN.combien = function (r) {
+    var conf = [pris(r, [[6, 2], [8, 2], [10, 2]]), pris(r, [[9, 3], [12, 3], [6, 3]]), pris(r, [[15, 3], [12, 4], [16, 4], [8, 4]]), pris(r, [[20, 4], [18, 3], [20, 5], [15, 5]]), pris(r, [[30, 5], [24, 4], [30, 3], [25, 5], [28, 4]])], s = melange(r, Object.keys(GARN));
+    return conf.map(function (c, k) {
+      var t = c[0], n = c[1], g = GARN[s[k % 4]];
+      return { type: 'nombre', rep: t / n, vue: { f: 'plats', t: t, n: n, sorte: s[k % 4] }, dit: 'Pipo partage ' + t + ' ' + g.des + ' dans ' + n + ' assiettes. Il en met autant dans chacune. Combien par assiette' + NB + '?',
+        aide: 'Regarde' + NB + ': toutes les assiettes en ont autant. Compte dans une seule assiette.', mot: t + ' partagé en ' + n + ', ça fait ' + t / n + ' par assiette.' };
+    });
+  };
+  GEN.paquets = function (r) {
+    var conf = [pris(r, [[6, 2], [8, 2], [10, 2]]), pris(r, [[9, 3], [12, 3], [6, 3]]), pris(r, [[10, 5], [15, 5], [20, 5]]), pris(r, [[16, 4], [20, 4], [24, 4]]), pris(r, [[18, 3], [24, 6], [30, 5], [21, 3], [30, 10]])], s = melange(r, Object.keys(GARN));
+    return conf.map(function (c, k) {
+      var t = c[0], p = c[1], g = GARN[s[k % 4]];
+      return { type: 'nombre', rep: t / p, vue: { f: 'plats', t: t, n: t / p, sorte: s[k % 4], secret: 1 }, dit: 'Il y a ' + t + ' ' + g.des + '. Pipo en met ' + p + ' sur chaque pizza. Combien de pizzas peut-il garnir' + NB + '?',
+        aide: 'Regarde' + NB + ': on fait des paquets de ' + p + '. Compte les paquets.', mot: 'Dans ' + t + ', il y a ' + t / p + ' paquets de ' + p + '.' };
+    });
+  };
+  GEN.moitienb = function (r) {
+    var conf = [[1, pris(r, [8, 10, 12])], [0, pris(r, [4, 5, 6])], [1, pris(r, [14, 16, 18, 20])], [0, pris(r, [7, 8, 9, 10])], [1, pris(r, [22, 24, 26, 30])]], s = melange(r, Object.keys(GARN));
+    return conf.map(function (c, k) {
+      var n = c[1], so = s[k % 4], g = GARN[so];
+      return c[0] ? { type: 'nombre', rep: n / 2, vue: { f: 'plats', t: n, n: 2, sorte: so }, dit: 'Il y a ' + n + ' ' + g.des + '. Pipo en prend la moitié. Combien en prend-il' + NB + '?', aide: 'Regarde' + NB + ': on fait deux tas pareils. La moitié, c’est un seul tas.', mot: 'La moitié de ' + n + ', c’est ' + n / 2 + '.' }
+        : { type: 'nombre', rep: 2 * n, vue: { f: 'plats', t: 2 * n, n: 2, sorte: so, servi: 1 }, dit: 'Il y a ' + n + ' ' + g.des + ' dans chaque assiette. Combien y en a-t-il en tout' + NB + '?', aide: 'Le double, c’est deux fois la même chose' + NB + ': ' + n + ' et encore ' + n + '.', mot: 'Le double de ' + n + ', c’est ' + 2 * n + '.' };
+    });
+  };
+
+  // CE1 — numérateur, dénominateur ; comparer des parts pareilles ou une seule part ; enlever ; compléter
+  function choisirFrac(r, bon, autres, max) {
+    var t = [bon]; autres.forEach(function (x) { if (t.length < (max || 4) && x[0] > 0 && PARTS[x[1]] && !t.some(function (y) { return egal(x[0], x[1], y[0], y[1]); })) t.push(x); });
+    t = melange(r, t); return { choix: t, bon: t.indexOf(bon) };
+  }
+  GEN.motsfrac = function (r) {
+    var HAUT = 'Le numérateur est en haut' + NB + ': il compte les parts que l’on prend.', BAS = 'Le dénominateur est en bas' + NB + ': il dit en combien de parts on a tout coupé.';
+    function lit(f) { return { f: f, v: 'texte', aide: 'En haut, le nombre de parts' + NB + ': ' + f[0] + '. En bas, toutes les parts' + NB + ': des ' + desParts(f[1]) + ', c’est ' + f[1] + '.', dit: 'Touche la fraction «' + NB + mots(f[0], f[1]) + NB + '».', autres: [[f[1] - f[0], f[1]], [f[0], f[1] === 4 ? 6 : 4], [1, f[1]], [f[0], 8]] }; }
+    var l = [lit(pris(r, [[3, 4], [2, 3], [5, 6]])),
+      pris(r, [{ f: [3, 8], d: 8, autres: [[8, 10], [5, 6], [1, 4]] }, { f: [1, 6], d: 6, autres: [[6, 8], [3, 4], [2, 5]] }, { f: [3, 4], d: 4, autres: [[4, 5], [4, 6], [3, 8]] }]),
+      pris(r, [{ f: [3, 5], n: 3, autres: [[1, 3], [2, 3], [5, 8]] }, { f: [5, 8], n: 5, autres: [[1, 5], [4, 5], [3, 8]] }, { f: [2, 3], n: 2, autres: [[1, 2], [3, 4], [1, 3]] }]),
+      lit(pris(r, [[5, 8], [7, 10], [4, 5], [3, 10]])),
+      pris(r, [{ f: [5, 6], n: 5, d: 6, autres: [[5, 8], [1, 6], [6, 10]] }, { f: [2, 5], n: 2, d: 5, autres: [[2, 3], [3, 5], [5, 8]] }, { f: [3, 10], n: 3, d: 10, autres: [[3, 8], [7, 10], [1, 3]] }])];
+    return l.map(function (q, k) {
+      var f = q.f, c = choisirFrac(r, f, q.autres), v = q.v ? { f: 'texte', t: mots(f[0], f[1]), num: f[0], den: f[1] } : { f: 'noms', num: f[0], den: f[1], cache: k > 2 ? 1 : 0 };
+      return { type: 'qcm', vue: v, num: f[0], den: f[1], choix: c.choix, bon: c.bon, dit: q.dit || (q.n && q.d ? 'Touche la fraction qui a ' + q.n + ' au numérateur et ' + q.d + ' au dénominateur.' : q.d ? 'Touche la fraction dont le dénominateur est ' + q.d + '.' : 'Touche la fraction dont le numérateur est ' + q.n + '.'),
+        aide: q.aide || (q.n && q.d ? 'Le numérateur est en haut, le dénominateur est en bas.' : q.d ? BAS : HAUT), mot: 'Le numérateur est ' + f[0] + ', le dénominateur est ' + f[1] + '.' };
+    });
+  };
+  GEN.compun = function (r) {
+    var niveaux = [[[[1, 4], [3, 4]], [[2, 5], [4, 5]], [[5, 6], [2, 6]]], [[[1, 2], [1, 4]], [[1, 3], [1, 8]], [[1, 2], [1, 3]]], [[[3, 8], [5, 8]], [[7, 10], [4, 10]], [[2, 6], [3, 6]]], [[[1, 5], [1, 10]], [[1, 6], [1, 3]], [[1, 4], [1, 5]]], [[[1, 6], [1, 8]], [[5, 8], [7, 8]], [[1, 10], [1, 3]], [[9, 10], [6, 10]]]];
+    return niveaux.map(function (n, k) {
+      var p = pris(r, n), amis = deuxAmis(r); if (r() < 0.5) p = [p[1], p[0]];
+      return { type: 'comparer', g: p[0], dr: p[1], amis: amis, vue: k < 2 ? 'rond' : k < 4 ? 'barre' : '', sorte: pris(r, Object.keys(RONDS)),
+        dit: k === 4 ? 'Sans les dessins, cette fois' + NB + '! Qui a la plus grande part, ' + AMIS[amis[0]].le + ' ou ' + AMIS[amis[1]].le + NB + '? Ou bien «' + NB + '=' + NB + '»' + NB + '?' : 'Qui a la plus grande part, ' + AMIS[amis[0]].le + ' ou ' + AMIS[amis[1]].le + NB + '? S’ils en ont autant, touche «' + NB + '=' + NB + '».' };
+    });
+  };
+  GEN.mange = function (r) {
+    var conf = [pris(r, [[3, 1, 4], [3, 2, 4]]), pris(r, [[5, 2, 6], [5, 3, 6], [4, 1, 5]]), pris(r, [[7, 3, 8], [6, 3, 8], [7, 4, 8]]), pris(r, [[2, 1, 3], [4, 2, 5], [6, 4, 8]]), pris(r, [[6, 5, 6], [8, 3, 8], [5, 2, 5]])], s = melange(r, Object.keys(RONDS));
+    return conf.map(function (c, k) {
+      var so = s[k % 3], ami = pris(r, Object.keys(AMIS)), R = RONDS[so], a = c[0], b = c[1], n = c[2], op = fr(a, n) + NB + '\u2212' + NB + fr(b, n);
+      return { type: 'reste', sorte: so, a: a, b: b, den: n, ami: ami, dit: (k === 4 ? 'Il y a ' + R.une + ' ' + entier(so) + NB + ': ' + fr(n, n) + '. ' : 'Il y a ' + fr(a, n) + ' ' + R.dela + '. ') + cap(AMIS[ami].le) + ' en mange ' + fr(b, n) + '. Donne-lui ses parts, puis écris ce qui reste' + NB + ': ' + op };
+    });
+  };
+  GEN.complete = function (r) {
+    var conf = [pris(r, [[3, 4], [1, 4], [2, 3]]), pris(r, [[5, 8], [2, 6], [3, 5]]), pris(r, [[1, 3], [2, 5], [4, 5]]), pris(r, [[5, 6], [3, 8], [7, 8]]), pris(r, [[7, 10], [4, 10], [1, 8], [1, 10]])], s = melange(r, Object.keys(RONDS));
+    return conf.map(function (c, k) {
+      var a = c[0], b = c[1], m = b - a, so = s[k % 3], R = RONDS[so], ent = R.une + ' ' + entier(so);
+      var d = { type: k < 2 ? 'qcm' : 'calcul', vue: { f: 'rond', sorte: so, num: a, den: b }, num: m, den: b, dit: 'Il y a ' + fr(a, b) + ' ' + R.dela + '. Quelle fraction manque-t-il pour faire ' + ent + NB + '?',
+        aide: cap(ent) + ', c’est ' + fr(b, b) + '. Compte les places vides dans le plat.', mot: fr(a, b) + ' + ' + fr(m, b) + ' = ' + fr(b, b) + NB + ': ' + ent + '.' };
+      if (k < 2) { var q = choisirFrac(r, [m, b], [[a, b], [m, b === 4 ? 8 : 4], [b, b], [1, b]], 3); d.choix = q.choix; d.bon = q.bon; }
+      return d;
+    });
+  };
+
+  // CE2 — mesurer au-delà de l'unité ; ranger ; ajouter et enlever des parts différentes, avec les dessins
+  GEN.mesure = function (r) {
+    var conf = [pris(r, [[3, 4], [2, 3]]), pris(r, [[5, 4], [3, 2], [7, 4]]), pris(r, [[4, 3], [5, 3]]), pris(r, [[9, 4], [5, 2], [7, 3]]), pris(r, [[9, 8], [11, 8], [7, 6], [11, 6]])];
+    return conf.map(function (c, k) {
+      var a = c[0], b = c[1], e = Math.floor(a / b), q = a - e * b;
+      return { type: 'calcul', num: a, den: b, vue: { f: 'mesure', num: a, den: b }, dit: k ? 'Combien d’unités mesure la baguette' + NB + '? Écris une fraction.' : 'La bande verte mesure 1 unité. Quelle fraction de l’unité mesure la baguette' + NB + '?',
+        aide: 'L’unité est coupée en ' + b + NB + ': chaque petit morceau mesure ' + fr(1, b) + '. Compte les morceaux sous la baguette.',
+        mot: !e ? 'La baguette mesure ' + fr(a, b) + ' de l’unité.' : e === 1 ? fr(a, b) + ', c’est 1 unité et ' + fr(q, b) + '.' : fr(a, b) + ', c’est ' + e + ' unités et ' + fr(q, b) + '.' };
+    });
+  };
+  function aRanger(r, conf, vues, aide) {
+    return conf.map(function (c, k) {
+      var t = melange(r, c), tri = c.slice().sort(function (x, y) { return x[0] / x[1] - y[0] / y[1]; }); if (String(t) === String(tri)) t.reverse();
+      return { type: 'ranger', cartes: t, vue: k < vues ? 1 : 0, dit: k ? 'Range les fractions, de la plus petite à la plus grande.' : 'Range les fractions. Touche d’abord la plus petite, puis celle qui vient après.', aide: aide, fin: tri.map(function (x) { return fr(x[0], x[1]); }).join(', ') + NB + ': de la plus petite à la plus grande.' };
+    });
+  }
+  GEN.ranger = function (r) {
+    return aRanger(r, [pris(r, [[[1, 4], [2, 4], [3, 4]], [[1, 6], [3, 6], [5, 6]]]), pris(r, [[[1, 8], [1, 4], [1, 2]], [[1, 6], [1, 3], [1, 2]]]), pris(r, [[[1, 2], [3, 8], [3, 4]], [[1, 3], [5, 6], [1, 2]]]), pris(r, [[[2, 3], [1, 6], [1, 3], [5, 6]], [[1, 8], [1, 4], [5, 8], [3, 4]]]), pris(r, [[[1, 2], [1, 10], [7, 10], [1, 5]], [[2, 3], [1, 2], [1, 6], [1, 3]]])], 2, 'Regarde les bandes, puis touche la plus petite de celles qui restent.');
+  };
+  GEN.addquart = function (r) {
+    return deuxFractions([pris(r, [[1, 2, 1, 4], [1, 4, 1, 2]]), pris(r, [[1, 4, 1, 8], [1, 3, 1, 6]]), pris(r, [[3, 4, 1, 2, 1], [1, 2, 1, 4, 1]]), pris(r, [[1, 2, 3, 8], [1, 2, 1, 8], [2, 3, 1, 6]]), pris(r, [[3, 4, 1, 8, 1], [5, 6, 1, 3, 1], [7, 8, 1, 2, 1]])]);
+  };
+
+  // CM1 — au-delà de 1, dixièmes et centièmes
+  GEN.droite = function (r) {
+    var conf = [pris(r, [[3, 2, 2, 3], [5, 2, 2, 3]]), pris(r, [[5, 3, 3, 2], [7, 3, 3, 3], [4, 3, 3, 3]]), pris(r, [[7, 4, 4, 2], [9, 4, 4, 3], [11, 4, 4, 3]]), pris(r, [[6, 5, 5, 2], [8, 5, 5, 2], [9, 5, 5, 2]]), pris(r, [[3, 2, 4, 3], [5, 2, 4, 3], [4, 3, 6, 2], [3, 2, 6, 2]])];
+    return conf.map(function (c, k) { var f = fr(c[0], c[1]); return { type: 'bande', num: c[0], den: c[1], grad: c[2], max: c[3], dit: k === 4 ? 'Place la roulette sur ' + f + '. Attention, la bande est coupée en ' + desParts(c[2]) + NB + '!' : k ? 'Place la roulette sur ' + f + '.' : 'Chaque pizza longue vaut 1. Place la roulette sur ' + f + ', puis sonne la cloche.' }; });
+  };
+  GEN.egales = function (r) {
+    var conf = [pris(r, [[1, 2, 6], [1, 2, 10], [1, 3, 6]]), pris(r, [[3, 4, 8], [2, 3, 6], [2, 5, 10]]), pris(r, [[2, 3, 12], [3, 4, 12], [1, 2, 12]]), pris(r, [[3, 2, 4], [5, 4, 8], [4, 3, 6]]), pris(r, [[5, 6, 12], [4, 5, 10], [7, 4, 8]])];
+    return conf.map(function (c) {
+      var a = c[0], b = c[1], n = c[2], f = n / b;
+      return { type: 'calcul', num: a * f, den: n, exact: 1, vue: { f: 'egale', num: a, den: b, m: n }, dit: 'Écris ' + fr(a, b) + ' avec des ' + desParts(n) + '.', aide: 'Pour passer de ' + b + ' à ' + n + ' parts, on multiplie par ' + f + '. Fais pareil en haut.', mot: fr(a, b) + ' = ' + fr(a * f, n) + '.' };
+    });
+  };
+  GEN.rangerun = function (r) {
+    return aRanger(r, [pris(r, [[[3, 4], [4, 4], [5, 4]], [[2, 3], [3, 3], [4, 3]]]), pris(r, [[[1, 2], [5, 4], [3, 4]], [[2, 3], [3, 2], [1, 2]]]), pris(r, [[[5, 4], [7, 4], [3, 2]], [[4, 3], [5, 3], [3, 2]]]), pris(r, [[[7, 8], [9, 8], [1, 2], [3, 2]], [[2, 3], [4, 3], [5, 6], [7, 6]]]), pris(r, [[[9, 4], [2, 4], [7, 4], [3, 2]], [[5, 2], [2, 3], [7, 3], [3, 2]]])], 1,
+      'Compare d’abord avec 1' + NB + ': si le haut est plus petit que le bas, la fraction est plus petite que 1. Ensuite, regarde les bandes.');
+  };
+  GEN.sommegrande = function (r) {
+    var conf = [pris(r, [[3, 4, 2, 4], [2, 3, 2, 3]]), pris(r, [[5, 8, 6, 8], [5, 6, 2, 6], [7, 10, 6, 10]]), pris(r, [[7, 4, 2, 4, 1], [5, 3, 1, 3, 1], [7, 5, 3, 5, 1]]), pris(r, [[5, 4, 4, 4], [4, 3, 3, 3], [6, 5, 2, 5]]), pris(r, [[11, 8, 4, 8, 1], [9, 4, 6, 4, 1], [13, 10, 6, 10, 1]])];
+    return conf.map(function (c) {
+      var a = c[0], n = c[1], b = c[2], moins = c[4] ? 1 : 0, s = moins ? a - b : a + b, op = NB + (moins ? '\u2212' : '+') + NB;
+      return { type: 'calcul', num: s, den: n, op: moins, vue: { f: 'deux', a: [a, n], b: [b, n], op: moins }, dit: 'Combien font ' + fr(a, n) + op + fr(b, n) + NB + '?', aide: 'Toutes les parts sont des ' + desParts(n) + NB + ': en bas, on garde ' + n + '. En haut, calcule ' + a + op + b + '.', mot: fr(a, n) + op + fr(b, n) + ' = ' + fr(s, n) + '.' };
+    });
+  };
+  GEN.dixiemes = function (r) {
+    var a = pris(r, [3, 7, 9, 6]), b = pris(r, [23, 37, 41, 68]), c = pris(r, [2, 4, 8]), d = pris(r, [5, 6, 9].filter(function (x) { return x !== a; })), e = pris(r, [1, 3, 5]), f = pris(r, [2, 8, 9]);
+    return [
+      { type: 'calcul', num: a, den: 10, vue: { f: 'cent', num: a, den: 10 }, dit: 'Ce gâteau est coupé en 10 bandes pareilles. Quelle fraction du gâteau est rouge' + NB + '?', aide: 'Il y a 10 bandes en tout' + NB + ': ce sont des dixièmes. Compte les bandes rouges.', mot: fr(a, 10) + ' du gâteau.' },
+      { type: 'calcul', num: b, den: 100, vue: { f: 'cent', num: b, den: 100 }, dit: 'Maintenant, il est coupé en 100 petits carrés. Quelle fraction du gâteau est rouge' + NB + '?', aide: 'Ce sont des centièmes' + NB + ': en bas, il faut 100. Une bande entière, c’est 10 carrés.', mot: fr(b, 100) + ', c’est ' + fr(Math.floor(b / 10), 10) + ' et ' + fr(b % 10, 100) + '.' },
+      { type: 'calcul', num: 10 * c, den: 100, exact: 1, vue: { f: 'cent', num: c, den: 10, m: 1 }, dit: 'Écris ' + fr(c, 10) + ' avec des centièmes.', aide: 'Dans une bande, il y a 10 petits carrés' + NB + ': ' + fr(1, 10) + ' = ' + fr(10, 100) + '.', mot: fr(c, 10) + ' = ' + fr(10 * c, 100) + '.' },
+      { type: 'calcul', num: d, den: 10, exact: 1, vue: { f: 'cent', num: 10 * d, den: 100 }, dit: 'Écris ' + fr(10 * d, 100) + ' avec des dixièmes.', aide: '10 petits carrés font une bande' + NB + ': ' + fr(10, 100) + ' = ' + fr(1, 10) + '. Compte les bandes.', mot: fr(10 * d, 100) + ' = ' + fr(d, 10) + '.' },
+      { type: 'calcul', num: 10 * e + f, den: 100, vue: { f: 'cent', num: 10 * e + f, den: 100 }, dit: 'Combien font ' + fr(e, 10) + NB + '+' + NB + fr(f, 100) + NB + '?', aide: 'Écris tout en centièmes' + NB + ': ' + fr(e, 10) + ' = ' + fr(10 * e, 100) + '.', mot: fr(10 * e, 100) + NB + '+' + NB + fr(f, 100) + ' = ' + fr(10 * e + f, 100) + '.' }
+    ];
+  };
+  function enFraction(r, c, aide) {
+    var a = c[0], b = c[1], d = virg(a / b), q = choisirFrac(r, [a, b], [[a, b / 10], [a, b === 1000 ? 100 : b * 10], c[2], c[3]].filter(function (x) { return x && PARTS[x[1]]; }));
+    return { type: 'qcm', vue: { f: 'mot', num: a, den: b, t: d }, num: a, den: b, choix: q.choix, bon: q.bon, dit: 'Quelle fraction est égale à ' + d + NB + '?', aide: aide, mot: fr(a, b) + ' = ' + d + '.' };
+  }
+  GEN.decimale = function (r) {
+    return [pris(r, [[3, 10, [1, 3], [3, 4]], [7, 10, [70, 10], [1, 8]]]), pris(r, [[37, 100, [3, 10], [7, 10]], [81, 100, [8, 10], [1, 8]]]), pris(r, [[5, 100, [1, 5], [50, 100]], [7, 100, [70, 100], [1, 10]]]), pris(r, [[23, 10, [2, 3], [3, 2]], [17, 10, [1, 10], [7, 10]]]), pris(r, [[145, 100, [45, 100], [5, 4]], [208, 100, [28, 100], [28, 10]]])].map(function (c) {
+      return enFraction(r, [c[0], c[1], c[2], c[3]], 'Le premier chiffre après la virgule compte les dixièmes. Le deuxième compte les centièmes.'); });
+  };
+
+  // CM2 — un nombre de fois une fraction ; les millièmes
+  GEN.fois = function (r) {
+    var conf = [pris(r, [[2, 2, 5], [3, 1, 4], [2, 1, 3]]), pris(r, [[3, 2, 5], [4, 1, 5], [3, 1, 5]]), pris(r, [[3, 3, 4], [2, 5, 6], [4, 2, 3]]), pris(r, [[5, 2, 3], [4, 3, 8], [5, 3, 4]]), pris(r, [[6, 3, 4], [3, 7, 10], [6, 2, 5], [6, 5, 8]])];
+    return conf.map(function (c) {
+      var n = c[0], a = c[1], b = c[2];
+      return { type: 'calcul', num: n * a, den: b, fois: n, vue: { f: 'fois', n: n, num: a, den: b }, dit: 'Pipo fait ' + n + ' grandes pizzas. Pour chacune, il verse ' + fr(a, b) + ' de litre de sauce. Combien de litres en tout' + NB + '? Écris une fraction.',
+        aide: 'C’est ' + n + ' fois ' + fr(a, b) + '. En haut, calcule ' + n + NB + '×' + NB + a + '. En bas, on garde ' + b + NB + ': ce sont toujours des ' + desParts(b) + '.', mot: n + NB + '×' + NB + fr(a, b) + ' = ' + fr(n * a, b) + '.' };
+    });
+  };
+  GEN.milliemes = function (r) {
+    var A = 'Après la virgule, il y a d’abord les dixièmes, puis les centièmes, puis les millièmes.', c = pris(r, [3, 7, 9]), v = pris(r, [250, 125, 200, 750, 330]);
+    return [enFraction(r, pris(r, [[375, 1000, [3, 100]], [125, 1000, [1, 2]], [643, 1000, [6, 100]]]), A), enFraction(r, pris(r, [[42, 1000, [42, 10]], [67, 1000, [67, 10]]]), A), enFraction(r, pris(r, [[8, 1000, [8, 10]], [5, 1000, [5, 10]]]), A),
+      { type: 'calcul', num: 10 * c, den: 1000, exact: 1, vue: { f: 'frac', num: c, den: 100 }, dit: 'Écris ' + fr(c, 100) + ' avec des millièmes.', aide: 'Un centième, coupé en 10, donne 10 millièmes' + NB + ': ' + fr(1, 100) + ' = ' + fr(10, 1000) + '.', mot: fr(c, 100) + ' = ' + fr(10 * c, 1000) + '.' },
+      { type: 'calcul', num: v, den: 1000, vue: { f: 'litre', num: v, den: 1000 }, dit: 'Dans un litre, il y a 1' + NB + '000 millilitres. Pipo verse ' + v + ' millilitres de lait. Quelle fraction du litre est-ce' + NB + '?', aide: 'Un millilitre, c’est ' + fr(1, 1000) + ' de litre. Combien de millilitres a-t-il versés' + NB + '?', mot: v + ' millilitres, c’est ' + fr(v, 1000) + ' de litre' + NB + ': ' + virg(v / 1000) + ' litre.' }];
   };
 
   // cran : le cran du joueur (Joueurs.difficulte), s'il y en a un. À trois ans : trois défis au lieu de cinq, et deux cartes au lieu de trois.
@@ -426,6 +626,8 @@
       case 'comparer': return { rep: '', montre: false };
       case 'quantite': return { sur: vide(d.total, false), groupes: false };
       case 'addition': return { a: 0, b: 0, haut: '', bas: '', actif: 'haut' };
+      case 'reste': return { k: 0, haut: '', bas: '', actif: 'haut' };
+      case 'ranger': return { ordre: [] };
       case 'bande': return { pos: 0 };
     }
     return {};
@@ -456,7 +658,7 @@
         if (compte(S.lieu, -1) > 0) return { ok: false, aide: 'Il reste des ' + g.des + ' dans le bol. Donne-les ' + (g.f ? 'toutes' : 'tous') + NB + '!' };
         var mx = 0, mn = 0; cs.forEach(function (c, j) { if (c > cs[mx]) mx = j; if (c < cs[mn]) mn = j; });
         if (cs[mx] !== cs[mn]) return { ok: false, aide: cap(AMIS[d.amis[mx]].le) + ' en a plus que ' + AMIS[d.amis[mn]].le + '. Ce n’est pas juste' + NB + '! Donne-leur-en autant.', triste: mn };
-        return { ok: true, mot: 'Chacun en a ' + NOMBRES[cs[0]] + '. C’est un partage juste' + NB + '!' };
+        return { ok: true, mot: d.fin || 'Chacun en a ' + NOMBRES[cs[0]] + '. C’est un partage juste' + NB + '!' };
       }
       case 'coupe': {
         var milieu = (d.pas - 1) / 2;
@@ -490,11 +692,12 @@
         for (i = 0; i < sortes.length; i++) {
           k = sortes[i]; a = d.modele[k] || 0; b = compte(S.mis, k);
           if (a !== b) {
+            if (d.vu && a) return { ok: false, aide: d.vu[k] === 1 ? 'Pipo a mis ' + GARN[k].un + '. Le double, c’est une, et encore une.'.replace(/une/g, GARN[k].f ? 'une' : 'un') : 'Pipo a mis ' + d.vu[k] + ' ' + GARN[k].des + '. Le double, c’est ' + d.vu[k] + ', et encore ' + d.vu[k] + '.' };
             if (!a) return { ok: false, aide: 'Pipo n’a pas mis ' + GARN[k].de + ' sur sa pizza. Enlève-les.' };
             return { ok: false, aide: 'Pipo a mis ' + a + ' ' + GARN[k].des + '. Toi, tu ' + (b ? 'en as mis ' + (b === 1 ? (GARN[k].f ? 'une' : 'un') : b) : 'n’en as pas mis') + '. ' + (b < a ? 'Il en manque' + NB + '!' : 'Il y en a trop' + NB + '!') };
           }
         }
-        return { ok: true, mot: 'Les deux pizzas ont autant de garniture.' };
+        return { ok: true, mot: d.fin || 'Les deux pizzas ont autant de garniture.' };
       }
       case 'servir': {
         n = S.n;
@@ -544,7 +747,7 @@
       }
       case 'quantite': {
         n = compte(S.sur, true); var par = d.total / d.den, but = par * d.num, g2 = GARN[d.sorte];
-        if (n === but) return { ok: true, mot: d.num === 1 ? '{1/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' : '{' + d.num + '/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' };
+        if (n === but) return { ok: true, mot: d.fin ? d.fin : d.num === 1 ? '{1/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' : '{' + d.num + '/' + d.den + '} de ' + d.total + ', c’est ' + but + '.' };
         return { ok: false, aide: 'Partage les ' + d.total + ' ' + g2.des + ' en ' + d.den + ' paquets égaux. ' + (d.num === 1 ? 'Il faut un seul paquet.' : 'Il faut ' + NOMBRES[d.num] + ' paquets.'), groupes: true };
       }
       case 'addition': {
@@ -555,6 +758,19 @@
         if (b === 2 * d.den) return { ok: false, aide: 'Les parts sont toujours des ' + PARTS[d.den] + (d.den === 3 ? '' : 's') + NB + ': en bas, on garde ' + d.den + '. On additionne seulement les nombres du haut.' };
         if (b !== d.den) return { ok: false, aide: 'En bas, on garde ' + d.den + NB + ': ce sont des ' + PARTS[d.den] + (d.den === 3 ? '' : 's') + '.' };
         return { ok: false, aide: 'Compte les parts dans le grand plat' + NB + ': ' + d.a + ' et encore ' + d.b + '.' };
+      }
+      case 'reste': {
+        var R3 = RONDS[d.sorte], r3 = d.a - d.b;
+        if (S.k < d.b) return { ok: false, aide: 'Donne d’abord ' + (d.b > 1 ? NOMBRES[d.b] + ' parts ' : 'une part ') + AMIS[d.ami].au + '.' };
+        if (!ecrit(S)) return { ok: false, aide: 'Écris un nombre en haut et un nombre en bas.' };
+        a = +S.haut; b = +S.bas;
+        if (b > 0 && egal(a, b, r3, d.den)) return { ok: true, mot: '{' + d.a + '/' + d.den + '} \u2212 {' + d.b + '/' + d.den + '} = {' + r3 + '/' + d.den + '}' };
+        if (b !== d.den) return { ok: false, aide: 'En bas, on garde ' + d.den + NB + ': ce sont des ' + desParts(d.den) + '.' };
+        return { ok: false, aide: 'En haut, compte les parts ' + R3.de + ' qui restent.' };
+      }
+      case 'ranger': {
+        for (i = 1, a = S.ordre.length === d.cartes.length; i < S.ordre.length; i++) if (d.cartes[S.ordre[i - 1]][0] * d.cartes[S.ordre[i]][1] >= d.cartes[S.ordre[i]][0] * d.cartes[S.ordre[i - 1]][1]) a = false;
+        return a ? { ok: true, mot: d.fin } : { ok: false, aide: d.aide };
       }
       case 'bande': {
         if (egal(S.pos, d.grad, d.num, d.den)) return { ok: true, mot: d.grad !== d.den ? '{' + d.num + '/' + d.den + '} = {' + S.pos + '/' + d.grad + '}' : '' };
@@ -585,6 +801,8 @@
       case 'comparer': { var g = d.g[0] * d.dr[1], dr = d.dr[0] * d.g[1]; S.rep = g > dr ? 'g' : g < dr ? 'd' : '='; break; }
       case 'quantite': for (i = 0; i < d.total * d.num / d.den; i++) S.sur[i] = true; break;
       case 'addition': S.a = d.a; S.b = d.b; chiffres(S, d.a + d.b, d.den); break;
+      case 'reste': S.k = d.b; chiffres(S, d.a - d.b, d.den); break;
+      case 'ranger': S.ordre = d.cartes.map(function (c, j) { return j; }).sort(function (x, y) { return d.cartes[x][0] / d.cartes[x][1] - d.cartes[y][0] / d.cartes[y][1]; }); break;
       case 'bande': S.pos = d.num * d.grad / d.den; break;
     }
     return S;
@@ -608,12 +826,14 @@
       case 'comparer': ['g', 'd', '='].forEach(function (x) { if (x !== S.rep) { F = copie(S); F.rep = x; t.push(F); } }); break;
       case 'quantite': F = copie(S); F.sur[d.total - 1] = true; t.push(F); F = copie(S); F.sur[0] = false; t.push(F); F = copie(S); F.sur = F.sur.map(function () { return true; }); t.push(F); break;
       case 'addition': t.push(chiffres(copie(S), d.a + d.b, 2 * d.den)); t.push(chiffres(copie(S), d.a + d.b + 1, d.den)); t.push(chiffres(copie(S), d.a, d.den + 1)); F = copie(S); F.a = 0; t.push(F); break;
+      case 'reste': t.push(chiffres(copie(S), d.a, d.den)); t.push(chiffres(copie(S), d.a - d.b, d.den + 1)); F = copie(S); F.k = d.b - 1; t.push(F); break;
+      case 'ranger': F = copie(S); F.ordre.reverse(); t.push(F); F = copie(S); F.ordre.pop(); t.push(F); F = copie(S); F.ordre.unshift(F.ordre.splice(1, 1)[0]); t.push(F); break;
       case 'bande': F = copie(S); F.pos--; t.push(F); F = copie(S); F.pos++; t.push(F); break;
     }
     return t;
   }
 
-  var F = { NB: NB, ACT: ACT, GRANDS: GRANDS, DES: DES, liste: liste, GARN: GARN, RONDS: RONDS, AMIS: AMIS, OBJETS: OBJETS, PARTS: PARTS, NOMBRES: NOMBRES, mots: mots, html: html, voix: voix, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux,
+  var F = { NB: NB, ACT: ACT, GRANDS: GRANDS, NEUVES: NEUVES, MARCHES: MARCHES, ageDe: ageDe, etape: etape, marche0: marche0, DES: DES, liste: liste, GARN: GARN, RONDS: RONDS, AMIS: AMIS, OBJETS: OBJETS, PARTS: PARTS, NOMBRES: NOMBRES, mots: mots, html: html, voix: voix, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux,
     partageJuste: partageJuste, valeurCarte: valeurCarte, nomCarte: nomCarte, egal: egal, pgcd: pgcd, alea: alea, encours: null };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else racine.Fractions = F;
 })(typeof window !== 'undefined' ? window : this);

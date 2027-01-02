@@ -101,6 +101,10 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 #compte { padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: var(--jaune); font-size: max(14px, calc(var(--u) * 2.2)); }
 #plats { flex: 1; min-height: 0; width: 100%; max-width: calc(var(--u) * 96); display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: calc(var(--u) * 1.6); }
 #plats[data-n="8"] { grid-template-columns: repeat(4, 1fr); }
+/* une marche par année d'école (K52) */
+#marches { display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.marche { flex: none; width: 48px; height: 48px; border: 3px solid var(--bois3); border-radius: 50%; background: var(--papier); color: var(--encre); box-shadow: 0 4px 0 #e3cfa9; font: 800 22px/1 "Baloo 2", sans-serif; padding: 0; }
+.marche.faite { background: #cdeebb; } .marche.ici { background: var(--jaune); box-shadow: 0 4px 0 var(--jaune2), 0 0 0 3px #fff; } .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 #e3cfa9; }
 .plat { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .4); min-height: 0; min-width: 0; padding: calc(var(--u) * 1.2) calc(var(--u) * .8) calc(var(--u) * 1); border-radius: calc(var(--u) * 2.6);
   background: var(--papier); box-shadow: 0 calc(var(--u) * .8) 0 #e3cfa9, var(--ombre); transition: transform .15s; }
 .plat:hover { transform: translateY(-3px); } .plat:active { transform: translateY(3px); }
@@ -109,9 +113,6 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 .plat .num { position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * .8); width: max(24px, calc(var(--u) * 3.4)); height: max(24px, calc(var(--u) * 3.4)); border-radius: 50%; background: var(--rouge); color: #fff; display: flex; align-items: center; justify-content: center; font-size: max(13px, calc(var(--u) * 1.9)); line-height: 1; }
 .plat .etoile { position: absolute; right: calc(var(--u) * .8); top: calc(var(--u) * .2); font-size: max(24px, calc(var(--u) * 4.2)); color: var(--jaune); text-shadow: 0 2px 0 var(--jaune2); line-height: 1.1; }
 .plat.prochain { box-shadow: 0 0 0 max(3px, calc(var(--u) * .5)) var(--rouge), 0 calc(var(--u) * .8) 0 #e3cfa9, var(--ombre); animation: appel 1.8s ease-in-out infinite; }
-.plat.ferme { background: #f3e4c8; box-shadow: none; cursor: default; } .plat.ferme .image, .plat.ferme .nom { opacity: .35; filter: grayscale(1); } .plat.ferme .num { background: #b9a58c; }
-.cadenas { position: absolute; right: calc(var(--u) * 1.2); top: calc(var(--u) * 1.6); width: max(18px, calc(var(--u) * 2.6)); height: max(15px, calc(var(--u) * 2.1)); border-radius: 4px; background: var(--bois3); opacity: .6; }
-.cadenas::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: 96%; height: 70%; border: 3px solid var(--bois3); border-bottom: 0; border-radius: 99px 99px 0 0; }
 .plat.nouveau .etoile { animation: pop .6s cubic-bezier(.3, 1.7, .5, 1); }
 
 /* ───────── un défi : la consigne, la table, les commandes ───────── */
@@ -188,7 +189,7 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
   h1 { font-size: max(27px, calc(var(--u) * 6.4)); } .enseigne { padding-left: calc(var(--u) * 2.5); padding-right: calc(var(--u) * 2.5); }
   .portes { flex-wrap: wrap; gap: calc(var(--u) * 2); } .portes .chef { order: -1; width: 100%; display: flex; justify-content: center; } .portes .chef svg { width: calc(var(--u) * 16); }
   .porte { width: calc(var(--u) * 23.5); } .porte .dessin { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
-  #plats, #plats[data-n="8"] { grid-template-columns: repeat(2, 1fr); } .plat .image { max-height: calc(var(--u) * 15); }
+  #plats, #plats[data-n="8"] { grid-template-columns: repeat(2, 1fr); } #plats[data-n="9"] { grid-template-columns: repeat(3, 1fr); } .fronton { flex-wrap: wrap; justify-content: center; max-width: 100%; } .plat .image { max-height: calc(var(--u) * 15); }
   #ou b { display: none; }
   .pave { grid-template-columns: repeat(6, 1fr); } .touche.coupe { min-width: 56px; padding: 0 5px; } .couteaux { gap: 6px; }
   .cadeau { flex-wrap: wrap; justify-content: center; text-align: center; }

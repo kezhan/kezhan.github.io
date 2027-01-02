@@ -90,6 +90,7 @@ body.glisse .tourne, body.glisse .tangue, body.glisse .flotte, body.glisse .bala
 .bulle { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); min-width: 1.7em; padding: 0 .3em; border-radius: 99px;
   background: var(--papier); box-shadow: 0 3px 0 rgba(35, 48, 74, .18); text-align: center; font-weight: 800; line-height: 1.5;
   font-size: calc(30px / var(--k)); animation: bulle .35s cubic-bezier(.3, 1.7, .5, 1) backwards; pointer-events: none; white-space: nowrap; }
+#rame.serre .bulle { font-size: calc(24px / var(--k)); }
 .bulle.total { background: var(--or); }
 .bulle.q { color: var(--rouge); }
 @keyframes bulle { from { transform: translateX(-50%) scale(.2); opacity: 0; } }
@@ -121,6 +122,8 @@ body:not([data-ecran="jeu"]) #quai, body.voyage #quai { transform: translateY(ca
 @keyframes indice { from { opacity: 1; transform: scale(.98); } to { opacity: .5; transform: scale(1.04); } }
 .piece.nombre { width: var(--pw, 150px); padding: 0; font-weight: 800; font-size: calc(var(--pw, 150px) * .46); line-height: 1.45; text-align: center;
   border: 7px solid var(--bleu); border-radius: 26px; }
+.piece.nombre.trois { font-size: calc(var(--pw, 150px) * .4); line-height: 1.66; }
+.piece.nombre.long { font-size: calc(var(--pw, 150px) * .35); line-height: 1.9; }
 .piece.nombre::before { content: ""; position: absolute; left: 50%; top: -24px; width: 8px; height: 18px; margin-left: -4px; background: var(--bleu); border-radius: 3px; }
 .piece.nombre.juste { background: var(--or); border-color: var(--encre); animation: juste .5s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes juste { 40% { transform: scale(1.18); } }

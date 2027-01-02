@@ -5,7 +5,13 @@
   var $ = function (s) { return document.querySelector(s); }, CALME = window.matchMedia('(prefers-reduced-motion: reduce)'), S = $('#dessin'), A = null, mouvements = {}, image = 0, prise = null, OU = [];
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }
   function taire() { try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
-  function dire(t) { if (!window.speechSynthesis || document.hidden) return; try { taire(); var u = new SpeechSynthesisUtterance(t.replace(/ − /g, ' moins ').replace(/−(\d)/g, 'moins $1').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/=/g, ' égale ').replace(/(\d)\/(\d)/g, '$1 sur $2').replace(/λ/g, 'lambda ').replace(/μ/g, 'mu ')), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; u.lang = 'fr-FR'; u.rate = 0.95; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
+  // une ligne d'un programme officiel : mot pour mot, dans sa langue ; une page traduite ne la touche pas, et n'a pas besoin de l'aide en français
+  function mot(t, lang, x, c) { var e = el(t, undefined, c); e.lang = lang; e.textContent = x; return e; }      // la langue d'abord, le texte ensuite : sinon il serait traduit
+  function citer(o, q) {
+    o.appendChild(mot('span', q[2] ? 'en' : 'fr', '« ' + q[0].replace(/^- /, '').replace(/\.$/, '') + ' »')); o.appendChild(el('span', '. ' + q[1] + '.'));
+    if (q[2]) o.appendChild(mot('span', 'fr', ' En français : ' + q[2] + '.', 'enfrancais'));
+  }
+  function dire(t) { if (!window.speechSynthesis || document.hidden) return; try { taire(); var d = t.replace(/ − /g, ' moins ').replace(/−(\d)/g, 'moins $1').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/=/g, ' égale ').replace(/(\d)\/(\d)/g, '$1 sur $2').replace(/λ/g, 'lambda ').replace(/μ/g, 'mu '), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(t, d) : d), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; u.lang = 'fr-FR'; u.rate = 0.95; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
   var attendu = false;
   function arreter() { cancelAnimationFrame(image); image = 0; attendu = false; mouvements = {}; prise = null; silence(); }
   function silence() { taire(); if (window.SonNotions) window.SonNotions.taire(); }      // la voix et les notes
@@ -29,5 +35,5 @@
   S.addEventListener('click', function (ev) { var g = ev.target.closest('[data-g]'); if (g && A.toucher) { attendu = !!A.parle; A.toucher(A.e, g.dataset.g, aller); peindre(); if (!image) resultat(); } });
   S.addEventListener('keydown', function (ev) { var g = ev.target.closest && ev.target.closest('[data-g]'); if (!g) return; if (A.toucher && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); attendu = !!A.parle; A.toucher(A.e, g.dataset.g, aller); peindre(); if (!image) resultat(); return; } var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key]; if (!d || !A.tirer) return; ev.preventDefault(); var k = g.dataset.g; if (A.clavier) A.clavier(A.e, k, d[0], d[1]); else A.tirer(A.e, k, 300 + (A.e[k + 'x'] + d[0]) * 34, 187 - (A.e[k + 'y'] + d[1]) * 34); peindre(); });
   window.addEventListener('pagehide', silence); document.addEventListener('visibilitychange', function () { if (document.hidden) silence(); });
-  window.Planche = { poser: poser, arreter: arreter, dire: dire, taire: silence, etat: function () { return A && A.e; } };
+  window.Planche = { citer: citer, mot: mot, poser: poser, arreter: arreter, dire: dire, taire: silence, etat: function () { return A && A.e; } };
 })();
