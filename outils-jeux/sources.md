@@ -4255,6 +4255,7 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
   - shopkeeper: keeps displays and pricing up to date, takes card and cash payments, deals with returns, calculates takings, processes wages, manages accounts; 42 to 48 hours a week.
   **No hour-by-hour timetable was found in any extract**: the hours of these five days are arranged by us, and the game says so on the first and the last card (« Les tâches viennent de fiches métiers ; les heures, les gens et les chiffres sont inventés »). No pay is shown: the extracts give British pounds only (starter £27,000, £24,000, £30,000), nothing read for France. Who depends on whom is ordinary knowledge of each trade, unsourced. Every sum is computed by us; invented figures: one mistake every 50 lines, 2 people per square metre, the hall keeping 40 %, all prices. General knowledge, to confirm: a semibreve is 4 crotchets or 8 quavers; 2 to the power 20 is 1 048 576 (computed). To do when a session can read the pages: the Onisep sheets for training and first pay in France, and one dated account of a real day for each job.
 - The gestures done with the finger (`jeu-ville/doigts.js`, 2 January 2027): the school crossing patrol holds the sign until the last child is across; odd and even house numbers on opposite sides of a street (already in the game); nuts loosen to the left and tighten to the right, crosswise on a wheel; weighing against a known weight. Common practice, no page read. The drawings are ours.
+- Nine more gestures (`jeu-ville/doigts2.js`, 2 January 2027), no page read (the network of the session refuses the sites), so only what a child can check at home or at school is said, and nothing with a figure: dough is kneaded, then rises alone and sinks if pressed; water is aimed at the foot of a fire, and a child moves away and calls 112 (already in the game); the places forgotten when washing hands show under a lamp: that lamp is said to be « la lampe du jeu », it is a device of ours; salt cannot be taken out of a soup, one adds water and vegetables; wood, an apple and a cork float, a stone and a coin sink, a ball of modelling clay sinks and the same clay shaped as a boat floats (the classroom experiment); a hole wider than the roots, and much water after planting (already in the game); standing passengers go on when the bus brakes (already in the game); a plan on squared paper, 1 square for 1 metre, area = length × width; grain sown by hand in a kitchen garden, by a seed drill in a field. The three pinches of salt, the 12 m² room, the ten handfuls are invented for the game. The accident (`secours`): protect, alert, help, and 112 were already in the game; the triangle placed « far enough for the next car to brake » gives no distance on purpose (the legal distance was not read); covering a shaken person while waiting is common first aid, not read either. To check against a read source when a session can reach one: hand-washing zones most often missed, and how bakers fold dough.
 
 ## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
 
@@ -4931,6 +4932,17 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
 | The lantern, the ribbon, the disc | invented for the game |
 
+## The science lab and the body, school steps (`jeu-matiere/annees.js`, `jeu-corps/annees.js`, ticket K52, 2 January 2027)
+**No page was read in full.** The official programmes, the NHS, the WHO and Ameli are refused from this machine: nothing here is said to follow a programme.
+
+| What the game says | Where it comes from |
+|---|---|
+| Between 5 and 10, about 6 cm taller each year | search extracts only: KidsHealth (6 to 7 cm a year, ages 6 to 12, `https://kidshealth.org/en/parents/growth-6-12.html`), Cleveland Clinic (5 to 6 cm until puberty, `https://health.clevelandclinic.org/child-growth-and-development`). The MSD manual gives 7.6 cm as the average from 12 months to 10 years, the fast early years included |
+| 20 milk teeth; they start to fall at about 5 or 6 | search extracts only: MSD manual, « Biologie des dents », and `https://www.dentaly.org/dents-enfant/perte-dents-lait` |
+| The little waves on the edge of a new incisor; what each kind of tooth does; joints; the order of washing one's hands | common knowledge, no page read |
+| 110, 116 and 122 cm at 5, 6 and 7 | an invented example, chosen for easy sums |
+| The seven new experiments of the lab (absorbing, wet sand, wool, same amount in another glass, bath, bell jar, drying) | ordinary school physics, no page read |
+
 ## Curiopolis : Shanghai, the old hotel stacked beside the tower (`jeu-ville/faire2.js`, « empiler », ticket GR74, 2 January 2027)
 **No new page was read** (source sites refused from this machine). The mission uses only what « Curiopolis : Shanghai » above holds.
 
@@ -4980,6 +4992,68 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
+
+## Dressing for the weather (jeu-ville/frileux.js, GR55, 2 January 2027)
+
+No page could be opened from here: only the summaries a web search gave back were read (a table of climate normals for Oslo Blindern: January mean about −2.3 °C ; weather tables for Seville: July average high about 36 °C ; popular-science pages on insulation, mittens, sweat). So the game shows **no figure**: it says « il gèle » for a winter morning in Oslo and « le soleil tape très fort » for a summer afternoon in Seville, and nothing more precise.
+
+| What the game says | Where it comes from |
+|---|---|
+| Clothes do not make heat: they hold the air the body has warmed ; layers are thicknesses of air ; wind carries that air away unless a layer stops it | the search summaries (still air conducts heat badly ; a windproof outer layer keeps the air in place), and checkable at home |
+| Mittens and a hat: heat leaves through bare head and hands | the same summaries ; the game does not say how much |
+| Wet clothes keep no air, and water carries heat away faster than air ; the raincoat goes on top ; a thin raincoat stops water, not cold | the search summaries (a health page: wet clothing greatly increases heat loss ; water draws heat faster than air) |
+| In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
+| The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
+
+## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
+
+| What the game says | Where it comes from |
+|---|---|
+| Apples: August to April | « Pomme » is in the lists of August, September, October, November, December, January, February, March, April ; not in May, June, July |
+| Pears: August to March | « Poire » in August to March ; not in April to July |
+| Clementines: November to February | « Clémentine » in November, December, January, February only |
+| Oranges: January to March | « Orange » in January, February, March only |
+| Strawberries: May to July | « Fraise » in May, June, July (« Fraise des bois », another line of the calendar, runs later and is not used) |
+| Cherries: June and July | « Cerise » in June and July only |
+| Peaches: June to September | « Pêche » in June, July, August, September (« Pêche de vigne », another line, is not used) |
+| Plums: July to September | « Prune » in July, August, September |
+| The month shown | the month of the day one plays ; the seasons are said to be those of France, whatever the city of the game |
+- **Invented, and the last card says so**: the stall, the two sellers, every price, the weight of a handful (about 250 g), the fruit « from far away » on the stall. That a fruit out of season costs more here is the game's own price, not a fact read.
+- Worked out: the price of a kilo from a price for 2 kg, 400 g, 250 g or 100 g ; the price from the weight counted by 100 g ; the change, from the price up to the note.
+
+## Open city: the library (`jeu-ville/pret.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Library_classification`. The French page tried first, `fr.wikipedia.org/wiki/Cote_(bibliothéconomie)`, does not exist (404).
+
+| What the game says | Where it comes from |
+|---|---|
+| The shelf mark is the address of the book | « a call number (essentially a book's address) based on the classification system in use at the particular library will be assigned to the work » |
+| A book has only one place | « each work can only be placed in one class. This is due to shelving purposes: A book can have only one physical place » |
+| A number for the subject, then letters | « Firstly, the subject or topic of the material is ascertained » ; « Most classification systems like the Dewey Decimal Classification (DDC) and Library of Congress Classification also add a cutter number to each work which adds a code for the main entry (primary access point) of the work (e.g. author) ». The game's three letters stand for that code ; it does not say whose letters they are |
+- **Invented, and the card says so**: the nine books and their titles, every shelf mark, the three bays and their names (the numbers are not those of any real classification), the coloured dots of the small ones, the length of the loan (one week, three weeks, 30 days), the reader's card and its number.
+- Worked out: the order of the marks (by number, then by letters ; numbers with a point digit after digit) ; the day of return from the real day one plays (7, 21 or 30 days later) ; the days early or late.
+
+## Open city: the post office (`jeu-ville/courrier.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: `https://www.laposte.fr/conseils-pratiques/bien-rediger-l-adresse-d-une-lettre-ou-d-un-colis` (the page « Bien rédiger l'adresse d'une lettre ou d'un colis »). The help page tried first (`aide.laposte.fr/contenu/comment-rediger-l-adresse-sur-mon-courrier`) only gave the home of the help: nothing taken from it.
+
+| What the game says | Where it comes from |
+|---|---|
+| The address goes from the name to the town | « Des informations ordonnées du nom à la commune du destinataire » |
+| One's own address goes on the back: a lost letter can come home | « En cas de problème de distribution, votre courrier ne sera jamais perdu si vous pensez à inscrire votre adresse d'expéditeur au dos de l'enveloppe. » |
+| The stamp goes top right, above the address | « l'affranchissement doit désormais figurer sur une seule ligne (en haut à droite au-dessus de l'adresse du destinataire) » |
+| The town's line in capitals | « Les 3 dernières lignes en majuscules » (the game only writes the town so: the street keeps its small letters, to be read by a child ; it is a simplification) |
+- **Invented, and the last card says so**: Mei, her address and the town's code, the weights of a sheet, a photo and an envelope, the three prices and their limits (20 g, 100 g, 250 g: no real tariff is quoted), the hour of the collection (16 h), the answer that comes another day.
+- Worked out: the weight from what was slipped in, the price from the table, today or tomorrow from the city's hour.
+
+## Open city: the station and its train (`jeu-ville/quai.js`, ticket GR44, 2 January 2027)
+- **Read, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Passenger_information_system`. Three French pages tried first do not exist (404): `fr.wikipedia.org/wiki/Tableau_d'affichage_(transport)`, `Repère_de_quai`, `Composition_des_trains`.
+
+| What the game says | Where it comes from |
+|---|---|
+| In a real station a large board shows the trains that leave, and sometimes all their stops | « concourses and ticket offices have large screen displays that show all of the services available at the station for the next hour or more and, at major stations, the full route of the service » |
+| … and their delays | « It shows current train times compared to the published timetable, as well as known delays and expected arrival and departure times of the trains. » |
+- **Not sourced, so not claimed about the real world**: that the platform is on the board and not on the ticket, that a sign tells where each coach stops, that odd and even seats face each other across the aisle. They are rules of this game's station only ; the ticket's small line speaks of this ticket and this board.
+- **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
 
 ## Curiopolis : le quartier de la tour Eiffel (GR48, 2 janvier 2027)
 Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overture Maps](https://overturemaps.org/) et OpenStreetMap, lus en entier. Les faits : **extraits de recherche** seulement.

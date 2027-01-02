@@ -2,11 +2,14 @@
  * doigt(o, nom, g, fin) → true when g[0] is one of ours ; g: [kind, why] ; o: { $, carte, bouton, Son, niveau, age, tr }
  * Kinds: traverser (hold the sign up while the children cross), casiers (each letter to its door, odd numbers on one side), ecrous (turn the nuts, left to loosen), chrono (time the same ball three times),
  * tempo (tap with the metronome), bogue (mend one arrow of a program, then run it), cadrer (frame the photo of what happens), balance (fruit on the scales until they are level).
+ * Nine more kinds are in doigts2.js (petrir, lance, mains, saler, flotte, planter, freiner, plan, semer). fini(what) tells o.trace(kind, what), if there is one: tournees.js leaves something of the gesture in the city (traces.js).
+ * The drawing takes all the width the card and the screen allow: fingers need room.
  * Each drawing is 400 × 240. For the robot (outils/metiers.js): the svg carries data-fait="1" once done, and the parts to touch carry data-k. */
+import { GESTES2 } from './doigts2.js?v=2'; import { GESTES3 } from './frileux.js?v=2';
 const NS = 'http://www.w3.org/2000/svg', { sin, cos, hypot, atan2, abs, min, max, PI, round, floor, random } = Math;
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const ENCRE = '#2b2440', ROUGE = '#e2543b', BLEU = '#3f78cf', VERT = '#58a65c', JAUNE = '#f0b429', PAPIER = '#fffaf0', PEAUX = ['#f2c9a0', '#8d5a3b', '#d9a06b', '#5e3b26', '#f6dcc0'];
-const STYLE = '.note.doigt { opacity: 1; display: block; width: 100%; max-width: 470px; max-height: 40vh; margin: 0 auto; touch-action: none; cursor: pointer; border-radius: 16px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .doigt [role="button"]:focus { outline: none; } .doigt [role="button"]:focus-visible { outline: 3px solid ' + BLEU + '; outline-offset: 2px; } .doigt text { font-weight: 800; fill: ' + ENCRE + '; text-anchor: middle; font-family: inherit; }';
+const STYLE = '#carte:has(svg.doigt) { width: min(1080px, calc(100% - 24px)); } .note.doigt { opacity: 1; display: block; width: 100%; width: min(100%, calc((100vh - 250px) * 1.6667)); width: min(100%, calc((100dvh - 250px) * 1.6667)); min-width: min(100%, 300px); aspect-ratio: 5 / 3; margin: 0 auto; touch-action: none; cursor: pointer; border-radius: 16px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .doigt [role="button"]:focus { outline: none; } .doigt [role="button"]:focus-visible { outline: 3px solid ' + BLEU + '; outline-offset: 2px; } .doigt text { font-weight: 800; fill: ' + ENCRE + '; text-anchor: middle; font-family: inherit; }';
 function style() { if (document.getElementById('styleDoigts')) return; const s = document.createElement('style'); s.id = 'styleDoigts'; s.textContent = STYLE; document.head.appendChild(s); }
 const texte = (p, x, y, t, s = 18) => { const e = el('text', { x, y, 'font-size': s, translate: 'no' }, p); e.textContent = t; return e; };
 // a small person: a round head, a body of one colour ; k chooses the skin and the hair, so that nobody looks like everybody
@@ -155,6 +158,7 @@ const GESTES = {
     } }
 };
 
+Object.assign(GESTES, GESTES2, GESTES3);
 export const SORTES = Object.keys(GESTES);
 export function doigt(o, nom, g, fin) {
   const G = GESTES[g[0]]; if (!G) return false; style(); const { $, carte, bouton, Son } = o, n = min(2, o.niveau());
@@ -162,8 +166,8 @@ export function doigt(o, nom, g, fin) {
   const dire = t => { $('texte').textContent = t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); if (o.age() < 9) Son.dire(t); }; let fait = false, aide = null;
   const ou = e => { const r = svg.getBoundingClientRect(), s = min(r.width / 400, r.height / 240); return [(e.clientX - r.left - r.width / 2) / s + 200, (e.clientY - r.top - r.height / 2) / s + 120]; };
   const boucle = f => { let t0 = performance.now(); const pas = t => { if (!svg.isConnected) return; const dt = min(.25, (t - t0) / 1000);      /* a slow tablet draws few pictures: the gesture keeps its true speed */ t0 = t; if (f(dt) !== false) requestAnimationFrame(pas); }; requestAnimationFrame(pas); };
-  const fini = () => { if (fait) return; fait = true; svg.dataset.fait = '1'; Son.bruit('juste'); dire(g[1]); if (aide) aide.remove(); $('suite').textContent = ''; bouton($('suite'), 'Continuer', fin); $('carte').scrollTop = 0; };
-  const montre = G.faire({ svg, n, dire, fini, Son, ou, boucle });
+  const fini = d => { if (fait) return; fait = true; if (o.trace) o.trace(g[0], d || {}); svg.dataset.fait = '1'; Son.bruit('juste'); dire(g[1]); if (aide) aide.remove(); $('suite').textContent = ''; bouton($('suite'), 'Continuer', fin); $('carte').scrollTop = 0; };
+  const montre = G.faire({ svg, n, dire, fini, Son, ou, boucle, el, texte, gens });
   // whoever is stuck asks to be shown: the gesture is done slowly, one step at a time for those that have several
   aide = bouton($('suite'), 'Montre-moi', () => { if (fait || !svg.isConnected) return; montre(); aide.disabled = true; setTimeout(() => { aide.disabled = false; }, 900); }, true); return true;
 }

@@ -119,7 +119,7 @@ body[data-age="4"] #bulle { font-size: clamp(18px, 2.1vw, 25px); font-weight: 80
 #bulle.neuf { animation: neuf .35s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes neuf { from { transform: scale(.92); opacity: .4; } }
 #choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#choix.trois { grid-template-columns: 1fr 1fr 1fr; } #choix.phrases, #choix.trois:has(.mots) { grid-template-columns: 1fr; }
+#choix.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } #choix.phrases, #choix.trois:has(.mots) { grid-template-columns: 1fr; }
 .choix { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 8px; border: 4px solid var(--encre); border-radius: 20px; background: var(--creme);
   box-shadow: 0 5px 0 var(--encre); font: 800 clamp(15px, 1.6vw, 19px)/1.1 "Baloo 2", sans-serif; text-align: center; transition: transform .12s, background-color .3s; }
 body[data-age="4"] .choix { font-size: clamp(17px, 1.9vw, 23px); min-height: 120px; }
@@ -263,18 +263,34 @@ body.portrait #choix.phrases:has(.vrai) .choix:not(.vrai) { display: none; } /* 
 
 #actions:has(button:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 
-/* les trois séries : plus facile, plus difficile */
-#series { display: flex; gap: 8px; margin-left: auto; align-self: center; }
-#series button { min-height: 46px; min-width: 46px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 23px; background: #fffaf0; color: var(--encre); font: 700 17px/1 "Baloo 2", sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-#series button[hidden] { display: none; }
-#series button:active { transform: translateY(2px); }
-#series svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* les six étapes, une par année d'école */
+#marches { display: flex; gap: clamp(4px, .9vw, 10px); margin-left: auto; align-self: center; padding: 3px; flex: none; }
+.marche { flex: none; width: 50px; height: 50px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: #fffaf0; box-shadow: 0 4px 0 var(--encre); color: var(--encre); font: 800 22px/1 "Baloo 2", sans-serif; }
+.marche.faite { background: #cdeebb; } .marche.ici { background: var(--soleil); transform: translateY(3px); box-shadow: 0 1px 0 var(--encre), 0 0 0 4px #fff; }
 @media (max-height: 520px) {
   #choix.trois:has(.mots):has(.pris):not(:has(.vrai)) { grid-template-columns: 1fr; } #choix.trois:has(.pris) .choix.mots:disabled:not(.pris):not(.vrai) { display: none; }
   #actions:has(button:nth-child(3)) button { padding: 4px 2px; font-size: 14px; line-height: 1.05; }
-  #series button { min-height: 44px; }
+  .marche { width: 44px; height: 44px; font-size: 19px; }
 }
-@media (max-width: 560px) { #series button { padding: 0 12px; font-size: 16px; } }
+@media (max-width: 560px) { #marches { margin: 0 auto; } .marche { width: 46px; height: 46px; } }
 /* three tools side by side: their words stay whole with the real letters */
 @media (min-width: 600px) { #actions:has(button:nth-child(3)) button { padding-inline: 1px; font-size: clamp(14px, 1.35vw, 16px) !important; letter-spacing: -.1px; } body.portrait #actions:has(button:nth-child(3)) button { font-size: 21px !important; } }
 body[data-age="4"].portrait .choix { padding: 5px 3px; font-size: 24px; line-height: 1.1; }
+/* a tablet held sideways: six to eight big cards fill the page */
+@media (min-width: 960px) and (min-height: 660px) and (orientation: landscape) {
+  #menu:not([hidden]) { display: flex; flex-direction: column; padding-top: 76px; } #menu header { width: 100%; flex: none; }
+  #liste, body[data-age="7"] #liste { flex: 1; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 18px; } #liste[data-n="6"], body[data-age="7"] #liste[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #liste .exp { justify-content: center; gap: 12px; } #liste .exp span, body[data-age="7"] #liste .exp span { font-size: 23px; }
+}
+/* a phone held upright: the room under the bench goes to the words and the answers */
+@media (max-width: 599px) and (min-height: 760px) and (orientation: portrait) {
+  #panneau { justify-content: space-evenly; gap: 10px; } #titreExp { font-size: 21px; margin: 0; } #pipo { width: 56px; }
+  #bulle { font-size: 18px; padding: 12px 14px; } body[data-age="4"] #bulle { font-size: 21px; }
+  #choix { gap: 12px; } .choix { min-height: 84px; font-size: 19px; } body.portrait[data-age="4"] .choix { min-height: 158px; }
+  #choix.phrases .choix { min-height: 72px; font-size: 18px; } #suite { height: 84px; min-height: 76px; width: 132px; } .choix.pris::after { font-size: 13px; }
+  #menu:not([hidden]) { display: flex; flex-direction: column; } #menu header { flex: none; } #liste { flex: 1; width: 100%; grid-auto-rows: minmax(118px, 1fr); } .exp { min-height: 0; justify-content: center; } .exp span, body[data-age="7"] .exp span { font-size: 17px; }
+}
+/* a phone held sideways, three pictures and the explanation: three narrow cards stay side by side */
+@media (max-height: 520px) {
+  #choix.trois.serre:not(:has(.mots)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #choix.trois.serre:not(:has(.mots)) .choix { flex-direction: column; gap: 2px; padding: 4px 2px; font-size: 13px; line-height: 1.05; } #choix.trois.serre:not(:has(.mots)) .choix canvas { width: 34px !important; height: 34px !important; } #choix.trois.serre .choix.pris::after { font-size: 9.5px; letter-spacing: 0; }
+}
