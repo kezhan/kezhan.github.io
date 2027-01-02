@@ -54,7 +54,7 @@
       function poser(i, boite) {
         var c = q.cartes[i], el = $('.carte[data-c="' + i + '"]'), b = +boite.dataset.b; if (!c || el.hidden) return;
         if (b !== c.b) { choisir(i); return rater(el, c.aide); }
-        el.hidden = true; el.classList.remove('ici', 'non'); var j = document.createElement('span'); j.className = 'jeton'; j.innerHTML = c.img ? G.img(c.img, c.n) : riche(c.t); boite.querySelector('.dedans').appendChild(j); boite.classList.remove('recu'); void boite.offsetWidth; boite.classList.add('recu'); ajuster();
+        el.hidden = true; el.classList.remove('ici', 'non'); var j = document.createElement('span'); j.className = 'jeton'; j.lang = o.anglais ? 'en' : 'fr'; j.innerHTML = c.img ? G.img(c.img, c.n) : riche(c.t); boite.querySelector('.dedans').appendChild(j); boite.classList.remove('recu'); void boite.offsetWidth; boite.classList.add('recu'); ajuster();
         reste--; if (!reste) return gagner(boite);
         o.bien(n - reste); suivante(); if (choisie >= 0) o.dire(q.cartes[choisie].dire);
       }
@@ -79,7 +79,7 @@
         var m = ms[i], el = $('[data-s="' + i + '"]'), nom = q.noms[e]; if (!m || m.ok) return;
         if (!m.e || m.nom !== nom) { rater(el, m.aide); if (!seule) prendre(null); if (!q.guide) ici(-1); return; }
         m.ok = true; reste--; el.classList.add('pose-faite', 'e' + e);
-        if (m.creux) { var s = document.createElement('span'); s.className = 'ecrit e' + e + (q.serre || /^[.,”);]$/.test(nom) || nom === ':' && o.anglais ? ' colle' : '') + (/^[“(]$|’$/.test(nom) ? ' ouvre' : ''); s.textContent = nom; el.replaceWith(s); el = s;
+        if (m.creux) { var s = document.createElement('span'); s.lang = o.anglais ? 'en' : 'fr'; s.className = 'ecrit e' + e + (q.serre || /^[.,”);]$/.test(nom) || nom === ':' && o.anglais ? ' colle' : '') + (/^[“(]$|’$/.test(nom) ? ' ouvre' : ''); s.textContent = nom; el.replaceWith(s); el = s;
           if (q.majuscule && ms[i + 1]) for (var k = i + 1; k < ms.length; k++) if (ms[k].t) { var w = $('[data-t="' + k + '"]'); w.textContent = w.textContent.charAt(0).toUpperCase() + w.textContent.slice(1); w.classList.add('grandie'); break; }
         } else { el.querySelector('.pose').textContent = nom; el.disabled = true; if (o.fiche.capitales) { var t = el.querySelector('.mot-seg'); t.textContent = t.textContent.charAt(0).toUpperCase() + t.textContent.slice(1); } }
         majReste(); if (!seule) prendre(null); ajuster();
@@ -146,9 +146,14 @@
       var g = zone.firstElementChild, z = 1; if (!g || !g.classList.contains('geste') || !g.clientHeight) return; g.style.setProperty('--z', 1);
       function trop() { return g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1 || Array.prototype.some.call(g.querySelectorAll('.boite, .dedans'), function (b) { return b.scrollHeight > b.clientHeight + 2 || b.scrollWidth > b.clientWidth + 2; }); }
       while (trop() && z > 0.56) { z -= 0.06; g.style.setProperty('--z', z.toFixed(2)); }
+      // un nom plus large que sa carte (« chaussette ») : lui seul se serre
+      Array.prototype.forEach.call(zone.querySelectorAll('.en-images .carte:not([hidden]) > span:not(.lot)'), function (x) { x.style.fontSize = ''; var b = x.parentNode.clientWidth - 4, l = x.scrollWidth, r = document.createRange(); r.selectNodeContents(x); l = r.getBoundingClientRect().width; if (l > b) x.style.fontSize = Math.floor(parseFloat(getComputedStyle(x).fontSize) * b / l * 10) / 10 + 'px'; });
     }
     if (Gestes.vue) Gestes.vue.disconnect(); if (window.ResizeObserver) { Gestes.vue = new ResizeObserver(ajuster); Gestes.vue.observe(zone); }
-    ({ ranger: ranger, etiq: etiqueter, roues: tourner, ordre: ordonner })[q.forme](); ajuster();
+    ({ ranger: ranger, etiq: etiqueter, roues: tourner, ordre: ordonner })[q.forme]();
+    // un point ou une virgule ne passe jamais seul à la ligne : il reste avec ce qui précède
+    tous('.fil > .texte.colle').forEach(function (t) { var a = t.previousElementSibling, g; if (!a) return; g = document.createElement('span'); g.className = 'groupe'; a.before(g); g.appendChild(a); g.appendChild(t); });
+    ajuster();
   };
   window.Gestes.lacher = function () {};
 })();

@@ -76,7 +76,7 @@
 
   /* ───────────── petits outils ───────────── */
   // espaces insécables de la typographie française
-  function typo(s) { return String(s).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?!:;])/g, '\u00a0$1'); }
+  function typo(s) { return String(s).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([?!:;])/g, '\u00a0$1').replace(/(^|[ (+])-([a-zéè])/g, '$1-\u2060$2'); }
   function h(s) { return typo(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   var minuteries = [];
   function plusTard(f, ms) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, ms); minuteries.push(id); return id; }
@@ -86,7 +86,7 @@
   var pretA = 0;
   function patience(ms) { pretA = performance.now() + ms; }
   function tropTot() { return performance.now() < pretA; }
-  function icone(id) { return id === 'malle' ? G.malle('animaux') : G.a(id) ? G.img(id) : '<span class="glyphe">' + h(id) + '</span>'; }
+  function icone(id) { return id === 'malle' ? G.malle('animaux') : G.a(id) ? G.img(id) : '<span class="glyphe' + (id.length > 4 ? ' long' : '') + '">' + h(id) + '</span>'; }
 
   /* ───────────── confettis ───────────── */
   // Le canevas n'existe à l'écran que pendant une gerbe (caché sinon : pas de calque plein écran à composer), il est limité
@@ -166,6 +166,7 @@
     $('#progres').hidden = ecran !== 'piste';
     $('#redire').hidden = ecran === 'accueil' || !window.speechSynthesis;
   }
+  if (PAGE_EN) $('title').lang = 'en';
   function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 
   /* ───────────── l'accueil ───────────── */
@@ -396,7 +397,7 @@
     $('#changer').addEventListener('click', function () { if (tropTot() || etat.ecran !== 'programme') return; son.clic(); accueil(); });
 $('#marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (!b || tropTot() || etat.ecran !== 'programme') return; voulue = +b.dataset.m; choisirMarche(voulue); son.clic(); programme(true); $('.marche.ici').focus({ preventScroll: true }); });
     if (PAGE_EN) {      // on peut apprendre la grammaire de l'anglais, ou celle du français
-      var cours = $('#cours'); cours.hidden = false; cours.textContent = ANG ? 'La grammaire du français' : 'La grammaire de l’anglais';
+      var cours = $('#cours'); cours.hidden = false; cours.lang = ANG ? 'fr' : 'en'; cours.textContent = ANG ? 'La grammaire du français' : 'English grammar';
       cours.addEventListener('click', function () { if (tropTot()) return; mem.cours = ANG ? 'fr' : ''; noter(); location.reload(); });
     }
     $('#maison').addEventListener('click', function () { if (etat.ecran !== 'piste') return; son.clic(); programme(false); });

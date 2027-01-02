@@ -99,7 +99,7 @@
     function une(b) { if (!piles[b].length) piles[b] = melange(f.cartes[b].map(function (_, i) { return i; }), rng); return piles[b].pop(); }
     for (q = 0; q < n; q++) {
       l = []; ordre = melange(f.boites.map(function (_, i) { return i; }), rng);
-      for (k = 0; k < f.parTour; k++) { b = k < nb ? ordre[k] : Math.floor(rng() * nb); var c = [b, une(b)]; if (!l.some(function (x) { return x[0] === c[0] && x[1] === c[1]; })) l.push(c); }
+      for (k = 0; k < f.parTour; k++) { b = k < nb ? ordre[k] : Math.floor(rng() * nb); var c = [b, une(b)], g = 0; while (g++ < 9 && l.some(function (x) { return String(f.cartes[x[0]][x[1]]) === String(f.cartes[c[0]][c[1]]); })) c = [b, une(b)]; l.push(c); }
       out.push({ k: 'ranger', f: f.cle, l: melange(l, rng), c: 'r' });
     }
     return out;
