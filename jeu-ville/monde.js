@@ -4,7 +4,7 @@ import { fete } from './fete.js?v=2'; import { THREE, V, borne } from '../joueur
 import { lire, Sol } from './sol.js?v=4';
 import { voiture, refleter } from './autos.js?v=1'; import { cote as COTE_RUE } from './cote.js?v=1';
 import { parapets } from './ponts.js?v=1';
-import { loin } from './loin.js?v=2';
+import { loin } from './loin.js?v=3';
 import { cielVivant, heures } from './heure.js?v=2'; import { ORIENT } from './orient.js?v=1';
 export { voiture };
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random } = Math;
