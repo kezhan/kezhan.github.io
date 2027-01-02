@@ -151,9 +151,11 @@ async function taper(page, sel, fx, fy) {     // un point d'un dessin (en part d
   const r = await page.evaluate(s => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }, sel), x = r[0] + r[2] * fx, y = r[1] + r[3] * fy;
   if (page.doigt) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await attendre(90);
 }
+const DEBOUT = { 1: { W: 460, H: 474, 0: [46, 104], 1: [230, 264] }, 2: { W: 440, H: 644, 0: [46, 322], 1: [220, 150], 2: [220, 490], 3: [220, 322] } };
+const debout = page => page.evaluate(() => { const b = document.querySelector('.cerceaux > svg').viewBox.baseVal; return b.height > b.width; });
 const ZONES = { 1: { W: 620, 0: [66, 220], 1: [310, 236] }, 2: { W: 720, 0: [360, 24], 1: [170, 232], 2: [550, 232], 3: [360, 218] } };
-async function dansZone(page, p, i, z) { const Z = ZONES[p.cercles.length]; await prendre(page, `.piece[data-i="${i}"]`); await taper(page, '.cerceaux > svg', Z[z][0] / Z.W, Z[z][1] / 400); }
-async function etiqueter(page, l, i) { await prendre(page, `.piece[data-i="${i}"]`); await taper(page, '.cerceaux > svg', [150, 570][l] / 720, 44 / 400); }
+async function dansZone(page, p, i, z) { const Z = (await debout(page) ? DEBOUT : ZONES)[p.cercles.length]; await prendre(page, `.piece[data-i="${i}"]`); await taper(page, '.cerceaux > svg', Z[z][0] / Z.W, Z[z][1] / (Z.H || 400)); }
+async function etiqueter(page, l, i) { await prendre(page, `.piece[data-i="${i}"]`); if (await debout(page)) await taper(page, '.cerceaux > svg', 0.5, l ? 600 / 644 : 44 / 644); else await taper(page, '.cerceaux > svg', [150, 570][l] / 720, 44 / 400); }
 const mod = page => page.evaluate(() => window.Jardin.etat.mod && window.Jardin.etat.mod.etat && window.Jardin.etat.mod.etat());
 const fini = page => page.evaluate(() => window.Jardin.etat.fini);
 async function prendre(page, sel) { if (!await page.evaluate(s => document.querySelector(s).classList.contains('choisi'), sel)) await toucher(page, sel); }

@@ -79,35 +79,39 @@ window.CasseTetesAnnees = function (ctx, types) {
   function image(cr) { return cr.k === 'f' ? D.forme(cr.v, -1) : cr.k === 'c' ? D.tache(cr.v) : D.forme(1, -1, { petit: !cr.v }); }
   function piece(x) { return D.forme(x.f, x.c, { petit: x.t === 0 }); }
   types.cerceaux = function (niv, reglage, manche) {
-    var p = L.creer(niv, manche, hasard), deux = p.cercles.length > 1, W = deux ? 720 : 620, H = 400, CX = deux ? [262, 458] : [310], R = deux ? 158 : 168, CY = 216, posees = [], reste = p.devine ? 0 : p.pieces.length, mises = [null, null];
-    var SLOTS = deux ? { 1: [[170, 150], [170, 232], [212, 300]], 2: [[550, 150], [550, 232], [508, 300]], 3: [[360, 140], [360, 218], [360, 296]], 0: [[52, 130], [668, 130], [52, 320], [668, 320]] } : { 1: [[236, 170], [330, 150], [384, 230], [256, 268], [330, 310]], 0: [[66, 120], [554, 120], [66, 220], [554, 220], [66, 320], [554, 320]] }, nb = { 0: 0, 1: 0, 2: 0, 3: 0 };
-    var bord = CX.map(function (x) { return 'M' + (x - R) + ' ' + CY + 'a' + R + ' ' + R + ' 0 1 0 ' + 2 * R + ' 0a' + R + ' ' + R + ' 0 1 0 ' + -2 * R + ' 0z'; }), dx = deux ? (CX[1] - CX[0]) / 2 : 0, dy = Math.sqrt(R * R - dx * dx);
+    var p = L.creer(niv, manche, hasard), deux = p.cercles.length > 1, posees = [], reste = p.devine ? 0 : p.pieces.length, mises = [null, null];
+    // on an upright screen, one hoop is above the other: everything is bigger
+    var haut = window.innerHeight > window.innerWidth * 1.15, W = haut ? (deux ? 440 : 460) : deux ? 720 : 620, H = haut ? (deux ? 644 : 474) : 400;
+    var C = haut ? (deux ? [[220, 232], [220, 412]] : [[230, 264]]) : deux ? [[262, 216], [458, 216]] : [[310, 216]], R = haut ? (deux ? 150 : 190) : deux ? 158 : 168, COTES = haut ? ['du haut', 'du bas'] : ['de gauche', 'de droite'];
+    var SLOTS = haut ? (deux ? { 1: [[220, 132], [144, 196], [296, 196]], 2: [[220, 512], [144, 448], [296, 448]], 3: [[220, 322], [150, 322], [290, 322]], 0: [[46, 322], [394, 322], [46, 592], [394, 592]] } : { 1: [[150, 214], [254, 172], [318, 262], [178, 330], [262, 378]], 0: [[46, 104], [414, 104], [46, 428], [414, 428]] })
+      : deux ? { 1: [[170, 150], [170, 232], [212, 300]], 2: [[550, 150], [550, 232], [508, 300]], 3: [[360, 140], [360, 218], [360, 296]], 0: [[52, 130], [668, 130], [52, 320], [668, 320]] } : { 1: [[236, 170], [330, 150], [384, 230], [256, 268], [330, 310]], 0: [[66, 120], [554, 120], [66, 220], [554, 220], [66, 320], [554, 320]] }, nb = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    var bord = C.map(function (c) { return 'M' + (c[0] - R) + ' ' + c[1] + 'a' + R + ' ' + R + ' 0 1 0 ' + 2 * R + ' 0a' + R + ' ' + R + ' 0 1 0 ' + -2 * R + ' 0z'; });
     var s = '<rect class="pre cible" data-z="0" width="' + W + '" height="' + H + '" rx="30"/>';
-    CX.forEach(function (x, i) { s += '<path class="rond cible r' + i + '" data-z="' + (1 << i) + '" d="' + bord[i] + '"/>'; });
-    if (deux) s += '<path class="rond cible r2" data-z="3" d="M360 ' + (CY - dy) + 'A' + R + ' ' + R + ' 0 0 1 360 ' + (CY + dy) + 'A' + R + ' ' + R + ' 0 0 1 360 ' + (CY - dy) + 'z"/>';
+    C.forEach(function (c, i) { s += '<path class="rond cible r' + i + '" data-z="' + (1 << i) + '" d="' + bord[i] + '"/>'; });
+    if (deux) { var mx = (C[0][0] + C[1][0]) / 2, my = (C[0][1] + C[1][1]) / 2, dm = (haut ? C[1][1] - C[0][1] : C[1][0] - C[0][0]) / 2, l = Math.sqrt(R * R - dm * dm), A1 = haut ? (mx - l) + ' ' + my : mx + ' ' + (my - l), A2 = haut ? (mx + l) + ' ' + my : mx + ' ' + (my + l); s += '<path class="rond cible r2" data-z="3" d="M' + A1 + 'A' + R + ' ' + R + ' 0 0 1 ' + A2 + 'A' + R + ' ' + R + ' 0 0 1 ' + A1 + 'z"/>'; }
     bord.forEach(function (d, i) { s += '<path class="cercle c' + i + '" d="' + d + '"/>'; });
-    CX.forEach(function (x, i) { var X = deux ? [150, 570][i] : 310; s += '<g class="etq' + (p.devine ? ' cible' : '') + '" data-l="' + i + '" transform="translate(' + X + ' 44)"></g>'; });
+    C.forEach(function (c, i) { var X = haut ? c[0] : deux ? [150, 570][i] : 310, Y = haut && i ? H - 44 : 44; s += '<g class="etq' + (p.devine ? ' cible' : '') + '" data-l="' + i + '" transform="translate(' + X + ' ' + Y + ')"></g>'; });
     var racine = el('div', 'parterre cerceaux', '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Les cerceaux">' + s + '<g class="dedans"></g></svg>'), sv = racine.firstChild, dedans = sv.querySelector('.dedans'), etqs = sv.querySelectorAll('.etq');
-    racine.style.setProperty('--r', W / H); ctx.zone.appendChild(racine);
+    racine.style.setProperty('--w', W / 100); racine.style.setProperty('--h', H / 100); ctx.zone.appendChild(racine);
     function etiquette(i, cr) {
       var large = !cr ? 120 : tendre() ? 92 : 168; etqs[i].innerHTML = '<g class="bouge"><rect x="' + -large / 2 + '" y="-36" width="' + large + '" height="72" rx="18"/>' + (cr ? place(image(cr), tendre() ? -29 : -78, -29, 58) + (cr.non ? '<path class="barre" d="M' + (tendre() ? '-26 26 26 -26' : '-75 26 -23 -26') + '"/>' : '') + (tendre() ? '' : '<text x="26" y="8">' + mot(cr) + '</text>') : '<text class="quoi" y="13">?</text>') + '</g>';
       etqs[i].setAttribute('aria-label', cr ? mot(cr) : 'Étiquette à trouver');
     }
-    CX.forEach(function (x, i) { etiquette(i, p.devine ? null : p.cercles[i]); });
+    C.forEach(function (x, i) { etiquette(i, p.devine ? null : p.cercles[i]); });
     function range(x, z, anime) { var q = SLOTS[z][nb[z]++ % SLOTS[z].length], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'mise' + (anime ? ' neuve' : '')); g.innerHTML = place(piece(x), q[0] - 36, q[1] - 36, 72); dedans.appendChild(g); posees.push({ x: x, z: z, g: g }); }
     if (p.devine) { p.pieces.forEach(function (x) { range(x, A.zone(p.cercles, x)); }); p.choix.forEach(function (cr, i) { var b = bouton('piece etiq', '<i>' + image(cr) + '</i><span>' + mot(cr) + '</span>', mot(cr)); b.dataset.i = i; ctx.pieces.appendChild(b); }); }
     else p.pieces.forEach(function (x, i) { var nom = o.nomPiece(x.f, x.c); if (p.taille) nom = nom.replace(/^(une?) /, '$1 ' + (x.t ? 'grand' : 'petit') + (x.f === 3 ? 'e' : '') + ' '); var b = bouton('piece forme', piece(x), maj(nom)); b.dataset.i = i; ctx.pieces.appendChild(b); });
-    ctx.mesure({ cols: W / 100, rows: H / 100, mx: 34, my: 34, max: 150, pmax: tendre() ? 92 : 80 });
+    ctx.mesure({ cols: W / 100, rows: H / 100, mx: 34, my: 34, max: haut ? 200 : 150, pmax: tendre() ? 92 : 80 });
     function pourquoi(x, z) {
       for (var i = 0; i < p.cercles.length; i++) { var cr = p.cercles[i], bon = A.respecte(cr, x); if (bon !== !!(z & (1 << i))) { ctx.montre(etqs[i], 'montre'); return estIl(cr, x) + ' : ' + (bon ? 'elle va dans le cerceau' : 'elle ne va pas dans le cerceau') + ' « ' + mot(cr) + ' ».'; } } return '';
     }
     function juge() {
       var a = p.choix[mises[0]], b = p.choix[mises[1]], i, k, l = [a, b];
       for (i = 0; i < 2; i++) for (k = 0; k < posees.length; k++) { var in_ = !!(posees[k].z & (1 << i)), dit = A.respecte(l[i], posees[k].x); if (in_ !== dit) {
-        ctx.montre(posees[k].g, 'montre'); secoue(etqs[i].firstChild); var cote = i ? 'de droite' : 'de gauche', j = i; ctx.choisir(null);
+        ctx.montre(posees[k].g, 'montre'); secoue(etqs[i].firstChild); var cote = COTES[i], j = i; ctx.choisir(null);
         dis('Regarde la pièce qui bouge, ' + (in_ ? 'dans le cerceau ' : 'hors du cerceau ') + cote + '. ' + estIl(l[i], posees[k].x) + ' : ce n’est pas la bonne étiquette.');
         ctx.apres(1400, function () { enleve(j); }); return; } }
-      CX.forEach(function (x, i) { etqs[i].classList.add('juste'); }); ctx.gagne();
+      C.forEach(function (x, i) { etqs[i].classList.add('juste'); }); ctx.gagne();
     }
     function enleve(i) { if (mises[i] === null) return; var b = ctx.pieces.querySelector('.piece[data-i="' + mises[i] + '"]'); if (b) { b.disabled = false; b.classList.remove('partie'); } mises[i] = null; etiquette(i, null); }
     ctx.poseur({ poser: function (pc, c) {
@@ -118,7 +122,7 @@ window.CasseTetesAnnees = function (ctx, types) {
       range(x, z, true); pc.disabled = true; pc.classList.add('partie'); son.pose(); ctx.choisir(null); if (!--reste) ctx.gagne();
     }, sansChoixCase: true, toucher: function (c) { if (p.devine && c.dataset.l !== undefined && mises[+c.dataset.l] !== null) { enleve(+c.dataset.l); son.ote(); } return true; } });
     function indice() {
-      if (p.devine) { var i = mises[0] !== null && p.choix[mises[0]] === p.cercles[0] ? 1 : 0; ctx.montre(posees.filter(function (q) { return q.z & (1 << i); }).map(function (q) { return q.g; }), 'montre'); ctx.note('Regarde toutes les pièces du cerceau ' + (i ? 'de droite' : 'de gauche') + ' : qu’ont-elles de pareil ? Et vérifie que dehors, personne ne l’a.'); return; }
+      if (p.devine) { var i = mises[0] !== null && p.choix[mises[0]] === p.cercles[0] ? 1 : 0; ctx.montre(posees.filter(function (q) { return q.z & (1 << i); }).map(function (q) { return q.g; }), 'montre'); ctx.note('Regarde toutes les pièces du cerceau ' + COTES[i] + ' : qu’ont-elles de pareil ? Et vérifie que dehors, personne ne l’a.'); return; }
       var b = ctx.pieces.querySelector('.piece:not(:disabled)'); if (!b) return; var x = p.pieces[+b.dataset.i], z = A.zone(p.cercles, x); ctx.montre(b, 'montre');
       ctx.note(p.cercles.map(function (cr) { return estIl(cr, x) + '.'; }).join(' ') + ' ' + (z === 0 ? 'Elle reste dehors, sur l’herbe.' : z === 3 ? 'Elle va là où les deux cerceaux se croisent.' : deux ? 'Elle va dans un seul cerceau.' : 'Elle va dans le cerceau.'));
     }
@@ -179,7 +183,7 @@ window.CasseTetesAnnees = function (ctx, types) {
     var p = L.creer(niv, manche, hasard), n = p.n, pos = p.dep.slice(), prise = -1, coups = 0, tours = [], TEINTES = ['#e9504a', '#f7c12a', '#4fae5a', '#3f8fd6'], racine = el('div', 'tours'), t, fini = false;
     for (t = 0; t < 3; t++) { var b = bouton('tourPots cible' + (t === 2 ? ' arrivee' : ''), '<span class="pile"></span><span class="socle"></span>', 'Pile ' + (t + 1)); b.dataset.t = t; tours.push(b); racine.appendChild(b); }
     ctx.zone.appendChild(racine); var compteur = el('span', 'pasRestants', '<b>0</b><small>coup</small>'); if (!tendre()) ctx.outil.appendChild(compteur);
-    ctx.mesure({ cols: 3.3, rows: 0.5 + n * 0.3, mx: 30, my: 50, max: 250 });
+    ctx.mesure(function (W, H) { var h = Math.max(0.25, Math.min(0.44, (H - 90) / (W / 3.3) / (n + 2))); racine.style.setProperty('--hp', h); racine.style.setProperty('--nb', n); return { cols: 3.3, rows: 0.5 + n * (h + 0.05), mx: 30, my: 50, max: 250 }; });
     function haut(t) { for (var i = 0; i < n; i++) if (pos[i] === t) return i; return -1; }
     function dessine() {
       tours.forEach(function (b, t) { var z = b.querySelector('.pile'), i; z.innerHTML = ''; for (i = 0; i < n; i++) if (pos[i] === t) { var q = el('span', 'pot' + (i === prise ? ' leve' : '')); q.style.setProperty('--l', 0.42 + 0.5 * i / Math.max(1, n - 1)); q.style.setProperty('--t', TEINTES[i]); q.dataset.i = i; z.appendChild(q); } b.classList.toggle('vise', prise >= 0 && pos[prise] !== t); });
@@ -208,12 +212,12 @@ window.CasseTetesAnnees = function (ctx, types) {
   // THE CROSSING
   // =====================================================================================================
   types.traversee = function (niv) {
-    var p = L.creer(niv, 0, hasard), n = p.qui.length, cote = p.dep.slice(), bord = [], voyages = 0, gele = false, racine = el('div', 'riviere'), rives = [el('div', 'rive g'), el('div', 'rive d')], eau = el('div', 'eau'), barque = el('div', 'barque', '<span class="places"></span><svg viewBox="0 0 200 60" aria-hidden="true"><path d="M6 8h188c-6 30-24 46-48 46H54C30 54 12 38 6 8Z" fill="#c98d4f" stroke="#1d2b4f" stroke-width="5" stroke-linejoin="round"/><path d="M16 24h168" stroke="#7d5126" stroke-width="4"/></svg>'), gens = [];
+    var p = L.creer(niv, 0, hasard), n = p.qui.length, cote = p.dep.slice(), bord = [], voyages = 0, gele = false, racine = el('div', 'riviere' + (p.qui.length > 3 ? ' six' : '')), rives = [el('div', 'rive g'), el('div', 'rive d')], eau = el('div', 'eau'), barque = el('div', 'barque', '<span class="places"></span><svg viewBox="0 0 200 60" aria-hidden="true"><path d="M6 8h188c-6 30-24 46-48 46H54C30 54 12 38 6 8Z" fill="#c98d4f" stroke="#1d2b4f" stroke-width="5" stroke-linejoin="round"/><path d="M16 24h168" stroke="#7d5126" stroke-width="4"/></svg>'), gens = [];
     racine.appendChild(rives[0]); eau.appendChild(barque); racine.appendChild(eau); racine.appendChild(rives[1]); ctx.zone.appendChild(racine); var places = barque.querySelector('.places'), rameur = p.rameur ? jeton('herisson', 'span', 'rameur') : null;
     var LES = { renard: 'le renard', lapin: 'le lapin', carotte: 'la carotte' };
     p.qui.forEach(function (q, i) { var b = q === 'carotte' ? bouton('passager objet', D.carotte()) : jeton(q, 'button', 'passager'); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-label', maj(LES[q])); b.addEventListener('click', function () { monter(i); }); gens.push(b); });
     var compteur = el('span', 'pasRestants', '<b>0</b><small>voyage</small>'), vogue = grand('grand voguer', 'Traverser <i>➜</i>', '', partir); ctx.outil.appendChild(compteur); ctx.outil.appendChild(vogue);
-    ctx.mesure(function (W, H) { var debout = H > W * 0.95; racine.classList.toggle('debout', debout); return debout ? { cols: n > 3 ? 6.6 : 4.6, rows: n > 3 ? 5.6 : 5, mx: 24, my: 24, max: 92 } : { cols: n > 3 ? 9 : 7.6, rows: n > 3 ? 3.6 : 3.7, mx: 24, my: 24, max: 138 }; });
+    ctx.mesure(function (W, H) { var debout = H > W * 0.95; racine.classList.toggle('debout', debout); return debout ? { cols: 4.6, rows: n > 3 ? 6.4 : 5, mx: 24, my: 24, max: 110 } : { cols: n > 3 ? 9 : 7.6, rows: n > 3 ? 3.6 : 3.7, mx: 24, my: 24, max: 138 }; });
     function dessine() {
       gens.forEach(function (b, i) { (bord.indexOf(i) >= 0 ? places : rives[cote[i]]).appendChild(b); }); if (rameur) places.appendChild(rameur);
       racine.classList.toggle('la', cote[n] === 1); compteur.firstChild.textContent = voyages; compteur.lastChild.textContent = voyages > 1 ? 'voyages' : 'voyage'; vogue.disabled = !rameur && !bord.length; vogue.querySelector('i').textContent = cote[n] ? '⬅' : '➜';
@@ -261,7 +265,7 @@ window.CasseTetesAnnees = function (ctx, types) {
     var garde = grand('garder', 'Garder', '', garder), fin = grand('tout', 'J’ai tout&nbsp;!', 'J’ai tout trouvé', tout); ctx.outil.appendChild(garde); ctx.outil.appendChild(fin);
     ctx.mesure(function (W, H) {
       var large = W > H * 1.15, nb = Math.max(p.sol.length, 6); racine.classList.toggle('large', large); var par = tenue ? p.choix[1].length : S === 'paires' ? (large ? 4 : 3) : 3; mur.style.setProperty('--par', par); var l = Math.ceil(nb / par), larg = S === 'nombres' ? k * 0.36 + 0.3 : S === 'paires' ? 1.15 : 0.66, haut = tenue ? 0.86 : 0.64;
-      return large ? { cols: (tenue ? 1.9 : k * 1.05) + par * larg + 0.3, rows: Math.max(tenue ? 2.5 : 1.3, l * haut + 0.2), mx: 80 + par * 8, my: 46 + l * 6, max: 150, pmax: 84 } : { cols: Math.max(tenue ? 2 : k * 1.1, par * larg + 0.2), rows: (tenue ? 1.9 : 1.15) + l * haut + 0.1, mx: 40 + par * 8, my: 60 + l * 6, max: 130, pmax: 78 };
+      return large ? { cols: (tenue ? 1.9 : k * 1.05) + par * larg + 0.3, rows: Math.max(tenue ? 2.5 : 1.3, l * haut + 0.2), mx: 80 + par * 8, my: 46 + l * 6, max: 150, pmax: 84 } : { cols: Math.max(tenue ? 2 : k * 1.1, par * larg + 0.2), rows: (tenue ? 1.9 : 1.15) + l * haut + 0.1, mx: 40 + par * 8, my: 60 + l * 6, max: 200, pmax: 84 };
     });
     function cle(c) { c = c.slice(); if (S === 'paires') c.sort(); return c.join('-'); }
     function affiche() {
@@ -312,7 +316,7 @@ window.CasseTetesAnnees = function (ctx, types) {
       if (id === 'herbe') b.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M6 106c0-30 24-40 54-40s54 10 54 40Z" fill="#8fd273" stroke="#1d2b4f" stroke-width="4"/><path d="M30 74l-6-26M40 70l2-30M60 66V34M80 70l4-28M92 76l8-24" stroke="#4e9e4b" stroke-width="6" stroke-linecap="round"/></svg><small>vider</small>';
     });
     ctx.zone.appendChild(racine); var compteur = el('span', 'pasRestants', '<b>0</b><small>coup</small>'); ctx.outil.appendChild(compteur);
-    ctx.mesure(function (W, H) { var debout = W < 560 && H > W * 0.8; racine.classList.toggle('debout', debout); return debout ? { cols: 2.3, rows: 2.35, mx: 24, my: 40, max: 200 } : { cols: 4.3, rows: 1.5, mx: 50, my: 30, max: 262 }; });
+    ctx.mesure(function (W, H) { var debout = H > W * 0.95; racine.classList.toggle('debout', debout); return debout ? { cols: 2.3, rows: 2.35, mx: 24, my: 40, max: 280 } : { cols: 4.3, rows: 1.5, mx: 50, my: 30, max: 262 }; });
     function seau(i) {
       var c = p.seaux[i], h = 30 + 96 * c / H, y0 = 146 - h, n = e[i], yn = 146 - h * n / c, s = '', k; for (k = 1; k < c; k++) s += '<path d="M' + (24 + 8 * (1 - k / c)) + ' ' + (146 - h * k / c) + 'h12" stroke="#1d2b4f" stroke-width="2.500"/>';
       function x(y) { return 22 + 14 * (y - y0) / h; } var bas = 'M' + x(yn) + ' ' + yn + 'L36 146H104L' + (140 - x(yn)) + ' ' + yn + 'Z';
