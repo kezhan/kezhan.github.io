@@ -3854,6 +3854,8 @@ Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](..
 | Terre : 6 378,1 et 6 356,8 km de rayon ; Saturne : 60 268 et 54 364 km, un tour en 10,656 h | confirmé | [NASA, Terre](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html), [NASA, Saturne](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) |
 | La liste des nombres premiers ne finit pas : Euclide, livre IX, proposition 20 | confirmé ; sa preuve part de trois nombres, comme le jeu | [Clark University](https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html) |
 | 1/2 + 1/3 + 1/4 + … dépasse tout : Nicole Oresme, vers 1350, en regroupant les parts | confirmé ; l'année exacte varie, le jeu dit « vers » | [Wikipedia](https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), [University of Utah](https://www.math.utah.edu/history/oresme.html) |
+| Une année de 365 jours est plus courte que l'année des saisons de presque 6 heures (365 jours, 5 heures, 48 minutes, 45 secondes ; 365,2422 jours) ; un jour ajouté tous les quatre ans, le 29 février ; après lui les dates avancent de deux jours de la semaine ; l'Égypte ancienne comptait 365 jours sans jour en plus et son calendrier glissait d'environ un jour tous les quatre ans | confirmé ; le jeu calcule 52 × 7 + 1, 4 × 6 h, et une demi-année (182,5 jours) en 730 ans ; il dit « presque tous les quatre ans » sans détailler la règle des siècles | [Wikipedia, Leap year](https://en.wikipedia.org/wiki/Leap_year), [Wikipedia, Tropical year](https://en.wikipedia.org/wiki/Tropical_year) |
+| La piste : le couloir 1 fait 400 m, un couloir est large de 1,22 m, rayon de virage conseillé 37 m | confirmé pour ces trois nombres ; le reste est calculé par le jeu et recontrôlé par `verifier-creuser.js` : 2 × π × 1,22 = 7,7 m de plus par couloir quel que soit le rayon, 453,7 m au couloir 8, 6,28 m par mètre d'écart. Le règlement officiel (ligne de mesure à 30 cm puis 20 cm du bord, d'où un premier décalage un peu plus court) n'a pas été lu : le jeu ne donne pas les décalages officiels, seulement son calcul | [Wikipedia, Running track](https://en.wikipedia.org/wiki/Running_track) ; rayon de la Terre 6 371 km : [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) (déjà noté plus haut) |
 
 - **Hasard et fractions** : tout est calculé (1 296, les dix 6 en trop, la cloche de 12 dés, les pizzas pleines à 1/4, 1/11, 1/31 et 1/83) ; les 6 000 essais sont tirés au sort par la page.
 - **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
@@ -4993,6 +4995,10 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
 
+## jeu-ville — Paris « Mesure le fleuve » and Luxembourg « Monte la poussette » (GR74)
+
+No new page was read: the source hosts are refused from this machine. Paris: the only fact said (Paris began on the island; two small bridges rather than one big) is already in the game's panel « lutece » (`jeu-ville/histoire.js`); « a short bridge is easier to build » is common sense, not a quoted source; the two widths (90 and 31) are measured on the game's own map, between its own banks, and told as steps. Luxembourg: « built on a rock » is already in the game's panels (« bock »); the rule « 10 metres of length for 1 metre of height » is the game's own round rule and is said as such in GR74.md; it is not a quoted accessibility regulation. Slope = height over length is calculated.
+
 ## Dressing for the weather (jeu-ville/frileux.js, GR55, 2 January 2027)
 
 No page could be opened from here: only the summaries a web search gave back were read (a table of climate normals for Oslo Blindern: January mean about −2.3 °C ; weather tables for Seville: July average high about 36 °C ; popular-science pages on insulation, mittens, sweat). So the game shows **no figure**: it says « il gèle » for a winter morning in Oslo and « le soleil tape très fort » for a summer afternoon in Seville, and nothing more precise.
@@ -5005,6 +5011,18 @@ No page could be opened from here: only the summaries a web search gave back wer
 | In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
 | The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
 
+## The circuits in six steps (K52, `jeu-circuits`, 2 January 2027)
+
+Search extracts only: no official text was opened (gov.uk and education.gouv.fr are refused by this network).
+
+| Fact | Result | Source |
+|---|---|---|
+| England, year 4: appliances that run on electricity, a simple series circuit, conductors and insulators; pictures rather than symbols | extract, schools quoting the programme | [progression map](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/progression-map-Electricity.pdf), [progression of skills](https://www.goldsboroughprimary.co.uk/./sites/default/files/uploads/media/files/electricity-progression-of-skills.pdf) |
+| England, year 6: brightness and number of cells; recognised symbols in a diagram | extract, same schools | same pages |
+| France, cycle 2: a simple circuit, conductors and insulators, the switch, safety | extract | [Eduscol](https://eduscol.education.fr/document/15115/download), [académie de Grenoble](https://sciences-26.web.ac-grenoble.fr/sites/default/files/media-fichiers/2019-04/fiche_cycle_2-objets_techniques-la_realisation_dobjets_techniques.pdf) |
+| France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
+
+Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
@@ -5056,5 +5074,28 @@ No page could be opened from here: only the summaries a web search gave back wer
 - **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
 
 ## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
+
+**Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) and what each passer-by would pay are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
+
+## Curiopolis : le quartier de la tour Eiffel (GR48, 2 janvier 2027)
+Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overture Maps](https://overturemaps.org/) et OpenStreetMap, lus en entier. Les faits : **extraits de recherche** seulement.
+
+| Fait | État | Source |
+|---|---|---|
+| Les quatre piliers s’appellent Nord, Sud, Est et Ouest | lu sur la carte (OpenStreetMap), à leur vraie place | OpenStreetMap |
+| 330 m ; 72 noms, 18 par côté, lettres de 60 cm | déjà vérifié plus haut (Les secrets de la tour) | plus haut |
+| Eiffel : chute d’objets depuis le deuxième étage en 1903, environ 115 m ; puis une soufflerie au Champ-de-Mars | confirmé ; pour la soufflerie, 1907 ou 1909 selon les sources : le jeu ne donne pas de date | [Universalis](https://www.universalis.fr/encyclopedie/gustave-eiffel/3-l-homme-de-science/), [Reflets de la physique](https://www.refletsdelaphysique.fr/articles/refdp/pdf/2020/02/refdp202065p30.pdf), [Ville de Paris](https://www.paris.fr/pages/mort-il-y-a-100-ans-gustave-eiffel-a-joue-plus-d-un-tour-a-paris-25457) |
+| Sauvée par la radio | confirmé | [Ville de Paris](https://www.paris.fr/pages/mort-il-y-a-100-ans-gustave-eiffel-a-joue-plus-d-un-tour-a-paris-25457) |
+| Le ballon à hydrogène de Jacques Charles, 27 août 1783, quatre jours de gonflage, fer et acide | confirmé | [RAF Museum](https://collections.rafmuseum.org.uk/collection/object/object-189622/), [Hérodote](https://www.herodote.net/21_novembre_1783-evenement-17831121.php) |
+| Le nom du Champ-de-Mars : celui de Rome, terrain d’exercice devant l’École militaire | confirmé ; les dates changent selon les sources, le jeu n’en donne pas | [Ville de Paris](https://www.paris.fr/equipements/parc-du-champ-de-mars-1807), [Napoleon.org](https://www.napoleon.org/magazine/lieux/ecole-militaire-et-champ-de-mars-paris/) |
+| Le palais de Chaillot : 1937, à la place du palais du Trocadéro ; musée de l’Homme, musée de la Marine, Cité de l’architecture | confirmé | [Ville de Paris](https://www.paris.fr/pages/le-palais-de-chaillot-s-etend-sur-55-000-metres-carres-25622) |
+| Le pont d’Iéna : 155 m | déjà vérifié plus haut | plus haut |
+| Foucault, 1851, 67 m, au Panthéon | déjà dans la carte de Paris | plus haut |
+
+- **Choisi par nous, jamais dit comme un fait** : le sol de la rive gauche est plat, à 33,6 m (les hauteurs libres voient les arbres et les toits, et se trompent de plusieurs mètres ; le service officiel est fermé d’ici) ; les hauteurs d’immeuble que personne n’a écrites ; les kiosques du jardin, 3 à 4 m ; les façades ; le nombre de poutres de la tour (1 776 ici, environ 18 000 pièces en vrai).
+- **De mémoire** : Mars, le mois et la planète portent le nom du même dieu ; l’entreprise d’Eiffel faisait surtout des ponts et des charpentes.
+
+## Le fil sur la Terre : quinze lieux de plus (GR48, 2 janvier 2027)
+Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instruments à cordes (`jeu-instruments/cordes.html`) : aucun fait nouveau, les sources sont celles de ces jeux, plus haut, et l’adresse est écrite à côté de chaque phrase dans `joueurs/lieux-vrais.js`. La place sur la Terre est de mémoire, puis vérifiée par `jeu-zoom/verifier.js` (le bon pays). Pour la kora et le morin khuur, qui se jouent dans tout un pays, le point est la capitale.
 
 **Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) what each passer-by would pay, the portraits (20 minutes each, paper at half a curio) and the cake (its recipe, half a curio a thing, 2 curios a slice) are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
