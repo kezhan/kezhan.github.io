@@ -185,3 +185,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | The open city truly interesting: stories given by passers-by, rain, a softer driving camera, then something new every day (1 January) | Done in `jeu-ville`: stories and phone (`histoires.js`, `missions.js`, `telephone.js`), rain and rainbow (`pluie.js`), driving camera, one surprise a day (`surprises.js`). What is left: [GR40](FAIT.md), [GR45](FAIT.md) |
 | Look every five minutes, and work through the whole list of tickets: there is so much (2 January 2027) | the coordinating session: seven sub-sessions at once at most, one ticket after another; restaurant (GR51), a home (GR50), Chinese (GR68) and the last French pages (B15, B16) start first |
+| At the restaurant, learn to use a knife and fork (nursery school, sometimes primary), and tell anecdotes about restaurants (2 January 2027) | [GR76](GR76.md) |
+| Merge finished work into `pre-prod` as soon as possible, without asking each time (2 January 2027) | the coordinating session: standing instruction; `master` still only twice a day at most, as the rules say |
