@@ -16,11 +16,11 @@ const MARGE = [.3, .2, .13, .09], arrondi = d => d < 100 ? round(d) : d < 1000 ?
 export function fil(o) {
   const { S, D, LIEUX, MAISONS, el, puce, rang, montrer, dire, lien, aller, demander, nombre, tr, ecart, Son } = o, $ = i => document.getElementById(i);
   const lieu = id => MAISONS[id] ? LIEUX.find(p => p.id === id) || { id, ...MAISONS[id] } : LIEUX.find(p => p.id === id);
-  let de = null, but = null, bout = null, phase = '', essais = 0, aide = false, tenu = null, part = 0, t0 = 0, indice = '', voyage = { l: [], km: 0 }, retour = null, derniere = 0, pays = '', ecrit = null, juste = false;
+  let de = null, but = null, bout = null, phase = '', essais = 0, aide = false, tenu = null, part = 0, t0 = 0, indice = '', voyage = { l: [], km: 0 }, retour = null, derniere = 0, pays = '', ecrit = null, juste = false, maison = null;
   // every sentence is finished in French, figures included: the language module translates it whole, on the page and aloud
   // how much the thread bends on a flat map, as a part of its length there
   const plie = () => { const m = sur(de, but, .5), x = lo => ecart(m.lon, lo), p = [x(de.lon), de.lat], q = [x(but.lon), but.lat], l = hypot(q[0] - p[0], q[1] - p[1]) || 1; return abs((q[0] - p[0]) * (p[1] - m.lat) - p[0] * (q[1] - p[1])) / l / l; };
-  const garde = () => o.garder(o.SES, 'zoom-fil', { de: de.id, but: but.id, phase, juste, voyage }), loin = () => km(de, but), marge = () => max(loin() * MARGE[S.niveau], 28 * D.mpp() / 1000);
+  const garde = () => o.garder(o.SES, 'zoom-fil', { de: de.id, but: but.id, phase, juste, maison: maison.id, voyage }), loin = () => km(de, but), marge = () => max(loin() * MARGE[S.niveau], 28 * D.mpp() / 1000);
   // the next place: never the same spot, never twice in a journey ; near, then far, then near
   function choisir() {
     const vus = new Set([de.id, ...voyage.l]), base = LIEUX.filter(p => !vus.has(p.id) && km(de, p) > 60 && (S.niveau > 0 || !p.sorte)), l = base.length ? base : LIEUX.filter(p => km(de, p) > 60); if (!voyage.l.length && de.id === 'paris' && !vus.has('luxembourg')) return lieu('luxembourg'); if (!voyage.l.length && de.id === 'luxembourg') return lieu('paris');
@@ -29,8 +29,8 @@ export function fil(o) {
   // from how high one looks: a whole Europe for a neighbour, the whole ball for the rest
   const hauteur = d => d < 2600 ? max(6.02, min(6.62, log10(d * 1000 * 3.4))) : 7.21;
   function ouvrir(id, r) {
-    retour = r; S.dessus = dessus; const m = o.lire(o.SES, 'zoom-fil'); if (m && m.voyage && Array.isArray(m.voyage.l) && lieu(m.de)) { voyage = { l: m.voyage.l.filter(lieu), km: +m.voyage.km || 0 }; de = lieu(m.de); } if (!de) de = lieu(o.depuis) || lieu(S.de);
-    if (id && id !== true && lieu(id)) { de = lieu(S.de); if (km(de, lieu(id)) < 1) de = lieu(S.de === 'paris' ? 'luxembourg' : 'paris'); return lancer(lieu(id)); }
+    retour = r; S.dessus = dessus; const m = o.lire(o.SES, 'zoom-fil'); if (m && m.voyage && Array.isArray(m.voyage.l) && lieu(m.de)) { voyage = { l: m.voyage.l.filter(lieu), km: +m.voyage.km || 0 }; de = lieu(m.de); } maison = lieu(m && !o.depuis && m.maison) || lieu(o.depuis) || lieu(S.de); S.chez = maison.pays; if (!de) de = maison;
+    if (id && id !== true && lieu(id)) { de = maison; if (km(de, lieu(id)) < 1) de = lieu(de.id === 'paris' ? 'luxembourg' : 'paris'); return lancer(lieu(id)); }
     if (id === true && m && m.phase === 'vu' && lieu(m.but)) { but = lieu(m.but); part = 1; phase = 'vu'; juste = !!m.juste; S.tus = [de.nom, but.nom, but.pays]; bout = but; return carteVu(); }      // back from the game: the thread is still there
     lancer(choisir());
   }
@@ -60,7 +60,7 @@ export function fil(o) {
     const d = loin(), n = nombre(arrondi(d)) + ' km', c = rose(cap(de, but)), t1 = juste ? 'C’est bien là !' : 'C’était ici.', t2 = avion(d), t3 = S.niveau ? but.phrase : but.court, tour = voyage.km >= TOUR, v = el('div', 'tour'), j = el('i');
     j.style.width = min(100, voyage.km / TOUR * 100) + '%'; v.append(j); const total = (tour ? 'Tes fils mis bout à bout : {n} km. Ils feraient le tour de la Terre !' : 'Tes fils mis bout à bout : {n} km. Le tour de la Terre : 40 000 km.').replace('{n}', nombre(arrondi(voyage.km))), q = el('div', 'plat');
     const plat = d > 4000 && plie() > .09 && S.niveau > 0 ? puce('plat', 'Sur une carte plate', e => { aplatir(q); e.currentTarget.remove(); }) : null;
-    montrer(but.nom, el('p', juste ? 'oui' : 'mot', t1), el('p', 'mesure', n + ', ' + c), el('p', '', t2), lien(but.url, but.jeu === 'jeu-ville' ? 'Se promener dans la ville' : 'On y va !', true), q, rang(puce('suite', 'Repartir d’ici', () => { de = but; lancer(choisir()); }, 'or'), plat, km(de, lieu(S.de)) < 1 ? null : puce('ville', 'Repartir de {x}'.replace('{x}', MAISONS[S.de].nom), () => { de = lieu(S.de); lancer(choisir()); }, 'court')), el('p', '', t3), voyage.l.length > 1 ? el('small', '', total) : null, voyage.l.length > 1 ? v : null);
+    montrer(but.nom, el('p', juste ? 'oui' : 'mot', t1), el('p', 'mesure', n + ', ' + c), el('p', '', t2), lien(but.url + (but.jeu === 'jeu-ville' && /ville=/.test(but.url) ? '&venu=' + de.id : ''), but.jeu === 'jeu-ville' ? 'Se promener dans la ville' : 'On y va !', true), q, rang(puce('suite', 'Repartir d’ici', () => { de = but; lancer(choisir()); }, 'or'), plat, km(de, maison) < 1 ? null : puce('ville', 'Repartir de {x}'.replace('{x}', maison.nom), () => { de = maison; lancer(choisir()); }, 'court')), el('p', '', t3), voyage.l.length > 1 ? el('small', '', total) : null, voyage.l.length > 1 ? v : null);
     if (parle) dire([t1, n + ', ' + c + '.', t2, t3].join(' ')); else demander();
   }
   // the same thread on a flat map: it looks bent
@@ -80,7 +80,7 @@ export function fil(o) {
   function dessus(g) {
     if (!de || !but) return; const t = performance.now(), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (phase === 'vu') {
-      if (part < 1) { part = calme ? 1 : min(1, (t - t0) / 1900); demander(); } const e = part * part * (3 - 2 * part); voyage.l.length > 1 && voyage.l.slice(0, -1).forEach((id, i) => { const a = lieu(i ? voyage.l[i - 1] : S.de), b = lieu(id); if (a && b && km(a, b) > 1) ligne(g, a, b, 1, '#f6c85f', 2); }); if (bout && km(bout, but) > 1) ligne(g, de, bout, 1, '#fff8ec', 2.4, [2, 9]); ligne(g, de, but, e, '#e2543b', 5); clou(g, de, '#fff8ec', 7); if (part >= 1) { clou(g, but, '#f6c85f', 9); etiquette(g, but, tr(but.lieu || but.nom)); etiquette(g, de, tr(de.lieu || de.nom), true); } return;
+      if (part < 1) { part = calme ? 1 : min(1, (t - t0) / 1900); demander(); } const e = part * part * (3 - 2 * part); voyage.l.length > 1 && voyage.l.slice(0, -1).forEach((id, i) => { const a = (i ? lieu(voyage.l[i - 1]) : maison), b = lieu(id); if (a && b && km(a, b) > 1) ligne(g, a, b, 1, '#f6c85f', 2); }); if (bout && km(bout, but) > 1) ligne(g, de, bout, 1, '#fff8ec', 2.4, [2, 9]); ligne(g, de, but, e, '#e2543b', 5); clou(g, de, '#fff8ec', 7); if (part >= 1) { clou(g, but, '#f6c85f', 9); etiquette(g, but, tr(but.lieu || but.nom)); etiquette(g, de, tr(de.lieu || de.nom), true); } return;
     }
     if (aide) { const [x, y, z] = D.ecran(but.lat, but.lon); if (z > .02) { const a = calme ? .6 : (t / 1100) % 1; [a, (a + .5) % 1].forEach(q => { g.beginPath(); g.arc(x, y, 8 + 26 * q, 0, 7); g.strokeStyle = 'rgba(255,216,80,' + (1 - q) + ')'; g.lineWidth = 5; g.stroke(); }); g.beginPath(); g.arc(x, y, 7, 0, 7); g.fillStyle = '#ffd850'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#1d2340'; g.stroke(); if (!calme && !document.hidden) setTimeout(demander, 40); } }
     const [x, y, hx, hy, v] = poignee(); if (bout) ligne(g, de, bout, 1, '#e2543b', 5); else { const [a, b] = D.ecran(de.lat, de.lon); [['#5c1710', 7.6], ['#e2543b', 5]].forEach(([c, l]) => { g.strokeStyle = c; g.lineWidth = l; g.lineCap = 'round'; g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo(a + 18, b + 2, x, y); g.stroke(); }); }
@@ -108,7 +108,7 @@ export function fil(o) {
     touche(k) { if (phase !== 'tirer') return false; if (k === 'Enter') { verifier(); return true; } const d = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k]; if (!d) return false; const p = 14 * 180 / PI / D.rayon(), b = bout || de; derniere = 0; const la = max(-85, min(85, b.lat + d[0] * p)), lo = ecart(0, b.lon + d[1] * p / max(.2, cos(b.lat * RD))); bout = { lat: la, lon: lo }; const e = D.ecran(la, lo), Z = S.zone; if (e[2] < .35 || e[0] < Z[0] + 30 || e[0] > Z[0] + Z[2] - 30 || e[1] < Z[1] + 30 || e[1] > Z[1] + Z[3] - 60) { S.lat = la; S.lon = lo; } consigne(); demander(); return true; },
     niveau() { if (phase === 'tirer') { S.sansNoms = S.niveau > 1; aide = aide || S.niveau < 1; consigne(); } else carteVu(); demander(); },
     redire() { phase === 'tirer' ? consigne(true) : carteVu(true); },
-    quitter(ailleurs) { S.dessus = S.tus = null; S.sansNoms = false; S.touche = ''; tenu = null; phase = ''; try { o.SES.removeItem('zoom-fil'); } catch (e) { /* nothing */ } voyage = { l: [], km: 0 }; de = null; if (retour && !ailleurs) retour(); demander(); },
+    quitter(ailleurs) { S.dessus = S.tus = S.chez = null; S.sansNoms = false; S.touche = ''; tenu = null; phase = ''; try { o.SES.removeItem('zoom-fil'); } catch (e) { /* nothing */ } voyage = { l: [], km: 0 }; de = null; if (retour && !ailleurs) retour(); demander(); },
     get tenu() { return !!tenu; }, get etat() { return { phase, de: de && de.id, but: but && but.id, bout, essais, aide, part, juste, voyage, km: but && de ? loin() : 0, plie: but && de ? plie() : 0, poignee: phase === 'tirer' ? poignee() : null }; }
   };
   return API;

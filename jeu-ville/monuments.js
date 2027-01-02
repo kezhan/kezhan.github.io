@@ -1,7 +1,7 @@
-/* The monuments of the large map: [drawing, latitude, longitude, name, year, what to know, the 3D place to visit when there is one]. LOIN: further away than the map. */
+/* The monuments of the large map: [drawing, latitude, longitude, name, year, what to know, the 3D place to visit when there is one: the folder of a game, or the name of another district (villes/liste.js)]. LOIN: further away than the map. */
 export const MONUMENTS = {
   paris: [
-    ['tour', 48.85837, 2.29448, 'La tour Eiffel', 1889, '330 mètres de fer, bâtis pour une fête qui devait durer vingt ans. La radio l’a sauvée : une très bonne antenne ! En été, elle grandit de quelques centimètres, car le fer chaud s’allonge.', 'jeu-3d-tour'],
+    ['tour', 48.85837, 2.29448, 'La tour Eiffel', 1889, '330 mètres de fer, bâtis pour une fête qui devait durer vingt ans. La radio l’a sauvée : une très bonne antenne ! En été, elle grandit de quelques centimètres, car le fer chaud s’allonge.', 'eiffel'],
     ['eglise', 48.85296, 2.3499, 'Notre-Dame de Paris', 1163, 'Presque deux siècles de travaux : ceux qui ont posé la première pierre n’ont jamais vu la fin. Après l’incendie de 2019, elle a rouvert en décembre 2024.', 'jeu-3d-notredame'],
     ['arche', 48.89265, 2.236, 'La Grande Arche, à La Défense', 1989, 'Un cube presque parfait, vide au milieu. On dit que Notre-Dame, sans sa flèche, tiendrait dessous. Trace une ligne : la Grande Arche, l’Arc de Triomphe, la Concorde et le Louvre sont presque alignés !', 'jeu-3d-tour/?lieu=defense'],
     ['arc', 48.87379, 2.29504, 'L’Arc de Triomphe', 1836, 'Douze avenues partent de la place : vue du ciel, c’est une étoile. Zoome pour les compter !', ''],

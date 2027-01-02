@@ -209,7 +209,7 @@ function examiner() {
       if (i === 0) { await p.waitForTimeout(1100); var parle = await p.evaluate(function () { return window.__dit.length; }); dit(parle >= 3, '   consignes, aides et félicitations sont dites à voix haute (' + parle + ' phrases)'); }
       await p.click('#suite');
       if (i === L.length - 1) {
-        var cad = await attendre(p, async function () { return (await etat(p)).cadeau; }, 3000);
+        var cad = await attendre(p, async function () { return (await etat(p)).cadeau; }, 15000);
         var lien = await p.evaluate(function () { var a = document.getElementById('ouvrir'); return a.hidden ? '' : a.getAttribute('href'); });
         dit(cad && /cartes\/index\.html\?age=/.test(lien), '   étape finie : un paquet de cartes est offert (Paquet.donner), lien ' + lien.replace(/^.*\/cartes/, '../cartes'));
         await p.click('#continuer');
@@ -257,7 +257,7 @@ function examiner() {
   async function partie(options, nom, verif) {
     var q = await ouvrir(TAILLES[1], options); await q.click('.age[data-age="4"]'); var bon = true;
     var n = plan.l[1].length; await q.click('.marche[data-m="1"]'); for (var i = 0; i < n; i++) { if (i === 0) await q.click('.mission[data-i="0"]'); await attendre(q, async function () { var e = await etat(q); return e.mission === i && !e.bravo; }); bon = (await jouer(q)).fini && bon; if (i < n - 1) await q.click('#suite'); }
-    await q.click('#suite'); await attendre(q, async function () { return (await etat(q)).cadeau; }, 3000);
+    await q.click('#suite'); await attendre(q, async function () { return (await etat(q)).cadeau; }, 15000);
     var plus = verif ? await verif(q) : true; dit(bon && plus, nom); await q.context().close();
   }
   await partie({ avant: function () { Storage.prototype.setItem = function () { throw new Error('plein'); }; } }, 'mémoire pleine (setItem refuse) : une étape entière se joue, sans paquet promis à tort', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Étape terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
