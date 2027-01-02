@@ -8,7 +8,7 @@ const X = Exos.X, vu = new Map(), entites = t => t.replace(/&nbsp;/g, ' ').repla
 // le même découpage que l'écran : ce qui est écrit d'un seul tenant, sans ses balises de dessin
 function noter(t, ou) { t = entites(String(t)).replace(/[\s\u00a0\u202f\u2009]+/g, ' ').replace(/[\u2060\u200b\u00ad]/g, '').replace(/'/g, '’').trim(); if (!/[A-Za-zà-ÿÀ-Ý]{2}/.test(t)) return; const m = t.replace(/\d+(?: \d{3})*(?:,\d+)?/g, '#').replace(/#(?:(, | et | puis |, puis | \+ )#)+/g, '#$1#'); if (!vu.has(m)) vu.set(m, [new Set(), new Set(), new Set()]); const v = vu.get(m); v[0].add(ou); if (v[1].size < 40) v[1].add(t); }
 function html(h, ou) { h = String(h).replace(/<(style|title)[\s\S]*?<\/\1>/g, ''); for (const m of h.matchAll(/aria-label="([^"]*)"/g)) noter(m[1], ou + ':nom'); h.replace(/<\/?(b|i|em|strong|span|small|sub|sup|tspan|u)\b[^>]*>/g, '').split(/<[^>]*>/).forEach(t => noter(t, ou + ':dessin')); }
-const IGNORE = /^(type|classe|sh|sorte|cle|c|bon)$/;
+const IGNORE = /^(type|classe|sh|sorte|cle|c|bon|veut)$/;
 function voir(o, ou, cle) { if (o == null || typeof o === 'function') return; if (typeof o === 'string') { if (/<\/?[a-z][^>]*>/i.test(o)) html(o, ou); else if (!IGNORE.test(cle)) noter(o, ou + ':' + cle); return; } if (Array.isArray(o)) o.forEach(x => voir(x, ou, cle)); else if (typeof o === 'object') Object.keys(o).forEach(k => voir(o[k], ou, k)); }
 Programmes.filter(p => PAGES.includes(p.id)).forEach(p => p.parties.forEach(pa => pa.lignes.forEach(l => { for (let k = 0; k < 5; k++) for (let i = 0; i < N; i++) voir(X[l[3]](k), l[3], ''); })));
 if (!LG) { for (const [m, v] of vu) console.log([...v[0]].join(' ') + '\t' + [...v[1]][0]); console.error(vu.size + ' modèles.'); return; }
