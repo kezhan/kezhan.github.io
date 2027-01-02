@@ -68,6 +68,7 @@ Langues.textes('en', 'avant-ville', {
   "Pas encore pareil. Regarde où est la petite aiguille sur le tableau.": "Not the same yet. Look where the little hand is on the board.",
   "Ta pendule dit {h}. Le tableau dit {h2}.": "Your clock says {h}. The board says {h2}.",
   "Départ": "Departure",
+  "{h}": "{h}",      // an hour alone, on the board of the station
   // a key, a wheel
   "Le musicien accorde sa guitare. Touche les deux cordes pour les écouter. Puis tourne la clé avec ton doigt, jusqu’à ce que ta corde bleue chante comme la corde dorée.": "The musician is tuning a guitar. Touch both strings to hear them. Then turn the peg with your finger, until your blue string sings like the golden one.",
   "Les deux cordes chantent la même note : la guitare est accordée !": "Both strings sing the same note: the guitar is in tune!",
@@ -92,7 +93,7 @@ Langues.textes('en', 'avant-ville', {
   "En haut, la lettre est en majuscule. Touche la même lettre, en minuscule.": "At the top, the letter is a capital. Touch the same letter, as a small letter.",
   "En haut, la lettre est en majuscule. Touche sa minuscule : attention, plusieurs se ressemblent !": "At the top, the letter is a capital. Touch its small letter: careful, several look alike!",
   "C’est la même ! Et avec ton doigt, tu sais la tracer ?": "That’s the same one! And with your finger, can you draw it?",
-  "« {=x} » et « {=y} » : la même lettre, grande et petite. Et avec ton doigt, tu sais les tracer ?": "“{=x}” and “{=y}”: the same letter, big and small. And with your finger, can you draw them?",
+  "« {=x} » et « {=y} » : la même lettre, grande et petite. Et avec ton doigt, tu sais les tracer ?": "“{x}” and “{y}”: the same letter, big and small. And with your finger, can you draw them?",
   "Touche le panneau qui est le même que le modèle, en haut.": "Touch the sign that is the same as the model, at the top.",
   "Sur le chemin, les panneaux parlent sans un mot. Touche {x}.": "Along the way, road signs speak without a word. Touch {x}.",
   "un panneau en triangle": "a triangle sign", "un panneau rond et bordé de rouge": "a round sign with a red edge", "un panneau rond et bleu": "a round blue sign", "un panneau carré et bleu": "a square blue sign",
@@ -103,9 +104,9 @@ Langues.textes('en', 'avant-ville', {
   "Celui-ci est un triangle bordé de rouge : il annonce un danger.": "This one is a triangle with a red edge: it warns of danger.", "Celui-ci est rond et bordé de rouge : il interdit.": "This one is round with a red edge: it forbids.",
   "Celui-ci est rond et bleu : il oblige.": "This one is round and blue: it gives an order.", "Celui-ci est carré et bleu : il informe.": "This one is square and blue: it gives information.",
   "Ce n’est pas le même dessin. Regarde bien le modèle, en haut.": "That is not the same drawing. Look closely at the model, at the top.",
-  "Ici, c’est « {=x} ». On cherche « {=y} », la minuscule de « {=z} ».": "This is “{=x}”. We want “{=y}”, the small letter of “{=z}”.",
+  "Ici, c’est « {=x} ». On cherche « {=y} », la minuscule de « {=z} ».": "This is “{x}”. We want “{y}”, the small letter of “{z}”.",
   "Ici, c’est le {n}. On cherche le {n2}.": "This is number {n}. We want number {n2}.",
   "{n} dizaines et {n2} unités": "{n} tens and {n2} ones",
-  "« {=x} » veut dire {n} en {y}.": "“{=x}” means {n} in {y}.",
+  "« {=x} » veut dire {n} en {y}.": "“{x}” means {n} in {y}.",
   "allemand": "German", "luxembourgeois": "Luxembourgish", "espagnol": "Spanish", "chinois": "Chinese", "anglais": "English", "français": "French"
-}, { sources: ['jeu-ville/avant.js', 'jeu-ville/avant-lieux.js'], pages: [], avec: ['jeu-ville'], pareil: ['1 L', 'Marchand', 'Martin', 'Masson', 'Mercier', 'Meunier', 'Michel', 'Morel', 'Moulin', 'Dubois', 'Dufour', 'Dumas', 'Dupont', 'Dupuis', 'Durand', 'Duval', 'Barbier', 'Baron', 'Benoit', 'Bernard', 'Berger', 'Blanc', 'Bonnet'] });
+}, { sources: ['jeu-ville/avant.js', 'jeu-ville/avant-lieux.js'], pages: [], avec: ['jeu-ville'], /* the numbers a city says in its own language (avant-lieux.js) */ garde: ["eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "siebenundvierzig", "vierundsiebzig", "achtunddreißig", "dreiundachtzig", "neunundzwanzig", "zweiundneunzig", "sechsundfünfzig", "fünfundsechzig", "neunundsechzig", "sechsundneunzig", "siebenunddreißig", "dreiundsiebzig", "eent", "zwee", "dräi", "véier", "fënnef", "siwen", "aacht", "néng", "zéng", "eelef", "zwielef", "siwenavéierzeg", "véierasiwwenzeg", "aachtandrësseg", "dräianachtzeg", "nénganzwanzeg", "zweeannonzeg", "sechsafofzeg", "fënnefasechzeg", "néngasechzeg", "sechsannonzeg", "siwenandrësseg", "dräiasiwwenzeg", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "四十七", "七十四", "三十八", "八十三", "二十九", "九十二", "五十六", "六十五", "六十九", "九十六", "三十七", "七十三", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "forty-seven", "seventy-four", "thirty-eight", "eighty-three", "twenty-nine", "ninety-two", "fifty-six", "sixty-five", "sixty-nine", "ninety-six", "thirty-seven", "seventy-three", "un", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix", "onze", "douze"], pareil: ['1 L', 'Marchand', 'Martin', 'Masson', 'Mercier', 'Meunier', 'Michel', 'Morel', 'Moulin', 'Dubois', 'Dufour', 'Dumas', 'Dupont', 'Dupuis', 'Durand', 'Duval', 'Barbier', 'Baron', 'Benoit', 'Bernard', 'Berger', 'Blanc', 'Bonnet'] });

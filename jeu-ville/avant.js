@@ -205,7 +205,7 @@ export const GESTES = {
     dessin(g, e, t) {
       const D = DECOR[e.decor]; fond(g, D[0], D[1], D[2]);
       if (e.modele) { bt(g, 252, 8, 96, 92, '#fffdf6', 14, true); marque(g, e.modele, 300, 54, e.genre === 'panneau' ? 34 : 30, e); }
-      else { const txt = t(e.x || e.dit); g.font = '800 30px "Baloo 2", system-ui, sans-serif'; const w = min(560, max(150, g.measureText(txt).width + 70)); bt(g, 300 - w / 2, 14, w, 72, '#fffdf6', 24, true); forme(g, [[300 - 16, 85], [300 + 16, 85], [300, 106]], '#fffdf6'); tr(g, [[300 - 16, 86], [300, 106], [300 + 16, 86]], ENCRE, 3); mot(g, txt, 300, 51, g.measureText(txt).width > 480 ? 24 : 30); }
+      else { const txt = e.voix !== undefined ? e.dit : t(e.x || e.dit);      /* a word of the city stays as it is */ g.font = '800 30px "Baloo 2", system-ui, sans-serif'; const w = min(560, max(150, g.measureText(txt).width + 70)); bt(g, 300 - w / 2, 14, w, 72, '#fffdf6', 24, true); forme(g, [[300 - 16, 85], [300 + 16, 85], [300, 106]], '#fffdf6'); tr(g, [[300 - 16, 86], [300, 106], [300 + 16, 86]], ENCRE, 3); mot(g, txt, 300, 51, g.measureText(txt).width > 480 ? 24 : 30); }
       e.it.forEach(q => { g.save(); g.translate(q.x + (q.non ? sin(q.non * 50) * 7 : 0), q.y); g.scale(q.s, q.s); PORTEUR[e.decor](g, q, 0, 0, e); if (q.tape) coche(g, 38, -84, 1.1); g.restore(); });
     } },
   // ----- pour, and stop in time: water for the plant that is thirsty, milk up to the right line
