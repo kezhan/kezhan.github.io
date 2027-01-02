@@ -15,3 +15,6 @@
 #carte:has(#choix.compare), #carte:has(.planLogis:not(.petit)) { width: min(720px, calc(100% - 24px)); }
 @media (max-width: 520px) { #choix.compare table { font-size: 13px; } #choix.compare th button { font-size: 12px; } }
 #choix.logis button.chez, #choix.compare th button.chez { background: #ffe066; }
+
+/* seen from above, nothing lies over the room: the round buttons wait until it is tidy */
+body:has(#carte:not([hidden]) #choix.ranger) :is(#musique, #vue, #saut, #manche) { visibility: hidden; }
