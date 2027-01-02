@@ -1,7 +1,7 @@
 /* Le campus Kinneksbond en 3D : on y marche (campus3d.js), avec ce qui bouge (objets-kinneksbond.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=12';
-import { campus, SOLEIL } from './campus3d.js?v=2';
-import * as O from './objets-kinneksbond.js?v=2';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=13';
+import { campus, SOLEIL } from './campus3d.js?v=3';
+import * as O from './objets-kinneksbond.js?v=3';
 export { V };
 const { max, min, hypot, sin, cos, PI } = Math, S = window.Secrets, SCENE = V(-40, -46, 250);
 export const LIEUX = { balancoire: [2.2, 119.6], glisse: [12.4, 101.6], bascule: [6.6, 146.4], filet: [-10, 54], echiquier: [-141.2, -45.4], toits: [-97, 119.6], plan: [-79.6, 149], spectacle: [-79, 238] };

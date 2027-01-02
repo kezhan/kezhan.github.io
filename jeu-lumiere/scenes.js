@@ -933,5 +933,6 @@
     };
   };
 
-  S.outils = { objetCouleur: objetCouleur, chouette: chouette, lanterne: lanterne, panneauMatiere: panneauMatiere, couleurNm: couleurNm, disqueLune: disqueLune };
+  S.outils = { objetCouleur: objetCouleur, chouette: chouette, lanterne: lanterne, panneauMatiere: panneauMatiere, couleurNm: couleurNm, disqueLune: disqueLune,
+    table: table, rrect: rrect, disque: disque, ovale: ovale, halo: halo, texte: texte, chemin: chemin, rayon: rayon, torche: torche, plumeEtLanterne: plumeEtLanterne, fond: fond, fleche: fleche, etoile: etoile };      // gestes.js s'en sert aussi
 })();

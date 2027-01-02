@@ -1,10 +1,10 @@
-// Les âges d'essai pour outils-jeux/ages.js : la série ouverte, l'escalier ; à 9 ans, deux enquêtes avec une erreur voulue ; à 12 ans, les huit.
+// Les âges d'essai pour outils-jeux/ages.js : l'étape proposée, on descend à l'étoile, on monte à 5 ; dès 9 ans, une enquête de l'étape 4 (avec une erreur voulue) et une de l'étape 5.
 'use strict';
 var avis = function (J) { return J.eval(function () { return (Joueurs.crans(Joueurs.actif().id).g['jeu-foret'] || [0, 0])[1]; }); };
-var vu = function (J) { return J.eval(function () { return { serie: document.body.getAttribute('data-serie'), facile: !document.querySelector('#plusFacile').hidden, difficile: !document.querySelector('#plusDifficile').hidden }; }); };
+var vu = function (J) { return J.eval(function () { return { m: +document.querySelector('.marche.ici').getAttribute('data-e'), n: document.querySelectorAll('.marche').length, enquetes: document.querySelectorAll('.enquete').length, c: Joueurs.difficulte() }; }); };
 var etat = function (J) { return J.eval(function () { return __foret.etat(); }); };
 module.exports = {
-  pret: function () { return !!window.Grands && !!window.__foret && !!Foret.ENQUETES[9] && !!document.documentElement.getAttribute('data-palier'); },
+  pret: function () { return !!window.Grands && !!window.__foret && !!Foret.ETAPES && !!document.documentElement.getAttribute('data-palier'); },
   jouerGrand: async function (J, nom, faute) {
     var k = 0, e;
     for (;;) {
@@ -25,19 +25,18 @@ module.exports = {
     return k;
   },
   partie: async function (J, age) {
-    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? '4' : age < 9 ? '7' : '9', clic = function (s) { return J.page.click(s, { force: true }); };
+    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), clic = function (s) { return J.page.click(s, { force: true }); };
     await J.pause(500); await J.controle('accueil'); await clic('.age[data-age="' + porte + '"]'); await J.pause(900); await J.controle('carte');
-    var c = await vu(J); J.verifie(c.serie === voulu && c.facile === (voulu !== '4') && c.difficile === (voulu === '4'), 'série ' + c.serie + ' (attendue ' + voulu + ') : plus facile ' + c.facile + ', plus difficile ' + c.difficile); J.note('série ' + c.serie);
-    if (voulu !== '9') return;
-    await clic('#plusFacile'); await J.pause(500); c = await vu(J); J.verifie(c.serie === '7' && c.facile && c.difficile, 'on redescend'); await clic('#plusDifficile'); await J.pause(700); J.verifie((await vu(J)).serie === '9', 'on remonte');
-    var n = age > 9 ? 8 : 2, avant = await avis(J), l = await J.eval(function () { return Foret.ENQUETES[9].map(function (q) { return { id: q.id, saison: q.saison }; }); });
-    await clic('.enquete.prochaine');
-    for (var i = 0; i < n; i++) {
-      await J.attendre(function (id) { var s = __foret.etat(); return s.q === id && !s.fin; }, l[i].id, 'l’enquête ' + l[i].id); await this.jouerGrand(J, l[i].id, age === 9 || i % 3 === 2);
-      await J.pause(1500); if (i % 3 === 0) await J.controle(l[i].id + ' page');
-      var finie = i === 7 || l[i + 1].saison !== l[i].saison; await clic('#fin-suite'); if (finie) { await J.attendre(function () { return !!document.querySelector('.finale'); }, null, 'la fin de saison'); await J.pause(700); await J.controle('fin ' + l[i].saison); J.verifie(await J.page.locator('#lien-paquet').count() === 1, 'pas de paquet pour ' + l[i].saison); await clic('#fin-suite'); }
+    var v = await vu(J), voulu = v.c < 6 ? 0 : v.c < 7 ? 1 : v.c < 8 ? 2 : v.c < 9 ? 3 : v.c < 10.5 ? 4 : 5;
+    J.verifie(v.m === voulu && v.n === 6 && v.enquetes >= 5, 'étape ' + v.m + ' au lieu de ' + voulu + ', ' + v.enquetes + ' enquêtes'); J.note('étape ' + (v.m || '★') + ' (niveau ' + v.c + ')');
+    await clic('.marche[data-e="0"]'); await J.pause(700); J.verifie((await vu(J)).m === 0, 'on descend à l’étoile'); await J.controle('étape étoile');
+    await clic('.marche[data-e="5"]'); await J.pause(700); J.verifie((await vu(J)).m === 5, 'on monte à l’étape 5'); await J.controle('étape 5');
+    if (age < 9) return;
+    // deux enquêtes, la première avec une erreur voulue : une par étape difficile
+    for (var k = 0; k < 2; k++) {
+      var e = 4 + k, id = ['cle-arbres', 'reseau-printemps'][k], avant = await avis(J); await clic('.marche[data-e="' + e + '"]'); await J.pause(700); await clic('.enquete[data-id="' + id + '"]');
+      await J.attendre(function (id) { var s = __foret.etat(); return s.q === id && !s.fin; }, id, 'l’enquête ' + id); await this.jouerGrand(J, id, !k); await J.pause(1500); await J.controle(id + ' page');
+      var d = await avis(J) - avant; J.verifie(d === 1, d + ' avis au moteur pour ' + id); await clic('#fin-carte'); await J.pause(700);
     }
-    var v = await avis(J) - avant; J.verifie(v === n, v + ' avis au moteur pour ' + n + ' enquêtes'); J.note(n + ' enquêtes');
-    if (n === 8) { await J.pause(700); await J.controle('carte finie'); await clic('#btn-carnet'); await J.pause(700); await J.controle('carnet'); }
   }
 };

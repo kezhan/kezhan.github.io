@@ -9,29 +9,20 @@
   var CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var CLE = 'phare-lumiere';
 
-  /* le niveau suit l'enfant (joueurs/joueurs.js) : un niveau par défi ; sans joueur choisi, chaque porte garde sa série */
-  var SERIES = ['4', '7', '9'], JR = window.Joueurs, ouvertes = {}, fautes = 0;
-  var NIVEAUX = { '4': [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], '7': [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], '9': [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+  /* six étapes, une par année d'école (annees.js) : le niveau de l'enfant (joueurs/joueurs.js) propose la sienne, le plan (joueurs/plan.js) les laisse toutes ouvertes */
+  var SERIES = ['4', '7', '9'], ETAPES = D.ETAPES, marche = 0, JR = window.Joueurs, PLAN = window.PlanDuJeu, fautes = 0;
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
-  function cran() { return joueur() ? JR.difficulte() : 0; }
-  /* Le plan des défis (../joueurs/plan.js) : on voit tout avant d'entrer, dans l'ordre que l'on veut. reste : le premier défi pas encore réussi, ou -1. */
-  var PLAN = window.PlanDuJeu;
-  function reussis(a) { return PLAN ? PLAN.faits('jeu-lumiere', a, memo.fait[a]) : []; }
-  function reste(a) { return PLAN ? PLAN.manque(reussis(a), D[a].length, dAvance(a)) : -1; }
-  function finie(a) { return memo.fait[a] >= D[a].length && reste(a) < 0; }
-  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'] > 0) ? '9' : p; }
-  function dAvance(a) {
-    if (!joueur()) return 0;
-    var porte = a === '4' ? '4' : '7';
-    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
-    return Math.max(0, Math.min(9, (ouvertes[porte] || 0) - (a === '9' ? 10 : 0)));
+  function liste() { return ETAPES[marche].l; }
+  var acquis = null;                         // ce que l'enfant a réussi, par série ; gardé aussi ici, pour jouer même si l'appareil refuse d'enregistrer
+  function lireAcquis() { acquis = {}; SERIES.forEach(function (a) { acquis[a] = PLAN ? PLAN.faits('jeu-lumiere', a, memo.fait[a]) : []; }); }
+  function fait(x) { return acquis[x[0]].indexOf(x[1]) >= 0; }
+  function reussis(m) { var l = []; ETAPES[m].l.forEach(function (x, k) { if (fait(x)) l.push(k); }); return l; }      // les places réussies dans cette étape
+  function reste(m) { return ETAPES[m].l.findIndex(function (x) { return !fait(x); }); }                                // la première qui manque, ou -1
+  function choisirMarche(porte) {            // sans joueur : la porte touchée
+    if (!joueur()) return porte === '4' ? 0 : 2; var c = JR.difficulte();
+    return c < 6 ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5;
   }
-  function ouverts() { return finie(age) ? 9 : Math.max(memo.fait[age], dAvance(age)); }      // le dernier défi que l'on peut choisir
-  function majSeries() {
-    var i = SERIES.indexOf(age);
-    $('#plusFacile').hidden = i < 1;
-    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || memo.fait['9'] > 0 || cran() >= 8.8);
-  }
+  function nomEtape(m) { return m ? 'Étape ' + m : 'Étape étoile'; }
 
   var memo = { muet: false, fait: { '4': 0, '7': 0, '9': 0 } };
   try {
@@ -44,6 +35,7 @@
       });
     }
   } catch (x) { /* navigation privée, ou sauvegarde illisible : on joue sans mémoire */ }
+  lireAcquis();
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
 
   var age = '4', num = 0, etape = 0, defi = null, scene = null, env = { age: '4', actif: false, fini: false };
@@ -227,6 +219,8 @@
     }
     clearTimeout(tGagne); tGagne = 0;
     if (!lache) return;
+    if (st.faux) { fautes++; rates++; son('hum'); aide(st.faux); return; }
+    if (st.progres) { son('pose'); return; }      // ce geste a servi : ce n'est pas un essai raté
     rates++;
     // une aide qui explique arrive toute seule après deux essais, puis de temps en temps ; jamais de punition
     if (rates === 2 || (rates > 2 && rates % 4 === 2)) { fautes++; aide(defi.aides && defi.aides[st.aide], rates > 2); }
@@ -241,22 +235,25 @@
       demande(); return;
     }
     env.fini = true; attente = false;
-    var dernier = num === D[age].length - 1, r = $('#scene').getBoundingClientRect();
+    var dernier = num === liste().length - 1, r = $('#scene').getBoundingClientRect();
     son('bravo');
     eclats(r.left + r.width / 2, r.top + r.height * 0.45, 40, true);
     plusTard(function () { eclats(r.left + r.width * 0.3, r.top + r.height * 0.4, 24, true); eclats(r.left + r.width * 0.7, r.top + r.height * 0.4, 24, true); }, 260);
-    var deja = PLAN ? reussis(age).indexOf(num) >= 0 : num < memo.fait[age]; if (PLAN) PLAN.noter('jeu-lumiere', age, num, memo.fait[age]);
+    var ici = liste()[num], deja = fait(ici);
+    if (PLAN) PLAN.noter('jeu-lumiere', ici[0], ici[1], memo.fait[ici[0]]);
+    if (!deja) acquis[ici[0]].push(ici[1]);
     if (joueur() && !deja) JR.resultat(fautes < 2);      // un défi déjà réussi ne compte pas deux fois
-    if (memo.fait[age] < num + 1) { memo.fait[age] = num + 1; garde(); }
+    for (var suite = memo.fait[ici[0]]; acquis[ici[0]].indexOf(suite) >= 0;) suite++;      // fait : combien de défis réussis à la suite depuis le premier
+    if (suite > memo.fait[ici[0]]) { memo.fait[ici[0]] = suite; garde(); }
     majFil(num); construitChoix();
-    bandeau('bravo', defi.bravo, !dernier ? 'Défi suivant' : reste(age) >= 0 ? 'Voir le plan' : 'Voir le phare');
+    bandeau('bravo', defi.bravo, !dernier ? 'Défi suivant' : reste(marche) >= 0 ? 'Voir le plan' : 'Voir le phare');
     if (age === '4') dire(defi.bravo + ' Touche le bouton pour continuer.');
     demande();
   }
   bd.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !scene) return;
     if (b.id === 'compris') { fermeAide(); return; }
-    if (env.fini) { if (num === D[age].length - 1) { if (reste(age) >= 0) voirPlan(age); else final(); } else charge(num + 1); return; }
+    if (env.fini) { if (num === liste().length - 1) { if (reste(marche) >= 0) voirPlan(marche); else final(); } else charge(num + 1); return; }
     // étape suivante du même défi
     attente = false; etape++; rates = 0; bd.hidden = true; verrouille();
     env.quiz = !!quiz(); if (scene.etape) scene.etape(etape);
@@ -333,29 +330,30 @@
   }
   var fil = $('#fil');
   function construitFil() {
-    var s = '', n = D[age].length;
+    var s = '', n = liste().length;
     for (var k = 0; k < n; k++) s += '<button type="button" class="pas" data-n="' + k + '" aria-label="Défi ' + (k + 1) + '"></button>';
     fil.innerHTML = s;
   }
   function majFil(pop) {
-    var l = PLAN ? reussis(age) : null;
+    var l = reussis(marche);
     $$('.pas', fil).forEach(function (b, k) {
-      b.classList.toggle('on', l ? l.indexOf(k) >= 0 : k < memo.fait[age]); b.classList.toggle('ici', k === num);
+      b.classList.toggle('on', l.indexOf(k) >= 0); b.classList.toggle('ici', k === num);
       if (k === pop) { b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 800); }
     });
   }
   fil.addEventListener('click', function (ev) { var b = ev.target.closest('.pas'); if (b && !b.disabled) charge(+b.getAttribute('data-n')); });
   function charge(n) {
     toutArreter(); grains = []; verrouille();
+    var x = liste()[n]; age = x[0]; document.body.setAttribute('data-age', age);
     num = n; etape = 0; rates = 0; fautes = 0; attente = false; lachePrise();
-    defi = D.tirer(D[age][n]);                // une partie n'est jamais tout à fait la même
+    defi = D.tirer(D[age][x[1]]);                // une partie n'est jamais tout à fait la même
     env = { age: age, actif: false, fini: false, quiz: !!quiz() };
     scene = S[defi.type](defi, env);
-    $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/' + D[age].length;
+    $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/' + liste().length;
     $('#titre').textContent = typo(defi.titre); message(defi.dire);
-    toile.setAttribute('aria-label', defi.titre + '. ' + defi.dire + ' Flèches du clavier pour régler.');
+    toile.setAttribute('aria-label', defi.titre + (/[?!]$/.test(defi.titre) ? ' ' : '. ') + defi.dire + ' Flèches du clavier pour régler.');
     bd.hidden = true;
-    ecran('jeu'); construitChoix(); majFil(-1); majSeries();
+    ecran('jeu'); construitChoix(); majFil(-1);
     taille(); demande();
     if (age === '4') dire(consigneDite());
   }
@@ -365,28 +363,27 @@
     try { c.setTransform(e, 0, 0, e, 0, 0); S[d.type](d, { age: d.serie, actif: false, fini: false, quiz: false }).dessine(c, { x0: 0, y0: 0, x1: L.W, y1: L.H, ech: e, ox: 0, oy: 0, dpr: 1, vite: true }); } catch (x) { /* la carte garde son nom */ }
     return cv;
   }
-  function voirPlan(a) {
-    var l = reussis(a), mot = 'Voici tous les défis. Touche une image : celle qui brille est la prochaine.'; toutArreter(); lachePrise();
-    PLAN.ouvrir({ titre: 'Les défis du phare', phrase: mot, fond: 'linear-gradient(#0b1030,#3b3a7c)', faits: l, suite: reste(a),
-      series: [['4', 'Ombres et reflets'], ['7', 'Miroirs et prisme'], ['9', 'Grand laboratoire']].map(function (s) { return { nom: s[1], ici: s[0] === a, ouvrir: function () { voirPlan(s[0]); } }; }),
-      missions: D[a].map(function (m) { var d = D.tirer(m); d.serie = a; return { nom: typo(d.titre), image: miniature(d) }; }),
-      choisir: function (i) { audio(); commence(a, i); }, retour: accueil });
-    if (a === '4') dire(mot);
+  function voirPlan(m) {
+    var mot = 'Voici tous les défis. Touche une image : celle qui brille est la prochaine.'; toutArreter(); lachePrise();
+    PLAN.ouvrir({ titre: 'Les défis du phare', phrase: mot, fond: 'linear-gradient(#0b1030,#3b3a7c)', faits: reussis(m), suite: reste(m),
+      series: ETAPES.map(function (e, k) { return { nom: k ? String(k) : '★', dit: nomEtape(k), ici: k === m, ouvrir: function () { voirPlan(k); } }; }),
+      missions: ETAPES[m].l.map(function (x) { var d = D.tirer(D[x[0]][x[1]]); d.serie = x[0]; return { nom: typo(d.titre), image: miniature(d) }; }),
+      choisir: function (i) { audio(); commence(m, i); }, retour: accueil });
+    if (m < 2) dire(mot);
   }
-  function commence(a, rang) {
-    age = a; document.body.setAttribute('data-age', a);
-    construitFil();
-    charge(rang >= 0 ? rang : finie(a) ? 0 : ouverts());
+  function commence(m, rang) {
+    marche = m; construitFil();
+    charge(rang >= 0 ? rang : Math.max(0, reste(m)));
   }
   var tFeux = [];
   function final() {
     toutArreter(); verrouille(600);
     ecran('final'); son('fin');
-    $('#mot-fin').textContent = typo(age === '4' ? 'Tu sais faire grandir les ombres, tourner le miroir et faire le jour et la nuit. Plume te dit merci !' :
-      age === '9' ? 'Périscope, filtres, saisons, éclipses et fibre optique : tu raisonnes comme dans un vrai laboratoire.' : 'Réflexion, ombres, cadran solaire, prisme et phases de la Lune : tu connais les secrets de la lumière.');
+    $('#mot-fin').textContent = typo(marche < 2 ? 'Tu sais faire grandir les ombres, tourner le miroir et guider la lumière. Plume te dit merci !' :
+      marche < 4 ? 'Miroirs, ombres, Soleil et Lune : tu connais les secrets de la lumière.' : 'Prisme, filtres, symétrie, chambre noire : tu raisonnes comme dans un vrai laboratoire.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
-    // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'lumiere-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
+    // un paquet de Cartes des sciences par étape et par jour : la raison empêche d'en regagner en boucle
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'lumiere-etape-' + marche + '-' + jour) || ''; } catch (x) { adresse = ''; }
     var lien = $('#paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     dessineFin();
     tFeux.forEach(clearTimeout); tFeux = [];
@@ -400,8 +397,8 @@
     toutArreter(); lachePrise(); verrouille(); scene = null; defi = null; ecran('accueil'); majAccueil();
   }
   function majAccueil() {
-    ['4', '7'].forEach(function (a) {
-      var b = choisirPorte(a), n = PLAN ? reussis(b).length : memo.fait[b], t = D[b].length;
+    ['4', '7'].forEach(function (a) {        // où en est l'enfant dans l'étape que cette porte ouvre
+      var m = choisirMarche(a), n = reussis(m).length, t = ETAPES[m].l.length;
       $('[data-fait="' + a + '"]').textContent = typo(n >= t ? 'Tous les défis sont réussis !' : n ? n + ' défi' + (n > 1 ? 's' : '') + ' sur ' + t : '');
     });
   }
@@ -443,9 +440,8 @@
   }
 
   /* ------------------------------------------------------------------ boutons et démarrage */
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); var s = choisirPorte(b.getAttribute('data-age')); if (PLAN && !PLAN.direct()) voirPlan(s); else commence(s); }); });
-  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { audio(); commence(s); } }); });
-  $('#maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && document.body.getAttribute('data-ecran') === 'jeu') voirPlan(age); else accueil(); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); var m = choisirMarche(b.getAttribute('data-age')); if (PLAN && !PLAN.direct()) voirPlan(m); else commence(m); }); });
+  $('#maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && document.body.getAttribute('data-ecran') === 'jeu') voirPlan(marche); else accueil(); });
   $('#rejouer').addEventListener('click', function () { charge(0); });
   $('#changer').addEventListener('click', accueil);
   $('#refaire').addEventListener('click', function () { if (defi) { son('pose'); charge(num); } });
@@ -492,8 +488,9 @@
   // pour les essais automatiques (Playwright) : où sont les poignées à l'écran, et ce que la scène sait d'elle-même
   window.Phare = {
     defi: function () { return defi; },
-    etat: function () { return { age: age, num: num, etape: etape, fini: env.fini, attente: attente, type: defi && defi.type, peintures: peintures, gagne: scene ? scene.etat().gagne : false }; },
+    etat: function () { return { age: age, marche: marche, num: num, numero: liste()[num][1], etape: etape, fini: env.fini, attente: attente, type: defi && defi.type, peintures: peintures, gagne: scene ? scene.etat().gagne : false }; },
     scene: function () { return scene; },
+    aller: function (m, n) { commence(m, n); },
     ecran: versEcran,
     poignees: function () { return scene ? scene.poignees().map(function (p) { var e = versEcran(p.x, p.y); return { id: p.id, x: e.x, y: e.y, lx: p.x, ly: p.y }; }) : []; }
   };

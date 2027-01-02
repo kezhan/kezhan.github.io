@@ -2,7 +2,7 @@
  *   a stand owned by several: the player slides coins into the pot, two friends complete it to ten ; in the evening ten coins come back, each worth more or less, and the player deals them: to each as many as they put in.
  *   one stand or three: six coins slid onto three stands (lemonade, umbrellas, cakes), then five days of sun and rain ; the line of the player is drawn beside what « all in one stand » would have done.
  * No advice, no praise for a lucky day, no ranking. parts(o) → { aPlusieurs(k), unOuTrois(k), etals(): the lines for the menu of the stalls, get ouvert } ; o: { $, M, bouton, garder, Son, niveau, age, kit, retour(): back to the stalls }. */
-import { dit } from './monnaie.js?v=1'; import { dessins } from './sous-cartes.js?v=5';
+import { dit } from './monnaie.js?v=1'; import { dessins } from './sous-cartes.js?v=6';
 import { POT, MISE, PIECES3, TROIS, etat, regler, exercice, grandStand, partager, semaine, suivre, toutDans } from './sous.js?v=3';
 const { min, max, floor, hypot, sin, PI } = Math, { trait, rd, bt, mot, nb, piece, gens, entre, dans, HABITS, ENCRE } = dessins, T2 = PI * 2;
 const soleil = (g, x, y, k = 1) => { for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(x + 15 * k * Math.cos(i * PI / 4), y + 15 * k * sin(i * PI / 4)); g.lineTo(x + 21 * k * Math.cos(i * PI / 4), y + 21 * k * sin(i * PI / 4)); g.lineWidth = 3; g.strokeStyle = '#f0a020'; g.stroke(); } rd(g, x, y, 11 * k, '#ffd23f', 2); };

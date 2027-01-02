@@ -4,7 +4,7 @@
  *   passer(): the knife is turned by a touch and slid on the table, handle first.   poser(): the knife is laid on the plate, its edge inwards.
  * Left-handed: « Changer de main » swaps the two sides, and the card says both are right.
  * couverts(o) → { ouvrir(), choisir, couper, passer, poser, proposer(K), get ouvert } ; o: { $, M, bouton, garder, Son, niveau, gagner, kit: the canvas kit of sous-cartes.js, retour() }. */
-import { dessins } from './sous-cartes.js?v=5';
+import { dessins } from './sous-cartes.js?v=6';
 const { min, max, abs, sin, PI, hypot } = Math, { rd, bt, trait, entre, dans, ENCRE, HABITS } = dessins, ACIER = '#d5d9e2', MANCHE = '#8a5a34', PEAU = '#f3cfa6', T2 = PI * 2;
 const outil = (g, x, y, a, k, f) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); f(); g.restore(); }, ovale = (g, x, y, rx, ry, c, bord) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, T2); trait(g, c, bord); };
 // each tool is drawn from its working end: the tips of the fork, the middle of the blade, the hollow of the spoon ; the handle goes down

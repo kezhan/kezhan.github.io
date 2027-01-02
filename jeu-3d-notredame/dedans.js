@@ -1,8 +1,8 @@
 /* Notre-Dame seen from inside, as it is since it opened again: pale stone, coloured glass, oak chairs. The light is painted (nothing to compute): warm on the walls, colours from the roses on the floor.
  * True: the plan, the heights, the three storeys, the vaults, where the organ and the roses are. Simplified: the capitals, the drawing of the glass, the furniture. */
-import { THREE, toile } from '../joueurs/promenade3d.js?v=12';
-import { tas, pan, ogive, cercle, rect, anneau, pareils } from './tas.js?v=1';
-import { peau, rose, lancette, figure } from './cathedrale.js?v=1';
+import { THREE, toile } from '../joueurs/promenade3d.js?v=13';
+import { tas, pan, ogive, cercle, rect, anneau, pareils } from './tas.js?v=2';
+import { peau, rose, lancette, figure } from './cathedrale.js?v=3';
 const P = window.Mesures, { sin, cos, PI, abs, max, min, hypot } = Math;
 const LUEUR = (teinte, joints) => `{ vec3 w = normalize(vW), q = vQ; float s = abs(w.x) > abs(w.z) ? q.z : q.x, h = .5, r = floor(q.y / h), pr = exp(-length(fwidth(q)) * 9.), f = fract(q.y / h), g = fract(s / 1.1 + r * .5); float l = .82 + .15 * w.z * sign(-q.z + .001) + .10 * w.x + .10 * w.y; l *= mix(.80, 1.08, smoothstep(0., 22., q.y)); l *= mix(.88, 1., smoothstep(0., 1.6, q.y)); l += .07 * exp(-pow((q.y - 7.) / 5., 2.)); vec3 c = ${teinte} * l * diffuseColor.rgb; c *= .97 + .06 * nb(vec2(s * .6, q.y * .4));
 ${joints ? 'float ja = abs(w.y) > .6 ? 0. : max(1. - smoothstep(0., .05, f), 1. - smoothstep(0., .025, g)); c *= 1. - .10 * ja * pr;' : ''} diffuseColor.rgb = pow(c, vec3(1.75)); }`;

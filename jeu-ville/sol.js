@@ -4,13 +4,20 @@ const { min, max, abs, floor, hypot, sin, PI } = Math;
 export function lire(b) {
   const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; t.b = b; t.o = o;
   t.h = new Uint16Array(b, o + t.sol, t.nx * t.nz); t.g = new Uint8Array(b, o + t.grille, 4 * t.W * t.H); const l = (c, T, k) => { const a = new T(b, o + c[1], c[0] * k), r = []; for (let i = 0; i < c[0]; i++) r.push(Array.from(a.subarray(i * k, i * k + k), T === Int16Array ? x => x / 20 : x => x)); return r; };
-  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = l(t.zebres, Float32Array, 5); chaussee(t); return t;
+  t.arbres = l(t.arbres, Int16Array, 4); t.lampes = l(t.lampes, Int16Array, 3); t.zebres = seuls(l(t.zebres, Float32Array, 5)); chaussee(t); return t;
+}
+// one crossing at a time: the map has one for each footpath, and several paths can cross the same street within a few metres. The one in the middle stays ; [x, z, a, l, y], a: the way of the street, 10 l: its width
+export function seuls(Z) {
+  const pres = (p, q) => { const x = q[0] - p[0], z = q[1] - p[1], c = Math.cos(p[2]), s = sin(p[2]); return p !== q && abs(Math.cos(p[2] - q[2])) > .85 && abs(x * c + z * s) < 10 && abs(z * c - x * s) < (p[3] + q[3]) * 5 - 1.5; };
+  const reste = Z.slice(), n = new Map(Z.map(p => [p, Z.filter(q => pres(p, q))])), loin = p => n.get(p).reduce((d, q) => d + hypot(q[0] - p[0], q[1] - p[1]), 0), garde = new Set(); reste.sort((p, q) => n.get(q).length - n.get(p).length || loin(p) - loin(q)).forEach(p => { if (![...garde].some(q => pres(p, q))) garde.add(p); }); return Z.filter(p => garde.has(p));
 }
 // the squares of 1 m whose middle is nearer than R to the line a-b
 function bande(v, a, b, R, f) { const { W, H } = v, ux = b[0] - a[0], uz = b[1] - a[1], n = ux * ux + uz * uz || 1; for (let z = max(-H, floor(min(a[1], b[1]) - R)); z < min(H, max(a[1], b[1]) + R); z++) for (let x = max(-W, floor(min(a[0], b[0]) - R)); x < min(W, max(a[0], b[0]) + R); x++) { const t = min(1, max(0, ((x + .5 - a[0]) * ux + (z + .5 - a[1]) * uz) / n)); if (hypot(x + .5 - a[0] - ux * t, z + .5 - a[1] - uz * t) < R) f((z + H) * 2 * W + x + W); } }
 // where cars drive is a street, also where a footpath of the map was drawn over it ; zebre: the crossings, on the same squares
 function chaussee(v) {
   const g = v.g = v.g.slice(); v.rues.forEach(r => { for (let i = 1; i < r.p.length; i++) bande(v, r.p[i - 1], r.p[i], r.l / 2, k => { if (g[k] === 1 || g[k] === 3) g[k] = 2; }); });
+  // a crossing that ends in a wall or in the water leads nowhere: it is not painted
+  { const { W, H } = v, L = 2 * W, k = (x, z) => { const c = floor(x + W), r = floor(z + H); return c < 0 || r < 0 || c >= L || r >= 2 * H ? 0 : g[r * L + c]; }; v.zebres = v.zebres.filter(([x, z, a, l]) => [-1, 1].every(s => [0, 1.5, -1.5].some(w => { for (let e = Math.max(1, l * 5 - 2.5); e < l * 5 + 8; e += .25) { const c = k(x - Math.sin(a) * s * e + Math.cos(a) * w, z + Math.cos(a) * s * e + Math.sin(a) * w); if (c !== 2) return c === 1 || c === 3; } return false; }))); }
   const q = v.passages = new Uint8Array(g.length); v.zebres.forEach(([x, z, a, l]) => { const n = [-sin(a) * (l * 5 + .6), Math.cos(a) * (l * 5 + .6)]; bande(v, [x - n[0], z - n[1]], [x + n[0], z + n[1]], 1.75, k => { q[k] = 1; }); });
   const c = (x, z) => g[floor(z + v.H) * 2 * v.W + floor(x + v.W)]; v.arbres = v.arbres.filter(a => c(a[0], a[1]) !== 2); v.lampes = v.lampes.filter(a => c(a[0], a[1]) !== 2);
 }

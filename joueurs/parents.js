@@ -65,7 +65,7 @@
   // ce qu'il achète à Curiopolis : le même portrait que dans la ville (jeu-ville/envies.js), avec les questions à poser
   function envies(j) {
     $('envies').hidden = true;
-    import('../jeu-ville/envies.js?v=1').then(function (E) {
+    import('../jeu-ville/envies.js?v=2').then(function (E) {
       var m = J.partieDe(j.id, 'ville-journal') || {}, p = E.portrait(m, m.bourse && m.bourse.n || 0, 2); if (choisi !== j.id || p.manque) return;
       $('eTitre').textContent = 'Achats en ville : ' + j.nom; $('eLignes').textContent = ''; $('eMots').textContent = '';
       p.parts.forEach(function (x) { var l = creer('tr'); l.append(creer('td', E.GENRES[x[0]][0]), creer('td', String(Math.round(x[1] / 100)), 'n'), creer('td', x[2] + ' %', 'n')); $('eLignes').appendChild(l); });
@@ -232,7 +232,7 @@
     var b = creer('a', 'Ouvrir le cahier de l’école', 'bouton'); b.href = '../jeu-programme/'; z.appendChild(b); b = creer('a', 'À quoi sert chaque jeu ?', 'bouton'); b.href = '../jeux/programme.html'; b.style.marginLeft = '8px'; z.appendChild(b);
   }
   function reperes(j) {
-    var P = window.Programmes; $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.';
+    var P = window.Programmes; $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = Joueurs.vraiAge(j) > Joueurs.AGE_MAX ? 'Ces repères s’arrêtent à 12 ans : comparé à ce que les programmes officiels attendent à cet âge.' : 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.';
     matiere(j, Calcul, 'calcul', 'rPays', 'rCalcul', ['Ces calculs attendus', 'des calculs prévus', ' à des calculs'], 'Les calculs faits sont encore trop peu variés pour comparer.');
     matiere(j, Francais, 'francais', 'rPaysF', 'rFrancais', ['Ces notions attendues', 'des questions prévues', ' en français'], 'Les questions faites sont encore trop peu variées pour comparer.');
     var a = $('rAutres'), titres = {}; if (a.children.length) return;      // la suite ne dépend pas du joueur

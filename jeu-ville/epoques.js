@@ -3,9 +3,9 @@
  * True: the plan in broad lines (a street going east, straight at the west front), the cathedral and its height, the hospital on the south side, the river, the houses on the bridge. Imagined: each house, each face. Said so on the cards (epoques-textes.js).
  * Metres ; the street goes towards -z (east), +x is the south, the river side. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { G, fondre } from './boutiques.js?v=7';
+import { G, fondre } from './boutiques.js?v=8';
 import '../jeu-3d-notredame/mesures.js?v=1';      // the measures first: the cathedral is built from them
-import { cathedrale, matieres } from '../jeu-3d-notredame/cathedrale.js?v=2';
+import { cathedrale, matieres } from '../jeu-3d-notredame/cathedrale.js?v=3';
 const { PI, sin, cos, abs, max, min, floor, hypot, atan2 } = Math;
 let g0 = 7; const al = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647, un = l => l[floor(al() * l.length)];
 const PLATRE = ['#f2dfb4', '#f6ead0', '#eec9a0', '#e8b98a', '#dfe3c4', '#f0d0c0', '#f3d27e', '#cfdcd6'], BOISE = ['#6a4426', '#7c4b28', '#57361f', '#8a3f2a', '#4d4a35'], TUILE = ['#a8523a', '#b8614a', '#8f4634', '#9c5a3a'], VIVES = ['#d5433a', '#2f6fb0', '#e9b23a', '#3f8a54', '#7a4b9c', '#e2762b'];
