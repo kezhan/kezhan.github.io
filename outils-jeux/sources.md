@@ -4720,6 +4720,22 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 
 - Les phrases, devinettes et dessins sont de nous.
 
+## Les six étapes de l’atelier des mesures (jeu-mesures, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucune page n'a pu être ouverte d'ici (ncetm.org.uk, home.oxfordowl.co.uk, files.schudio.com et les sites des deux ministères sont refusés) : seulement des extraits de recherche. Rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre vient de `jeu-programme/programmes/fr-{ps,ms,gs,cp,ce1,ce2,cm1,cm2}-maths.js` (et `fr-cp-sciences.js` pour le thermomètre), encore marqués « à relire dans le texte officiel ».
+- **Anglais**, par extraits : [NCETM, progression map](https://www.ncetm.org.uk/media/14iciudq/7-progression-map-measurement.pdf), [NCETM, outil](https://ncetm.org.uk/in-the-classroom/national-curriculum-resource-tool?topic=1563), [Oxford Owl, mesures](https://home.oxfordowl.co.uk/maths/primary-measurement/), [Hampshire](https://assessment.hias.hants.gov.uk/mod/resource/view.php?id=705).
+
+| Point | État |
+|---|---|
+| Year 2 : m et cm, kg et g, °C, litres et ml, avec règle, balance, thermomètre, récipients gradués | confirmé par extraits |
+| Year 3 : mm, masses, litres et ml, périmètre de figures simples ; Year 4 : convertir (km en m, heures en minutes), aire en comptant des carreaux | confirmé par extraits |
+| Year 5 : tracer et mesurer des angles, aire du rectangle, volume avec des cubes de 1 cm³, équivalences avec les anciennes unités | confirmé par extraits ; une école met ces équivalences en Year 6 |
+| Year 1 (mètre, kilos, jours et mois) ; Year 6 : même aire et autre périmètre, aire du triangle | probable, l'extrait ne montre pas le détail : **à relire** |
+| 1 pouce ≈ 2,5 cm, 5 miles ≈ 8 km, 1 livre ≈ 450 g, 1 pinte ≈ 570 ml | arrondis courants, dits « environ » dans le jeu, non recherchés |
+| Tailles et masses des cartes à trier (clou 5 cm, porte 2 m, vélo 15 kg, éléphant 6 t, camion chargé plus de 10 t…) et repères (1 km : un quart d'heure de marche) | ordres de grandeur courants, dits « environ », non recherchés |
+
+- Les images, histoires et énoncés sont de nous.
+
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.
