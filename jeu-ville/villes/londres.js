@@ -46,14 +46,14 @@ export default {
       proposer: 'Veux-tu essayer l’autre chemin, pour le retour ? Ma montre comptera encore, et rien ne presse.', autreChemin: 'J’essaie l’autre chemin', assez: 'J’ai fini',
       retour2: 'Ma montre t’attend : traverse par l’autre chemin, sous l’étoile, quand tu veux.',
       signe: 'Newton te fait signe, de l’autre côté.',
-      fin0: 'Ma pomme ! Merci ! Tu as regardé d’où venaient les voitures, et des deux côtés. Dans la vraie rue, tu traverses toujours avec un grand.',
+      fin0: 'Ma pomme ! Merci ! Tu as regardé d’où venaient les voitures, et des deux côtés.',
       fin1: 'Newton te fait signe, de l’autre côté. À l’aller comme au retour, les premières voitures venaient de ta droite, et au milieu, de ta gauche : ici, elles roulent à gauche.',
-      fin2ile: 'Deux petites attentes ont été plus courtes qu’une seule : tout droit, il faut que les deux sens soient vides en même temps, et c’est rare. Le chemin prudent est souvent le plus rapide.',
-      fin2droit: 'Cette fois, tout droit a été plus rapide. Le plus souvent, c’est l’inverse : deux petites attentes sont plus courtes qu’une seule, rare.',
-      fin2un: 'Par l’îlot, on traverse une moitié à la fois : deux petites attentes. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.',
+      fin2ile: 'Par l’îlot, c’est le plus souvent plus court, et toujours plus simple : un seul côté à la fois. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.',
+      fin2droit: 'Cette fois, tout droit a été plus rapide : les deux sens se sont vidés ensemble au bon moment, c’est de la chance. Par l’îlot, c’est le plus souvent plus court, et toujours plus simple : un seul côté à la fois.',
+      fin2un: 'Par l’îlot, c’est le plus souvent plus court, et toujours plus simple : un seul côté à la fois. Tout droit, il faut que les deux sens soient vides en même temps, et c’est rare.',
       pariJuste: 'Ton pari était le bon.', pariFaux: 'Ton pari disait l’inverse : maintenant, tu l’as mesuré.',
-      chezToi0: 'Chez toi, en France ou au Luxembourg, les premières voitures viennent de la gauche.',
-      chezToi: 'Chez toi, en France ou au Luxembourg, les voitures roulent à droite : les premières viennent de la gauche. Partout, regarde d’où elles viennent, puis des deux côtés, avant d’avancer.'
+      chezToi0: 'Ici, les premières voitures viennent de la droite. Chez toi, en France ou au Luxembourg, de la gauche. Partout, regarde des deux côtés, et traverse avec un grand.',
+      chezToi: 'Ici, les premières voitures viennent de la droite. Chez toi, en France ou au Luxembourg, de la gauche. Partout, regarde des deux côtés, et avec un grand quand on est petit.'
     } },
   // where the names of the streets come from: r the names (as in londres-rues.json), q, c, ok, d what is told, p one step further
   rues: [
