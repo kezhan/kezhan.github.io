@@ -66,9 +66,9 @@
     /* ───────────── étiqueter ───────────── */
     function etiqueter() {
       var ms = q.morceaux, reste = q.attendues, seule = q.noms.length === 1, groupes = q.groupes;
-      zone.innerHTML = '<div class="geste etiq' + (groupes ? ' par-groupes' : ' par-creux') + (q.serre ? ' serre' : '') + (q.gros ? ' gros' : '') + '">' + dessin(q.img) + '<p class="fil">' + ms.map(function (m, i) {
-        if (m.creux) return '<button type="button" class="creux" data-s="' + i + '" aria-label="' + T('un trou', 'a gap') + '"></button>';
-        if (m.e === undefined) return m.t.split(/ (?![?!:;»])/).map(function (w, k) { return '<span class="texte' + (/^[.,…)”]/.test(w) ? ' colle' : '') + '"' + (k ? '' : ' data-t="' + i + '"') + '>' + h(w) + '</span>'; }).join('');
+      zone.innerHTML = '<div class="geste etiq' + (groupes ? ' par-groupes' : ' par-creux') + (o.fiche.colle ? ' dans-mots' : '') + (q.serre ? ' serre' : '') + (q.gros ? ' gros' : '') + '">' + dessin(q.img) + '<p class="fil">' + ms.map(function (m, i) {
+        if (m.creux) return '<button type="button" class="creux' + (m.c ? ' colle' : '') + '" data-s="' + i + '" aria-label="' + T('un trou', 'a gap') + '"></button>';
+        if (m.e === undefined) return m.t.split(/ (?![?!:;»])/).map(function (w, k) { return '<span class="texte' + (/^[.,…)”]/.test(w) || !k && m.c ? ' colle' : '') + '"' + (k ? '' : ' data-t="' + i + '"') + '>' + h(w) + '</span>'; }).join('');
         return '<span class="groupe"><button type="button" class="seg" data-s="' + i + '"><span class="mot-seg">' + h(m.t) + '</span><span class="pose"></span></button>' + (m.apres ? '<span class="ponct">' + h(m.apres) + '</span>' : '') + '</span>';
       }).join('') + '</p><div class="etiquettes">' + q.noms.map(function (n, i) { return '<button type="button" class="etiquette e' + i + '" data-e="' + i + '">' + h(n) + '</button>'; }).join('') + (q.guide ? '' : '<span class="reste"></span>') + '</div></div>';
       function majReste() { var r = $('.reste'); if (r) r.textContent = T(reste > 1 ? 'Encore ' + reste : 'Encore un', reste > 1 ? reste + ' left' : 'One left'); }
@@ -132,7 +132,8 @@
         if (place.indexOf(i) >= 0) return; place.push(i); dessiner(); o.son.clic(); o.dire(mots[i]); if (place.length < mots.length) return;
         var n = Math.max.apply(null, q.justes.map(debutJuste)); if (n === mots.length) return gagner($('.rail'));
         var dit = place.map(function (k) { return mots[k]; }).join(' '), der = place.slice(n), aide;
-        if (!n && !/^[A-ZÀÉÊ]/.test(mots[place[0]])) aide = T('Une phrase commence par une majuscule. Cherche le mot qui en a une : il va en premier.', 'A sentence starts with a capital letter. Find the word that has one: it goes first.');
+        if (o.fiche.aideOrdre) aide = o.fiche.aideOrdre(place.map(function (k) { return mots[k]; }), n);
+        else if (!n && !/^[A-ZÀÉÊ]/.test(mots[place[0]])) aide = T('Une phrase commence par une majuscule. Cherche le mot qui en a une : il va en premier.', 'A sentence starts with a capital letter. Find the word that has one: it goes first.');
         else if (!/[.!?]$/.test(mots[place[place.length - 1]])) aide = T('Le mot suivi du point va à la fin de la phrase.', 'The word with the full stop goes at the end.');
         else aide = T('Lis tout haut : « ' + dit + ' » Cela ne veut rien dire.', 'Read it aloud: “' + dit + '” It does not make sense.') + (n > 1 ? T(' Le début est juste : « ' + place.slice(0, n).map(function (k) { return mots[k]; }).join(' ') + '… »', ' The beginning is right: “' + place.slice(0, n).map(function (k) { return mots[k]; }).join(' ') + '…”') : '');
         place = place.slice(0, n); dessiner(der); rater(null, aide);
@@ -152,7 +153,7 @@
     if (Gestes.vue) Gestes.vue.disconnect(); if (window.ResizeObserver) { Gestes.vue = new ResizeObserver(ajuster); Gestes.vue.observe(zone); }
     ({ ranger: ranger, etiq: etiqueter, roues: tourner, ordre: ordonner })[q.forme]();
     // un point ou une virgule ne passe jamais seul à la ligne : il reste avec ce qui précède
-    tous('.fil > .texte.colle').forEach(function (t) { var a = t.previousElementSibling, g; if (!a) return; g = document.createElement('span'); g.className = 'groupe'; a.before(g); g.appendChild(a); g.appendChild(t); });
+    tous('.fil > .colle').forEach(function (t) { var a = t.previousElementSibling, g; if (!a) return; g = document.createElement('span'); g.className = 'groupe soude'; a.before(g); g.appendChild(a); g.appendChild(t); });
     ajuster();
   };
   window.Gestes.lacher = function () {};
