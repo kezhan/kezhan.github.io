@@ -6,6 +6,8 @@
 global.window = {};
 require('./donnees.js');
 require('./grands.js');
+window.D = { O: {}, TABLE: 520 }; window.S = { borne: function () {}, dist: function () {} }; window.Labo = {};
+require('./sims-annees.js'); require('./annees.js');
 var EXP = window.EXPERIENCES, soucis = 0, nb = 0;
 function ok(v, texte) { nb++; if (!v) { soucis++; console.log('  ✗ ' + texte); } }
 function plat(t) { return t.toLowerCase().replace(/\u00a0/g, ' '); }
@@ -16,12 +18,23 @@ var VRAI = {
   aimant: { clou: 1, trombone: 1, ciseaux: 1, crayon: 0, alu: 0, gomme: 0, canette: 0, cuivre: 0 },
   toucher: { soupe: 'chaud', chocolat: 'chaud', neige: 'froid', glace: 'froid' }
 };
+// les expériences des premières années (annees.js) : la réponse de chaque essai, et le mot que l'explication doit dire
+var PETITS = {
+  boit: function (o) { return { eponge: ['boit', 'boit'], mouchoir: ['boit', 'boit'], cire: ['glisse', 'glisse'], assiette: ['glisse', 'glisse'] }[o.objet]; },
+  chateau: function (o) { return o.sable === 'sec' ? ['tombe', 's’écroule'] : ['tient', 'il tient']; },
+  laine: function (o) { return o.mode === 'glacon' ? ['nu', 'nu fond'] : ['laine', 'gant reste chaude']; },
+  transvase: function () { return ['pareil', 'pareil']; },
+  bain: function (o) { var n = Math.abs(o.a - o.de); return [o.a > o.de ? 'chaude' : 'froide', n === 15 && o.a === 27 ? '20, puis encore 7 petits' : 'de ' + n + ' degrés']; },
+  cloche: function (o) { return o.flotte ? ['descend', 'il descend'] : o.trou ? ['mouille', 'mouillé'] : ['sec', 'sec !']; },
+  linge: function (o) { return [o.but, { soleil: 'au soleil', vent: 'dans le vent', etale: 'étalé' }[o.but]]; }
+};
 var RIEN = /n’attire pas|ne l’attire pas|n’est pas attiré/;
 function essai(e, sim, nom, age) {
   var o = e.o || {}, p = plat(e.pourquoi || '');
   ok(e.q && e.faire && e.pourquoi, nom + ' : question, geste ou explication manquants');
   ok(/[.!?»)]$/.test(e.pourquoi || ''), nom + ' : l’explication ne finit pas par un point');
   ok((e.pourquoi || '').length <= (age === '4' ? 120 : 181) && (e.q || '').length <= (age === '4' ? 96 : 102), nom + ' : texte trop long, il pousserait les boutons hors d’un téléphone couché');
+  if (PETITS[sim]) { var v = PETITS[sim](o); ok(v && (!e.choix || e.choix.filter(function (c) { return c[0] === v[0]; }).length === 1), nom + ' : la bonne réponse n’est pas proposée'); ok(v && p.indexOf(v[1]) >= 0, nom + ' : l’explication ne dit pas « ' + (v && v[1]) + ' »'); }
   if (sim === 'bassin' && !o.cube) { var f = VRAI.bassin[o.objet]; ok(f, nom + ' : objet inconnu ' + o.objet); ok(p.indexOf(f) >= 0 && p.indexOf(f === 'flotte' ? 'coule' : 'flotte') < 0, nom + ' : ' + o.objet + ' ' + f + ', mais l’explication dit : ' + p); }
   if (sim === 'aimant') { var a = VRAI.aimant[o.objet]; ok(a !== undefined, nom + ' : objet inconnu ' + o.objet); ok(RIEN.test(p) === !a, nom + ' : aimant et ' + o.objet + ', l’explication dit : ' + p); }
   if (sim === 'toucher') ok(p.indexOf(VRAI.toucher[o.objet]) >= 0, nom + ' : ' + o.objet + ' doit être ' + VRAI.toucher[o.objet]);
@@ -48,6 +61,10 @@ function essai(e, sim, nom, age) {
   ok(/jamais [^.]*aimant[^.]*bouche/.test(tout), age + ' ans : pas de mise en garde sur les aimants dans la bouche');
   ok(/brûle/.test(tout) && /adulte/.test(tout), age + ' ans : pas de mise en garde sur le chaud, avec un adulte');
 });
+
+// les six étapes : chaque expérience à une seule place, et aucune n'est perdue
+var places = {}; window.MARCHES_MATIERE.forEach(function (l, m) { ok(l.length >= 5 && l.length <= 9, 'étape ' + m + ' : ' + l.length + ' expériences'); l.forEach(function (x) { ok(!places[x.id], x.id + ' est dans deux étapes'); places[x.id] = 1; ok(m < 2 === (x.serie === 4), x.id + ' : images et voix sans phrase à lire pour les deux premières étapes, et pour elles seules'); }); });
+['4', '7', '9'].forEach(function (a) { EXP[a].forEach(function (x) { ok(places[x.id], x.id + ' n’est dans aucune étape'); }); });
 
 // la troisième série : chaque réponse est recalculée ici, sans regarder les simulations
 function fr(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }

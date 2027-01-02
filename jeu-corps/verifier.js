@@ -1,7 +1,7 @@
 // Vérifie « Mon corps, quelle machine ! » en y jouant pour de vrai, dans Chromium piloté par Playwright.
 //   node jeu-corps/verifier.js                  (code de sortie 0 si tout est bon ; compter dix minutes)
 //   node jeu-corps/verifier.js --captures DOSSIER   (garde en plus une image de chaque écran, à cinq tailles)
-// Ce qui est joué : les trente missions (dix par série) jusqu'au bravo, avec la souris, en passant par les vrais boutons ; les erreurs
+// Ce qui est joué : les trente-cinq missions des six étapes jusqu'au bravo, avec la souris, en passant par les vrais boutons ; les erreurs
 // d'un enfant (mauvaise place, intrus, coups répétés partout, mauvais rythme) ; le retour à la carte et le rechargement en pleine
 // mission ; un navigateur sans mémoire, sans voix, sans le fichier des cartes ; la mise en page à cinq tailles d'écran.
 // Rien à installer : il faut seulement que « require('playwright') » marche.
@@ -40,7 +40,7 @@ function examiner() {
   });
   if (document.documentElement.scrollWidth > W + 1) soucis.push('la page déborde en largeur (' + document.documentElement.scrollWidth + ' > ' + W + ')');
   [].forEach.call(document.querySelectorAll('p, b, span, h1, h2, h3, small'), function (e) {
-    if (!visible(e) || !e.textContent.trim() || e.children.length) return; var r = e.getBoundingClientRect();
+    if (e.classList.contains('sr') || !visible(e) || !e.textContent.trim() || e.children.length) return; var r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > W + 1) soucis.push('texte coupé : ' + nom(e));
     if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible') soucis.push('texte rogné : ' + nom(e));
   });
@@ -157,6 +157,12 @@ function examiner() {
       var ecrire = async function (n) { for (var c of String(n).split('').concat('ok')) await toucher(p, s.touches[c][0], s.touches[c][1]); };
       if (enfant) { await ecrire(s.rep + 1); await p.waitForTimeout(200); notes.push((await sonde(p)).reste === s.reste ? 'réponse fausse refusée : « ' + (await etat(p)).texte + ' »' : 'ERREUR ACCEPTÉE'); }
       for (k = 0; k < 60; k++) { if ((await etat(p)).bravo) break; s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; } await ecrire(s.rep); await p.waitForTimeout(100); }
+    } else if (s.type === 'pantin') {
+      if (enfant) { await glisser(p, s.de, s.faux); await p.waitForTimeout(200); notes.push((await sonde(p)).reste === s.reste && (await etat(p)).texte ? 'mauvaise pose refusée : « ' + (await etat(p)).texte + ' »' : 'POSE FAUSSE ACCEPTÉE'); }
+      for (k = 0; k < 90; k++) { if ((await etat(p)).bravo) break; s = await sonde(p); if (!s || s.bloque || !s.j) { await p.waitForTimeout(200); continue; } await glisser(p, s.de, s.a); await p.waitForTimeout(100); }
+    } else if (s.type === 'toise') {
+      if (enfant) { await glisser(p, s.de, s.faux); await p.waitForTimeout(200); notes.push((await sonde(p)).reste === s.reste ? 'planche trop haute refusée : « ' + (await etat(p)).texte + ' »' : 'MESURE FAUSSE ACCEPTÉE'); }
+      for (k = 0; k < 90; k++) { if ((await etat(p)).bravo) break; s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; } if (s.bon) await toucher(p, s.bon[0], s.bon[1]); else await glisser(p, s.de, s.a); await p.waitForTimeout(100); }
     } else if (s.type === 'poumons') {
       var B = await ecran(p, s.x, s.y);
       if (enfant) {   // petits coups rapides alors qu'il faut respirer lentement
@@ -173,7 +179,7 @@ function examiner() {
     return { fini: fini, notes: notes, type: s && s.type, ms: Date.now() - t0 };
   }
 
-  /* ---------- 1. les vingt missions, comme un enfant : d'abord des erreurs, puis la bonne réponse ---------- */
+  /* ---------- 1. toutes les missions, étape par étape, comme un enfant : d'abord des erreurs, puis la bonne réponse ---------- */
   var p = await ouvrir(TAILLES[0]), titres = {};
   // les problèmes de la série difficile, recalculés d'une autre façon à partir du texte affiché
   var faux = await p.evaluate(function () {
@@ -186,34 +192,36 @@ function examiner() {
     return l;
   });
   dit(!faux.length, 'neuf sortes de problèmes tirés 300 fois chacun : réponses recalculées, entières, reprises dans l’explication' + (faux.length ? ' → ' + faux.join(' ; ') : ''));
-  if (!PART || PART === 'missions') { for (var age of [4, 7, 9]) {
-    console.log('Les dix missions de la série ' + age);
-    await p.goto(URL); await p.click('.age[data-age="' + Math.min(age, 7) + '"]'); if (age === 9) await p.click('#plusDifficile');
+  var plan = await p.evaluate(function () { var vus = {}, n = 0, l = JeuCorps.ETAPES.map(function (e) { return e[1].map(function (x) { var k = x.join('-'); if (!vus[k]) n++; vus[k] = 1; return x; }); }); return { l: l, n: n, total: [4, 7, 9].reduce(function (s, a) { return s + JeuCorps.missions(a).length; }, 0) }; });
+  dit(plan.l.length === 6 && plan.n === plan.total && plan.l.reduce(function (s, x) { return s + x.length; }, 0) === plan.total, 'six étapes ; chacune des ' + plan.total + ' missions est dans une étape, et une seule');
+  if (!PART || PART === 'missions') { for (var pas = 0; pas < 6; pas++) { var L = plan.l[pas], age = 'e' + pas;
+    console.log('Étape ' + (pas || '★'));
+    await p.goto(URL); await p.click('.age[data-age="4"]'); await p.click('.marche[data-m="' + pas + '"]');
     titres[age] = await p.evaluate(function () { return [].map.call(document.querySelectorAll('.mission .nom'), function (e) { return e.textContent; }); });
     await p.click('.mission[data-i="0"]');
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < L.length; i++) {
       await attendre(p, async function () { var e = await etat(p); return e.ecran === 'jeu' && e.mission === i && !e.bravo; });
       var consigne = (await etat(p)).texte, r = await jouer(p, true);
-      var fait = await p.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('jeu-corps')); return m.fait[a.age].indexOf(a.i) >= 0; }, { age: age, i: i });
+      var fait = await p.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('jeu-corps')); return m.fait[a.age].indexOf(a.i) >= 0; }, { age: L[i][0], i: L[i][1] });
       var rate = r.notes.filter(function (n) { return /^[A-ZÉ ]+$/.test(n); });
       dit(r.fini && fait && !rate.length && !!consigne, (i + 1) + '. ' + titres[age][i] + ' (' + r.type + ', ' + Math.round(r.ms / 1000) + ' s)' + (r.notes.length ? ' — ' + r.notes.join(' ; ') : '') + (consigne ? '' : ' — PAS DE CONSIGNE'));
       if (r.type === 'touche' && r.notes.reste0 !== undefined) dit(r.notes.reste1 >= r.notes.reste0 - 2, '   taper partout au hasard ne fait pas gagner : au plus deux étapes passées, et elles sont redemandées');
       if (i === 0) { await p.waitForTimeout(1100); var parle = await p.evaluate(function () { return window.__dit.length; }); dit(parle >= 3, '   consignes, aides et félicitations sont dites à voix haute (' + parle + ' phrases)'); }
       await p.click('#suite');
-      if (i === 4 || i === 9) {
-        var cad = await attendre(p, async function () { return (await etat(p)).cadeau; }, 3000);
+      if (i === L.length - 1) {
+        var cad = await attendre(p, async function () { return (await etat(p)).cadeau; }, 15000);
         var lien = await p.evaluate(function () { var a = document.getElementById('ouvrir'); return a.hidden ? '' : a.getAttribute('href'); });
-        dit(cad && /cartes\/index\.html\?age=/.test(lien), '   série ' + (i === 4 ? 1 : 2) + ' finie : un paquet de cartes est offert (Paquet.donner), lien ' + lien.replace(/^.*\/cartes/, '../cartes'));
+        dit(cad && /cartes\/index\.html\?age=/.test(lien), '   étape finie : un paquet de cartes est offert (Paquet.donner), lien ' + lien.replace(/^.*\/cartes/, '../cartes'));
         await p.click('#continuer');
       }
     }
     await attendre(p, async function () { return (await etat(p)).ecran === 'carte'; });
     var faites = await p.evaluate(function () { return document.querySelectorAll('.mission.faite').length; });
-    dit(faites === 10, 'la carte montre ' + faites + ' missions réussies sur 10');
+    dit(faites === L.length, 'la carte montre ' + faites + ' missions réussies sur ' + L.length);
   }
-  // un paquet par série, une seule fois : rejouer la mission 5 n'en redonne pas
+  // un paquet par étape, une seule fois : rejouer une mission n'en redonne pas
   await p.click('.mission[data-i="4"]'); await jouer(p); await p.click('#suite'); await p.waitForTimeout(400);
-  dit(!(await etat(p)).cadeau, 'rejouer une série déjà finie ne redonne pas de paquet'); }
+  dit(!(await etat(p)).cadeau, 'rejouer une étape déjà finie ne redonne pas de paquet'); }
   if (!PART || PART === 'reste') {
 
   /* ---------- 2. d'une partie à l'autre, ça change ---------- */
@@ -222,7 +230,7 @@ function examiner() {
   var memes = [];
   for (var c of [[4, 0], [4, 1], [4, 4], [4, 5], [7, 0], [7, 2], [7, 7], [7, 8]]) {
     var vues = {}; for (var n = 0; n < 5; n++) vues[await photo(c[0], c[1])] = 1;
-    if (Object.keys(vues).length < 2) memes.push(titres[c[0]] ? titres[c[0]][c[1]] : c.join('-'));
+    if (Object.keys(vues).length < 2) memes.push(c.join('-'));
   }
   dit(!memes.length, 'huit missions ouvertes cinq fois chacune : jamais cinq fois la même disposition' + (memes.length ? ' → identiques : ' + memes.join(', ') : ''));
   var aliments = {}; for (n = 0; n < 8; n++) { await p.evaluate(function () { window.JeuCorps.lancer(7, 7); }); (await p.evaluate(function () { return [].map.call(document.querySelectorAll('.piece .nomp'), function (e) { return e.textContent; }).sort().join(','); })).split(',').forEach(function (x) { aliments[x] = 1; }); }
@@ -230,33 +238,33 @@ function examiner() {
 
   /* ---------- 3. quitter, recharger ---------- */
   console.log('Quitter et revenir');
-  if (PART) { await p.evaluate(function () { var t = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; localStorage.setItem('jeu-corps', JSON.stringify({ fait: { 4: t, 7: t, 9: t }, muet: false })); }); await p.reload(); await p.click('.age[data-age="4"]'); }   // lancé seul : les missions jouées par l'autre partie
+  if (PART) { await p.evaluate(function () { var t = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; localStorage.setItem('jeu-corps', JSON.stringify({ fait: { 4: t, 7: t, 9: t }, muet: false })); }); await p.reload(); await p.click('.age[data-age="4"]'); }   // lancé seul : les missions jouées par l'autre partie
   await p.evaluate(function () { window.JeuCorps.lancer(4, 1); }); var s0 = await sonde(p), pc0 = s0.pieces[0], cb0 = s0.cibles.filter(function (c) { return c.t === pc0.t; })[0];
   await glisser(p, [pc0.x, pc0.y], [cb0.x, cb0.y]);
   var A = await ecran(p, s0.pieces[1].x, s0.pieces[1].y); await p.mouse.move(A[0], A[1]); await p.mouse.down(); await p.mouse.move(A[0] + 40, A[1] + 40);
   await p.keyboard.press('Escape'); await p.mouse.up();   // retour à la carte, une pièce encore dans la main
   dit((await etat(p)).ecran === 'carte', 'retour à la carte en pleine mission, une pièce à la main : pas de blocage');
-  await p.click('.mission[data-i="1"]'); var r2 = await jouer(p); dit(r2.fini, 'la mission quittée se rejoue en entier');
-  await p.click('#versCarte'); await p.click('.mission[data-i="9"]'); await p.waitForTimeout(300);
+  await p.click('.marche[data-m="0"]'); await p.click('.mission[data-i="1"]'); var r2 = await jouer(p); dit(r2.fini, 'la mission quittée se rejoue en entier');
+  await p.click('#versCarte'); await p.click('.mission[data-i="7"]'); await p.waitForTimeout(300);
   var mem = await p.evaluate(function () { return localStorage.getItem('jeu-corps'); });
   await p.reload(); await p.click('.age[data-age="7"]');
   var apres = await p.evaluate(function () { return { mem: localStorage.getItem('jeu-corps'), faites: document.querySelectorAll('.mission.faite').length }; });
-  dit(apres.mem === mem && apres.faites === 10, 'rechargement en pleine mission : les ' + apres.faites + ' missions réussies sont toujours là');
+  dit(apres.mem === mem && apres.faites === plan.l[2].length, 'rechargement en pleine mission : les ' + apres.faites + ' missions réussies sont toujours là');
   await p.context().close();
 
   /* ---------- 4. navigateurs difficiles ---------- */
   console.log('Navigateurs difficiles');
   async function partie(options, nom, verif) {
     var q = await ouvrir(TAILLES[1], options); await q.click('.age[data-age="4"]'); var bon = true;
-    for (var i = 0; i < 5; i++) { if (i === 0) await q.click('.mission[data-i="0"]'); await attendre(q, async function () { var e = await etat(q); return e.mission === i && !e.bravo; }); bon = (await jouer(q)).fini && bon; if (i < 4) await q.click('#suite'); }
-    await q.click('#suite'); await attendre(q, async function () { return (await etat(q)).cadeau; }, 3000);
+    var n = plan.l[1].length; await q.click('.marche[data-m="1"]'); for (var i = 0; i < n; i++) { if (i === 0) await q.click('.mission[data-i="0"]'); await attendre(q, async function () { var e = await etat(q); return e.mission === i && !e.bravo; }); bon = (await jouer(q)).fini && bon; if (i < n - 1) await q.click('#suite'); }
+    await q.click('#suite'); await attendre(q, async function () { return (await etat(q)).cadeau; }, 15000);
     var plus = verif ? await verif(q) : true; dit(bon && plus, nom); await q.context().close();
   }
-  await partie({ avant: function () { Storage.prototype.setItem = function () { throw new Error('plein'); }; } }, 'mémoire pleine (setItem refuse) : une série entière se joue, sans paquet promis à tort', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Série terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
-  await partie({ avant: function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('interdit'); } }); } }, 'mémoire interdite (localStorage lève une erreur) : une série entière se joue');
+  await partie({ avant: function () { Storage.prototype.setItem = function () { throw new Error('plein'); }; } }, 'mémoire pleine (setItem refuse) : une étape entière se joue, sans paquet promis à tort', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Étape terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
+  await partie({ avant: function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('interdit'); } }); } }, 'mémoire interdite (localStorage lève une erreur) : une étape entière se joue');
   await partie({ avant: function () { try { localStorage.setItem('jeu-corps', '{"fait":{"4":"oui","7":null},"muet":0}'); } catch (e) { } } }, 'mémoire abîmée : le jeu la répare et se joue');
-  await partie({ avant: function () { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); window.SpeechSynthesisUtterance = undefined; } catch (e) { } } }, 'sans voix (speechSynthesis absent) : une série entière se joue');
-  await partie({ sansCartes: true }, 'sans ../cartes/paquet.js : « Série terminée ! », aucun paquet annoncé', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Série terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
+  await partie({ avant: function () { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); window.SpeechSynthesisUtterance = undefined; } catch (e) { } } }, 'sans voix (speechSynthesis absent) : une étape entière se joue');
+  await partie({ sansCartes: true }, 'sans ../cartes/paquet.js : « Étape terminée ! », aucun paquet annoncé', function (q) { return q.evaluate(function () { return document.getElementById('ouvrir').hidden && /Étape terminée/.test(document.getElementById('cadeauTitre').textContent); }); });
   var q2 = await ouvrir(TAILLES[1], { avant: function () { try { if (!localStorage.getItem('jeu-corps')) localStorage.setItem('jeu-corps', JSON.stringify({ fait: { 4: [0, 1, 2], 7: [5] }, muet: true })); } catch (e) { } } });
   await q2.click('.age[data-age="4"]');
   var anc = await q2.evaluate(function () { return { n: document.querySelectorAll('.mission.faite').length, muet: document.getElementById('son').getAttribute('aria-pressed'), proch: document.querySelector('.mission.prochaine').dataset.i }; });
@@ -284,7 +292,7 @@ function examiner() {
       await capture(r3, nom);
     }
     await voir('accueil'); await r3.click('.age[data-age="4"]'); await voir('carte-4');
-    for (var m4 of [0, 1, 2, 3, 4, 5, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(4, i); }, m4); await voir('4-' + (m4 + 1), true);
+    for (var m4 of [0, 1, 2, 3, 4, 5, 9, 10, 11, 12]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(4, i); }, m4); await voir('4-' + (m4 + 1), true);
       if (m4 === 2 && t[0] === 844) {   // le nez fait 30 px sur un téléphone : un doigt posé juste à côté doit quand même le toucher
         await attendre(r3, function () { return sonde(r3); }, 12000); await r3.waitForTimeout(700); var zn = (await sonde(r3)).zones.filter(function (z) { return z.z === 'nez'; })[0], pn = await ecran(r3, zn.x, zn.y);
         await r3.mouse.click(pn[0] + 18, pn[1]); await r3.waitForTimeout(150);
@@ -293,12 +301,12 @@ function examiner() {
       }
     }
     await jouer(r3); await voir('bravo');
-    await r3.goto(URL); await r3.click('.age[data-age="7"]'); await voir('carte-7');
-    for (var m7 of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(7, i); }, m7); await voir('7-' + (m7 + 1), true); }
+    await r3.goto(URL); await r3.click('.age[data-age="7"]'); for (var mc = 0; mc < 6; mc++) { await r3.click('.marche[data-m="' + mc + '"]'); await voir('carte-etape-' + mc); }
+    for (var m7 of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(7, i); }, m7); await voir('7-' + (m7 + 1), true); }
     for (var m9 = 0; m9 < 10; m9++) { await r3.evaluate(function (i) { window.JeuCorps.lancer(9, i); }, m9); await voir('9-' + (m9 + 1), true); }
     var dedans = await r3.evaluate(function () { var s = document.getElementById('scene').getBoundingClientRect(); return s.width > 300 && s.top >= 0 && s.bottom <= innerHeight + 1 && s.left >= -1 && s.right <= innerWidth + 1; });
     if (!dedans) soucis.push('la scène sort de l’écran');
-    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : trente et un écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
+    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : tous les écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
     await r3.context().close();
   }
 

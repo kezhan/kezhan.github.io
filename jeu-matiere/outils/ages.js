@@ -1,17 +1,17 @@
-// Les cinq âges d'essai pour outils-jeux/ages.js : la série et l'expérience proposées ; à 9 ans, « Flotte ou coule ? Calcule ! » est jouée en entier.
+// Les cinq âges d'essai pour outils-jeux/ages.js : l'étape proposée ; à 9 ans, on monte d'une étape et « Flotte ou coule ? Calcule ! » est jouée en entier.
 'use strict';
 var avis = function (J) { return J.eval(function () { return (Joueurs.crans(Joueurs.actif().id).g['jeu-matiere'] || [0, 0])[1]; }); };
-var vu = function (J) { return J.eval(function () { return { age: __labo.etat().age, libres: document.querySelectorAll('.exp:not(:disabled)').length, facile: !document.querySelector('#plusFacile').hidden, difficile: !document.querySelector('#plusDifficile').hidden }; }); };
+var vu = function (J) { return J.eval(function () { return { m: __labo.etat().marche, libres: document.querySelectorAll('.exp:not(:disabled)').length, ici: document.querySelectorAll('.marche.ici').length, n: document.querySelectorAll('.marche:not(:disabled)').length }; }); };
 // la flèche verte bat doucement : Playwright attendrait sans fin qu'elle s'arrête
 var suite = function (J) { return J.page.click('#suite', { force: true }); };
 module.exports = {
   pret: function () { return !!window.EXPERIENCES && !!EXPERIENCES[9] && !!window.__labo && !!document.documentElement.getAttribute('data-palier'); },
   partie: async function (J, age) {
-    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? 4 : age < 9 ? 7 : 9;
+    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? 0 : age < 7 ? 1 : age < 8 ? 2 : age < 9 ? 3 : age < 10.5 ? 4 : 5;
     await J.controle('accueil'); await J.clic('.age[data-age="' + porte + '"]'); await J.pause(700); await J.controle('menu');
-    var c = await vu(J); J.verifie(c.age === voulu && c.facile === (voulu !== 4) && c.difficile === (voulu === 4), 'série ' + c.age + ' (attendue ' + voulu + ') : plus facile ' + c.facile + ', plus difficile ' + c.difficile); J.note('série ' + c.age + ', ' + c.libres + ' expériences ouvertes');
-    if (voulu !== 9) return;
-    await J.clic('#plusFacile'); await J.pause(700); c = await vu(J); J.verifie(c.age === 7 && c.facile && c.difficile, 'on redescend'); await J.controle('série 7'); await J.clic('#plusDifficile'); await J.pause(700); J.verifie((await vu(J)).age === 9, 'on remonte');
+    var c = await vu(J); J.verifie(c.m === voulu && c.ici === 1 && c.n === 6, 'étape ' + c.m + ' (attendue ' + voulu + '), ' + c.n + ' étapes'); J.note('étape ' + c.m + ', ' + c.libres + ' expériences ouvertes');
+    if (age < 9) return;
+    if (voulu < 5) { await J.clic('.marche[data-m="5"]'); await J.pause(700); J.verifie((await vu(J)).m === 5, 'on monte à l’étape 5'); await J.controle('étape 5'); }
     if (age > 9) return;
     var avant = await avis(J); await J.clic('.exp[data-i="1"]'); await J.pause(900);
     for (var k = 0; k < 3; k++) {

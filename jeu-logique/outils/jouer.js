@@ -373,6 +373,7 @@ async function parterre(page, i, o) {
     if (e.ecran === 'bravo') break;
     await attendre(480);
   }
+  await attendre(450);      // the game ignores taps for 380 ms after a change of screen (`geler`, jeu.js)
   await invariants(page, 'bravo du parterre ' + (i + 1));
   await capture(page, dossier, 'a' + e.age + '-' + nb + '-' + type + '-9-bravo');
 }

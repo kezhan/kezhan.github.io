@@ -4257,7 +4257,7 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
   - shopkeeper: keeps displays and pricing up to date, takes card and cash payments, deals with returns, calculates takings, processes wages, manages accounts; 42 to 48 hours a week.
   **No hour-by-hour timetable was found in any extract**: the hours of these five days are arranged by us, and the game says so on the first and the last card (« Les tâches viennent de fiches métiers ; les heures, les gens et les chiffres sont inventés »). No pay is shown: the extracts give British pounds only (starter £27,000, £24,000, £30,000), nothing read for France. Who depends on whom is ordinary knowledge of each trade, unsourced. Every sum is computed by us; invented figures: one mistake every 50 lines, 2 people per square metre, the hall keeping 40 %, all prices. General knowledge, to confirm: a semibreve is 4 crotchets or 8 quavers; 2 to the power 20 is 1 048 576 (computed). To do when a session can read the pages: the Onisep sheets for training and first pay in France, and one dated account of a real day for each job.
 - The gestures done with the finger (`jeu-ville/doigts.js`, 2 January 2027): the school crossing patrol holds the sign until the last child is across; odd and even house numbers on opposite sides of a street (already in the game); nuts loosen to the left and tighten to the right, crosswise on a wheel; weighing against a known weight. Common practice, no page read. The drawings are ours.
-- Nine more gestures (`jeu-ville/doigts2.js`, 2 January 2027), no page read (the network of the session refuses the sites), so only what a child can check at home or at school is said, and nothing with a figure: dough is kneaded, then rises alone and sinks if pressed; water is aimed at the foot of a fire, and a child moves away and calls 112 (already in the game); the places forgotten when washing hands show under a lamp: that lamp is said to be « la lampe du jeu », it is a device of ours; salt cannot be taken out of a soup, one adds water and vegetables; wood, an apple and a cork float, a stone and a coin sink, a ball of modelling clay sinks and the same clay shaped as a boat floats (the classroom experiment); a hole wider than the roots, and much water after planting (already in the game); standing passengers go on when the bus brakes (already in the game); a plan on squared paper, 1 square for 1 metre, area = length × width; grain sown by hand in a kitchen garden, by a seed drill in a field. The three pinches of salt, the 12 m² room, the ten handfuls are invented for the game. To check against a read source when a session can reach one: hand-washing zones most often missed, and how bakers fold dough.
+- Nine more gestures (`jeu-ville/doigts2.js`, 2 January 2027), no page read (the network of the session refuses the sites), so only what a child can check at home or at school is said, and nothing with a figure: dough is kneaded, then rises alone and sinks if pressed; water is aimed at the foot of a fire, and a child moves away and calls 112 (already in the game); the places forgotten when washing hands show under a lamp: that lamp is said to be « la lampe du jeu », it is a device of ours; salt cannot be taken out of a soup, one adds water and vegetables; wood, an apple and a cork float, a stone and a coin sink, a ball of modelling clay sinks and the same clay shaped as a boat floats (the classroom experiment); a hole wider than the roots, and much water after planting (already in the game); standing passengers go on when the bus brakes (already in the game); a plan on squared paper, 1 square for 1 metre, area = length × width; grain sown by hand in a kitchen garden, by a seed drill in a field. The three pinches of salt, the 12 m² room, the ten handfuls are invented for the game. The accident (`secours`): protect, alert, help, and 112 were already in the game; the triangle placed « far enough for the next car to brake » gives no distance on purpose (the legal distance was not read); covering a shaken person while waiting is common first aid, not read either. To check against a read source when a session can reach one: hand-washing zones most often missed, and how bakers fold dough.
 
 ## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
 
@@ -4934,6 +4934,17 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
 | The lantern, the ribbon, the disc | invented for the game |
 
+## The science lab and the body, school steps (`jeu-matiere/annees.js`, `jeu-corps/annees.js`, ticket K52, 2 January 2027)
+**No page was read in full.** The official programmes, the NHS, the WHO and Ameli are refused from this machine: nothing here is said to follow a programme.
+
+| What the game says | Where it comes from |
+|---|---|
+| Between 5 and 10, about 6 cm taller each year | search extracts only: KidsHealth (6 to 7 cm a year, ages 6 to 12, `https://kidshealth.org/en/parents/growth-6-12.html`), Cleveland Clinic (5 to 6 cm until puberty, `https://health.clevelandclinic.org/child-growth-and-development`). The MSD manual gives 7.6 cm as the average from 12 months to 10 years, the fast early years included |
+| 20 milk teeth; they start to fall at about 5 or 6 | search extracts only: MSD manual, « Biologie des dents », and `https://www.dentaly.org/dents-enfant/perte-dents-lait` |
+| The little waves on the edge of a new incisor; what each kind of tooth does; joints; the order of washing one's hands | common knowledge, no page read |
+| 110, 116 and 122 cm at 5, 6 and 7 | an invented example, chosen for easy sums |
+| The seven new experiments of the lab (absorbing, wet sand, wool, same amount in another glass, bath, bell jar, drying) | ordinary school physics, no page read |
+
 ## Curiopolis : Shanghai, the old hotel stacked beside the tower (`jeu-ville/faire2.js`, « empiler », ticket GR74, 2 January 2027)
 **No new page was read** (source sites refused from this machine). The mission uses only what « Curiopolis : Shanghai » above holds.
 
@@ -4984,6 +4995,18 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
 
+## Dressing for the weather (jeu-ville/frileux.js, GR55, 2 January 2027)
+
+No page could be opened from here: only the summaries a web search gave back were read (a table of climate normals for Oslo Blindern: January mean about −2.3 °C ; weather tables for Seville: July average high about 36 °C ; popular-science pages on insulation, mittens, sweat). So the game shows **no figure**: it says « il gèle » for a winter morning in Oslo and « le soleil tape très fort » for a summer afternoon in Seville, and nothing more precise.
+
+| What the game says | Where it comes from |
+|---|---|
+| Clothes do not make heat: they hold the air the body has warmed ; layers are thicknesses of air ; wind carries that air away unless a layer stops it | the search summaries (still air conducts heat badly ; a windproof outer layer keeps the air in place), and checkable at home |
+| Mittens and a hat: heat leaves through bare head and hands | the same summaries ; the game does not say how much |
+| Wet clothes keep no air, and water carries heat away faster than air ; the raincoat goes on top ; a thin raincoat stops water, not cold | the search summaries (a health page: wet clothing greatly increases heat loss ; water draws heat faster than air) |
+| In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
+| The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
@@ -5033,3 +5056,7 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | … and their delays | « It shows current train times compared to the published timetable, as well as known delays and expected arrival and departure times of the trains. » |
 - **Not sourced, so not claimed about the real world**: that the platform is on the board and not on the ticket, that a sign tells where each coach stops, that odd and even seats face each other across the aisle. They are rules of this game's station only ; the ticket's small line speaks of this ticket and this board.
 - **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
+
+## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
+
+**Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) and what each passer-by would pay are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.

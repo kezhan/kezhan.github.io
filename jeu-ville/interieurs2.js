@@ -2,7 +2,7 @@
  * the ice-cream maker (the old bucket of ice and salt), the chemist (drawers, mortar, height gauge), the toy shop (a little train that runs), the shoe shop (the foot on its ruler).
  * Same contract as interieurs.js: SUITE[kind](o) furnishes and returns { bloque, table, temps(dt) } ; o.k (0 to 4) is the shop's own number: it shifts colours and goods. One walks between x -3.3 and 3.3 ; the frames of the games hang at z -7.6 on both walls: nothing in front. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { enfant } from './enfant.js?v=2';
+import { enfant } from './enfant.js?v=3';
 const { PI, sin, cos, floor, sqrt } = Math, GAI = ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#7a5cc4', '#f28a3c', '#e98bab', '#58a65c'];
 const damier = (a, b) => (g, n) => { for (let i = 0; i < 16; i++) { g.fillStyle = (i + floor(i / 4)) % 2 ? a : b; g.fillRect(i % 4 * n / 2, floor(i / 4) * n / 2, n / 2, n / 2); } g.strokeStyle = 'rgba(40,25,10,.14)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.strokeRect(i * n / 2, -4, n / 2, 9 * n); g.strokeRect(-4, i * n / 2, 9 * n, n / 2); } };
 const lames = l => (g, n) => { const h = n / 4; for (let r = 0; r < 8; r++) for (let k = -1; k < 2; k++) { g.fillStyle = l[(r * 3 + k * 5 + 7) % l.length]; const x = k * n * 1.3 + r % 3 * n * .43; g.fillRect(x, r * h, n * 1.3, h); g.strokeStyle = 'rgba(60,30,10,.25)'; g.lineWidth = 1.5; g.strokeRect(x, r * h, n * 1.3, h); } };
