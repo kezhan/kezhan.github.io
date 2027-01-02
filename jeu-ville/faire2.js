@@ -241,4 +241,77 @@ function sorteMur(o) {
   };
 }
 
-export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o) });
+/* « secouer » (Tokyo): two small towers stand on a table that moves, in front of the pagoda ; one of them has a pillar hung in its middle. One pushes the stick left and right: the table follows the stick, and
+ * each tower answers as a weight on a spring does (worked out, not drawn by hand). Shaken at the tower's own rhythm, the tower without a pillar sways wider and wider, and its golden tile drops ; the pillar,
+ * which swings at a slower rhythm of its own, holds the other one back. Too fast or too slow, nothing falls, and a word says why.
+ *   m: { sorte: 'secouer', qui, nom, fait, ici: [x, z] the middle of the table, depuis: [x, z] where one stands, chez: [x, z] the one who asks, textes }
+ * 5: once. 8: twice ; the second time the pillar has changed tower and the towers are taller, so their rhythm is slower. 11: a bet first (how much will the top of the tower with a pillar have moved ?), and the two measures at the end. */
+const ETAGE = .65, NET = [5, 7], PERIODE = [1.6, 2.4], SEUIL = [.36, .45, .55], COURSE = .12, ZETA = .04, MU = .3, ACCORD = .78, ZPIL = .3, ECARTT = 1.5, TSEC = [1, 2, 1];      // a storey (m) ; storeys and period (s) of the towers, first and second time ; the sway of the top at which the tile drops, by level (m) ; how far the table goes (m) ; the tower's own damping ; the pillar: its weight against the tower's, its rhythm against the tower's, its damping ; half the gap between the towers ; how many times, by level
+function sorteSecouer(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, ax = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => { const x = M.textes[k]; if (x) o.dire(x, ms); };
+  const ou = (k, u, h) => [M.ici[0] + G.r[0] * (k * ECARTT + u), h, M.ici[1] + G.r[1] * (k * ECARTT + u)];      // a place above the table: tower k (-1 left, 1 right), u metres to the right of its foot, h metres up
+  function dessiner() { const S = o.S(), y0 = S.haut(M.ici[0], M.ici[1]), mat = c => new T.MeshLambertMaterial({ color: c }), cap = atan2(G.r[0], G.r[1]); G.y = y0 + .3;
+    const boite = (l, h, p, c, ou2) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), mat(c)); m.castShadow = true; (ou2 || g).add(m); return m; };
+    G.table = new T.Group(); G.table.rotation.y = cap - PI / 2; g.add(G.table); boite(ECARTT * 2 + 3.4, .3, 3, '#8d6e4f', G.table).position.y = .15;      // the table's long side lies along « r »
+    const regle = new T.Group(); regle.rotation.y = cap - PI / 2; regle.position.set(M.ici[0] - G.f[0] * 1.9, y0 + .03, M.ici[1] - G.f[1] * 1.9); g.add(regle); for (let i = -8; i <= 8; i++) boite(.25, .06, .5, i % 2 ? '#20243c' : '#fff', regle).position.x = i * .25;      // a ruler that does not move, in front of the table: one sees the table go
+    G.tours = [-1, 1].map(k => { const etages = []; for (let i = 0; i < NET[1]; i++) { const q = new T.Group(), l = .36 - i * .015; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) boite(.09, ETAGE, .09, '#b3402e', q).position.set(a * l, ETAGE / 2, b * l); const toit = boite(1.3 - i * .05, .11, 1.3 - i * .05, '#3d4a57', q); toit.position.y = ETAGE; q.rotation.y = cap; g.add(q); etages.push(q); }
+      const tuile = new T.Mesh(new T.ConeGeometry(.2, .42, 4), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#6b4a00' })); tuile.castShadow = true; g.add(tuile);
+      const pilier = new T.Mesh(new T.CylinderGeometry(.1, .1, 1, 10), mat('#fff6dc')); g.add(pilier); const poids = new T.Mesh(new T.SphereGeometry(.24, 14, 10), mat('#1f3fa8')); g.add(poids); return { k, etages, tuile, pilier, poids, y: 0, vy: 0, p: 0, vp: 0, max: 0, chute: null }; });
+    const d = new T.Mesh(new T.CylinderGeometry(.8, .8, .05, 24), mat('#ffc93c')); d.position.set(M.depuis[0], S.haut(M.depuis[0], M.depuis[1]) + .04, M.depuis[1]); g.add(d); G.disque = d;
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); G.etoile.position.set(d.position.x, d.position.y + 2.6, d.position.z); g.add(G.etoile);
+    G.x = 0; G.tour = 0; poser(0); placer(); }
+  const avec = k2 => (G.tour ? -1 : 1) === k2;      // which tower has the pillar: the right one first, the left one the second time
+  // the towers are set for a time (0 or 1): storeys shown, pillar in one of them, tiles back on top, all at rest
+  function poser(tour) { G.tour = tour; G.x = 0; for (const c of G.tours) { c.y = c.vy = c.p = c.vp = c.max = 0; c.chute = null; c.etages.forEach((q, i) => { q.visible = i < NET[tour]; }); c.pilier.visible = c.poids.visible = avec(c.k); c.tuile.visible = true; } }
+  function placer() { const n = NET[G.tour], up = new T.Vector3(0, 1, 0); G.table.position.set(M.ici[0] + G.r[0] * G.x, G.y - .3, M.ici[1] + G.r[1] * G.x);
+    for (const c of G.tours) { const u = c.y - G.x; c.etages.forEach((q, i) => { if (i >= n) return; const a = ou(c.k, G.x + u * sin(PI / 2 * i / n), G.y + i * ETAGE); q.position.set(a[0], a[1], a[2]); });
+      if (!c.chute) { const a = ou(c.k, c.y, G.y + n * ETAGE + .27); c.tuile.position.set(a[0], a[1], a[2]); c.tuile.rotation.set(0, atan2(G.r[0], G.r[1]), 0); } else { const h = c.chute, a = ou(c.k, h.u, max(G.y + .25, h.h)); c.tuile.position.set(a[0], a[1], a[2]); c.tuile.rotation.z = h.r; }
+      if (c.pilier.visible) { const haut = ou(c.k, c.y, G.y + n * ETAGE - .05), bas = ou(c.k, c.p, G.y + .45), v = new T.Vector3(bas[0] - haut[0], bas[1] - haut[1], bas[2] - haut[2]), l = v.length(); c.pilier.position.set((haut[0] + bas[0]) / 2, (haut[1] + bas[1]) / 2, (haut[2] + bas[2]) / 2); c.pilier.scale.set(1, l, 1); c.pilier.quaternion.setFromUnitVectors(up, v.multiplyScalar(-1 / l)); c.poids.position.set(bas[0], bas[1], bas[2]); } } }
+  // one small step of time: the table goes after the stick, each tower is pulled back to its foot, and the pillar to the top it hangs from
+  function pas(h, vers) { const P = PERIODE[G.tour], w = 2 * PI / P, wd = w * ACCORD, tau = .3 * P / 1.6, vx = (vers - G.x) / tau; G.x += vx * h;
+    for (const c of G.tours) { let a = -w * w * (c.y - G.x) - 2 * ZETA * w * (c.vy - vx); if (avec(c.k)) { const f = wd * wd * (c.p - c.y) + 2 * ZPIL * wd * (c.vp - c.vy); a += MU * f; c.vp -= f * h; c.p += c.vp * h; } else { c.p = c.y; c.vp = c.vy; } c.vy += a * h; c.y += c.vy * h; } }
+  function montrer() { if (!G) return; G.etoile.visible = G.disque.visible = !e && !o.su(M.fait); }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function secouer(tour) { poser(tour); e.tour = tour; e.ph = 'secoue'; e.t = 0; e.sens = 0; e.tr = 0; e.demis = []; e.td = 0; e.mot = ''; barre(); dit(tour ? 'secoue2' : niv() === 0 ? 'secoue0' : 'secoue', 10000); }
+  function commencer() { const n = niv(), X = M.textes; e = { tour: 0, ph: 'secoue', pari: null, essais: 0, mesures: [] }; o.arret(); o.pos.x = M.depuis[0]; o.pos.z = M.depuis[1]; o.son('juste'); montrer();
+    if (n === 2) { poser(0); e.ph = 'pari'; barre(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); secouer(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else secouer(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); secouer(1); }
+  const classe = (a, b) => a < b * 1.3 ? 0 : a < b * 2 ? 1 : 2;      // how much less the tower with a pillar moved: as much, a little less, at least twice less
+  function arrive() { const n = niv(), X = M.textes, [a, b] = e.mesures[e.mesures.length - 1];
+    if (e.tour + 1 < TSEC[n]) { e.ph = 'carte'; o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const v = classe(a, b), p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.sans + ' ' + round(a * 100) + '. ' + X.avec + ' ' + round(b * 100) + '. ' + X['v' + v] + ' ' + (p === null ? '' : p === v ? X.pariJuste : X.pariFaux);
+    G.mesure = [a, b]; G.pari = p; G.essais = e.essais; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); poser(0); } montrer(); }
+    const joue = !!e && (e.ph === 'secoue' || e.ph === 'tombe') && !occupe, vers = joue && e.ph === 'secoue' ? max(-1, min(1, ax)) * COURSE : 0;
+    for (let r = min(.1, dt); r > 1e-6; r -= 1 / 120) pas(min(r, 1 / 120), vers);
+    for (const c of G.tours) if (c.chute) { const h = c.chute; h.v -= 9.8 * dt; h.h += h.v * dt; if (h.h > G.y + .25) { h.u += h.vu * dt; h.r += h.vu * dt * 3; } }
+    placer();
+    if (e && hypot(p.x - M.ici[0], p.z - M.ici[1]) > 60) { e = null; o.barre('', null); poser(0); montrer(); return; }
+    if (e && e.ph !== 'carte') { o.arret(); p.x = M.depuis[0]; p.z = M.depuis[1]; o.tete.set(atan2(G.f[0], -G.f[1]), .14); }      // one stands on the disc, and looks at the two towers
+    if (occupe) return;
+    if (!e) { const la = hypot(p.x - M.depuis[0], p.z - M.depuis[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') return secouer(0);
+    if (e.ph === 'carte') return suite();
+    if (e.ph === 'tombe') { e.t += dt; if (e.t > 3) arrive(); return; }
+    // one shakes: the rhythm of the stick is read from its turns, and a word says whether it is the tower's
+    e.t += dt; const s = ax > .3 ? 1 : ax < -.3 ? -1 : 0; if (s && s !== e.sens) { if (e.sens) { e.demis.push(e.t - e.tr); if (e.demis.length > 3) e.demis.shift(); o.son('pas'); } e.sens = s; e.tr = e.t; }
+    for (const c of G.tours) { const u = abs(c.y - G.x); c.max = max(c.max, u); if (!c.chute && u > SEUIL[n]) { c.chute = { u: c.y, h: G.y + NET[G.tour] * ETAGE + .27, v: 1.5, vu: (c.y > G.x ? 1 : -1) * 1.6, r: 0 }; } }
+    const sans = G.tours.find(c => !avec(c.k)), pil = G.tours.find(c => avec(c.k));
+    if (sans.chute) { e.ph = 'tombe'; e.t = 0; e.mesures.push([sans.max, pil.max]); o.son('juste'); dit('tombe', 6000); return; }
+    if (e.t - e.td > 5) { e.td = e.t; const d = e.demis, vieux = e.t - e.tr > 2.5, k = d.length < 2 || vieux ? 0 : d.reduce((a, b) => a + b, 0) / d.length / (PERIODE[G.tour] / 2), mot = !k ? 'rien' : k < .82 ? 'vite' : k > 1.22 ? 'lent' : 'bon'; if (mot === 'vite' || mot === 'lent') { e.essais++; if (e.mot !== mot) o.son('non'); } e.mot = mot; e.rythme = k; dit(mot, 6000); } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e && e.ph !== 'carte'; }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 13 : 0; }, videTenu: 13,
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; ax = 0; if (!M) return null; g = new T.Group(); o.scene().add(g);
+      const dx = M.ici[0] - M.depuis[0], dz = M.ici[1] - M.depuis[1], l = hypot(dx, dz) || 1; G = { f: [dx / l, dz / l] }; G.r = [-G.f[1], G.f[0]]; dessiner(); montrer(); if (o.place) o.place({ x: (M.ici[0] + M.depuis[0]) / 2, z: (M.ici[1] + M.depuis[1]) / 2, r: l / 2 + 3 }); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, x) { ax = x || 0; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || e) return null; return { x: M.depuis[0], z: M.depuis[1], id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(), u = G.tours.map(c => c.y - G.x); return { sorte: 'secouer', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, tour: e ? e.tour : 0, tours: TSEC[n], periode: PERIODE[G.tour], seuil: SEUIL[n], table: G.x, u, max: G.tours.map(c => c.max), tuiles: G.tours.map(c => !c.chute), pilier: G.tours.findIndex(c => avec(c.k)), etages: NET[G.tour], mot: e ? e.mot : '', rythme: e ? e.rythme || 0 : 0, essais: e ? e.essais : G.essais || 0,
+      pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e && e.mesures.length ? e.mesures[e.mesures.length - 1] : G.mesure || null, disque: M.depuis, chez: M.chez, ici: M.ici, auto: 99 }; },
+    fin() { if (e) { e = null; o.barre('', null); poser(0); G.quitte = true; montrer(); } }
+  };
+}
+
+export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o) });

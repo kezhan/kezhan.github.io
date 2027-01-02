@@ -4753,3 +4753,15 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 | The wall stood where the cobbles are | the table above ; the game's line is the one of `outils/villes.json` (« marques »), our own approximate drawing of it |
 | The mission is behind the Reichstag, not in front of the gate | a choice of the game: in front of the gate its line runs in the roadway |
 | Anna, Jonas, the grey slab 3,2 m high, the sign with the year, « two steps, one year » | invented for the game ; the real wall was about 3,6 m high at the end (not said in the game) |
+
+## Curiopolis : Tokyo, the two towers one shakes (`jeu-ville/faire2.js`, « secouer », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission says of the real world only what « Curiopolis : Tokyo » above already holds (from excerpts, still to be read in full).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The pagoda has a great pillar in its middle ; the very tall tower across the river has one too | the table above (pagodas ; the tower's central column, « shinbashira ») |
+| A tower shaken at its own rhythm sways more and more ; too fast or too slowly, it hardly moves | worked out in the game: a weight on a spring, pushed by a table that follows the stick. It is what physics calls resonance ; no page read for it |
+| A weight hung in the tower, swinging more slowly than it, holds it back | worked out in the game: a second weight, three tenths of the first, at 0,78 of its rhythm. Engineers call it a tuned mass damper ; no page read for it |
+| The centimetres of the end card at 11 | measured in the game, on that very play |
+| A taller tower sways more slowly | true as a rule for buildings ; the two periods (1,6 s and 2,4 s) are invented |
+| Two towers of 5 then 7 storeys 65 cm high, a table that moves 12 cm, the golden tile, the blue weight | invented for the game. How a real pagoda's pillar works is still discussed (table above): the game does not say its model is the pagoda's |

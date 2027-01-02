@@ -265,36 +265,21 @@ Langues.textes('en', 'jeu-ville', {
   "Avant 1868, la ville s’appelait Edo.": "Before 1868, the city was called Edo.",
   "Et Pékin, en Chine, s’écrit 北京 :": "And Beijing, in China, is written 北京:",
   "Le second signe est le même !": "The second sign is the same!",
-  "Je passe sous la lanterne": "I walk under the lantern",
-  "Passe sous la lanterne 雷門": "Walk under the lantern 雷門",
-  "Cherche la lanterne rouge et ses deux signes :": "Look for the red lantern and its two signs:",
-  "Tu quittes la rue des boutiques.": "You are leaving the street of shops.",
-  "Cherche la tour aux toits empilés.": "Look for the tower with stacked roofs.",
-  "le E en haut de la boussole.": "the E at the top of the compass.",
-  "Le fleuve est à l’est :": "The river is to the east:",
-  "Te voilà au bord du fleuve.": "Here you are on the riverbank.",
+  
+  
+  
+  
   "En face, la grande tour :": "Across the water, the great tower:",
-  "comme la pagode, elle a un grand pilier au milieu.": "like the pagoda, it has a great pillar in the middle.",
-  "Et la pagode, tu te souviens ?": "And the pagoda, do you remember?",
-  "Combien de toits avait-elle ?": "How many roofs did it have?",
+  
   "634 mètres.": "634 metres.",
-  "Ses ingénieurs ont repris une idée de la pagode.": "Its engineers took up an idea from the pagoda.",
-  "Dans la pagode, qu’est-ce qui freine la danse des étages quand la terre tremble ?": "In the pagoda, what slows the dance of the storeys when the earth shakes?",
-  "Le grand pilier du milieu": "The great pillar in the middle",
+  
   "La lanterne rouge": "The red lantern",
-  "En face, la grande tour mesure 634 mètres.": "Across the water, the great tower is 634 metres tall.",
-  "Comme la pagode, elle a un pilier au milieu :": "Like the pagoda, it has a pillar in the middle:",
-  "il est en béton et monte jusqu’à 375 mètres.": "it is made of concrete and rises to 375 metres.",
-  "Combien de mètres de tour y a-t-il au-dessus du pilier ?": "How many metres of tower are there above the pillar?",
-  "634 − 375 = 259 mètres.": "634 − 375 = 259 metres.",
-  "Ce pilier n’est pas collé à la tour :": "This pillar is not fixed to the tower:",
-  "il bouge à son propre rythme et freine les secousses, jusqu’à la moitié.": "it moves at its own pace and damps the shaking, by up to half.",
-  "La même idée que dans la pagode !": "The same idea as in the pagoda!",
-  "Son pilier central, en béton, n’est pas soudé à elle :": "Its central pillar, made of concrete, is not welded to it:",
-  "des amortisseurs à huile les relient.": "oil dampers link them.",
-  "Pour que le pilier bouge à son rythme et freine la tour": "So that the pillar moves at its own pace and slows the tower",
-  "Pour que la tour soit plus légère": "So that the tower is lighter",
-  "Pour pouvoir démonter le pilier": "So that the pillar can be taken apart",
+  
+  
+  
+  
+  
+  
   "Ce nom finit par 通り, « dōri ».": "This name ends in 通り, “dōri”.",
   "« Nakamise-dōri », c’est la rue Nakamise.": "“Nakamise-dōri” is Nakamise Street.",
   "Au Japon": "In Japan",
@@ -349,54 +334,31 @@ Langues.textes('en', 'jeu-ville', {
   "De 1931.": "From 1931.",
   "Entre les deux, en 1887, on avait bâti ici le premier pont d’acier sur la Sumida.": "Between the two, in 1887, the first steel bridge over the Sumida was built here.",
   "« la capitale du nord ».": "“the northern capital”.",
-  "Regarde la grande lanterne :": "Look at the great lantern:",
-  "deux signes y sont écrits, 雷門.": "two signs are written on it, 雷門.",
-  "Celui du bas, 門, c’est une porte :": "The lower one, 門, is a gate:",
-  "on voit ses deux battants.": "you can see its two doors.",
-  "Celui du haut, 雷, c’est le tonnerre.": "The upper one, 雷, is thunder.",
-  "Viens, je t’emmène voir une tour qui danse quand la terre tremble.": "Come, I will take you to see a tower that dances when the earth shakes.",
+  
+  
+  
   "Pas de flèche :": "No arrow:",
-  "lis les signes, et regarde la boussole autour de la carte ronde.": "read the signs, and look at the compass around the round map.",
-  "D’abord, passe sous la lanterne.": "First, walk under the lantern.",
+  
   "Pas par là !": "Not that way!",
-  "Tu es juste sous la lanterne :": "You are right under the lantern:",
-  "elle pèse environ 700 kilos !": "it weighs about 700 kilos!",
-  "Continue tout droit vers le nord, entre les boutiques, jusqu’à la deuxième porte.": "Carry straight on to the north, between the shops, as far as the second gate.",
-  "Elle aussi est une 門.": "It is a 門 too.",
-  "Vers le nord, entre les boutiques, jusqu’à la porte 門": "North, between the shops, to the gate 門",
+  
+  
   "le N en haut de la boussole.": "the N at the top of the compass.",
-  "La deuxième porte !": "The second gate!",
-  "Tu viens de marcher 250 mètres entre les boutiques.": "You have just walked 250 metres between the shops.",
-  "Maintenant, regarde vers l’ouest :": "Now look to the west:",
-  "une tour aux toits empilés.": "a tower with stacked roofs.",
-  "Va à son pied, et compte ses toits.": "Go to its foot, and count its roofs.",
+  
+  
   "Vers l’ouest :": "To the west:",
-  "la tour aux toits empilés": "the tower with stacked roofs",
   "le O en haut de la boussole.": "the W at the top of the compass.",
   "c’est une pagode.": "it is a pagoda.",
-  "Au milieu, du bas jusqu’en haut, il y a un grand pilier.": "In the middle, from bottom to top, there is a great pillar.",
   "Maintenant, vers l’est :": "Now, to the east:",
-  "traverse la cour du temple jusqu’à la petite porte.": "cross the temple courtyard to the small gate.",
   "Vers l’est :": "To the east:",
-  "la petite porte 門 au bout de la cour": "the small gate 門 at the end of the courtyard",
-  "Encore une 門 !": "Another 門!",
-  "Continue vers l’est, jusqu’au fleuve.": "Carry on east, as far as the river.",
-  "Son nom s’écrit 隅田川, « Sumida-gawa » :": "Its name is written 隅田川, “Sumida-gawa”:",
-  "le dernier signe, 川, veut dire rivière.": "the last sign, 川, means river.",
-  "On dirait de l’eau qui coule.": "It looks like flowing water.",
-  "Vers l’est, jusqu’au fleuve 川": "East, as far as the river 川",
-  "Son nom japonais veut dire « la tour à cinq étages ».": "Its Japanese name means “the five-storey tower”.",
-  "Et la grande tour d’en face a, comme elle, un pilier au milieu :": "And the great tower across the water has, like it, a pillar in the middle:",
-  "elle bouge moins quand la terre tremble.": "it moves less when the earth shakes.",
-  "Le pilier du milieu !": "The pillar in the middle!",
-  "Dans la grande tour, c’est un pilier de béton :": "In the great tower, it is a concrete pillar:",
-  "il peut enlever jusqu’à la moitié des secousses.": "it can take away up to half of the shaking.",
-  "Et tu sais maintenant lire trois signes :": "And now you can read three signs:",
-  "門 la porte, 雷 le tonnerre, 川 la rivière.": "門 the gate, 雷 thunder, 川 the river.",
+  
+  
+  
+  
+  
+  
+  
   "Pourquoi ?": "Why?",
-  "Un pilier soudé bougerait avec la tour, sans rien freiner.": "A welded pillar would move with the tower, and slow nothing.",
-  "Relié par des amortisseurs, il bouge autrement qu’elle, et absorbe jusqu’à la moitié de l’énergie des secousses.": "Linked by dampers, it moves differently from the tower, and absorbs up to half of the energy of the shaking.",
-  "Les ingénieurs ont donné à ce système le nom du pilier des pagodes :": "The engineers gave this system the name of the pillar of pagodas:",
+  
   "shinbashira.": "shinbashira.",
   "C’est…": "It is…",
   "Une rue": "A street",
@@ -696,7 +658,6 @@ Langues.textes('en', 'jeu-ville', {
   "La première arche entière porte XXIII :": "The first whole arch bears XXIII:",
   "Compte les bâtons.": "Count the strokes.",
   
-  
   "le Colisée et deux mille ans de pierres": "the Colosseum and two thousand years of stones",
   "Ici, les voisins ont deux mille ans :": "Here, the neighbours are two thousand years old:",
   "Le plus grand amphithéâtre de l’Empire romain :": "The largest amphitheatre of the Roman Empire:",
@@ -798,10 +759,7 @@ Langues.textes('en', 'jeu-ville', {
   "D’en bas, on ne le voit pas.": "From the ground, you cannot tell.",
   "Tu as lu les trois plaques.": "You have read the three plates.",
   
-  
   "45 mètres": "45 metres",
-  
-  
   
   
   "La Défense": "La Défense", "Jardin d’Acclimatation": "Jardin d’Acclimatation", "Le Jardin": "The Garden",
@@ -4083,23 +4041,15 @@ Langues.textes('en', 'jeu-ville', {
   
   
   
-  
-  
-  
   "38 ans": "38 years old",
   "18 ans": "18 years old",
   "28 ans": "28 years old",
   "38 ans :": "38 years old:",
   "Deux amis d’enfance se retrouvent adultes.": "Two childhood friends meet again as grown-ups.",
-  
   "Non :": "No:",
   
   
-  
-  
   "Lequel ?": "Which one?",
-  
-  
   
   "Le mot allemand Linden veut dire…": "The German word Linden means…",
   "Tilleuls": "Lime trees",
@@ -4471,4 +4421,31 @@ Langues.textes('en', 'jeu-ville', {
   "Âge d’Anna quand le mur s’ouvre :": "Anna’s age when the wall opens:",
   "Ton pari disait autre chose.": "Your bet said something else.",
   "Le mur a coupé la ville de 1961 à 1989. La porte de Brandebourg, derrière lui, est restée fermée tout ce temps. Il en reste une ligne de pavés.": "The wall cut the city in two from 1961 to 1989. The Brandenburg Gate, behind it, stayed shut all that time. A line of cobbles is what is left of it.",
+  // Tokyo: the two towers one shakes (faire2.js, GR74)
+  "Au Japon, la terre tremble souvent. Regarde la pagode : au milieu, elle a un grand pilier. J’ai bâti deux petites tours sur une table qui bouge. Dans l’une, j’ai accroché un pilier qui se balance. Monte sur le rond jaune, et secoue la table !": "In Japan, the earth often shakes. Look at the pagoda: in its middle, it has a great pillar. I have built two small towers on a table that moves. In one of them, I have hung a pillar that swings. Step on the yellow disc, and shake the table!",
+  "Un pilier qui bouge à son propre rythme freine la tour. La très grande tour, de l’autre côté du fleuve, en a un aussi.": "A pillar that moves at its own rhythm holds the tower back. The very tall tower, across the river, has one too.",
+  "Les deux tours de Galilée": "Galileo’s two towers",
+  "Pousse le rond à gauche, à droite, à gauche, à droite : la table bouge. Fais tomber une tuile dorée !": "Push the stick left, right, left, right: the table moves. Make a golden tile fall!",
+  "Pousse le rond à gauche puis à droite, sans t’arrêter. Cherche le rythme qui fait danser une tour, jusqu’à ce que sa tuile tombe.": "Push the stick left then right, without stopping. Look for the rhythm that makes a tower dance, until its tile falls.",
+  "Le pilier est maintenant dans la tour de gauche, et les tours sont plus hautes. Cherche leur nouveau rythme.": "The pillar is now in the left tower, and the towers are taller. Look for their new rhythm.",
+  "Pousse le rond à gauche, puis à droite, puis à gauche.": "Push the stick left, then right, then left.",
+  "Trop vite : la tour n’a pas le temps de suivre. Regarde-la se balancer, et pousse avec elle, comme une balançoire.": "Too fast: the tower has no time to follow. Watch it sway, and push with it, as with a swing.",
+  "Trop lent : la tour revient avant toi. Pousse dès qu’elle repart.": "Too slow: the tower comes back before you do. Push as soon as it sets off again.",
+  "C’est son rythme ! Continue : elle danse de plus en plus.": "That is its rhythm! Keep going: it dances more and more.",
+  "La tuile est tombée ! Et l’autre tour ? Regarde son pilier.": "The tile has fallen! And the other tower? Look at its pillar.",
+  "La tour sans pilier a dansé, et sa tuile est tombée. L’autre a gardé la sienne : son pilier se balance autrement qu’elle, et la freine.": "The tower without a pillar danced, and its tile fell. The other one kept its tile: its pillar swings differently from it, and holds it back.",
+  "Sa tuile est tombée, et l’autre tour a peu bougé. Est-ce le pilier, ou bien la place ? Je change le pilier de tour. Et j’ajoute deux étages : une tour plus haute se balance plus lentement.": "Its tile fell, and the other tower hardly moved. Is it the pillar, or the place? I move the pillar to the other tower. And I add two storeys: a taller tower sways more slowly.",
+  "Je secoue": "I shake",
+  "Deux fois, c’est la tour sans pilier qui a perdu sa tuile : à gauche, puis à droite. Et les tours hautes dansaient plus lentement. Le pilier bouge à son propre rythme, et freine la tour.": "Twice, the tower without a pillar lost its tile: on the left, then on the right. And the tall towers danced more slowly. The pillar moves at its own rhythm, and holds the tower back.",
+  "Chez toi, pousse une balançoire : trop vite ou trop lentement, elle ne monte pas.": "At home, push a swing: too fast or too slowly, it does not go up.",
+  "Tu vas secouer la table jusqu’à ce que la tour sans pilier perde sa tuile. À ce moment-là, de combien le sommet de la tour à pilier aura-t-il bougé ? Fais ton pari.": "You will shake the table until the tower without a pillar loses its tile. At that moment, how far will the top of the tower with a pillar have moved? Make your bet.",
+  "Autant que l’autre": "As much as the other",
+  "Un peu moins": "A little less",
+  "Au moins deux fois moins": "At least twice less",
+  "Sommet de la tour sans pilier, en centimètres :": "Top of the tower without a pillar, in centimetres:",
+  "Sommet de la tour à pilier, en centimètres :": "Top of the tower with a pillar, in centimetres:",
+  "C’est presque autant.": "That is almost as much.",
+  "C’est un peu moins.": "That is a little less.",
+  "C’est au moins deux fois moins.": "That is at least twice less.",
+  "Le pilier n’arrête pas la secousse : il se balance à son propre rythme, plus lentement que la tour, et lui reprend de l’élan. La très grande tour, de l’autre côté du fleuve, a elle aussi un pilier au milieu.": "The pillar does not stop the shaking: it swings at its own rhythm, more slowly than the tower, and takes some of its swing away. The very tall tower, across the river, also has a pillar in its middle.",
 }, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville'], garde: [/* said and written in their own language, whatever that of the page */ "Goodbye!", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
