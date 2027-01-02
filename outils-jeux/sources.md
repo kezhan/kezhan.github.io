@@ -4144,6 +4144,8 @@ Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de co
 - **Les martinets** : dix mois sans se poser ; on ne sait pas encore s'ils dorment en volant : [Nature](https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873), [université de Lund](https://www.lunduniversity.lu.se/article/watch-bird-can-stay-ten-months-air-without-landing).
 - **À confirmer** (connaissances générales) : Röntgen et la lettre X (1895), la loi française de 1985, les animaux de la montgolfière de 1783, −6,5 °C par kilomètre, l'histoire des habits.
 - **L'assurance du jeu n'a pas de nom** : aucune marque à l'écran.
+- **Dans l'ambulance** (`jeu-ville/ambulance.js`, 2 janvier 2027, lus en extraits d'une recherche, pas les pages entières) : compter son pouls 15 secondes et multiplier par 4 pour avoir les battements par minute : [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-to-take-pulse/art-20482581), [MedlinePlus](https://medlineplus.gov/ency/imagepages/20000.htm), [Harvard Health](https://www.health.harvard.edu/heart-health/how-do-i-check-my-heart-rate) ; le mot AMBULANCE souvent écrit à l'envers sur l'avant, pour être lu dans un rétroviseur : [Wikipedia, Mirror writing](https://en.wikipedia.org/wiki/Mirror_writing), [Science ABC](https://www.scienceabc.com/eyeopeners/mirror-reverse-left-right-not-top-bottom). Le jeu ne dit aucun rythme « normal » : le cœur du jeu bat entre 80 et 100 fois par minute, sans commentaire. **À confirmer** (connaissances générales) : la sirène plus aiguë quand elle approche, plus grave quand elle s'éloigne (effet Doppler) ; on attache la personne sur le brancard avant de rouler ; les amis signent un plâtre.
+- **La table du restaurant** (`jeu-ville/tablee.js`) : aucun fait à vérifier, seulement des parts et des comptes ; la pizza dessinée est une margherita (tomate, mozzarella, basilic), sans marque. En japonais ピザ (piza), en chinois 比萨 (bǐsà) : connaissances générales, à confirmer.
 
 ## Le gardien du frigo (`jeu-frigo/`)
 
@@ -4700,6 +4702,42 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 - Origine des mots, lue sur Etymonline le 2 janvier 2027 (`https://www.etymonline.com/word/…`) : telephone, telescope, biology, geology, ecology, polygon, hexagon, carnivorous (*caro, carnis* la chair, *vorare* dévorer), echo, chorus, school (grec *skholê*), chef, machine, brochure (par le français), nocturnal, medical, twin (« deux »), health (même famille que *heal*) ; kn- et wr- : le k et le w se sont prononcés jusque vers 1450-1750. Écarté : « chemist », venu du grec par trop de détours.
 - Non relus dans une source : aquatic, paternal, urban, lunar, dental, pressure, et les adjectifs savants français (usage courant).
 
+## Les six étapes du cirque des mots (`jeu-grammaire/annees.js`, `english.js`), ticket K52
+- Français : l’ordre suit `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-francais.js`, lignes marquées « À relire dans le texte officiel ». Lus seulement **en extraits** de recherche le 2 janvier 2027 : une progression de circonscription (rouen-sud.circonscription.ac-normandie.fr) pour CM1 et CM2. Les pages du ministère et d’Éduscol n’ont pas pu être ouvertes.
+- Anglais : *English Appendix 2: Vocabulary, grammar and punctuation*, **en extraits seulement**, par des copies : https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-02.pdf et https://www.lancashire.gov.uk/media/964225/progression-of-statutory-terminology-in-english.pdf. Year 1 : word, sentence, full stop, question mark, exclamation mark, capital letter, singular, plural. Year 2 : noun phrase, statement, question, exclamation, command, suffixes, apostrophe, comma. Year 3 : preposition, conjunction, word family, prefix, clause, inverted commas. Year 4 : determiner, pronoun, adverbial, plural et possessive -s. Year 5 : modal verb, relative clause, parenthesis, bracket. Year 6 : subject, object, passive, synonym, antonym, colon, semi-colon, subjunctive.
+- Notre choix : Years 5 et 6 sont réunis à l’étape 5. Toutes les phrases sont inventées.
+
+## Les six étapes de la chasse aux mots (jeu-orthographe, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucun texte officiel n'a pu être ouvert d'ici : les sites des deux ministères sont fermés. L'ordre des années vient d'extraits de recherche et des lignes du dépôt ; rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre du CP au CM2 est celui de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-francais.js`, encore marqué « à relire dans le texte officiel ».
+- **Anglais** : « English Appendix 1: Spelling » du programme d'Angleterre ([texte visé](https://assets.publishing.service.gov.uk/media/5a7de93840f0b62305b7f8ee/PRIMARY_national_curriculum_-_English_220714.pdf), non ouvert), par extraits de copies d'écoles : [Hartlepool](https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-01.pdf), [Sitwell, Years 1 et 2](https://files.schudio.com/sitwell-infant-school/files/documents/spelling-appendix-y1-and-y2.pdf), [Grange Park, Years 3 et 4](https://www.grangepark.enfield.sch.uk/_site/data/files/curriculum/english/nc-english-appendix-1-spelling-year-3-and-4.pdf), [St Mary's Fields, listes de mots](https://www.st-marysfields.leicester.sch.uk/content/uploads/sites/28/2024/06/national-curriculum-spelling-lists.pdf).
+
+| Point | État |
+|---|---|
+| Year 1 : ff ll ss zz ck après une voyelle courte ; Year 2 : ge et dge, g doux, -le ; Years 3-4 : -ous, la liste de mots ; Years 5-6 : -able et -ible (le mot entier qui reste), homophones, lettres muettes (doubt, island, lamb, solemn, thistle, knight), la liste de mots | confirmé par extraits |
+| Year 1 : tch | confirmé en partie |
+| Year 2 : k, g, w muets, -el -al -il, y en ies ; Years 3-4 : -cian ; Years 5-6 : ei après c | année donnée de mémoire, aucun extrait ne l'a montrée : **à relire** |
+| -ful, -less, -ness, -ment, contractions, -fer, ough, ch, -gue et -que, sc | année donnée de mémoire : **à relire** |
+| Les règles elles-mêmes (doubler, enlever le e, in- devant l, m, p, r) et le sens des racines grecques et latines | usage courant, pas recherché mot à mot |
+
+- Les phrases, devinettes et dessins sont de nous.
+
+## Les six étapes de l’atelier des mesures (jeu-mesures, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucune page n'a pu être ouverte d'ici (ncetm.org.uk, home.oxfordowl.co.uk, files.schudio.com et les sites des deux ministères sont refusés) : seulement des extraits de recherche. Rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre vient de `jeu-programme/programmes/fr-{ps,ms,gs,cp,ce1,ce2,cm1,cm2}-maths.js` (et `fr-cp-sciences.js` pour le thermomètre), encore marqués « à relire dans le texte officiel ».
+- **Anglais**, par extraits : [NCETM, progression map](https://www.ncetm.org.uk/media/14iciudq/7-progression-map-measurement.pdf), [NCETM, outil](https://ncetm.org.uk/in-the-classroom/national-curriculum-resource-tool?topic=1563), [Oxford Owl, mesures](https://home.oxfordowl.co.uk/maths/primary-measurement/), [Hampshire](https://assessment.hias.hants.gov.uk/mod/resource/view.php?id=705).
+
+| Point | État |
+|---|---|
+| Year 2 : m et cm, kg et g, °C, litres et ml, avec règle, balance, thermomètre, récipients gradués | confirmé par extraits |
+| Year 3 : mm, masses, litres et ml, périmètre de figures simples ; Year 4 : convertir (km en m, heures en minutes), aire en comptant des carreaux | confirmé par extraits |
+| Year 5 : tracer et mesurer des angles, aire du rectangle, volume avec des cubes de 1 cm³, équivalences avec les anciennes unités | confirmé par extraits ; une école met ces équivalences en Year 6 |
+| Year 1 (mètre, kilos, jours et mois) ; Year 6 : même aire et autre périmètre, aire du triangle | probable, l'extrait ne montre pas le détail : **à relire** |
+| 1 pouce ≈ 2,5 cm, 5 miles ≈ 8 km, 1 livre ≈ 450 g, 1 pinte ≈ 570 ml | arrondis courants, dits « environ » dans le jeu, non recherchés |
+| Tailles et masses des cartes à trier (clou 5 cm, porte 2 m, vélo 15 kg, éléphant 6 t, camion chargé plus de 10 t…) et repères (1 km : un quart d'heure de marche) | ordres de grandeur courants, dits « environ », non recherchés |
+
+- Les images, histoires et énoncés sont de nous.
+
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.
@@ -4721,6 +4759,35 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
 - Invented: Galileo in Oslo, his clock and his notebook.
 
+
+## La comparaison des années d'école : l'Angleterre (joueurs/programmes.js, ticket B15)
+Consulté le 2 janvier 2027. **Aucune page de gov.uk n'a pu être ouverte** (réseau de la séance) : tout vient de réponses de recherche limitées à gov.uk, qui résument le texte officiel. Chaque case est donc marquée « extrait », comme celles des trois autres pays. Ce qu'une réponse ne disait pas, ou disait de façon contradictoire, reste « non vérifié ».
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Key stage 1 : 5 à 7 ans, Years 1 et 2 ; key stage 2 : 7 à 11, Years 3 à 6 ; key stage 3 : 11 à 14, Years 7 à 9 ; key stage 4 : 14 à 16, Years 10 et 11 | confirmé | [Programme d'ensemble, key stages 1 et 2](https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf) | extrait |
+| Mathématiques, année par année, et key stages 3 et 4 (26 cases) | confirmé | [Mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) | extrait |
+| Laissés « non vérifié » : fractions de même dénominateur, ordre des opérations, multiplier et diviser des fractions, développer k(a + b), puissances | les réponses se contredisent ou ne disent rien | même page | à relire |
+| Year 1 plantes, Year 3 lumière, Year 4 circuits et états de la matière (le titre seulement), Year 5 la Terre et l'espace | confirmé | [Science programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) | extrait |
+| Year 1 : plus de quarante phonèmes ; key stage 1 : cartes du monde, atlas et globes ; une langue étrangère aux key stages 2 et 3 | confirmé | programme d'ensemble ; [géographie](https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study/national-curriculum-in-england-geography-programmes-of-study) ; [langues](https://www.gov.uk/government/publications/national-curriculum-in-england-languages-progammes-of-study) | extrait |
+| Un nouveau programme est en consultation (CP 1711) | confirmé par le titre du document | [Consultation](https://consult.education.gov.uk/curriculum-strategy/education-for-all-a-national-curriculum/) | extrait |
+| « CP (like Year 2) » : la classe anglaise des enfants du même âge | déduit des âges, pas une équivalence officielle | — | — |
+
+## Paroles célèbres en anglais (ticket B15, janvier 2027)
+
+Aucune page n’a pu être ouverte : gutenberg, wikipedia, wikiquote, wikisource, poetryfoundation, mathshistory, poets.org, plato.stanford.edu et les autres sont refusés par le réseau. Sept paroles sont recopiées mot pour mot d’un extrait de recherche qui les montrait avec leur origine. Les dix autres n’ont pas été vues mot pour mot : elles restent fermées en anglais (`joueurs/textes/en/citations.js`).
+
+| Parole | Texte anglais | Source | Lu |
+|---|---|---|---|
+| Einstein, 1952 | I have no special talents. I am only passionately curious. | [conversational-leadership.net](https://conversational-leadership.net/quotation/passionately-curious/), lettre à Carl Seelig, 11 mars 1952 | extrait |
+| Newton | If I have seen further, it is by standing on the shoulders of giants (« ye » dans la lettre) | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/) | extrait |
+| Pasteur, 1854 | In the fields of observation chance favours only the prepared mind. | [Wikiquote](https://en.wikiquote.org/wiki/Louis_Pasteur) | extrait |
+| Térence | I am a man; I count nothing human alien to me. (Clyde Murley, 1951) | [Wikiquote](https://en.wikiquote.org/wiki/Heauton_Timorumenos) | extrait |
+| Archimède | Give me but one firm spot on which to stand, and I will move the earth. (Oxford Dictionary of Quotations, 1953) | [Wikipedia](https://en.wikipedia.org/wiki/File:Archimedes_lever.png) | extrait |
+| Gibran, 1923 | It is when you give of yourself that you truly give. | [poets.org](https://poets.org/poem/giving/print) | extrait |
+| Carroll, 1865 | it’s no use going back to yesterday, because I was a different person then. | [Wikisource, chapitre X](https://en.wikisource.org/wiki/Alice's_Adventures_in_Wonderland_(1866)/Chapter_10) | extrait |
+
+Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, Hampâté Bâ, Tagore, Montgomery, Keller, Gibran (la rosée), Al-Kindi.
 
 ## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
 
@@ -4765,3 +4832,26 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 | The centimetres of the end card at 11 | measured in the game, on that very play |
 | A taller tower sways more slowly | true as a rule for buildings ; the two periods (1,6 s and 2,4 s) are invented |
 | Two towers of 5 then 7 storeys 65 cm high, a table that moves 12 cm, the golden tile, the blue weight | invented for the game. How a real pagoda's pillar works is still discussed (table above): the game does not say its model is the pagoda's |
+
+## Open city: a home of one's own (GR50, jeu-ville/logis.js, habiter.js, rangement.js)
+
+Looked at on 2 January 2027.
+
+- **No real price is written in the game, and the game says so.** The pages that were tried for a price per square metre or a rent could not be read from this session: notairesdugrandparis.fr, paris.notaires.fr, insee.fr, logement.public.lu and observatoires-des-loyers.org did not answer (the network of the session refused them) ; data.public.lu answered with an error twice ; statistiques.public.lu opened, but no figure per square metre was read there. Nothing was guessed. **To be done by someone who can read them**: one price per city, with its page and its date, before the part of the ticket on « what a flat really costs » (saving, loan, rent or buy) is built.
+- **Invented**: the four flats, their rooms, their sizes, their floors and the side their window looks. The sizes were chosen to look like ordinary flats ; they come from no survey.
+- **The game's own, measured and not read**: the distances from each flat to the school, the station and the pool are walked on the map of the game, from the place the flat stands next to, and rounded to 10 m. The door of home stays at the same spot of the city whichever flat is chosen.
+- **The room is drawn twice as large as its plan**, so that one can walk in it ; every length told to the child is the length of the plan, and the game says so. The furniture has ordinary sizes (a bed of 1 m 40 by 80 cm on the plan) ; no catalogue was read.
+- **A reasoning, no page read**: « le soleil se lève à l’est, passe au sud à midi et se couche à l’ouest », so a window to the east has the sun in the morning, to the south at midday, to the west in the evening, to the north never straight in. It holds north of the tropic of Cancer ; the thirteen cities of the game are all there (the southernmost, Wenzhou, is near 28° north). The hours used (6 to 11, 10 to 16, 15 to 21) are round hours of the game, not a measure.
+- **Points**: play points only (`joueurs/`). A flat is a wish of `joueurs/missions.js`: the grown-up sets its price in points or says « pas possible » in the parents' space. No money, no real payment.
+
+## Reading Chinese: twelve more texts, and the Chinese streets (`jeu-lire-chinois/`, `jeu-ville/langues.js`, ticket GR68, 2 January 2027)
+
+The texts, the errands and the notes were written here; none is taken from a textbook.
+
+- **Characters, pinyin and tones**: every word of the library, of the signs, of the errands and of the restaurant was compared, by `jeu-lire-chinois/outils/pinyin.js`, with two files really opened: CC-CEDICT (npm package `cedict-json` 1.3.20251213, CC BY-SA 4.0) and `kTGHZ2013.txt` (readings of the 2013 standard table of characters, from `https://github.com/mozillazg/pinyin-data`). Nothing of them is copied into the site. 一 and 不 are written as they are said (yí gè, yì wǎn, bù xiǎng), which the tool knows.
+- **For a Chinese reader to check, please.** (1) Full tone here, neutral tone in the dictionary: 一个 yí gè, 几个 jǐ gè, 太阳 tàiyáng, 地上 dì shàng, 喝不到 hē bu dào, 后面 hòumiàn, 街上 jiē shàng, 那里 nàlǐ. (2) Words with several readings, chosen by the meaning: the tool lists them with `--relire` (种 zhǒngzi / zhòng shù, 长, 得, 好, 给, 多少…). (3) Is this what one would really see above a door: 食品店, 服装店, 体育用品店, 棋社, 舞蹈教室, 健身房, 科技馆 or 实验室, 画室, 市政府 ? (4) Do the errands and the sentences sound natural to a child: 我想看书，不想买书。 妈妈要去取钱。 请给我们三杯茶和三碗面条。 爸爸在门上贴“福”字。
+- **Festivals: extracts of search results only, no page read in full.** 福 on doors and the play on 倒 / 到: `https://en.wikipedia.org/wiki/Fu_(character)`, `https://www.confuciusinstitute.ac.uk/welcoming-good-fortune-at-chinese-new-year`, `https://languagelog.ldc.upenn.edu/nll/?p=72883`. Mid-Autumn, the 15th day of the 8th month of the moon calendar, round cakes and the family together: `https://theconversation.com/what-is-the-moon-festival-a-scholar-of-chinese-religions-explains-167090`, `https://travelchinaguide.com/essential/holidays/mid-autumn-mooncake.htm`.
+- **看, a hand over an eye**: where the character comes from is disputed (extracts of `https://commons.princeton.edu/chinesecharacters/%E7%9C%8B-2/` and `https://www.dong-chinese.com/wiki/看`); the game gives it only as a way to remember.
+- **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
+- **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
+- Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.

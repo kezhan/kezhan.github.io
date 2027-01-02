@@ -5,7 +5,7 @@ import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 import { HEROS } from '../joueurs/heros3d.js';
 import { PANNEAUX } from './histoire.js?v=1'; import { VILLES } from './villes/liste.js?v=6';
-import { MOTS, AIRS, LANGUES } from './langues.js?v=1';
+import { MOTS, AIRS, LANGUES } from './langues.js?v=2';
 const { sin, cos, abs, min, max, floor, hypot, PI, random, atan2 } = Math, Y = V(0, 1, 0), C0 = new THREE.Color();
 const B = (w, h, d, x = 0, y = 0, z = 0, a = 0, b = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(a); g.rotateY(b); g.translate(x, y, z); return g; }, T = (r0, r1, h, x, y, z, s = 14) => { const g = new THREE.CylinderGeometry(r0, r1, h, s); g.translate(x, y, z); return g; };
 const peint = l => mergeGeometries(l.map(([g0, c]) => { const g = g0.index ? g0.toNonIndexed() : g0; g.deleteAttribute('uv'); C0.set(c); const n = g.attributes.position.count, k = new Float32Array(n * 3); for (let i = 0; i < n; i++) k.set([C0.r, C0.g, C0.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(k, 3)); return g; }));

@@ -32,7 +32,7 @@
     if (n < 70) return L10[d] + (u === 1 ? '-et-un' : u ? '-' + L20[u] : ''); if (n < 80) return 'soixante-' + (u === 1 ? 'et-onze' : L20[10 + u]); return 'quatre-vingt' + (n === 80 ? 's' : '-' + L20[n - 80]);
   }
   var RANGS = 'premier deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième onzième douzième treizième quatorzième quinzième seizième dix-septième dix-huitième dix-neuvième vingtième'.split(' ');
-  function rang(n, f) { return n === 1 && f ? 'première' : n < 21 ? RANGS[n - 1] : lettres(n).replace(/s$/, '').replace(/quatre$/, 'quatr').replace(/cinq$/, 'cinqu').replace(/neuf$/, 'neuv').replace(/([dntzr])e$/, '$1') + 'ième'; }
+  function rang(n, f) { return n === 1 && f ? 'première' : n < 21 ? RANGS[n - 1] : lettres(n).replace(/(^|[^i])s$/, '$1').replace(/quatre$/, 'quatr').replace(/cinq$/, 'cinqu').replace(/neuf$/, 'neuv').replace(/([dntzr])e$/, '$1') + 'ième'; }
 
   /* ---------- les dessins ---------- */
   var C = ['#e2543b', '#2f8fd0', '#3fa66a', '#f2a52b', '#7a5bd0', '#e0669c'], NC = ['rouge', 'bleu', 'vert', 'orange', 'violet', 'rose'], E = '#2b3358';
@@ -406,7 +406,18 @@
   function robotDessin(x, y, s, T) { return '<g class="robot" transform="translate(' + (x * T + T / 2) + ' ' + (y * T + T / 2) + ') rotate(' + s * 90 + ')">' + rect(-14, -11, 28, 26, '#7fc4e8', E, 2.5, 6) + forme('M-8-12L0-22 8-12z', C[0], E, 2) + rond(-6, 0, 3, E) + rond(6, 0, 3, E) + '</g>'; }
   function plateau(l, h, dep, but, cases, cib) { var T = 60, s = ''; serie(l * h, function (i) { var x = i % l, y = Math.floor(i / l), d = rect(x * T + 2, y * T + 2, T - 4, T - 4, (x + y) % 2 ? '#eef5e6' : '#e2efd8', '#b9cfa6', 1.5, 6); s += cib ? cible(i, 'case', x * T + 1, y * T + 1, T - 2, T - 2, d) : d; }); if (cases) s += '<path d="M' + cases.map(function (c) { return (c[0] * T + T / 2) + ' ' + (c[1] * T + T / 2); }).join('L') + '" fill="none" stroke="' + C[3] + '" stroke-width="7" stroke-dasharray="2 13"/>'; if (but) s += a(but[0] * T, but[1] * T, trait(22, 12, 22, 50, E, 4) + forme('M22 12l22 9-22 9z', C[0])); return svg(l * T, h * T, s + robotDessin(dep[0], dep[1], dep[2], T)); }
 
+  // « de Inès », « que il », « la horloge » : les phrases faites de morceaux perdent leur voyelle ici, une fois la question tirée. Seulement les exercices nommés : on ne touche pas à ce qui est faux exprès.
+  function elider(noms) {
+    function net(o) {
+      if (typeof o === 'string') return o.replace(/(^|[\s\u00a0«(>])(parce que|que|de|le|la)[ \u00a0](?=[aeiouàâéèêëîïôûœ]|horloge)/gi, function (t, avant, mot) { return avant + mot.slice(0, -1) + '’'; });
+      if (Array.isArray(o)) return o.map(net); if (!o || Object.getPrototypeOf(o) !== Object.prototype) return o;
+      Object.keys(o).forEach(function (c) { o[c] = net(o[c]); }); return o;
+    }
+    noms.split(' ').forEach(function (n) { var f = X[n]; X[n] = function (k) { return net(f(k)); }; });
+  }
+
   monde.Exos = { X: X, lettres: lettres, rang: rang, svg: svg, piece: piece, vueBourse: vueBourse, cubes10: cubes10, cubesIso: cubesIso, horloge: horloge, plateau: plateau, pas: pas, moins: moins, visible: visible, heures: heures, COULEURS: C,
-    outils: { r: r, un: un, mel: mel, serie: serie, jusqua: jusqua, varies: varies, choix: choix, nombre: nombre, rect: rect, trait: trait, mot: mot, a: a, cible: cible, pl: pl, cap: cap, E: E },
+    outils: { r: r, un: un, mel: mel, serie: serie, jusqua: jusqua, varies: varies, choix: choix, nombre: nombre, rect: rect, trait: trait, mot: mot, a: a, cible: cible, pl: pl, cap: cap, E: E, elider: elider },
     dessins: { rond: rond, forme: forme, crayon: crayon, figure: figure, solide: solide, OBJETS: OBJETS, tete: tete, PRENOMS: PRENOMS, diagramme: diagramme, trajet: trajet, dictee: dictee, SENS: SENS, fige: fige } };
+  elider('situer');
 })(typeof window === 'undefined' ? global : window);

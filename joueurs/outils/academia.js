@@ -16,7 +16,7 @@ setTimeout(async () => {
   await p.evaluate(() => { const l = ['Mia', 'Léo'].map((x, i) => Joueurs.creer({ nom: x, perso: 'renard', couleur: Joueurs.COULEURS[i], age: ['4', '8'][i] })); Joueurs.choisir(l[0].id); });
   await aller(); ok((await cartes()).join() === 'Mia,Zoé', 'Mia retrouve sa partie en premier ; celle qui n’est à personne reste : ' + await cartes());
   ok(await p.evaluate(() => P() && P().nom === 'Mia' && P().compagnons[0].niveau === 4), 'sa partie est ouverte, son compagnon est toujours au niveau 4');
-  ok(/Changer de joueur/.test(await p.textContent('#btnNouveau')), 'le bouton dit « Changer de joueur »'); await p.screenshot({ path: S + '/aca1.png' });
+  ok(/Changer de joueur|Change player/.test(await p.textContent('#btnNouveau')), 'le bouton dit « Changer de joueur »'); await p.screenshot({ path: S + '/aca1.png' });
   await p.click('#btnNouveau'); await Promise.all([p.waitForNavigation(), p.click('#joueurs-qui button:has-text("Léo")')]); await p.waitForFunction(() => window.__pret && window.Joueurs, null, { timeout: 60000 }); await p.waitForTimeout(700);
   ok((await cartes()).join() === 'Zoé' && /Léo/.test(await p.textContent('#btnNouveau')), 'Léo n’a pas encore de partie : ' + (await p.textContent('#btnNouveau')).trim());
   await p.click('#btnNouveau'); ok(!(await voir('#nomGardien')) && !(await voir('#ages')) && await voir('#heros'), 'ni prénom ni âge : seulement le héros'); await p.waitForTimeout(500); await p.screenshot({ path: S + '/aca2.png' });

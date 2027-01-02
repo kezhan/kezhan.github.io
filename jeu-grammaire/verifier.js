@@ -417,4 +417,5 @@ console.log('Réussir un numéro en touchant au hasard :');
   if (tot) { soucis++; console.log('  ECHEC 4 ans : ' + tot + ' questions avec trop de réponses'); }
 });
 console.log(soucis ? soucis + ' SOUCI(S) sur ' + vus + ' exercices' : 'Tout est bon : ' + vus + ' exercices tirés, chacun a exactement une bonne réponse.');
-process.exit(soucis ? 1 : 0);
+var etapes = require('./outils/etapes.js');      // les six étapes, en français et en anglais
+process.exit(soucis || etapes ? 1 : 0);

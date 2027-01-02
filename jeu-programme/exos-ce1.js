@@ -684,4 +684,5 @@
   // ce que le CE2 (exos-ce2.js) reprend
   O.ce1 = { plaque: plaque, liste: liste, gros: gros, pile: pile, frac: frac, fr: fr, dessinFrac: dessinFrac, deuxBandes: deuxBandes, comparerFrac: comparerFrac, assiettes: assiettes, egalite: egalite, TROU: TROU, calcul: calcul, sauter: sauter, barres: barres, reglette: reglette, OBJ: OBJ, boite: boite, balance: balance, egal: egal, trier: trier, et: et, vueArgent: vueArgent, somme: somme, plein: plein, etiquettes: etiquettes, instants: instants, dureeT: dureeT,
     solide: solide, UNS: UNS, LES: LES, OBJ_S: OBJ_S, NBS: NBS, pastille: pastille, vitrine: vitrine, tourne: tourne, pointsF: pointsF, chemin: chemin, figureF: figureF, milieu: milieu, equerre: equerre, cote: cote, coin: coin, barresD: barresD, tableauD: tableauD, etiq: etiq, ENQ: ENQ, TABS: TABS, de: de };
+  U.elider('dureesM');
 })(typeof window === 'undefined' ? global : window);

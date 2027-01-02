@@ -7,7 +7,7 @@
 // On relit aussi les textes : espaces insécables devant « ? ! : » et entre un nombre et son unité, apostrophes, unités écrites juste.
 // (Le jeu lui-même se rejoue dans un navigateur avec node outils/jouer.js.)
 'use strict';
-var M = require('./donnees.js'), D = require('./dessins.js');
+var M = require('./donnees.js'); require('./annees.js'); var D = require('./dessins.js'); require('./images.js');
 var erreurs = [], compte = {}, NB = '\u00a0', GRAINES = 400;
 var dites = {};
 function non(ou, quoi) { if (dites[quoi]) return; dites[quoi] = 1; if (erreurs.length < 80) erreurs.push(ou + ' : ' + quoi); }      // chaque défaut une seule fois, avec le premier défi où il apparaît
@@ -410,6 +410,38 @@ M.ACT[4].forEach(function (a) {
     });
   }
 });
+// the six steps (annees.js), French course and English course: every bench is there once, has its picture, and every challenge can be won with its own hands, while an empty or a wrong answer is refused with an explanation
+var six = 0, vides = { ruban: { l: 4 }, trois: { choix: -1 }, serie: { places: [] }, barres: { poses: [] }, trier: { mis: [] }, pichet: { v: 0, choix: 0 }, thermo: { t: -1, rep: [-1] }, tour: { faits: [], rep: [1] }, bonds: { t: 0, faits: [], rep: [1] }, carreler: { faits: [], rep: [1] }, cadre: { a: 1, b: 1 }, ouvrir: { a: 0 } };
+[false, true].forEach(function (en) {
+  M.EN = en; var ou = en ? 'English' : 'français', E = M.ETAPES(), tous = [];
+  if (E.length !== 6) non(ou, 'pas six étapes');
+  E.forEach(function (l, m) {
+    if (l.length < 6 || l.length > 9) non(ou, 'étape ' + m + ' : ' + l.length + ' établis');
+    l.forEach(function (a) {
+      if (tous.indexOf(a.id) >= 0) non(ou, a.id + ' est dans deux étapes'); tous.push(a.id);
+      if (a.g !== (m ? 7 : 4)) non(ou, a.id + ' : mauvais tiroir'); if (!D.etabli[a.id]) non(ou, a.id + ' : pas d’image'); texte(ou + ' ' + a.id, a.nom.replace(/[^?!.]$/, '$&.'));
+      var series = {};
+      for (var g = 0; g < Math.min(GRAINES, 200); g++) (m ? [7] : [5, 3]).forEach(function (cran) {
+        var defis = M.defis(a.g, a.id, g, cran); if (cran > 3) series[JSON.stringify(defis)] = 1; if (defis.length !== (cran === 3 ? 3 : 5)) non(ou, a.id + ' : ' + defis.length + ' défis');
+        defis.forEach(function (d, k) {
+          six++; var w = ou + ', ' + a.id + ' ' + (k + 1) + ', graine ' + g, s = M.resoudre(d), v, j; if (!s || !M.juge(d, s).ok) return non(w, 'la solution n’est pas acceptée');
+          if (!vides[d.type]) return;
+          v = M.juge(d, d.type === 'trier' ? { mis: [d.caisses.find(function (u) { return u !== d.cartes[0].u; })] } : vides[d.type]); if (v.ok || !/\S/.test(v.aide || '')) non(w, 'une mauvaise réponse n’est pas expliquée'); else texte(w + ' (aide)', v.aide);
+          texte(w, d.dit);
+          if (d.type === 'trier') { d.cartes.forEach(function (c) { if (!D.PICTO_OK(c.p)) non(w, 'pas d’image : ' + c.p); if (d.caisses.indexOf(c.u) < 0) non(w, 'pas de caisse : ' + c.u); }); d.caisses.forEach(function (u) { if (!d.cartes.some(function (c) { return c.u === u; })) non(w, 'caisse toujours vide : ' + u); }); }
+          if (d.type === 'serie') { d.cartes.forEach(function (c) { if (c.image && !D.SUITES[c.image]) non(w, 'pas d’image : ' + c.image); }); if (d.ordre.every(function (x, i) { return x === i; })) non(w, 'déjà dans l’ordre'); }
+          if (d.type === 'trois') { j = d.objets.map(function (x) { return M.CHOSES[x].m; }).sort(function (x, y) { return x - y; }); for (v = 1; v < j.length; v++) if (j[v] - j[v - 1] < 1) non(w, 'deux objets de poids trop proches'); }
+          if (d.type === 'tour' && Math.max.apply(null, d.cotes) * 2 >= d.champs[0].v) non(w, 'un côté plus long que tous les autres');
+          if (d.type === 'regle' && d.mm > d.regle.cm * 10) non(w, 'plus long que la règle');
+        });
+      });
+      if (Object.keys(series).length < 8) non(ou, a.id + ' : trop peu de variété (' + Object.keys(series).length + ')');
+    });
+  });
+  (M.ACT[4].concat(M.ACT[7], M.GRANDS_ACT)).forEach(function (a) { if (tous.indexOf(a.id) < 0) non(ou, 'établi perdu : ' + a.id); });
+});
+M.EN = false;
+console.log(six + ' défis contrôlés dans les six étapes, en français et en anglais.');
 [[4, 6], [7, 18]].forEach(function (x) { var t = M.DES[x[0]]; if (t.length !== x[1] || t.some(function (y, i) { return i && y <= t[i - 1]; })) non('âges', 'les âges habituels des établis ne montent pas'); });
 console.log(gros + ' défis de plus pour les grands établis et les tout-petits.');
 console.log(total + ' défis contrôlés (' + GRAINES + ' tirages par établi) : ' + Object.keys(compte).sort().map(function (k) { return k + ' ' + compte[k]; }).join(', ') + '.');
