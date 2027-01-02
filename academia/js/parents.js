@@ -62,7 +62,7 @@ function tableauParents(entetes, nombres = [], secondaires = []){
   t.ligne = (cellules, classe = "") => {
     const tr = el("tr", classe);
     cellules.forEach((c, i) => {
-      const td = el("td", cls(i)); td.dataset.label = entetes[i];   // a phone shows each value under its column's name
+      const td = el("td", cls(i)); td.dataset.label = window.Langues && Langues.active ? Langues.t(entetes[i]) : entetes[i];   // a phone shows each value under its column's name
       if (c instanceof Node) td.append(c); else td.textContent = c;
       tr.append(td);
     });
@@ -163,7 +163,7 @@ function vueTemps(v){
   const semaine = lignes.filter(l => l.d >= cle(Date.now() - 6 * 864e5)), somme = semaine.reduce((n, l) => n + l.ms, 0);
   if (semaine.length) noteParents(v, `Ces sept derniers jours : ${semaine.some(l => l.estime) ? "≈ " : ""}${duree(somme)} de jeu, en ${semaine.length} jour${semaine.length > 1 ? "s" : ""}.`);
   const t = tableauParents(["Jour", "Temps de jeu", "Combats", "Bonnes réponses"], [1, 2, 3], [2]), total = {ms: 0, combats: 0, bonnes: 0, total: 0, estime: false};
-  const nomJour = d => { const [a, m, j] = d.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"}); };
+  const nomJour = d => { const [a, m, j] = d.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString(window.Langues && Langues.active ? (Langues.langue === "en" ? "en-GB" : Langues.langue) : "fr-FR", {weekday: "short", day: "numeric", month: "short"}); };
   lignes.forEach(({d, j, ms, estime}) => {
     t.ligne([d === cle(Date.now()) ? `Aujourd'hui (${nomJour(d)})` : nomJour(d), (estime ? "≈ " : "") + duree(ms), String(j.combats), j.total ? `${j.bonnes} sur ${j.total}` : ""]);
     total.ms += ms; total.combats += j.combats; total.bonnes += j.bonnes; total.total += j.total; total.estime = total.estime || estime;

@@ -6,6 +6,7 @@ window.LANGUES = {
   },
   pages: {
     en: {
+      "academia/": ["academia","academia-lieux","academia-langues","questions-calculs","questions-ecrites","jeux"],
       "calendriers-avent/": ["calendriers","ailleurs"],
       "calendriers-avent/arbre.html": ["calendriers","ailleurs"],
       "calendriers-avent/atelier.html": ["calendriers","ailleurs"],
@@ -255,6 +256,7 @@ window.LANGUES = {
   fichiers: {
     en: [
       "academia",
+      "academia-langues",
       "academia-lieux",
       "accueil",
       "agenda",
