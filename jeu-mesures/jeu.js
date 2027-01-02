@@ -29,6 +29,7 @@
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
   // l'âge exact du joueur, quand il y en a un : son cran choisit le départ, l'aide des tout-petits et l'ouverture des grands établis
   var JR = window.Joueurs;
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'maths');      // the common style: letters, sizes and inks follow the age
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
