@@ -78,7 +78,7 @@ export function choix(o) {
         lames(g, e.allume, t); gens(g, 70, 90, '#7d5bd0', 1.1); e.phr.forEach((k, i) => rd(g, 300 - (e.phr.length - 1) * 21 + i * 42, 90, 15, (e.phase === 'ecoute' ? i <= floor(e.t / .6) && e.t >= 0 : i < e.i) ? HABITS[k] : '#fff', 3));
       } };
     const h = ouvert = toile('Une leçon ou un instrument', c.instrument ? remplir(n < 1 ? 'Tu as ton instrument. Une leçon coûte {x} : on t’y montre un nouvel air.' : 'Tu as ton instrument, payé une fois. Une leçon coûte {x} chaque fois : on t’y montre un nouvel air.', v) : remplir(n < 1 ? 'Une leçon coûte {x} : on te montre un air. L’instrument coûte {y} : il est à toi pour toujours. Que choisis-tu ?' : 'Une leçon coûte {x}, chaque fois, et quelqu’un te montre un air.' + ' ' + 'Cet instrument coûte {y}, une seule fois, autant que {n} leçons.' + ' ' + 'Il est là tous les jours, mais personne ne te montre. Que choisis-tu ?', v),
-      [['Une leçon', lecon], ...(c.instrument ? [['Jouer de mon instrument', () => instrument(), true]] : [['L’instrument', acheter, true]]), ['Ni l’un ni l’autre', () => o.fermer(), true]], sc); h.cv.dataset.phase = 'choix'; h.LAMES = LAMES;
+      [['Un cours de musique', lecon], ...(c.instrument ? [['Jouer de mon instrument', () => instrument(), true]] : [['L’instrument', acheter, true]]), ['Ni l’un ni l’autre', () => o.fermer(), true]], sc); h.cv.dataset.phase = 'choix'; h.LAMES = LAMES;
     note(INVENTE + ' Les petits airs aussi.'); return h;
   }
   // one's own instrument: free, every day ; the air of the last lesson can be heard again
@@ -91,7 +91,7 @@ export function choix(o) {
       dessin(g, t) { lames(g, e.allume, t); for (let i = 0; i < min(e.notes, 24); i++) { const x = 40 + (i % 12) * 46, y = 50 + floor(i / 12) * 50; rd(g, x, y + 14, 7, ENCRE); g.beginPath(); g.moveTo(x + 6, y + 14); g.lineTo(x + 6, y - 12); g.lineWidth = 3; g.strokeStyle = ENCRE; g.stroke(); } } };
     const v = { y: somme(MUSIQUE.instrument), n: autantQue() };
     const h = ouvert = toile('Mon instrument', neuf ? remplir(n < 1 ? 'Il est à toi ! Touche les lames, et invente ton air.' : 'Il est à toi : {y}, une fois pour toutes, autant que {n} leçons. Personne ne te montre d’air : tu cherches toi-même, aussi longtemps que tu veux.', v) : 'Ton instrument est là tous les jours, sans rien payer. Touche les lames, et invente ton air.',
-      [...(e.phr ? [['Réentendre l’air de ma leçon', () => { e.t = -.3; }, true]] : []), ['Une leçon', () => musique(), true], ['Continuer', () => o.fermer(), true]], sc); h.cv.dataset.phase = 'libre'; h.LAMES = LAMES; suiteJeu('jeu-instruments'); if (neuf) note(INVENTE); return h;
+      [...(e.phr ? [['Réentendre l’air de ma leçon', () => { e.t = -.3; }, true]] : []), ['Un cours de musique', () => musique(), true], ['Continuer', () => o.fermer(), true]], sc); h.cv.dataset.phase = 'libre'; h.LAMES = LAMES; suiteJeu('jeu-instruments'); if (neuf) note(INVENTE); return h;
   }
 
   /* Without buying anything: what was done, with its numbers */

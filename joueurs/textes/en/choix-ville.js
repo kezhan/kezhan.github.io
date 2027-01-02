@@ -38,7 +38,7 @@ Langues.textes('en', 'choix-ville', {
   "Une leçon coûte {x}, chaque fois, et quelqu’un te montre un air.": "A lesson costs {x}, each time, and someone shows you a tune.",
   "Cet instrument coûte {y}, une seule fois, autant que {n} leçons.": "The instrument costs {y}, only once, as much as {n} lessons.",
   "Il est là tous les jours, mais personne ne te montre. Que choisis-tu ?": "It is there every day, but nobody shows you. What do you choose?",
-  "Une leçon": "A lesson",
+  "Un cours de musique": "A music lesson",
   "leçon de musique": "music lesson",
   "L’instrument": "The instrument",
   "Jouer de mon instrument": "Play my instrument",
