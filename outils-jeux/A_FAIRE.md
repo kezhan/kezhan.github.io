@@ -49,7 +49,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [GR74](tickets/GR74.md) Open city: missions one does, not missions one reads
-- [GR73](tickets/GR73.md) Open city: the last places that are wrong in the 3D maps
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 
