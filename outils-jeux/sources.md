@@ -4961,3 +4961,15 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | A number for the subject, then letters | « Firstly, the subject or topic of the material is ascertained » ; « Most classification systems like the Dewey Decimal Classification (DDC) and Library of Congress Classification also add a cutter number to each work which adds a code for the main entry (primary access point) of the work (e.g. author) ». The game's three letters stand for that code ; it does not say whose letters they are |
 - **Invented, and the card says so**: the nine books and their titles, every shelf mark, the three bays and their names (the numbers are not those of any real classification), the coloured dots of the small ones, the length of the loan (one week, three weeks, 30 days), the reader's card and its number.
 - Worked out: the order of the marks (by number, then by letters ; numbers with a point digit after digit) ; the day of return from the real day one plays (7, 21 or 30 days later) ; the days early or late.
+
+## Open city: the post office (`jeu-ville/courrier.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: `https://www.laposte.fr/conseils-pratiques/bien-rediger-l-adresse-d-une-lettre-ou-d-un-colis` (the page « Bien rédiger l'adresse d'une lettre ou d'un colis »). The help page tried first (`aide.laposte.fr/contenu/comment-rediger-l-adresse-sur-mon-courrier`) only gave the home of the help: nothing taken from it.
+
+| What the game says | Where it comes from |
+|---|---|
+| The address goes from the name to the town | « Des informations ordonnées du nom à la commune du destinataire » |
+| One's own address goes on the back: a lost letter can come home | « En cas de problème de distribution, votre courrier ne sera jamais perdu si vous pensez à inscrire votre adresse d'expéditeur au dos de l'enveloppe. » |
+| The stamp goes top right, above the address | « l'affranchissement doit désormais figurer sur une seule ligne (en haut à droite au-dessus de l'adresse du destinataire) » |
+| The town's line in capitals | « Les 3 dernières lignes en majuscules » (the game only writes the town so: the street keeps its small letters, to be read by a child ; it is a simplification) |
+- **Invented, and the last card says so**: Mei, her address and the town's code, the weights of a sheet, a photo and an envelope, the three prices and their limits (20 g, 100 g, 250 g: no real tariff is quoted), the hour of the collection (16 h), the answer that comes another day.
+- Worked out: the weight from what was slipped in, the price from the table, today or tomorrow from the city's hour.
