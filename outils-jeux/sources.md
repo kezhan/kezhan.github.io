@@ -5077,5 +5077,20 @@ Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overt
 - **Choisi par nous, jamais dit comme un fait** : le sol de la rive gauche est plat, à 33,6 m (les hauteurs libres voient les arbres et les toits, et se trompent de plusieurs mètres ; le service officiel est fermé d’ici) ; les hauteurs d’immeuble que personne n’a écrites ; les kiosques du jardin, 3 à 4 m ; les façades ; le nombre de poutres de la tour (1 776 ici, environ 18 000 pièces en vrai).
 - **De mémoire** : Mars, le mois et la planète portent le nom du même dieu ; l’entreprise d’Eiffel faisait surtout des ponts et des charpentes.
 
+## Curiopolis : le bateau sur la Seine (GR48, suite, 2 janvier 2027)
+Le cours de la Seine, ses berges, la place, la longueur et la largeur des ponts : [Overture Maps](https://overturemaps.org/), lus en entier par `jeu-ville/outils/seine.py`. Les faits : **extraits de recherche** seulement.
+
+| Fait | État | Source |
+|---|---|---|
+| Dix ponts entre le quai du Châtelet et celui de la tour Eiffel, environ 4 km par le fleuve, 3,8 km en ligne droite | mesuré sur la carte ; le pont au Change et le pont d’Iéna sont juste hors du trajet | Overture Maps |
+| Rive gauche et rive droite se disent en regardant vers l’aval | confirmé | [Vikidia](https://fr.vikidia.org/wiki/Rive_gauche) |
+| Dans Paris, un grand bateau de passagers ne dépasse pas 12 km/h ; environ 20 minutes pour ce trajet | confirmé pour la vitesse ; la durée est notre calcul, sans arrêt ni attente. Les bateaux de plaisance de moins de 20 m ont 18 km/h, et les règles sont en révision : à relire | [Haropa Port](https://realestate.haropaport.com/appel_a_projets/41/telechargement/354/annexe-navigation-regles-incontournables), [Figaro Nautisme](https://figaronautisme.meteoconsult.fr/actus-nautisme-escales/2026-10-07/92615-naviguer-sur-la-seine-a-paris-en-2026-les-regles-a-connaitre-avant-la-traversee) |
+| Cinq arches au Pont Royal, sept au Pont des Arts | confirmé | [Pont Royal](https://www.wikipedia.org/wiki/Pont_Royal), [Liste des ponts de Paris](https://franco.wiki/fr/Liste_des_ponts_de_Paris.html) |
+
+- **Choisi par nous, jamais dit comme un fait** : le nombre d’arches des autres ponts et la forme de tous, les maisons et les arbres des quais, les pontons, les feuilles sur l’eau, le courant, et les trois passagers. Le bateau va dix fois plus vite qu’un vrai : le jeu le dit à l’arrivée.
+
+## Curiopolis : la tour dans le cadre (GR48, suite, 2 janvier 2027)
+Aucun fait nouveau : 330 m (plus haut), et la géométrie. Dans une image prise par un objectif bien droit, la hauteur d’une chose est sa vraie hauteur divisée par sa distance ; l’image du jeu est calculée ainsi, depuis les yeux de l’enfant. Le « cran » est notre unité (crans × mètres = 1 800). L’immeuble de 33 mètres est un exemple. L’antenne, trop fine pour l’image, y est redessinée à sa place.
+
 ## Le fil sur la Terre : quinze lieux de plus (GR48, 2 janvier 2027)
 Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instruments à cordes (`jeu-instruments/cordes.html`) : aucun fait nouveau, les sources sont celles de ces jeux, plus haut, et l’adresse est écrite à côté de chaque phrase dans `joueurs/lieux-vrais.js`. La place sur la Terre est de mémoire, puis vérifiée par `jeu-zoom/verifier.js` (le bon pays). Pour la kora et le morin khuur, qui se jouent dans tout un pays, le point est la capitale.

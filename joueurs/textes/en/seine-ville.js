@@ -1,5 +1,6 @@
 /* The open city in English: the boat on the Seine, between the two districts of Paris (jeu-ville/seine.js). */
 Langues.textes('en', 'seine-ville', {
+  "Le bateau": "The boat", "Prends la barre, et descends la Seine jusqu’à la tour Eiffel.": "Take the helm, and go down the Seine to the Eiffel Tower.", "Prends la barre, et remonte la Seine jusqu’au centre de Paris.": "Take the helm, and go up the Seine to the centre of Paris.",
   "Revenir au quai": "Back to the quay", "Accoster ici": "Land here", "Descendre ici": "Get off here", "Descendre à la tour": "Get off at the tower", "Descendre à Paris": "Get off in Paris",
   "En bateau vers la tour Eiffel": "By boat to the Eiffel Tower", "En bateau vers le centre de Paris": "By boat to the centre of Paris",
   "Cap sur la tour Eiffel !": "On to the Eiffel Tower!", "Cap sur le centre de Paris !": "On to the centre of Paris!",
