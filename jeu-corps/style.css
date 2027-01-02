@@ -274,7 +274,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
   #barre { padding-top: 6px; padding-bottom: 6px; }
   .cahier .rond { height: 44px; min-width: 44px; } #redire { width: 44px; height: 44px; } #consigne { min-height: 46px; } #picto svg { width: 36px; height: 36px; }
   #texte { -webkit-line-clamp: 3; font: 600 14px/1.15 var(--f-titre); }
-  .age .dessin svg { height: 17vh; }
+  .age .dessin svg { height: 17vh; margin-top: 4px; } .cahier .age { padding: 8px 12px 9px; }
 }
 @media (max-width: 760px) {
   #retour span { display: none; }

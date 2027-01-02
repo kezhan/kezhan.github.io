@@ -85,6 +85,7 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 5.6)); color: var(--
   .portes { flex-wrap: wrap; gap: calc(var(--u) * 2.4); } .portes .chef { order: -1; margin: 0 30%; width: calc(var(--u) * 22); }
   .cahier .porte { width: calc(var(--u) * 23); }
 }
+@media (orientation: portrait) and (max-height: 700px) { #accueil { gap: 8px; } .portes { gap: 8px calc(var(--u) * 2.4); } .portes .chef { width: calc(var(--u) * 19); } .porte .quoi { line-height: 1.25; } }
 
 /* ───────── les stands : une vignette par activité ───────── */
 #carte { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); }

@@ -123,7 +123,7 @@ body:has(#muet:not([hidden])) #bas:empty { display: block; height: 16px; }
 .cahier .pad.pad-clave { box-shadow: 0 0 0 max(5px, calc(var(--u) * .9)) var(--turquoise), 0 max(7px, calc(var(--u) * 1.2)) 0 max(5px, calc(var(--u) * .9)) var(--turquoise2), var(--ombre); }
 .pad svg { pointer-events: none; }
 .cahier .pad.tape { animation: tape .16s ease-out; } @keyframes tape { 35% { transform: translateY(5px) scale(.94); } }
-.cahier .pad.atoi::after { content: ""; position: absolute; inset: calc(var(--u) * -2); border-radius: 50%; border: max(3px, calc(var(--u) * .5)) solid var(--rose); opacity: .7; animation: onde 1.2s ease-out infinite; pointer-events: none; }
+.cahier .pad.atoi::after { content: ""; position: absolute; inset: 0; border-radius: 50%; outline: max(3px, calc(var(--u) * .5)) solid var(--rose); outline-offset: calc(var(--u) * 1.5); opacity: .7; animation: onde 1.2s ease-out infinite; pointer-events: none; }
 @keyframes onde { from { transform: scale(.88); opacity: .8; } to { transform: scale(1.08); opacity: 0; } }
 .cahier .pad.v-ok { background: radial-gradient(circle at 50% 38%, #fff 0 40%, #d9f5e3 70%, #a9e6c0); } .cahier .pad.v-tot, .cahier .pad.v-tard { background: radial-gradient(circle at 50% 38%, #fff 0 40%, #ffe8d3 70%, #ffc79a); }
 .pad kbd { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); min-width: 1.7em; padding: 0 .3em; border-radius: 6px; background: var(--encre); color: #fff; font: inherit; font-size: max(13px, calc(var(--u) * 1.7)); line-height: 1.5; text-align: center; }
