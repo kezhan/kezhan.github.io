@@ -146,8 +146,9 @@ def niveler(ident, dire):
         n, haut, bas, autre, maison = 0, 0., 0., 0, 0
         for j, i in sorted(cible):
             x, z = -W + i * pas, -H + j * pas; y = float(np.interp(neuf.project(Point(x, z)), [k[0] for k in K], [k[1] for k in K]))      # the height of the street where that point of the net is nearest to it
-            for q, pg in zip(T['ponts'], ponts):      # where the street is the deck's, the ground stays under the deck: the two never take turns
-                if pg.contains(Point(x, z)) and abs(y - tablier(q, x, z)) < 1: y = tablier(q, x, z) - .35
+            for q, pg in zip(T['ponts'], ponts):      # where the street is the deck's, the ground stays under the deck: the two never take turns. Not at the foot of the hill that buries the deck: there the ground takes over
+                t = tablier(q, x, z)
+                if pg.contains(Point(x, z)) and abs(y - t) < 1 and not any(c not in cible and h0[c] > t + 1 for c in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1))): y = min(y, t - .35)
             if (j, i) in pris:
                 if abs(pris[j, i][0] - y) > .5: autre += 1; print('      !! the point (%d, %d) is held at %.1f m by %s: %s wants it at %.1f m' % (x, z, *pris[j, i], nom, y))
                 continue
