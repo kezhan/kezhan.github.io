@@ -3,7 +3,7 @@
 // pollinisation), chaque dessin et chaque nom doivent exister, les dates du calendrier doivent tomber juste, et les textes
 // doivent être écrits proprement (apostrophes courbes, espace avant « ? ! : ; », pas de trou).
 'use strict';
-var P = require('./grands.js'), D = require('./dessins-grands.js');
+var P = require('./annees.js'), D = require('./dessins-grands.js');
 var erreurs = [], lignes = [];
 function non(ou, quoi) { erreurs.push(ou + ' : ' + quoi); }
 function dessin(ou, id) { if (!D.a(id)) non(ou, 'dessin manquant : ' + id); }
@@ -20,7 +20,7 @@ function textes(x, ou, vus) {
     }
   } else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { textes(x[k], ou + '.' + k); });
 }
-['SAISONS', 'NOMS', 'RECOLTES', 'BACS', 'AIDES_BACS', 'AIDES_BETES', 'PARTIES', 'FACTEURS', 'EXPERIENCES', 'ESPECES', 'MISSIONS'].forEach(function (k) { textes(P[k], k); });
+['SAISONS', 'NOMS', 'RECOLTES', 'BACS', 'AIDES_BACS', 'AIDES_BETES', 'PARTIES', 'FACTEURS', 'EXPERIENCES', 'ESPECES', 'MISSIONS', 'ETAPES'].forEach(function (k) { textes(P[k], k); });
 
 /* ───────── les dessins : tous présents, et la plante se dessine à tout âge sans trou ───────── */
 Object.keys(D.I).forEach(function (id) { if (typeof D.I[id] !== 'string' || D.I[id].length < 40 || /NaN|undefined/.test(D.I[id])) non('dessins', id + ' est vide ou troué'); });
@@ -288,21 +288,44 @@ function volsMini(nomJardin) {
   while (t < file.length) { var x = file[t++]; if (P.jardinFini(x[0])) return x[1]; x[0].fleurs.forEach(function (f, i) { var r = P.butiner(x[0], i).etat, k = JSON.stringify(r); if (!vus[k]) { vus[k] = 1; file.push([r, x[1] + 1]); } }); }
 }
 
-if (P.NIVEAUX) ['4', '7', '9'].forEach(function (a) { var n = P.NIVEAUX[a]; if (n.length !== P.MISSIONS[a].length || n.some(function (v, i) { return i && v <= n[i - 1]; })) non('NIVEAUX', 'série ' + a + ' : il faut un niveau croissant par mission'); });
+/* ───────── les quatre gestes des étapes ───────── */
+function semis(ou, m) {
+  m.rangs.forEach(function (r, i) {
+    dessin(ou, r.dessin); if (r.trous < 4 || r.trous > 5 || r.par < 1 || r.par > 3) non(ou, 'rang ' + (i + 1) + ' : trop de trous ou de graines');
+    if (r.consigne.indexOf('mets ' + r.par + ' graine') < 0) non(ou, 'rang ' + (i + 1) + ' : la consigne ne dit pas ' + r.par); if (r.fini.indexOf(r.trous * r.par + ' graines') < 0) non(ou, 'rang ' + (i + 1) + ' : il faut ' + r.trous * r.par + ' graines en tout');
+  });
+  return m.rangs.length + ' rangs';
+}
+function arrosage(ou, m) {
+  var dose = {}; m.jours.forEach(function (j, i) {
+    if (j.plantes.length !== 3) non(ou, 'il faut trois plantes'); if (!j.plantes.some(function (p) { return p[1] > j.pluie; })) non(ou, 'rien à arroser au jour ' + (i + 1));
+    j.plantes.forEach(function (p) { dessin(ou, p[0]); nom(ou, p[0]); if (p[1] < 1 || p[1] > 5 || p[1] < j.pluie) non(ou, p[0] + ' : dose impossible'); if (dose[p[0]] && dose[p[0]] !== p[1]) non(ou, p[0] + ' change de dose'); dose[p[0]] = p[1]; });
+    if (j.pluie && j.consigne.indexOf(j.pluie + ' goutte') < 0) non(ou, 'la consigne ne dit pas la pluie');
+  });
+  return m.jours.length + ' jours';
+}
+function cordeau(ou, m) {
+  m.rangs.forEach(function (r) { if (r.dessin !== 'plant') dessin(ou, r.dessin); dessin(ou, r.fleur); var l = []; for (var x = r.pas; x <= r.long; x += r.pas) l.push(x);
+    if (r.long % r.pas || r.pas % 5) non(ou, 'le rang ne tombe pas juste'); if (r.consigne.indexOf('tous les ' + r.pas + ' cm') < 0) non(ou, 'la consigne ne dit pas ' + r.pas + ' cm'); if (r.fini.indexOf(l.join(', ')) !== 0) non(ou, 'la suite dite n’est pas ' + l.join(', ')); });
+  return m.rangs.length + ' rangs';
+}
+function mesure(ou, m) {
+  m.releves.forEach(function (r) { var e = r.hauteurs.map(function (h, i) { return i ? h - r.hauteurs[i - 1] : 0; }), g = Math.max.apply(null, e), k = e.indexOf(g); dessin(ou, r.plante);
+    if (r.hauteurs.length !== 5 || r.hauteurs.some(function (h, i) { return h % r.pas || h > r.max || h < 1 || (i && e[i] <= 0); })) non(ou, r.plante + ' : hauteurs illisibles'); if (e.filter(function (v) { return v === g; }).length > 1) non(ou, r.plante + ' : deux plus grandes poussées');
+    if (r.fini.indexOf(g + ' cm') < 0 || (k < 4 && r.fini.indexOf('semaine ' + k + ' et la semaine ' + (k + 1)) < 0) || (k === 4 && !/dernière semaine/.test(r.fini))) non(ou, r.plante + ' : la conclusion ne dit pas la plus grande poussée'); });
+  return m.releves.length + ' relevés';
+}
 textes(P.TESTS, 'TESTS'); textes(P.FAMILLES, 'FAMILLES');
 
 ['4', '7', '9'].forEach(function (age) {
-  var M = P.MISSIONS[age], ids = {}, recoltes = {};
+  var M = P.MISSIONS[age], ids = {};
   lignes.push('', age + ' ans');
-  if (M.length !== 16) non(age + ' ans', M.length + ' missions au lieu de 16');
-  P.SAISONS.forEach(function (s) { var n = M.filter(function (m) { return m.saison === s.id; }).length; if (n !== 4) non(age + ' ans', n + ' missions pour ' + s.le + ' au lieu de 4'); });
-  // la sauvegarde de la première version du jeu : chaque ancienne mission ouvre des missions qui existent
+    // la sauvegarde de la première version du jeu : chaque ancienne mission ouvre des missions qui existent
   Object.keys(P.ANCIENNES[age]).forEach(function (v) { P.ANCIENNES[age][v].forEach(function (id) { if (!M.some(function (m) { return m.id === id; })) non(age + ' ans', 'l’ancienne mission « ' + v + ' » mène à une mission inconnue : ' + id); }); if (/-/.test(v)) non(age + ' ans', 'ancien identifiant douteux : ' + v); });
   if (age !== '9' && Object.keys(P.ANCIENNES[age]).length !== 8) non(age + ' ans', 'la première version avait 8 missions par âge');
   M.forEach(function (m, i) {
     var ou = age + ' ans / ' + m.id, detail = [];
     if (ids[m.id]) non(ou, 'identifiant en double'); ids[m.id] = 1;
-    if (recoltes[m.recolte]) non(ou, 'récolte déjà donnée par une autre mission : ' + m.recolte); recoltes[m.recolte] = 1;
     var r = P.RECOLTES[m.recolte];
     if (!r || r.faits.length !== 2) non(ou, 'récolte sans fiche complète : ' + m.recolte); dessin(ou, m.recolte);
     if (!m.titre || !m.bravo) non(ou, 'titre ou bravo manquant');
@@ -314,6 +337,7 @@ textes(P.TESTS, 'TESTS'); textes(P.FAMILLES, 'FAMILLES');
     else if (m.type === 'butinage') { detail.push(m.simple ? visite(ou, m) : m.vols ? 'au plus ' + m.vols + ' vols' : butinage(ou, m)); if (m.vols) { var mini = volsMini(m.jardin); if (m.vols !== mini + 1) non(ou, 'il faut ' + mini + ' vols au plus court, et la mission en offre ' + m.vols); if (m.consigne.indexOf(m.vols + ' vols') < 0) non(ou, 'la consigne ne dit pas le nombre de vols'); } }
     else if (m.type === 'trouve') detail.push(trouve(ou, m));
     else if (m.type === 'cueillette') detail.push(cueillette(ou, m));
+    else if ({ semis: 1, arrosage: 1, cordeau: 1, mesure: 1 }[m.type]) detail.push({ semis: semis, arrosage: arrosage, cordeau: cordeau, mesure: mesure }[m.type](ou, m));
     else {
       if (m.objets) detail.push(tri(ou, m));
       if (m.problemes) detail.push(problemes(ou, m));
@@ -329,6 +353,20 @@ textes(P.TESTS, 'TESTS'); textes(P.FAMILLES, 'FAMILLES');
     lignes.splice(lignes.length - (m.type === 'calendrier' ? m.questions.length : 0), 0, '  ' + String(i + 1).padStart(2) + '. ' + m.saison.padEnd(10) + m.titre.padEnd(30) + (m.planche ? 'planche, ' : '') + detail.join(' ; '));
   });
 });
+
+/* ───────── les six étapes : chaque mission dans une seule étape, les quatre saisons partout, des récoltes différentes ───────── */
+(function () {
+  var vu = {}; if (P.ETAPES.length !== 6) non('ETAPES', 'il en faut six');
+  P.ETAPES.forEach(function (e, i) {
+    var r = {}; if (e.l.length < 8 || e.l.length > 12) non('étape ' + i, e.l.length + ' missions'); if (!e.fin) non('étape ' + i, 'pas de phrase de fin');
+    e.l.forEach(function (id) { var m = P.parId[id]; if (!m) return non('étape ' + i, 'mission inconnue : ' + id); if (vu[id]) non('étape ' + i, 'mission déjà prise : ' + id); vu[id] = 1; if (r[m.recolte]) non('étape ' + i, 'récolte en double : ' + m.recolte); r[m.recolte] = 1; });
+    P.SAISONS.forEach(function (s) { var n = e.l.filter(function (id) { return P.parId[id].saison === s.id; }).length; if (n < 2 || n > 3) non('étape ' + i, n + ' missions pour ' + s.le); });
+    lignes.push('  étape ' + (i || '★') + ' : ' + e.nom + ', ' + e.l.length + ' missions');
+    // l'étape 4 reste dans les nombres entiers : ni pourcentage, ni température sous zéro, ni partage en fractions
+    if (i === 4) e.l.forEach(function (id) { (P.parId[id].problemes || []).forEach(function (p) { for (var k = 0; k < 200; k++) { var x = P.probleme(p), t = [x.q, x.expl].concat(x.aides).join(' '); if (/%|−\d|quart|tiers|cinquième|,\d/.test(t) || x.rep > 10000) { non('étape 4', p + ' dépasse l’étape : ' + t.slice(0, 120)); break; } } }); });
+  });
+  Object.keys(P.parId).forEach(function (id) { if (!vu[id]) non('ETAPES', 'mission dans aucune étape : ' + id); });
+})();
 
 Object.keys(P.RECOLTES).forEach(function (r) { if (!['4', '7', '9'].some(function (a) { return P.MISSIONS[a].some(function (m) { return m.recolte === r; }); })) non('RECOLTES', 'fiche que personne ne gagne : ' + r); });
 console.log(lignes.join('\n'));
