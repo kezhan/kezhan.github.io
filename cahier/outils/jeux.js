@@ -57,6 +57,8 @@ const CHEMINS = {
   'jeu-pays': ['familles=.planete^', '+700', '#maison!', 'un=.enigme^', '+700', 'temps=#pas button >> nth=3^', '+700', 'dernier=#pas button >> nth=6^', '+700'],
   'jeu-briques': ['essai=.question^', '+900', '#maison!', 'deux=.question >> nth=2^', '+900', '#maison!', 'modele=.carte^', '+900', 'monter=.gros:visible^', '+900', '#maison!', 'sac=.monsac^', '+500'],
   'jeu-raconter': ['blague=.carte^', '+800', 'prendre=.gros.un^', '+1200', '#maison!', 'devinette=.carte >> nth=1^', '+800', 'suite=.gros.un^', '+1200', '#maison!', 'carnet=.large >> nth=1^', '+600', '#maison!', 'phrases=.phrases^', '+600'],
+  'jeu-atelier-robot': ['defi=.carte^', '+900', 'bloc=.outil^', '+400', 'partir=.partir^', '+2500', '#maison!', 'deux=.carte >> nth=4^', '+900', 'bloc2=.outil^', '+400'],
+  'jeu-langues': ['chemin=.porte^', '+900', 'etape=.etape >> nth=2^', '+700', 'mot=.gros:visible^', '+900'],
   'jeu-corps': ['carte=.age:visible^', 'un=.mission^', '+1500', '#maison!', 'deux=.mission >> nth=1^', '+1200', '#maison!', 'quatre=.mission >> nth=3^', '+1200', '#maison!', 'huit=.mission >> nth=7^', '+1200'],
   'jeu-frise': ['case=.case >> nth=2^', 'premiere=.carte.ici^', 'pari=#outils:not(:has(button)), #outils button^', '+1200', 'apres=.bulle^', '#maison!', 'fil=#fils button', 'autre=.carte:not(.ici) >> nth=6^', 'pari2=#outils:not(:has(button)), #outils button^', '+1200'],
   'jeu-frise/annees.html': ['question=.annees button', 'devine=.cahier .gros, .rep button^', '+600', 'pourquoi=.rep button^', '+600', 'encore=.gros, .rep button, .ligne button >> nth=-1^', '#maison!', 'autre=.annees button >> nth=5', 'devine2=.cahier .gros, .rep button^', '+600'],
