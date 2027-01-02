@@ -3,7 +3,7 @@
  * Sans joueur créé, ce fichier ne change rien. S'il manque, les jeux marchent quand même.
  *
  * Où c'est gardé (tout reste sur l'appareil) :
- *   joueurs-v1            { actif, courant, repris, liste: [{ id, nom, perso, couleur, age, cree, tenue, tete, academia }] }
+ *   joueurs-v1            { actif, courant, repris, liste: [{ id, nom, perso, couleur, age, grand, pays, cree, tenue, tete, academia }] }
  *                         « courant » (toujours égal à « actif »), « cree » et « tete » viennent des personnages des cartes, réunis ici
  *                         le 24/12/2026 (voir « reprendre les personnages des cartes ») ; « age » est celui du jour « cree », il avance seul
  *   cartes-album-ID       l'album de cartes du joueur ; savoir-ID ce qu'il sait dans les cartes ; partitions-points-ID son carnet de piano
@@ -25,13 +25,15 @@
  *   joueurs-langue-ID     la langue de l'enfant, { l: 'en' } ; joueurs-langue celle de l'appareil tant que personne n'est choisi ; absente, le français (langues.js)
  *   joueurs-decor-ID      le décor qu'il a choisi pour les jeux, 0, 1 ou 2 ; absent, le décor suit le niveau (ton.js)
  *
- * L'âge se choisit de 3 à 12 ans et ne sert qu'à commencer : ensuite, le niveau suit les réussites (voir « le niveau »). Le joueur entre directement dans la série qui convient à son niveau.
+ * Au-delà de 12 ans, « age » reste à 12, que tous les jeux connaissent, et l'âge vrai va dans « grand » (13 et plus ; 25 et plus : adulte, toujours choisi). « pays » (F, L ou rien) est facultatif.
+ * Les deux ne changent que l'allure des pages (cahier/cahier.js) et le départ ; ils ne quittent pas l'appareil : jamais dans le cookie, que le navigateur envoie au site.
+ * L'âge se choisit et ne sert qu'à commencer : ensuite, le niveau suit les réussites (voir « le niveau »). Le joueur entre directement dans la série qui convient à son niveau.
  * Une caution prêtée (louer, rendreCaution) n'est ni une dépense ni un gain : sa ligne porte u: 'caution' et s'annule au retour.
  * Les points : une réussite nouvelle dans un jeu = 2, 3 ou 5 selon l'effort qu'elle demande (EFFORT, plus bas), une seule fois même si le jeu recommence à zéro, et moins si elle est trop facile pour le joueur (voir valeur) ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour, trois fois par mois et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
   var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', ACQUIS = 'joueurs-acquis-', TRANSIT = 'joueurs-transit', CRANS = 'joueurs-crans-', NIVEAU_MAX = 14, compteFin = false, montrerEntree = null, deuxSeries = false, JOURS = 400;
-  var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
+  var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, ADULTE = 25, PAYS = { F: 'France', L: 'Luxembourg' }, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
   var PARTIES = {}; ('briques-v1 zoom-v1 liseur-chinois-v1 ville quantique argent persuasion saveurs chances sommeil plante-v1 frigo-v1 cabine-v1 luxembourg-v1 tour-secrets-v1 parthenon-v1 notredame-v1 pays-v1 baignade-v1 braille-v1 coulisses-v1 habiter-v1 sorties-v1 grandes-cartes-v1 village-v1 films-v1 defis-v1 raconter-v1 notes-v1 origines-v1 philo-v1 frise-v1 gazette-v1 terre-v1 riviere-v1 recits-v1 musiques-v1 oeuvres-v1 scene-v1 ensemble-v1 decouvertes-v1 regards-v1 musee-v1 pomme-v1 enquetes-v1 foire-v1 atelier-robot-v1 algebre-v1 chimie-v1 mythes-v1 sons-v1 vivant-v1 aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 tour-sports-v1 notions-v1 calendrier-avent cartes-age'
@@ -131,6 +133,11 @@
   /* ---------- la liste ---------- */
   function propre(nom) { return String(nom == null ? '' : nom).replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
   function ageJuste(a) { a = entier(a) || 4; return String(Math.max(AGE_MIN, Math.min(AGE_MAX, a))); }
+  function vraiAge(j) { return j ? +j.grand || +j.age : 0; }
+  // « age » pour les jeux, « grand » à côté ; on ne devient pas « adulte » tout seul en vieillissant ici : c'est un choix
+  function poserAge(j, a) { a = entier(a); j.age = ageJuste(a); if (a > AGE_MAX) j.grand = Math.min(99, a); else delete j.grand; return j; }
+  function vieillir(a, ans) { return a < ADULTE ? Math.min(ADULTE - 1, a + ans) : a + ans; }
+  function ditAge(j) { var a = vraiAge(j); return a >= ADULTE ? 'Adulte' : a >= 18 ? '18 ans et plus' : a + ' ans'; }
   // laquelle des deux séries d'un jeu à deux séries convient à ce joueur : d'après son niveau (voir « le niveau »), pas son âge. jeu : dans ce jeu-là ; sans lui, en général
   function palier(j, jeu) {
     if (!j.id || !S) return +j.age < SEUIL ? '4' : '7'; var g = jeu && crans(j).g[jeu], f = force(j, jeu);
@@ -142,7 +149,8 @@
     if (!d || !Array.isArray(d.liste)) return { actif: '', repris: {}, liste: [] };
     d.liste = d.liste.filter(function (j) { return j && /^[a-z0-9]{3,16}$/.test(j.id) && !vus[j.id] && (vus[j.id] = 1); }).map(function (j) {
       var t = Date.parse(j.cree), ans = t ? Math.max(0, Math.floor((Date.now() - t) / AN)) : 0;      // une année passée est un an de plus
-      var x = { id: j.id, nom: propre(j.nom) || 'Joueur', perso: ANIMAUX[j.perso] ? j.perso : 'renard', couleur: COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], age: ageJuste(entier(j.age) + ans), tenue: j.tenue && typeof j.tenue === 'object' ? j.tenue : {} };
+      var x = { id: j.id, nom: propre(j.nom) || 'Joueur', perso: ANIMAUX[j.perso] ? j.perso : 'renard', couleur: COULEURS.indexOf(j.couleur) >= 0 ? j.couleur : COULEURS[0], tenue: j.tenue && typeof j.tenue === 'object' ? j.tenue : {} };
+      poserAge(x, vieillir(entier(j.grand) > AGE_MAX ? entier(j.grand) : +ageJuste(j.age), ans)); if (PAYS[j.pays]) x.pays = j.pays;
       x.cree = new Date(t ? t + ans * AN : Date.now()).toISOString(); if (j.tete) x.tete = String(j.tete); if (j.academia) x.academia = j.academia;
       return x;
     });
@@ -270,8 +278,8 @@
   function creer(o) {
     if (!S) return null; var d = tout(), id; do id = 'j' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 1296).toString(36); while (un(id));
     if (d.liste.length >= 8) return null;
-    var j = { id: id, nom: propre(o.nom) || 'Joueur', perso: o.perso, couleur: o.couleur, age: o.age, cree: new Date().toISOString(), tenue: {} }, p = palier({ age: ageJuste(o.age) });
-    if (o.tete) j.tete = o.tete; if (o.academia) j.academia = o.academia;
+    var j = { id: id, nom: propre(o.nom) || 'Joueur', perso: o.perso, couleur: o.couleur, cree: new Date().toISOString(), tenue: {} }, p = palier({ age: ageJuste(o.age) });
+    poserAge(j, o.age); if (PAYS[o.pays]) j.pays = o.pays; if (o.tete) j.tete = o.tete; if (o.academia) j.academia = o.academia;
     if (!d.repris[p] && S.getItem('cartes-album-' + p) !== null && ecrire(album(j), S.getItem('cartes-album-' + p))) d.repris[p] = id;      // l'album d'avant les joueurs, s'il y en a un de cet âge, revient au premier
     d.liste.push(j);
     if (!garder(d)) return null;
@@ -280,8 +288,8 @@
     return un(id);
   }
   function modifier(id, o) {
-    if (o.age !== undefined) deplacerNiveau(id, +ageJuste(o.age));
-    var d = tout(); d.liste.forEach(function (j) { if (j.id === id) { if (o.age !== undefined && +o.age !== +j.age) j.cree = new Date().toISOString(); ['nom', 'perso', 'couleur', 'age', 'tenue'].forEach(function (k) { if (o[k] !== undefined) j[k] = o[k]; }); } });
+    if (o.age !== undefined) deplacerNiveau(id, depart(poserAge({}, o.age)));
+    var d = tout(); d.liste.forEach(function (j) { if (j.id === id) { if (o.age !== undefined && vraiAge(poserAge({}, o.age)) !== vraiAge(j)) { j.cree = new Date().toISOString(); poserAge(j, o.age); } if (o.pays !== undefined) { if (PAYS[o.pays]) j.pays = o.pays; else delete j.pays; } ['nom', 'perso', 'couleur', 'tenue'].forEach(function (k) { if (o[k] !== undefined) j[k] = o[k]; }); } });
     garder(d); copier(id); accorder(); return un(id);
   }
   function supprimer(id) {
@@ -485,8 +493,9 @@
    *   savoirs[i] (facultatif) un savoir de calcul.js qui l'ouvre aussi dès qu'il est su. Une étape ouverte d'avance ne se referme pas, sauf si un parent baisse l'âge du joueur.
    * Gardé dans joueurs-crans-ID : { "~": départ, jeu: [niveau, exercices, réussites d'affilée, série], "jeu>7": [âge, étapes ouvertes] } ; avant le 24/12/2026, jeu: correction de l'âge. */
   function borne(x) { return Math.round(100 * Math.max(AGE_MIN, Math.min(NIVEAU_MAX, x))) / 100; }
+  function depart(j) { return j.grand ? AGE_MAX + 1 : +j.age; }      // 13 : toutes les étapes des grands sont ouvertes ; la nuit (13,5) se gagne ou se choisit
   function crans(j) {      // { d: départ, g: { jeu: [niveau, n, serie, palier] }, o: ce qui est gardé }
-    var o = lire(CRANS + j.id, {}), g = {}, d; if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; d = +o['~'] || +j.age;
+    var o = lire(CRANS + j.id, {}), g = {}, d; if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; d = +o['~'] || depart(j);
     Object.keys(o).forEach(function (k) {
       var x = o[k]; if (k === '~' || k.indexOf('>') >= 0) return;
       if (typeof x === 'number' && isFinite(x)) g[k] = [borne(+j.age + x), 12, 0]; else if (Array.isArray(x) && isFinite(x[0]) && x[0]) g[k] = [borne(+x[0]), Math.max(0, entier(x[1])), Math.max(0, entier(x[2])), x[3]];
@@ -521,11 +530,11 @@
   }
   function situer(id, jeu, niveau, n) { var j = un(id), f; if (!j || !(niveau > 0)) return; f = force(j, jeu); if (niveau > f || !crans(j).g[jeu]) ajuster(j, jeu, Math.max(0, niveau - f), n || 1, 0); }      // un jeu qui a son propre moteur dit où en est l'enfant ; cela ne fait que monter
   function deplacerNiveau(id, age) {      // un parent corrige l'âge : le point de départ change, et tout le reste avec lui
-    var j = un(id), c, d; if (!j || age === +j.age) return; c = crans(j); d = age - +j.age; c.d = borne(c.d + d); Object.keys(c.g).forEach(function (k) { c.g[k][0] = borne(c.g[k][0] + d); });
+    var j = un(id), c, d; if (!j || age === depart(j)) return; c = crans(j); d = age - depart(j); c.d = borne(c.d + d); Object.keys(c.g).forEach(function (k) { c.g[k][0] = borne(c.g[k][0] + d); });
     if (d < 0) Object.keys(c.o).forEach(function (k) { if (k.indexOf('>') > 0) delete c.o[k]; }); garderCrans(j, c);
   }
   // à la création, le niveau de début part de l'âge, un peu plus bas ou un peu plus haut (de -2 à 2 ans) ; seulement tant que rien n'a été joué
-  function debuter(id, ecart) { var j = un(id), c; if (!j || !isFinite(ecart)) return; c = crans(j); if (Object.keys(c.g).length) return; c.d = borne(+j.age + Math.max(-2, Math.min(2, +ecart))); garderCrans(j, c); accorder(); }
+  function debuter(id, ecart) { var j = un(id), c; if (!j || !isFinite(ecart)) return; c = crans(j); if (Object.keys(c.g).length) return; c.d = borne(depart(j) + Math.max(-2, Math.min(2, +ecart))); garderCrans(j, c); accorder(); }
   function avance(ages, savoirs) {      // une série pour les grands (sa première étape s'apprend à 8 ans ou plus) a son propre compte
     var j = S && actif(), n = 0, d, c, k; if (!j) return 0; d = difficulte(); c = crans(j);
     while (n < ages.length - 1 && (ages[n] <= d - 1 || savoirs && savoirs[n] && window.Calcul && Calcul.sait(savoirs[n]) >= 0.8)) n++;
@@ -716,7 +725,6 @@
     lieu.appendChild(a); return a;
   }
   // « Qui joue ? » : tous les visages, un seul geste pour changer, sans quitter la page. Chacun retrouve aussitôt ses parties et ses points.
-  function ans(a) { return a + (+a >= AGE_MAX ? ' ans et plus' : ' ans'); }
   function quiJoue() {
     if (!S || !document.body || document.getElementById('joueurs-qui')) return; var v = document.createElement('div'), r, z, a = actif(), avant = document.activeElement; v.id = 'joueurs-qui'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482500';
     function fermer() { document.removeEventListener('keydown', touche, true); v.remove(); if (avant && avant.focus) avant.focus(); } function touche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } }
@@ -726,7 +734,7 @@
       + '.g [aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 4px #f2a52b}.p{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}button:focus-visible,a:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:430px){.b{padding:10px 14px}h2{font-size:21px;margin-bottom:6px}.g{margin-bottom:8px}.g i{width:52px;height:56px;line-height:56px;font-size:40px}}@media(max-width:420px){.g>*{width:calc(50% - 6px)}}</style>'
       + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><h2 id="h">Qui joue ?</h2><div class="g"></div><div class="p"><a></a><button type="button" class="non">Fermer</button></div></div></div>';
     z = r.querySelector('.g'); tout().liste.forEach(function (j) {
-      var b = document.createElement('button'), s = compte(j.id).solde; b.type = 'button'; b.setAttribute('aria-pressed', String(!!a && a.id === j.id)); b.innerHTML = '<i>' + dessin(j, 'tete') + '</i><span></span><small></small><small></small>'; b.children[1].textContent = j.nom; b.children[2].textContent = ans(j.age); b.children[3].textContent = s + (s > 1 ? ' points' : ' point');
+      var b = document.createElement('button'), s = compte(j.id).solde; b.type = 'button'; b.setAttribute('aria-pressed', String(!!a && a.id === j.id)); b.innerHTML = '<i>' + dessin(j, 'tete') + '</i><span></span><small></small><small></small>'; b.children[1].textContent = j.nom; b.children[2].textContent = ditAge(j); b.children[3].textContent = s + (s > 1 ? ' points' : ' point');
       b.onclick = function () { if (a && a.id === j.id) { fermer(); return; } if (choisir(j.id)) location.reload(); }; z.appendChild(b);
     });
     if (tout().liste.length < 8) { var n = document.createElement('a'); n.href = ICI + '?nouveau=1' + (/^jeu-/.test(JEU || '') ? '&jeu=' + JEU : ''); n.innerHTML = '<i>+</i><span>Nouveau</span>'; z.appendChild(n); }
@@ -824,7 +832,7 @@
     v = document.createElement('div'); v.id = 'joueurs-grand'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482400'; r = v.attachShadow ? v.attachShadow({ mode: 'open' }) : v;
     r.innerHTML = '<style>.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,24,50,.86);font:700 20px/1.3 "Baloo 2",Nunito,system-ui,sans-serif;color:#1d2340}.b{box-sizing:border-box;max-width:460px;max-height:100%;overflow:auto;padding:20px;border-radius:28px;background:#fff8ec;border:3px solid #1d2340;text-align:center}h2{margin:0 0 6px;font-size:27px;line-height:1.15}p{margin:0 0 14px}i{display:block;width:84px;height:92px;margin:0 auto 6px}svg{width:100%;height:100%}.p{display:grid;gap:10px}a,button{font:inherit;font-weight:800;color:inherit;cursor:pointer;min-height:50px;box-sizing:border-box;border:3px solid #1d2340;border-radius:20px;background:#fff;padding:8px 18px;text-decoration:none;display:flex;align-items:center;justify-content:center}.fort{background:#f7c85c}a:focus-visible,button:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:430px){i{display:none}.b{padding:12px 16px}.p{grid-template-columns:1fr 1fr}}</style>'
       + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><i>' + dessin(j, 'tete') + '</i><h2 id="h">Ce jeu est pour les plus grands</h2><p></p><div class="p"><a class="fort">Un jeu pour mon âge</a><button type="button">J’y vais avec un grand</button><a class="age">Changer mon âge</a></div></div></div>';
-    r.querySelector('p').textContent = 'Il commence vers ' + POUR_GRANDS[JEU] + ' ans. Toi, tu as ' + ans(j.age) + ' : c’est normal si tu ne comprends pas tout.';
+    r.querySelector('p').textContent = 'Il commence vers ' + POUR_GRANDS[JEU] + ' ans. Toi, tu as ' + j.age + ' ans' + ' : c’est normal si tu ne comprends pas tout.';
     m = r.querySelectorAll('a'); m[0].href = ICI + '../jeux/'; m[1].href = ICI + '?age=1'; r.querySelector('button').onclick = function () { try { sessionStorage.setItem(CLEG, '1'); } catch (e) { /* pas de session */ } v.remove(); };
     document.body.appendChild(v); m[0].focus();
   }
@@ -877,7 +885,7 @@
   var MOI = { horsLigne: horsLigne, ton: ton, decor: decor, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, louer: louer, retirer: retirer, caution: caution, rendreCaution: rendreCaution, niveau: niveau, langue: langue, boutonLangue: boutonLangue, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
-    courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
+    courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, vraiAge: vraiAge, ditAge: ditAge, PAYS: PAYS, ADULTE: ADULTE, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // une autre langue que le français : le traducteur et ses textes passent avant tout le reste de la page, rien ne s'affiche en français d'abord
   if (langue() !== 'fr' && document.readyState === 'loading' && document.currentScript && !document.currentScript.async && !document.currentScript.defer) document.write('<script src="' + ICI + 'textes/liste.js"><\/script><script src="' + ICI + 'langues.js"><\/script>');
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
