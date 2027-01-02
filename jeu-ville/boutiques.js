@@ -4,7 +4,7 @@
 import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 import { HEROS } from '../joueurs/heros3d.js';
-import { INTERIEURS, SOLS, MURS } from './interieurs.js?v=4'; import { varie } from './varie.js?v=3';
+import { INTERIEURS, SOLS, MURS } from './interieurs.js?v=5'; import { varie } from './varie.js?v=3';
 import { COMMERCES } from './commerces.js?v=2'; import { LIEUX } from './lieux.js?v=1';
 const { PI, sin, cos, abs, max, floor, hypot } = Math, C0 = new THREE.Color(), TOUT = { ...COMMERCES, ...LIEUX }; export const G = {
   b: (w, h, d) => new THREE.BoxGeometry(w, h, d), c: (r0, r1, h, s = 14) => new THREE.CylinderGeometry(r0, r1, h, s), s: (r, a = 1, b = 1, c = 1) => new THREE.SphereGeometry(r, r < .06 ? 8 : 12, r < .06 ? 6 : 9).scale(a, b, c), t: (r, e, s = 18) => new THREE.TorusGeometry(r, e, 7, s), k: (r, h, s = 14) => new THREE.ConeGeometry(r, h, s), o: r => new THREE.OctahedronGeometry(r), p: (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10) };
