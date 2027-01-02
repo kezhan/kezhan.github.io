@@ -26,6 +26,7 @@ Langues.textes('en', 'jeu-tables', {
   "Le rectangle de cases": "The rectangle of squares",
   "Le rectangle": "The rectangle",
   "Tables de 2 et de 10": "The 2 and 10 times tables",
+  "Un rectangle de {n} sur {n2}, coupé en deux : {n3} et {n4}": "A rectangle of {n} by {n2}, cut in two: {n3} and {n4}",
   "Tables {n} et {n2}": "{n} and {n2} times tables",
   "Table de 5 avec l’horloge": "The 5 times table, with a clock",
   "Table de 5": "5 times table",

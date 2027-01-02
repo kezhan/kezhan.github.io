@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--partie 1/3] [--seul "4 ans"] [--taille 390x844d,1366x768] [--captures dossier] [--lent] [--vitesse 6]
-// Joue vraiment à l'école des lettres dans Chromium (Playwright) : toutes les pages d'écriture des 4 ans et des 7 ans, trait par trait, aux quatre
+// node outils/jouer.js [--langue fr|en|livre] [--marche 0..5] [--partie 1/3] [--seul "étape 2"] [--taille 390x844d,1366x768] [--captures dossier] [--lent] [--vitesse 6]
+// Joue vraiment à l'école des lettres dans Chromium (Playwright) : toutes les pages des six étapes, questions comprises, trait par trait,
+// en français, en anglais (en), ou les lettres françaises sur la page en anglais (livre), aux quatre
 // tailles d'écran (390x844, 844x390 et 1024x768 au doigt, 1366x768 à la souris), jusqu'au tampon et au paquet de cartes. Au premier modèle de chaque
 // page, les fautes d'un enfant d'abord (trait à l'envers, puis parti d'ailleurs, puis levé trop tôt) : le conseil doit venir et être dit. Ensuite le
 // prénom, l'entraînement depuis le cahier, le rechargement. (verifier.js, à côté, contrôle le sens des modèles et les navigateurs difficiles.)
@@ -8,7 +9,7 @@
 //   for i in 1 2 3; do node outils/jouer.js --partie $i/3 & done; wait      (pas plus de trois à la fois : la charge fausserait l'essai)
 // Lance son propre serveur sur un port libre. Code de sortie 1 au moindre échec.
 'use strict';
-var VITESSE = 8, LANCEMENT = [], REGLES = { saufTexte: '#modele, #tampon, #titre', saufChevauche: '#mimi, #tampon, .fiche *, .age *' };
+var VITESSE = 8, LANCEMENT = [], REGLES = { saufTexte: '#modele, #tampon, #titre', saufChevauche: '#mimi, #tampon, .fiche *, .age *', saufSortie: '.fiche em' };
 var ALLEGER = '#confettis, #eclats { display: none !important } body { background: #c58d55 !important } * { filter: none !important; }';
 var http = require('http'), fs = require('fs'), path = require('path'), chromium = require('playwright').chromium;
 var ARG = process.argv.slice(2);
@@ -172,10 +173,20 @@ async function tracer(S, mode, ou) {
   await geste(S, l); return true;
 }
 async function conseil(S, motif, ou) {
-  var a = await S.page.evaluate(function () { var c = document.querySelector('#conseil'); return c.hidden ? '' : c.textContent.replace(/\s/g, ' '); });
-  if (!ok(motif.test(a), ou + ' : conseil attendu ' + motif + ', lu « ' + a + ' »')) return; ok(await dernier(S) === a, ou + ' : le conseil n’est pas dit');
+  var a = await S.page.evaluate(function () { var c = document.querySelector('#conseil'); return c.hidden ? '' : c.innerText.replace(/\s/g, ' '); });
+  if (!ok(LANGUE === 'fr' ? motif.test(a) : a && !(LANGUE === 'en' ? /[éèàç]| le | la / : / le | la /).test(a), ou + ' : conseil attendu ' + motif + ', lu « ' + a + ' »')) return; var d = await dernier(S); function m(x) { return x.replace(/[“”«»\s]/g, ''); } ok(d === a || LANGUE === 'livre' && d.length > 2 && m(a).indexOf(m(d)) >= 0, ou + ' : le conseil n’est pas dit, mais « ' + d + ' »');
+}
+// la question d'une page d'énigmes : une mauvaise réponse est expliquée et dite, la bonne donne la règle, puis on écrit
+async function question(S, fautes, ou) {
+  var e = await etat(S); ok(await S.page.evaluate(function () { return window.EcoleLettres.trait() === null; }), ou + ' : la réponse est montrée avant la question'); ok(await S.page.evaluate(function () { return document.querySelectorAll('.tuile').length; }) === e.ordre.length, ou + ' : il manque des réponses');
+  async function regle(k) { var v = await S.page.evaluate(function (x) { return window.Langues && Langues.t ? Langues.t(x) : x; }, e.q[k]), l = await S.page.innerText('#qTxt'); function n(x) { return x.replace(/\s+/g, ' ').trim(); } ok(n(l) === n(v), ou + ' : lu « ' + n(l) + ' » au lieu de « ' + n(v) + ' »'); }
+  await regle('texte');
+  if (fautes) { for (var c of e.ordre.filter(function (x) { return x !== e.q.bon; })) { await agir(S, '.tuile[data-c="' + e.ordre.indexOf(c) + '"]', ou); await pause(40); await conseil(S, /./, ou + ' faute ' + c); await verifier(S, ou + ' aide'); } await photo(S, ou + ' aide'); }
+  await agir(S, '.tuile[data-c="' + e.ordre.indexOf(e.q.bon) + '"]', ou); await pause(40); await regle('oui'); await verifier(S, ou + ' règle'); await photo(S, ou + ' règle');
+  if (await S.page.isVisible('#qVa')) await agir(S, '#qVa', ou); await attendre(S, function () { return !window.EcoleLettres.etat().question; }, 0, ou + ' : le tracé ne vient pas après la question'); await verifier(S, ou + ' tracé'); await photo(S, ou + ' tracé');
 }
 async function modele(S, age, fautes, ou) {   // écrit le modèle affiché, de la première à la dernière trace
+  if ((await etat(S)).question) await question(S, fautes, ou);
   var e = await etat(S), rang = e.rang, id = e.fiche;
   if (fautes) {
     var n = await S.page.evaluate(function () { return window.EcoleLettres.trait().length; });
@@ -192,30 +203,33 @@ async function modele(S, age, fautes, ou) {   // écrit le modèle affiché, de 
 async function page(S, age, i, ou) {
   await agir(S, '.fiche[data-i="' + i + '"]', ou);
   if (await S.page.isVisible('#prenom')) {
-    ok(/appelles-tu/.test(await dernier(S)), ou + ' : la question du prénom n’est pas dite'); ok(await S.page.isDisabled('#prenomOk'), ou + ' : prénom vide accepté'); await verifier(S, ou + ' clavier', DEFILE); await photo(S, ou + ' clavier');
+    ok(/appelles-tu|your name/.test(await dernier(S)), ou + ' : la question du prénom n’est pas dite'); ok(await S.page.isDisabled('#prenomOk'), ou + ' : prénom vide accepté'); await verifier(S, ou + ' clavier', DEFILE); await photo(S, ou + ' clavier');
     for (var c of ['Z', 'O', 'L', 'eff', 'É', '-', 'Ç', 'Ï']) await agir(S, '.touche[data-c="' + c + '"]', ou); ok(await S.page.evaluate(function () { return document.querySelector('#prenomLu').textContent; }) === 'ZOÉ-ÇÏ', ou + ' : prénom mal écrit'); await verifier(S, ou + ' prénom', DEFILE); await agir(S, '#prenomOk', ou);
   }
-  await pause(30); var total = (await etat(S)).total; ok(total >= 3, ou + ' : page presque vide');
-  if (age === 4) ok(/coccinelle avec ton doigt/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');
+  await pause(30); var total = (await etat(S)).total; ok(total >= (age ? 3 : 2), ou + ' : page presque vide');
+  if (!age && !(await etat(S)).question) ok(/coccinelle avec ton doigt|ladybird with your finger/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');
   for (var f = 0; f < total; f++) {
     if (!await attendre(S, function (r) { var e = window.EcoleLettres.etat(); return e.ecran === 'ecrire' && e.rang === r && !e.fini; }, f, ou + ' : le modèle ' + (f + 1) + ' ne vient pas')) return false;
-    var nom = ou + ' ' + (f + 1); await verifier(S, nom); await photo(S, nom); if (await modele(S, age, !f, nom) === false) return false;
-    if (!f) { await verifier(S, nom + ' bravo'); await photo(S, nom + ' bravo'); } ok(await S.page.locator('#etoiles .ok').count() >= 1, nom + ' : aucune étoile');
+    var nom = ou + ' ' + (f + 1); await verifier(S, nom); await photo(S, nom); if (await modele(S, age, !f, nom) === false) return false; ok(await S.page.locator('#etoiles .ok').count() >= 1, nom + ' : aucune étoile');
+    if (!f) { await verifier(S, nom + ' bravo'); await photo(S, nom + ' bravo'); }
     if (await S.page.isEnabled('#suivant')) await S.page.evaluate(function () { var b = document.querySelector('#suivant'); if (!b.disabled) b.click(); });
   }
   if (!await attendre(S, function () { return document.querySelector('#fin').classList.contains('suiteVue') && window.EcoleLettres.etat().ecran === 'fin'; }, 0, ou + ' : la page ne finit pas', 20000)) return false;
-  await pause(120); ok(/Bravo/.test(await dernier(S)), ou + ' : le bravo n’est pas dit'); ok(await S.page.isVisible('#cadeau') || await S.page.isVisible('#range'), ou + ' : ni cadeau ni cahier annoncé'); if (!i) ok(await S.page.isVisible('#cadeau'), ou + ' : pas de paquet de cartes');
+  await pause(120); ok(/Bravo|Well done/.test(await dernier(S)), ou + ' : le bravo n’est pas dit'); ok(await S.page.isVisible('#cadeau') || await S.page.isVisible('#range'), ou + ' : ni cadeau ni cahier annoncé'); if (!i) ok(await S.page.isVisible('#cadeau'), ou + ' : pas de paquet de cartes');
   await verifier(S, ou + ' fin', DEFILE); await photo(S, ou + ' fin'); await agir(S, '#pageSuivante', ou); return true;
 }
+async function porte(S, marche, ou) { await agir(S, '.age[data-age="' + (marche ? 7 : 4) + '"]', ou); await pause(60); await agir(S, '.marche[data-m="' + marche + '"]', ou); await pause(40); var e = await etat(S); ok(e.marche === marche && e.anglais === (LANGUE === 'en'), ou + ' : mauvaise étape ou mauvaise langue ' + JSON.stringify([e.marche, e.anglais])); }
+function enHaut(S) { return S.page.evaluate(function () { window.scrollTo(0, 0); }); }      // la liste s'ouvre déjà descendue jusqu'à la page « à toi »
 async function classe(S, age, reste, ou) {
-  await pause(60); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(60); await verifier(S, ou + ' pages', DEFILE); await photo(S, ou + ' pages');
+  await pause(60); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await porte(S, age, ou); await pause(60); await enHaut(S); await verifier(S, ou + ' pages', DEFILE); await photo(S, ou + ' pages');
   if (!reste) { await agir(S, '#versCahier', ou); await verifier(S, ou + ' cahier vide', DEFILE); await photo(S, ou + ' cahier vide'); await agir(S, '#maison', ou); }
   var n = await S.page.locator('.fiche').count(), faites = 0; for (var i = reste; i < n; i += 2) { if (!await page(S, age, i, ou + ' p' + (i + 1))) return; faites++; }
-  await S.page.reload(); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(40); ok(await S.page.locator('.fiche .fait').count() === faites, ou + ' : des pages finies sont perdues après rechargement'); await verifier(S, ou + ' pages cochées', DEFILE); await photo(S, ou + ' cochees');
+  var mf = await S.page.evaluate(function () { return { attendu: window.EcoleLettres.pages().every(function (p) { return p.prenom || p.s === '3' || window.EcoleLettres.garde().pages[p.s][p.id]; }), vu: !!document.querySelector('.marche.ici.faite') }; }); ok(mf.attendu === mf.vu, ou + ' : étape réussie mal montrée');
+  await S.page.reload(); await porte(S, age, ou); await pause(40); ok(await S.page.locator('.fiche .fait').count() === faites, ou + ' : des pages finies sont perdues après rechargement'); await enHaut(S); await verifier(S, ou + ' pages cochées', DEFILE); await photo(S, ou + ' cochees');
   await agir(S, '#versCahier', ou); await pause(40); await verifier(S, ou + ' cahier', DEFILE); await photo(S, ou + ' cahier'); await agir(S, '.case.ecrit', ou); await pause(40); await modele(S, age, false, ou + ' entraînement'); await attendre(S, function () { return window.EcoleLettres.etat().ecran === 'cahier'; }, 0, ou + ' : l’entraînement ne revient pas au cahier');
 }
-var parties = [];
-[4, 7].forEach(function (a) { TAILLES.forEach(function (t) { [0, 1].forEach(function (r) { parties.push({ nom: a + ' ans ' + 'ab'[r], taille: t, faire: function (S, ou) { return classe(S, a, r, ou); } }); }); }); });
-['{', 'null', '[]', '{"cahier":7}', '{"cahier":{"4":{"M-I":{"t":5},"g-pluie":null,"n-0":{"t":[3]}}},"pages":{"4":"x"},"prenom":["A"]}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'ecole-des-lettres': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await agir(S, '#versCahier', ou); await pause(40); await agir(S, '.case', ou); await pause(40); await modele(S, 4, false, ou); } }); });
-parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await page(S, 4, 1, ou); } });
+var parties = [], LANGUE = option('langue') || 'fr', MEMO = LANGUE === 'fr' ? null : { 'joueurs-langue': '{"l":"en"}', 'ecole-des-lettres': LANGUE === 'livre' ? '{"cahier":{},"livre":"fr"}' : '{}' };
+[0, 1, 2, 3, 4, 5].filter(function (m) { return option('marche') === null || +option('marche') === m; }).forEach(function (a) { TAILLES.forEach(function (t) { [0, 1].forEach(function (r) { parties.push({ nom: 'étape ' + a + ' ' + 'ab'[r], taille: t, memo: MEMO, faire: function (S, ou) { return classe(S, a, r, ou); } }); }); }); });
+if (LANGUE === 'fr' && option('marche') === null) ['{', 'null', '[]', '{"cahier":7}', '{"cahier":{"4":{"M-I":{"t":5},"g-pluie":null,"n-0":{"t":[3]}}},"pages":{"4":"x"},"prenom":["A"]}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'ecole-des-lettres': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await agir(S, '#versCahier', ou); await pause(40); await agir(S, '.case', ou); await pause(40); await modele(S, 0, false, ou); } }); });
+if (LANGUE === 'fr' && option('marche') === null) parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await page(S, 0, 7, ou); } });
 lancer(parties);

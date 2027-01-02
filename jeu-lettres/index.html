@@ -8,7 +8,7 @@
 <meta name="description" content="Apprendre à tracer : lignes, boucles, chiffres et capitales pour commencer, lettres attachées et petits mots pour aller plus loin, en suivant la coccinelle.">
 <meta name="theme-color" content="#2c5a4c">
 <link rel="stylesheet" href="../cahier/cahier.css?v=2">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body data-ecran="accueil">
 
@@ -36,11 +36,11 @@
       <div class="ages">
         <button type="button" class="age" data-age="4">
           <svg viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-28 60 45)"><rect x="18" y="33" width="70" height="24" rx="6" fill="#f08a24"/><rect x="18" y="33" width="16" height="24" rx="6" fill="#c9661a"/><path d="M88 33l22 12-22 12z" fill="#f6d9b0"/><path d="M102 41l8 4-8 4z" fill="#e2463f"/></g></svg>
-          <b>4 ans</b><span>Lignes, boucles, chiffres et grandes lettres</span>
+          <b>3 à 5 ans</b><span>Lignes, boucles, chiffres et grandes lettres</span>
         </button>
         <button type="button" class="age" data-age="7">
           <svg viewBox="0 0 120 90" aria-hidden="true"><g transform="rotate(-28 60 45)"><rect x="14" y="35" width="62" height="20" rx="9" fill="#27348b"/><rect x="60" y="35" width="8" height="20" fill="#f6c85f"/><path d="M76 36l30 9-30 9z" fill="#f6c85f"/><path d="M90 45h14" stroke="#27348b" stroke-width="2"/></g></svg>
-          <b>7 ans</b><span>Lettres attachées, liaisons et petits mots</span>
+          <b>6 ans et plus</b><span>Lettres attachées, sons, mots et codes secrets</span>
         </button>
       </div>
       <p class="petit">Rien ne quitte cet appareil : le cahier reste ici.</p>
@@ -48,8 +48,8 @@
   </section>
 
   <section id="pages" hidden>
+    <div class="hautPages"><h2 id="nomMarche"></h2><button type="button" id="cours" class="c-bouton second" hidden>Écrire en anglais</button><div id="marches" role="group" aria-label="Les six étapes"></div></div>
     <div id="fiches"></div>
-    <button type="button" id="autreSerie" hidden></button>
     <button type="button" id="versCahier" class="c-bouton gros">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16" fill="none"/></svg> Mon cahier <span id="nbCahier"></span>
     </button>
@@ -101,6 +101,7 @@
       <p id="range" hidden>Ta page est rangée dans ton cahier.</p>
       <div class="choix">
         <button type="button" id="pageSuivante" class="c-bouton gros">Une autre page</button>
+        <button type="button" id="plusHaut" class="c-bouton gros" hidden>Étape suivante</button>
         <button type="button" id="finCahier" class="c-bouton second gros">Mon cahier</button>
       </div>
     </div>
@@ -126,7 +127,8 @@
 <script src="../cartes/paquet.js"></script>
 <script src="lettres.js"></script>
 <script src="petits.js"></script>
-<script src="grands.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="grands.js?v=2"></script>
+<script src="annees.js"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>

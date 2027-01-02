@@ -7,10 +7,12 @@
   var FEUTRES = ['#e2463f', '#f08a24', '#2f9e6e', '#2b7fd9', '#8a4fd0', '#d9488f'], PLUME = '#27348b';
 
   // ---------- ce qu'on garde (dans ce navigateur seulement) ----------
-  var SERIES = ['3', '4', '7', '9'], etat = { son: true, prenom: '', cahier: { '3': {}, '4': {}, '7': {}, '9': {} }, pages: { '3': {}, '4': {}, '7': {}, '9': {} } };
+  // une case par série de pages : 3 et 4 la maternelle, 7 le CP, 9 les énigmes ; e et e2 le cours anglais, gardé aussi quand il n'est pas chargé
+  var SERIES = ['3', '4', '7', '9', 'e', 'e2'], etat = { son: true, prenom: '', cahier: {}, pages: {} }; SERIES.forEach(function (a) { etat.cahier[a] = {}; etat.pages[a] = {}; });
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && typeof lu === 'object' && lu.cahier) {      // un cahier abîmé ou d'une version plus ancienne est repris morceau par morceau
       ['cahier', 'pages'].forEach(function (k) { SERIES.forEach(function (a) { var v = lu[k] && lu[k][a]; if (v && typeof v === 'object' && !Array.isArray(v)) etat[k][a] = v; }); });
-      etat.son = lu.son !== false; etat.prenom = typeof lu.prenom === 'string' ? lu.prenom.slice(0, 12) : '';
+      etat.son = lu.son !== false; if (lu.livre === 'fr') etat.livre = 'fr';      // page en anglais, mais l'enfant a choisi les lettres en français
+      etat.prenom = typeof lu.prenom === 'string' ? lu.prenom.slice(0, 12) : '';
       SERIES.forEach(function (a) { var c = etat.cahier[a]; Object.keys(c).forEach(function (k) { var o = c[k]; if (!o || !Array.isArray(o.t) || !o.t.every(Array.isArray)) delete c[k]; }); });   // une trace illisible est oubliée, les autres restent
     } } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
@@ -45,9 +47,15 @@
     fete: function () { [523, 659, 784, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, 0.5 + i * 0.13, 0.6, 0.2, 'triangle'); }); },
     clic: function () { note(700, 0, 0.1, 0.1, 'triangle'); }
   };
+  // Ce que le cours anglais dit ou montre est déjà en anglais : c'est noté ici, l'élément reçoit lang="en" (joueurs/langues.js n'y touche pas) et une voix anglaise le lit.
+  var anglais = {};
+  function enAnglais(t) { anglais[t] = 1; return t; }
+  function selon(fr, en) { return ANG && marche ? enAnglais(en) : fr; }
+  function lg(t) { return anglais[t] ? ' lang="en"' : ''; }
+  function met(el, t, vu) { if (anglais[t]) el.setAttribute('lang', 'en'); else el.removeAttribute('lang'); el.textContent = vu === undefined ? t : vu; }
   function dis(txt) {
     if (!etat.son || !txt || !window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = anglais[txt] ? 'en-GB' : 'fr-FR'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
   }
   function tais() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
   window.addEventListener('pagehide', tais);
@@ -81,21 +89,21 @@
   window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
-  function petit() { return age === '3' || age === '4'; }
+  // Six étapes, une par année d'école (annees.js, et english.js quand on apprend les lettres de l'anglais). Avec un joueur, son niveau (Joueurs.difficulte(), qui se lit
+  // comme un âge) dit par laquelle commencer ; sans joueur, les deux portes ouvrent la maternelle et le CP. Toutes les étapes restent ouvertes.
+  var ANG = !!L.EN && etat.livre !== 'fr', COURS = ANG ? L.EN : L, MARCHES = COURS.MARCHES, marche = 0, voulue = -1;
+  function petit() { return !marche; }
+  function grand() { return marche > 2; }      // les grands se débrouillent : ni démonstration d'avance, ni flèches avant une erreur
   function parle() { var j = joueur(); return petit() || !!j && +j.age < 6; }      // un petit qui a un haut niveau ne sait pas forcément lire : tout lui est dit
-  function commence(a) { return Object.keys(etat.pages[a]).length + Object.keys(etat.cahier[a]).length > 0; }
-  function fini7() { return L.PAGES['7'].every(function (p) { return etat.pages['7'][p.id]; }); }
-  function grandes() { return !!joueur() && (cran() >= 8.8 || fini7() || commence('9') && cran() >= 8.2); }
-  function porte(a) { return a === '4' && joueur() && cran() < 4 ? '3' : a === '7' && grandes() ? '9' : a; }
-  function autreSerie() {                // le bouton discret : la série d'avant, ou celle d'après quand elle est ouverte
-    if (!joueur()) return null;
-    return age === '9' ? ['7', 'Les pages d’avant'] : age === '3' ? ['4', 'Les pages d’après'] : age === '7' ? (grandes() || commence('9') ? ['9', 'Les grandes pages'] : null) : cran() < 5 || commence('3') ? ['3', 'Les pages d’avant'] : null;
+  function faite(p) { return !!etat.pages[p.s][p.id]; }
+  function finie(m) { return MARCHES[m].every(function (p) { return p.prenom || p.s === '3' || faite(p); }); }      // le prénom se tape avec un grand ; les toutes premières pages sont pour les plus petits
+  function marche0(porte) {
+    var c = cran(), m; if (porte === 4 && (!c && !finie(0) || c > 0 && (c < 5 || c < 6 && !finie(0)))) return 0;
+    m = c >= 10.5 ? 5 : c >= 9 ? 4 : c >= 8 ? 3 : c >= 7 ? 2 : 1; while (m < 5 && finie(m)) m++; return m;
   }
-  function avanceDe(a) {                 // combien de pages de cette série sont ouvertes d'avance : le moteur garde un seul compte par porte, on lui donne donc les deux séries à la suite
-    if (!joueur() || !JR.avance) return 0;
-    var bas = petit() ? '3' : '7', haut = petit() ? '4' : '9', n = JR.avance(L.NIVEAUX[bas].concat(L.NIVEAUX[haut])), l = L.NIVEAUX[bas].length;
-    return a === bas ? Math.min(n, l - 1) : Math.max(0, n - l);
-  }
+  function debutDe() { return joueur() && marche < 2 && JR.avance ? JR.avance(COURS.DES[marche]) : 0; }      // combien de pages de cette étape sont déjà faciles pour ce joueur
+  if (ANG) L.EN.NOMS.forEach(function (t) { if (t) enAnglais(t); });
+  if (ANG) ['e', 'e2'].forEach(function (s) { L.PAGES[s].forEach(function (p) { enAnglais(p.titre); enAnglais(p.sous); p.fiches.forEach(function (f) { var q = f.q; enAnglais(f.nom); if (q) { [q.texte, q.dit, q.oui].concat(q.choix).forEach(enAnglais); Object.keys(q.non).forEach(function (k) { enAnglais(q.non[k]); }); } }); }); });
   function rendCompte(juste) { try { if (JR && JR.resultat && joueur()) JR.resultat(juste); } catch (e) { } }
 
   // ---------- écrans ----------
@@ -109,9 +117,9 @@
   }
   $('maison').addEventListener('click', function () {
     var e = document.body.dataset.ecran; SON.clic();
-    if (e === 'pages') accueil(); else if (e === 'ecrire' && libre) cahier(); else lesPages();
+    if (e === 'pages') { accueil(); dis('Suis Mimi la coccinelle : elle connaît le chemin de chaque lettre.'); } else if (e === 'ecrire' && libre) cahier(); else lesPages();
   });
-  function craie(t, sous) { $('craie').innerHTML = t + (sous ? '<small>' + sous + '</small>' : ''); }
+  function craie(t, sous) { $('craie').innerHTML = (anglais[t] ? '<span lang="en">' + t + '</span>' : t) + (sous ? '<small' + lg(sous) + '>' + sous + '</small>' : ''); }
 
   function accueil() { ecran('accueil'); craie('L’école des lettres'); }
   (function titre() {
@@ -123,37 +131,44 @@
     $('titre').setAttribute('viewBox', '-10 -15 ' + (bo.x1 + 20) + ' 340'); $('titre').innerHTML = s;
     $('titre').style.width = ((bo.x1 + 20) / 340 * 1.5) + 'em';
   })();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = porte(b.dataset.age); lesPages(); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); var k = +b.dataset.age; marche = voulue >= 0 && (voulue ? 7 : 4) === k && !finie(voulue) ? voulue : marche0(k); lesPages(); }); });      // l'étape choisie tout à l'heure, sinon celle du joueur
 
   function fichesPrenom() { return etat.prenom.split('').filter(function (c) { return L.capitale(c); }).map(function (c) { return L.fiche('cap', c); }); }
   var CHOISIR = 'Choisis ta page : touche un dessin.';
   $('reecouter').addEventListener('click', function () { audio(); dis(aToi()); });
   var suivante = -1;
-  function aToi() { return CHOISIR + (suivante >= 0 ? ' La page qui brille est pour toi : ' + L.PAGES[age][suivante].titre : ''); }
-  $('autreSerie').addEventListener('click', function () { audio(); SON.clic(); age = this.dataset.vers; ecran('accueil'); lesPages(); });
+  function aToi() { var p = MARCHES[marche][suivante]; return p ? selon(CHOISIR + ' La page qui brille est pour toi : ' + p.titre, 'Choose your page: tap a picture. The glowing page is for you: ' + p.titre) : CHOISIR; }
+  function nomMarche(m) { return m ? 'Étape ' + m : 'Première marche'; }
   function lesPages() {
-    var dejaLa = document.body.dataset.ecran === 'pages';
+    var dejaLa = document.body.dataset.ecran === 'pages', pages = MARCHES[marche]; age = pages[0].s;
     ecran('pages'); craie(petit() ? 'Choisis ta page' : 'Choisis ta page d’écriture', '');
-    var s = ''; suivante = -1;
-    if (joueur()) {                      // la première page pas encore finie, à partir du niveau de l'enfant ; les pages d'avant restent là, pour qui veut
-      var debut = avanceDe(age), libres = L.PAGES[age].map(function (p, i) { return i; }).filter(function (i) { return !etat.pages[age][L.PAGES[age][i].id]; }), plus = libres.filter(function (i) { return i >= debut; });
-      if (libres.length) suivante = plus.length ? plus[0] : libres[0];
-    }
+    met($('nomMarche'), COURS.NOMS[marche] || L.NOMS[marche]);
+    $('marches').innerHTML = MARCHES.map(function (x, m) { var f = finie(m); return '<button type="button" class="marche' + (f ? ' faite' : '') + (m === marche ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + (m === marche) + '" aria-label="' + nomMarche(m) + (f ? ', réussie' : '') + '">' + (m || '★') + '</button>'; }).join('');
+    // la première page pas encore finie, à partir du niveau de l'enfant ; les pages d'avant restent là, pour qui veut
+    var s = '', debut = debutDe(), libres = pages.map(function (p, i) { return i; }).filter(function (i) { return !faite(pages[i]); }), plus = libres.filter(function (i) { return i >= debut && (joueur() || pages[i].s !== '3'); });
+    suivante = plus.length ? plus[0] : libres.length ? libres[0] : -1;
     if (!dejaLa) dis(parle() ? aToi() : 'Choisis ta page.');
-    L.PAGES[age].forEach(function (p, i) {
-      var f = p.vue ? L.fiche('cur', p.vue) : p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && age === '4' ? 2 : 0];
-      var fait = etat.pages[age][p.id];
-      s += '<button type="button" class="fiche' + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.04) + 's">' + mini(f) + '<b>' + p.titre + '</b>' + (p.prenom && etat.prenom ? '<span translate="no">' + etat.prenom : '<span>' + p.sous) + '</span>' +
-        (fait ? '<i class="fait" aria-label="Page déjà écrite">✓</i>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
+    pages.forEach(function (p, i) {
+      var f = p.vue ? L.fiche('cur', p.vue) : p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && p.s === '4' ? 2 : 0];
+      s += '<button type="button" class="fiche' + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.04) + 's">' + mini(f) + '<b' + lg(p.titre) + '>' + p.titre + '</b>' + (p.prenom && etat.prenom ? '<span translate="no">' + etat.prenom : '<span' + lg(p.sous) + '>' + p.sous) + '</span>' +
+        (faite(p) ? '<i class="fait" aria-label="Page déjà écrite">✓</i>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
     });
     $('fiches').innerHTML = s;
-    var au = autreSerie(); $('autreSerie').hidden = !au; if (au) { $('autreSerie').textContent = au[1]; $('autreSerie').dataset.vers = au[0]; }
     var bt = $('fiches').querySelector('.atoi'), rb = bt && bt.getBoundingClientRect(); if (bt && rb.bottom > innerHeight) window.scrollTo(0, Math.max(0, rb.top + window.scrollY - innerHeight * 0.4));      // la page « à toi » se voit tout de suite
-    var n = Object.keys(etat.cahier[age]).length; $('nbCahier').textContent = n ? '(' + n + ')' : '';
+    var n = combien(); $('nbCahier').textContent = n ? '(' + n + ')' : '';
   }
+  function choisirMarche(m) { audio(); SON.clic(); marche = voulue = m; if (document.body.dataset.ecran === 'pages') document.body.dataset.ecran = ''; lesPages(); }
+  $('marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (b) { choisirMarche(+b.dataset.m); $('marches').querySelector('.ici').focus({ preventScroll: true }); } });
+  $('plusHaut').addEventListener('click', function () { choisirMarche(Math.min(5, marche + 1)); });
+  if (L.EN) {                            // la page est en anglais : on peut apprendre les lettres et les mots de l'anglais, ou ceux du français
+    $('cours').hidden = false; $('cours').textContent = ANG ? 'Écrire en français' : 'Écrire en anglais';
+    $('cours').addEventListener('click', function () { if (ANG) etat.livre = 'fr'; else delete etat.livre; garde(); location.reload(); });
+  }
+  function fichesDe(p) { return p.prenom ? fichesPrenom() : p.fiches; }
+  function combien() { var n = 0; MARCHES[marche].forEach(function (p) { var vus = {}; fichesDe(p).forEach(function (f) { if (etat.cahier[p.s][f.id] && !vus[f.id]) { vus[f.id] = 1; n++; } }); }); return n; }      // les modèles déjà écrits dans cette étape
   $('fiches').addEventListener('click', function (e) {
     var b = e.target.closest('.fiche'); if (!b) return;
-    audio(); SON.clic(); var p = L.PAGES[age][+b.dataset.i];
+    audio(); SON.clic(); var p = MARCHES[marche][+b.dataset.i]; age = p.s;
     if (p.prenom) ecranPrenom(p); else ouvre(p);
   });
   $('versCahier').addEventListener('click', function () { SON.clic(); cahier(); });
@@ -198,20 +213,20 @@
   function px(p) { return { x: G.ox + p.x * G.ech, y: G.oy + p.y * G.ech }; }
   function chemin(t, a, b) { var s = ''; for (var i = a || 0; i <= (b === undefined ? t.length - 1 : b); i++) { var q = px(t[i]); s += (s ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); } return s; }
 
-  function sansLever() { return age === '9' ? 'Écris sans lever le crayon' : 'Sans lever le crayon, puis les points et les barres'; }
+  function sansLever() { return marche > 1 ? 'Écris sans lever le crayon' : 'Sans lever le crayon, points et barres à la fin'; }
   function etiquette(f) { return f.genre === 'geste' || f.nom.length < 3 ? '' : f.nom.length > 6 ? 'long tres' : 'long'; }
   function parole(f) {
     if (f.genre === 'geste') return f.quoi;
     if (f.genre === 'chiffre') return 'Le chiffre ' + f.nom;
     if (f.genre === 'cap') return f.nom === '-' ? 'Le trait d’union' : 'La lettre ' + f.nom;
-    if (f.nom.length === 1) return 'La lettre ' + f.nom;
-    return /^liaisons/.test(page.id) ? f.nom.split('').join(', ') + ' : ' + f.nom : f.nom;
+    if (f.nom.length === 1) return selon('La lettre ' + f.nom, 'The letter ' + f.nom);
+    return /^liaisons|^joins/.test(page.id) ? selon(f.nom.split('').join(', ') + ' : ' + f.nom, 'The letters ' + f.nom.split('').join(', ')) : f.nom;
   }
   function fiche(f, encore) {            // encore : on recommence le même tracé ; la question, s'il y en avait une, est déjà résolue
     F = f; clearTimeout(minuterie); document.body.classList.remove('bravo');
     var question = !!f.q && !encore && !(libre && etat.cahier[age][f.id]);
     T = { question: question, faux: encore ? T.faux : 0, rates: encore ? T.rates + T.fautes : 0, ti: 0, prog: 0, essais: 0, fautes: 0, somme: 0, nb: 0, encres: [], fondus: [], fini: false, couleur: petit() ? FEUTRES[(rang + (libre ? 2 : 0)) % FEUTRES.length] : PLUME };
-    $('nom').textContent = f.genre === 'geste' || question ? '♪' : f.nom; $('redire').className = question ? '' : etiquette(f);
+    met($('nom'), f.genre === 'geste' || question ? '♪' : f.nom); $('redire').className = question ? '' : etiquette(f);
     document.body.classList.toggle('enigme', question);
     [].forEach.call($('etoiles').children, function (i) { i.className = ''; });
     $('suivant').disabled = true; $('conseil').hidden = true; $('eclats').innerHTML = '';
@@ -221,17 +236,18 @@
     trace1(f, encore);
   }
   function trace1(f, encore) {
-    dis((f.q && !encore && !petit() ? 'Écris : ' : '') + parole(f) + (parle() && !rang ? '. Suis la coccinelle avec ton doigt, en partant du point vert.' : ''));   // la consigne une fois par page : à 4 ans on ne lit pas
-    if (!CALME && age !== '9') minuterie = setTimeout(function () { demo(0, F.traits.length - 1); }, 350);
+    var x = parole(f), q = f.q && !encore && !petit(), d = parle() && !rang;
+    dis(selon((q ? 'Écris : ' : '') + x + (d ? '. Suis la coccinelle avec ton doigt, en partant du point vert.' : ''), (q ? 'Write: ' : '') + x + (d ? '. Follow the ladybird with your finger, starting from the green dot.' : '')));   // la consigne une fois par page : à 4 ans on ne lit pas
+    if (!CALME && !grand()) minuterie = setTimeout(function () { demo(0, F.traits.length - 1); }, 350);
   }
   // ---------- la question d'avant le tracé : on touche la bonne réponse, puis on l'écrit ----------
   function insec(t) { return t.replace(/« /g, '«\u00a0').replace(/ ([»?!:;]|[a-zç](?=[,. ]))/g, '\u00a0$1'); }      // ni guillemet ni lettre seule en début de ligne
   function lisible(c) { return c.length < 3 ? c.split('').join(' ') : c; }
-  function enonce() { var q = F.q; return q.dit + (q.images || !parle() ? '' : ' ' + T.ordre.map(lisible).join(', ') + ' ?'); }
+  function enonce() { var q = F.q; var l = T.ordre.map(lisible).join(', '); return q.images || !parle() ? q.dit : selon(q.dit + ' ' + l + ' ?', q.dit + ' ' + l + '?'); }
   function pose1(f) {
     var q = f.q, o = q.choix.slice(), i, k, t; for (i = o.length - 1; i > 0; i--) { k = Math.floor(Math.random() * (i + 1)); t = o[i]; o[i] = o[k]; o[k] = t; }
-    T.ordre = o; $('question').className = q.images ? 'images' : ''; $('qTxt').textContent = insec(q.texte); $('qVa').hidden = true;
-    $('qChoix').innerHTML = o.map(function (c, i) { return '<button type="button" class="tuile" data-c="' + i + '" aria-label="' + (q.images ? 'Dessin ' + (i + 1) : c) + '">' + (q.images ? mini(L.fiche(q.images, c)) : c) + '</button>'; }).join('');
+    T.ordre = o; $('question').className = q.images ? 'images' : ''; met($('qTxt'), q.texte, insec(q.texte)); $('qVa').hidden = true;
+    $('qChoix').innerHTML = o.map(function (c, i) { return '<button type="button" class="tuile"' + lg(c) + ' data-c="' + i + '" aria-label="' + (q.images ? 'Dessin ' + (i + 1) : c) + '">' + (q.images ? mini(L.fiche(q.images, c)) : c) + '</button>'; }).join('');
     dis(enonce());
   }
   $('qChoix').addEventListener('click', function (e) {
@@ -239,10 +255,10 @@
     var q = F.q, c = T.ordre[+b.dataset.c];
     if (c !== q.bon) { T.faux++; b.disabled = true; b.classList.add('non'); SON.oups(); conseil(q.non[c]); return; }
     T.trouve = true; conseil(''); b.classList.add('oui'); [].forEach.call($('qChoix').children, function (x) { x.disabled = true; }); SON.suite();
-    $('question').classList.add('trouve'); $('qTxt').textContent = insec(q.oui); dis(q.oui);
+    $('question').classList.add('trouve'); met($('qTxt'), q.oui, insec(q.oui)); dis(q.oui);
     if (petit()) minuterie = setTimeout(ecrisLe, 2600); else $('qVa').hidden = false;
   });
-  function ecrisLe() { clearTimeout(minuterie); if (!T.question || !T.trouve) return; T.question = false; document.body.classList.remove('enigme'); $('nom').textContent = F.genre === 'geste' ? '♪' : F.nom; $('redire').className = etiquette(F); craie(libre ? 'Je m’entraîne' : page.titre, F.quoi || (F.genre === 'cur' && F.nom.length > 1 ? sansLever() : '')); trace1(F); }
+  function ecrisLe() { clearTimeout(minuterie); if (!T.question || !T.trouve) return; T.question = false; document.body.classList.remove('enigme'); met($('nom'), F.genre === 'geste' ? '♪' : F.nom); $('redire').className = etiquette(F); craie(libre ? 'Je m’entraîne' : page.titre, F.quoi || (F.genre === 'cur' && F.nom.length > 1 ? sansLever() : '')); trace1(F); }
   $('qVa').addEventListener('click', function () { SON.clic(); ecrisLe(); });
 
   function mesure() {
@@ -269,7 +285,7 @@
     }
     s += '<line class="lm" x1="' + G.m + '" x2="' + G.m + '" y1="0" y2="' + G.H + '"/>';
     var gros = Math.max(G.trait * 2.6, Math.min(G.tol * 1.1, 34));
-    if (age === '9') gros = Math.min(gros, Math.max(G.trait * 1.8, 36 * G.ech));      // un long mot sur un téléphone : le chemin reste assez fin pour qu'on lise les lettres
+    if (marche > 1) gros = Math.min(gros, Math.max(G.trait * 1.8, 36 * G.ech));      // un long mot sur un téléphone : le chemin reste assez fin pour qu'on lise les lettres
     F.traits.forEach(function (t, i) {
       if (t.length < 2) { var q = px(t[0]); s += '<circle class="f" data-i="' + i + '" cx="' + q.x + '" cy="' + q.y + '" r="' + gros * 0.5 + '"/>'; }
       else s += '<path class="f" data-i="' + i + '" stroke-width="' + gros + '" d="' + chemin(t) + '"/>';
@@ -291,7 +307,7 @@
     $('avance').style.strokeDashoffset = t.length > 1 ? 1 - T.prog / (t.length - 1) : 1;
     var pasF = Math.max(9, Math.round(74 / (PAS * G.ech)));
     for (i = Math.max(T.prog + 5, Math.round(pasF * 0.6)); i < t.length - 3; i += pasF) { q = px(t[i]); s += '<path class="fl" d="M-6 -7L4 0L-6 7" transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') rotate(' + angle(t, i).toFixed(0) + ')"/>'; }
-    var seul = age === '9' && !T.fautes; if (seul) s = '';      // les grands se débrouillent : flèches et numéros ne viennent qu'après une erreur
+    var seul = grand() && !T.fautes; if (seul) s = '';      // les grands se débrouillent : flèches et numéros ne viennent qu'après une erreur
     $('fleches').innerHTML = s; s = '';
     var plusieurs = F.traits.length > 1;
     for (i = seul ? T.ti : F.traits.length - 1; i >= T.ti; i--) {
@@ -354,8 +370,8 @@
   }
   $('montre').addEventListener('click', function () { if (T.fini || T.question) return; audio(); SON.clic(); conseil(''); demo(T.ti, T.ti, T.prog); });
   $('efface').addEventListener('click', function () { audio(); SON.clic(); if (T.fini) { rang--; ecrits.pop(); } fiche(F, !T.question); });      // recommencer pendant le bravo ne fait pas sauter le modèle suivant
-  $('redire').addEventListener('click', function () { audio(); dis(T.question ? (T.trouve ? F.q.oui : enonce()) : parole(F) + (parle() ? '. Suis la coccinelle avec ton doigt.' : '')); });
-  function conseil(t) { var c = $('conseil'); c.hidden = !t; if (t) { c.textContent = t; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; dis(t); } }   // dit aussi : à 4 ans on ne lit pas encore
+  $('redire').addEventListener('click', function () { audio(); var x = parole(F), d = parle(); dis(T.question ? (T.trouve ? F.q.oui : enonce()) : selon(x + (d ? '. Suis la coccinelle avec ton doigt.' : ''), x + (d ? '. Follow the ladybird with your finger.' : ''))); });
+  function conseil(t) { var c = $('conseil'); c.hidden = !t; if (t) { met(c, t); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; dis(t); } }   // dit aussi : à 4 ans on ne lit pas encore
 
   // ---------- tracer et juger ----------
   var course = null;
@@ -478,7 +494,8 @@
     etat.pages[age][page.id] = jour(); garde();
     var d = new Date(), fin = $('fin');
     $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); });
-    $('finTitre').textContent = page.prenom ? 'C’est moi, ' + etat.prenom + ' !' : page.titre;
+    met($('finTitre'), page.prenom ? 'C’est moi, ' + etat.prenom + ' !' : page.titre);
+    $('plusHaut').hidden = marche > 4 || !finie(marche);      // toutes les pages de l'étape sont faites : on propose celle d'au-dessus
     var s = '', retard = 0.5, haut = 1e9, bas = -1e9, total = 0;
     var nt = 0; ecrits.forEach(function (o) { haut = Math.min(haut, o.f.haut); bas = Math.max(bas, o.f.bas); total += o.n.e; nt += o.n.t.length + 1; });
     var kk = Math.min(1, 3.6 / (nt * 0.25));
@@ -516,15 +533,16 @@
 
   // ---------- le cahier ----------
   function cahier() {
-    ecran('cahier'); var c = etat.cahier[age], n = Object.keys(c).length, s = '';
+    ecran('cahier'); var n = combien(), s = '';
     craie('Mon cahier', n ? n + (n > 1 ? ' belles traces' : ' belle trace') : '');
     if (!n) s += '<p class="vide-cahier">Ton cahier attend ta première page. Touche une case pour t’entraîner !</p>';
-    L.PAGES[age].forEach(function (p, pi) {
+    MARCHES[marche].forEach(function (p, pi) {
+      var c = etat.cahier[p.s];
       var liste = p.prenom ? (etat.prenom ? (page && page.prenom && page.liste) || fichesPrenom() : []) : p.fiches; if (!liste.length) return;
-      s += '<div class="feuillet"><h3>' + p.titre + '</h3><div class="cases">';
+      s += '<div class="feuillet"><h3' + lg(p.titre) + '>' + p.titre + '</h3><div class="cases">';
       liste.forEach(function (f, fi) {
-        var o = c[f.id], cache = f.q && !o;      // une énigme pas encore résolue ne montre pas sa réponse
-        s += '<button type="button" class="case' + (o ? ' ecrit' : '') + '" data-p="' + pi + '" data-f="' + fi + '" aria-label="' + (cache ? 'Question ' + (fi + 1) : f.nom || f.quoi) + (o ? ', déjà écrit' : '') + '">' + (o ? mini(f, o.t, o.c) : cache ? '<b class="mystere">?</b>' : mini(f)) +
+        var o = c[f.id], cache = f.q && !o, nom = cache ? 'Question ' + (fi + 1) : f.nom || f.quoi; if (anglais[nom] && o) nom = enAnglais(nom + ', already written');      // une énigme pas encore résolue ne montre pas sa réponse
+        s += '<button type="button" class="case' + (o ? ' ecrit' : '') + '" data-p="' + pi + '" data-f="' + fi + '"' + lg(nom) + ' aria-label="' + nom + (o && !anglais[nom] ? ', déjà écrit' : '') + '">' + (o ? mini(f, o.t, o.c) : cache ? '<b class="mystere">?</b>' : mini(f)) +
           (o ? '<span class="et">' + '★★★'.slice(0, o.e) + '</span>' : '') + '</button>';
       });
       s += '</div></div>';
@@ -534,7 +552,7 @@
   }
   $('feuillets').addEventListener('click', function (e) {
     var b = e.target.closest('.case'); if (!b) return; audio(); SON.clic();
-    var p = L.PAGES[age][+b.dataset.p]; page = p; page.liste = p.prenom ? fichesPrenom() : p.fiches;
+    var p = MARCHES[marche][+b.dataset.p]; page = p; age = p.s; page.liste = p.prenom ? fichesPrenom() : p.fiches;
     libre = true; rang = 0; ecrits = []; ecran('ecrire'); fiche(page.liste[+b.dataset.f]);
   });
 
@@ -542,8 +560,8 @@
   window.addEventListener('resize', function () { clearTimeout(redim); redim = setTimeout(function () { if (document.body.dataset.ecran === 'ecrire' && F) { course = null; stopDemo(); mesure(); dessine(); } else if (document.body.dataset.ecran === 'fin') ajuste(); }, 120); });
 
   // pour les essais automatiques : les points du trait attendu, en pixels de la page
-  window.EcoleLettres = { trait: function () { if (!F || T.fini || T.question) return null; var r = toile.getBoundingClientRect(); return F.traits[T.ti].slice(T.prog).map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; }); },
-    etat: function () { return { fiche: F && F.id, ti: T && T.ti, prog: T && T.prog, fini: T && T.fini, raison: T && T.raison, rang: rang, age: age, question: T && T.question, trouve: T && T.trouve, q: F && F.q, ordre: T && T.ordre, nom: F && F.nom, fautes: T && T.fautes, atoi: suivante, ecran: document.body.dataset.ecran, traits: F && F.traits.length, total: page && page.liste ? page.liste.length : 0 }; } };
+  window.EcoleLettres = { pages: function () { return MARCHES[marche]; }, garde: function () { return JSON.parse(JSON.stringify(etat)); }, trait: function () { if (!F || T.fini || T.question) return null; var r = toile.getBoundingClientRect(); return F.traits[T.ti].slice(T.prog).map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; }); },
+    etat: function () { return { fiche: F && F.id, ti: T && T.ti, prog: T && T.prog, fini: T && T.fini, raison: T && T.raison, rang: rang, age: age, marche: marche, anglais: ANG, page: page && page.id, question: T && T.question, trouve: T && T.trouve, q: F && F.q, ordre: T && T.ordre, nom: F && F.nom, fautes: T && T.fautes, atoi: suivante, ecran: document.body.dataset.ecran, traits: F && F.traits.length, total: page && page.liste ? page.liste.length : 0 }; } };
 
   accueil();
 })();

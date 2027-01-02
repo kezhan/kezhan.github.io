@@ -37,7 +37,7 @@
   function decale(mot, autres) { var c = mot.split('').map(function (x) { return ABC[(ABC.indexOf(x) + 1) % 26]; }).join(''); return fiche(mot, { texte: 'Chaque lettre a avancé d’une place dans l’alphabet. Que cache ' + g(c) + ' ?', dit: 'Chaque lettre a avancé d’une place dans l’alphabet. Quel mot se cache derrière : ' + c.split('').join(', ') + ' ?', choix: autres.concat(mot), bon: mot, oui: 'Bravo, tu as cassé le code : chaque lettre recule d’une place, et c’est ' + mot + '.', non: 'Recule d’une place : derrière ' + g(c[0]) + ', il y a ' + g(mot[0]) + '. Continue avec les autres.' }); }
   // chaque indice donne une lettre : elle est dans le premier mot, pas dans le second
   function enigme(mot, indices, autres) {
-    var n = ['1re', '2e', '3e', '4e'], d = ['Ma première lettre', 'Ma deuxième', 'Ma troisième', 'Ma quatrième'];
+    var n = ['1re', '2e', '3e', '4e', '5e'], d = ['Ma première lettre', 'Ma deuxième', 'Ma troisième', 'Ma quatrième', 'Ma cinquième'];
     return fiche(mot, { indices: indices, texte: 'Qui suis-je ? Chaque lettre est dans le premier mot, pas dans le second.\n' + indices.map(function (x, i) { return n[i] + ' : ' + g(x[0]) + ', pas ' + g(x[1]); }).join('\n'), dit: 'Qui suis-je ? ' + indices.map(function (x, i) { return d[i] + ' est dans ' + x[0] + ', mais pas dans ' + x[1] + '.'; }).join(' '),
       choix: autres.concat(mot), bon: mot, oui: 'Oui : ' + mot.split('').join(', ') + '. C’est le mot ' + mot + ' !', non: 'Vérifie chaque lettre de ce mot avec son indice.' });
   }
@@ -71,5 +71,8 @@
       enigme('rose', [['rat', 'tas'], ['roue', 'rue'], ['sac', 'lac'], ['peur', 'pour']], ['robe', 'pose']), enigme('banc', [['bol', 'loup'], ['mal', 'mil'], ['non', 'sol'], ['cri', 'ris']], ['bond', 'dans']),
       enigme('jupe', [['jeu', 'feu'], ['mur', 'mer'], ['pain', 'main'], ['peur', 'pour']], ['juge', 'dupe'])] }
   ];
-  L.NIVEAUX['9'] = [8.8, 9, 9.2, 9.4, 9.7, 10, 10.2, 10.4, 10.7, 11, 11.5];
+  // pour annees.js et english.js
+  function glisse(m, n) { return m.split('').map(function (x) { return ABC[(ABC.indexOf(x) + n) % 26]; }).join(''); }
+  function miroirABC(m) { return m.split('').map(function (x) { return ABC[25 - ABC.indexOf(x)]; }).join(''); }
+  L.POSER = { g: g, fiche: fiche, trou: trou, dico: dico, anagramme: anagramme, enigme: enigme, glisse: glisse, miroirABC: miroirABC, ABC: ABC };
 })();

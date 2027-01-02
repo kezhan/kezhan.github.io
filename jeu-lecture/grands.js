@@ -169,6 +169,6 @@
     { titre: 'Le grand atelier', signe: '★', but: 8, lecon: 'Tu connais toutes les machines de cet atelier. On mélange tout !', retiens: 'Lire, c’est reconnaître les mots, relier les idées et comprendre ce qui n’est pas écrit.', reserve: melee }
   ];
   L.ETAPES[9].forEach(function (e, i) { e.memo = i; });
-  L.G9 = { BRUITS: BRUITS, FAMILLES: FAMILLES, SAVANTES: SAVANTES, MORCEAUX: MORCEAUX };
+  L.G9 = { BRUITS: BRUITS, FAMILLES: FAMILLES, SAVANTES: SAVANTES, MORCEAUX: MORCEAUX, G: G, questions: questions, choix: choix, maj: maj };
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
 })(typeof window !== 'undefined' ? window : globalThis);

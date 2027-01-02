@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // La fabrique des syllabes : un enfant automatique. Joue TOUT le jeu en touchant l'écran (souris ou vrai toucher),
-// aux deux âges et aux cinq tailles, vérifie les invariants à chaque écran, puis passe les scénarios d'accident
+// aux six marches et aux cinq tailles, vérifie les invariants à chaque écran, puis passe les scénarios d'accident
 // (double toucher, deux doigts, sauvegarde abîmée, localStorage interdit, rechargement, mouvement réduit, son coupé,
 // pas de voix, voix muette, paquet de cartes absent, tapotage au hasard, variété des tirages).
 //
@@ -8,7 +8,8 @@
 //     urlBase            l'adresse où la racine du site est servie, ex. http://127.0.0.1:8202/
 //     dossierCaptures    où ranger les PNG (créé au besoin)
 //     --lent             joue à la vraie vitesse (sans ?rapide ni animations accélérées) : très long, à limiter avec --tailles/--ages/--etapes
-//     --tailles=1180x820,390x844     --ages=4,7,9   --etapes=1,7,12   (pour ne rejouer qu'une partie)
+//     --tailles=1180x820,390x844     --marches=0,1,2,3,4,5   --etapes=1,7,12   (pour ne rejouer qu'une partie)
+//     --cours=fr         page en anglais (outils-jeux/langues.js jouer) : joue quand même le cours de lecture français ; sans cette option, le cours anglais
 //     --sans-scenarios   seulement la grande partie      --scenarios-seuls   seulement les accidents
 //     --tout             ne s'arrête pas au premier souci : les liste tous (le code de sortie reste 1)
 //     --polices=dossier  dossier contenant baloo.css + ses .woff2, servis à la place de Google Fonts (sinon : police de repli)
@@ -20,11 +21,11 @@ const fs = require('fs'), path = require('path');
 
 const args = process.argv.slice(2), libres = args.filter(a => !/^--/.test(a));
 function opt(nom, defaut) { const a = args.find(x => x === '--' + nom || x.indexOf('--' + nom + '=') === 0); return a ? (a.indexOf('=') > 0 ? a.slice(a.indexOf('=') + 1) : true) : defaut; }
-if (libres.length < 2) { console.log('usage : node jouer.js <urlBase> <dossierCaptures> [--lent] [--tailles=…] [--ages=4,7] [--etapes=…] [--sans-scenarios] [--scenarios-seuls] [--tout]'); process.exit(2); }
+if (libres.length < 2) { console.log('usage : node jouer.js <urlBase> <dossierCaptures> [--lent] [--tailles=…] [--marches=0,5] [--cours=fr] [--etapes=…] [--sans-scenarios] [--scenarios-seuls] [--tout]'); process.exit(2); }
 const BASE = libres[0].replace(/\/?$/, '/') + 'jeu-lecture/', DOSSIER = path.resolve(libres[1]);
 const LENT = !!opt('lent'), TOUT = !!opt('tout'), POLICES = opt('polices', process.env.JOUER_POLICES || '');
 const TAILLES = String(opt('tailles', '1180x820,820x1180,1024x768,844x390,390x844')).split(',').map(t => t.split('x').map(Number));
-const AGES = String(opt('ages', '4,7,9')).split(',').map(Number);
+const MARCHES = String(opt('marches', '0,1,2,3,4,5')).split(',').map(Number), COURS = opt('cours', '');
 const ETAPES = opt('etapes') ? String(opt('etapes')).split(',').map(n => n - 1) : null;
 const PARALLELES = +opt('paralleles', 2);
 const ADRESSE = BASE + (LENT ? '' : '?rapide');
@@ -74,7 +75,7 @@ async function pasDErreur(page, ou) { if (page.erreurs.length) { const e = page.
 // toucher comme un enfant : au milieu de la cible, qui doit être visible et pas recouverte
 async function toucher(page, sel, ou, o) {
   o = o || {};
-  if (/machine|partir|versPlan|suivante|rejouer|maison|\.age|plusFacile|plusDifficile/.test(sel) && !o.double) await page.waitForTimeout(LENT ? 450 : 80);   // un enfant ne tape pas dans les 80 ms qui suivent un changement d'écran
+  if (/machine|partir|versPlan|suivante|rejouer|maison|\.age|plusHaut|marche/.test(sel) && !o.double) await page.waitForTimeout(LENT ? 450 : 80);   // un enfant ne tape pas dans les 80 ms qui suivent un changement d'écran
   const b = await page.evaluate(async s => {
     const el = document.querySelector(s); if (!el) return null;
     if (el.closest('#machines') || el.closest('.carton')) el.scrollIntoView({ block: 'nearest' });
@@ -211,10 +212,25 @@ async function repondre(page, e, juste, ou) {
 const pret = t => { const F = window.Fabrique.etat, q = s => document.querySelector(s); return !q('#fin').hidden || !q('#lecon').hidden || (!!F.exo && !F.gele && (F.tour || 0) > t); };
 const degele = () => { const F = window.Fabrique.etat, q = s => document.querySelector(s); return !q('#fin').hidden || !q('#lecon').hidden || !F.gele; };
 
+// une machine se désigne par sa marche (m0 … m5) et son rang, ou par sa série de sauvegarde (4, 7, 9) et son rang dans cette série : on va sur la bonne marche, et on rend le rang
+function lieu(page, age, n) {
+  return page.evaluate(([a, k]) => {
+    if (/^m/.test(a)) return [+String(a).slice(1), k];
+    const e = window.Lecture.ETAPES[a][k]; let r = null;
+    window.Fabrique.MARCHES.forEach((m, i) => { if (!r && m.indexOf(e) >= 0) r = [i, m.indexOf(e)]; });
+    return r;
+  }, [age, n]);
+}
+async function aller(page, age, n, ou, toujours) {
+  const l = await lieu(page, age, n), ici = await page.evaluate(() => window.Fabrique.etat.marche);
+  if (toujours || ici !== l[0]) { await toucher(page, '.marche[data-m="' + l[0] + '"]', ou + ' marche'); await page.waitForTimeout(LENT ? 500 : 450); }
+  return l[1];
+}
 // joue une machine jusqu'à sa fête ; rend la liste des exercices vus
 async function jouerMachine(page, age, n, o) {
   o = o || {};
-  const ou = page.nom + ' ' + age + ' ans machine ' + (n + 1), cap = o.captures ? (nom => page.screenshot({ path: path.join(o.captures, 'a' + age + '-m' + String(n + 1).padStart(2, '0') + '-' + nom + '.png') })) : (() => Promise.resolve());
+  if (!o.dejaOuverte) n = await aller(page, age, n, page.nom);
+  const ou = page.nom + ' ' + age + ' machine ' + (n + 1), cap = o.captures ? (nom => page.screenshot({ path: path.join(o.captures, 'a' + age + '-m' + String(n + 1).padStart(2, '0') + '-' + nom + '.png') })) : (() => Promise.resolve());
   const vus = [], genres = {}; let fautes = 0, tour = (await lire(page)).tour, dernierRate = false, tours = 0;
   if (!o.dejaOuverte) {
     await toucher(page, '.machine[data-etape="' + n + '"]', ou + ' plan');
@@ -271,8 +287,8 @@ async function jouerMachine(page, age, n, o) {
   await page.waitForTimeout(LENT ? 500 : 120); await cap('3-fete');
   await animationsFinies(page); await invariants(page, ou + ' fin'); await cap('3-fin');
   const m = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('fabrique-syllabes')); } catch (e) { return 'interdit'; } });
-  const memo = await page.evaluate(([a, k]) => window.Lecture.ETAPES[a][k].memo, [age, n]);   // la case de la machine dans la sauvegarde
-  if (m !== 'interdit' && !(m && m.fait && m.fait[age] && m.fait[age][memo])) await souci(page, ou, 'la réussite n’est pas gardée en mémoire');
+  const memo = await page.evaluate(([a, k]) => { const e = window.Fabrique.MARCHES[window.Fabrique.etat.marche][k]; return [e.serie, e.memo]; }, [age, n]);   // la case de la machine dans la sauvegarde
+  if (m !== 'interdit' && !(m && m.fait && m.fait[memo[0]] && m.fait[memo[0]][memo[1]])) await souci(page, ou, 'la réussite n’est pas gardée en mémoire');
   const txt = await page.evaluate(() => document.querySelector('#fin .carton').innerText);
   if (/ [!?:;»]|« /.test(txt)) await souci(page, ou, 'espace sécable sur le carton de fin : ' + JSON.stringify(txt));
   return vus;
@@ -284,29 +300,33 @@ async function grandePartie(nav, taille, i) {
   const page = await ouvrir(nav, taille, { tactile: i % 2 === 1 || taille[0] < 900 });
   const t0 = Date.now();
   await invariants(page, nomT + ' accueil'); await page.screenshot({ path: path.join(dossier, 'accueil.png') });
-  for (const age of AGES) {
-    await page.evaluate(() => { try { localStorage.removeItem('fabrique-syllabes'); } catch (e) { /* rien */ } });
+  for (const m of MARCHES) {
+    const age = 'm' + m;
+    await page.evaluate(c => { try { if (c) localStorage.setItem('fabrique-syllabes', JSON.stringify({ cours: c })); else localStorage.removeItem('fabrique-syllabes'); } catch (e) { /* rien */ } }, COURS);
     await page.goto(ADRESSE, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => !!window.Fabrique);
-    if (age === 9) await page.evaluate(() => { for (let k = 0; k < 12; k++) window.Fabrique.mem.fait[7][k] = true; });   // le troisième atelier apparaît quand le deuxième est fini
-    await toucher(page, '.age[data-age="' + (age === 4 ? 4 : 7) + '"]', nomT + ' accueil');
+    await toucher(page, '.age[data-age="' + (m ? 7 : 4) + '"]', nomT + ' accueil');
     await attendre(page, () => !document.querySelector('#plan').hidden, null, nomT + ' plan');
-    if (age === 9) { await page.waitForTimeout(450); await toucher(page, '#plusDifficile', nomT + ' plan'); await page.waitForTimeout(450); }
-    await page.waitForTimeout(150); await invariants(page, nomT + ' plan ' + age + ' ans'); await page.screenshot({ path: path.join(dossier, 'a' + age + '-plan-debut.png') });
-    const nb = await page.evaluate(a => window.Lecture.ETAPES[a].length, age), liste = ETAPES || Array.from({ length: nb }, (x, k) => k);
-    if (ETAPES) await page.evaluate(([a, nb]) => { const F = window.Fabrique; for (let k = 0; k < nb; k++) F.mem.fait[a][k] = true; }, [age, nb]).then(() => page.waitForTimeout(500)).then(() => page.evaluate(s => document.querySelector(s).click(), (age === 4 ? '#plusDifficile' : '#plusFacile'))).then(() => page.waitForTimeout(500)).then(() => page.evaluate(s => document.querySelector(s).click(), (age === 4 ? '#plusFacile' : '#plusDifficile'))).then(() => page.waitForTimeout(500));   // l'anti-rebond du jeu avale un toucher trop rapproché
+    if ((await page.evaluate(() => window.Fabrique.etat.marche)) !== (m ? 1 : 0)) await souci(page, nomT, 'sans joueur, une porte ouvre sur la mauvaise marche');
+    await aller(page, age, 0, nomT, m > 0);
+    await page.waitForTimeout(150); await invariants(page, nomT + ' plan ' + age); await page.screenshot({ path: path.join(dossier, 'a' + age + '-plan-debut.png') });
+    const nb = await page.evaluate(() => document.querySelectorAll('.machine').length), liste = ETAPES ? ETAPES.filter(k => k < nb) : Array.from({ length: nb }, (x, k) => k);
     for (let k = 0; k < liste.length; k++) {
       const n = liste[k], suite = k > 0 && liste[k - 1] === n - 1;
       await jouerMachine(page, age, n, { captures: dossier, dejaOuverte: false, parSuite: suite });
       const derniere = n === nb - 1;
       if (derniere) {
         const titre = await page.evaluate(() => document.querySelector('#finTitre').textContent);
-        if (!ETAPES && !/Toute la fabrique tourne/.test(titre)) await souci(page, nomT + ' ' + age + ' ans', 'pas de grand bravo à la dernière machine : ' + titre);
+        if (!ETAPES && !/Toute la fabrique tourne|The whole factory is running/.test(titre)) await souci(page, nomT + ' ' + age, 'pas de grand bravo à la dernière machine : ' + titre);
+      }
+      if (derniere && !ETAPES) {      // à la fin d'une marche, on propose celle d'au-dessus
+        if ((await page.evaluate(() => !document.querySelector('#plusHaut').hidden)) !== m < 5) await souci(page, nomT + ' ' + age, 'le bouton « étape suivante » ' + (m < 5 ? 'manque' : 'mène nulle part'));
+        if (m < 5) { await toucher(page, '#plusHaut', nomT + ' fin'); await page.waitForTimeout(450); if ((await page.evaluate(() => window.Fabrique.etat.marche)) !== m + 1) await souci(page, nomT, '« étape suivante » ne monte pas d’une marche'); await invariants(page, nomT + ' marche du dessus'); await aller(page, age, 0, nomT); continue; }
       }
       await toucher(page, '#versPlan', nomT + ' fin');
       await attendre(page, () => document.querySelector('#fin').hidden && !document.querySelector('#plan').hidden, null, nomT + ' retour au plan');
     }
-    await page.waitForTimeout(150); await invariants(page, nomT + ' plan fini ' + age + ' ans'); await page.screenshot({ path: path.join(dossier, 'a' + age + '-plan-fin.png') });
-    if (!ETAPES) { const faites = await page.evaluate(() => document.querySelectorAll('.machine.faite').length); if (faites !== nb) await souci(page, nomT + ' ' + age + ' ans', faites + ' machines étoilées sur ' + nb); }
+    await page.waitForTimeout(150); await invariants(page, nomT + ' plan fini ' + age); await page.screenshot({ path: path.join(dossier, 'a' + age + '-plan-fin.png') });
+    if (!ETAPES) { const faites = await page.evaluate(() => document.querySelectorAll('.machine.faite').length); if (faites !== nb) await souci(page, nomT + ' ' + age, faites + ' machines étoilées sur ' + nb); }
     // « machine suivante » : la leçon d'après s'ouvre toute seule
     if (!ETAPES) {
       await jouerMachine(page, age, 0, { sansFaute: true });
@@ -319,7 +339,7 @@ async function grandePartie(nav, taille, i) {
     await toucher(page, '#maison', nomT + ' maison'); await attendre(page, () => !document.querySelector('#accueil').hidden, null, nomT + ' maison → accueil');
   }
   await pasDErreur(page, nomT);
-  console.log('ok  ' + nomT + (page.tactile ? ' (toucher)' : ' (souris)') + ' : tout le jeu joué, âges ' + AGES.join(' et ') + ', en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  console.log('ok  ' + nomT + (page.tactile ? ' (toucher)' : ' (souris)') + ' : tout le jeu joué, marches ' + MARCHES.join(', ') + ', en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   await page.context().close();
 }
 
@@ -327,7 +347,7 @@ async function grandePartie(nav, taille, i) {
 const T = [1180, 820];
 async function versMachine(page, age, n, ou) {
   await toucher(page, '.age[data-age="' + age + '"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou);
-  await page.waitForTimeout(LENT ? 500 : 450);
+  await page.waitForTimeout(LENT ? 500 : 450); n = await aller(page, age, n, ou);
   await toucher(page, '.machine[data-etape="' + n + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou);
   await page.waitForTimeout(LENT ? 500 : 450);
 }
@@ -404,7 +424,7 @@ const scenarios = {
     // deux doigts sur deux lettres à souder (machine 8) : au plus une caisse par casier, pas de plantage
     await page.evaluate(() => { const F = window.Fabrique; for (let k = 0; k < 12; k++) F.mem.fait[4][k] = true; });
     await toucher(page, '#maison', ou); await page.waitForTimeout(450);
-    await toucher(page, '.machine[data-etape="7"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
+    await toucher(page, '.machine[data-etape="' + (await aller(page, 4, 7, ou)) + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
     await toucher(page, '#partir', ou); await attendre(page, pret, s2.tour, ou); await animationsFinies(page);
     await deuxDoigts(await milieu('[data-tuile="0"]'), await milieu('[data-tuile="1"]'));
     const places = await page.evaluate(() => window.Fabrique.etat.places.slice());
@@ -486,7 +506,7 @@ const scenarios = {
       const anime = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getComputedTiming().iterations === Infinity).length);
       if (anime) await souci(page, ou, anime + ' animation(s) sans fin malgré le mouvement réduit');
       await toucher(page, '.age[data-age="4"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(200);
-      await page.evaluate(() => { for (let k = 0; k < 12; k++) window.Fabrique.mem.fait[4][k] = true; }); await toucher(page, '#plusDifficile', ou); await page.waitForTimeout(200); await toucher(page, '#plusFacile', ou); await page.waitForTimeout(450);
+     
       await jouerMachine(page, 4, 6, {}); await toucher(page, '#versPlan', ou); await page.waitForTimeout(450);
       await jouerMachine(page, 4, 10, {});
       await pasDErreur(page, ou); await page.context().close();
@@ -529,7 +549,7 @@ const scenarios = {
     if ((await page.evaluate(() => document.body.dataset.voix)) !== 'oui') await souci(page, ou, 'la voix française n’est pas reconnue');
     await toucher(page, '.age[data-age="4"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(450);
     for (const n of [0, 2, 7, 8]) {
-      if (n) { await page.evaluate(() => { for (let k = 0; k < 12; k++) window.Fabrique.mem.fait[4][k] = true; }); await toucher(page, '#plusDifficile', ou); await page.waitForTimeout(200); await toucher(page, '#plusFacile', ou); await page.waitForTimeout(450); }
+      if (n) { }
       await jouerMachine(page, 4, n, { captures: fs.mkdirSync(path.join(DOSSIER, 'voix'), { recursive: true }) || path.join(DOSSIER, 'voix') });
       await toucher(page, '#versPlan', ou); await page.waitForTimeout(450);
     }
@@ -541,8 +561,8 @@ const scenarios = {
     // une voix annoncée mais qui ne sort jamais (synthèse en panne) : le jeu doit s'en apercevoir et tout écrire
     ou = 'voix muette'; page = await ouvrir(nav, T, { nom: ou, avant: voix(true) });
     await toucher(page, '.age[data-age="4"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(450);
-    await page.evaluate(() => { for (let k = 0; k < 12; k++) window.Fabrique.mem.fait[4][k] = true; }); await toucher(page, '#plusDifficile', ou); await page.waitForTimeout(200); await toucher(page, '#plusFacile', ou); await page.waitForTimeout(450);
-    await toucher(page, '.machine[data-etape="8"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(LENT ? 9000 : 1500);
+   
+    await toucher(page, '.machine[data-etape="' + (await aller(page, 4, 8, ou)) + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(LENT ? 9000 : 1500);
     await toucher(page, '#partir', ou); await attendre(page, pret, 0, ou); await page.waitForTimeout(LENT ? 9000 : 1500);
     const v = await page.evaluate(() => ({ v: document.body.dataset.voix, repli: [...document.querySelectorAll('#vitrine .repli')].some(e => e.getBoundingClientRect().width > 0) }));
     if (v.v !== 'non' || !v.repli) await souci(page, ou, 'la voix ne sort pas et rien n’est écrit à la place : ' + JSON.stringify(v));
@@ -571,8 +591,7 @@ const scenarios = {
       for (const graine of [12345, 777, 20240]) {
         const page = await ouvrir(nav, T, { nom: ou, avant: '(function () { var a = ' + graine + '; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();' });
         await toucher(page, '.age[data-age="' + cas[0] + '"]', ou); await attendre(page, () => !document.querySelector('#plan').hidden, null, ou); await page.waitForTimeout(450);
-        await page.evaluate(([a, n]) => { for (let k = 0; k < n; k++) window.Fabrique.mem.fait[a][k] = true; }, cas); await toucher(page, (cas[0] === 4 ? '#plusDifficile' : '#plusFacile'), ou); await page.waitForTimeout(200); await toucher(page, (cas[0] === 4 ? '#plusFacile' : '#plusDifficile'), ou); await page.waitForTimeout(450);
-        await toucher(page, '.machine[data-etape="' + cas[1] + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
+        await toucher(page, '.machine[data-etape="' + (await aller(page, cas[0], cas[1], ou)) + '"]', ou); await attendre(page, () => !document.querySelector('#lecon').hidden, null, ou); await page.waitForTimeout(450);
         await toucher(page, '#partir', ou);
         let pause = false, fini = false; const pieces = new Set();
         for (let g = 0; g < 200 && !fini && !pause; g++) {
@@ -634,10 +653,10 @@ const scenarios = {
     const page = await ouvrir(nav, T, { nom: ou });
     const stats = await page.evaluate(() => {
       const out = [];
-      [4, 7, 9].forEach(age => window.Lecture.ETAPES[age].forEach((et, n) => {
+      [0, 1, 2, 3, 4, 5].forEach(age => window.Fabrique.MARCHES[age].forEach((et, n) => {
         const c = {}, attendu = {}; let total = 0, max = 0;   // attendu : une chance sur le nombre de choix, question par question (certaines ont trois choix, d'autres quatre)
         for (let g = 0; g < 60; g++) et.reserve(Math.random).forEach(e => { if (!e.options) return; const i = e.options.findIndex(o => o.ok); c[i] = (c[i] || 0) + 1; total++; max = Math.max(max, e.options.length); e.options.forEach((o, j) => { attendu[j] = (attendu[j] || 0) + 1 / e.options.length; }); });
-        if (total) for (let i = 0; i < max; i++) if (!((c[i] || 0) > 0.5 * attendu[i])) out.push(age + ' ans machine ' + (n + 1) + ' : place ' + (i + 1) + ' = ' + (c[i] || 0) + '/' + total);
+        if (total) for (let i = 0; i < max; i++) if (!((c[i] || 0) > 0.5 * attendu[i])) out.push('marche ' + age + ' machine ' + (n + 1) + ' : place ' + (i + 1) + ' = ' + (c[i] || 0) + '/' + total);
       }));
       return out;
     });

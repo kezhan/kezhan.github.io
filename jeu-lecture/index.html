@@ -9,7 +9,7 @@
 <meta name="description" content="Apprendre à lire pas à pas dans une usine joyeuse : les lettres et leur son, les syllabes à souder, les sons complexes, les mots et les phrases, puis lire entre les lignes.">
 <meta name="theme-color" content="#cfeeee">
 <link rel="stylesheet" href="../cahier/cahier.css?v=2">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body data-ecran="accueil" data-voix="non">
 
@@ -52,6 +52,7 @@
         <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Les lettres et les syllabes</span></button>
         <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Les sons, les mots, les phrases</span></button>
       </div>
+      <button type="button" id="cours" class="autre" hidden>Lire en anglais</button>
       <p id="sansVoix" role="note" hidden>Pas de voix française sur cet appareil, ou son coupé&nbsp;: tout ce que Rivette dit est écrit dans sa bulle. Au début, un grand peut lire la bulle à voix haute.</p>
     </div>
   </section>
@@ -63,7 +64,7 @@
         <p class="sur" id="planSur">Les lettres et les syllabes</p>
         <h2 id="planTitre">Choisis une machine</h2>
       </div>
-      <div class="series"><button type="button" id="plusFacile" class="autre" hidden>Plus facile</button><button type="button" id="plusDifficile" class="autre" hidden>Plus difficile</button></div>
+      <div id="marches" role="group" aria-label="Les six étapes"></div>
     </header>
     <ol id="machines"></ol>
   </section>
@@ -109,6 +110,7 @@
     <div class="choix">
       <a id="paquet" href="#" hidden>Ouvrir mon paquet de cartes</a>
       <button type="button" id="suivante" class="gros">Machine suivante</button>
+      <button type="button" id="plusHaut" class="gros" hidden>Étape suivante</button>
       <button type="button" id="rejouer">Rejouer</button>
       <button type="button" id="versPlan">Le plan</button>
     </div>
@@ -120,8 +122,9 @@
 <script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
-<script src="donnees.js"></script>
-<script src="grands.js"></script>
-<script src="jeu.js?v=5"></script>
+<script src="donnees.js?v=2"></script>
+<script src="grands.js?v=2"></script>
+<script src="annees.js"></script>
+<script src="jeu.js?v=6"></script>
 </body>
 </html>
