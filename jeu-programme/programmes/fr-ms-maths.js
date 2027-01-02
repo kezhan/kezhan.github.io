@@ -23,6 +23,7 @@
       ['ordonnerms', 'Du plus petit au plus grand', 'À relire dans le texte officiel : comparer directement, classer et ordonner des objets selon leur longueur.', 'rangerMs', 'jeu-mesures', 'Range les chaussures de la maison, de la plus petite à la plus grande.'],
       ['lourdms', 'Lourd ou léger', 'À relire dans le texte officiel : comparer les masses de deux objets.', 'masseMs', 'jeu-mesures', 'Prends un objet dans chaque main. Lequel est le plus lourd ? Le plus gros n’est pas toujours le plus lourd.'] ] },
     { nom: 'Les suites', dessin: 'motifs', extrait: true, lignes: [
+      ['collierms', 'Le collier à continuer', 'À relire dans le texte officiel : poursuivre un motif répétitif.', 'collierMs', 'jeu-rythmes', 'Avec un grand, enfile de grosses pâtes peintes : une rouge, une bleue, une rouge… Dites la suite tout haut.'],
       ['suitesms', 'Le trou dans la suite', 'À relire dans le texte officiel : compléter un motif répétitif.', 'motifMs', 'jeu-logique', 'Fais une suite : fourchette, cuillère, fourchette, cuillère. Un grand en cache une : laquelle ?'] ] }
   ]
 });

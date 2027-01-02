@@ -4,6 +4,7 @@
  *   encastrer  l, h, fond, arriere (derrière le décor), trous [{ x, y, w, h, c, n, vide, d, arriere }], items [{ c, n, d }], tas [x, y] : poser chaque pièce sur le trou de la même sorte c
  *   tourelle   bon (cubes), max, modele (dessin, le pied en 0 0), ami (en haut du modèle), but (en haut de la tour de l'enfant) : bâtir aussi haut. Une planche se pose entre les deux tours : droite, l'ami traverse ; penchée, il attend
  *   frapper    image, nom, bon, compte [ce que dit chaque coup], max : taper le bon nombre de fois
+ *   enfiler    perles [{ v (centrée en 0 0), n }], suite [rangs], depart (déjà enfilées), ami : continuer un collier. Après une erreur la perle tombe, et celles qui étaient à la même place dans la suite s'éclairent
  *   rejouer    touches [{ v, n, f (hauteur) ou cri }], suite [rangs] : regarder, écouter, puis refaire dans le même ordre
  *   ecouter    son (un bruit) ou cri (un mot dit), options, bon : qu'est-ce qu'on entend ?
  *   suivre     l, h, pts [[x, y]…], fond, mobile, but : faire avancer un dessin le long d'un chemin, avec le doigt */
@@ -36,16 +37,16 @@
     m(); g.toucher(z, function (k) { poser(+k); }); tirable(z, g, function (k) { poser(+k); });
   };
 
-  // le panier des petits (type panier, petits: true) : dessin, bon, reserve ; invites : un convive au-dessus de chaque place. Après une erreur, les places à remplir se dessinent
+  // le panier des petits (type panier, petits: true) : dessin, bon, reserve ; invites : un convive au-dessus de chaque place ; compagnon : le même, montré seulement après une erreur : ceux de l'image viennent se mettre à table ; vues [n] : ce que devient l'image quand on y met n objets. Après une erreur, les places à remplir se dessinent
   G.servir = function (z, vue, q, g) {
-    var mis = [], aidee = false, tous = function (n) { var t = []; for (var i = 0; i < n; i++) t.push(i); return t; };
+    var mis = [], aidee = false, fini = false, tous = function (n) { var t = []; for (var i = 0; i < n; i++) t.push(i); return t; };
     function im(i, dedans) { return '<button type="button" data-k="' + i + '"' + (dedans ? '' : ' data-g="' + i + '"') + ' aria-label="' + (dedans ? 'Reprendre' : 'Poser') + '">' + q.dessin + '</button>'; }
     function m() {
-      var n = Math.max(mis.length, q.invites || aidee ? q.bon : 0), h = tous(n).map(function (i) { return '<span class="part' + (i >= q.bon && aidee ? ' trop' : '') + '">' + (q.invites && i < q.bon ? '<i class="invite">' + q.invites + '</i>' : '') + (mis[i] === undefined ? '<i class="rond"></i>' : im(mis[i], true)) + '</span>'; }).join('');
-      z.innerHTML = '<div class="corbeille' + (q.invites ? ' convives' : '') + '" data-depot="c">' + h + '</div><div class="reserve" role="group" aria-label="Les objets à poser">' + tous(q.reserve).map(function (i) { return mis.indexOf(i) < 0 ? im(i) : '<span class="parti"></span>'; }).join('') + '</div>'; pret(mis.length > 0);
+      var inv = q.invites || aidee && q.compagnon, n = Math.max(mis.length, inv || aidee ? q.bon : 0), h = tous(n).map(function (i) { return '<span class="part' + (i >= q.bon && aidee ? ' trop' : '') + '">' + (inv && i < q.bon ? '<i class="invite">' + inv + '</i>' : '') + (mis[i] === undefined ? '<i class="rond"></i>' : im(mis[i], true)) + '</span>'; }).join('');
+      if (q.vues && (aidee || fini)) vue.innerHTML = q.vues[mis.length]; if (q.compagnon && aidee && !fini) vue.hidden = true; z.innerHTML = '<div class="corbeille' + (inv ? ' convives' : '') + (inv && !q.invites ? ' venus' : '') + (q.vues && (aidee || fini) ? ' portes' : '') + '" data-depot="c">' + h + '</div><div class="reserve" role="group" aria-label="Les objets à poser">' + tous(q.reserve).map(function (i) { return mis.indexOf(i) < 0 ? im(i) : '<span class="parti"></span>'; }).join('') + '</div>'; pret(mis.length > 0);
     }
     function mettre(k) { var j = mis.indexOf(k); if (j < 0) mis.push(k); else mis.splice(j, 1); g.tic(); m(); }
-    g.verifier(function () { var n = mis.length, bien = n === q.bon; aidee = true; if (!bien) m(); g.juger(bien, function () { mis = tous(q.bon); m(); }); if (!bien) g.conseil(n < q.bon ? 'Regarde avec moi. Il reste ' + (q.bon - n > 1 ? 'des ronds vides.' : 'un rond vide.') + ' Remplis-les.'.replace('les', q.bon - n > 1 ? 'les' : 'le') : 'Regarde avec moi. Il y en a trop. Reprends ce qui dépasse.'); });
+    g.verifier(function () { var n = mis.length, bien = n === q.bon; aidee = true; fini = bien; if (!bien || q.vues) m(); g.juger(bien, function () { mis = tous(q.bon); m(); }); if (!bien) g.conseil(n < q.bon ? 'Regarde avec moi. Il reste ' + (q.bon - n > 1 ? 'des ronds vides.' : 'un rond vide.') + ' Remplis-les.'.replace('les', q.bon - n > 1 ? 'les' : 'le') : 'Regarde avec moi. Il y en a trop. Reprends ce qui dépasse.'); });
     var pris = -1, vientDeGlisser = false; z.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-g]'); if (b) pris = +b.dataset.g; }); tirable(z, g, function () { if (mis.indexOf(pris) >= 0) return; mettre(pris); vientDeGlisser = true; setTimeout(function () { vientDeGlisser = false; }, 40); }); g.toucher(z, function (k) { if (!vientDeGlisser) mettre(+k); }); m();
   };
 
@@ -84,6 +85,21 @@
     z.innerHTML = '<button type="button" class="tape" data-k="+" aria-label="' + q.nom + '">' + q.image + '</button><div class="compteur"><div class="coups" aria-live="polite"></div><button type="button" class="gomme" data-k="-" aria-label="Recommencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.500-5.300M5 4v4h4"/></svg></button></div>';
     g.verifier(function () { aidee = true; g.juger(n === q.bon, function () { n = q.bon; m(); }, function () { n = 0; m(); }); }); m();
     g.toucher(z, function (k, b) { if (k === '-') { n = 0; g.tic(); m(); return; } if (n >= MAX) return; n++; if (q.clair) G.bruit(q.clair, g); else g.coup(); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe'); if (q.compte && q.compte[n - 1]) g.dire(q.compte[n - 1]); m(); });
+  };
+
+  // le collier : les perles déjà enfilées pendent au cou de l'ami, et l'enfant continue
+  G.enfiler = function (z, vue, q, g) {
+    var i = q.depart, N = q.suite.length, tombe = -1, glisse = false;
+    function ou(j) { var a = Math.PI * (0.94 - 0.88 * j / (N - 1)); return (170 + 138 * Math.cos(a)).toFixed(1) + ' ' + (34 + 136 * Math.sin(a)).toFixed(1); }
+    function m(neuve) {
+      var t = '', j; for (j = 0; j < N; j++) t += '<g transform="translate(' + ou(j) + ')">' + (j < i ? (tombe >= 0 && j % q.pas === i % q.pas ? '<circle class="meme" r="25"/>' : '') + '<g class="perle' + (neuve && j === i - 1 ? ' neuve' : '') + '">' + q.perles[q.suite[j]].v + '</g>' : '<circle class="libre' + (j === i ? ' ici' : '') + '" r="15"/>' + (j === i && tombe >= 0 ? '<g class="chute">' + q.perles[tombe].v + '</g>' : '')) + '</g>';
+      z.innerHTML = '<div class="parure" data-depot="c">' + monde.Exos.svg(340, 200, '<path class="ficelle" d="M34 28Q28 170 170 170T306 28"/>' + '<g transform="translate(118 8)">' + q.ami + '</g>' + t) + '</div><div class="perles" role="group" aria-label="Les perles">' + q.perles.map(function (x, k) { return '<button type="button" data-g="' + k + '" data-k="' + k + '" aria-label="' + x.n + '"' + (tombe >= 0 && i < N && k === q.suite[i] ? ' class="guide"' : '') + '>' + monde.Exos.svg(60, 60, '<g transform="translate(30 30) scale(1.3)">' + x.v + '</g>') + '</button>'; }).join('') + '</div>';
+    }
+    function mettre(k) {
+      if (!g.actif() || i >= N) return; if (k !== q.suite[i]) { tombe = k; m(); g.juger(false, function () { i = N; tombe = -1; m(); }); return; }
+      tombe = -1; i++; g.note([392, 523, 659][k], 0, 0.3, 0.12); m(true); if (i === N) g.juger(true);
+    }
+    var pris = 0; z.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-g]'); if (b) pris = +b.dataset.g; }); m(); tirable(z, g, function () { mettre(pris); glisse = true; setTimeout(function () { glisse = false; }, 40); }); g.toucher(z, function (k) { if (!glisse) mettre(+k); });
   };
 
   var OREILLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/></svg>';
