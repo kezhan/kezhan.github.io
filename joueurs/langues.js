@@ -7,10 +7,10 @@
   'use strict';
   if (W.Langues) return;
   var D = document, L = W.LANGUES || { langues: {}, pages: {}, fichiers: {} }, ICI = D.currentScript ? D.currentScript.src.replace(/langues\.js.*$/, '') : '../joueurs/', J = W.Joueurs;
-  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [], lecteurs = [], citations = false;
+  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [], lecteurs = [], citations = false, sages = false;
   var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00f6\u00f8-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
   var MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), JOURS = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
-  var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
+  var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{1,2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
 
   /* ---------- le dictionnaire ---------- */
   function propre(t) { return String(t).replace(/[\s\u00a0\u202f\u2009]+/g, ' ').replace(/[\u2060\u200b\u00ad]/g, '').replace(/'/g, '\u2019').trim(); }
@@ -18,7 +18,7 @@
     var f = fiche.nombre || [' ', ','];
     return t.replace(/(^|[^\d,])(\d[\d.,\u00a0]*\d|\d),(\d+)(?![\d,])/g, function (m, a, b, c) { return a + b + f[1] + c; }).replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, function (m) { return m.replace(/[ \u00a0\u202f]/g, f[0]); }).replace(/(\d)[ \u00a0\u202f]%/g, '$1' + (f[2] === undefined ? '\u00a0' : f[2]) + '%');
   }
-  function heure(t) { var m = /^(\d+) ?h(?: ?(\d+))?$/.exec(t); return m ? (fiche.heure || '{h}:{m}').replace('{h}', m[1]).replace('{m}', m[2] || '00') : t; }
+  function heure(t) { var m = /^(\d+) ?h(?: ?(\d+))?$/.exec(t); return m ? (fiche.heure || '{h}:{m}').replace('{h}', m[1]).replace('{m}', ('0' + (m[2] || 0)).slice(-2)) : t; }
   function date(t) {
     var m = t.toLowerCase().split(' '), j = JOURS.indexOf(m[0]), o = {}, d; if (j >= 0) { o.weekday = 'long'; m.shift(); d = new Date(2023, 0, 1 + j); }
     if (m.length) { d = new Date(+m[2] || 2024, MOIS.indexOf(m[1]), parseInt(m[0], 10)); o.day = 'numeric'; o.month = 'long'; if (m[2]) o.year = 'numeric'; }
@@ -28,7 +28,7 @@
   function rang(n) { try { return new Intl.PluralRules(langue).select(n); } catch (e) { return n === 1 ? 'one' : 'other'; } }
   function modele(cle, valeur, dujeu) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel, {{=x}} un mot étranger que le jeu écrit entre accolades ; à longueur égale, le modèle du jeu passe avant celui de commun.js
     var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\{=([a-z]\d*)\}\}|\{(=?)([a-z]\d*)\}/g, function (m, mot, garde, n) { if (mot) { noms.push([mot, '=']); return '\\{([^{}]+)\\}'; } noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
-    return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length + (dujeu ? .5 : 0), debut: cle.slice(0, cle.indexOf('{')) };
+    return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, liste: /^(,|et|ou|puis|\s)*$/.test(cle.replace(/\{[^}]*\}/g, '')), v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length + (dujeu ? .5 : 0) + (/\{h\d*\}/.test(cle) ? .1 : 0), debut: cle.slice(0, cle.indexOf('{')) };
   }
   function remplir(m, r) {
     var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) v[n[0]] = t; else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
@@ -38,13 +38,14 @@
       var t = v[n]; return t === undefined ? s : casse === '^' ? t.charAt(0).toUpperCase() + t.slice(1) : casse === '_' ? t.charAt(0).toLowerCase() + t.slice(1) : t;
     });
   }
-  var horloges = false, HORLOGE = /^\d{1,2}\sh\s\d\d$/, prix = null, PRIX = /^(\d[\d\s]*(?:,\d+)?)\s€$/;      // un jeu qui traduit « {h} » tout seul montre ses heures à l'anglaise : « 8 h 05 » → « 8:05 » (jeu-aeroport) ; un jeu qui traduit « {n} € » tout seul, ses prix : « 5 € » → « €5 » (jeu-metro)
+  var horloges = false, HORLOGE = /^\d{1,2}\sh\s\d{1,2}$/, prix = null, PRIX = /^(\d[\d\s]*(?:,\d+)?)\s€$/;      // un jeu qui traduit « {h} » tout seul montre ses heures à l'anglaise : « 8 h 05 » → « 8:05 » (jeu-aeroport) ; un jeu qui traduit « {n} € » tout seul, ses prix : « 5 € » → « €5 » (jeu-metro)
   function direct(t) {      // t est propre ; null si l'on ne sait pas
     if (t in exact) return exact[t];
+    if (horloges === '{h}' && HORLOGE.test(t.replace(/\.$/, ''))) return heure(t.replace(/\.$/, '')) + (/\.$/.test(t) ? '.' : '');
     if (prix && PRIX.test(t)) return prix.replace('{n}', nombre(PRIX.exec(t)[1]));
     if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return (prix ? nombre(t).replace(/(\d[\d.,]*)\s€/g, function (m, n) { return prix.replace('{n}', n); }) : nombre(t)).replace(/\(([^()]*) ; ([^()]*)\)/g, '($1' + (fiche.couple || ' ; ') + '$2)').replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
     if (t in gardes) return t;
-    for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
+    for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || sages && m.liste && /[.!?\u2026:] \S/.test(t) || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;
   }
   function seul(t) {      // la phrase, ou la même à une majuscule, un point ou deux points près : « La cuisine. », « Rouge : »
@@ -78,10 +79,10 @@
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
-    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
+    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = mots[k]; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); }); if (typeof plus.lire === 'function') lecteurs.push(plus.lire);      // « lire » : une fonction, pour ce qu'un simple remplacement ne sait pas mettre en mots (3/4, x²)
-    if (plus.citations) citations = true;
+    if (plus.citations) citations = true; if (plus.listes) sages = true;      // « listes » : « {x}, {x2} » et « {x} et {x2} » ne traduisent qu'une liste, jamais plusieurs phrases d'un coup
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }
     if (attendus && !--attendus) commencer(); else if (actif) traiter(D.documentElement);
   }
