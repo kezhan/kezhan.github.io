@@ -1,0 +1,23 @@
+/* The open city in English: the mission of the Eiffel Tower, a tower to fit in a picture (jeu-ville/cadre.js, villes/eiffel.js). */
+Langues.textes('en', 'cadre-ville', {
+  "Je veux une belle photo de la tour. Mais mon appareil ne sait pas zoomer : pour changer l’image, il faut marcher ! Va sur le rond jaune, et prends mon appareil.": "I want a fine photo of the tower. But my camera cannot zoom: to change the picture, you have to walk! Go to the yellow circle, and take my camera.",
+  "Nos photos sont superbes ! La tour n’a jamais changé de taille. C’est toi qui as changé de place.": "Our photos are superb! The tower never changed size. You are the one who moved.",
+  "Prendre la photo": "Take the photo", "Il faut {n} crans": "Aim for {n} notches", "Fais tenir la tour dans le cadre": "Fit the tower in the frame", "{n} crans, à {m} m": "{n} notches, at {m} m",
+  "Regarde l’image : la tour dépasse du cadre doré ! Marche, et trouve la place où elle tient pile dedans.": "Look at the picture: the tower sticks out of the golden frame! Walk, and find the place where it just fits.",
+  "À {m} mètres, la tour mesure {c} crans sur la photo. J’en voudrais une où elle est deux fois plus petite : {k} crans. Où te placer ?": "At {m} metres, the tower measures {c} notches in the photo. I would like one where it is half as tall: {k} notches. Where should you stand?",
+  "À {m} mètres, la tour mesure {c} crans sur la photo. J’en voudrais une de {k} crans. Calcule où te placer, puis vas-y !": "At {m} metres, the tower measures {c} notches in the photo. I would like one of {k} notches. Work out where to stand, then go there!",
+  "Tu t’approches, et la tour grandit encore. Essaie dans l’autre sens !": "You are getting closer, and the tower grows even more. Try the other way!",
+  "Cette fois, elle est trop petite pour le cadre. Rapproche-toi un peu.": "Now it is too small for the frame. Come a little closer.",
+  "Ta tour mesure {c} crans, et j’en veux {k}. Elle est trop grande : il faut être plus loin.": "Your tower measures {c} notches, and I want {k}. It is too tall: you need to be farther away.",
+  "Ta tour mesure {c} crans, et j’en veux {k}. Elle est trop petite : il faut être plus près.": "Your tower measures {c} notches, and I want {k}. It is too small: you need to be closer.",
+  "Une chose deux fois plus loin paraît deux fois plus petite. À {m} mètres, la tour mesurait {n} crans. Compte à partir de là !": "A thing twice as far away looks half as tall. At {m} metres, the tower measured {n} notches. Work it out from there!",
+  "Multiplie les crans par les mètres : {n} fois {m}, cela fait {p}. Et c’est toujours {p}, où que tu sois !": "Multiply the notches by the metres: {n} times {m} makes {p}. And it is always {p}, wherever you are!",
+  "Va à {m} mètres de la tour : elle mesurera {k} crans. Tu verras pourquoi en comparant les deux photos.": "Go {m} metres from the tower: it will measure {k} notches. You will see why when you compare the two photos.",
+  "D’ici, un immeuble cache la tour. Retourne sur la grande pelouse.": "From here, a building hides the tower. Go back to the big lawn.",
+  "Parfait : deux fois plus loin, deux fois plus petite ! Et maintenant, trois fois plus petite que sur la première photo : {k} crans.": "Perfect: twice as far, half as tall! And now, a third as tall as in the first photo: {k} notches.",
+  "Parfait ! Et maintenant, une photo de {k} crans.": "Perfect! And now, a photo of {k} notches.",
+  "Pile dans le cadre, bravo ! Plus tu t’éloignes, plus la tour paraît petite. Mais en vrai, elle n’a pas changé du tout.": "Just right in the frame, well done! The farther you go, the smaller the tower looks. But in truth it has not changed at all.",
+  "Deux fois plus loin, deux fois plus petite. Trois fois plus loin, trois fois plus petite. C’est vrai pour la tour, pour un arbre, et pour moi aussi !": "Twice as far, half as tall. Three times as far, a third as tall. It is true for the tower, for a tree, and for me too!",
+  "Les crans multipliés par les mètres donnent toujours le même nombre. Un immeuble de 33 mètres, vu à 20 mètres, prend donc autant de place dans l’image que la tour, vue à 200 mètres.": "The notches multiplied by the metres always give the same number. So a 33-metre building, seen from 20 metres, takes up as much room in the picture as the tower seen from 200 metres.",
+  "Essaie chez toi. Ferme un œil, et tiens une lampe entre deux doigts. Recule en la gardant bien entre tes doigts : ils se rapprochent !": "Try it at home. Close one eye, and hold a lamp between two fingers. Step back, keeping it just between your fingers: they move closer together!"
+}, { sources: ['jeu-ville/cadre.js', 'jeu-ville/villes/eiffel.js'], pages: [], avec: ['jeu-ville'] });
