@@ -20,6 +20,71 @@ const MOTS = {
 };
 const VITE = 1.8, AMONT = 70, LIBRE = 50, LIBRE2 = 64, VOIT = .7;      // walking speed (m/s) ; where the cars are sent from, how far a lane must be empty (one half, the whole street), how wide the head must turn (rad from the street's own line)
 
+/* ---- « ombre » (Seville): carry an ice cream from the seller's cart to the one who waits, on free feet. In the sun it melts in a few seconds, in the shade hardly at all: whoever walks in the shade arrives, whoever goes straight through the sun arrives with nothing, and goes back for another (never a dead end).
+ *   m: { sorte: 'ombre', qui, nom, fait, glacier: [lat, lon] the cart, chez: [lat, lon] the one who waits (in the shade at every hour played), heures: [[13], [9, 13], [9, 13]] the hours played at each level, textes }
+ * The shade is the game's own: one ray from the child towards the sun (o.soleil()), against everything that casts a shadow on the ground. The hour is held while one plays.
+ * At 8 and 11 one carries twice, at two hours: the shade of the houses has changed sides, and the way that worked in the morning melts everything at 13 h. At 11 one bets first, and what is left is measured both times. */
+const SOLEIL = 4.5, OMBRE = 170, ALLURE = 2.6, ABRI = 2.1;      // seconds of sun, and of shade, that melt a whole ice cream ; the pace of whoever carries one (m/s) ; the shade of the seller's parasol (m)
+function sorteOmbre(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, liste = null, tListe = -9; const rc = new T.Raycaster(), P0 = new T.Vector3(); rc.far = 300;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 6500) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, pres = (q, r) => hypot(o.pos.x - q[0], o.pos.z - q[1]) < r;
+  // everything that casts a shadow, but the child, and what this mission draws (its parasol is counted apart: ABRI)
+  function ombres() { if (liste && t - tListe < 4) return liste; tListe = t; const hors = new Set([g, o.perso()].filter(Boolean)); liste = []; o.scene().traverse(m => { if (!m.isMesh || !m.castShadow || m.isSkinnedMesh) return; for (let q = m; q; q = q.parent) if (hors.has(q) || !q.visible) return; liste.push(m); }); return liste; }
+  function auSoleil(x, z) { if (hypot(x - G.glacier[0], z - G.glacier[1]) < ABRI) return false; const d = o.soleil(); if (!d || d.y < .05) return false; P0.set(x, o.S().haut(x, z) + 1.2, z); rc.set(P0, d); return rc.intersectObjects(ombres(), false).length === 0; }
+  const mat = c => new T.MeshLambertMaterial({ color: c }), pose = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; return m; };
+  function glace(k) { const c = new T.Group(), co = new T.Mesh(new T.ConeGeometry(.075 * k, .24 * k, 10), mat('#d9a35f')), b = new T.Mesh(new T.SphereGeometry(.1 * k, 12, 10), mat('#ff9fbd')); co.rotation.x = PI; co.position.y = .12 * k; b.position.y = .3 * k; c.add(co, b); c.boule = b; return c; }
+  function dessiner() { const S = o.S(), [x, z] = G.glacier, y = S.haut(x, z), c = new T.Group(); c.position.set(x, y, z); c.rotation.y = G.cap;
+    c.add(pose(new T.Mesh(new T.BoxGeometry(1.5, .75, .8), mat('#fff8ec')), 0, .75, 0), pose(new T.Mesh(new T.BoxGeometry(1.52, .16, .82), mat('#e2574c')), 0, .5, 0), pose(new T.Mesh(new T.CylinderGeometry(.035, .035, 2.1, 6), mat('#6b4a2a')), .55, 1.75, 0));
+    for (const k of [-1, 1]) { const ro = pose(new T.Mesh(new T.CylinderGeometry(.3, .3, .08, 14), mat('#3a3f55')), -.45, .3, k * .44); ro.rotation.x = PI / 2; c.add(ro); }
+    { const n = 12, geo = new T.ConeGeometry(1.75, .55, n, 1, true).toNonIndexed(), col = [], a = new T.Color('#e2574c'), b = new T.Color('#fff8ec'), P = geo.attributes.position; for (let i = 0; i < P.count; i += 3) { const u = (atan2(P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2), P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / (2 * PI) + 1) % 1, q = Math.floor(u * n) % 2 ? a : b; for (let j = 0; j < 3; j++) col.push(q.r, q.g, q.b); } geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); c.add(pose(new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })), .55, 2.75, 0)); }
+    { const k = glace(2.4); k.position.set(-.35, 1.13, 0); c.add(k); }      /* the sign: a big ice cream on the cart */
+    g.add(c); G.glace = glace(1.9); g.add(G.glace); G.gouttes = [0, 1, 2].map(() => { const m = new T.Mesh(new T.SphereGeometry(.035, 6, 5), mat('#ff9fbd')); g.add(m); return m; });
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, u = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(u) * r2, cos(u) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5200' })); g.add(G.etoile); }
+  function montrer() { if (!G) return; const S = o.S(), su = o.su(M.fait), porte = e && e.ph === 'porte', ou = porte ? G.chez : G.glacier; G.etoile.visible = !su; G.etoile.position.set(ou[0], S.haut(ou[0], ou[1]) + (porte ? 2.9 : 3.7), ou[1]); G.glace.visible = !!porte; G.gouttes.forEach(m => { m.visible = false; }); }
+  const barre = () => { if (!e) return o.barre('', null); const X = M.textes; o.barre(e.ph === 'porte' ? X.barre : X.barreGlacier, e.ph === 'porte' && niv() >= 1 ? max(1, e.reste * 100) : null, ' %'); };
+  const heures = () => (M.heures || [[13], [9, 13], [9, 13]])[niv()], round = Math.round, pct = r2 => ' ' + max(1, round(r2 * 100)) + ' %. ';
+  function prendre() { const n = niv(), H = heures(); if (!e) e = { fautes: 0, tour: 0, restes: [], pari: null }; e.ph = 'porte'; e.reste = 1; e.soleil = false; e.auSoleil = 0; e.tOmbre = 0; e.ditCoule = e.ditTient = false; e.h = H[min(e.tour, H.length - 1)]; o.heure(e.h); o.son('juste'); dit(e.tour ? (n === 2 ? 'prise13b' : 'prise13') : n === 0 ? 'prise0' : 'prise', 7500); montrer(); barre(); }
+  function suite() { if (!e || e.ph !== 'pari') return; o.fermer(); e.ph = 'voile'; o.voile(M.textes.plusTard, () => { if (!e) return; e.tour = 1; e.h = heures()[1]; o.heure(e.h); e.ph = 'libre'; montrer(); barre(); }); }
+  function livrer() { const n = niv(), X = M.textes, H = heures(); o.son('fete'); if (D && D.p && D.p.geste) D.p.geste('Cheering'); e.restes[e.tour] = e.reste; G.glace.visible = false;
+    if (e.tour + 1 < H.length) { e.ph = 'pari'; montrer(); o.barre('', null);
+      if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci + ' ' + X.mesure9 + pct(e.reste) + X.pari, suite: [[X.pariMeme, () => { if (e) e.pari = 'meme'; suite(); }], [X.pariAilleurs, () => { if (e) e.pari = 'ailleurs'; suite(); }]] });
+      else o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci + ' ' + X.merci1, suite: [[X.oui, suite]] }); return; }
+    finir(); }
+  function finir() { const n = niv(), X = M.textes, R = e.restes, der = R[R.length - 1]; let texte = X.merci + ' ';
+    if (n === 0) texte += (der > .6 ? X.resteBeaucoup : X.restePeu) + ' ' + X.regle;
+    else if (n === 1) texte += X.fin1 + ' ' + X.regle;
+    else texte += X.mesure9 + pct(R[0]) + X.mesure13 + pct(R[1]) + X.tourne + (e.pari === 'ailleurs' ? ' ' + X.pariJuste : e.pari ? ' ' + X.pariFaux : '') + ' ' + X.cadran;
+    G.fautes = e.fautes; G.restes = R.slice(); G.pari = e.pari; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.n !== n) { G.n = n; if (e) { e = null; o.barre('', null); } montrer(); }
+    if (e && hypot(p.x - G.glacier[0], p.z - G.glacier[1]) > 160) { e = null; o.barre('', null); montrer(); return; }      /* gone far away: the mission waits at the cart, from its beginning */
+    if (e && e.ph !== 'voile' && abs(o.heureLa() - e.h) > .02) o.heure(e.h);      /* the hour is held: the shade one has looked at stays where it is */
+    if (occupe) return;
+    if (!e) { if (!su && pres(G.glacier, 2.1)) prendre(); return; }
+    if (e.ph === 'pari') return suite();      /* the card was closed without an answer: one goes on, with no bet */
+    if (e.ph === 'libre') { if (pres(G.glacier, 2.1)) prendre(); return; }
+    if (e.ph !== 'porte') return;
+    e.tic = (e.tic || 0) - dt; if (e.tic <= 0) { e.tic = .12; e.soleil = auSoleil(p.x, p.z); }
+    e.reste -= dt / (e.soleil ? SOLEIL : hypot(p.x - G.glacier[0], p.z - G.glacier[1]) < ABRI ? 1e9 : OMBRE); if (e.soleil) e.auSoleil += dt;
+    if (e.soleil && e.auSoleil > .7 && !e.ditCoule) { e.ditCoule = true; dit(n === 0 ? 'coule0' : 'coule', 5000); } if (!e.soleil && e.ditCoule && !e.ditTient && n < 2 && e.reste > .08) { e.tOmbre += dt; if (e.tOmbre > 1.2) { e.ditTient = true; dit('tient', 4500); } }
+    // the ice cream, beside the child, as big as what is left ; drops fall from it in the sun
+    { const c = o.cap(), y = o.S().haut(p.x, p.z, p.y), k = .3 + .7 * max(0, e.reste), bx = p.x + cos(c) * .42 + sin(c) * .18, bz = p.z - sin(c) * .42 + cos(c) * .18; G.glace.position.set(bx, y + .9 + sin(t * 5) * .012, bz); G.glace.boule.scale.setScalar(k); G.gouttes.forEach((m, i) => { const u = (t * 1.6 + i / 3) % 1; m.visible = e.soleil; m.position.set(bx + (i - 1) * .05, y + 1.4 - u * 1.35, bz); }); }
+    barre();
+    if (e.reste <= 0) { e.fautes++; e.ph = 'libre'; o.son('non'); dit(n === 0 ? 'fondue0' : 'fondue', 8000); montrer(); barre(); return; }
+    if (pres(G.chez, 2.7)) livrer(); }
+  return {
+    get actif() { return !!e; }, tient: false, get allure() { return e && e.ph === 'porte' ? ALLURE : 0; },
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; liste = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
+      const a = metres(M.glacier[0], M.glacier[1]), b = metres(M.chez[0], M.chez[1]); G = { glacier: a, chez: b, cap: atan2(b[0] - a[0], b[1] - a[1]) }; dessiner(); if (o.place) o.place({ x: a[0], z: a[1], r: 6 }); montrer(); return D = { nom: M.qui, x: b[0], z: b[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche() {}, bouton: () => null,
+    parler() { if (!M) return; if (e && e.ph === 'porte') return livrer(); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : e ? 'encore' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait)) return null; const q = e && e.ph === 'porte' ? G.chez : G.glacier; return { x: q[0], z: q[1], id: M.fait }; },
+    voir: (x, z) => !!G && !auSoleil(x, z),      // is this place of the ground in the shade, now ? (what one sees on the ground: for the robot)
+    etat() { if (!M || !G) return null; return { sorte: 'ombre', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: niv(), reste: e ? e.reste : null, soleil: !!(e && e.soleil), tour: e ? e.tour : 0, heure: e ? e.h : null, heures: heures(), restes: e ? e.restes : G.restes || [], fautes: e ? e.fautes : G.fautes || 0, pari: e ? e.pari : G.pari || null, glacier: G.glacier, chez: G.chez, fond: SOLEIL * ALLURE, auto: 99 }; },      /* fond: the metres of sun that melt a whole ice cream, at the pace of whoever carries it */
+    fin() { if (e) { e = null; o.barre('', null); montrer(); } }
+  };
+}
+
 export function faire(o) {
   const T = o.THREE; let M = null, g = null, e = null, D = null, G = null, t = 0;      // the mission, its objects, where one is in it, who asks, the geometry, the clock
   const dit = (k, ms = 6500) => { const s = M.textes[k]; if (s) o.dire(s, ms); };
@@ -145,7 +210,7 @@ export function faire(o) {
       if (e.t >= 1.5) { const but = atan2(u[0], -u[1]), l = o.tete.get(); o.tete.set(e.t > 1.9 ? but : l + atan2(sin(but - l), cos(but - l)) * min(1, dt * 9)); }      /* and the head comes back to the front: the horn showed where they come from, the look that counts is the one the child makes */
       if (e.t > 1.9) { e.ph = 'regarde'; e.vu = e.vu.map(() => 0); e.fixe = e.fixe.map(() => 0); e.depuis = 0; p.x = q.x[0]; p.z = q.x[1]; } } }
 
-  return {
+  const traverser = {
     get actif() { return !!e; }, get tient() { return !!e && e.ph !== 'libre'; },
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...MOTS, ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M || M.sorte !== 'traverser') { M = null; return null; } g = new T.Group(); o.scene().add(g); const d = ouvrirTraverser(metres); if (!d) { g.removeFromParent(); M = g = null; return null; } montrer(); return D = d; },
     qui(d) { D = d; },      // the one who asks, once he stands in the street (his model comes later: d.p)
@@ -159,4 +224,8 @@ export function faire(o) {
         lieu: q ? { x: q.x, vers: q.vers, voies: q.voies.map(v => ({ d: v.d, am: v.am, cote: cote(q, v.am) })), regards: q.regards.map((am, k) => ({ am, cote: cote(q, am), voie: k < q.voies.length })) } : null, depart: depart().x, autre: niv() === 2 ? G.aller[0].x : null, retourDe: (e && e.retourL || G.retour)[0].x, chez: G.chez, auto: +pres2.toFixed(2), dN: G.dN, rue: G.R, larg: [G.ile.wa, G.ile.wb] }; },
     arreter() { if (e) { e = null; o.barre('', null); montrer(); } }
   };
+  // one kind of mission at a time: the city's file says which (« sorte »)
+  const sortes = { traverser, ombre: sorteOmbre(o) }; let K = traverser;
+  return { get actif() { return K.actif; }, get tient() { return K.tient; }, get allure() { return K.allure || 0; }, ouvrir(m, metres) { for (const k in sortes) sortes[k].ouvrir(null); K = m && sortes[m.sorte] || traverser; return m && sortes[m.sorte] ? K.ouvrir(m, metres) : null; },
+    qui: d => K.qui(d), parler: () => K.parler(), temps: (dt, occupe) => K.temps(dt, occupe), manche: az => K.manche(az), bouton: () => K.bouton(), mission: () => K.mission(), etat: () => K.etat(), arreter: () => (K.fin || K.arreter)(), voir: (x, z) => K.voir ? K.voir(x, z) : null };
 }

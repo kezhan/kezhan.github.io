@@ -4672,3 +4672,11 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.
+
+## Curiopolis : Seville, the ice cream and the shade (`jeu-ville/faire.js`, `villes/seville.js`, ticket GR74, 2 January 2027)
+
+**No page was read, in full or as an extract**: en.wikipedia.org, www.nhs.uk and www.timeanddate.com are refused from this machine (tried on 2 January 2027). To be read by whoever can.
+
+- What the mission says rests on what one sees in the game, measured by the robot `outils/histoires.js seville`: in the sun the ice cream melts and in the shade it holds (the game's own rule); between 9 h and 13 h the shade of the houses changes sides in Calle Mateos Gago (the game's own sun, which is not Seville's: see the ticket).
+- **Common knowledge, no page read**: the sun moves across the sky during the day and shadows turn with it (« le soleil avance dans le ciel, et les ombres tournent avec lui » ; « regarde l’ombre d’un arbre le matin, puis l’après-midi : elle aura tourné ») ; when the sun is strong one looks for the shade. A sentence on the sundial was written, then taken out, for want of a page read.
+- Invented: the ice cream, the seller and his cart, Archimedes in Seville, the second order at 13 h.
