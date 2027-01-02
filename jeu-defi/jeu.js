@@ -8,14 +8,14 @@
 (function () {
   'use strict';
   var D = window.DEFIS, J = window.DefiJour, I = window.DessinsDefi, S = window.Son, JR = window.Joueurs, CLE = 'defis-v1', CARNET = 'defis-v1-carnet', PAGES = 500, TRAITS = 3000, PASSES = 6, $ = function (x) { return document.getElementById(x); };
-  var C = J.calendrier(D.liste), aujourd = J.numero(new Date()), jour = aujourd, defi = null, autre = false, etapes = [], pas = 0, rep = {}, dernier = '', minuteur = 0, battement = 0, P = J.propre;
+  var C = J.calendrier(D.liste), aujourd = J.numero(new Date()), jour = aujourd, defi = null, autre = false, etapes = [], pas = 0, rep = {}, dernier = '', parlee = 'fr', minuteur = 0, battement = 0, P = J.propre;
   function lire(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function etat() { var e = lire(CLE, {}); if (!e.faits || typeof e.faits !== 'object') e.faits = {}; return e; }
   function pages() { var c = lire(CARNET, {}); return Array.isArray(c.pages) ? c.pages.filter(function (x) { return x && D.un(x.i) && /^\d{4}-\d\d-\d\d$/.test(x.d); }) : []; }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = P(t); return e; }
   function bouton(c, t, f) { var b = el('button', (/^fort/.test(c) ? 'c-bouton ' : /^doux/.test(c) ? 'c-bouton second ' : '') + c, t); b.type = 'button'; b.addEventListener('click', f); return b; }
-  function dire(t) { dernier = P(t); S.dire(dernier); }
+  function dire(t, lg) { dernier = P(t); parlee = lg || 'fr'; S.dire(dernier, parlee); }
   function vider() { [].forEach.call(arguments, function (x) { x.textContent = ''; }); }
   function arreter() { clearInterval(minuteur); clearInterval(battement); minuteur = battement = 0; if (S.annuler) S.annuler(); S.fermer(); }
   function plusLoin() { var m = etat().mode; if (m === 'simple' || m === 'loin') return m === 'loin'; var j = JR && JR.possible ? JR.actif() : null; return !!j && JR.palier(j, 'jeu-defi') === '7'; }
@@ -54,13 +54,17 @@
   }
 
   // « Derrière un mot » : chaque jour, une seule question d'une porte de la malle (jeu-origines/portes.js), la même pour tous. On devine, puis on va voir. Aux plus petits, on montre seulement. Rien n'est noté.
+  // En anglais, la question porte sur un mot anglais (jeu-origines/english-words.js), avec ses propres textes et la voix anglaise. Dans une autre langue sans question à elle, rien : jamais du français à sa place.
+  var MOT = { fr: { lire: ['../jeu-origines/histoires.js', '../jeu-origines/portes.js'], la: function () { return window.Portes; }, questions: function () { return Portes.toutes().map(Portes.carte).filter(function (q) { return q && q.r; }); }, ou: ' ? ', fin: ' ?', montre: 'Montre-moi !', oui: 'Tu avais deviné : ', non: 'La réponse : ', bravo: ' ! ', point: '. ' },
+    en: { lire: ['../jeu-origines/histoires.js', '../jeu-origines/english-words.js?v=2'], la: function () { return window.EnglishWords; }, questions: function () { return EnglishWords.L.map(EnglishWords.carte); }, ou: '? ', fin: '?', montre: 'Show me!', oui: 'You had guessed: ', non: 'The answer: ', bravo: '! ', point: '. ' } };
   function motDuJour(z) {
-    var s = el('section', 'derriere'); z.appendChild(s); J.charger(window.Portes ? [] : ['../jeu-origines/histoires.js', '../jeu-origines/portes.js'], function () {
-      if (!s.isConnected || !window.Portes || !window.Petites) return; var l = Portes.toutes().map(Portes.carte).filter(function (q) { return q && q.r; }), q = l[(aujourd * 7) % l.length], n = 6; try { n = JR && JR.difficulte ? JR.difficulte() || 6 : 6; } catch (e) { /* sans joueur */ }
-      if (window.Langues && Langues.active && !Langues.sait(q.etonne)) { s.remove(); return; }      // dans une autre langue, la question attend d'être traduite (jeu-origines)
-      var m = el('span', 'pie'), t = el('div'), c; m.innerHTML = Petites.pie('cherche'); s.appendChild(m); t.appendChild(el('b', 'moment', 'Derrière un mot')); t.appendChild(el('h2', '', q.etonne)); s.appendChild(t); c = el('div', 'idees'); s.appendChild(c);
-      var e = bouton('clair', 'Écouter la question', function () { dire(q.etonne + (n > 4 ? ' ' + q.r.join(' ? ') + ' ?' : '')); }); (n > 4 ? q.r : ['Montre-moi !']).forEach(function (r, i) { c.appendChild(bouton('clair pari', r, function () { S.bruit('choix'); repondre(n > 4 ? i : -1); })); }); e.className += ' ecouter'; s.insertBefore(e, c);
-      function repondre(i) { var r = (i === q.j ? 'Tu avais deviné : ' : 'La réponse : ') + q.r[q.j].charAt(0).toLowerCase() + q.r[q.j].slice(1) + (i === q.j ? ' ! ' : '. '), a = el('a', 'clair', 'J’ouvre la porte'), p = el('p', 'reponse'); p.appendChild(el('b', '', r)); p.appendChild(el('span', '', q.c)); a.href = q.vers; vider(c); m.innerHTML = Petites.pie('bravo'); c.appendChild(p); c.appendChild(a); e.remove(); dire(r + q.c); a.focus({ preventScroll: true }); }
+    var lg = window.Langues && Langues.active ? Langues.langue : 'fr', M = MOT[lg]; if (!M) return;
+    var s = el('section', 'derriere'); z.appendChild(s); J.charger(M.la() ? [] : M.lire, function () {
+      if (!s.isConnected || !M.la() || !window.Petites) return; var l = M.questions(), q = l[(aujourd * 7) % l.length], n = 6; try { n = JR && JR.difficulte ? JR.difficulte() || 6 : 6; } catch (e) { /* sans joueur */ }
+      function ici(e, t) { if (lg !== 'fr') e.lang = lg; if (t) e.textContent = t; return e; } function parler(t) { dire(t, lg); }      // ce qui est déjà écrit dans la langue de la page n'est pas à traduire : la marque d'abord, le texte ensuite
+      var m = el('span', 'pie'), t = el('div'), c; m.innerHTML = Petites.pie('cherche'); s.appendChild(m); t.appendChild(el('b', 'moment', 'Derrière un mot')); t.appendChild(ici(el('h2'), q.etonne)); s.appendChild(t); c = el('div', 'idees'); s.appendChild(c);
+      var e = bouton('clair', 'Écouter la question', function () { parler(q.etonne + (n > 4 ? ' ' + q.r.join(M.ou) + M.fin : '')); }); (n > 4 ? q.r : [M.montre]).forEach(function (r, i) { c.appendChild(ici(bouton('clair pari', '', function () { S.bruit('choix'); repondre(n > 4 ? i : -1); }), r)); }); e.className += ' ecouter'; s.insertBefore(e, c);
+      function repondre(i) { var r = (i === q.j ? M.oui : M.non) + q.r[q.j].charAt(0).toLowerCase() + q.r[q.j].slice(1) + (i === q.j ? M.bravo : M.point), a = el('a', 'clair', 'J’ouvre la porte'), p = ici(el('p', 'reponse')); p.appendChild(ici(el('b'), r)); p.appendChild(ici(el('span'), q.c)); a.href = q.vers; vider(c); m.innerHTML = Petites.pie('bravo'); c.appendChild(p); c.appendChild(a); e.remove(); parler(r + q.c); a.focus({ preventScroll: true }); }
     });
   }
 
@@ -207,8 +211,8 @@
   // la réponse de la page vient sous les yeux, au-dessus des boutons du bas
   $('gestes').addEventListener('click', function () { var r = document.querySelector('#gestes .retour'); if (r && r.textContent && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); });
   window.addEventListener('hashchange', route); $('maison').addEventListener('click', function () { S.bruit('pas'); if (location.hash) location.hash = ''; else route(); });
-  $('redire').addEventListener('click', function () { S.dire(dernier); });
-  $('son').addEventListener('click', function () { S.muet = !S.muet; this.setAttribute('aria-pressed', String(S.muet)); this.setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); if (S.muet) S.taire(); else S.dire(dernier); });
+  $('redire').addEventListener('click', function () { S.dire(dernier, parlee); });
+  $('son').addEventListener('click', function () { S.muet = !S.muet; this.setAttribute('aria-pressed', String(S.muet)); this.setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); if (S.muet) S.taire(); else S.dire(dernier, parlee); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && J.numero(new Date()) !== aujourd && document.body.dataset.ecran === 'accueil') route(); });      // la page est restée ouverte toute la nuit
   window.addEventListener('pageshow', function (e) { if (e.persisted && document.body.dataset.ecran === 'accueil') route(); });
   route();
