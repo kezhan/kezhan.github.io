@@ -56,9 +56,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 
-- [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 
-- [GR68](tickets/GR68.md) Reading Chinese: more texts, and reading in the city
 
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
