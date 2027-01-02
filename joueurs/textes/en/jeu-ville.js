@@ -3404,7 +3404,6 @@ Langues.textes('en', 'jeu-ville', {
   "10 lettres sont en désordre. Combien de façons de les ranger existe-t-il ?": "10 letters are jumbled up. How many ways of ordering them are there?",
   "10 × 9 × 8 × … × 1 = 3 628 800. Une seule est la bonne tournée. Trier est l’un des grands problèmes de l’informatique.": "10 × 9 × 8 × … × 1 = 3 628 800. Only one is the right round. Sorting is one of the great problems of computer science.",
   "Le 3": "Number 3",
-  "Le 8": "Number 8",
   "9 heures : de porte en porte": "9 o’clock: from door to door",
   "Une boîte, une lettre, un bonjour. Certains jours, la factrice est la seule visite d’une personne seule.": "A box, a letter, a hello. Some days, the postwoman is the only visit a lonely person gets.",
   "Il reste 5 lettres. Tu en donnes 2. Combien en reste-t-il ?": "There are 5 letters left. You deliver 2. How many are left?",
