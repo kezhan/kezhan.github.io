@@ -1,0 +1,4 @@
+/* The pictures of the cities of Curiopolis for the pins of the globe: the drawing of each city (jeu-ville/villes/ID.js, « dessin ») on a sky. node jeu-zoom/outils/villes.mjs : writes jeu-zoom/villes/ID.svg, for the cities of joueurs/lieux-vrais.js */
+import fs from 'fs'; import { createRequire } from 'module'; import { VILLES } from '../../jeu-ville/villes/liste.js';
+const L = createRequire(import.meta.url)('../../joueurs/lieux-vrais.js'), ici = new URL('../villes/', import.meta.url); fs.mkdirSync(ici, { recursive: true });
+L.filter(p => /^jeu-zoom\/villes\//.test(p.image || '')).forEach(p => { fs.writeFileSync(new URL(p.id + '.svg', ici), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 84 84" width="168" height="168"><path fill="#bfe3f5" d="M-10-10h84v84h-84z"/><path fill="#a9cf86" d="M-10 54h84v20h-84z"/>' + VILLES[p.id].dessin + '</svg>\n'); console.log(p.id); });

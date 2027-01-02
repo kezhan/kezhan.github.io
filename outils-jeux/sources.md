@@ -4262,6 +4262,21 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 - **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
 - **Billets et durées** (Londres, Rome, Dakar, New York, Pékin, Tokyo) : ordres de grandeur de connaissance générale, à confirmer ; le jeu dit « prix approximatifs ». Tunnel sous la Manche : 38 km sous la mer. Japon : plus de 14 000 îles (recompte officiel de 2023).
 
+## The thread on the globe (`jeu-zoom/fil.js`, ticket GR48, 2 January 2027)
+**No new page was read.** The facts come from sections already in this file; what is new is calculated.
+
+| What the game says | Where it comes from |
+|---|---|
+| The map: countries, rivers, cities | `jeu-zoom/cartes.js`, already in the repository: [Natural Earth](https://www.naturalearthdata.com), **public domain**, no permission needed; credited on the page. The small flat map is drawn from the same outlines |
+| Distances, directions | calculated between the two points of `joueurs/lieux-vrais.js`, on a ball of radius 6,371 km, as the crow flies; the direction is the one in which one leaves. Shown rounded: to 10 km below 1,000, to 100 km above. Checked by `jeu-zoom/verifier.js` with a second formula |
+| « A plane gets there in about… » | the distance divided by 900 km/h (the airliner, in this file: en.wikipedia.org/wiki/Cruise_(aeronautics)). Take-off, landing and detours are not counted: a real journey is longer. The game says « about » |
+| « All the way round the Earth: 40,000 km » | 2 × π × 6,371 = 40,030 km, rounded |
+| A flat map bends the shortest way | geometry; offered only when the bend can be seen (`plie` in `fil.js`) |
+| The sentences of Rome, London, Berlin, Beijing, Shanghai, Wenzhou, Seville, Oslo, Tokyo | the « Curiopolis » section of each city, below. Most were read **in search extracts only**: to be read again in full, as those sections say |
+
+- The point of a city is the centre of its map in Curiopolis (`jeu-ville/villes/liste.js`), not the official centre of the city.
+- The pictures of the cities (`jeu-zoom/villes/`) are the drawings of Curiopolis, copied by `jeu-zoom/outils/villes.mjs`.
+
 ## Music, dance and sport on the map (jeu-zoom, joueurs/lieux-vrais.js, 31 December 2026)
 
 Read in search extracts, no page opened in full. Each line of `joueurs/lieux-vrais.js` carries its own source.
