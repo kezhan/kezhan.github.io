@@ -133,7 +133,7 @@
     cartes: [['Pourquoi frissonne-t-on ?', 'Tes muscles bougent tout seuls pour fabriquer de la chaleur. C’est un message : il est temps de sortir et de se sécher.'], ['Peut-on pousser un ami dans l’eau ?', 'Jamais. Les Sauveteurs en Mer le disent : on ne jette personne à l’eau. Le froid surprendrait son corps d’un coup.']],
     methode: 'Un grand pas fait peur ? Coupe-le en petites marches.', maison: 'Avec un adulte : au robinet, passez une main sous l’eau fraîche. Compare avec l’autre main, dans l’air.', jeux: [['jeu-corps', 'Comment ton corps marche'], ['jeu-experiences', 'Le chaud et le froid, en vrai']] });
 
-  L.push({ id: 'etoile', lieu: 1, niv: 4, doigts: [0, 4], titre: 'L’étoile sur le dos', ico: ico('flotte', 1.200),
+  L.push({ id: 'etoile', lieu: 1, niv: 4, doigts: [0, 4], titre: 'L’étoile sur le dos', ico: function () { return D.objet('flotte', 0, -5, 1.020); },
     init: function () { return { b: 0, j: 0, v: 0, r: 0, k: 0, o: {} }; },
     scene: function (e) {
       var s = r(-700, -560, 1760, 1500, 0, 'url(#bBassin)') + D.rides([[20, 40, 1.300], [280, 30, 1.300], [16, 250, 1.300], [300, 262, 1.300], [-80, 120, 2], [420, 200, 2], [-140, 260, 2], [460, 60, 2]]), q = e.o.souffle, z = q ? 0.500 + 0.500 * Math.sin(Math.PI * e.k) : 0, X = q ? 88 : 180;
