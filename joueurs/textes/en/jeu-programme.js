@@ -1359,7 +1359,7 @@ var PROGRAMME = {
   "Les formes": "Shapes",
   "Ronds, carrés, triangles": "Circles, squares, triangles",
   "Lourd ou léger": "Heavy or light",
-  "Le collier à continuer": "The necklace to finish",
+  "Le collier": "The necklace",
   "À relire dans le texte officiel : poursuivre un motif répétitif.": "To check against the official text: continue a repeating pattern.",
   "Avec un grand, enfile de grosses pâtes peintes : une rouge, une bleue, une rouge… Dites la suite tout haut.": "With a grown-up, thread big painted pasta tubes: a red one, a blue one, a red one… Say the pattern out loud.",
   "Le trou dans la suite": "The gap in the pattern",

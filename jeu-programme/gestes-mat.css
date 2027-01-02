@@ -50,6 +50,14 @@
 .petits .corbeille { width: min(100%, calc(440 * var(--u))); gap: calc(6 * var(--u)); } .petits .part { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); } .petits .part.trop { opacity: .55; } .petits .t-panier button, .petits .parti, .petits .rond { width: min(20vw, calc(84 * var(--u))); min-width: 62px; height: min(20vw, calc(84 * var(--u))); min-height: 62px; padding: calc(4 * var(--u)); } .petits .rond { display: block; border-radius: 50%; border: calc(4 * var(--u)) dashed #b98a4a; } .petits .invite { display: block; width: calc(72 * var(--u)); height: calc(72 * var(--u)); } .petits .invite svg { display: block; width: 100%; height: 100%; } .petits .convives { border-radius: calc(20 * var(--u)); background: #e9f6dd; border-color: #8fbf6a; box-shadow: none; } .petits .t-panier .reserve { max-width: calc(440 * var(--u)); } .petits .t-panier .vue svg { max-height: calc(22 * var(--v, 1vh)); }
 .petits .convives { align-items: flex-end; } .petits .venus + .reserve .parti { display: none; } .petits .venus + .reserve { min-height: 62px; }
 @media (min-aspect-ratio: 5/4) and (min-height: 521px) { .petits .t-panier .convives, .petits .t-panier .vue[hidden] + .reponse .reserve { width: min(96vw, calc(780 * var(--u))); max-width: none; } }
+/* un téléphone tenu debout : ni grand vide, ni petit dessin. À la fin, place à l'explication */
+@media (max-width: 699px) and (max-aspect-ratio: 4/5) {
+  .petits .puzzle.dresse svg { width: auto; max-width: 100%; height: 60vh; } .petits .finie .puzzle.dresse svg { height: 50vh; }
+  .petits .t-touche .vue svg { max-height: 62vh; } .petits .finie.t-touche .vue svg { max-height: 50vh; }
+  .petits .vue[hidden] + .reponse .choix.n2 { flex-direction: column; align-items: center; } .petits .vue[hidden] + .reponse .choix.n2 .img { width: min(66vw, 28vh); } .petits .finie .vue[hidden] + .reponse .choix.n2 .img { width: min(60vw, 21vh); } .petits .vue[hidden] + .reponse .choix.n3 .img { width: min(44vw, 25vh); } .petits .finie .vue[hidden] + .reponse .choix.n3 .img { width: min(44vw, 21vh); }
+  .petits .aranger { height: min(38vw, 20vh); } .petits .aranger span { width: min(38vw, 20vh); height: min(38vw, 20vh); } .petits .paniers button { min-height: 28vh; } .petits .paniers i svg { height: 10vh; } .petits .paniers em { width: min(13vw, 7vh); height: min(13vw, 7vh); }
+  .petits .tape { width: min(70vw, 36vh); height: min(70vw, 36vh); } .petits .pads.n2 { flex-direction: column; align-items: center; } .petits .pads.n2 .pad { width: min(58vw, 21vh); height: min(58vw, 21vh); }
+}
 /* la question est finie : il reste la réponse, l'explication et « Continuer », sans défiler */
 .petits .finie .reserve, .petits .finie .aranger, .petits .finie .encore, .petits .finie .gomme { display: none; }
 @media (min-aspect-ratio: 5/4) and (min-height: 521px) { .petits .finie.t-choix .vue svg { max-height: calc(27 * var(--v, 1vh)); } }
