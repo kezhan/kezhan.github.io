@@ -29,6 +29,7 @@ Langues.textes('en', 'table-ville', {
   "C’est Lina.": "It is Lina.",
   "Chaque part de Lina, coupée en deux, donne deux parts comme celles de Tom. Lina en a donc {c}, et Tom {b}.": "Each of Lina’s slices, cut in two, gives two slices like Tom’s. So Lina has {c}, and Tom {b}.",
   // the bill of the table
+  "Sur la table : {x}": "On the table: {x}",
   "L’addition": "The bill",
   "Tes amis ont pris la même chose que toi : {m} assiettes en tout. Aujourd’hui, c’est toi qui invites. Lis l’addition, et paie le tout.": "Your friends had the same as you: {m} plates in all. Today it is your treat. Read the bill and pay for everything.",
   "{m} fois {a}, cela fait {b}.": "{m} times {a} makes {b}.",
@@ -36,7 +37,9 @@ Langues.textes('en', 'table-ville', {
   "environ {n} curios": "about {n} curios",
   "Pour aller vite, on arrondit : 4 fois {a}, c’est à peu près {c}. Avec la pizza, à peu près {t}. Compter juste vient après : on sait déjà si le résultat est possible.": "To be quick, round: 4 times {a} is about {c}. With the pizza, about {t}. Counting exactly comes next: you already know whether the result is possible.",
   "Vous partagez l’addition en quatre parts égales. Compte le total, puis ta part, et pose-la.": "You share the bill in four equal parts. Work out the total, then your share, and put it down.",
-  "Le total : {a}. Ta part : {b}. Le raccourci : chacun paie son plat, plus un quart de la pizza.": "The total: {a}. Your share: {b}. The shortcut: everyone pays for their own dish, plus a quarter of the pizza.",
+  "Le total : {a}.": "The total: {a}.",
+  "Ta part : {b}.": "Your share: {b}.",
+  "Le raccourci : chacun paie son plat, plus un quart de la pizza.": "The shortcut: everyone pays for their own dish, plus a quarter of the pizza.",
   // inside the ambulance
   "Dans l’ambulance": "In the ambulance",
   "L’intérieur de l’ambulance": "Inside the ambulance",
@@ -57,6 +60,8 @@ Langues.textes('en', 'table-ville', {
   "On arrive à l’hôpital. Les portes s’ouvrent.": "Here is the hospital. The doors open.",
   // the plaster one draws on
   "Dessiner sur mon plâtre": "Draw on my cast",
+  "Marcher doucement": "Walk slowly",
+  "Avec un plâtre, on marche doucement.": "With a cast, you walk slowly.",
   "Mon plâtre": "My cast",
   "Mon plâtre et mes dessins": "My cast and my drawings",
   "Mon plâtre : on dessine dessus avec le doigt": "My cast: draw on it with your finger",

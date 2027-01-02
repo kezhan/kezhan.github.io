@@ -3412,7 +3412,6 @@ Langues.textes('en', 'jeu-ville', {
   "Une balle": "A small ball",
   "Une corde à sauter": "A skipping rope",
   "Un ballon": "A ball",
-  "Sur la table : {n}": "On the table: {n}",
   "Tu as pris : {x}. Autre chose ?": "You took: {x}. Anything else?",
   "Que veux-tu acheter ? Tu as {x} dans ton porte-monnaie.": "What would you like to buy? You have {x} in your purse.",
   "C’est tout": "That’s all",
