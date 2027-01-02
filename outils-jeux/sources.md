@@ -5163,3 +5163,6 @@ No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m i
 
 ## Open city: other ways to spend (GR64)
 Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.
+
+## Open city: a stand owned by several, one stand or three (K50, the youngest part)
+Nothing here comes from a source. What the big stand gives back, what each of the three stands gains or loses by the weather, and the weather of each week are invented for the game; the cards say so, and that it is not advice.
