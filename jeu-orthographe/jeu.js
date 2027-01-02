@@ -14,6 +14,7 @@
    * Avec un joueur, son niveau (joueurs.js) choisit la série : les premières missions sous 4 (petits.js), les grandes dès 8,8 ou quand la série difficile est finie (grands.js).
    * Une série porte le nom de son âge de départ : 3, 4, 7, 9. Sans joueur, il n'y a que 4 et 7, comme avant. */
   var JR = window.Joueurs, SERIES = [3, 4, 7, 9];
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function petit() { return etat.age === 3 || etat.age === 4; }                 // on ne lit pas encore : tout est dit

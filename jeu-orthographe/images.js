@@ -2,7 +2,7 @@
 // et Pépin l'écureuil. Chargé par index.html (window.Images) et par verifier.js (module.exports).
 (function (racine) {
   'use strict';
-  var E = '#23304a';
+  var E = '#1d2b4f';
   // deux traits superposés : un contour à l'encre, puis la couleur (pour les queues, les anses, les bras)
   function tube(d, couleur, l) { return '<path d="' + d + '" stroke="' + E + '" stroke-width="' + (l + 7) + '"/><path d="' + d + '" stroke="' + couleur + '" stroke-width="' + l + '"/>'; }
   function oeil(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3.2) + '" fill="' + E + '" stroke="none"/>'; }
@@ -55,7 +55,7 @@
       '<g stroke="none" fill="#ff6b5e"><circle cx="44" cy="60" r="3.2"/><circle cx="60" cy="60" r="3.2"/><circle cx="76" cy="60" r="3.2"/></g><path d="M8 105H112" stroke-width="5"/>',
     lit: '<rect x="8" y="28" width="11" height="80" rx="3" fill="#b9774a"/><rect x="101" y="58" width="11" height="50" rx="3" fill="#b9774a"/><rect x="19" y="66" width="82" height="26" rx="4" fill="#fffaf0"/>' +
       '<rect x="21" y="50" width="28" height="18" rx="8" fill="#fffaf0"/><path d="M46 62H97Q101 62 101 68V92H42V66Q42 62 46 62Z" fill="#4aa8ff"/><path d="M52 72h42M52 82h42" stroke="#bfe3ff" stroke-width="3.5"/>' +
-      '<g class="a-vapeur" fill="' + E + '" stroke="none" font-family="Baloo 2,sans-serif" font-weight="800"><text x="56" y="44" font-size="15">z</text><text x="70" y="32" font-size="20">z</text></g>',
+      '<g class="a-vapeur" fill="' + E + '" stroke="none" style="font-family:var(--f-titre)" font-weight="700"><text x="56" y="44" font-size="15">z</text><text x="70" y="32" font-size="20">z</text></g>',
     elephant: '<path d="M98 56Q110 68 104 86"/><rect x="46" y="78" width="17" height="30" rx="5" fill="#9aa7bd"/><rect x="77" y="78" width="17" height="30" rx="5" fill="#9aa7bd"/><ellipse cx="68" cy="62" rx="36" ry="28" fill="#aab6c9"/>' +
       tube('M22 60Q8 78 14 96Q17 105 26 100', '#aab6c9', 9) + '<circle cx="36" cy="48" r="23" fill="#aab6c9"/><path d="M22 62Q20 56 24 52" stroke="#aab6c9" stroke-width="9"/>' +
       '<path d="M42 30Q68 26 64 56Q60 74 44 64Z" fill="#8d99ae"/>' + oeil(29, 45) + '<path d="M30 64Q32 75 23 77" stroke-width="8"/><path d="M30 64Q32 75 23 77" stroke="#fffaf0" stroke-width="4"/>',
