@@ -4705,6 +4705,21 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 - Anglais : *English Appendix 2: Vocabulary, grammar and punctuation*, **en extraits seulement**, par des copies : https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-02.pdf et https://www.lancashire.gov.uk/media/964225/progression-of-statutory-terminology-in-english.pdf. Year 1 : word, sentence, full stop, question mark, exclamation mark, capital letter, singular, plural. Year 2 : noun phrase, statement, question, exclamation, command, suffixes, apostrophe, comma. Year 3 : preposition, conjunction, word family, prefix, clause, inverted commas. Year 4 : determiner, pronoun, adverbial, plural et possessive -s. Year 5 : modal verb, relative clause, parenthesis, bracket. Year 6 : subject, object, passive, synonym, antonym, colon, semi-colon, subjunctive.
 - Notre choix : Years 5 et 6 sont réunis à l’étape 5. Toutes les phrases sont inventées.
 
+## Les six étapes de la chasse aux mots (jeu-orthographe, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucun texte officiel n'a pu être ouvert d'ici : les sites des deux ministères sont fermés. L'ordre des années vient d'extraits de recherche et des lignes du dépôt ; rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre du CP au CM2 est celui de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-francais.js`, encore marqué « à relire dans le texte officiel ».
+- **Anglais** : « English Appendix 1: Spelling » du programme d'Angleterre ([texte visé](https://assets.publishing.service.gov.uk/media/5a7de93840f0b62305b7f8ee/PRIMARY_national_curriculum_-_English_220714.pdf), non ouvert), par extraits de copies d'écoles : [Hartlepool](https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-01.pdf), [Sitwell, Years 1 et 2](https://files.schudio.com/sitwell-infant-school/files/documents/spelling-appendix-y1-and-y2.pdf), [Grange Park, Years 3 et 4](https://www.grangepark.enfield.sch.uk/_site/data/files/curriculum/english/nc-english-appendix-1-spelling-year-3-and-4.pdf), [St Mary's Fields, listes de mots](https://www.st-marysfields.leicester.sch.uk/content/uploads/sites/28/2024/06/national-curriculum-spelling-lists.pdf).
+
+| Point | État |
+|---|---|
+| Year 1 : ff ll ss zz ck après une voyelle courte ; Year 2 : ge et dge, g doux, -le ; Years 3-4 : -ous, la liste de mots ; Years 5-6 : -able et -ible (le mot entier qui reste), homophones, lettres muettes (doubt, island, lamb, solemn, thistle, knight), la liste de mots | confirmé par extraits |
+| Year 1 : tch | confirmé en partie |
+| Year 2 : k, g, w muets, -el -al -il, y en ies ; Years 3-4 : -cian ; Years 5-6 : ei après c | année donnée de mémoire, aucun extrait ne l'a montrée : **à relire** |
+| -ful, -less, -ness, -ment, contractions, -fer, ough, ch, -gue et -que, sc | année donnée de mémoire : **à relire** |
+| Les règles elles-mêmes (doubler, enlever le e, in- devant l, m, p, r) et le sens des racines grecques et latines | usage courant, pas recherché mot à mot |
+
+- Les phrases, devinettes et dessins sont de nous.
+
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.

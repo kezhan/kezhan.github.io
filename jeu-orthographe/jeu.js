@@ -5,7 +5,7 @@
   var Mots = window.Mots, Images = window.Images;
   var CALME = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function $(id) { return document.getElementById(id); }
-  function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte !== undefined) e.textContent = texte; return e; }
+  function el(tag, classe, texte) { var e = document.createElement(tag); if (PAGE_EN) e.lang = LG; if (classe) e.className = classe; if (texte !== undefined) e.textContent = texte; return e; }
   function melange(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
   function lettres(mot) { return Array.from(mot); }
   function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -135,11 +135,11 @@
     ['accueil', 'carte', 'jeu'].forEach(function (id) { $(id).hidden = id !== ecran; });
     $('bravo').hidden = true;
     $('maison').hidden = ecran === 'accueil';
-    $('maison').setAttribute('aria-label', ecran === 'jeu' ? 'Revenir aux missions' : 'Revenir à l’accueil');
+    $('maison').setAttribute('aria-label', ecran === 'jeu' ? (PAGE_EN ? 'Back to the missions' : 'Revenir aux missions') : PAGE_EN ? 'Back to the start' : 'Revenir à l’accueil');
     $('progres').hidden = ecran !== 'jeu';
     $('redire').hidden = ecran !== 'jeu' && !(ecran === 'carte' && ecoute()) || !window.speechSynthesis;
   }
-  function majSon() { $('son').setAttribute('aria-pressed', String(!mem.son)); $('son').setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
+  function majSon() { $('son').setAttribute('aria-pressed', String(!mem.son)); $('son').setAttribute('aria-label', mem.son ? (PAGE_EN ? 'Turn the sound off' : 'Couper le son') : PAGE_EN ? 'Turn the sound on' : 'Remettre le son'); }
 
   function accueil() {
     if (etat.libre) { var l = etat.libre; etat.libre = null; l.quitter(); }
@@ -367,7 +367,7 @@
         rate(q.aide + (fixe.some(Boolean) ? ' Les lettres vertes sont à leur place.' : ''));
       }
       for (var i = 0; i < n; i++) (function (i) {
-        var c = el('button', 'case'); c.type = 'button'; c.disabled = true; c.setAttribute('aria-label', 'Case ' + (i + 1));
+        var c = el('button', 'case'); c.type = 'button'; c.disabled = true; c.setAttribute('aria-label', T('Case ', 'Box ') + (i + 1));
         c.addEventListener('click', function () { if (etat.fini || guide || etat.occupe) return; son.retire(); enlever(i); });
         cases.appendChild(c);
       })(i);
@@ -594,7 +594,7 @@
       $('cours').hidden = false; $('cours').lang = ANG ? 'fr' : 'en'; $('cours').textContent = ANG ? 'L’orthographe du français' : 'English spelling';
       $('cours').addEventListener('click', function () { mem.cours = ANG ? 'fr' : ''; noter(); location.reload(); });
     }
-    ['carteSur', 'carteTitre', 'marches', 'missions', 'etiquette', 'zone', 'consigne', 'suivant', 'progres', 'bravoTitre', 'bravoTexte', 'bravoMots', 'versCarte', 'continuer', 'fait4', 'fait7'].forEach(function (id) { $(id).lang = LG; });      // déjà dans la langue du cours : joueurs/langues.js n'y touche pas
+    ['image', 'carteSur', 'carteTitre', 'marches', 'missions', 'etiquette', 'zone', 'consigne', 'suivant', 'progres', 'bravoTitre', 'bravoTexte', 'bravoMots', 'versCarte', 'continuer', 'fait4', 'fait7', 'entrainer', 'maison'].forEach(function (id) { $(id).lang = LG; }); if (PAGE_EN) $('maison').lang = $('son').lang = 'en';      // déjà dans la langue du cours : joueurs/langues.js n'y touche pas
     $('maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'jeu' && !etat.libre) carte(etat.marche); else accueil(); });
     $('son').addEventListener('click', function () { mem.son = !mem.son; noter(); majSon(); if (!mem.son) taire(); else son.clic(); });
     $('redire').addEventListener('click', function () { if (dernierDit) dire(dernierDit, true); });
