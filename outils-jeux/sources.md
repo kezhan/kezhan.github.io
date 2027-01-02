@@ -5243,3 +5243,9 @@ The official pages on education.gouv.fr and eduscol refuse automatic reading: fo
 | 0800 1111: Childline, United Kingdom | [NSPCC](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
 
 Still to do before the page gets a door in the game: a reading by a child-protection or school professional.
+
+## Open city: a stand owned by several, one stand or three (K50, the youngest part)
+Nothing here comes from a source. What the big stand gives back, what each of the three stands gains or loses by the weather, and the weather of each week are invented for the game; the cards say so, and that it is not advice.
+
+## Open city: knife and fork at the restaurant (GR76, point 1)
+No fact comes from a source here. The gestures (hold with the fork, saw with the knife, pass the knife handle first, lay it with the blade inwards) are the ones the author asked for in the ticket; the dishes are invented.

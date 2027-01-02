@@ -4,7 +4,7 @@
  *   without buying: what the journal of discoveries says one did for nothing, with the numbers, and « not at all » as an answer.
  * choix(o) → { autrement(), reparer(), musique(), instrument(), sans(), proposer(shop kind), get ouvert } ; o: { $, M, carte, bouton, fermer, garder, Son, niveau, age, garde, kit: the drawing card of sous-cartes.js,
  *   ou(shop kind): null or { ici, guider() }, jeu(folder): null or { titre, montrer() }, metiers: how many job days exist }. Nothing on the drawings is written in words ; nothing leaves the device. */
-import { dit } from './monnaie.js?v=1'; import { dessins } from './sous-cartes.js?v=5';
+import { dit } from './monnaie.js?v=1'; import { dessins } from './sous-cartes.js?v=6';
 import { SAC, MUSIQUE, SANS, MOTS_SANS, choixDe, panne, aLaLongue, sacDuJour, reglerSac, phrase, autantQue, sansArgent } from './envies.js?v=2';
 const { min, max, floor, hypot, sin, PI } = Math, { trait, rd, bt, mot, nb, piece, argentDessin, gens, entre, dans, HABITS, ENCRE, W } = dessins, T2 = PI * 2;
 // a year: a little calendar page
