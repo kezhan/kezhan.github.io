@@ -34,6 +34,7 @@ body[data-ecran="ecrire"] { position: fixed; inset: 0; overscroll-behavior: none
 #craie { flex: 1; min-width: 0; margin: 0; font: 700 clamp(17px, 2.3vw, 25px)/1.15 var(--f-titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 0 1px rgba(255, 255, 255, .5); letter-spacing: .3px; }
 #craie small { font-weight: 500; opacity: .85; font-size: .8em; margin-left: .5em; }
+@media (max-width: 1150px) { #craie { line-height: 1.1; } #craie small { display: block; margin-left: 0; } }      /* avec la pastille du joueur, titre et consigne ne tiennent pas côte à côte */
 #perles { display: flex; gap: 6px; flex: none; }
 #perles i { width: 16px; height: 16px; border-radius: 50%; border: 2px dashed rgba(246, 243, 230, .6); }
 #perles i.ok { border: 0; background: var(--or); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .15); animation: pop .4s; }
@@ -74,6 +75,11 @@ h1 { margin: 0; display: flex; align-items: flex-end; justify-content: center; g
 
 /* ----- les pages d'écriture ----- */
 #pages { max-width: 1240px; margin: 0 auto; text-align: center; }
+/* une étape par année d'école (K52) */
+.hautPages { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 18px; } .hautPages h2 { margin: 0 auto 0 0; font: 800 clamp(22px, 3vw, 30px)/1.15 var(--f-titre); text-align: left; }
+#marches { display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.cahier .marche { flex: none; width: 48px; height: 48px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: #fff; color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 22px/1 var(--f-titre); }
+.cahier .marche.faite { background: #cdeebb; } .cahier .marche.ici { background: #ffc93c; box-shadow: 0 4px 0 var(--encre), 0 0 0 3px #fff, 0 0 0 5px var(--encre); } .cahier .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
 #fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin-bottom: 22px; }
 .cahier .fiche { position: relative; padding: 8px 10px 10px; border: 2px solid var(--encre); border-radius: var(--r1); background-color: #fff; box-shadow: 0 5px 12px rgba(60, 30, 5, .28); text-align: center; line-height: 1.2;
   background-image: linear-gradient(90deg, transparent 19px, var(--filet) 19px 21px, transparent 21px); transition: transform .15s; animation: pose .5s backwards; }
@@ -87,7 +93,6 @@ h1 { margin: 0; display: flex; align-items: flex-end; justify-content: center; g
   font-weight: 800; transform: rotate(12deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
 .cahier .fiche.atoi { box-shadow: 0 0 0 4px var(--or), 0 6px 18px rgba(60, 30, 5, .4); }
 .fiche em { position: absolute; top: -10px; right: 4px; padding: 3px 12px; border-radius: 14px; background: var(--or); color: #4a3205; font: 800 16px/1.3 var(--f-titre); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
-.cahier #autreSerie { min-height: 48px; margin: 0 10px 12px; padding: 4px 18px; border-radius: 24px; background: rgba(255, 253, 245, .7); color: var(--encre); font: 700 max(17px, var(--t1))/1.2 var(--f-titre); }
 .mystere { display: grid; place-items: center; height: 90px; font-size: 44px; color: #b9b3cf; }
 .mini .m { fill: none; stroke: #c9cfea; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
 .mini .e { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -236,14 +241,15 @@ body.enigme #montre, body.enigme #efface { visibility: hidden; } body.enigme #co
   #outils { width: auto; flex-direction: row; } .cahier .outil { flex: 1; min-height: 62px; font-size: 15px; } .cahier .outil.va { min-height: 62px; flex: 1.4; } .outil span { display: block; }
   .ages { flex-direction: column; align-items: center; } .cahier .age { width: 100%; flex: none; flex-direction: row; gap: 10px; text-align: left; flex-wrap: wrap; } .age svg { width: 64px; display: block; } .age span { flex-basis: 100%; }
   #retour span { display: none; }
-  .cahier #redire { padding: 0 2px; } #redire.long b { font-size: 15px; } #redire.long.tres b { font-size: 11px; }
+  .cahier #redire { padding: 0 2px; } #redire.long b { font-size: 15px; } #redire.long.tres b { font-size: 11px; letter-spacing: -.5px; }
   body[data-ecran="ecrire"] #retour { display: none; }   /* la maison suffit pour revenir : la consigne a besoin de la place */
   #fiches { grid-template-columns: repeat(2, 1fr); gap: 12px; } .fiche b { font-size: 18px; } .fiche span { font-size: 15px; }
   .cahier .tuile { min-width: 74px; font-size: 25px; padding: 6px 14px; } #question { padding: 10px 10px 90px; }
   .copie { padding-left: 52px; } .cahier .touche { width: 44px; height: 44px; font-size: 21px; } #clavier { gap: 6px; } #prenom .carton { padding: 14px 10px 18px; }
   h1 { font-size: min(9vh, 52px); } .ages { gap: 20px; }
-  #tableau { gap: 6px; } #craie { white-space: normal; font-size: 15px; line-height: 1.12; }   /* jusqu'à trois lignes : la consigne se lit en entier */
-  #craie small { margin-left: .35em; font-size: 12.5px; } #perles { gap: 3px; } #perles i { width: 12px; height: 12px; }
+  #tableau { gap: 6px; } #craie { white-space: normal; font-size: 15px; line-height: 1.12; }   /* un titre long et sa consigne, chacun sur ses lignes : la consigne se lit en entier */
+  #craie small { margin-left: .35em; font-size: 12.5px; } #perles { gap: 3px; width: 42px; flex-wrap: wrap; } #perles i { width: 12px; height: 12px; }
+  body[data-ecran="ecrire"] { --haut: 70px; } #craie span, #craie small { display: block; } #craie small { margin-left: 0; }
   #conseil { white-space: normal; width: 94%; text-align: center; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {

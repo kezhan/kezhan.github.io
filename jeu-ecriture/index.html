@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil" data-main="d">
 
@@ -76,6 +76,11 @@
   </section>
 
   <section id="sommaire" hidden>
+    <div class="hautSommaire">
+      <h2 id="nomMarche"></h2>
+      <button type="button" id="cours" class="gros clair" hidden>Écrire en anglais</button>
+      <div id="marches" role="group" aria-label="Les six étapes"></div>
+    </div>
     <div id="etapes"></div>
     <div class="basSommaire">
       <button type="button" id="versCarnet" class="gros">
@@ -83,7 +88,6 @@
       </button>
       <a class="gros clair versBelle" href="belle.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-5-9 3-9h4l3 9zM12 21v-8"/></svg> Belle écriture</a>
       <button type="button" id="changePrenom" class="gros clair">Mon prénom</button>
-      <button type="button" id="autreSerie" class="discret" hidden></button>
     </div>
   </section>
 
@@ -130,6 +134,7 @@
       <p id="range" hidden>Tes plus belles lettres sont rangées dans ton carnet.</p>
       <div class="boutons">
         <button type="button" id="etapeSuivante" class="gros">Continuer</button>
+        <button type="button" id="plusHaut" class="gros etoile" hidden>Étape suivante</button>
         <button type="button" id="finCarnet" class="gros clair">Mon carnet</button>
       </div>
     </div>
@@ -159,7 +164,8 @@
 <script src="../ecriture/regard.js"></script>
 <script src="modeles.js"></script>
 <script src="petits.js"></script>
-<script src="grands.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="grands.js?v=2"></script>
+<script src="annees.js"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>

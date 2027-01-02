@@ -71,10 +71,9 @@ require(path.join(__dirname, 'petits.js')); require(path.join(__dirname, 'grands
 var P = M.ETAPES['3'], G = M.ETAPES['9'], ids = {};
 function sansAccent(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 ['3', '4', '7', '9'].forEach(function (a) {
-  var n = M.NIVEAUX[a]; dit(n.length === M.ETAPES[a].length && n.every(function (x, i) { return !i || x >= n[i - 1]; }), 'série ' + a + ' : un niveau par page, qui ne redescend jamais');
+  var n = M.NIVEAUX[a]; if (n) dit(n.length === M.ETAPES[a].length && n.every(function (x, i) { return !i || x >= n[i - 1]; }), 'série ' + a + ' : un niveau par page, qui ne redescend jamais');
   ids = {}; M.ETAPES[a].forEach(function (e) { dit(!ids[e.id], 'série ' + a + ' : page en double ' + e.id); ids[e.id] = 1; });
 });
-dit(M.NIVEAUX['7'][M.NIVEAUX['7'].length - 1] <= 7.8 && M.NIVEAUX['9'][0] >= 8.8, 'les grandes pages viennent après toutes les autres');
 P.forEach(function (e) { dit(e.fiches.length === 2 && e.phases.join() === 'pointille', e.id + ' : deux gestes, sur les pointillés'); e.fiches.forEach(function (f) {
   dit(f.traits.length === 1 && f.traits[0].pts.length > 40, f.txt + ' : un seul grand geste'); dit(!!f.dit && f.l === 460, f.txt + ' : tout est dit'); var b = M.boite([f.traits[0].pts]); dit(b.x0 >= 20 && b.x1 <= 440 && b.y0 >= -320 && b.y1 <= 0, f.txt + ' : le geste tient dans sa page');
 }); });
@@ -117,6 +116,78 @@ var pages9 = 0; G.forEach(function (e) {
 });
 dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
 
+// ---------- six marches, une par année d'école (annees.js, english.js) ----------
+var AVANT = {}; G.forEach(function (e) { AVANT[e.id] = 1; });
+require(path.join(__dirname, 'annees.js')); require(path.join(__dirname, 'english.js'));
+var DICO = {}; (process.argv[2] || '').split(',').forEach(function (f, i) { if (f) { DICO[i ? 'en' : 'fr'] = {}; require(path.resolve(f)).forEach(function (m) { DICO[i ? 'en' : 'fr'][m] = 1; }); } });      // facultatif : deux listes de mots (français,anglais)
+function fiches(liste, f) { liste.forEach(function (e) { e.fiches.forEach(function (x) { f(e, x); }); }); }
+var TOUTES = M.ETAPES['9'].filter(function (e) { return !AVANT[e.id]; }), EN = M.ETAPES.e, OK = { pointille: 1, cote: 1, memoire: 1, dictee: 1, question: 1, copie: 1 };
+[[M.MARCHES, M.NOMS, M.DES, ['3', '4', '7', '9']], [M.EN.MARCHES, M.EN.NOMS, M.EN.DES, ['3', '4', 'e']]].forEach(function (C, lg) {
+  var vu = {}; dit(C[0].length === 6 && C[1].length === 6, 'six marches, six noms');
+  C[0].forEach(function (l, m) { dit(l.length >= 6 || m > 3, 'marche ' + m + ' : au moins six pages'); dit(l.length >= 5, 'marche ' + m + ' : cinq pages'); l.forEach(function (e) { var k = e.s + ':' + e.id; dit(!vu[k], k + ' : une seule marche'); vu[k] = 1; dit(M.ETAPES[e.s].indexOf(e) >= 0 && e.phases.every(function (p) { return OK[p]; }), k + ' : sa série et ses phases'); }); });
+  C[3].forEach(function (s) { M.ETAPES[s].forEach(function (e) { dit(vu[s + ':' + e.id], 'la page ' + s + ':' + e.id + ' est dans une marche'); }); });
+  C[2].forEach(function (d, m) { dit(d.length === C[0][m].length && d.every(function (x, i) { return !i || x >= d[i - 1]; }), 'marche ' + m + ' : un âge par page, qui ne redescend jamais'); });
+});
+// toutes les fiches ajoutées : elles s'écrivent, tiennent sur une ligne, et chaque piège est faux, expliqué, et ne ressemble pas à la bonne réponse
+[TOUTES, EN].forEach(function (liste, lg) {
+  var ids = {}; liste.forEach(function (e) { dit(!ids[e.id] && /^[a-z][a-z0-9]{1,11}$/.test(e.id), e.id + ' : un nom à lui'); ids[e.id] = 1; dit(e.prenom || e.fiches.length >= 3 && e.fiches.length <= 8, e.id + ' : de trois à huit fiches'); dit(e.titre.length < 32 && e.sous.length < 42, e.id + ' : titre court'); if (e.vue && e.vue.length > 1 && !/^caps|^maj/.test(e.id)) dit(!e.fiches.some(function (f) { return f.txt === e.vue && (f.q || e.phases[0] === 'dictee'); }), e.id + ' : la vignette ne donne pas une réponse'); });
+  fiches(liste, function (e, f) {
+    var q = f.q, t = f.txt; t.split('').forEach(function (c) { dit(c === ' ' || c === '.' || M.CUR[c] || M.MAJ[c] || M.MAJ_ACC[c] || M.SIGNES[c], t + ' : le signe « ' + c + ' » sait s’écrire'); });
+    dit(f.l < 1500, t + ' : trop long pour une ligne (' + Math.round(f.l) + ')'); f.traits.forEach(function (x) { dit(x.pts.every(function (p) { return isFinite(p.x) && isFinite(p.y); }), t + ' : tracé abîmé'); });
+    if (e.phases[0] === 'copie' || e.phases[0] === 'dictee' && / /.test(t)) dit(/^[A-ZÀ-Ý].*[.?!]$/.test(t), t + ' : une majuscule et un point');
+    dit(!!q || e.phases[0] !== 'question', t + ' : sa question'); if (!q) return;
+    [q.texte, q.dit, q.aide, q.oui].concat(Object.keys(q.pieges).map(function (k) { return q.pieges[k]; })).forEach(function (x) { dit(typeof x === 'string' && x.length > 8 && !/undefined/.test(x), t + ' : texte manquant'); if (lg) dit(!/[«»]| [?!:;]|[éèà]/.test(x), t + ' : ponctuation anglaise : ' + x); });
+    dit(q.oui.length < 105 && q.texte.length < 85 && q.aide.length < 90, t + ' : textes courts (' + q.oui.length + ', ' + q.texte.length + ', ' + q.aide.length + ')');
+    dit(Object.keys(q.pieges).length > 0, t + ' : au moins un piège'); dit((' ' + q.texte.toLowerCase() + ' ').search(new RegExp('[^a-zà-ÿœ’]' + t.toLowerCase() + '[^a-zà-ÿœ’]')) < 0 || /^(souris|sheep)$/.test(t), t + ' : la question ne montre pas la réponse');
+    Object.keys(q.pieges).forEach(function (p) { dit(p !== t && q.pieges[p].length < 80, t + ' : le piège « ' + p + ' » est faux et expliqué'); var a = M.mot(p).traits, b = f.traits; dit(!a.every(function (x, i) { return b[i] && b[i].pts.length === x.pts.length && x.pts.every(function (p, j) { return Math.hypot(p.x - b[i].pts[j].x, p.y - b[i].pts[j].y) < 25; }); }) || a.length !== b.length, t + ' : le piège « ' + p + ' » s’écrit autrement'); });
+  });
+  var D = DICO[lg ? 'en' : 'fr']; if (D) fiches(liste, function (e, f) { if (/^(joins|name)$/.test(e.id) || f.txt.length < 2) return; f.txt.toLowerCase().split(/[ .,?!]+/).forEach(function (m) { if (m && !/’/.test(m)) dit(D[m] || /^(a|i|ben|sam)$/.test(m), e.id + ' : mot inconnu de la liste, « ' + m + ' »'); }); });
+});
+// chaque lettre et chaque majuscule est apprise une fois dans le cours anglais ; les familles de lettres sont celles du geste (sources.md)
+(function () {
+  function lettres(ids) { return ids.map(function (id) { return M.page('e:' + id).fiches.map(function (f) { return f.txt; }).join(''); }).join('').split('').sort().join(''); }
+  dit(lettres(['down', 'curly', 'curves', 'humps', 'zigzag']) === 'abcdefghijklmnopqrstuvwxyz', 'anglais : les 26 lettres, une fois chacune'); dit(lettres(['caps1', 'caps2', 'caps3', 'caps4']) === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'anglais : les 26 majuscules, une fois chacune');
+})();
+// les règles françaises, recalculées
+function presentEr(v, i) { var r = v.slice(0, -2), t = VERBES.present[i]; if (/y$/.test(r) && /^(e|es|ent)$/.test(t)) r = r.slice(0, -1) + 'i'; if (/^o/.test(t)) r = /g$/.test(r) ? r + 'e' : r.replace(/c$/, 'ç'); return r + t; }
+var NOMBRE = { tu: 1, ils: 5, vous: 4, nous: 3, 'Léa et Tom': 5, 'mon frère': 2, 'les chiens du voisin': 5, 'la lune, derrière les nuages,': 2, 'les fleurs de mon jardin': 5, 'la dame aux chapeaux rouges': 2, 'les canards de la mare': 5, 'chacun de mes amis': 2 };
+var PARTICIPES = { tomber: 'tombé', venir: 'venu', arriver: 'arrivé', 'naître': 'né', rester: 'resté', descendre: 'descendu', manger: 'mangé', finir: 'fini', voir: 'vu', prendre: 'pris', 'écrire': 'écrit', chanter: 'chanté' }, FIN = { 'la neige est': 'e', 'mes cousins sont': 's', 'les filles sont': 'es', 'ma sœur est': 'e', 'ils sont': 's', 'la dame est': 'e' };
+var PASSE = { 'finir il': 'finit', 'prendre il': 'prit', 'venir il': 'vint', 'être ils': 'furent' }, FEMININ = { lent: 'lente', doux: 'douce' };
+var PAREILS = [['et', 'est'], ['on', 'ont'], ['son', 'sont'], ['ces', 'ses', 'c’est', 's’est'], ['mais', 'mes'], ['peu', 'peut', 'peux'], ['leur', 'leurs'], ['la', 'l’a'], ['tout', 'tous'], ['quelle', 'qu’elle', 'quel'], ['sans', 's’en', 'sent']];
+fiches(TOUTES, function (e, f) {
+  var q = f.q, t = f.txt, m, r; if (!q) return; m = /^(\S+?)(?:, au (?:présent|passé composé|passé simple))? → (.+) ……$/.exec(q.texte);
+  if (e.id === 'undes') { m = /^Une? (\S+), des /.exec(q.texte); r = m && pluriel(m[1]); }
+  else if (e.id === 'terminaisons' || e.id === 'sujet') r = presentEr(m[1], NOMBRE[m[2]]);
+  else if (e.id === 'participe') r = PARTICIPES[m[1]] + FIN[m[2]];
+  else if (e.id === 'avoir') r = PARTICIPES[m[1]];
+  else if (e.id === 'adverbes') r = /ent$/.test(m[1]) && m[1] !== 'lent' ? m[1].slice(0, -3) + 'emment' : /ant$/.test(m[1]) ? m[1].slice(0, -3) + 'amment' : (FEMININ[m[1]] || m[1]) + 'ment';
+  else if (e.id === 'recit') { var qui = /ils$/.test(m[2]) ? 'ils' : 'il'; r = PASSE[m[1] + ' ' + qui] || m[1].slice(0, -2) + (qui === 'ils' ? 'èrent' : 'a'); }
+  else if (e.id === 'jambe') r = /[bpm]/.test(t.charAt(2)) || /^(pompier|tempête)$/.test(t) ? t.replace(/n(?=[mbp])/g, 'm') : t;
+  else if (/^(petitsmots|ces|leur|quelle)$/.test(e.id)) { r = PAREILS.filter(function (g) { return g.indexOf(t) >= 0; })[0]; dit(r && Object.keys(q.pieges).every(function (p) { return r.indexOf(p) >= 0; }), t + ' : les pièges se prononcent comme lui'); dit(q.texte.split('……').length === 2 && q.dit.indexOf(q.texte.replace('……', t)) > 0, t + ' : la voix lit la phrase entière'); r = t; }
+  else r = t;
+  dit(r === t, q.texte + ' : ' + r + ', et non ' + t);
+  if (e.id === 'poisson') dit(/[aeiouéè]ss[aeiouéè]/.test(t) !== /[aeiouéè]s[aeiouéè]/.test(t) && /z/.test(q.aide) === !/ss/.test(t), t + ' : un s ou deux s');
+});
+// les règles anglaises, recalculées
+var IRR = { leaf: 'leaves', child: 'children', mouse: 'mice', sheep: 'sheep', potato: 'potatoes' }, COURT = { 'can not': 'can’t', 'did not': 'didn’t', 'it is': 'it’s', 'she will': 'she’ll', 'we are': 'we’re' };
+function suffixe(v, x) { if (/[^aeiou]e$/.test(v)) return v.slice(0, -1) + x; if (/[^aeiou]y$/.test(v) && x === 'ed') return v.slice(0, -1) + 'i' + x; return /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v) ? v + v.slice(-1) + x : v + x; }
+function plural(n) { return IRR[n] || (/(s|x|sh|ch)$/.test(n) ? n + 'es' : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's'); }
+var NON = { happy: 'un', like: 'dis', active: 'in', possible: 'im', legal: 'il', regular: 'ir' }, SAME = ['sea see', 'here hear', 'two too to', 'blew blue', 'son sun', 'night knight', 'brake break', 'great grate', 'piece peace', 'meet meat', 'whose who’s', 'plain plane', 'passed past', 'aloud allowed', 'steel steal', 'guest guessed', 'advice advise', 'practice practise', 'licence license'].map(function (x) { return x.split(' '); });
+fiches(EN, function (e, f) {
+  var q = f.q, t = f.txt, m, r = t; if (!q) return;
+  if ((m = /^One (\S+), two ……$/.exec(q.texte))) r = plural(m[1]);
+  else if ((m = /^(\S+) \+ -(ing|ed) → /.exec(q.texte))) r = suffixe(m[1], m[2]);
+  else if (e.id === 'short') r = COURT[q.texte.split(' → ')[0]];
+  else if (e.id === 'prefix') { m = /^not (\S+) → /.exec(q.texte); r = NON[m[1]] + m[1]; }
+  else if (e.id === 'own') { m = /of the (\S+) → the /.exec(q.texte); r = m[1] + (/s$/.test(m[1]) ? '’' : '’s'); }
+  else if (e.id === 'ance') { m = /^(\S+?)(a|e)nt: the → /.exec(q.texte); r = m[1] + m[2] + 'nce'; }
+  else if (e.id === 'ie') r = /cei/.test(t) || /[^c]ie/.test(t) ? t : 'i avant e, sauf après c';
+  else if (e.id === 'cious') { m = /(?:of|an) (\S+): it is/.exec(q.texte); r = /tion$/.test(m[1]) ? m[1].replace(/tion$/, 'tious') : m[1].replace(/ce$/, 'cious'); }
+  else if (/^same|^ce$/.test(e.id)) { m = SAME.filter(function (g) { return g.indexOf(t) >= 0; })[0]; dit(m && Object.keys(q.pieges).every(function (p) { return m.indexOf(p) >= 0; }), t + ' : les pièges se prononcent (presque) comme lui'); dit(q.texte.split('……').length === 2 && q.dit.indexOf(q.texte.replace('……', t)) > 0, t + ' : la voix lit la phrase entière'); }
+  dit(r === t, q.texte + ' : ' + r + ', et non ' + t);
+});
+dit(TOUTES.length === 15 && EN.length === 41, 'pages ajoutées : ' + TOUTES.length + ' en français, ' + EN.length + ' en anglais');
+
 // ---------- le cahier de belle écriture : chaque lettre a son modèle, chaque mot son image, chaque son son fichier ----------
 (function () {
   var fs = require('fs'), R = path.join(__dirname, '..'), lit = function (f) { return fs.readFileSync(path.join(R, f), 'utf8'); };
@@ -141,5 +212,5 @@ dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (c) { dit(sait(c, 'lie') && sait(c, 'script'), 'lettrine ' + c); });
 })();
 
-console.log(faits + ' contrôles sur les modèles des deux jeux, ' + (soucis ? soucis + ' écart(s).' : 'tout est en ordre.'));
+console.log(faits + ' contrôles sur les modèles des deux jeux et les pages du cahier, ' + (soucis ? soucis + ' écart(s).' : 'tout est en ordre.'));
 process.exit(soucis ? 1 : 0);

@@ -4669,6 +4669,37 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 - Peut-être au-delà du CM2, gardé parce que le jeu l’avait déjà : « Un morceau de morceau » (une fraction d’une fraction), et peut-être « Pour cent ». Ce sont les deux dernières activités de la marche 5.
 - Calculé : un litre vaut 1 000 millilitres, donc 250 mL font 250/1000 de litre. Inventé pour le jeu : les commandes de la pizzeria, les prix, les quantités de sauce.
 
+## `jeu-lecture`, six étapes (K52, 2 janvier 2027)
+**En français**, ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{gs,cp,ce1,ce2,cm1,cm2}-francais.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici).
+
+| Marche | Ce qu’on y fait |
+|---|---|
+| ★, maternelle | syllabes, rimes, premier son, premières lettres |
+| 1, CP | souder les lettres, sons de deux lettres, premières phrases |
+| 2, CE1 | c, g, s qui changent de son, ail eil euil ouille, lettres muettes, phrase en ordre |
+| 3, CE2 | liaisons, familles de mots, préfixes et suffixes, pronoms, mots qui relient, cause, mot inconnu, expressions |
+| 4, CM1 | écritures venues du grec, preuve, lire entre les lignes, sentiments, qui raconte, racines, titre |
+| 5, CM2 | comparaison, métaphore, personnification, mots presque jumeaux, reprises (en, y, dont), deux points de vue, ordre des évènements, vérifier, résumer |
+
+- Notre choix, à relire : la répartition exacte des machines entre CE2, CM1 et CM2.
+
+**En anglais**, c’est un autre cours, fait pour les sons et l’orthographe de l’anglais. Lus le 2 janvier 2027, **en extraits seulement** :
+- *Letters and Sounds: Principles and Practice of High Quality Phonics*, DfES 00281-2007, Crown copyright 2007 : https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf (ordre des lettres et des phases 1 à 5 ; la liste des sons de deux lettres de la phase 3 vient d’un résumé vu dans une recherche).
+- *English Appendix 1: Spelling* : https://assets.publishing.service.gov.uk/media/5a7ccc06ed915d63cc65ce61/English_Appendix_1_-_Spelling.pdf, et la page *National curriculum in England: English programmes of study* (gov.uk), années 1 à 6.
+- Notre choix : les six marches suivent à peu près Reception, Year 1, Year 2, Years 3-4, puis Years 5-6 sur deux marches. Les phrases et les petits textes sont inventés.
+
+## Les six étapes du cahier d’écriture (`jeu-ecriture/annees.js`, `english.js`), ticket K52
+- Français : les lignes de `jeu-programme/programmes/fr-{gs,cp,ce1,ce2,cm1,cm2}-francais.js`, elles-mêmes marquées « À relire dans le texte officiel » (les sites du ministère sont fermés d’ici).
+- Anglais, le geste et la dictée : *National curriculum in England: English programmes of study*, lu le 2 janvier 2027 (titres et listes de la page, sans les notes) : https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study/national-curriculum-in-england-english-programmes-of-study. Année 1 : lettres minuscules dans le bon sens, capitales, chiffres, « familles » de lettres formées de la même façon, phrases simples dictées. Année 2 : on commence les traits qui lient les lettres, l’apostrophe de possession au singulier, -ment -ness -ful -less -ly. Années 3 et 4 : lettres liées, apostrophe au pluriel (girls’, children’s). Années 5 et 6 : lettres muettes, homophones, mots savants.
+- Anglais, l’orthographe : *English Appendix 1: Spelling* (lu en extraits, adresse plus haut, sous la fabrique de lecture).
+- Écart connu : en Angleterre on lie les lettres à partir de l’année 2 ; ce cahier les lie dès l’étape 1, parce que le seul modèle dessiné est la cursive française.
+
+## Les six étapes de l’école des lettres (`jeu-lettres/annees.js`, `english.js`), ticket K52
+- Français : l’ordre suit `jeu-programme/programmes/fr-{gs,cp,ce1,ce2,cm1,cm2}-francais.js`, lignes marquées « À relire dans le texte officiel ».
+- Anglais : *National curriculum in England: English programmes of study* (listes lues) et *English Appendix 1: Spelling* (extraits), adresses plus haut. Année 1 : familles de lettres, sh ch th ng ck, ai ee oa oo ar or. Année 2 : ordre alphabétique, ai/ay et oi/oy, c ou k, -ge/-dge, kn- et wr-. Années 3 et 4 : doubler la consonne, un- dis- in- im- il-, familles de mots, ch dit « k » ou « sh ». Années 5 et 6 : lettres muettes, racines. Anagrammes, codes et énigmes sont un choix de ce jeu, pas une ligne du programme.
+- Origine des mots, lue sur Etymonline le 2 janvier 2027 (`https://www.etymonline.com/word/…`) : telephone, telescope, biology, geology, ecology, polygon, hexagon, carnivorous (*caro, carnis* la chair, *vorare* dévorer), echo, chorus, school (grec *skholê*), chef, machine, brochure (par le français), nocturnal, medical, twin (« deux »), health (même famille que *heal*) ; kn- et wr- : le k et le w se sont prononcés jusque vers 1450-1750. Écarté : « chemist », venu du grec par trop de détours.
+- Non relus dans une source : aquatic, paternal, urban, lunar, dental, pressure, et les adjectifs savants français (usage courant).
+
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.

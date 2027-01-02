@@ -3,10 +3,10 @@
 //   python3 -m http.server 8732                 (depuis la racine du dépôt : le jeu charge ../cartes/paquet.js)
 //   node jeu-ecriture/outils/jouer.js           (tout : une dizaine de minutes, les écrans sont joués en parallèle)
 //   node jeu-ecriture/outils/jouer.js parties   (un ou plusieurs modes, voir ci-dessous)
-//   options : --url http://127.0.0.1:8732/jeu-ecriture/   --out dossier des captures   --ecran 390x844   --age 7
+//   options : --url http://127.0.0.1:8732/jeu-ecriture/   --out dossier des captures   --ecran 390x844   --etapes 0,1 (les marches à jouer, de 0 à 5)   --langue en   --ecrit fr (site en anglais, cahier en français)   --vite (à mettre en dernier : pauses raccourcies)
 //
 // Les modes :
-//   parties  toutes les pages des deux âges jouées jusqu'au bon point, trait après trait, sur 5 écrans : 1180x820 et
+//   parties  toutes les pages des six marches jouées jusqu'au bon point, trait après trait, sur 5 écrans : 1180x820 et
 //            1024x768 à la souris, 820x1180, 844x390 et 390x844 au doigt (vrais événements tactiles, par CDP).
 //            À chaque fiche : le modèle tient dans la page, rien ne déborde, pas de texte coupé, cibles d'au moins 44 px,
 //            aucune erreur dans la console. Captures de chaque écran, rangées en planches (planche-*.png).
@@ -22,7 +22,7 @@ const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n)
 const URL0 = opt('url', 'http://127.0.0.1:8732/jeu-ecriture/'), OUT = opt('out', '/tmp/claude-0/s/990185323654/scratchpad/ecriture/captures');
 const MODES = A.filter((a, i) => !a.startsWith('--') && !(i && A[i - 1].startsWith('--')));
 const veut = m => !MODES.length || MODES.includes(m);
-const SEUL_ECRAN = opt('ecran', ''), SEUL_AGE = opt('age', '');
+const SEUL_ECRAN = opt('ecran', ''), ETAPES = opt('etapes', '0,1,2,3,4,5').split(',').map(Number), LANGUE = opt('langue', 'fr'), ECRIT = opt('ecrit', ''), VITE = A.includes('--vite');
 fs.mkdirSync(OUT, { recursive: true });
 const CLE = 'cahier-ecriture';
 const ECRANS = [[1180, 820, 'souris'], [1024, 768, 'souris'], [820, 1180, 'doigt'], [844, 390, 'doigt'], [390, 844, 'doigt']];
@@ -45,6 +45,8 @@ function tremble(P, amp, alea) {       // la main d'un enfant : jamais tout à f
 }
 async function ouvrir(b, w, h, mode, extra) {
   const ctx = await b.newContext(Object.assign({ viewport: { width: w, height: h }, hasTouch: mode === 'doigt', isMobile: false, deviceScaleFactor: 1, locale: 'fr-FR' }, extra || {}));
+  if (LANGUE !== 'fr') await ctx.addInitScript(([l, e]) => { try { localStorage.setItem('joueurs-langue', JSON.stringify({ l })); if (e === 'fr' && !localStorage.getItem('cahier-ecriture')) localStorage.setItem('cahier-ecriture', '{"livre":"fr"}'); } catch (x) { } }, [LANGUE, ECRIT]);
+  if (VITE) await ctx.addInitScript(() => { const s = window.setTimeout; window.setTimeout = function (f, d) { return s.apply(window, [f, d > 1000 ? d / 8 : d].concat([].slice.call(arguments, 2))); }; });      // les pauses de lecture, raccourcies
   const p = await ctx.newPage(); p.erreurs = [];
   p.on('pageerror', e => p.erreurs.push('exception : ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_|Failed to load resource/.test(m.text())) p.erreurs.push(m.text()); });
@@ -93,12 +95,12 @@ async function miseEnPage(p, ou) {
 }
 
 // ---------- une partie entière : toutes les pages d'un âge ----------
-async function partie(p, age, nom, captures) {
+async function vers(p, m) { await tape(p, '.age[data-age="' + (m ? 7 : 4) + '"]'); await attendre(p, () => document.body.dataset.ecran === 'sommaire'); await tape(p, '.marche[data-m="' + m + '"]'); return attendre(p, k => window.CahierEcriture.etat().marche === k && !!document.querySelector('.marche.ici[data-m="' + k + '"]'), m, 3000); }
+async function partie(p, age, nom, captures) {      // age : la marche, de 0 à 5
   const alea = hasard(age * 1000 + p.viewportSize().width), t0 = Date.now();
   let nFiches = 0, nTraits = 0, repris = 0, bloques = 0;
-  const nbEtapes = await p.evaluate(a => window.Modeles.ETAPES[a].length, age);
-  await tape(p, '.age[data-age="' + age + '"]');
-  note(await attendre(p, () => document.body.dataset.ecran === 'sommaire'), nom + ' : le sommaire des ' + age + ' ans s’ouvre');
+  const nbEtapes = await p.evaluate(a => (window.CahierEcriture.etat().anglais ? window.Modeles.EN : window.Modeles).MARCHES[a].length, age);
+  note(await vers(p, age), nom + ' : la marche ' + age + ' s’ouvre');
   await p.waitForTimeout(700); await miseEnPage(p, nom + ' sommaire'); if (captures) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-00-sommaire.png') });
   for (let ie = 0; ie < nbEtapes; ie++) {
     const e0 = await etat(p);
@@ -110,7 +112,7 @@ async function partie(p, age, nom, captures) {
       await tape(p, '#prenomOk'); await attendre(p, () => document.body.dataset.ecran === 'ecrire');
     }
     let st = await etat(p); const idEtape = st.etape;
-    if (!note(st.ecran === 'ecrire', nom + ' ' + age + ' ans page ' + (ie + 1) + ' : la page s’ouvre')) { await p.goto(URL0); await tape(p, '.age[data-age="' + age + '"]'); continue; }
+    if (!note(st.ecran === 'ecrire', nom + ' ' + 'étape ' + age + ' page ' + (ie + 1) + ' : la page s’ouvre')) { await p.goto(URL0); await vers(p, age); continue; }
     let vues = {};
     // on écrit tant qu'on est sur cette page
     for (let garde0 = 0; garde0 < 4000; garde0++) {
@@ -118,50 +120,52 @@ async function partie(p, age, nom, captures) {
       if (st.ecran !== 'ecrire' || st.etape !== idEtape) break;
       if (st.fini) { await attendre(p, k => { const s = window.CahierEcriture.etat(); return s.ecran !== 'ecrire' || !s.fini; }, null, 5000); continue; }
       const cle = st.fiche + '/' + st.phase;
-      if (!vues[cle]) { vues[cle] = 1; nFiches++; await miseEnPage(p, nom + ' ' + age + ' ans ' + idEtape + ' ' + cle); }
+      if (!vues[cle]) { vues[cle] = 1; nFiches++; await miseEnPage(p, nom + ' ' + 'étape ' + age + ' ' + idEtape + ' ' + cle); }
       const E = await attendu(p); if (!E) continue;
       let ok = false;
       for (let tent = 0; tent < 4 && !ok; tent++) {
-        const pts = E.length < 2 ? [E[0], { x: E[0].x + 1, y: E[0].y + 1 }] : tent < 2 ? tremble(echant(E, 9), tent ? 1.5 : (age === '4' ? 4 : 3), alea) : echant(E, 6);
+        const pts = E.length < 2 ? [E[0], { x: E[0].x + 1, y: E[0].y + 1 }] : tent < 2 ? tremble(echant(E, 9), tent ? 1.5 : (age ? 3 : 4), alea) : echant(E, 6);
         await trace(p, pts);
         const ap = await etat(p); ok = ap.fini || ap.ti !== st.ti || ap.pos !== st.pos || ap.faits !== st.faits || ap.fiche !== st.fiche || ap.phase !== st.phase || ap.ecran !== 'ecrire';
         if (!ok) repris++;
       }
       nTraits++;
-      if (!ok) { bloques++; note(false, nom + ' ' + age + ' ans ' + idEtape + ' ' + cle + ' trait ' + (st.ti + 1) + ' : refusé quatre fois de suite (« ' + (await etat(p)).conseil + ' »)'); await tape(p, '#passe'); await p.waitForTimeout(200); continue; }
+      if (!ok) { bloques++; note(false, nom + ' ' + 'étape ' + age + ' ' + idEtape + ' ' + cle + ' trait ' + (st.ti + 1) + ' : refusé quatre fois de suite (« ' + (await etat(p)).conseil + ' »)'); await tape(p, '#passe'); await p.waitForTimeout(200); continue; }
       if (captures && vues[cle] === 1 && (st.rang === 0 || captures === 'tout')) { vues[cle] = 2; await p.waitForTimeout(120); await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-' + String(ie + 1).padStart(2, '0') + '-' + st.fiche.replace(/[^\wÀ-ÿ]+/g, '_') + '-' + st.phase + '.png') }); }
     }
     st = await etat(p);
-    if (!note(st.ecran === 'fin', nom + ' ' + age + ' ans page ' + (ie + 1) + ' (' + idEtape + ') : le bon point arrive')) { if (st.ecran !== 'sommaire') { await p.goto(URL0); await tape(p, '.age[data-age="' + age + '"]'); } continue; }
-    await p.waitForTimeout(captures ? 2600 : 150);
-    const fin = await p.evaluate(() => ({ minis: document.querySelectorAll('#lignes .mini').length, titre: document.getElementById('finTitre').textContent, cadeau: !document.getElementById('cadeau').hidden, href: document.getElementById('cadeau').getAttribute('href') || '', range: !document.getElementById('range').hidden, suite: document.getElementById('etapeSuivante').textContent }));
-    note(fin.minis > 0 && fin.titre.length > 2 && (fin.cadeau ? /album|cartes/.test(fin.href) : fin.range), nom + ' ' + age + ' ans ' + idEtape + ' : la copie montre ' + fin.minis + ' écriture(s), ' + (fin.cadeau ? 'un paquet de cartes (' + fin.href + ')' : 'le carnet'));
-    await miseEnPage(p, nom + ' ' + age + ' ans fin ' + idEtape);
+    if (!note(st.ecran === 'fin', nom + ' ' + 'étape ' + age + ' page ' + (ie + 1) + ' (' + idEtape + ') : le bon point arrive')) { if (st.ecran !== 'sommaire') { await p.goto(URL0); await vers(p, age); } continue; }
+    await p.waitForTimeout(VITE ? 700 : captures ? 2600 : 150);
+    const fin = await p.evaluate(() => ({ minis: document.querySelectorAll('#lignes .mini').length, titre: document.getElementById('finTitre').textContent, cadeau: !document.getElementById('cadeau').hidden, href: document.getElementById('cadeau').getAttribute('href') || '', range: !document.getElementById('range').hidden, suite: document.getElementById('etapeSuivante').textContent, haut: !document.getElementById('plusHaut').hidden }));
+    const reste = await p.evaluate(k => (window.CahierEcriture.etat().anglais ? window.Modeles.EN : window.Modeles).MARCHES[k].filter(e => !e.prenom && e.s !== '3' && !window.CahierEcriture.garde().fait[e.s][e.id]).length, age);      // le prénom se tape avec un grand : il n'est pas attendu
+    note(fin.haut === (!reste && age < 5), nom + ' étape ' + age + ' ' + idEtape + ' : « Étape suivante » ' + (fin.haut ? 'proposée' : 'attendra'));
+    note(fin.minis > 0 && fin.titre.length > 2 && (fin.cadeau ? /album|cartes/.test(fin.href) : fin.range), nom + ' ' + 'étape ' + age + ' ' + idEtape + ' : la copie montre ' + fin.minis + ' écriture(s), ' + (fin.cadeau ? 'un paquet de cartes (' + fin.href + ')' : 'le carnet'));
+    await miseEnPage(p, nom + ' ' + 'étape ' + age + ' fin ' + idEtape);
     if (captures && (ie % 4 === 0 || ie === nbEtapes - 1)) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-' + String(ie + 1).padStart(2, '0') + '-fin.png') });
     await tape(p, '#etapeSuivante'); await p.waitForTimeout(250);
   }
   // tout est fait ? le sommaire coche tout, le carnet garde tout, la sauvegarde est saine
   await attendre(p, () => document.body.dataset.ecran === 'sommaire', null, 3000);
   const fait = await p.evaluate(() => [document.querySelectorAll('.etape.faite').length, document.querySelectorAll('.etape').length]);
-  note(fait[0] === fait[1], nom + ' ' + age + ' ans : ' + fait[0] + ' pages cochées sur ' + fait[1]);
+  note(fait[0] === fait[1], nom + ' ' + 'étape ' + age + ' : ' + fait[0] + ' pages cochées sur ' + fait[1]);
   await p.waitForTimeout(500); if (captures) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-98-sommaire-fini.png'), fullPage: true });
   await tape(p, '#versCarnet'); await p.waitForTimeout(captures ? 2600 : 900); await miseEnPage(p, nom + ' carnet');
   const nc = await p.evaluate(() => document.querySelectorAll('#feuillets figure').length), g = await garde(p);
-  note(nc > 0 && g !== 'illisible' && Object.keys(g.carnet[age]).length === nc, nom + ' ' + age + ' ans : le carnet garde ' + nc + ' écritures, la sauvegarde est lisible');
+  note(nc > 0 && g !== 'illisible' && Object.values(g.carnet).reduce((n, c) => n + Object.keys(c).length, 0) >= nc, nom + ' ' + 'étape ' + age + ' : le carnet garde ' + nc + ' écritures, la sauvegarde est lisible');
   if (captures) await p.screenshot({ path: path.join(OUT, nom + '-' + age + '-99-carnet.png'), fullPage: true });
   await tape(p, '#maison'); await p.waitForTimeout(150); await tape(p, '#maison'); await attendre(p, () => document.body.dataset.ecran === 'accueil');
-  note(p.erreurs.length === 0, nom + ' ' + age + ' ans : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.slice(0, 3).join(' | ') : ''));
+  note(p.erreurs.length === 0, nom + ' ' + 'étape ' + age + ' : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.slice(0, 3).join(' | ') : ''));
   p.erreurs.length = 0;
-  dit('  ' + nom + ' ' + age + ' ans : ' + nFiches + ' fiches, ' + nTraits + ' traits écrits, ' + repris + ' reprise(s) après refus, ' + bloques + ' blocage(s), ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  dit('  ' + nom + ' ' + 'étape ' + age + ' : ' + nFiches + ' fiches, ' + nTraits + ' traits écrits, ' + repris + ' reprise(s) après refus, ' + bloques + ' blocage(s), ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
 
 async function parties(b) {
-  dit('— parties : toutes les pages, aux deux âges, sur ' + (SEUL_ECRAN ? SEUL_ECRAN : '5 écrans'));
+  dit('— parties : toutes les pages, marches ' + ETAPES.join(', ') + ' (' + LANGUE + (ECRIT ? ', cahier en ' + ECRIT : '') + '), sur ' + (SEUL_ECRAN ? SEUL_ECRAN : '5 écrans'));
   await Promise.all(ECRANS.filter(e => !SEUL_ECRAN || SEUL_ECRAN === e[0] + 'x' + e[1]).map(async ([w, h, mode]) => {
     const nom = w + 'x' + h, p = await ouvrir(b, w, h, mode);
     await p.goto(URL0); await p.waitForFunction(() => window.CahierEcriture); await p.waitForTimeout(2600);
     await miseEnPage(p, nom + ' accueil'); await p.screenshot({ path: path.join(OUT, nom + '-0-accueil.png') });
-    for (const age of ['4', '7']) if (!SEUL_AGE || SEUL_AGE === age) await partie(p, age, nom, true);
+    for (const m of ETAPES) await partie(p, m, nom, true);
     await p.ctx.close();
   }));
 }

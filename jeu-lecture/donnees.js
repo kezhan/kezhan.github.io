@@ -408,7 +408,7 @@
   [4, 7].forEach(function (a) { var l = ETAPES[a]; l.forEach(function (e, i) { e.memo = i; }); ETAPES[a] = ORDRE[a].map(function (i) { return l[i]; }); });
 
   var api = { IMAGES: IMAGES, SONS: SONS, ETAPES: ETAPES, SYLLABES: SYLLABES, MOTS2: MOTS2, MOTS3: MOTS3, ATTAQUES: ATTAQUES, PHRASES: PHRASES, S: { z: S_Z, ss: S_SS, s: S_S },
-    COMME: COMME, CONNUES: CONNUES, MUETTES: MUETTES, mot: mot, leMot: leMot, syll: syll, sonDe: sonDe, parle: parle, affiche: affiche, prononce: prononce, bruitDuS: bruitDuS, pourquoiS: pourquoiS, melange: melange };
+    COMME: COMME, CONNUES: CONNUES, MUETTES: MUETTES, mot: mot, leMot: leMot, syll: syll, sonDe: sonDe, parle: parle, affiche: affiche, prononce: prononce, bruitDuS: bruitDuS, pourquoiS: pourquoiS, melange: melange, trous: trous, SCENES: SCENES };
   racine.Lecture = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

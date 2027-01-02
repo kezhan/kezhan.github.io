@@ -25,14 +25,15 @@
   function saine(lu) {
     lu = objet(lu);
     var e = { son: lu.son !== false, main: lu.main === 'g' ? 'g' : 'd', prenom: propre(typeof lu.prenom === 'string' ? lu.prenom : ''), fait: {}, cours: {}, ecrit: {}, carnet: {} };
-    ['3', '4', '7', '9'].forEach(function (a) {      // 3 et 9 : les toutes premières pages et les grandes pages, gardées à part
+    if (lu.livre === 'fr') e.livre = 'fr';      // page en anglais, mais l'enfant a choisi d'écrire en français
+    ['3', '4', '7', '9', 'e'].forEach(function (a) {      // 3 et 9 : les toutes premières pages et les grandes pages, gardées à part ; e : le cours anglais, gardé aussi quand il n'est pas chargé
       var f = objet(objet(lu.fait)[a]), c = objet(objet(lu.cours)[a]), ec = objet(objet(lu.ecrit)[a]), ca = objet(objet(lu.carnet)[a]), ids = {}, n;
       e.fait[a] = {}; e.cours[a] = {}; e.ecrit[a] = {}; e.carnet[a] = {};
-      M.ETAPES[a].forEach(function (et) {
-        ids[et.id] = 1;
-        if ((n = entier(f[et.id], 9999))) e.fait[a][et.id] = n;
-        if ((n = entier(c[et.id], 99))) e.cours[a][et.id] = n;
-        if ((n = entier(ec[et.id], 99))) e.ecrit[a][et.id] = n;
+      (M.ETAPES[a] ? M.ETAPES[a].map(function (et) { return et.id; }) : Object.keys(f).concat(Object.keys(c), Object.keys(ec), Object.keys(ca).map(function (k) { return k.split('/')[0]; })).filter(function (id) { return /^[a-z][a-z0-9]{1,11}$/.test(id); }).slice(0, 2000)).forEach(function (id) {
+        ids[id] = 1;
+        if ((n = entier(f[id], 9999))) e.fait[a][id] = n;
+        if ((n = entier(c[id], 99))) e.cours[a][id] = n;
+        if ((n = entier(ec[id], 99))) e.ecrit[a][id] = n;
       });
       Object.keys(ca).slice(0, 400).forEach(function (k) { var o = k.length < 60 && ids[k.split('/')[0]] && belle(ca[k]); if (o) e.carnet[a][k] = o; });
     });
@@ -48,25 +49,33 @@
   })();
 
   // ---------- le niveau du joueur ----------
-  // Sans joueur, rien ne change : deux séries. Avec un joueur, son niveau (Joueurs.difficulte(), qui se lit comme un âge) ouvre aussi les toutes
-  // premières pages (petits.js) et les grandes pages (grands.js), et dit par quelle page commencer.
-  var JR = window.Joueurs;
+  // Six marches, une par année d'école (annees.js, et english.js quand on apprend à écrire l'anglais). Avec un joueur, son niveau (Joueurs.difficulte(), qui se lit
+  // comme un âge) dit par quelle marche commencer ; sans joueur, les deux portes ouvrent la maternelle et le CP. Toutes les marches restent ouvertes.
+  var JR = window.Joueurs, SITE = JR && JR.langue && JR.langue() || 'fr', ANG = !!M.EN && etat.livre !== 'fr', COURS = ANG ? M.EN : M, MARCHES = COURS.MARCHES, marche = 0, voulue = -1;
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function petit() { return age === '3' || age === '4'; }
   function parle() { var j = joueur(); return petit() || !!j && +j.age < 6; }      // un petit qui a un haut niveau ne sait pas forcément lire : tout lui est dit
-  function commence(a) { return Object.keys(etat.fait[a]).length + Object.keys(etat.cours[a]).length > 0; }
-  function fini7() { return M.ETAPES['7'].every(function (e) { return e.prenom || etat.fait['7'][e.id]; }); }
-  function grandes() { return !!joueur() && (cran() >= 8.8 || fini7() || commence('9') && cran() >= 8.2); }
-  function porte(a) { return a === '4' && joueur() && cran() < 4 ? '3' : a === '7' && grandes() ? '9' : a; }
-  function autreSerie() {                // le bouton discret : la série d'avant, ou celle d'après quand elle est ouverte
-    if (!joueur()) return null;
-    return age === '9' ? ['7', 'Les pages d’avant'] : age === '3' ? ['4', 'Les pages d’après'] : age === '7' ? (grandes() || commence('9') ? ['9', 'Les grandes pages'] : null) : cran() < 5 || commence('3') ? ['3', 'Les pages d’avant'] : null;
+  function faite(e) { return !!etat.fait[e.s][e.id]; }
+  function finie(m) { return MARCHES[m].every(function (e) { return e.prenom || e.s === '3' || faite(e); }); }      // le prénom se tape avec un grand ; les toutes premières pages sont pour les plus petits
+  function marche0(porte) {
+    var c = cran(), m; if (porte === 4 && (!c && !finie(0) || c > 0 && (c < 5 || c < 6 && !finie(0)))) return 0;
+    m = c >= 10.5 ? 5 : c >= 9 ? 4 : c >= 8 ? 3 : c >= 7 ? 2 : 1; while (m < 5 && finie(m)) m++; return m;
   }
-  function avanceDe(a) {                 // combien de pages de cette série sont ouvertes d'avance : le moteur garde un seul compte par porte, on lui donne donc les deux séries à la suite
-    if (!joueur() || !JR.avance) return 0;
-    var bas = petit() ? '3' : '7', haut = petit() ? '4' : '9', n = JR.avance(M.NIVEAUX[bas].concat(M.NIVEAUX[haut])), l = M.NIVEAUX[bas].length;
-    return a === bas ? Math.min(n, l - 1) : Math.max(0, n - l);
+  function debutDeMarche() {             // la première page proposée : les pages devenues faciles pour ce joueur restent là, au-dessus
+    if (!joueur()) return marche ? 0 : 6;
+    return marche < 2 && JR.avance ? JR.avance(COURS.DES[marche]) : 0;
+  }
+  // Une phrase que le cahier compose lui-même, dans la langue de la page que l'on écrit. Ce qui est déjà en anglais est noté ici :
+  // l'élément reçoit lang="en" (joueurs/langues.js n'y touche pas) et une voix anglaise le dit.
+  var anglais = {};
+  function enAnglais(t) { anglais[t] = 1; return t; }
+  function selon(fr, en) { return age === 'e' ? enAnglais(en) : fr; }
+  function lg(t) { return anglais[t] ? ' lang="en"' : ''; }
+  function met(el, t) { if (anglais[t]) el.setAttribute('lang', 'en'); else el.removeAttribute('lang'); el.textContent = nb(t); }
+  if (ANG) {
+    M.EN.NOMS.forEach(function (t) { if (t) enAnglais(t); });
+    M.ETAPES.e.forEach(function (e) { enAnglais(e.titre); enAnglais(e.sous); e.fiches.forEach(function (f) { var q = f.q; enAnglais(f.txt); if (q) { [q.texte, q.dit, q.aide, q.oui].forEach(enAnglais); Object.keys(q.pieges).forEach(function (k) { enAnglais(q.pieges[k]); }); } }); });
   }
 
   // ---------- sons doux ----------
@@ -100,23 +109,26 @@
   // La voix : française, ou rien. voix = la voix française trouvée ; muet = l'appareil a des voix, mais aucune française
   // (on ne fait pas lire du français par une voix anglaise). Tant que la liste est vide (elle arrive parfois plus tard, ou
   // jamais), on essaie quand même en demandant du français, et on regarde si la parole démarre vraiment.
-  var voix = null, muet = false, nParole = 0;
+  // Un texte anglais veut une voix anglaise ; une consigne que le site traduit (joueurs/langues.js) veut une voix de cette langue-là.
+  var voix = {}, nVoix = 0, nParole = 0;
   function chercheVoix() {
-    voix = null; muet = false;
-    try {
-      var l = speechSynthesis.getVoices() || [], i;
-      for (i = 0; i < l.length; i++) if (/^fr/i.test(l[i].lang || '') && (!voix || (/^fr[-_]FR/i.test(l[i].lang) && !/^fr[-_]FR/i.test(voix.lang)))) voix = l[i];
-      muet = l.length > 0 && !voix;
-    } catch (e) { voix = null; }
+    voix = {}; nVoix = 0;
+    try { var l = speechSynthesis.getVoices() || []; nVoix = l.length; ['fr', 'en', SITE].forEach(function (c) { voix[c] = choix(l, c); }); } catch (e) { voix = {}; }
   }
+  function choix(l, c) {                 // la voix de cette langue, du pays attendu si elle y est
+    var mieux = { fr: /^fr[-_]FR/i, en: /^en[-_]GB/i }[c] || /^$/, v = l.filter(function (x) { return (x.lang || '').slice(0, 2).toLowerCase() === c; });
+    return v.filter(function (x) { return mieux.test(x.lang); })[0] || v[0] || null;
+  }
+  function muet(c) { return nVoix > 0 && !voix[c]; }
   if (window.speechSynthesis) { chercheVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercheVoix); } catch (e) { } }
   // dit le texte ; « sinon » est appelé si rien ne peut être dit (son coupé, pas de voix, parole qui ne démarre pas)
   function dis(txt, sinon) {
     var moi = ++nParole, parti = false;
     function secours() { if (sinon && moi === nParole && !parti) { parti = true; sinon(); } }
-    if (!etat.son || !txt || !window.speechSynthesis || !window.SpeechSynthesisUtterance || muet) return secours();
+    var an = !!anglais[txt], ecrit = document.body.dataset.ecran === 'ecrire' && !petit();
+    if (!etat.son || !txt || !window.speechSynthesis || !window.SpeechSynthesisUtterance || muet(an ? 'en' : ecrit ? 'fr' : SITE)) return secours();
     try {
-      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.88;
+      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = an ? 'en-GB' : 'fr-FR'; if (voix[an ? 'en' : 'fr']) u.voice = voix[an ? 'en' : 'fr']; u.rate = 0.88;
       u.onstart = function () { parti = true; }; u.onerror = secours;
       speechSynthesis.speak(u); if (sinon) setTimeout(secours, 1500);
     } catch (e) { secours(); }
@@ -176,14 +188,14 @@
     var e = document.body.dataset.ecran; audio(); SON.clic();
     if (e === 'sommaire') accueil(); else sommaire();
   });
-  function consigne(t, sous) { $('consigne').innerHTML = '<b>' + t + '</b>' + (sous ? '<small>' + sous + '</small>' : ''); }
+  function consigne(t, sous) { $('consigne').innerHTML = '<b' + lg(t) + '>' + t + '</b>' + (sous ? '<small' + lg(sous) + '>' + sous + '</small>' : ''); }
   function majMain() {
     document.body.dataset.main = etat.main;
     [].forEach.call(document.querySelectorAll('.mainB'), function (b) { b.setAttribute('aria-pressed', b.dataset.main === etat.main ? 'true' : 'false'); });
   }
   [].forEach.call(document.querySelectorAll('.mainB'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); etat.main = b.dataset.main; garde(); majMain(); }); });
   function accueil() { ecran('accueil'); consigne('Mon cahier d’écriture'); $('etiqPrenom').textContent = etat.prenom || ''; majMain(); }
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); age = porte(b.dataset.age); sommaire(); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { audio(); SON.clic(); var p = +b.dataset.age; marche = voulue >= 0 && (voulue ? 7 : 4) === p && !finie(voulue) ? voulue : marche0(p); sommaire(); }); });      // la marche choisie tout à l'heure, sinon celle du joueur
 
   // ---------- le prénom ----------
   function propre(txt) {                 // ne garde que ce qu'on sait écrire
@@ -196,7 +208,7 @@
   function prenomCur() { return etat.prenom.split('-').map(function (p) { var a = p[0].toUpperCase(); return ((M.MAJ[a] || M.MAJ_ACC[a]) ? a : p[0].toLowerCase()) + p.slice(1).toLowerCase(); }).join('-'); }
   function fichesPrenom() {
     if (!etat.prenom) return [];
-    return petit() ? [M.fiche('caps', prenomCap(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')] : [M.fiche('cur', prenomCur(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')];
+    return petit() ? [M.fiche('caps', prenomCap(), etat.prenom, 'Ton prénom : ' + etat.prenom + '.')] : [M.fiche('cur', prenomCur(), etat.prenom, selon('Ton prénom : ' + etat.prenom + '.', 'Your name: ' + etat.prenom + '.'))];
   }
   var apresPrenom = null;
   function ecranPrenom(suite) {
@@ -206,7 +218,7 @@
   function majPrenom() {
     var p = propre($('prenomChamp').value), v = $('prenomVu'); $('prenomOk').disabled = !p;
     if (!p) { v.innerHTML = ''; return; }
-    var sauve = etat.prenom; etat.prenom = p; var f = (age || '7') === '4' ? M.fiche('caps', prenomCap()) : M.fiche('cur', prenomCur()); etat.prenom = sauve;
+    var sauve = etat.prenom; etat.prenom = p; var f = petit() ? M.fiche('caps', prenomCap()) : M.fiche('cur', prenomCur()); etat.prenom = sauve;
     var h0 = Math.min(-330, f.haut - 24), s = seyesMini(-30, f.l + 30, h0, 230);
     f.traits.forEach(function (t) { s += t.pts.length < 2 ? '<circle class="mp" cx="' + t.pts[0].x + '" cy="' + t.pts[0].y + '" r="8"/>' : '<path class="m" stroke-width="12" d="M' + ligne(t.pts) + '"/>'; });
     v.setAttribute('viewBox', '-30 ' + h0 + ' ' + (f.l + 60) + ' ' + (230 - h0)); v.innerHTML = s;
@@ -222,36 +234,46 @@
 
   // ---------- le sommaire : les étapes ----------
   function fichesDe(e) { return e.prenom ? fichesPrenom() : e.fiches; }
+  function nomMarche(m) { return m ? 'Étape ' + m : 'Première marche'; }
   function sommaire() {
-    document.body.dataset.age = petit() ? '4' : '7';
+    age = marche ? ANG ? 'e' : '7' : '4'; document.body.dataset.age = petit() ? '4' : '7';
     ecran('sommaire'); consigne('Choisis ta page', '');      // (« … d’écriture » était coupé sur un téléphone)
-    var s = '', suivante = -1;
-    var debut = avanceDe(age), libres = M.ETAPES[age].map(function (e, i) { return i; }).filter(function (i) { return !etat.fait[age][M.ETAPES[age][i].id]; });
+    var s = '', pages = MARCHES[marche], debut = debutDeMarche(), libres = pages.map(function (e, i) { return i; }).filter(function (i) { return !faite(pages[i]); }), suivante = -1, n = 0;
     if (libres.length) suivante = libres.filter(function (i) { return i >= debut; })[0]; if (suivante === undefined) suivante = libres[0];      // les pages d'avant restent là, pour qui veut
-    M.ETAPES[age].forEach(function (e, i) {
-      var fs = fichesDe(e), f = e.vue ? M.fiche('cur', e.vue) : fs[0] || M.fiche(petit() ? 'caps' : 'cur', petit() ? 'MOI' : 'moi'), fait = etat.fait[age][e.id], enCours = etat.cours[age][e.id] || 0;
+    met($('nomMarche'), COURS.NOMS[marche] || M.NOMS[marche]);
+    $('marches').innerHTML = MARCHES.map(function (x, m) {
+      var f = finie(m); return '<button type="button" class="marche' + (f ? ' faite' : '') + (m === marche ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + (m === marche) + '" aria-label="' + nomMarche(m) + (f ? ', réussie' : '') + '">' + (m || '★') + '</button>';
+    }).join('');
+    pages.forEach(function (e, i) {
+      var fs = fichesDe(e), f = e.vue ? M.fiche('cur', e.vue) : fs[0] || M.fiche(petit() ? 'caps' : 'cur', petit() ? 'MOI' : ANG ? 'me' : 'moi'), fait = faite(e), enCours = etat.cours[e.s][e.id] || 0, sous = e.prenom && etat.prenom ? etat.prenom : e.sous;
+      n += fs.filter(function (f) { return etat.carnet[e.s][e.id + '/' + f.id]; }).length;
       s += '<button type="button" class="etape' + (fait ? ' faite' : '') + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.03) + 's"><i class="num">' + (i + 1) + '</i>' + mini(f) +
-        '<b>' + e.titre + '</b><span>' + (e.prenom && etat.prenom ? etat.prenom : e.sous) + '</span>' +
+        '<b' + lg(e.titre) + '>' + e.titre + '</b><span' + lg(sous) + '>' + sous + '</span>' +
         (fait ? '<svg class="coche" viewBox="0 0 24 24" role="img" aria-label="Page terminée"><circle cx="12" cy="12" r="11"/><path d="M6.500 12.500l3.500 3.500 7.500-8" fill="none"/></svg>' : enCours ? '<em>à continuer</em>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
     });
     $('etapes').innerHTML = s;
-    var n = Object.keys(etat.carnet[age]).length; $('nbCarnet').textContent = n ? '(' + n + ')' : '';
+    $('nbCarnet').textContent = n ? '(' + n + ')' : '';
     if (parle()) dis('Choisis ta page.');
-    var au = autreSerie(); $('autreSerie').hidden = !au; if (au) { $('autreSerie').textContent = au[1]; $('autreSerie').dataset.vers = au[0]; }
-    if (joueur() && suivante > 3) { var bt = $('etapes').querySelector('.atoi'), rb = bt && bt.getBoundingClientRect(); if (bt && rb.bottom > innerHeight) window.scrollTo(0, Math.max(0, rb.top + window.scrollY - innerHeight * 0.4)); }      // la page « à toi » se voit tout de suite
+    if (suivante > 3) { var bt = $('etapes').querySelector('.atoi'), rb = bt && bt.getBoundingClientRect(); if (bt && rb.bottom > innerHeight) window.scrollTo(0, Math.max(0, rb.top + window.scrollY - innerHeight * 0.4)); }      // la page « à toi » se voit tout de suite
     $('changePrenom').textContent = etat.prenom ? 'Changer le prénom' : 'Mon prénom';
+  }
+  function choisirMarche(m) { audio(); SON.clic(); marche = voulue = m; sommaire(); }
+  $('marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (b) { choisirMarche(+b.dataset.m); $('marches').querySelector('.ici').focus({ preventScroll: true }); } });
+  $('plusHaut').addEventListener('click', function () { choisirMarche(Math.min(5, marche + 1)); });
+  if (M.EN) {                            // la page est en anglais : on peut apprendre à écrire l'anglais, ou le français
+    $('cours').hidden = false; $('cours').textContent = ANG ? 'Écrire en français' : 'Écrire en anglais';
+    $('cours').addEventListener('click', function () { if (ANG) etat.livre = 'fr'; else delete etat.livre; garde(); location.reload(); });
   }
   $('etapes').addEventListener('click', function (e) {
     var b = e.target.closest('.etape'); if (!b) return;
-    audio(); SON.clic(); var et = M.ETAPES[age][+b.dataset.i];
+    audio(); SON.clic(); var et = MARCHES[marche][+b.dataset.i];
     if (et.prenom && !etat.prenom) ecranPrenom(et); else ouvre(et);
   });
-  $('autreSerie').addEventListener('click', function () { audio(); SON.clic(); age = this.dataset.vers; sommaire(); });
   $('versCarnet').addEventListener('click', function () { audio(); SON.clic(); carnet(); });
 
   // ---------- une étape ----------
   function ouvre(e) {
-    etape = e; liste = fichesDe(e); ecrits = [];
+    age = e.s; etape = e; liste = fichesDe(e); ecrits = [];      // la page dit sous quelle série elle se garde, et comment la main est regardée
     rang = etat.cours[age][e.id] || 0; if (rang >= liste.length) rang = 0; iPhase = 0;
     if (!rang) etat.ecrit[age][e.id] = 0;
     titreDit = false; ecran('ecrire'); lance();
@@ -272,7 +294,7 @@
   function estCur() { return F.genre === 'cur'; }
   function mesure() {
     var r = page.getBoundingClientRect(), d = Math.min(2.5, window.devicePixelRatio || 1), phase = T.phase, cur = estCur();
-    G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70; G.q = etiquette(); G.c = age === '9' && parLettre() ? 54 : 0;
+    G.W = r.width; G.H = r.height; G.m = G.W < 560 ? 26 : G.W < 900 ? 46 : 70; G.q = etiquette(); G.c = (age === '9' || age === 'e') && parLettre() ? 54 : 0;
     // la réglure grandit selon ce qu'on écrit : la hauteur utile est celle de la lettre elle-même (un e : un interligne ; un f : cinq)
     var haut = cur ? Math.min(-100, F.haut) - 48 : F.genre === 'geste' ? -345 : Math.min(-300, F.haut) - 55, bas = cur ? Math.max(0, F.bas) + 48 : Math.max(0, F.bas) + 55, rH = bas - haut;
     var marge = 44, dispo = G.W - G.m - 16, l = Math.max(F.l, 60), kmax = cur ? (/ /.test(F.txt) ? 0.7 : F.txt.length > 2 ? 1.3 : 1.5) : 1.5;
@@ -454,34 +476,35 @@
     if (f.genre === 'geste') return f.nom;
     if (f.genre === 'chiffre') return 'Le chiffre ' + f.nom;
     if (f.genre === 'cap') return 'La lettre ' + f.nom;
-    if (f.genre === 'caps') return 'Mon prénom';
-    if (etape.prenom) return 'Mon prénom';
+    if (f.genre === 'caps' || etape.prenom) return selon('Mon prénom', 'My name');
     if (etape.id === 'dictee') return 'La dictée';
     if (parLettre()) return etape.titre;
-    if (f.txt.length === 1) return (/[A-ZÉÈÀÇ]/.test(f.txt) ? 'La majuscule ' : 'La lettre ') + f.txt;
-    if (/ /.test(f.txt)) return 'La phrase';
-    if (/^liaisons/.test(etape.id)) return 'Les lettres ' + f.txt;      // « vr » ou « bl » ne sont pas des syllabes
-    return etape.id === 'syllabes' ? 'La syllabe ' + f.txt : 'Le mot ' + f.txt;
+    if (f.txt.length === 1) return /[A-ZÉÈÀÇ]/.test(f.txt) ? selon('La majuscule ' + f.txt, 'Capital ' + f.txt) : selon('La lettre ' + f.txt, 'Letter ' + f.txt);
+    if (/ /.test(f.txt)) return selon('La phrase', 'The sentence');
+    if (/^liaisons|^joins/.test(etape.id)) return selon('Les lettres ' + f.txt, 'The letters ' + f.txt);      // « vr » ou « bl » ne sont pas des syllabes
+    return etape.id === 'syllabes' ? 'La syllabe ' + f.txt : selon('Le mot ' + f.txt, 'The word ' + f.txt);
   }
   function consignePhase() {
     var p = T.phase, g = F.genre;
     if (g === 'geste') return F.dit;
-    if (p === 'question') return 'Trouve le mot, puis écris-le en attaché.';
-    if (p === 'copie') return T.montre ? 'Lis bien. Quand tu as retenu, cache et écris.' : 'Écris de mémoire, en attaché.';
-    if (p === 'pointille') return petit() ? 'Repasse sur les pointillés. Pars du point vert.' : 'Repasse sur les pointillés, en partant du point vert.';
-    if (p === 'cote') return G.empile ? 'Copie le modèle sur la ligne du dessous.' : 'Écris à côté du modèle. Pars du point vert.';
-    if (p === 'memoire') return petit() ? 'Maintenant sans modèle. Tu t’en souviens ?' : 'De mémoire maintenant : le modèle est caché.';
-    return / /.test(F.txt) ? 'Écoute la phrase, puis écris-la sans rien oublier.' : 'Écoute le mot, puis écris-le lettre après lettre.';
+    if (p === 'question') return selon('Trouve le mot, puis écris-le en attaché.', 'Find the word, then write it in joined-up letters.');
+    if (p === 'copie') return T.montre ? selon('Lis bien. Quand tu as retenu, cache et écris.', 'Read it well. When you know it, hide it and write.') : selon('Écris de mémoire, en attaché.', 'Write it from memory, in joined-up letters.');
+    if (p === 'pointille') return petit() ? 'Repasse sur les pointillés. Pars du point vert.' : selon('Repasse sur les pointillés, en partant du point vert.', 'Trace over the dots. Start at the green dot.');
+    if (p === 'cote') return G.empile ? selon('Copie le modèle sur la ligne du dessous.', 'Copy the example on the line below.') : selon('Écris à côté du modèle. Pars du point vert.', 'Write next to the example. Start at the green dot.');
+    if (p === 'memoire') return petit() ? 'Maintenant sans modèle. Tu t’en souviens ?' : selon('De mémoire maintenant : le modèle est caché.', 'From memory now: the example is hidden.');
+    return / /.test(F.txt) ? selon('Écoute la phrase, puis écris-la sans rien oublier.', 'Listen to the sentence, then write all of it.') : selon('Écoute le mot, puis écris-le lettre après lettre.', 'Listen to the word, then write it letter by letter.');
   }
   function parole() {
     if (F.genre === 'geste') return F.dit;
     if (F.q) return F.q.dit;
-    if (T.phase === 'copie') return T.montre ? F.txt + ' … Lis bien, cache la phrase, puis écris-la de mémoire.' : 'Écris la phrase de mémoire.';
-    if (T.phase === 'dictee' && / /.test(F.txt)) return 'Écris la phrase : ' + F.txt + ' … À la fin, ' + ({ '?': 'un point d’interrogation', '!': 'un point d’exclamation', '.': 'un point' }[F.txt.slice(-1)]) + (/,/.test(F.txt) ? ', et une virgule au milieu' : '') + '.';
-    if (T.phase === 'dictee') return 'Écris le mot : ' + F.txt + '.';
+    var x = F.txt, fin = x.slice(-1), virgule = /,/.test(x);
+    if (T.phase === 'copie') return T.montre ? selon(x + ' … Lis bien, cache la phrase, puis écris-la de mémoire.', x + ' … Read it well, hide the sentence, then write it from memory.') : selon('Écris la phrase de mémoire.', 'Write the sentence from memory.');
+    if (T.phase === 'dictee' && / /.test(x)) return selon('Écris la phrase : ' + x + ' … À la fin, ' + ({ '?': 'un point d’interrogation', '!': 'un point d’exclamation', '.': 'un point' }[fin]) + (virgule ? ', et une virgule au milieu' : '') + '.',
+      'Write the sentence: ' + x + ' … At the end, ' + ({ '?': 'a question mark', '!': 'an exclamation mark', '.': 'a full stop' }[fin]) + (virgule ? ', and a comma in the middle' : '') + '.');
+    if (T.phase === 'dictee') return selon('Écris le mot : ' + x + '.', 'Write the word: ' + x + '.');
     var nom = F.dit || (nomFiche(F) + '.');
-    if (F.genre === 'cur' && F.txt.length > 1 && !F.dit && !etape.prenom) nom = F.txt + (/ /.test(F.txt) ? '' : '.');
-    return (iPhase === 0 ? nom + ' ' : '') + consignePhase();
+    if (F.genre === 'cur' && x.length > 1 && !F.dit && !etape.prenom) nom = etape.id === 'joins' ? nomFiche(F) + '.' : x + (/ /.test(x) ? '' : '.');
+    nom = (iPhase === 0 ? nom + ' ' : '') + consignePhase(); return selon(nom, nom);
   }
   // Sur une page étroite (téléphone, tablette debout), un geste de 4 ans ne garde que sa moitié gauche, en plus grand.
   function etroit(f) {
@@ -503,11 +526,11 @@
   // ---------- écrire sans modèle : une question, une dictée, une phrase cachée ----------
   function parLettre() { return !!T && (T.phase === 'dictee' || T.phase === 'question' || T.phase === 'copie'); }      // on avance lettre par lettre, les cases se remplissent
   function etiquette() {                 // le texte de la question en haut de la page ; rend la place qu'il prend
-    var b = $('question'), t = T.phase === 'copie' ? (T.montre ? F.txt : 'À toi, de mémoire !') : F.q ? (T.fini ? F.q.oui : F.q.texte) : '';
+    var b = $('question'), t = T.phase === 'copie' ? (T.montre ? F.txt : selon('À toi, de mémoire !', 'Your turn, from memory!')) : F.q ? (T.fini ? F.q.oui : F.q.texte) : '';
     b.hidden = !t; document.body.classList.toggle('avecQuestion', !!t); if (!t) { $('questionTxt').textContent = ''; return 0; }
     b.classList.toggle('trouve', T.fini && !!F.q); b.classList.toggle('phrase', !!T.montre); b.style.minHeight = '';
-    if (T.phase !== 'copie' && !T.fini) { $('questionTxt').textContent = nb(F.q.oui); T.hq = b.offsetHeight; }      // la règle, plus longue, prendra la même place : la page ne bouge pas quand elle arrive
-    $('questionTxt').textContent = nb(t); $('cache').hidden = !T.montre; if (T.phase === 'copie' && T.montre) T.hq = b.offsetHeight;
+    if (T.phase !== 'copie' && !T.fini) { met($('questionTxt'), F.q.oui); T.hq = b.offsetHeight; }      // la règle, plus longue, prendra la même place : la page ne bouge pas quand elle arrive
+    met($('questionTxt'), t); $('cache').hidden = !T.montre; if (T.phase === 'copie' && T.montre) T.hq = b.offsetHeight;
     T.hq = Math.max(T.hq || 0, b.offsetHeight); b.style.minHeight = T.hq + 'px'; $('conseil').style.top = T.hq + 16 + 'px'; return T.hq + 10;
   }
   function nb(t) { return t.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1'); }      // jamais un guillemet ou un « ? » seul au début d'une ligne
@@ -532,12 +555,13 @@
     [].forEach.call($('etoiles').children, function (i) { i.className = ''; });
     conseil(''); $('eclair').hidden = true;
     mesure(); consigne(nomFiche(F), consignePhase()); dessine(); perles(); phases(); cases();
-    if (parle() || parLettre()) dis((titreDit || !parle() || petit() && age !== '3' ? '' : etape.titre + ' ') + parole(), phase === 'dictee' ? eclair : null); titreDit = true;
+    var dire = parole(); if (!titreDit && parle() && !(petit() && age !== '3')) dire = selon(etape.titre + ' ' + dire, etape.titre + '. ' + dire);
+    if (parle() || parLettre()) dis(dire, phase === 'dictee' ? eclair : null); titreDit = true;
     if (phase === 'pointille' || (phase === 'cote' && iPhase === 0)) minuterie = setTimeout(demoTout, petit() ? 900 : 450);
   }
   function eclair() {                    // sans voix (ou son coupé) : le mot se montre un instant, puis se cache
     if (!T || T.phase !== 'dictee' || T.fini || document.body.dataset.ecran !== 'ecrire') return;
-    var e = $('eclair'); e.textContent = F.txt; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
+    var e = $('eclair'); met(e, F.txt); if (!anglais[F.txt]) e.setAttribute('lang', 'fr'); e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
     clearTimeout(eclair.t); eclair.t = setTimeout(function () { e.hidden = true; }, 2600);
   }
   function lettreIci() {                 // la lettre du mot où en est le crayon
@@ -559,7 +583,7 @@
   }
   function conseil(t, dire) {
     var c = $('conseil'); c.hidden = !t; if (!t) return;
-    c.textContent = nb(t); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    met(c, t); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
     if (dire !== false && parle()) dis(t);
   }
   $('montre').addEventListener('click', function () {
@@ -768,7 +792,7 @@
     }
     // pas encore : l'encre pâlit, un conseil, et on remontre le bon geste. Jamais de punition.
     T.essais++; T.fautes++; T.aides++; T.taps = 0; if (v.raison === 'ligne') T.lignes++; T.raison = v.raison; faitPalir(c.p); SON.doux(); bilan.fautes++; if (v.faux) bilan.faux = true;
-    if (F.q && parLettre() && !v.texte && v.raison === 'forme') v.texte = 'Pas tout à fait. ' + F.q.aide;
+    if (F.q && parLettre() && !v.texte && v.raison === 'forme') v.texte = selon('Pas tout à fait. ' + F.q.aide, 'Not quite. ' + F.q.aide);
     conseil(v.texte || { point: 'Pose juste un petit point, ici.', ordre: 'Pas encore celui-là : d’abord le trait du point vert.', sens: 'Dans l’autre sens ! Regarde bien, puis à toi.',
       depart: 'Pars du point vert.', bout: 'Continue jusqu’au bout du chemin.', forme: T.phase === 'pointille' ? 'Presque ! Suis bien le chemin.' : 'Presque ! Regarde encore le geste.' }[v.raison]);
     if (parLettre()) { if (T.essais >= 2) { T.indice = true; bilan.faux = true; guides(); } return; }
@@ -837,13 +861,14 @@
     var deja = etat.fait[age][etape.id]; etat.fait[age][etape.id] = (deja || 0) + 1; garde();
     var d = new Date();
     $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); });
-    $('finTitre').textContent = etape.prenom ? 'C’est moi, ' + etat.prenom + ' !' : etape.titre;
+    met($('finTitre'), etape.prenom ? 'C’est moi, ' + etat.prenom + ' !' : etape.titre);
     var s = ''; ecrits.forEach(function (o) { s += mini(o.f, o.n.t, o.n.c, 'ecrit'); });
     $('lignes').innerHTML = s;
     var adresse = '';
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(petit() ? '4' : '7', 'ecriture-' + age + '-' + etape.id) || ''; } catch (e) { }
     $('cadeau').hidden = !adresse; $('range').hidden = !!adresse; if (adresse) $('cadeau').href = adresse;
-    var idx = M.ETAPES[age].indexOf(etape); $('etapeSuivante').textContent = idx < M.ETAPES[age].length - 1 ? 'La page suivante' : 'Retour aux pages';
+    $('etapeSuivante').textContent = MARCHES[marche].indexOf(etape) < MARCHES[marche].length - 1 ? 'La page suivante' : 'Retour aux pages';
+    $('plusHaut').hidden = marche > 4 || !finie(marche);      // toutes les pages de la marche sont faites : on propose celle d'au-dessus
     SON.fete(); confettis();
     if (parle()) dis('Bravo ! Tu as gagné un bon point. Touche le gros bouton pour continuer.');
   }
@@ -853,7 +878,7 @@
     $('confettis').innerHTML = s; setTimeout(function () { $('confettis').innerHTML = ''; }, 5600);
   }
   $('etapeSuivante').addEventListener('click', function () {
-    audio(); SON.clic(); var l = M.ETAPES[age], i = l.indexOf(etape);
+    audio(); SON.clic(); var l = MARCHES[marche], i = l.indexOf(etape);
     if (i < 0 || i >= l.length - 1) return sommaire();
     var e = l[i + 1]; if (e.prenom && !etat.prenom) ecranPrenom(e); else ouvre(e);
   });
@@ -861,15 +886,15 @@
 
   // ---------- le carnet des plus belles lettres ----------
   function carnet() {
-    ecran('carnet'); var c = etat.carnet[age], n = Object.keys(c).length, s = '';
-    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : '');
-    if (!n) s = '<p class="vide">Ton carnet est tout neuf. Dès que tu écris une lettre, la plus belle vient se ranger ici.</p>';
-    M.ETAPES[age].forEach(function (e) {
-      var fs = fichesDe(e).filter(function (f) { return c[e.id + '/' + f.id]; }); if (!fs.length) return;
-      s += '<div class="feuillet"><h3>' + e.titre + '</h3><div class="rangee">';
+    ecran('carnet'); var n = 0, s = '';
+    MARCHES[marche].forEach(function (e) {
+      var c = etat.carnet[e.s], fs = fichesDe(e).filter(function (f) { return c[e.id + '/' + f.id]; }); if (!fs.length) return;
+      n += fs.length; s += '<div class="feuillet"><h3' + lg(e.titre) + '>' + e.titre + '</h3><div class="rangee">';
       fs.forEach(function (f) { var o = c[e.id + '/' + f.id]; s += '<figure>' + mini(f, o.t, o.c, 'ecrit') + '<figcaption><span class="et" aria-label="' + o.e + ' sur 3">' + '<i></i><i></i><i></i>'.slice(0, o.e * 7) + '</span>' + ({ pointille: 'repassé', cote: 'copié', memoire: 'tout seul', dictee: 'dictée', question: 'trouvé', copie: 'de mémoire' }[o.p] || '') + '</figcaption></figure>'; });
       s += '</div></div>';
     });
+    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : '');
+    if (!n) s = '<p class="vide">Ton carnet est tout neuf. Dès que tu écris une lettre, la plus belle vient se ranger ici.</p>';
     $('feuillets').innerHTML = s;
   }
 
@@ -885,14 +910,17 @@
       return attenduDe(k).map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; });
     },
     etat: function () {
-      return { ecran: document.body.dataset.ecran, age: age, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
+      return { ecran: document.body.dataset.ecran, age: age, marche: marche, anglais: ANG, etape: etape && etape.id, fiche: F && F.id, rang: rang, nb: liste.length, phase: T && T.phase, ti: T && T.ti, pos: T && T.pos, traits: F && F.traits.length, fini: T && T.fini,
         raison: T && T.raison, vu: T && T.vu, libre: T && T.libre, faits: T && Object.keys(T.faits).length, k: G.k, empile: G.empile, conseil: $('conseil').hidden ? '' : $('conseil').textContent, fautes: T && T.fautes, aides: T && T.aides, q: F && F.q, txt: F && F.txt, montre: T && T.montre, faux: bilan.faux, mots: F && F.lettres };
     },
-    serie: function () { return M.ETAPES[age].map(function (e) { return e.id; }); },
+    serie: function () { return MARCHES[marche].map(function (e) { return e.id; }); },
     garde: function () { return JSON.parse(JSON.stringify(etat)); },
     piege: function (mot) { return M.mot(mot).traits.map(function (t) { var r = toile.getBoundingClientRect(); return t.pts.map(function (p) { var q = px(p); return { x: q.x + r.left, y: q.y + r.top }; }); }); },
     // ouvre directement une fiche (âge, page, rang, phase) : pour outils/traces.js et outils/jouer.js
-    va: function (a, id, r, ph) { age = String(a); document.body.dataset.age = petit() ? '4' : '7'; etape = M.ETAPES[age].filter(function (e) { return e.id === id; })[0]; liste = fichesDe(etape); ecrits = []; rang = r || 0; iPhase = ph || 0; ecran('ecrire'); lance(); return liste.length; }
+    va: function (a, id, r, ph) {
+      age = String(a); document.body.dataset.age = petit() ? '4' : '7'; etape = M.page(age + ':' + id); MARCHES.forEach(function (l, m) { if (l.indexOf(etape) >= 0) marche = m; });
+      liste = fichesDe(etape); ecrits = []; rang = r || 0; iPhase = ph || 0; ecran('ecrire'); lance(); return liste.length;
+    }
   };
 
   majMain(); accueil();
