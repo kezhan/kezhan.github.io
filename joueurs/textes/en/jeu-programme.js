@@ -1462,7 +1462,7 @@ var PROGRAMME = {
   "Fais trois rangées de cinq pâtes. Regarde-les de côté : combien de rangées vois-tu ?": "Make three rows of five pieces of pasta. Look from the side: how many rows do you see?",
   "Tire deux cartes et dis la somme. Puis cache une carte : quelqu’un la retrouve-t-il ?": "Draw two cards and say the total. Then hide one card: can someone work out what it is?",
   "Monte l’escalier en disant la table de 3, une marche par nombre. Redescends sans regarder.": "Climb the stairs saying the 3 times table, one step per number. Come back down without looking.",
-  "Double une recette : écris deux fois chaque quantité. Un grand vérifie avec toi.": "Double a recipe: write twice each amount. A grown-up checks with you.",
+  "Double une recette : écris deux fois chaque quantité. Un grand vérifie avec toi.": "Double a recipe: write each amount twice. A grown-up checks with you.",
   "Prends un nombre de pages. Ajoute 30, puis 200, puis enlève 30, sans rien écrire.": "Take a page number. Add 30, then 200, then take away 30, without writing anything.",
   "Combien de doigts ont toutes les personnes de ta classe ? Trouve sans compter un par un.": "How many fingers do all the people in your class have? Find out without counting one by one.",
   "Un jouet à 19 euros, un autre à 34 euros. Trouve le total de tête, et explique ta ruse.": "One toy costs 19 euros, another 34 euros. Find the total in your head, and explain your trick.",

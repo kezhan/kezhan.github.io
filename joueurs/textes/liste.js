@@ -263,6 +263,7 @@ window.LANGUES = {
       "cahier-fr-ce1-maths",
       "cahier-fr-ce2-maths",
       "cahier-fr-cm1-maths",
+      "cahier-fr-cm2-maths",
       "cahier-fr-cp-maths",
       "cahier-fr-gs-maths",
       "cahier-fr-ms-maths",

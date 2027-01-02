@@ -36,6 +36,9 @@ var MOTS_CAHIER = {
   MOTS_CAHIER["mille"] = "one thousand"; MOTS_CAHIER["cent"] = "one hundred";
   for (n = 2; n <= 100; n++) MOTS_CAHIER[fr(n).replace(/e$|s$/, "").replace(/q$/, "qu").replace(/cinq$/, "cinqu").replace(/f$/, "v").replace(/troi$/, "trois") + "ième"] = en(n).replace(/one$/, "first").replace(/two$/, "second").replace(/three$/, "third").replace(/ve$/, "f").replace(/eight$/, "eigh").replace(/nine$/, "nin").replace(/y$/, "ie").replace(/(first|second|third)$|$/, function (a, b) { return b || "th"; });
   for (n = 3; n <= 100; n += 10) MOTS_CAHIER[fr(n).replace(/s$/, "") + "ième"] = MOTS_CAHIER[fr(n) + "ième"] || "third";      // « vingt-troiième » : écrit ainsi par exos.js
+  // les trous : « 3 km = ? m », et les durées en mots
+  ["{n} {u}", "{n} {u} {n2} {v}", "{n} {u} et {n2} {v}"].forEach(function (a) { MOTS_CAHIER[a + " = <1>?</1> {w}"] = a.replace(" et ", " and ") + " = <1>?</1> {w}"; });
+  MOTS_CAHIER["{x} = <1>?</1> min"] = "{x} = <1>?</1> min";
   // les fractions en lettres : « huit treizièmes », eight thirteenths ; et « quatre-vingt-mille », où « vingt » perd son s
   for (n = 13; n <= 100; n++) [fr(n).replace(/e$|s$/, "").replace(/q$/, "qu").replace(/f$/, "v").replace(/troi$/, "trois"), fr(n).replace(/s$/, "")].forEach(function (r) { var e = MOTS_CAHIER[r + "ième"]; if (!e) return; e = e.replace(/^one /, ""); MOTS_CAHIER["un " + r + "ième"] = "one " + e; MOTS_CAHIER["{x} " + r + "ièmes"] = "{x} " + e + "s"; MOTS_CAHIER["{n} " + r + "ièmes"] = "{n} " + e + "s"; if (!MOTS_CAHIER[r + "ièmes"]) MOTS_CAHIER[r + "ièmes"] = e + "s"; });
   for (n = 80; n <= 980; n += 20) if (/s$/.test(fr(n))) MOTS_CAHIER[fr(n).replace(/s$/, "")] = en(n);
