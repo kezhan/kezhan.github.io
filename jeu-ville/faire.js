@@ -43,6 +43,12 @@ function sorteOmbre(o) {
   function montrer() { if (!G) return; const S = o.S(), su = o.su(M.fait), porte = e && e.ph === 'porte', ou = porte ? G.chez : G.glacier; G.etoile.visible = !su; G.etoile.position.set(ou[0], S.haut(ou[0], ou[1]) + (porte ? 2.9 : 3.7), ou[1]); G.glace.visible = !!porte; G.gouttes.forEach(m => { m.visible = false; }); }
   const barre = () => { if (!e) return o.barre('', null); const X = M.textes; o.barre(e.ph === 'porte' ? X.barre : X.barreGlacier, e.ph === 'porte' && niv() >= 1 ? max(1, e.reste * 100) : null, ' %'); };
   const heures = () => (M.heures || [[13], [9, 13], [9, 13]])[niv()], round = Math.round, pct = r2 => ' ' + max(1, round(r2 * 100)) + ' %. ';
+  // While one carries, the ground must say at a glance where the shade is: the sun stronger and warmer, the light of the sky weaker and bluer. Light only: nothing is drawn on the ground.
+  const LU = { l: null, a: null, li: -1, ai: -1 }, CHAUD = new T.Color('#ffd08a'), FROID = new T.Color('#7f9fe6'), SOL = new T.Color('#55627e');
+  function contraste(oui) { const sc = o.scene(); if (!LU.l || LU.l.parent !== sc) { LU.l = sc.children.find(x => x.isDirectionalLight); LU.a = sc.children.find(x => x.isHemisphereLight); LU.li = LU.ai = -1; } const l = LU.l, a = LU.a; if (!l || !a) return;
+    if (oui) { if (l.intensity !== LU.li || a.intensity !== LU.ai) { l.intensity = LU.li = l.intensity * 1.45; l.color.lerp(CHAUD, .55); a.intensity = LU.ai = a.intensity * .55; a.color.lerp(FROID, .6); a.groundColor.lerp(SOL, .6); } }      /* the game sets its light again with the hour: seen by the strength, and put back */
+    else if (LU.li >= 0) { LU.li = LU.ai = -1; o.heure(o.heureLa()); } }
+  const enChemin = () => !!e && (e.ph === 'porte' || e.ph === 'libre');
   function prendre() { const n = niv(), H = heures(); if (!e) e = { fautes: 0, tour: 0, restes: [], pari: null }; e.ph = 'porte'; e.reste = 1; e.soleil = false; e.auSoleil = 0; e.tOmbre = 0; e.ditCoule = e.ditTient = false; e.h = H[min(e.tour, H.length - 1)]; o.heure(e.h); o.son('juste'); dit(e.tour ? (n === 2 ? 'prise13b' : 'prise13') : n === 0 ? 'prise0' : 'prise', 7500); montrer(); barre(); }
   function suite() { if (!e || e.ph !== 'pari') return; o.fermer(); e.ph = 'voile'; o.voile(M.textes.plusTard, () => { if (!e) return; e.tour = 1; e.h = heures()[1]; o.heure(e.h); e.ph = 'libre'; montrer(); barre(); }); }
   function livrer() { const n = niv(), X = M.textes, H = heures(); o.son('fete'); if (D && D.p && D.p.geste) D.p.geste('Cheering'); e.restes[e.tour] = e.reste; G.glace.visible = false;
@@ -53,12 +59,13 @@ function sorteOmbre(o) {
   function finir() { const n = niv(), X = M.textes, R = e.restes, der = R[R.length - 1]; let texte = X.merci + ' ';
     if (n === 0) texte += (der > .6 ? X.resteBeaucoup : X.restePeu) + ' ' + X.regle;
     else if (n === 1) texte += X.fin1 + ' ' + X.regle;
-    else texte += X.mesure9 + pct(R[0]) + X.mesure13 + pct(R[1]) + X.tourne + (e.pari === 'ailleurs' ? ' ' + X.pariJuste : e.pari ? ' ' + X.pariFaux : '') + ' ' + X.cadran;
-    G.fautes = e.fautes; G.restes = R.slice(); G.pari = e.pari; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+    else texte += X.mesure9 + pct(R[0]) + X.mesure13 + pct(R[1]) + (e.pari === 'ailleurs' ? ' ' + X.pariJuste : e.pari ? ' ' + X.pariFaux : '');
+    G.fautes = e.fautes; G.restes = R.slice(); G.pari = e.pari; e = null; contraste(false); o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); if (n === 2) deuxCartes(o, M, texte, X.tourne.trim() + ' ' + X.cadran); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
   function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5;
     if (G.n !== n) { G.n = n; if (e) { e = null; o.barre('', null); } montrer(); }
-    if (e && hypot(p.x - G.glacier[0], p.z - G.glacier[1]) > 160) { e = null; o.barre('', null); montrer(); return; }      /* gone far away: the mission waits at the cart, from its beginning */
-    if (e && e.ph !== 'voile' && abs(o.heureLa() - e.h) > .02) o.heure(e.h);      /* the hour is held: the shade one has looked at stays where it is */
+    if (e && hypot(p.x - G.glacier[0], p.z - G.glacier[1]) > 160) { e = null; contraste(false); o.barre('', null); montrer(); return; }      /* gone far away: the mission waits at the cart, from its beginning */
+    if (e && e.ph !== 'voile' && abs(o.heureLa() - e.h) > .02) o.heure(e.h);
+    contraste(enChemin()); if (e && e.ph === 'porte') e.porte = (e.porte || 0) + dt; else if (e) e.porte = 0;      /* the hour is held: the shade one has looked at stays where it is */
     if (occupe) return;
     if (!e) { if (!su && pres(G.glacier, 2.1)) prendre(); return; }
     if (e.ph === 'pari') return suite();      /* the card was closed without an answer: one goes on, with no bet */
@@ -73,7 +80,8 @@ function sorteOmbre(o) {
     if (e.reste <= 0) { e.fautes++; e.ph = 'libre'; o.son('non'); dit(n === 0 ? 'fondue0' : 'fondue', 8000); montrer(); barre(); return; }
     if (pres(G.chez, 2.7)) livrer(); }
   return {
-    get actif() { return !!e; }, tient: false, get allure() { return e && e.ph === 'porte' ? ALLURE : 0; },
+    get actif() { return !!e; }, tient: false, get allure() { return e && e.ph === 'porte' ? ALLURE : 0; }, bouton: () => null,
+    get seul() { return enChemin(); }, get fige() { return !!e && e.ph !== 'voile'; }, get vide() { return enChemin() ? (e.ph === 'porte' && e.porte < 1 ? 60 : 16) : 0; },      /* while one carries, and while one goes back for another: no other button, the hour stands still, and the passers-by of the lane go and walk elsewhere (all of them when the ice cream is taken, then those who come near) */
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; liste = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
       const a = metres(M.glacier[0], M.glacier[1]), b = metres(M.chez[0], M.chez[1]); G = { glacier: a, chez: b, cap: atan2(b[0] - a[0], b[1] - a[1]) }; dessiner(); if (o.place) o.place({ x: a[0], z: a[1], r: 6 }); montrer(); return D = { nom: M.qui, x: b[0], z: b[1], sorte: 'faire' }; },
     qui(d) { D = d; }, manche() {}, bouton: () => null,
@@ -81,7 +89,7 @@ function sorteOmbre(o) {
     temps, mission() { if (!M || !G || o.su(M.fait)) return null; const q = e && e.ph === 'porte' ? G.chez : G.glacier; return { x: q[0], z: q[1], id: M.fait }; },
     voir: (x, z) => !!G && !auSoleil(x, z),      // is this place of the ground in the shade, now ? (what one sees on the ground: for the robot)
     etat() { if (!M || !G) return null; return { sorte: 'ombre', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: niv(), reste: e ? e.reste : null, soleil: !!(e && e.soleil), tour: e ? e.tour : 0, heure: e ? e.h : null, heures: heures(), restes: e ? e.restes : G.restes || [], fautes: e ? e.fautes : G.fautes || 0, pari: e ? e.pari : G.pari || null, glacier: G.glacier, chez: G.chez, fond: SOLEIL * ALLURE, auto: 99 }; },      /* fond: the metres of sun that melt a whole ice cream, at the pace of whoever carries it */
-    fin() { if (e) { e = null; o.barre('', null); montrer(); } }
+    fin() { if (e) { e = null; contraste(false); o.barre('', null); montrer(); } }
   };
 }
 
@@ -120,8 +128,8 @@ function sorteHeures(o) {
     if (suite[0] === s) { debut(); return dit(s === 'juin' ? 'leveJuin' : 'leveDec', 9000); }      /* at 11: the day has broken, one goes on to the evening */
     e.ph = 'carte'; o.barre('', null); const va = () => { o.fermer(); if (!e || e.ph !== 'carte') return; e.ph = 'voile'; o.voile(X.plusTard, () => { if (!e) return; e.ph = 'horloge'; debut(n === 2 ? 'priseJuin2' : 'priseJuin'); }); }; e.va = va;
     if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci2, suite: [6, 12, 19].map(p => [X['p' + p], () => { if (e) e.pari = p; va(); }]) }); else o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui, va]] }); }
-  function finir() { const n = niv(), X = M.textes, p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.fin2 + (p === 19 ? ' ' + X.pariJuste : p ? ' ' + X.pariFaux : '') + ' ' + X.penche + ' ' + X.chezToi;
-    G.fautes = e.fautes; G.pari = p; rendre(); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Cheering'); o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function finir() { const n = niv(), X = M.textes, p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.fin2 + (p === 19 ? ' ' + X.pariJuste : p ? ' ' + X.pariFaux : '');
+    G.fautes = e.fautes; G.pari = p; rendre(); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Cheering'); if (n === 2) deuxCartes(o, M, texte, X.penche + ' ' + X.chezToi); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
   function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5;
     if (G.n !== n) { G.n = n; if (e) rendre(); montrer(); }
     if (!e) { const loin = hypot(p.x - G.ou[0], p.z - G.ou[1]); if (G.quitte && loin > 2.2) G.quitte = false; if (!occupe && !su && !G.quitte && loin < 1.1) commencer(); else if ((G.tic = (G.tic || 0) - dt) < 0) { G.tic = 1; montrer(); } return; }
@@ -130,7 +138,7 @@ function sorteHeures(o) {
     if (abs(e.az) > .2) { const avant = allumee(etape()[0], e.c); e.c = max(0, min(23.95, e.c + e.az * dt * (n === 0 ? .7 : 1.1))); if (allumee(etape()[0], e.c) !== avant) { o.son('juste'); dit(avant ? 'seteint' : 'sallume', 3500); } barre(); }
     poser(); montrer(); }
   return {
-    get actif() { return !!e; }, get tient() { return !!e && e.ph === 'horloge'; }, allure: 0,
+    get actif() { return !!e; }, get tient() { return !!e && e.ph === 'horloge'; }, allure: 0, get fige() { return !!e; },
     ouvrir(m, metres) { if (g) g.removeFromParent(); if (e) rendre(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
       const a = metres(M.ou[0], M.ou[1]), b = metres(M.vers[0], M.vers[1]), l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; G = { ou: a, u, chez: [a[0] + u[0] * 1.8 - u[1] * 3.2, a[1] + u[1] * 1.8 + u[0] * 3.2] }; dessiner(); if (o.place) o.place({ x: a[0], z: a[1], r: 7 }); montrer(); return D = { nom: M.qui, x: G.chez[0], z: G.chez[1], sorte: 'faire' }; },
     qui(d) { D = d; }, manche(az) { if (e) e.az = az; }, bouton() { if (!e || e.ph !== 'horloge') return null; return { t: M.textes[etape()[1] === 'lever' ? 'bEteint' : 'bAllume'], f: stop }; },
@@ -140,6 +148,9 @@ function sorteHeures(o) {
     fin() { if (e) { rendre(); G.quitte = true; } }      /* left by the cross: one steps away before the clock takes one again */
   };
 }
+
+// the end at 11 is long for a phone: what was found first, then what it means, on a second card
+const deuxCartes = (o, M, t1, t2) => o.carte({ nom: M.nom, portrait: M.qui, texte: t1, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: t2, suite: [['Continuer', o.fermer]] })]] });
 
 export function faire(o) {
   const T = o.THREE; let M = null, g = null, e = null, D = null, G = null, t = 0;      // the mission, its objects, where one is in it, who asks, the geometry, the clock
@@ -229,7 +240,7 @@ export function faire(o) {
   function finir() { const n = niv(), X = M.textes, T2 = e.temps, f = e.fautes, pari = e.pari; let texte = X[n === 1 ? 'fin1' : 'fin0'];
     if (n === 2) { const deux = T2.droit !== undefined && T2.ile !== undefined, gagne = deux ? (T2.ile <= T2.droit ? 'ile' : 'droit') : null;
       texte = (e.retour && deux ? X.signe + ' ' : '') + (T2.droit !== undefined ? X.tDroit + secondes(T2.droit) : '') + (T2.ile !== undefined ? X.tIle + secondes(T2.ile) : '') + (deux ? X[gagne === 'ile' ? 'fin2ile' : 'fin2droit'] + (pari === gagne ? ' ' + X.pariJuste : pari && gagne === 'ile' ? ' ' + X.pariFaux : '') : X.fin2un); }
-    texte += ' ' + X[n === 0 ? 'chezToi0' : 'chezToi']; G.fautes = f; G.temps = { ...T2 }; G.pari = pari; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+    if (n < 2) texte += ' ' + X[n === 0 ? 'chezToi0' : 'chezToi']; G.fautes = f; G.temps = { ...T2 }; G.pari = pari; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Waving'); if (n === 2) deuxCartes(o, M, texte, X.chezToi); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
 
   function tempsTraverser(dt, occupe) { const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5; tenirLaRoute();
     const d0 = depart(), loin = hypot(p.x - G.ile.c[0], p.z - G.ile.c[1]); if (loin > 120) { if (e && e.ph !== 'libre') { e = null; o.barre('', null); montrer(); } return; }
@@ -282,6 +293,6 @@ export function faire(o) {
   };
   // one kind of mission at a time: the city's file says which (« sorte »)
   const sortes = { traverser, ombre: sorteOmbre(o), heures: sorteHeures(o) }; let K = traverser;
-  return { get actif() { return K.actif; }, get tient() { return K.tient; }, get allure() { return K.allure || 0; }, ouvrir(m, metres) { for (const k in sortes) sortes[k].ouvrir(null); K = m && sortes[m.sorte] || traverser; return m && sortes[m.sorte] ? K.ouvrir(m, metres) : null; },
+  return { get actif() { return K.actif; }, get tient() { return K.tient; }, get allure() { return K.allure || 0; }, get seul() { return !!(K.tient || K.seul); }, get fige() { return !!K.fige; }, get vide() { return K.tient ? 3.2 : K.vide || 0; }, ouvrir(m, metres) { for (const k in sortes) sortes[k].ouvrir(null); K = m && sortes[m.sorte] || traverser; return m && sortes[m.sorte] ? K.ouvrir(m, metres) : null; },
     qui: d => K.qui(d), parler: () => K.parler(), temps: (dt, occupe) => K.temps(dt, occupe), manche: az => K.manche(az), bouton: () => K.bouton(), mission: () => K.mission(), etat: () => K.etat(), arreter: () => (K.fin || K.arreter)(), voir: (x, z) => K.voir ? K.voir(x, z) : null };
 }
