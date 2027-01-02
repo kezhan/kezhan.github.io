@@ -73,8 +73,8 @@
   // les maths d'une classe relisent les phrases des classes d'avant, du CP au CM2 (la même règle est dans outils/phrases.js)
   function textesDe(id) { var c = ['fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cm1-maths', 'fr-cm2-maths'], i = c.indexOf(id); if (/-francais$/.test(id)) return ['cahier-francais', 'cahier-francais-gestes']; return ['cahier-mots', 'cahier-gestes', 'cahier-histoires'].concat((i < 0 ? [id] : c.slice(0, i + 1)).map(function (x) { return 'cahier-' + x; })); }
   function avecTextes(p, suite) {      // tout de suite en français, ou si ces textes sont déjà là
-    var t = traduits[p.id]; if (!etrangere() || t === true || !traduit(p)) { suite(); return; } if (t) { t.push(suite); return; } t = traduits[p.id] = [suite];
-    LANG.avec(textesDe(p.id), function () { traduits[p.id] = true; t.forEach(function (f) { f(); }); });
+    var t = traduits[p.id]; if (!etrangere() || !traduit(p)) { suite(); return; } if (t === true) { LANG.remettre(textesDe(p.id)); suite(); return; } if (t) { t.push(suite); return; } t = traduits[p.id] = [suite];
+    LANG.avec(textesDe(p.id), function () { traduits[p.id] = true; LANG.remettre(textesDe(prog.id)); t.forEach(function (f) { f(); }); });
   }
   function charger(p) { prog = p; avecTextes(p, function () { }); lignes = []; p.parties.forEach(function (pa, i) { pa.lignes.forEach(function (l) { lignes.push({ cle: p.id + '/' + l[0], id: l[0], nom: l[1], texte: l[2], exo: l[3], jeu: l[4], vrai: l[5], partie: i }); }); }); }
   /* Le pays et la classe. « fr-cp-maths » : le pays, puis la classe, décrits dans pays/fr.js. On ne montre que ce qui a un programme.
