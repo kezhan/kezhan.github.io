@@ -22,6 +22,8 @@ function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catc
 
 // le niveau de l'enfant (joueurs/joueurs.js) choisit la série ; un élève de la série 7 qui la maîtrise passe à la 9
 var JR = window.Joueurs, avances = {}, loin = 0, fautes = 0, NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], 9: [8.8, 9.2, 9.6, 10, 10.4, 10.8, 11.2, 11.6, 12, 12.5] };
+function habit(a) { window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || a, 'F', 'sciences'); }   // the common style: letters, corners and inks follow the age
+habit(4);
 function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
 function cran() { return joueur() ? JR.difficulte() : 0; }
 function finie(a) { return memo.fait[a].length > 9; }
@@ -928,7 +930,7 @@ function accueil() { arreter(); ecran('accueil'); }
 function carte() {
   arreter(); liste = missions(age); ecran('carte'); if (age === 4) preparer3D();
   var fait = memo.fait[age], prochaine = -1, h = '';
-  loin = dAvance(age); corps.dataset.serie = age;
+  loin = dAvance(age); corps.dataset.serie = age; habit(age);
   $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length > 0 || cran() >= 8.8);
   liste.forEach(function (m, i) { if (prochaine < 0 && i >= loin && fait.indexOf(i) < 0) prochaine = i; });
   liste.forEach(function (m, i) { if (prochaine < 0 && fait.indexOf(i) < 0) prochaine = i; });
