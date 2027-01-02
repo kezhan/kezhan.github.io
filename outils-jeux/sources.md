@@ -4220,3 +4220,9 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - Furniture, goods and people are imagined. General knowledge, not looked up: flowers kept in buckets, pralines under glass, cheeses ripening on planks, the chart with shrinking letters at the optician's.
 - The gallery hangs eight real paintings, labelled as copies: the files of `jeu-musee/vraies` (public domain, authors and pages in `jeu-musee/vraies.js`).
 - The pedestrian crossings come from the map, which has one for each footpath: those closer than 10 m on the same street are now drawn once (Paris 434 out of 468, Luxembourg 114 out of 117).
+
+## Pedestrian lights in the city (`jeu-ville/bonhomme.js`), 2 January 2027
+
+- One starts crossing only on the green man; whoever is already on the crossing finishes: articles R412-38 and R415-11 of the French code, read through secondary pages (digischool.fr, legipermis.com), not on Légifrance itself. Luxembourg: brochure "Passt Duebel op" of the Ministry of Transport (2005, transports.public.lu).
+- Karl Peglau, East Berlin, 1961, a man with a hat meant to be friendly: germanhistorydocs.org, ddr-museum.de. First in the streets in 1969. Our drawing is our own, not his.
+- Which crossroads have lights comes from the map. Where each pedestrian post stands, and how long each colour lasts, are ours. Crossings that ended in a wall of our city are no longer painted.

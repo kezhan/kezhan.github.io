@@ -1,7 +1,7 @@
 /* A city on the screen, from villes/ID.bin.gz and villes/ID-sol.webp: ground, buildings with painted façades, bridges, water, trees, lamps, doors, cars that drive in the streets.
  * const m = await monde('luxembourg', { calme, leger }) ; m.scene ; m.sol (sol.js) ; m.temps(t, dt, camera, pos). Metres everywhere. */
 import { fete } from './fete.js?v=2'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
-import { lire, Sol } from './sol.js?v=4';
+import { lire, Sol } from './sol.js?v=5';
 import { voiture, refleter } from './autos.js?v=1';
 import { parapets } from './ponts.js?v=1';
 import { loin } from './loin.js?v=2';

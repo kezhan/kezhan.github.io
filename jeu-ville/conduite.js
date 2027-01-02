@@ -5,9 +5,9 @@ import { THREE, V, borne } from '../joueurs/promenade3d.js';
 import { voiture } from './autos.js?v=1';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote } from './code.js?v=1';
-import { VOITURES, LECONS, VELO, FAUTES, DITS, RUE, ZONE, MOTIFS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=2';
-import { carrefours, gendarme, arret, compte as enZone } from './regles.js?v=2';
-import { decor as rueVivante } from './decor.js?v=4';
+import { VOITURES, LECONS, VELO, FAUTES, DITS, RUE, ZONE, MOTIFS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=3';
+import { carrefours, gendarme, arret, compte as enZone , passages } from './regles.js?v=3';
+import { decor as rueVivante } from './decor.js?v=5';
 const { sin, cos, abs, min, max, round, floor, hypot, atan2, PI, random } = Math, $ = i => document.getElementById(i), hasard = l => l[floor(random() * l.length)];
 const script = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = s.onerror = () => r(); document.head.appendChild(s); });
 const adresse = (s, w = 256, h = 256) => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));
@@ -48,9 +48,13 @@ export function conduite(h) {
 
   // ---------- a city: its stations
   async function arriver(v, s, id) { ville = v; S = s; R = null; lieux = null; st = []; decor = new THREE.Group(); signes = new THREE.Group(); ville.scene.add(decor, signes); mode = ''; L = sc = B = null; corps = null; C = G = D = null; pays = id === 'paris' ? 'fr' : 'lu'; let q = {}; try { const r = await fetch(new URL('villes/' + id + '-code.json?v=1', import.meta.url)); if (r.ok) q = await r.json(); } catch (e) { /* the streets without their limits */ } if (ville !== v) return; R = reseau(v.v, q); v.sens(q.s); st = stations(R, s); await lesDessins(); if (ville !== v || !window.Dessins) { st = window.Dessins ? st : []; return; }
-      C = carrefours(R, s); G = gendarme(C); D = v.decor = rueVivante(v, { R, C, st, meubles: q.meubles, image, leger: h.leger }); v.v.gene = D.gene; v.arret((i, d, x) => arret(C, i, d, x, tRue)); ville.revoirOmbre();
+      C = carrefours(R, s); C.passages = passages(C, s, v.v.zebres); G = gendarme(C); D = v.decor = rueVivante(v, { R, C, st, meubles: q.meubles, image, leger: h.leger }); v.v.gene = D.gene; v.arret((i, d, x) => arret(C, i, d, x, tRue)); ville.revoirOmbre();
       st.forEach((p, i) => { signe('parking', [p.x, p.z, p.cap], signes, 3.1, 1.5); const k = [-cos(p.cap), sin(p.cap)], f = [sin(p.cap), cos(p.cap)], b = bicyclette(['#3fa66a', '#e2543b', '#2f8fd0'][i % 3]), x = p.x - f[0] * 1.5, z = p.z - f[1] * 1.5; if (S.passe(p.x, p.z, undefined, x, z, .4)) { b.position.set(x, S.haut(x, z), z); b.rotation.y = p.cap + .25; signes.add(b); } const a = p.voie; marque([[a[0] - k[0] * 1.15 - f[0] * 2.5, a[1] - k[1] * 1.15 - f[1] * 2.5], [a[0] - k[0] * 1.02 - f[0] * 2.5, a[1] - k[1] * 1.02 - f[1] * 2.5], [a[0] - k[0] * 1.15 + f[0] * 2.5, a[1] - k[1] * 1.15 + f[1] * 2.5], [a[0] - k[0] * 1.02 + f[0] * 2.5, a[1] - k[1] * 1.02 + f[1] * 2.5]], '#f6c21c', signes); }); }
+  function aPied(t) {      // crossed while the man was red: a word, then a warning, then a point where the rules count. Never a point for the very young
+    dernier = 'pieton'; Son.bruit('non'); if (!actif() || h.niveau() === 0) return dire(t, 6500); if (!prevenu.pieton) { prevenu.pieton = 1; return dire(t + ' ' + ZONE.averti, 7000); } prevenu.pieton++; A.perdu = 'pieton'; const x = joueur && J.faute ? J.faute(joueur.id, 'jeu-ville', MOTIFS.pieton) : null; dire(x ? t + ' ' + ZONE.point : t, 7000);
+  }
   const A = {
+    passages: () => C && C.passages, temps: () => tRue, aPied,
     get conduit() { return mode; }, get pris() { return !!loc; }, get etat() { return { mode, loc, fautes: livre.fautes.slice(), lecon: L && L.id, sc, B, st, cl, ok: K.ok, dernier, lieux, secours: !!secours, L, acteur: acteur && [acteur.objet.position.x, acteur.objet.position.z] }; },
     ville(v, s, id) { return (A.pret = arriver(v, s, id)); },
     // the yellow button: a station on foot, or on the way back

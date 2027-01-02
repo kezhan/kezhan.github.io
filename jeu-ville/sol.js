@@ -16,6 +16,8 @@ function bande(v, a, b, R, f) { const { W, H } = v, ux = b[0] - a[0], uz = b[1] 
 // where cars drive is a street, also where a footpath of the map was drawn over it ; zebre: the crossings, on the same squares
 function chaussee(v) {
   const g = v.g = v.g.slice(); v.rues.forEach(r => { for (let i = 1; i < r.p.length; i++) bande(v, r.p[i - 1], r.p[i], r.l / 2, k => { if (g[k] === 1 || g[k] === 3) g[k] = 2; }); });
+  // a crossing that ends in a wall or in the water leads nowhere: it is not painted
+  { const { W, H } = v, L = 2 * W, k = (x, z) => { const c = floor(x + W), r = floor(z + H); return c < 0 || r < 0 || c >= L || r >= 2 * H ? 0 : g[r * L + c]; }; v.zebres = v.zebres.filter(([x, z, a, l]) => [-1, 1].every(s => [0, 1.5, -1.5].some(w => { for (let e = Math.max(1, l * 5 - 2.5); e < l * 5 + 8; e += .25) { const c = k(x - Math.sin(a) * s * e + Math.cos(a) * w, z + Math.cos(a) * s * e + Math.sin(a) * w); if (c !== 2) return c === 1 || c === 3; } return false; }))); }
   const q = v.passages = new Uint8Array(g.length); v.zebres.forEach(([x, z, a, l]) => { const n = [-sin(a) * (l * 5 + .6), Math.cos(a) * (l * 5 + .6)]; bande(v, [x - n[0], z - n[1]], [x + n[0], z + n[1]], 1.75, k => { q[k] = 1; }); });
   const c = (x, z) => g[floor(z + v.H) * 2 * v.W + floor(x + v.W)]; v.arbres = v.arbres.filter(a => c(a[0], a[1]) !== 2); v.lampes = v.lampes.filter(a => c(a[0], a[1]) !== 2);
 }
