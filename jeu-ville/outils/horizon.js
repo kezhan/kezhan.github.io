@@ -3,7 +3,7 @@
  *   python3 -m http.server 8123 &
  *   node jeu-ville/outils/horizon.js [--captures DIR] [--only 0]        about three minutes ; exit code 1 if something is wrong. Node alone checks the directions first. */
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }, U = arg('url', 'http://localhost:8123/'), CAP = arg('captures', ''), SEUL = arg('only', ''), soucis = []; if (CAP) fs.mkdirSync(CAP, { recursive: true });
+const fs = require('fs'), os = require('os'), path = require('path'), { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }, U = arg('url', (process.env.SITE || 'http://localhost:8123') + '/'), CAP = arg('captures', ''), SEUL = arg('only', ''), soucis = []; if (CAP) fs.mkdirSync(CAP, { recursive: true });
 const ok = (v, t) => { if (!v) { soucis.push(t); console.log('  ✗ ' + t); } return v; };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
