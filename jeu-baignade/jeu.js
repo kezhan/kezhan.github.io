@@ -13,6 +13,7 @@
   function dire(v, e) { return typeof v === 'function' ? v(e) : v; }
   function niveau() { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return n === undefined ? null : n; }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sport');      // the common style: letters, sizes and inks follow the age
 
   /* ---------- Ploc parle ---------- */
   var dernier = '', humeur = '', aide = false;      // aide : la bulle montre un conseil, pas la consigne
@@ -53,7 +54,7 @@
   function choisir(i) { lieu = i; S.bruit('pose'); dessinerAccueil(); var q = V.LIEUX[i]; dit(q.nom + '. ' + q.dit, 'content', du(i).map(function (x) { return x.titre; }).join(' ; ') + '.'); var z = $('#lieu'); if (z.getBoundingClientRect().bottom > innerHeight) z.scrollIntoView({ block: 'end', behavior: VITE || CALME ? 'auto' : 'smooth' }); }
   function accueil() {
     quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); if (ici && ici.lieu < 5) lieu = ici.lieu;
-    document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'L’eau sans danger'; $('#points').innerHTML = '';
+    document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'L’eau sans danger'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     dessinerAccueil(); scrollTo(0, 0);
     dit(!ici ? 'Tu connais toutes les eaux ! Refais ce que tu veux, ou raconte-le à quelqu’un.' : fait ? 'Te revoilà ! On continue ? Touche la carte qui brille, ou une autre eau.' : 'Bonjour, je suis Ploc ! Le bain, la piscine, la mer, le lac, le bateau : cinq eaux, une seule main de réflexes. Touche la carte qui brille.');
@@ -78,7 +79,7 @@
   function consigne() { return etape().choix ? posee().dit : dire(etape().dit, e); }
   function ouvrir(id) {
     var y = V.un(id); if (!y) return accueil(); quitter(); x = y; e = x.init(niveau()); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; posees = {}; verrou = false; if (x.lieu < 5) lieu = x.lieu;
-    document.body.className = 'e-stand' + ((niveau() === null ? x.niv : niveau()) < 6 ? ' petit' : ''); document.body.dataset.ecran = id; document.body.style.setProperty('--ton', x.lieu < 5 ? V.LIEUX[x.lieu].ton : '#ffc445');
+    document.body.className = 'cahier e-stand' + ((niveau() === null ? x.niv : niveau()) < 6 ? ' petit' : ''); document.body.dataset.ecran = id; document.body.style.setProperty('--ton', x.lieu < 5 ? V.LIEUX[x.lieu].ton : '#ffc445');
     $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); scrollTo(0, 0); dit(consigne(), etape().si ? 'content' : 'cherche', aussi());
   }
   function entrer() { var q = etape(); essais = 0; main = null; if (posees[ordre[k]]) { e = JSON.parse(posees[ordre[k]].e); return; } if (q.ouvre) e.o[q.ouvre] = 1; if (q.debut) q.debut(e); }
