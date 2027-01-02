@@ -3,7 +3,7 @@
  *   carteDuMonde(el, { ici, choisir })   fills el ; choisir(id) is called on a touch. Under the drawing: the short name « court » of villes/ID.js when there is one, else « nom ». The button of the city one is in has no class « pale ».
  *   ouvrirMonde({ ici, choisir, titre })  the same, on the whole screen, with a cross ; returns a function that closes it.
  * The cities come from villes/liste.js ; the lands from villes/terres.js (Natural Earth, public domain), loaded only here. */
-import { VILLES, ids, km } from './villes/liste.js?v=6';
+import { VILLES, ids, km } from './villes/liste.js?v=7';
 const { min, max, cos, PI, hypot, round } = Math, NS = 'http://www.w3.org/2000/svg', el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t) e.textContent = t; return e; };
 let terres = null; const lireTerres = () => terres || (terres = import('./villes/terres.js').then(m => m.TERRES).catch(() => []));
 
@@ -19,6 +19,8 @@ export function carteDuMonde(hote, { ici, choisir, survol }) {
   const M = [...new Set(pins.map(q => q.p))].map(p => { const d = el('div', 'region'), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); d.append(svg, el('b', '', PARTIES[p][0])); cartes.appendChild(d); return { svg, d, pins: pins.filter(q => q.p === p) }; });
   L.forEach(({ id, pin }) => { const v = VILLES[id], b = el('button', 'gros ville' + (id === ici ? '' : ' pale')); b.type = 'button'; b.dataset.ville = id; b.setAttribute('aria-label', v.nom); b.innerHTML = '<svg class="dessin" viewBox="0 0 64 64" aria-hidden="true">' + v.dessin + '</svg><svg class="drapeau" viewBox="' + v.drapeau[0] + '" aria-hidden="true">' + v.drapeau[1] + '</svg>'; const n = el('i', 'num', pin.n); n.setAttribute('aria-hidden', 'true'); b.append(n, el('span', '', v.court || v.nom)); b.onclick = () => choisir(id);
     b.onpointerenter = b.onfocus = () => { vise = pin; dessiner(); if (survol) survol(id); }; b.onpointerleave = b.onblur = () => { vise = null; dessiner(); }; rangs.appendChild(b); });
+  // the same cities on the globe: pull a thread from here to another one (jeu-zoom) ; « La ville », there, comes back to where one was
+  const fil = el('a', 'versFil'); fil.href = '../jeu-zoom/?a=terre&de=' + ici + '&fil=1'; fil.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="#8fc0dc" stroke="currentColor" stroke-width="2"/><path d="M5 8c3-1 5 0 6 2s-1 3-2 5-3 0-4-3zM14 14c2-1 4 0 4 2l-3 3z" fill="#2f8f5b"/><path d="M7 15C9 8 13 6 17 9" fill="none" stroke="#e2543b" stroke-width="2.600" stroke-linecap="round"/></svg>'; fil.append(el('span', '', 'Tendre un fil sur la Terre')); fil.onclick = () => { try { sessionStorage.setItem('ville-retour', '1'); } catch (e) { /* no way back kept */ } }; hote.append(fil);
   let T = []; lireTerres().then(t => { T = t; dessiner(); }); const moi = (L.find(v => v.id === ici) || {}).pin;
   function dessiner() { M.forEach(m => {
     const w = m.svg.clientWidth, h = m.svg.clientHeight; if (!w || !h) return; const C = m.pins.map(q => q.c), la0 = min(...C.map(c => c[0])), la1 = max(...C.map(c => c[0])), lo0 = min(...C.map(c => c[1])), lo1 = max(...C.map(c => c[1])), lam = (la0 + la1) / 2, k = cos(lam * PI / 180), R = 11;
