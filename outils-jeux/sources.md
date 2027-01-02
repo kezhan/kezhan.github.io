@@ -4723,3 +4723,14 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
 - Invented: Galileo in Oslo, his clock and his notebook.
 
+
+## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
+
+**No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
+
+- « Until the keystone is inserted an arch has no strength and needs the centring to keep the voussoirs in their correct relative positions » (search excerpt, given for https://en.wikipedia.org/wiki/Centring) ; « When the voussoirs have been fitted, the centering is removed and the arch stands unaided » (search excerpt, given for https://www.oneonta.edu/faculty/farberas/arth/arth109/Arch_Vaults.html). The mission rests on these two: the wood carries the stones until the arch is closed ; taken away sooner, the stones come down.
+- « Every voussoir carries the thrust. The keystone closes the ring and lets the compression start working, but it does not hold the arch up by itself » (search excerpt, given for https://www.coddykit.com/labs/architecture/building-with-blocks). The second card of level 11 rests on it: « La pierre du haut n’est pas magique : c’est seulement la dernière posée. »
+- **Worked out from the shape, no page read**: a stone with parallel sides, as wide as the bottom of a place between two wedges, has nothing to rest on and goes straight through ; a wedge, wider at the top than at the bottom, cannot.
+- **The game's own, not a fact**: in the game every stone laid on the wood falls when one is missing, whichever it is (six stones at level 11). In a real arch the lowest stones, which lie almost flat, may stay where they are: **not read**, so the words say « les autres glissent », and the count told at level 11 is the count of the game. The fall itself is a toy (no stone pushes another).
+- Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
+- Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
