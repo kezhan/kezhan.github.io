@@ -265,11 +265,9 @@ Langues.textes('en', 'jeu-ville', {
   "Avant 1868, la ville s’appelait Edo.": "Before 1868, the city was called Edo.",
   "Et Pékin, en Chine, s’écrit 北京 :": "And Beijing, in China, is written 北京:",
   "Le second signe est le même !": "The second sign is the same!",
-  
   "En face, la grande tour :": "Across the water, the great tower:",
   "634 mètres.": "634 metres.",
   "La lanterne rouge": "The red lantern",
-  
   "Ce nom finit par 通り, « dōri ».": "This name ends in 通り, “dōri”.",
   "« Nakamise-dōri », c’est la rue Nakamise.": "“Nakamise-dōri” is Nakamise Street.",
   "Au Japon": "In Japan",
@@ -325,13 +323,11 @@ Langues.textes('en', 'jeu-ville', {
   "Entre les deux, en 1887, on avait bâti ici le premier pont d’acier sur la Sumida.": "Between the two, in 1887, the first steel bridge over the Sumida was built here.",
   "« la capitale du nord ».": "“the northern capital”.",
   
-  
   "le N en haut de la boussole.": "the N at the top of the compass.",
   "Vers l’ouest :": "To the west:",
   "c’est une pagode.": "it is a pagoda.",
   "Maintenant, vers l’est :": "Now, to the east:",
   "Vers l’est :": "To the east:",
-  
   "Pourquoi ?": "Why?",
   "shinbashira.": "shinbashira.",
   "C’est…": "It is…",
@@ -427,11 +423,7 @@ Langues.textes('en', 'jeu-ville', {
   "Un pont": "A bridge",
   "Tour de Shanghai : la plaque": "Shanghai Tower: the plate",
   
-  
   "Mission : les deux rives": "Mission: the two banks",
-  
-  
-  
   
   
   "Nankin, Pékin, Fuzhou, Ningbo, Hankou, Jiujiang : cette rue porte le nom…": "Nanjing, Beijing, Fuzhou, Ningbo, Hankou, Jiujiang: this street is named after…",
@@ -1101,7 +1093,6 @@ Langues.textes('en', 'jeu-ville', {
   "Dix terrains de football": "Ten football pitches",
   "À faire entrer la lumière": "To let the light in",
   "À accrocher une horloge": "To hang a clock",
-  
   "Des rails et une gare": "Rails and a station",
   "Les murs d’un palais": "The walls of a palace",
   "Une pour le jour, une pour la nuit": "One for the day, one for the night",
@@ -3412,13 +3403,9 @@ Langues.textes('en', 'jeu-ville', {
   "Pairs d’un côté, impairs de l’autre. Au bout d’une rue inconnue, tu sais déjà de quel côté chercher.": "Even on one side, odd on the other. At the end of an unknown street, you already know which side to look at.",
   "10 lettres sont en désordre. Combien de façons de les ranger existe-t-il ?": "10 letters are jumbled up. How many ways of ordering them are there?",
   "10 × 9 × 8 × … × 1 = 3 628 800. Une seule est la bonne tournée. Trier est l’un des grands problèmes de l’informatique.": "10 × 9 × 8 × … × 1 = 3 628 800. Only one is the right round. Sorting is one of the great problems of computer science.",
-  "Range les lettres, du plus petit numéro au plus grand.": "Sort the letters, from the smallest number to the biggest.",
   "Le 3": "Number 3",
-  "Le 8": "Number 8",
-  "Le 12": "Number 12",
-  "Le 21": "Number 21",
-  "Le 40": "Number 40",
-  "Tu as trié ! Cherche toujours la plus petite qui reste : cette méthode a un nom, le tri par sélection.": "You sorted them! Always look for the smallest one left: this method has a name, selection sort.",
+  
+  
   "9 heures : de porte en porte": "9 o’clock: from door to door",
   "Une boîte, une lettre, un bonjour. Certains jours, la factrice est la seule visite d’une personne seule.": "A box, a letter, a hello. Some days, the postwoman is the only visit a lonely person gets.",
   "Il reste 5 lettres. Tu en donnes 2. Combien en reste-t-il ?": "There are 5 letters left. You deliver 2. How many are left?",
@@ -3631,13 +3618,9 @@ Langues.textes('en', 'jeu-ville', {
   "deux fois plus dure à tourner": "twice as hard to turn",
   "pareille": "the same",
   "Force × longueur : c’est le couple. Avec un levier assez long, disait Archimède, on soulèverait le monde. Mais la main fait deux fois plus de chemin.": "Force × length: that’s torque. With a long enough lever, said Archimedes, you could move the world. But your hand travels twice as far.",
-  "Change la roue ! Touche les gestes dans l’ordre.": "Change the wheel! Tap the steps in order.",
-  "Serrer le frein à main": "Put the handbrake on",
-  "Desserrer un peu les écrous": "Loosen the nuts a little",
-  "Lever la voiture": "Jack up the car",
-  "Changer la roue": "Swap the wheel",
-  "Redescendre et bien serrer": "Lower the car and tighten well",
-  "On desserre avant de lever : tant que la roue touche le sol, elle ne tourne pas dans le vide. C’est le travail d’un adulte.": "You loosen before lifting: while the wheel touches the ground, it can’t spin freely. This is a job for an adult.",
+  
+  
+  
   "11 heures : changer une roue": "11 o’clock: changing a wheel",
   "Un pneu est usé. En Europe, il doit garder au moins 1,6 mm de creux, pour chasser l’eau de la route.": "A tyre is worn. In Europe it must keep at least 1.6 mm of tread, to push away the water on the road.",
   "Une dame demande : « Faut-il tout changer ? » Un seul pneu est usé. Que dis-tu ?": "A lady asks: “Does everything need changing?” Only one tyre is worn. What do you say?",
@@ -4539,4 +4522,4 @@ Langues.textes('en', 'jeu-ville', {
   "Seize": "Sixteen",
   "Ta pile compte 8 hôtels entiers. 8 fois 77 font 616 mètres ; la tour en mesure 632. Il reste 16 mètres : à peu près un cinquième d’hôtel.": "Your pile holds 8 whole hotels. 8 times 77 make 616 metres; the tower is 632. 16 metres are left: about a fifth of a hotel.",
   "L’hôtel date de 1929, la tour de 2015 : en 86 ans, on a bâti huit fois plus haut.": "The hotel dates from 1929, the tower from 2015: in 86 years, people built eight times higher.",
-}, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville', 'table-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "bǐsà", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
+}, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville', 'table-ville', 'metiers-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "bǐsà", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
