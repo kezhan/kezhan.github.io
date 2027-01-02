@@ -7,12 +7,11 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu pour découvrir comment on fabrique un dessin animé, image par image, avec Grigri le gribouillis : remettre les images dans l'ordre, le disque magique, les bruitages, les poses et les émotions ; puis folioscope, images par seconde, poses clés, cycle de marche, écraser-étirer, zootrope, parallaxe, scénarimage, ligne de temps et un vrai petit studio ; enfin calcul des durées, feuille d'exposition, trajectoires, caméra, raccords et montage. Le niveau suit l'enfant.">
 <meta name="theme-color" content="#fde9c8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body data-ecran="accueil" data-age="4">
+<body class="cahier" data-ecran="accueil" data-age="4">
 
 <div id="decor" aria-hidden="true"><i class="mur"></i><i class="pellicule"></i></div>
 
@@ -66,11 +65,12 @@
   <section id="fete" hidden></section>
 </main>
 
+<script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
 <script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="lecteur.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>
