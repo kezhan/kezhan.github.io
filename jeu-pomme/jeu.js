@@ -13,6 +13,7 @@
   function insec(t) { return t.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})/g, '$1\u202f$2'); }
   function dire(v, e) { return typeof v === 'function' ? v(e) : v; }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and inks follow the age
 
   /* ---------- Pépin parle ---------- */
   var dernier = '', humeur = '';
@@ -28,7 +29,7 @@
     return l.filter(function (x) { return x.niv >= n - 2; }).sort(function (a, b) { return a.niv - b.niv; })[0] || l[l.length - 1] || null;
   }
   function accueil() {
-    quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Le labo de la pomme'; $('#points').innerHTML = '';
+    quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Le labo de la pomme'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('#accueil').innerHTML = X.ST.map(function (s, i) {
       return '<section class="etage" style="--ton:' + D.TONS[i] + '"><svg class="paysage" viewBox="-140 ' + (i === 4 ? 0 : 84) + ' 640 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + D.decors[i]() + '</svg><div class="qui">' + D.svg('-49 -49 98 98', D.visage(i), 'portrait') + '<div class="mots"><h2>' + insec(s.nom) + '</h2><small>' + insec(s.quand) + '</small><p>' + insec(s.question) + '</p></div></div><div class="cartes">'
@@ -66,7 +67,7 @@
   function posee() { var i = ordre[k], q = etape(); if (!posees[i]) posees[i] = { dit: dire(q.dit, e), choix: dire(q.choix, e), oui: dire(q.oui, e), non: dire(q.non, e) }; return posees[i]; }
   function consigne() { return etape().choix ? posee().dit : dire(etape().dit, e); }
   function ouvrir(id) {
-    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[x.st]);
+    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'cahier e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[x.st]);
     $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); if (x.bassin) remplir(); scrollTo(0, 0); dit(consigne(), etape().si ? 'content' : 'cherche');
   }
   function entrer() { var q = etape(); essais = 0; if (posees[ordre[k]]) return; if (q.ouvre) e.o[q.ouvre] = 1; if (q.debut) q.debut(e); }

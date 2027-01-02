@@ -7,12 +7,11 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu pour trier, compter, lire des graphiques et apprivoiser le hasard à la fête foraine de Pompon le lapin : trier les lots, pêche aux canards, roue de la chance, sûr ou impossible pour commencer ; sondages, diagrammes, dés, combinaisons, jeux équitables et moyenne pour aller plus loin.">
 <meta name="theme-color" content="#cdeaf6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
-<body data-ecran="accueil" data-age="4">
+<body class="cahier" data-ecran="accueil" data-age="4">
 
 <div id="decor" aria-hidden="true"><i class="ciel"></i><i class="fanions"></i><i class="sol"></i></div>
 
@@ -66,11 +65,12 @@
   <section id="fete" hidden></section>
 </main>
 
+<script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="../joueurs/creuser.js?v=3"></script>
 <script src="donnees.js"></script>
 <script src="grands.js"></script>
 <script src="dessins.js?v=2"></script>
-<script src="jeu.js?v=2"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>

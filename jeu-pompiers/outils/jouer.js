@@ -91,9 +91,10 @@ function controleDansLaPage(MIN) {
     if (!visible(e)) return;
     var r = e.getBoundingClientRect();
     if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) pb.push('texte hors écran : ' + nom(e));
-    if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) pb.push('texte qui déborde de sa boîte : ' + nom(e) + ' ' + e.scrollWidth + 'x' + e.scrollHeight + ' dans ' + e.clientWidth + 'x' + e.clientHeight);
+    var s = getComputedStyle(e), marge = s.overflowY === 'visible' ? parseFloat(s.fontSize) * .5 : 2;      // the title letters stand in a tall box: with close lines it goes past the block, the ink does not
+    if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + marge) pb.push('texte qui déborde de sa boîte : ' + nom(e) + ' ' + e.scrollWidth + 'x' + e.scrollHeight + ' dans ' + e.clientWidth + 'x' + e.clientHeight);
     var g = document.createRange(); g.selectNodeContents(e); var t = g.getBoundingClientRect();
-    if (t.width && (t.left < r.left - 2 || t.right > r.right + 2 || t.top < r.top - 3 || t.bottom > r.bottom + 3)) pb.push('texte plus grand que sa boîte : ' + nom(e));
+    if (t.width && (t.left < r.left - 2 || t.right > r.right + 2 || t.top < r.top - 1 - marge || t.bottom > r.bottom + 1 + marge)) pb.push('texte plus grand que sa boîte : ' + nom(e));
   });
   // les grandes zones d'une manche ne se chevauchent pas et tiennent dans l'écran
   if (document.body.dataset.ecran === 'jeu') {

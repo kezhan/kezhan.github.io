@@ -101,6 +101,8 @@
    * Trois allées, 4, 7 et 9. La dernière s'ouvre derrière la porte des plus grands, dès qu'elle est à la portée du joueur ou que l'allée 7 est finie ;
    * les stands faciles pour lui sont ouverts d'avance. Sans joueur, « Plus difficile » apparaît une fois l'allée 7 finie. */
   var JR = window.Joueurs, SERIES = [4, 7, 9], ouvertes = {};
+  function habit(a) { window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || a, 'F', 'maths'); }   // the common style: letters, corners and inks follow the age
+  habit(4);
   var NIVEAUX = { 4: [3, 3.3, 3.6, 4, 4.6, 4.9, 5.2, 5.6], 7: [6, 6.4, 6.8, 7, 7.3, 7.6, 7.9, 8.2, 8.4, 8.6], 9: [8.8, 9.8, 10.4, 11, 11.5, 12.1, 12.7, 13.3] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
@@ -140,7 +142,7 @@
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; acts = F.ACT[a]; document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a;
+    age = a; acts = F.ACT[a]; document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; habit(a);
     carte(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis un stand.') : 'Bienvenue à la fête foraine ! Touche le premier stand.');
   }

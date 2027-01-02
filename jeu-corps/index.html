@@ -7,12 +7,11 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu pour découvrir le corps humain : les parties du corps, les cinq sens, les vêtements ; le squelette, la digestion, le cœur, les poumons, l’assiette équilibrée ; puis l’œil, les dents, le trajet du sang et des calculs sur son propre corps.">
 <meta name="theme-color" content="#fff1dc">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
-<body data-ecran="accueil">
+<body class="cahier" data-ecran="accueil">
 
 <!-- Le fond : un atelier clair, avec de grands rouages qui tournent doucement -->
 <div id="fond" aria-hidden="true">
@@ -115,9 +114,10 @@
 </div>
 
 
+<script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="grands.js?v=3"></script>
-<script src="jeu.js?v=3"></script>
+<script src="jeu.js?v=4"></script>
 </body>
 </html>

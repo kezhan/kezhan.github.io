@@ -117,7 +117,7 @@
   }
   $('maison').addEventListener('click', function () {
     var e = document.body.dataset.ecran; SON.clic();
-    if (e === 'pages') accueil(); else if (e === 'ecrire' && libre) cahier(); else lesPages();
+    if (e === 'pages') { accueil(); dis('Suis Mimi la coccinelle : elle connaît le chemin de chaque lettre.'); } else if (e === 'ecrire' && libre) cahier(); else lesPages();
   });
   function craie(t, sous) { $('craie').innerHTML = (anglais[t] ? '<span lang="en">' + t + '</span>' : t) + (sous ? '<small' + lg(sous) + '>' + sous + '</small>' : ''); }
 

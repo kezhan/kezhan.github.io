@@ -639,4 +639,5 @@
     if (k === 3) { g = serie(3, function () { var w = varies(2, 11, 95); return w.concat(w[0] + w[1]); }); y = r(0, 1); var b = g[x][y], o = g[x][1 - y], tot = g[x][2]; g[x][y] = '?'; return nombre(b, T[0] + '. Quel nombre faut-il à la place du point d’interrogation ?', H.tableauD([c[0], c[1], 'total'], l, g), 'Le total de la ligne est ' + tot + '. ' + tot + ' − ' + o + ' = ' + b + '.'); }
     var A = somme(g[x]), B = somme(g[x2]); if (A === B) return X.pbDonneesD(4); if (A < B) { z = x; x = x2; x2 = z; z = A; A = B; B = z; } return nombre(A - B, T[0] + ', en tout. Compare les lignes « ' + l[x] + ' » et « ' + l[x2] + ' ». Combien de plus pour la ligne « ' + l[x] + ' » ?', H.tableauD(c, l, g), 'Ligne « ' + l[x] + ' » : ' + g[x].join(' + ') + ' = ' + A + '. Ligne « ' + l[x2] + ' » : ' + g[x2].join(' + ') + ' = ' + B + '. L’écart : ' + (A - B) + '.');
   };
+  monde.Exos.outils.elider('pb4D decrireD');
 })(typeof window === 'undefined' ? global : window);

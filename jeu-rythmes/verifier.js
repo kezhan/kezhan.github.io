@@ -197,7 +197,7 @@ var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8'
   ok(!/^https?:/.test(u), 'index.html', 'ressource externe : ' + u);
   if (!/^https?:/.test(u) && u !== '../jeux/') ok(fs.existsSync(path.join(ici, u.split('?')[0])), 'index.html', 'fichier absent : ' + u);
 });
-ok(/href="\.\.\/jeux\/"/.test(html) && /lang="fr"/.test(html) && /Baloo\+2/.test(html), 'index.html', 'lien retour, langue et police');
+ok(/href="\.\.\/jeux\/"/.test(html) && /lang="fr"/.test(html) && /cahier\/cahier\.css/.test(html), 'index.html', 'lien retour, langue et police');
 ['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');
   ok(!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{27BF}\u{FE0F}]/u.test(s), f, 'un emoji s’est glissé');
