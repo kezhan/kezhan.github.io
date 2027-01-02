@@ -134,6 +134,7 @@ async function essayer(nav, base, J, taille, age, etats) {
     }
     for (var i = 0; i <= TOUCHES; i++) {
       if (p.url().indexOf(C.adresse(base, jeu)) !== 0) break;
+      await p.waitForFunction(function () { return document.body && document.readyState !== 'loading' && window.__petit; }, null, { timeout: 20000 });      // a button may have reloaded the page (the other language's course)
       var la = await p.evaluate(function () { return __petit.ecran(); });
       if (la !== avant) { avant = la; await regarder(i ? 'suite' + i : 'entree'); }
       if (i === TOUCHES) break;
