@@ -20,7 +20,7 @@ const X = {
   fin2: 'Trois barres suffisent : elles coupent la forme en quatre triangles. Pour un cadre à huit côtés, il en faudrait cinq : toujours trois de moins que de côtés.', finX: 'Trois barres suffisent, même croisées : chacune bloque un mouvement du cadre. Pour un cadre à huit côtés, il en faudrait cinq : toujours trois de moins que de côtés.', gagne: 'Ton idée du début était la bonne.', perdu: 'Tu pensais à un autre nombre, et tu as trouvé en poussant.', leve: 'Lève la tête, et cherche les triangles dans le fer de la tour. Il y en a partout !'
 };
 export function triangle(o) {
-  const T = o.THREE; let g = null, G = null, e = null, F = null, t = 0, ou = null; const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => o.dire(X[k], ms), monde = (u, v) => [G.c[0] + G.r[0] * u + G.f[0] * v, G.c[1] + G.r[1] * u + G.f[1] * v], local = p => { const x = p.x - G.c[0], z = p.z - G.c[1]; return [x * G.r[0] + z * G.r[1], x * G.f[0] + z * G.f[1]]; };
+  const T = o.THREE; let haut = null, g = null, G = null, e = null, F = null, t = 0, ou = null; const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => o.dire(X[k], ms), monde = (u, v) => [G.c[0] + G.r[0] * u + G.f[0] * v, G.c[1] + G.r[1] * u + G.f[1] * v], local = p => { const x = p.x - G.c[0], z = p.z - G.c[1]; return [x * G.r[0] + z * G.r[1], x * G.f[0] + z * G.f[1]]; };
   const mats = {}, mat = (c, a = 1) => mats[c + a] = mats[c + a] || new T.MeshLambertMaterial(a < 1 ? { color: c, transparent: true, opacity: a, side: T.DoubleSide, depthWrite: false } : { color: c });
 
   const peau = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .6, side: T.DoubleSide, depthWrite: false });
@@ -63,14 +63,14 @@ export function triangle(o) {
   function faute(k) { const c = e.mises.slice().sort().join() + k; if (e.dits === c) return; e.dits = c; e.fautes++; o.son('non'); const aide = e.fautes > (niv() ? 2 : 1) && F.bon.find(i => !e.mises.includes(i)); e.aide = aide === undefined || aide === false ? null : aide; dit(k); if (e.aide !== null) e.puis = 7; }
   function gagner() { const n = niv(), p = e.pari; G.tri = e.mises.slice(); G.fautes = e.fautes; G.pari = p; e.ph = 'fini'; e.fin = 2; G.vent.forEach(m => { m.visible = false; }); o.son('fete'); o.gagner('eiffel-triangle'); montrer(); o.barre('', null); }
   const croise = l => l.some(i => l.some(j => { const [a, b] = F.p[i].b, c = F.p[j].b; return c[0] > a && c[0] < b && (c[1] > b || c[1] < a); }));      // do two of the bars cross ?
-  function carteFin() { const n = G.n, p = G.pari; e = null; o.reculer(G.recul); montrer(); G.mises.forEach((b, i) => { b.visible = G.tri.includes(i); }); bouger(); G.quitte = true; const lever = () => { o.fermer(); o.tete.set(atan2(G.f[0], -G.f[1]), .62); dit('leve', 8000); };
+  function carteFin() { const n = G.n, p = G.pari; e = null; o.reculer(G.recul); montrer(); G.mises.forEach((b, i) => { b.visible = G.tri.includes(i); }); bouger(); G.quitte = true; const lever = () => { o.fermer(); o.tete.set(atan2(G.f[0], -G.f[1]), .55); haut = { t: 9, x: o.pos.x, z: o.pos.z }; dit('leve', 8000); };
     o.carte({ nom: 'Le cadre de fer', texte: X[n === 2 && croise(G.tri) ? 'finX' : 'fin' + n] + (n === 2 && p ? ' ' + X[p === 3 ? 'gagne' : 'perdu'] : ''), suite: [['Regarder la tour', lever], ['Construire un pont', () => o.visiter('jeu-ponts')]] }); }
   // the body against a post: it gives, or it holds and one goes no further ; in the wind, and once all is won, the post is only solid
   function heurter(p, u0, v, dt, pousse) { let u = u0, touche = false; if (abs(v) >= PLAN) { e.sg = e.sd = 0; return false; } for (const cote of ['g', 'd']) { const P = poteau(cote, G.N).u, s = e['s' + cote] || (u < P ? -1 : 1), dedans = CORPS - (u - P) * s; if (dedans > 0 && dedans < 1.3) { if (pousse) for (let k = 0; k < 4; k++) pousser(cote, -s * dedans / 4); u = poteau(cote, G.N).u + s * CORPS; touche = true; if (pousse && ecart(G.N) < BOUGE * .5) e.tenu += dt; } if (abs(u - P) > CORPS + .05) e['s' + cote] = u < P ? -1 : 1; } if (touche) { const [x, z] = monde(u, v); p.x = x; p.z = z; } return touche && pousse; }
   // the eye looks between the walker and the frame, so that both stay in the picture
   const glisse = [0, 0]; function oeil(dt) { const c = e ? G.c : null; for (const i of [0, 1]) { const but = c ? (c[i] - (i ? o.pos.z : o.pos.x)) * .55 : 0; glisse[i] += (but - glisse[i]) * min(1, dt * 4); if (!c && abs(glisse[i]) < .002) glisse[i] = 0; } return glisse; }
   function temps(dt, occupe) {
-    if (!G) return; t += dt; G.etoile.rotation.y = t * 1.5; const p = o.pos, [u0, v] = local(p); if (!e && G.n !== niv()) { dessiner(); } if (occupe) return;
+    if (!G) return; t += dt; G.etoile.rotation.y = t * 1.5; const p = o.pos, [u0, v] = local(p); if (!e && G.n !== niv()) { dessiner(); } if (occupe) return; if (haut && ((haut.t -= dt) < 0 || hypot(p.x - haut.x, p.z - haut.z) > .3)) { haut = null; o.tete.set(atan2(G.f[0], -G.f[1]), -.16); }
     if (!e) { const la = hypot(u0, v + 4.2) < 1.1; if (!la) G.quitte = false; else if (!G.quitte && !o.occupe()) commencer(); return; }
     if (hypot(u0, v) > ZONE || G.n !== niv()) return arreter(); dt = min(dt, .1); regarder(); const touche = heurter(p, u0, v, dt, !e.vent && !(e.repos > 0) && e.ph !== 'fini'), d = ecart(G.N); if (e.ph === 'fini') { if ((e.fin -= dt) <= 0) carteFin(); return; }
     if (e.repos > 0) e.repos -= dt; if (e.puis > 0 && (e.puis -= dt) <= 0) dit('aide');
@@ -84,8 +84,9 @@ export function triangle(o) {
   }
   function arreter() { if (!e) return; e = null; o.reculer(G.recul); o.barre('', null); G.quitte = true; dessiner(); }
   return {
-    get actif() { return !!e; }, temps, oeil, bouton, arreter,
-    ville(id, metres, q) { if (g) g.removeFromParent(); g = G = e = null; ou = q || null; if (!q) return; g = new T.Group(); o.scene().add(g); const c = metres(...q.de), b = metres(...q.vers), l = hypot(b[0] - c[0], b[1] - c[1]), f = [(b[0] - c[0]) / l, (b[1] - c[1]) / l]; G = { c, f, r: [-f[1], f[0]], y: o.S().haut(c[0], c[1]) }; dessiner(); if (o.place) o.place({ x: c[0], z: c[1], r: 7 }); },
+    get actif() { return !!e; }, get leve() { return !!haut; },      // « leve »: one looks up at the tower, through one's own eyes, until one walks
+    temps, oeil, bouton, arreter,
+    ville(id, metres, q) { if (g) g.removeFromParent(); g = G = e = haut = null; ou = q || null; if (!q) return; g = new T.Group(); o.scene().add(g); const c = metres(...q.de), b = metres(...q.vers), l = hypot(b[0] - c[0], b[1] - c[1]), f = [(b[0] - c[0]) / l, (b[1] - c[1]) / l]; G = { c, f, r: [-f[1], f[0]], y: o.S().haut(c[0], c[1]) }; dessiner(); if (o.place) o.place({ x: c[0], z: c[1], r: 7 }); },
     point: () => { if (!G) return null; const [x, z] = monde(0, -4.2); return { x, z, fait: o.su('eiffel-triangle'), mot: 'Pousse-le avec ton corps. Comment l’empêcher de pencher ?' }; },
     etat: () => G && { ph: e ? e.ph : 'attente', niveau: niv(), mises: e ? e.mises.slice() : [], porte: !!(e && e.porte), fautes: e ? e.fautes : G.fautes || 0, ecart: ecart(G.N), vent: e ? e.vent || 0 : 0, aide: e ? e.aide : null, tris: G.nTri || 0, depart: monde(0, -4.2), tas: monde(TAS(), DEVANT), lieux: F.p.map((_, i) => monde(lieuDe(i), DEVANT)), gauche: monde(F.n[F.g[0][1]][0] - 1.6, 0), droite: monde(F.n[F.d[0][1]][0] + 1.6, 0), centre: monde(0, 0), devant: monde(0, DEVANT), r: G.r, N: G.N.map(q => q.map(k => +k.toFixed(2))) }
   };
