@@ -4226,3 +4226,19 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - One starts crossing only on the green man; whoever is already on the crossing finishes: articles R412-38 and R415-11 of the French code, read through secondary pages (digischool.fr, legipermis.com), not on Légifrance itself. Luxembourg: brochure "Passt Duebel op" of the Ministry of Transport (2005, transports.public.lu).
 - Karl Peglau, East Berlin, 1961, a man with a hat meant to be friendly: germanhistorydocs.org, ddr-museum.de. First in the streets in 1969. Our drawing is our own, not his.
 - Which crossroads have lights comes from the map. Where each pedestrian post stands, and how long each colour lasts, are ours. Crossings that ended in a wall of our city are no longer painted.
+
+## My body is mine (`jeu-emotions/corps.html`), 2 January 2027
+The official pages on education.gouv.fr and eduscol refuse automatic reading: for France, only the extracts shown by the search engine were read, not the full text. In the English guidance, the whole "Being safe" section was read.
+
+| Said on the page | Source | Read |
+|---|---|---|
+| Nursery to primary: know your body, what intimacy is, agree or refuse and accept a refusal, tell what one may keep from what must be shared with a trusted adult | [Programme, February 2025](https://www.education.gouv.fr/media/199596/download) ; [Éduscol, before age 4, session 2 on consent](https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementevaravant4anspdf-112857.pdf) | extract |
+| A secret must never hurt; silence or hesitation is a refusal; one may refuse at any time without giving a reason | [Éduscol, CE2 booklet, 2026](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementevarce2-128761.pdf) | extract |
+| Each person's body belongs to them; it is not always right to keep secrets if they relate to being safe; keep trying until you are heard; a picture sent cannot be taken back; ask before hugging is our example of a boundary | [Department for Education, statutory guidance, "Being safe"](https://assets.publishing.service.gov.uk/media/6970e7e67e827090d02d42e0/Relationships_education_relationships_and_sex_education__RSE__and_health_education__for_intro_1_September_2026_.pdf) | read |
+| Private parts are those covered by swimwear; say no; tell an adult you trust | [NSPCC, PANTS](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
+| 119: free, day and night, not shown on the bill, also for adults in doubt | [Service-public](https://www.service-public.gouv.fr/particuliers/vosdroits/F781?lang=fr) ; [info.gouv.fr](https://www.info.gouv.fr/actualite/allo-119-enfant-en-danger-il-faut-en-parler) | extract |
+| 3018: bullying and online violence, free, 9 am to 11 pm | [e-Enfance, opening hours](https://e-enfance.org/wp-content/uploads/2026/08/Fiche-horaires-3018-4.pdf) | extract |
+| 116 111: Luxembourg children's helpline, free, anonymous | [Commune de Kehlen](https://www.kehlen.lu/fr/vie-communale/jeunesse/kjt-kanner-jugendtelefon) | extract |
+| 0800 1111: Childline, United Kingdom | [NSPCC](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
+
+Still to do before the page gets a door in the game: a reading by a child-protection or school professional.
