@@ -95,4 +95,4 @@ textes (apostrophes courbes, guillemets, espaces, points de suspension).
 ## Illustrations, sons, police
 
 Tous les dessins (`dessins.js`, carte comprise) sont originaux, tracés en SVG pour ce jeu. Les sons sont synthétisés
-par WebAudio. La police Baloo 2 (SIL Open Font License) est chargée depuis Google Fonts, comme dans les autres jeux du site.
+par WebAudio. La police Baloo 2 (SIL Open Font License) est rangée dans le site (`polices/`), comme dans les autres jeux du site.

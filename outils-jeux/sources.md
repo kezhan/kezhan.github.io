@@ -5243,3 +5243,7 @@ The official pages on education.gouv.fr and eduscol refuse automatic reading: fo
 | 0800 1111: Childline, United Kingdom | [NSPCC](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
 
 Still to do before the page gets a door in the game: a reading by a child-protection or school professional.
+
+## Polices du site (`polices/`)
+
+Toutes sous licence libre SIL Open Font License 1.1, texte complet à côté de chaque police (`polices/LICENCE-*.txt`). Fichiers repris sans retouche des paquets npm `@fontsource` et `@fontsource-variable` (6.0.x), le 2 janvier 2027 : Baloo 2, Fredoka, Nunito, Caveat, Pacifico, Fraunces, Space Grotesk, JetBrains Mono, Inter, Manrope, Montserrat, Open Sans, Barlow. La partie latine de Baloo 2 est le fichier déjà présent, `ile-des-jeux/lib/baloo2-latin.woff2`. Le luxembourgeois (é, ë, ä) est dans la partie latine ; les accents du pinyin (ǎ, ō, ǚ) sont dans `baloo-2-latin-ext.woff2`, sauf ǹ, que Baloo 2 n’a pas.
