@@ -5009,6 +5009,18 @@ No page could be opened from here: only the summaries a web search gave back wer
 | In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
 | The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
 
+## The circuits in six steps (K52, `jeu-circuits`, 2 January 2027)
+
+Search extracts only: no official text was opened (gov.uk and education.gouv.fr are refused by this network).
+
+| Fact | Result | Source |
+|---|---|---|
+| England, year 4: appliances that run on electricity, a simple series circuit, conductors and insulators; pictures rather than symbols | extract, schools quoting the programme | [progression map](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/progression-map-Electricity.pdf), [progression of skills](https://www.goldsboroughprimary.co.uk/./sites/default/files/uploads/media/files/electricity-progression-of-skills.pdf) |
+| England, year 6: brightness and number of cells; recognised symbols in a diagram | extract, same schools | same pages |
+| France, cycle 2: a simple circuit, conductors and insulators, the switch, safety | extract | [Eduscol](https://eduscol.education.fr/document/15115/download), [académie de Grenoble](https://sciences-26.web.ac-grenoble.fr/sites/default/files/media-fichiers/2019-04/fiche_cycle_2-objets_techniques-la_realisation_dobjets_techniques.pdf) |
+| France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
+
+Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 

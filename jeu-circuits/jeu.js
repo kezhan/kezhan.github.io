@@ -14,32 +14,32 @@
   var memo = { muet: false, prise: false, fait: { '4': 0, '7': 0, '9': 0 }, hors: { '4': [], '7': [], '9': [] } };      // fait : combien de défis réussis à la suite ; hors : ceux que l'on a réussis plus loin, en sautant
   try {
     var lu = JSON.parse(localStorage.getItem('circuits-atelier') || 'null');
-    if (lu) { memo.muet = !!lu.muet; memo.prise = !!lu.prise; memo.fait['4'] = borne(lu.fait && lu.fait['4']); memo.fait['7'] = borne(lu.fait && lu.fait['7']); memo.fait['9'] = borne(lu.fait && lu.fait['9']); ['4', '7', '9'].forEach(function (a) { var h = lu.hors && lu.hors[a]; if (Array.isArray(h)) memo.hors[a] = h.filter(function (x, i) { return x >= 0 && x < 10 && x % 1 === 0 && h.indexOf(x) === i; }); }); }
+    if (lu) { memo.muet = !!lu.muet; memo.prise = !!lu.prise; memo.fait['4'] = borne(lu.fait && lu.fait['4'], '4'); memo.fait['7'] = borne(lu.fait && lu.fait['7'], '7'); memo.fait['9'] = borne(lu.fait && lu.fait['9'], '9'); ['4', '7', '9'].forEach(function (a) { var h = lu.hors && lu.hors[a]; if (Array.isArray(h)) memo.hors[a] = h.filter(function (x, i) { return x >= 0 && x < D[a].length && x % 1 === 0 && h.indexOf(x) === i; }); }); }
   } catch (x) { /* navigation privée : on joue sans mémoire */ }
-  function borne(v) { v = Math.floor(+v); return v > 0 ? Math.min(10, v) : 0; }   // une sauvegarde abîmée ne doit pas casser le jeu
+  function borne(v, a) { v = Math.floor(+v); return v > 0 ? Math.min(D[a].length, v) : 0; }   // une sauvegarde abîmée ne doit pas casser le jeu
   function garde() { try { localStorage.setItem('circuits-atelier', JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
 
-  /* le niveau suit l'enfant (joueurs/joueurs.js) : un niveau par défi ; sans joueur choisi, chaque porte garde sa série */
-  var SERIES = ['4', '7', '9'], JR = window.Joueurs, ouvertes = {};
-  var NIVEAUX = { '4': [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], '7': [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], '9': [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+  /* six étapes, une par année d'école (annees.js) : l'enfant arrive à la sienne, toutes restent ouvertes */
+  var JR = window.Joueurs, ETAPES = D.ETAPES, marche = 0;
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
-  function cran() { return joueur() ? JR.difficulte() : 0; }
-  function eu(k) { return k < memo.fait[age] || memo.hors[age].indexOf(k) >= 0; }
-  function noteDefi(k) { if (eu(k)) return; if (k <= Math.max(memo.fait[age], dAvance(age))) memo.fait[age] = k + 1; else memo.hors[age].push(k); while (memo.hors[age].indexOf(memo.fait[age]) >= 0) memo.fait[age]++; garde(); }
-  function finie(a) { return memo.fait[a] >= 10; }
-  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'] > 0) ? '9' : p; }
-  function dAvance(a) {
-    if (!joueur()) return 0;
-    var porte = a === '4' ? '4' : '7';
-    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
-    return Math.max(0, Math.min(9, (ouvertes[porte] || 0) - (a === '9' ? 10 : 0)));
+  function fait(x) { return x[1] < memo.fait[x[0]] || memo.hors[x[0]].indexOf(x[1]) >= 0; }
+  function eu(k) { return fait(ETAPES[marche].l[k]); }
+  function noteDefi(k) {                     // fait[série] compte les défis réussis à la suite ; les autres sont dans hors
+    if (eu(k)) return; var x = ETAPES[marche].l[k], a = x[0];
+    memo.hors[a].push(x[1]); while (memo.hors[a].indexOf(memo.fait[a]) >= 0) memo.fait[a]++;
+    memo.hors[a] = memo.hors[a].filter(function (n) { return n >= memo.fait[a]; }); garde();
   }
-  function propose() { return finie(age) ? 0 : Math.max(memo.fait[age], dAvance(age)); }      // le défi conseillé ; tous sont ouverts
+  function finie(m) { return ETAPES[m].l.every(fait); }
+  function choisirMarche(p) {                // le niveau du joueur ; sans joueur, la porte touchée
+    if (!joueur()) return p === '4' ? 0 : 2; var c = JR.difficulte();
+    return c < 5 || c < 6 && !finie(0) ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5;
+  }
+  function propose() { var k = ETAPES[marche].l.findIndex(function (x) { return !fait(x); }); return k < 0 ? 0 : k; }
+  function avance() { var l = ETAPES[marche].l; return Math.round(10 * l.filter(fait).length / l.length); }      // le jardin a dix groupes de lumières
   function entre() { audio(); commence(function () { charge(propose()); }); }
-  function majSeries() {
-    var i = SERIES.indexOf(age);
-    $('#plusFacile').hidden = i < 1;
-    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || memo.fait['9'] > 0 || cran() >= 8.8);
+  function nomEtape(m) { return m ? 'Étape ' + m : 'Étape étoile, pour la maternelle'; }
+  function majMarches() {
+    $('#marches').innerHTML = ETAPES.map(function (x, m) { return '<button type="button" class="marche' + (finie(m) ? ' faite' : '') + (m === marche ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + (m === marche) + '" aria-label="' + nomEtape(m) + '">' + (m || '★') + '</button>'; }).join('');
   }
 
   var age = '4', mode = 'defis', num = 0, e = null, els = [], fils = [], geste = null, fantome = null;
@@ -80,6 +80,7 @@
     else if (q === 'bzz') { note(72, 0, 0.36, 'sawtooth', 0.09); note(76, 0, 0.36, 'square', 0.04); }
     else if (q === 'aide') { note(880, 0, 0.1, 'sine', 0.07); note(1320, 0.09, 0.14, 'sine', 0.06); }
     else if (q === 'allume') note(660, 0, 0.16, 'sine', 0.1, 990);
+    else if (q === 'ding') [1319, 1047].forEach(function (f, k) { note(f, k * 0.4, 0.7, 'sine', 0.16); note(f * 2.4, k * 0.4, 0.4, 'sine', 0.04); });
     else if (q === 'bravo') [523, 659, 784, 1047, 1319].forEach(function (f, k) { note(f, k * 0.09, 0.32, 'triangle', 0.13); note(f * 2, k * 0.09 + 0.02, 0.2, 'sine', 0.04); });
     else if (q === 'fin') [523, 659, 784, 659, 784, 1047, 1319, 1568].forEach(function (f, k) { note(f, k * 0.14, 0.4, 'triangle', 0.13); note(f / 2, k * 0.14, 0.4, 'sine', 0.06); });
   }
@@ -90,7 +91,7 @@
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
   }
   // ce que dit la voix à 4 ans, où l’on ne lit pas : consignes, conseils, erreurs, bravos
-  function dit4(t) { if (age === '4') dire(t); }
+  function dit4(t) { if (marche < 3) dire(t); }
   function dire(t) {
     if (memo.muet || !window.speechSynthesis || !voix) return;
     try {
@@ -143,7 +144,7 @@
       if (p.f === 'L') return [{ k: 0, d: 'M50 0Q50 25 62.5 37.5' }, { k: 1, d: 'M100 50Q75 50 62.5 37.5' }];
       return S.FORMES[p.f].map(function (k) { return { k: k, d: 'M' + BORD[k] + 'L50 50' }; });
     }
-    var c = { amp: 24, inter: 26, objet: 20, pile: 18 }[p.t];
+    var c = signes() ? { amp: 28, inter: 26, objet: 20, pile: 44 }[p.t] : { amp: 24, inter: 26, objet: 20, pile: 18 }[p.t];
     if (p.t === 'vv') return [{ k: 3, d: 'M0 50L50 50', v: 'M0 50L26 50' }, { k: 0, d: 'M50 0L50 50', v: 'M50 0L50 22' }, { k: 2, d: 'M50 100L50 50', v: 'M50 100L50 78' }];
     return [{ k: 3, d: 'M0 50L50 50', v: 'M0 50L' + c + ' 50' }, { k: 1, d: 'M100 50L50 50', v: 'M100 50L' + (100 - c) + ' 50' }];
   }
@@ -154,15 +155,32 @@
     piece: '<circle cx="50" cy="50" r="18" fill="#ffcf5a" stroke="#d6922a" stroke-width="3"/><circle cx="50" cy="50" r="11.5" fill="none" stroke="#d6922a" stroke-width="2"/><path d="M47 45l4-3v15" fill="none" stroke="#d6922a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     gomme: '<g transform="rotate(-10 50 50)"><rect x="29" y="39" width="42" height="22" rx="5" fill="#ff9ad5"/><path d="M34 39h12v22H34a5 5 0 0 1-5-5V44a5 5 0 0 1 5-5z" fill="#6fc3ff"/><rect x="29" y="39" width="42" height="22" rx="5" fill="none" stroke="#0a102b" stroke-width="2"/></g>',
     ficelle: '<path d="M27 52c5-15 10 12 16 0s9 11 15-1 9 9 15-1" fill="none" stroke="#0a102b" stroke-width="8" stroke-linecap="round"/><path d="M27 52c5-15 10 12 16 0s9 11 15-1 9 9 15-1" fill="none" stroke="#ecd49b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="5 2.5"/>',
+    trombone: '<path d="M66 42H36a8 8 0 0 0 0 16h30a5.5 5.5 0 0 0 0-11H40" fill="none" stroke="#0a102b" stroke-width="8" stroke-linecap="round"/><path d="M66 42H36a8 8 0 0 0 0 16h30a5.5 5.5 0 0 0 0-11H40" fill="none" stroke="#dfe5f2" stroke-width="4" stroke-linecap="round"/>',
+    regle: '<rect x="24" y="40" width="52" height="20" rx="3" fill="#b79bff" stroke="#0a102b" stroke-width="2"/><path d="M31 40v8M38 40v5M45 40v8M52 40v5M59 40v8M66 40v5" stroke="#0a102b" stroke-width="2"/>',
     bouchon: '<path d="M33 37h34l4 26H29z" fill="#c98a55" stroke="#0a102b" stroke-width="2" stroke-linejoin="round"/><circle cx="42" cy="46" r="2" fill="#8f5a2e"/><circle cx="56" cy="43" r="1.6" fill="#8f5a2e"/><circle cx="50" cy="54" r="2" fill="#8f5a2e"/><circle cx="61" cy="55" r="1.6" fill="#8f5a2e"/><circle cx="38" cy="57" r="1.5" fill="#8f5a2e"/>'
   };
+  function signes() { return !!(e && e.defi && e.defi.symboles); }      // le plan dessiné avec les signes des schémas
+  var CREME = ' fill="none" stroke="#fff4dc" stroke-linecap="round"';
   function art(p, flux) {                    // flux : avec les points du courant dessinés (images de l'accueil seulement)
     var h = demis(p), rot = '<rect class="vide" width="100" height="100"/>', droit = '';
     ['gaine', 'lueur', 'fil'].forEach(function (cl) {
       h.forEach(function (s) { rot += '<path class="' + cl + '" data-k="' + s.k + '" d="' + (s.v || s.d) + '"/>'; });
     });
     if (flux) h.forEach(function (s) { rot += '<path class="flux" pathLength="50" d="' + s.d + '"/>'; });
-    if (p.t === 'pile') {
+    if (signes() && p.t === 'pile') {
+      var pp = DIR[(1 + p.r) % 4]; rot += '<rect class="vide" x="10" y="14" width="80" height="72"/><path d="M56 20V80"' + CREME + ' stroke-width="5"/><path d="M44 34V66"' + CREME + ' stroke-width="11"/>';
+      droit += '<path d="M' + (50 + pp[0] * 26 + (pp[0] ? 0 : 24) - 6) + ' ' + (50 + pp[1] * 26 - (pp[0] ? 24 : 0)) + 'h12M' + (50 + pp[0] * 26 + (pp[0] ? 0 : 24)) + ' ' + (50 + pp[1] * 26 - (pp[0] ? 24 : 0) - 6) + 'v12" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/>';
+    } else if (signes() && p.t === 'amp') {
+      droit += '<g class="ampoule" style="--c:' + COUL[(p.c || 0) % 6] + '"><rect class="vide" width="100" height="100"/><circle cx="50" cy="50" r="22" fill="#18214a" stroke="#fff4dc" stroke-width="5"/><circle class="feu" cx="50" cy="50" r="20"/><path d="M35 35L65 65M65 35L35 65"' + CREME + ' stroke-width="5"/></g>';
+    } else if (signes() && p.t === 'inter') {
+      rot += '<circle cx="26" cy="50" r="6" fill="#fff4dc"/><circle cx="74" cy="50" r="6" fill="#fff4dc"/><g class="levier"><rect x="-31" y="14" width="114" height="72" fill="none"/><path d="M26 50H74"' + CREME + ' stroke-width="6"/></g>';
+    } else if (p.g === 'helice') {
+      rot += '<circle cx="22" cy="50" r="6" fill="#f5e6c8"/><circle cx="78" cy="50" r="6" fill="#f5e6c8"/>';
+      droit += '<circle cx="50" cy="50" r="27" fill="#0a102b"/><circle cx="50" cy="50" r="24" fill="#2b3a78"/><g class="pales"><rect class="vide" width="100" height="100"/>' + [0, 120, 240].map(function (a, i) { return '<path transform="rotate(' + a + ' 50 50)" d="M50 50C38 38 40 12 54 8c10 8 6 30-4 42z" fill="' + ['#ff6b5e', '#ffd24d', '#5fe0b7'][i] + '" stroke="#0a102b" stroke-width="2.5" stroke-linejoin="round"/>'; }).join('') + '<circle cx="50" cy="50" r="7" fill="#fff4dc" stroke="#0a102b" stroke-width="2.5"/></g>';
+    } else if (p.g === 'cloche') {
+      rot += '<circle cx="22" cy="50" r="6" fill="#f5e6c8"/><circle cx="78" cy="50" r="6" fill="#f5e6c8"/>';
+      droit += '<circle cx="50" cy="50" r="29" fill="#0a102b"/><path class="ding" d="M16 30q-8 12 0 26M84 30q8 12 0 26" fill="none" stroke="#ffd24d" stroke-width="4" stroke-linecap="round"/><g class="battant"><rect class="vide" width="100" height="100"/><circle cx="50" cy="70" r="6" fill="#ff6b5e"/><path d="M50 26c-13 0-16 11-16 22 0 8-3 12-6 17h44c-3-5-6-9-6-17 0-11-3-22-16-22z" fill="#ffd24d" stroke="#0a102b" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    } else if (p.t === 'pile') {
       rot += '<rect x="14" y="28" width="68" height="44" rx="15" fill="#0a102b"/><rect x="82" y="41" width="7" height="18" rx="3.5" fill="#0a102b"/><rect x="81" y="44" width="5.5" height="12" rx="2.7" fill="#ffd24d"/>' +
         '<rect x="17" y="31" width="62" height="38" rx="12" fill="#fff1cf"/>' +
         '<path d="M29 31a12 12 0 0 0-12 12v14a12 12 0 0 0 12 12h3V31z" fill="#3b4aa0"/><path d="M64 31h3a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12h-3z" fill="#ff6b5e"/>' +
@@ -190,14 +208,14 @@
     }
     return { rot: rot, droit: droit };
   }
-  function classes(p) { return 't-' + p.t + (p.ferme ? ' ferme' : '') + (p.retire ? ' retire' : ''); }
+  function classes(p) { return 't-' + p.t + (p.g ? ' g-' + p.g : '') + (p.ferme ? ' ferme' : '') + (p.retire ? ' retire' : ''); }
   function corps(p, angle, flux) {
     var a = art(p, flux);
     return '<g class="corps"><rect class="vide" width="100" height="100"/><g class="rot" style="transform:rotate(' + angle * 90 + 'deg)">' + a.rot + '</g><g class="droit">' + a.droit + '</g></g>';
   }
   function svgPiece(p, plus, flux) { return '<g class="case ' + classes(p) + (plus || '') + '">' + corps(p, p.r, flux) + '</g>'; }
   function nomPiece(p) {
-    return p.t === 'pile' ? 'une pile' : p.t === 'amp' ? 'une ampoule' : p.t === 'inter' ? 'un interrupteur' : p.t === 'vv' ? 'un va-et-vient' : p.t === 'objet' ? S.OBJETS[p.quoi].nom :
+    return p.t === 'pile' ? 'une pile' : p.g === 'helice' ? 'une hélice' : p.g === 'cloche' ? 'une sonnette' : p.t === 'amp' ? 'une ampoule' : p.t === 'inter' ? 'un interrupteur' : p.t === 'vv' ? 'un va-et-vient' : p.t === 'objet' ? S.OBJETS[p.quoi].nom :
       { I: 'un fil droit', L: 'un fil coudé', T: 'un fil à trois branches', X: 'un croisement' }[p.f];
   }
 
@@ -333,11 +351,13 @@
       else if (p && e.tourne[i]) s += '<circle class="plaque ronde" cx="50" cy="50" r="46"/><path class="fleche" d="M12 34A41 41 0 0 1 34 12M34 12l-9 0M34 12l-2 9M88 66A41 41 0 0 1 66 88M66 88l9 0M66 88l2-9"/>';
       else if (p && e.pose[i]) s += '<rect class="plaque" x="5" y="5" width="90" height="90" rx="18"/>';
       if (p) s += corps(p, e.angle[i]);
+      // le sens voulu : deux flèches autour de l'hélice
+      if (p && p.g === 'helice' && !e.libre && e.defi.but && e.defi.but.sens) s += '<g class="voulu"' + (e.defi.but.sens[p.c] < 0 ? ' transform="translate(100 0) scale(-1 1)"' : '') + '><path d="M14 30A41 41 0 0 1 50 7M50 7l-9-5M50 7l-7 8M86 70A41 41 0 0 1 50 93M50 93l9 5M50 93l7-8"/></g>';
       s += '</g>';
     }
     s += '</g><g id="halos">';
     for (i = 0; i < w * h; i++) {
-      p = e.cases[i]; if (!p || p.t !== 'amp') continue;
+      p = e.cases[i]; if (!p || p.t !== 'amp' || p.g) continue;
       x = i % w; y = (i - x) / w;
       s += '<g transform="translate(' + (x * 100 + 50) + ' ' + (y * 100 + 50) + ')"><g class="halo" data-h="' + i + '" style="--c:' + COUL[(p.c || 0) % 6] + '"><circle r="86" fill="url(#hal-' + (p.c || 0) % 6 + ')"/><g class="rayons">';
       for (var k = 0; k < 8; k++) s += '<path d="M0 -37V-46" transform="rotate(' + k * 45 + ')"/>';
@@ -345,7 +365,7 @@
     }
     s += '</g><g id="aides"></g>';
     plateau.innerHTML = s;
-    plateau.classList.toggle('libre', !!e.libre);
+    plateau.classList.toggle('libre', !!e.libre); $('#jeu').classList.toggle('symboles', signes());
     if (!(e.repos > Date.now())) plateau.classList.remove('repos');
     els = $$('.case', plateau);
     fils = els.map(function (el) {             // les morceaux de fil de chaque case, rangés par côté, pour ne pas les rechercher à chaque coup
@@ -397,6 +417,8 @@
         if (vive) allumees++;
         el.classList.toggle('allume', vive); el.style.setProperty('--p', Math.min(1.3, lum).toFixed(2));
         if (halo) { halo.classList.toggle('allume', vive); halo.style.setProperty('--p', Math.min(1.3, lum).toFixed(2)); }
+        if (p.g === 'helice') el.classList.toggle('rebours', S.sensDe(p, r) < 0);
+        if (p.g === 'cloche' && vive && !e.sonne) son('ding'); if (p.g === 'cloche') e.sonne = vive;
         var b = $('#objectif [data-i="' + i + '"]');
         if (b) {
           var cible = b.classList.contains('on');
@@ -483,17 +505,20 @@
     if (ton) tMsg = setTimeout(function () { if (e) message(e.libre ? TEXTE_LIBRE : e.defi.dire); }, 6500);
   }
   var TEXTE_COURT = 'Court-circuit ! Le courant prend un raccourci : la pile chauffe et les ampoules restent éteintes.';
+  var REBOURS = 'L’hélice tourne, mais à l’envers ! Le courant arrive par le mauvais côté.';
   var DOUCEMENT = 'Doucement ! Regarde bien par où passe le chemin.';
   var TEXTE_LIBRE = 'Glisse les pièces sur le plan, touche-les pour les tourner. Invente tes circuits !';
 
   function ecarts() {
-    var l = [], ordre = { remplace: 0, pose: 1, tourne: 2, bascule: 3 };
+    var l = [], ordre = { remplace: 0, pose: 1, tourne: 2, visse: 3, bascule: 4 }, libre = e.defi.ordre === 'libre' && e.fentes.every(function (f, i) { return !f || e.cases[i]; });
     e.solution.forEach(function (s, i) {
       var c = e.cases[i];
       if (!s) { if (c) l.push({ i: i, quoi: 'remplace' }); return; }
       if (!c) { l.push({ i: i, quoi: 'pose' }); return; }
-      if (c.t !== s.t || (c.t === 'fil' && c.f !== s.f) || (c.t === 'objet' && (S.OBJETS[c.quoi].conduit !== S.OBJETS[s.quoi].conduit || S.OBJETS[c.quoi].r !== S.OBJETS[s.quoi].r))) l.push({ i: i, quoi: 'remplace' });
+      if (libre && e.fentes[i]) return;       // les trous sont pleins, et l'ordre est libre
+      if (c.t !== s.t || (c.g || '') !== (s.g || '') || (c.t === 'fil' && c.f !== s.f) || (c.t === 'objet' && (S.OBJETS[c.quoi].conduit !== S.OBJETS[s.quoi].conduit || S.OBJETS[c.quoi].r !== S.OBJETS[s.quoi].r))) l.push({ i: i, quoi: 'remplace' });
       else if (!S.memesPorts(c, s)) l.push({ i: i, quoi: e.pose[i] && e.fixe ? 'remplace' : 'tourne' });
+      else if (c.retire) l.push({ i: i, quoi: 'visse' });
       else if (c.t === 'inter' && c.ferme !== s.ferme && !(e.defi.but && e.defi.but.logique)) l.push({ i: i, quoi: 'bascule' });
     });
     return l.sort(function (a, b) { return ordre[a.quoi] - ordre[b.quoi]; });
@@ -506,8 +531,10 @@
   // ce que dit le coup de pouce : où est le souci, et quoi faire
   function texteAide(a) {
     var c = e.cases[a.i], s = e.solution[a.i];
+    if (a.quoi === 'visse') return 'Cette ampoule est dévissée : le courant ne peut pas la traverser. Touche-la pour la revisser !';
+    if (a.quoi === 'tourne' && s.t === 'pile' && e.defi.astuce) return e.defi.astuce;
     if (a.quoi === 'tourne' && s.t === 'pile') return 'Regarde cette pile : le + de l’une doit toucher le − de l’autre. Touche-la pour la tourner !';
-    if (e.defi.astuce && a.quoi !== 'tourne') return e.defi.astuce;
+    if (e.defi.astuce && a.quoi !== 'tourne' && a.quoi !== 'bascule') return e.defi.astuce;
     if (e.defi.but && e.defi.but.niveaux && s.t === 'objet') return 'La clé laisse tout passer, la gomme arrête tout. Quel objet laisse passer un peu de courant ?';
     if (a.quoi === 'tourne' && e.etaitCourt) return 'Il y a un raccourci : par ce fil, le courant évite l’ampoule. Touche-le pour le tourner !';
     if (a.quoi === 'tourne') return 'Ici, le chemin est coupé : ce fil est mal tourné. Touche-le pour le tourner !';
@@ -517,6 +544,7 @@
     return 'Cette pièce ne ferme pas le chemin ici. Regarde la forme qu’il faut !';
   }
   function montreAide(demandee) {
+    if (e && e.tri) { if (demandee && !e.fini) TRI.pouce(); return; }
     if (!e || e.fini || e.libre || geste) return;
     var l = ecarts(); if (!l.length) return;
     cacheAide();
@@ -524,8 +552,8 @@
     if (demandee) { e.fautes += 2; message(texteAide(a), 'aide'); dit4(texteAide(a)); }
     var cherche = s && s.t === 'objet';                   // l’objet conducteur, c’est la question du défi : on ne le montre pas
     var g = '<circle class="anneau" cx="' + (x + 50) + '" cy="' + (y + 50) + '" r="47"/>';
-    if (s && a.quoi !== 'bascule' && !cherche) g += '<g class="spectre ' + (a.quoi === 'tourne' ? 'trait' : 'plein') + '" transform="translate(' + x + ' ' + y + ')">' + svgPiece(s) + '</g>';
-    if (a.quoi === 'tourne' || a.quoi === 'bascule') g += '<g class="doigt" transform="translate(' + (x + 46) + ' ' + (y + 58) + ')"><g class="tape"><rect class="vide" x="-20" y="-10" width="60" height="70"/>' +
+    if (s && a.quoi !== 'bascule' && a.quoi !== 'visse' && !cherche) g += '<g class="spectre ' + (a.quoi === 'tourne' ? 'trait' : 'plein') + '" transform="translate(' + x + ' ' + y + ')">' + svgPiece(s) + '</g>';
+    if (a.quoi === 'tourne' || a.quoi === 'bascule' || a.quoi === 'visse') g += '<g class="doigt" transform="translate(' + (x + 46) + ' ' + (y + 58) + ')"><g class="tape"><rect class="vide" x="-20" y="-10" width="60" height="70"/>' +
       '<path d="M0 0c0-9 12-9 12 0v17l12 3c5 1 7 5 6 10l-3 14c-1 5-5 8-10 8H6c-4 0-7-2-9-5L-13 30c-3-5 3-9 7-5l6 6z"/></g></g>';
     $('#aides').innerHTML = g;
     if (s && (a.quoi === 'pose' || a.quoi === 'remplace')) e.tiroir.forEach(function (t, n) {
@@ -538,8 +566,8 @@
   }
   function programmeAide(vite) {
     clearTimeout(tAide);
-    if (!e || e.libre || e.fini) return;
-    tAide = setTimeout(function () { montreAide(vite === RAPPEL); programmeAide(); }, vite || (age === '4' ? 13000 : 24000));
+    if (!e || e.libre || e.fini || e.tri) return;
+    tAide = setTimeout(function () { montreAide(vite === RAPPEL); programmeAide(); }, vite || (marche < 2 ? 13000 : 24000));
   }
 
   /* ------------------------------------------------------------------ actions du joueur */
@@ -566,6 +594,7 @@
     }
     if (res.court && !e.etaitCourt) { e.fautes++; son('bzz'); message(TEXTE_COURT, 'dit'); dit4(TEXTE_COURT); }
     e.etaitCourt = res.court;
+    if (!e.libre && e.defi.but && e.defi.but.sens && S.ampoules(e.cases).some(function (i, k) { var s = S.sensDe(e.cases[i], res.cases[i]); return s && s !== e.defi.but.sens[k]; })) { message(REBOURS, 'dit'); dit4(REBOURS); }
     if (!e.libre && e.coups % 8 === 0) programmeAide(RAPPEL); else programmeAide();
   }
   function secoue(i, cl) { var el = els[i]; if (!el) return; el.classList.remove(cl); el.getBoundingClientRect(); el.classList.add(cl); }
@@ -618,7 +647,7 @@
     if (e.fini) return;
     if (!e.libre) {
       if (Date.now() < (e.repos || 0)) { secoue(i, 'fixe'); return; }
-      var active = p ? p.t === 'inter' || p.t === 'vv' || e.tourne[i] || (e.pose[i] && !e.fixe) : e.fentes[i];
+      var active = p ? p.t === 'inter' || p.t === 'vv' || p.t === 'amp' && p.retire || e.tourne[i] || (e.pose[i] && !e.fixe) : e.fentes[i];
       if (affole(i, !active)) {
         e.repos = Date.now() + 1500; e.touches = [];
         plateau.classList.add('repos'); plusTard(function () { plateau.classList.remove('repos'); }, 1500);
@@ -634,7 +663,7 @@
       return;
     }
     if (p.t === 'inter' || p.t === 'vv') { p.ferme = !p.ferme; els[i].classList.toggle('ferme', p.ferme); son('clac'); apres(); return; }
-    if (e.libre && p.t === 'amp') { p.retire = !p.retire; els[i].classList.toggle('retire', p.retire); son(p.retire ? 'pop' : 'pose'); apres(); return; }
+    if (p.t === 'amp' && (e.libre || p.retire)) { p.retire = !p.retire; els[i].classList.toggle('retire', p.retire); son(p.retire ? 'pop' : 'pose'); apres(); return; }
     if (e.tourne[i] || (e.pose[i] && !e.fixe)) {
       p.r = (p.r + 1) % 4; e.angle[i]++;
       if (p.t === 'pile') dessinePlateau(); else $('.rot', els[i]).style.transform = 'rotate(' + e.angle[i] * 90 + 'deg)';
@@ -736,7 +765,8 @@
   /* ------------------------------------------------------------------ réussite, question, fête */
   var ETOILE = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z" fill="#ffd24d" stroke="#e0a11b" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   var FLECHE = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  function bandeau(html) { bd.innerHTML = html; typoDans(bd); bd.hidden = false; }
+  var TRI = window.Tri({ el: $('#tri'), S: S, ICONES: ICONES, svgPiece: svgPiece, piece: D.piece, son: son, audio: audio, message: message, dit: dit4, typoDans: typoDans, fini: function (ms) { e.fini = true; clearTimeout(tMsg); if (joueur() && !eu(num)) JR.resultat(e.fautes < 2); plusTard(fete, ms); } });
+  function bandeau(html) { $('#bas').hidden = false; bd.innerHTML = html; typoDans(bd); bd.hidden = false; }
   function centre(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
   function reussi() {
     e.fini = true; clearTimeout(tAide); cacheAide(); choisit(null); clearTimeout(tMsg);
@@ -784,14 +814,14 @@
   }
   var VERT = ' Touche le bouton vert pour continuer.';
   function fete() {
-    var dernier = num === D[age].length - 1, k = 0;
+    var dernier = num === ETAPES[marche].l.length - 1, k = 0;
     son('bravo');
     S.ampoules(e.cases).forEach(function (i) {
       var c = centre(els[i]), col = COUL[(e.cases[i].c || 0) % 6];
       plusTard(function () { eclats(c[0], c[1], 22, col, 'luciole'); eclats(c[0], c[1], 8, '#fff4dc', 'luciole'); }, 120 * k++);
     });
     noteDefi(num);
-    majGuirlande(num); majDecor(Math.max(memo.fait[age], num + 1), true);
+    majGuirlande(num); majDecor(avance(), true); majMarches();
     var lamp = $('.lampion[data-n="' + num + '"]');
     if (lamp && lamp.offsetParent) { var c = centre(lamp); eclats(c[0], c[1] + 6, 14, COUL[num % 6], 'feu'); }
     bandeau('<span class="etoiles">' + ETOILE + ETOILE + ETOILE + '</span><p>' + e.defi.bravo + '</p><button type="button" class="gros" id="suite">' + (dernier ? 'Voir le jardin' : 'Défi suivant') + FLECHE + '</button>');
@@ -802,7 +832,7 @@
     if (b.hasAttribute('data-rep')) repond(b.getAttribute('data-rep'));
     else if (b.id === 'revisse') {
       change(); son('pose'); bd.hidden = true; calcule(); plusTard(fete, 500);
-    } else if (b.id === 'suite') { if (num === D[age].length - 1) final(); else charge(num + 1); }
+    } else if (b.id === 'suite') { if (num === ETAPES[marche].l.length - 1) final(); else charge(num + 1); }
   });
 
   /* ------------------------------------------------------------------ déroulé */
@@ -814,7 +844,7 @@
   }
   function construitGuirlande() {
     var s = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q25 20 50 12T100 4"/></svg>';
-    for (var k = 0; k < 10; k++) s += '<button type="button" class="lampion" data-n="' + k + '" style="--c:' + COUL[k % 6] + '" aria-label="Défi ' + (k + 1) + '"></button>';
+    for (var k = 0; k < ETAPES[marche].l.length; k++) s += '<button type="button" class="lampion" data-n="' + k + '" style="--c:' + COUL[k % 6] + '" aria-label="Défi ' + (k + 1) + '"></button>';
     guirlande.innerHTML = s;
   }
   function majGuirlande(pop) {
@@ -834,18 +864,22 @@
     for (k = 0; k < n; k++) { e.pose.push(false); e.ids.push(null); e.angle.push(e.cases[k] ? e.cases[k].r : 0); }
   }
   var variante = null;                       // le défi tel qu'il vient d'être tiré : « recommencer » redonne exactement le même
+  $('#marches').addEventListener('click', function (ev) { var b = ev.target.closest('.marche'); if (!b) return; marche = +b.getAttribute('data-m'); construitGuirlande(); entre(); });
   function charge(n, meme) {
-    toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); eteintEclats(); lache();
+    toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); eteintEclats(); lache(); TRI.lache();
     mode = 'defis'; num = n; document.body.setAttribute('data-mode', 'defis');
-    var defi = D[age][n];
-    if (!meme || !variante || variante.defi !== defi) variante = { defi: defi, d: D.varie(defi, Math.random) };
+    var x = ETAPES[marche].l[n], defi = D[x[0]][x[1]]; age = x[0];
+    document.body.setAttribute('data-geste', defi.tri ? 'tri' : 'plan'); $('#tri').hidden = !defi.tri; $('#zone').hidden = !!defi.tri;
+    if (defi.tri) variante = { defi: defi, d: { w: 0, h: 0, solution: [], depart: [], fentes: [], tourne: [], tiroir: [] }, meme: meme };
+    else if (!meme || !variante || variante.defi !== defi) variante = { defi: defi, d: D.varie(defi, Math.random) };
     partie(variante.d, defi);
-    $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/10';
+    $('#num').textContent = marche < 2 ? String(n + 1) : 'Défi ' + (n + 1) + '/' + ETAPES[marche].l.length;
     $('#titre').textContent = defi.titre; message(defi.dire);
     bd.hidden = true;
-    ecran('jeu'); dessinePlateau(); dessineTiroir(); dessineObjectif();
-    majGuirlande(-1); majDecor(memo.fait[age]);
-    majSeries();
+    ecran('jeu'); majGuirlande(-1); majDecor(avance()); majMarches();
+    if (defi.tri) { e.tri = true; flots = []; trous = []; $('#bas').hidden = true; TRI.ouvre(e, defi, meme); dit4(defi.dire); return; }
+    $('#bas').hidden = false;
+    dessinePlateau(); dessineTiroir(); dessineObjectif();
     var res = calcule(); e.etaitCourt = res.court;
     dit4(defi.dire);
     programmeAide(defi.montre ? 1600 : 0);
@@ -853,6 +887,7 @@
   var MODELE_LIBRE = ['I1', 'L0', 'T0', 'P0', 'A0', 'S0', 'O0:cle', 'O0:gomme'];
   function atelier() {
     toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); lache();
+    $('#tri').hidden = true; $('#zone').hidden = false; $('#bas').hidden = false; document.body.setAttribute('data-geste', 'plan');
     mode = 'libre'; document.body.setAttribute('data-mode', 'libre');
     var debout = innerHeight > innerWidth, w = debout ? 5 : 7, h = debout ? 6 : 4, d = { w: w, h: h, solution: [], depart: [], fentes: [], tourne: [], tiroir: [] }, k;
     for (k = 0; k < w * h; k++) { d.solution.push(null); d.depart.push(null); d.fentes.push(true); d.tourne.push(false); }
@@ -871,17 +906,19 @@
     dit4(TEXTE_LIBRE);
   }
   var tFeux = [];
+  var FINS = ['Tu as fermé tous les chemins : la lumière est partout !', 'Boutons, sonnette et guirlandes : le courant t’obéit !', 'Une boucle fermée, et des conducteurs tout le long : tu connais le secret du courant.',
+    'Série, dérivation, moteur : tu sais choisir le bon chemin pour le courant.', 'Schémas, piles et courts-circuits : tu lis et tu répares comme un électricien, comme une électricienne.', 'ET, OU, va-et-vient et nœuds : tu câbles comme un électricien, comme une électricienne.']
+    .map(function (t) { return t + ' En vrai, on essaie seulement avec une pile et un adulte.'; });
   function motFin() {
     return 'Bravo ! ' + $('#mot-fin').textContent + ($('#paquet').hidden ? '' : ' Tu as gagné un paquet de cartes : touche le cadeau !') + ' Pour rejouer, touche le bouton vert.';
   }
   function final() {
     toutArreter();
     ecran('final'); majDecor(10, true); son('fin');
-    $('#mot-fin').textContent = typo((age === '4' ? 'Tu as fermé tous les chemins : la lumière est partout !' :
-      age === '9' ? 'ET, OU, va-et-vient, résistance et nœuds : tu câbles comme un électricien, comme une électricienne.' : 'Circuit fermé, interrupteur, conducteurs, série et dérivation : tu connais les secrets du courant.') + ' En vrai, on essaie seulement avec une pile et un adulte.');
+    $('#mot-fin').textContent = typo(FINS[marche]);
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
-    // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'circuits-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
+    // un paquet de Cartes des sciences par étape et par jour : la raison empêche d'en regagner en boucle
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(marche < 2 ? '4' : '7', 'circuits-etape-' + marche + '-' + jour) || ''; } catch (x) { adresse = ''; }
     var lien = $('#paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     tFeux.forEach(clearTimeout); tFeux = [];
     for (var k = 0; k < 14; k++) tFeux.push(setTimeout(function () {
@@ -931,10 +968,9 @@
 
   $$('.age').forEach(function (b) {
     b.addEventListener('click', function () {
-      age = choisirPorte(b.getAttribute('data-age')); entre();
+      marche = choisirMarche(b.getAttribute('data-age')); construitGuirlande(); entre();
     });
   });
-  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { age = s; entre(); } }); });
   $('#libre').addEventListener('click', function () { audio(); commence(atelier); });
   $('#vers-libre').addEventListener('click', atelier);
   $('#rejouer').addEventListener('click', function () { charge(0); });
