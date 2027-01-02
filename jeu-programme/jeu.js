@@ -36,6 +36,7 @@
   /* Dans une autre langue, les pages de français gardent leurs mots et leurs textes en français, et disent leurs consignes dans la langue de l'enfant (joueurs/textes/LANGUE/cahier-francais.js, la table « question » ; cahier-francais-gestes.js, la table « gestes »). */
   var exercice = false;
   function deFrancais() { return etrangere() && prog.matiere === 'Français' && traduit(prog); }
+  function redit(e) { return deFrancais() && e.brut || e.textContent; }
   function ecrire(e, t) { t = propre(t); e.brut = t; if (!deFrancais()) { e.textContent = t; return; } e.innerHTML = (LANG.consigne(t, 'question') || [[t, true]]).map(function (m) { return '<span lang="' + (m[1] ? 'fr' : LANG.langue) + '">' + esc(m[0]) + '</span>'; }).join(' '); }
   function enDeuxLangues(t, table) { var l = LANG.consigne(t, table); return l ? l.map(function (m) { return m[1] ? '\u201c' + parle(m[0]).replace(/[\u201c\u201d]/g, '') + '\u201d' : m[0]; }).join(' ') : ''; }
   function dire(t, table) {
@@ -341,13 +342,13 @@
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
   Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage' && n !== 'outils' && (Gestes.outils || []).indexOf(n) < 0; }).forEach(function (n) {
-    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, ecrire: ecrire, dire: function (t, table) { dire(t, table || 'gestes'); }, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, ecrire: function (e, t) { if (deFrancais()) ecrire(e, t); else e.textContent = t.replace(/ \?/, '\u00a0?'); }, dire: function (t, table) { dire(t, table || 'gestes'); }, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
   /* ---------- la barre du haut ---------- */
   function muet() { $('#son').setAttribute('aria-pressed', memo.muet); $('#son').setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; if (memo.muet) taire(); garder(); muet(); consigne(); }); muet();
-  $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire(document.body.dataset.ecran === 'cahier' ? presentation() : aRedire || ($('#aide').hidden ? $('#dit').brut || $('#dit').textContent : $('#aide').brut || $('#aide').textContent)); });
+  $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire(document.body.dataset.ecran === 'cahier' ? presentation() : aRedire || ($('#aide').hidden ? redit($('#dit')) : redit($('#aide')))); });
   $('#suite').addEventListener('click', function () { commencer(this.dataset.cle); }); $('#parties').addEventListener('click', function (ev) { var c = ev.target.closest('.controler'), b = ev.target.closest('.ligne'); if (c) annoncer(+c.dataset.partie); if (b) commencer(b.dataset.cle); });
   $('#parties').addEventListener('click', franchir); $('#scene').addEventListener('click', function (ev) { if (ev.target.closest('.pont')) franchir(ev); });
   $('#sommaire').addEventListener('click', function (ev) { var a = ev.target.closest('[data-partie]'), t; if (!a) return; t = lignes.filter(function (l) { return l.partie === +a.dataset.partie; }); dire(prog.parties[+a.dataset.partie].nom + '. ' + t.filter(function (l) { return memo.faits[l.cle]; }).length + ' sur ' + t.length + '.'); });
