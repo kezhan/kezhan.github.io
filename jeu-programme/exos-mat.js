@@ -5,6 +5,8 @@
   'use strict';
   var O = monde.Exos, U = O.outils, X = O.X, A = O.mat, d = A.d, p = A.p, c = A.c, R = A.r, svg = O.svg, r = U.r, un = U.un, mel = U.mel, serie = U.serie, choix = U.choix, cible = U.cible, a = U.a, mot = U.mot, K = '#4a3526';
   var COUL = ['#e2543b', '#2f8fd0', '#f2b52b', '#3fa66a', '#8f7ae0'], NOMBRE = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
+  // un téléphone tenu debout : les dessins s'empilent ou se dressent, pour remplir la hauteur
+  function haut() { return !!(monde.matchMedia && monde.matchMedia('(max-width: 699px) and (max-aspect-ratio: 4/5)').matches); }
   // les noms : [un ou une, au singulier, au pluriel]
   var N = {}; ('m chat chats,m lapin lapins,m canard canards,f vache vaches,m mouton moutons,m poisson poissons,f souris souris,f poule poules,m lion lions,m ours ours,f grenouille grenouilles,m éléphant éléphants,m loup loups,m hibou hiboux,m écureuil écureuils,f abeille abeilles,m papillon papillons,m escargot escargots,f tortue tortues,m singe singes,m renard renards,m cochon cochons,' +
     'f pomme pommes,f banane bananes,f carotte carottes,f fraise fraises,f cerise cerises,f poire poires,m citron citrons,m fromage fromages,f noix noix,m gâteau gâteaux,f fleur fleurs,f étoile étoiles,m ballon ballons,' +
@@ -38,8 +40,8 @@
   function servir(m, n, plus, q) { q.type = 'panier'; q.sorte = m; q.bon = n; q.reserve = n + plus; q.dessin = assiette(m); q.petits = true; return q; }
   X.panierPs = function (k) { var n = [1, 2, r(2, 3), 3, 4][k], x = un(REPAS); return servir(x[1], n, k < 2 ? 2 : r(1, 2), { dit: 'Donne ' + nb(x[1], n) + ' ' + (/^[aeéiouœ]/.test(x[0]) ? 'à l’' : N[x[0]][0] === 'une' ? 'à la ' : 'au ') + x[0] + '.', vue: svg(120, 100, d(x[0], 10, 0, 100)), aide: MORCEAUX[n] }); };
   X.beaucoupPs = function (k) {
-    var peu = k === 1 || k > 2 && !!r(0, 1), m = un(['fraise', 'étoile', 'poisson', 'fleur', 'ballon', 'cerise']), n = [r(1, 2), r(7, 9)], gros = k > 2 ? 0.44 : 0.26, dessin = [groupe(m, n[0], 140, DE, gros * 140), mel(serie(9, function (i) { return i; })).slice(0, n[1]).map(function (i) { return d(m, 7 + i % 3 * 44, 7 + Math.floor(i / 3) * 44, 38); }).join('')], ordre = mel([0, 1]), i = ordre.indexOf(peu ? 0 : 1);
-    return { type: 'touche', bon: i, dit: peu ? 'Où y en a-t-il très peu ?' : 'Où y en a-t-il beaucoup ?', vue: svg(320, 160, ordre.map(function (x, j) { return boite(j, j * 164, 2, 156, 156, a(8, 8, dessin[x])); }).join('')), aide: peu ? 'Ici, très peu. Là, beaucoup !' : 'Ici, il y en a beaucoup. Là, très peu.' };
+    var peu = k === 1 || k > 2 && !!r(0, 1), m = un(['fraise', 'étoile', 'poisson', 'fleur', 'ballon', 'cerise']), n = [r(1, 2), r(7, 9)], gros = k > 2 ? 0.44 : 0.26, dessin = [groupe(m, n[0], 140, DE, gros * 140), mel(serie(9, function (i) { return i; })).slice(0, n[1]).map(function (i) { return d(m, 7 + i % 3 * 44, 7 + Math.floor(i / 3) * 44, 38); }).join('')], ordre = mel([0, 1]), H = haut(), i = ordre.indexOf(peu ? 0 : 1);
+    return { type: 'touche', bon: i, dit: peu ? 'Où y en a-t-il très peu ?' : 'Où y en a-t-il beaucoup ?', vue: svg(H ? 160 : 320, H ? 324 : 160, ordre.map(function (x, j) { return boite(j, H ? 2 : j * 164, H ? 2 + j * 164 : 2, 156, 156, a(8, 8, dessin[x])); }).join('')), aide: peu ? 'Ici, très peu. Là, beaucoup !' : 'Ici, il y en a beaucoup. Là, très peu.' };
   };
   X.chacunPs = function (k) { var n = [2, 2, 3, 3, 4][k], x = un(REPAS); return servir(x[1], n, r(1, 2), { invites: assiette(x[0]), dit: 'Donne ' + nb(x[1], 1) + ' à chaque ' + x[0] + '.', vue: '', aide: maj(nb(x[1], 1)) + ' pour chaque ' + x[0] + '. Pas plus !' }); };
   X.taperPs = function (k) {
@@ -68,7 +70,7 @@
   ];
   X.puzzlePs = function (k) {
     var P = PUZZLES[k], cle = function (x) { return x[0] + x[3] + 'x' + x[4]; };
-    return { type: 'encastrer', l: 340, h: 226, tas: [284, 113], fond: P[2] || '', trous: P[1].map(function (x) { return { x: x[1], y: x[2], w: x[3], h: x[4], c: cle(x), n: 'place du ' + x[0], vide: a(x[1], x[2], piece(x[0], x[3], x[4], '', true)) }; }), items: mel(P[1]).map(function (x) { return { c: cle(x), n: x[0], d: piece(x[0], x[3], x[4], x[5]), l: x[3], h: x[4] }; }), dit: 'Fais ' + P[0] + '. Pose chaque morceau à sa place.', aide: 'Regarde la forme et la taille du morceau.', vue: '' };
+    var V = haut(); return { type: 'encastrer', haut: V, l: V ? 220 : 340, h: V ? 346 : 226, tas: V ? [110, 288] : [284, 113], fond: P[2] || '', trous: P[1].map(function (x) { return { x: x[1], y: x[2], w: x[3], h: x[4], c: cle(x), n: 'place du ' + x[0], vide: a(x[1], x[2], piece(x[0], x[3], x[4], '', true)) }; }), items: mel(P[1]).map(function (x) { return { c: cle(x), n: x[0], d: piece(x[0], x[3], x[4], x[5]), l: x[3], h: x[4] }; }), dit: 'Fais ' + P[0] + '. Pose chaque morceau à sa place.', aide: 'Regarde la forme et la taille du morceau.', vue: '' };
   };
 
   /* ===== les longueurs : tout part du même bord, comme on le ferait à la main ===== */
@@ -79,9 +81,16 @@
   };
   function long(s, L, f) { return '<g class="long" data-l="' + L + '">' + LONGS[s][2](L, f) + '</g>'; }
   function depart(h) { return p('M12 4V' + (h - 4), 'none', ' stroke="#b9c6da" stroke-width="4" stroke-linecap="round"'); }
+  // debout sur un téléphone, les objets se dressent, tous posés sur le même trait, comme des bâtons dans la main
+  function couche(l, h, s) { return haut() ? svg(h, l, '<g transform="translate(0 ' + l + ') rotate(-90)">' + s + '</g>') : svg(l, h, s); }
   X.longPs = function (k) {
     var court = k === 2 || k === 4, s = un(['serpent', 'crayon', 'ruban']), T = k < 3 ? [r(90, 130), r(230, 270)] : [r(80, 100), r(150, 180), r(240, 270)], C = mel(COUL), H = 74, t = mel(T), i = t.indexOf(Math[court ? 'min' : 'max'].apply(null, t));
-    return { type: 'touche', bon: i, dit: 'Touche ' + LONGS[s][0] + ' le plus ' + (court ? 'court.' : 'long.'), vue: svg(320, H * t.length, depart(H * t.length) + t.map(function (L, j) { return a(14, j * H, cible(j, s + ' ' + (j + 1), 0, 3, 304, 68, a(4, 11, long(s, L, C[j])))); }).join('')), aide: 'Ils partent du même trait. ' + (court ? 'Le plus court s’arrête le premier.' : 'Le plus long va le plus loin.') };
+    return { type: 'touche', bon: i, dit: 'Touche ' + LONGS[s][0] + ' le plus ' + (court ? 'court.' : 'long.'), vue: couche(320, H * t.length, depart(H * t.length) + t.map(function (L, j) { return a(14, j * H, cible(j, s + ' ' + (j + 1), 0, 3, 304, 68, a(4, 11, long(s, L, C[j])))); }).join('')), aide: 'Ils partent du même trait. ' + (court ? 'Le plus court s’arrête le premier.' : 'Le plus long va le plus loin.') };
+  };
+  // la tour : deux cubes, trois, quatre ; puis un tronc d'un seul morceau, où rien ne se compte : on ne compare plus que la hauteur
+  X.tourPs = function (k) {
+    var n = [2, 3, 4, 3, r(4, 5)][k], x = un([['chat', 'poisson', 'du chat'], ['lapin', 'carotte', 'du lapin'], ['souris', 'fromage', 'de la souris'], ['écureuil', 'noix', 'de l’écureuil'], ['tortue', 'fraise', 'de la tortue']]), S = ' stroke="' + K + '" stroke-width="3" stroke-linejoin="round"', H = 28;
+    var V = haut(); return { type: 'tourelle', bon: n, max: 6, haut: V, tas: V ? [118, 286] : [284, 113], ami: d(x[0], 0, 0, 46), but: d(x[1], 0, 0, 40), modele: k > 2 ? R(-31, -n * H, 62, n * H, '#c98d4f', 5, S) + p('M-16 -8V' + (14 - n * H) + 'M2 -14V' + (22 - n * H) + 'M18 -8V' + (12 - n * H), 'none', ' stroke="#8a5a34" stroke-width="3" stroke-linecap="round"') : serie(n, function (i) { return R(-31, -(i + 1) * H, 62, H, '#aebbd0', 5, S); }).join(''), dit: 'Fais une tour aussi haute que celle ' + x[2] + '.', aide: 'La planche est droite : les deux tours sont aussi hautes.', vue: '' };
   };
   X.pareilPs = function (k) {
     var s = un(['serpent', 'crayon', 'ruban']), E = k < 2 ? 90 : k < 4 ? 60 : 45, L = r(110, 170), t = mel(k < 2 ? [L, L + E] : [L - E, L, L + E]), C = mel(COUL), H = 66, h = 62 + t.length * H;
@@ -161,20 +170,21 @@
     var n = [r(2, 4), r(3, 5), r(4, 6), r(4, 5), 6][k], m = un(BETES), x = un(REPAS); if (k > 2) return servir(x[1], n, r(1, 2), { dit: 'Donne ' + nb(x[1], n) + ' ' + (/^[aeéiouœ]/.test(x[0]) ? 'à l’' : N[x[0]][0] === 'une' ? 'à la ' : 'au ') + x[0] + '.', vue: svg(120, 100, d(x[0], 10, 0, 100)), aide: MORCEAUX[n] });
     return choix(paquet(m, n, DE), (n === 6 ? [5, 4] : n === 2 ? [3, 1] : [n - 1, n + 1]).map(function (y) { return paquet(m, y, un([DE, PAIRES])); }), { dit: 'Où y a-t-il ' + nb(m, n) + ' ?', aide: MORCEAUX[n] });
   };
-  X.autantMs = function (k) { var n = [3, 4, r(3, 5), 5, 6][k], x = un(REPAS); return servir(x[1], n, r(1, 2), { dit: 'Mets autant ' + de(x[1]) + ' que ' + de(x[0]) + '.', vue: svg(210, n > 3 ? 140 : 72, serie(n, function (i) { return d(x[0], 2 + i % 3 * 70, 2 + Math.floor(i / 3) * 70, 64); }).join('')), aide: 'Un pour chacun : ' + nb(x[0], n) + ', ' + nb(x[1], n) + '.' }); };
+  X.autantMs = function (k) { var n = [3, 4, r(3, 5), 5, 6][k], x = un(REPAS); return servir(x[1], n, r(1, 2), { dit: 'Mets autant ' + de(x[1]) + ' que ' + de(x[0]) + '.', compagnon: assiette(x[0]), vue: svg(210, n > 3 ? 140 : 72, serie(n, function (i) { return d(x[0], 2 + i % 3 * 70, 2 + Math.floor(i / 3) * 70, 64); }).join('')), aide: 'Un pour chacun : ' + nb(x[0], n) + ', ' + nb(x[1], n) + '.' }); };
   X.quantiteMs = function (k) {
     var n = [r(2, 3), r(3, 4), r(4, 5), r(4, 5), r(5, 6)][k], M = mel(['canard', 'pomme', 'étoile', 'fleur', 'poisson', 'ballon', 'cerise']), gros = k > 1, f = n === 6 ? [5, 4] : n === 2 ? [1, 3] : [n - 1, n + 1];
     return choix(paquet(k ? M[1] : M[0], n, LIGNE, gros ? 24 : 0), f.map(function (x, i) { return paquet(k ? M[k > 2 ? i + 2 : 1] : M[0], x, un([LIGNE, PAIRES]), 0); }), { dit: 'Où y en a-t-il autant qu’en haut ?', vue: svg(180, 120, R(2, 2, 176, 116, '#fff3cf', 18) + a(30, 0, groupe(M[0], n, 120, DE))), aide: maj(NOMBRE[n]) + ' et ' + NOMBRE[n] + ' : c’est autant. Gros ou petit, rangé ou non, cela ne change rien.' });
   };
   X.comparerMs = function (k) {
     var moins = k === 1 || k === 3 && !!r(0, 1), m = un(['pomme', 'fraise', 'étoile', 'fleur', 'canard', 'poisson']), n, i, v, tailles = [0, 0, 0]; if (k === 4) { v = r(3, 5); n = mel([v - 1, v, v + 1]); i = n.indexOf(v); } else { v = [r(2, 3), r(3, 5), r(4, 5), r(2, 4)][k]; n = mel(k === 3 ? [v, v + 1, v + 2] : [v, v + (k ? 1 : 2)]); i = n.indexOf(Math[moins ? 'min' : 'max'].apply(null, n)); }
-    if (k === 2) tailles = n.map(function (x) { return x === Math.max.apply(null, n) ? 26 : 38; }); var B = n.length > 2 ? 104 : 156, T = B - 12, haut = k === 4 ? 84 : 0;
-    return { type: 'touche', bon: i, dit: k === 4 ? 'Touche la boite où il y en a autant que d’abeilles.' : 'Où y en a-t-il le ' + (moins ? 'moins' : 'plus') + ' ?', vue: svg(320, haut + B + 4, (k === 4 ? '<g class="modele">' + serie(v, function (j) { return d('abeille', 160 - v * 28 + j * 56, 10, 52); }).join('') + '</g>' : '') + n.map(function (x, j) { return boite(j, j * (B + 4) + (n.length > 2 ? 0 : 2), haut + 2, B, B, a(6, 6, groupe(m, x, T, PAIRES, tailles[j]))); }).join('')), aide: k === 4 ? 'Une abeille pour chacun : autant, c’est pareil, ' + NOMBRE[v] + ' et ' + NOMBRE[v] + '.' : 'On regarde deux par deux. Le ' + (moins ? 'moins' : 'plus') + ', c’est ' + NOMBRE[n[i]] + '.' };
+    if (k === 2) tailles = n.map(function (x) { return x === Math.max.apply(null, n) ? 26 : 38; }); var V = n.length < 3 && haut(), B = n.length > 2 ? 104 : 156, T = B - 12, haut4 = k === 4 ? 84 : 0;
+    return { type: 'touche', bon: i, dit: k === 4 ? 'Touche la boite où il y en a autant que d’abeilles.' : 'Où y en a-t-il le ' + (moins ? 'moins' : 'plus') + ' ?', vue: svg(V ? 160 : 320, haut4 + (V ? 2 : 1) * (B + 4), (k === 4 ? '<g class="modele">' + serie(v, function (j) { return d('abeille', 160 - v * 28 + j * 56, 10, 52); }).join('') + '</g>' : '') + n.map(function (x, j) { return boite(j, V ? 2 : j * (B + 4) + (n.length > 2 ? 0 : 2), haut4 + 2 + (V ? j * (B + 4) : 0), B, B, a(6, 6, groupe(m, x, T, PAIRES, tailles[j]))); }).join('')), aide: k === 4 ? 'Une abeille pour chacun : autant, c’est pareil, ' + NOMBRE[v] + ' et ' + NOMBRE[v] + '.' : 'On regarde deux par deux. Le ' + (moins ? 'moins' : 'plus') + ', c’est ' + NOMBRE[n[i]] + '.' };
   };
-  function boiteOeufs(n, v) { var c2 = n / 2; return svg(c2 * 76 + 20, 176, trace(R(3, 3, c2 * 76 + 14, 170, '#cdb58c', 18)) + serie(n, function (i) { var x = 10 + i % c2 * 76, y = 10 + Math.floor(i / c2) * 80; return A.e(x + 38, y + 40, 33, 34, '#a98e62', ' class="creux"') + (i < v ? d('o:oeuf', x + 6, y + 6, 64) : ''); }).join('')); }
+  function boiteOeufs(n, v) { var c2 = n / 2, L = c2 * 76 + 20; return svg(L + 152, 176, serie(Math.max(0, v - n), function (i) { return d('o:oeuf', L + 84, 96 - i * 78, 64); }).join('') + a(76, 0, trace(R(3, 3, c2 * 76 + 14, 170, '#cdb58c', 18)) + serie(n, function (i) { var x = 10 + i % c2 * 76, y = 10 + Math.floor(i / c2) * 80; return A.e(x + 38, y + 40, 33, 34, '#a98e62', ' class="creux"') + (i < v ? d('o:oeuf', x + 6, y + 6, 64) : ''); }).join(''))); }
   X.decomposerMs = function (k) {
     var n = [4, 6, 6, r(4, 5), 6][k], v = [r(1, 3), r(3, 5), r(1, 4), r(2, 3), r(2, 5)][k], b = n - v, f = mel(sauf([1, 2, 3, 4, 5], b).filter(function (x) { return Math.abs(x - b) < 3; })).slice(0, 2), o = function (x) { return paquet('o:oeuf', x, PAIRES); };
-    if (k < 3) return choix(o(b), f.map(o), { dit: 'Il manque des œufs pour remplir la boite. Lesquels faut-il ?', vue: boiteOeufs(n, v), aide: 'Autant d’œufs que de places vides : ' + NOMBRE[b] + '. ' + maj(NOMBRE[v]) + ' et ' + NOMBRE[b] + ', ' + NOMBRE[n] + '.' });
+    // on compte les places vides, puis on va chercher les œufs, en une fois : la boite montre alors la place sans œuf, ou l'œuf sans place
+    if (k < 3) return servir('o:oeuf', b, k ? 2 : 1, { dit: 'Apporte juste les œufs qui manquent dans la boite.', vue: boiteOeufs(n, v), vues: serie(b + 3, function (i) { return boiteOeufs(n, v + i); }), aide: 'Autant d’œufs que de places vides : ' + NOMBRE[b] + '. ' + maj(NOMBRE[v]) + ' et ' + NOMBRE[b] + ', ' + NOMBRE[n] + '.' });
     return choix(o(b), f.map(o), { dit: 'La poule a ' + NOMBRE[n] + ' œufs. Combien en cache-t-elle ?', vue: svg(330, 130, trace(A.e(75, 112, 72, 16, '#e6b06c')) + '<g class="cache">' + d('poule', 18, 0, 116) + '</g>' + serie(v, function (i) { return d('o:oeuf', 156 + i % 3 * 56, v > 3 ? 8 + Math.floor(i / 3) * 60 : 40, 54); }).join('')), aide: 'On en voit ' + NOMBRE[v] + '. ' + maj(NOMBRE[v]) + ' et ' + NOMBRE[b] + ', ' + NOMBRE[n] + '.' });
   };
   X.rangMs = function (k) {
@@ -206,6 +216,12 @@
   X.masseMs = function (k) {
     var leger = k === 3 || k === 4 && !!r(0, 1), x = LOURDS[[0, r(1, 3), 2, r(4, 5), r(4, 6)][k]], g = r(0, 1), P = g ? [0, 1] : [1, 0], y = function (i) { return P[i] ? 108 : 158; };
     return { type: 'touche', bon: P.indexOf(leger ? 1 : 0), dit: 'Qu’est-ce qui est le plus ' + (leger ? 'léger' : 'lourd') + ' ? Touche-le.', vue: svg(330, 224, trace(p('M165 146l28 72h-56z', '#8f7ae0') + p('M24 ' + (y(0) + 4) + 'L306 ' + (y(1) + 4), 'none', ' stroke-width="13"') + p('M24 ' + (y(0) + 4) + 'L306 ' + (y(1) + 4), 'none', ' stroke="#ffc93c" stroke-width="7"')) + [0, 1].map(function (i) { var m = x[P[i]], T = TAILLE[m]; return a(i ? 204 : 10, y(i) - 96, cible(i, 'un côté de la balançoire', 0, -4, 116, 102, d(m, 58 - T / 2, 96 - T, T))); }).join('')), aide: leger ? 'Le plus léger monte.' : 'Le plus lourd descend.' + (k === 2 ? ' Et pourtant, il est petit !' : '') };
+  };
+  // le collier : une perle se reconnait à sa couleur et à sa forme
+  var PERLES = [['rouge', function () { return c(0, 0, 17, '#e2543b'); }], ['bleu', function () { return R(-15, -15, 30, 30, '#2f8fd0', 4); }], ['jaune', function () { return p('M0 -20L19 14H-19z', '#ffc93c'); }], ['vert', function () { return p('M0 -20L18 0L0 20L-18 0z', '#3fa66a'); }]];
+  X.collierMs = function (k) {
+    var P = mel(PERLES).slice(0, k ? 3 : 2), S = [[0, 1], [0, 1], [0, 0, 1], [0, 1, 2], [0, 1, 1]][k], n = [7, 8, 9, 9, 9][k], t = serie(n, function (i) { return S[i % S.length]; }), x = un([['ours', 'de l’ours'], ['lapin', 'du lapin'], ['chat', 'du chat'], ['lion', 'du lion']]);
+    return { type: 'enfiler', perles: P.map(function (y) { return { n: y[0], v: '<g class="o" data-m="' + y[0] + '" stroke="' + K + '" stroke-width="3" stroke-linejoin="round">' + y[1]() + '</g>' }; }), suite: t, pas: S.length, depart: n - 3, bon: t.slice(n - 3), ami: d(x[0], 0, 0, 104), dit: 'Continue le collier ' + x[1] + '.', aide: 'On dit la suite : ' + t.map(function (i) { return P[i][0]; }).join(', ') + '.', vue: '' };
   };
   X.motifMs = function (k) {
     var M = mel(['pomme', 'fleur', 'étoile', 'canard', 'poisson', 'ballon', 'soleil', 'chat']), S = [[0, 1], [0, 1], [0, 0, 1], [0, 1, 2], [0, 1, 1]][k], n = 6, t = serie(n, function (i) { return S[i % S.length]; }), h = k === 0 ? n - 1 : k === 1 ? r(2, 3) : r(3, 5), b = t[h], f = S.length > 2 && k === 3 ? sauf([0, 1, 2], b) : [1 - b, 2];
