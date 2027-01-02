@@ -4800,6 +4800,39 @@ Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, H
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
 
+## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
+
+**No new page was read** for this mission: every fact it says was already in this file.
+
+- From the Grande Arche to the Arc de Triomphe, 4 809 m, on one straight line that goes on to the Louvre: section « Paris autour de la tour, et La Défense » above (worked out on the coordinates of OpenStreetMap) ; the Arc de Triomphe is 45 m wide: same section (Wikipédia, within a metre from one source to another).
+- **Worked out, no page read**: the band of the game is 255 m from the middle of the Arche, so 4 554 m from the Arc (« 4 kilomètres et demi ») ; one's stake is 5 m from the red stake, and the Arc 4 555 m from it: 760 times farther ; a stake 10 cm beside the line sends the line of the two stakes 76 m beside the middle of the Arc (similar triangles), more than half its width (22,5 m): it misses. The end card of level 11 multiplies the child's own measured gap by the same 760.
+- **What one sees in the game, and what one does not**: the Grande Arche stands behind the stakes. The Arc de Triomphe is **not seen** from the esplanade of the game (the buildings of the game hide it): the words say so, and nobody is asked to look at it.
+- **The game's own, not a fact**: two stakes that hide each other are in line with the eye: this is geometry, seen in the game itself. Nothing is said about how the real line was traced.
+- Invented: Ahmès at La Défense, his stakes, the painted band, the string of light.
+
+## Curiopolis : Berlin, the wall on the cobbles (`jeu-ville/faire2.js`, « mur », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission uses only what « Curiopolis : Berlin » above already holds (from search excerpts, still to be read in full): the wall from 1961 to 1989, the Brandenburg Gate behind it and shut all that time, the line of cobbles that marks where it stood.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The wall rises in 1961 and opens in 1989 | the two dates of the table above |
+| 28 years counted along the wall ; a child of 10 is 38 when it opens | worked out: 1989 − 1961 = 28 ; 10 + 28 = 38 (the wall stood 28 years and about three months: the game counts whole years) |
+| The wall stood where the cobbles are | the table above ; the game's line is the one of `outils/villes.json` (« marques »), our own approximate drawing of it |
+| The mission is behind the Reichstag, not in front of the gate | a choice of the game: in front of the gate its line runs in the roadway |
+| Anna, Jonas, the grey slab 3,2 m high, the sign with the year, « two steps, one year » | invented for the game ; the real wall was about 3,6 m high at the end (not said in the game) |
+
+## Curiopolis : Tokyo, the two towers one shakes (`jeu-ville/faire2.js`, « secouer », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission says of the real world only what « Curiopolis : Tokyo » above already holds (from excerpts, still to be read in full).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The pagoda has a great pillar in its middle ; the very tall tower across the river has one too | the table above (pagodas ; the tower's central column, « shinbashira ») |
+| A tower shaken at its own rhythm sways more and more ; too fast or too slowly, it hardly moves | worked out in the game: a weight on a spring, pushed by a table that follows the stick. It is what physics calls resonance ; no page read for it |
+| A weight hung in the tower, swinging more slowly than it, holds it back | worked out in the game: a second weight, three tenths of the first, at 0,78 of its rhythm. Engineers call it a tuned mass damper ; no page read for it |
+| The centimetres of the end card at 11 | measured in the game, on that very play |
+| A taller tower sways more slowly | true as a rule for buildings ; the two periods (1,6 s and 2,4 s) are invented |
+| Two towers of 5 then 7 storeys 65 cm high, a table that moves 12 cm, the golden tile, the blue weight | invented for the game. How a real pagoda's pillar works is still discussed (table above): the game does not say its model is the pagoda's |
+
 ## Open city: a home of one's own (GR50, jeu-ville/logis.js, habiter.js, rangement.js)
 
 Looked at on 2 January 2027.
