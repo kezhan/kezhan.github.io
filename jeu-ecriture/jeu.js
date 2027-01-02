@@ -186,7 +186,7 @@
   }
   $('maison').addEventListener('click', function () {
     var e = document.body.dataset.ecran; audio(); SON.clic();
-    if (e === 'sommaire') accueil(); else sommaire();
+    if (e === 'sommaire') { accueil(); dis('Un vrai cahier à grands carreaux, pour apprendre le bon geste, dans le bon sens.'); } else sommaire();
   });
   function consigne(t, sous) { $('consigne').innerHTML = '<b' + lg(t) + '>' + t + '</b>' + (sous ? '<small' + lg(sous) + '>' + sous + '</small>' : ''); }
   function majMain() {

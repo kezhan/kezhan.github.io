@@ -168,7 +168,7 @@ async function controler(nav, base, jeu) {
     var av = await p.evaluate(function () { return __ecoute.etat(); });
     av.textes.forEach(function (t) { vus[t.t] = 1; }); var ditVu = av.dit;      // ce qui était dit au dernier relevé des textes : une phrase partie juste après compte, même si le toucher suivant la coupe
     for (var i = 0; i <= touches + chemin.length; i++) {
-      var nom, ou, c = null, avantPage = await p.evaluate(function () { return [__voix.dit.length, __voix.page]; }), n0 = Math.min(avantPage[0], ditVu);
+      var nom, ou, c = null, avantPage = await p.evaluate(function () { return [__voix.dit.length, __voix.page, document.documentElement.lang]; }), n0 = Math.min(avantPage[0], ditVu);
       if (!i) { nom = '4 ans'; if (!sansAge && !await choisir(p)) { note('entrée', doutes, 'pas de bouton « 4 ans » à l’entrée'); } }
       else { c = i <= chemin.length ? await (await p.waitForFunction(C.viser, chemin[i - 1], { timeout: 60000, polling: 200 })).jsonValue() : await p.evaluate(function () { return __tous.suivant(); }); if (!c) c = { x: 60 + i * 97 % 270, y: 260 + i * 131 % 420, nom: 'au milieu de l’image' }; nom = c.nom; await toucher(p, c); }
       ou = i + ' ' + nom; await silence(p, i ? 1100 : 1500, 9000);
@@ -177,7 +177,11 @@ async function controler(nav, base, jeu) {
         av = await p.evaluate(function () { return __ecoute.etat(); }); av.textes.forEach(function (t) { vus[t.t] = 1; }); ditVu = av.dit; continue;
       }
       if (p.url().indexOf(adresse) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu'); break; }
-      if (await p.evaluate(function () { return __voix.page; }) !== avantPage[1]) n0 = 0;      // un autre écran, dans une autre page
+      var autrePage = await p.evaluate(function () { return [__voix.page, document.documentElement.lang]; });
+      if (autrePage[0] !== avantPage[1]) n0 = 0;      // un autre écran, dans une autre page
+      if (autrePage[0] !== avantPage[1] && autrePage[1] !== avantPage[2]) {      // l'enfant a changé de langue : la page se recharge, rien n'y a encore été touché, le navigateur refuse la voix. Comme à l'arrivée, on note seulement ce qui est écrit
+        av = await p.evaluate(function () { return __ecoute.etat(); }); av.textes.forEach(function (t) { vus[t.t] = 1; }); ditVu = av.dit; continue;
+      }
       var e = await p.evaluate(function () { return __ecoute.etat(); });
       var nouveaux = e.textes.filter(function (t) { return !vus[t.t]; }), change = e.ecran !== av.ecran;
       if (nouveaux.length && e.dit === n0) { await silence(p, 1700, 9000); e = await p.evaluate(function () { return __ecoute.etat(); }); nouveaux = nouveaux.filter(function (t) { return e.textes.some(function (x) { return x.t === t.t; }); }); }
