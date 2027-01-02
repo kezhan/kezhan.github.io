@@ -5005,7 +5005,6 @@ No page could be opened from here: only the summaries a web search gave back wer
 | In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
 | The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
 
-<<<<<<< HEAD
 ## The circuits in six steps (K52, `jeu-circuits`, 2 January 2027)
 
 Search extracts only: no official text was opened (gov.uk and education.gouv.fr are refused by this network).
@@ -5018,7 +5017,6 @@ Search extracts only: no official text was opened (gov.uk and education.gouv.fr 
 | France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
 
 Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
-=======
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
@@ -5072,4 +5070,3 @@ Not found: parallel circuits in either primary programme. The symbols (one long 
 ## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
 
 **Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) and what each passer-by would pay are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
->>>>>>> d92c4eceaa1c068f3a8b1544bac766bcaf6cdc1c
