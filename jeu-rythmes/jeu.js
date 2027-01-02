@@ -41,6 +41,8 @@
 
   // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
   var JR = window.Joueurs;
+  function habit(a) { window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || a, 'F', 'arts'); }   // the common style: letters, corners and inks follow the age
+  habit(4);
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function finie(a) { return memo.fait[a].length >= R.ACT[a].length; }
@@ -198,7 +200,7 @@
     montrer('accueil');
   }
   function choisirAge(a) {
-    age = a; chars = R.ACT[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
+    age = a; chars = R.ACT[a]; document.body.dataset.age = a; habit(a); document.body.dataset.serie = a;
     defile();
     if (age !== 4) dire(memo.fait[age].length ? 'Choisis un char.' : 'Bienvenue au carnaval\u00a0! Touche le premier char.');
   }

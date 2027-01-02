@@ -13,6 +13,7 @@
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = insec(t); return e; }
   function bouton(c, t, f) { var b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'monde');      // the common style: letters, sizes and inks follow the age
 
   var dernier = '', humeur = '', x = null, k = 0, faute = 0;
   function dit(t, h) { dernier = t; $('#bulle').textContent = insec(t); h = h || 'content'; if (h !== humeur) { humeur = h; $('#ami').innerHTML = D.pelote(h); } S.dire(t); }

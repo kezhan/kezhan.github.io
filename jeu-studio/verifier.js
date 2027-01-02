@@ -360,7 +360,7 @@ ok(D.geo.phase(0) === 2 && D.geo.phase(0.5) === 0 && D.geo.phase(0.8) === 1, 'le
 var ici = __dirname, page = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
 ['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'verifier.js', 'apercu.jpg'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)), 'fichier absent : ' + f); });
 ['donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'style.css', '../cartes/paquet.js', '../jeux/'].forEach(function (f) { ok(page.replace(/\?v=\d+/g, '').indexOf('"' + f + '"') > 0, 'index.html ne charge pas ' + f); });
-ok(/lang="fr"/.test(page) && /Baloo\+2/.test(page) && /<title>Le studio de dessin animé<\/title>/.test(page), 'index.html : langue, police ou titre');
+ok(/lang="fr"/.test(page) && /cahier\/cahier\.css/.test(page) && /<title>Le studio de dessin animé<\/title>/.test(page), 'index.html : langue, police ou titre');
 ['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');
   ok(!/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/u.test(s), f + ' : un émoji traîne');
