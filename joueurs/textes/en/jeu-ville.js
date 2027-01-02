@@ -839,7 +839,6 @@ Langues.textes('en', 'jeu-ville', {
   "la plus haute tour": "the tallest tower",
   "Trinity, Légende, Atlantique.": "Trinity, Légende, Atlantique.",
   "Laquelle est la plus haute ?": "Which one is the tallest?",
-  "D’en bas, on ne le voit pas.": "From the ground, you cannot tell.",
   "45 mètres": "45 metres",
   "La Défense": "La Défense", "Jardin d’Acclimatation": "Jardin d’Acclimatation", "Le Jardin": "The Garden",
   "Axe de la Défense": "Axe de la Défense",
