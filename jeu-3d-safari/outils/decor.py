@@ -38,9 +38,9 @@ def caillou(F, c, r, coul, coul2, n=7, m=5, bruit=.22, aplat=1.0):
         F.c[i] = mel(coul2, coul, t * (.8 + .4 * rnd.random()))
 
 
-def branche(F, pts, r0, r1, coul, n=5):
+def branche(F, pts, r0, r1, coul, n=8):
     N = len(pts)
-    tube(F, pts, [r0 + (r1 - r0) * i / (N - 1) for i in range(N)], n=n, cote=(0, 1, 0.01), coul=lambda i, cy, p: mel(coul, mel(coul, (0, 0, 0), .35), .5 - .5 * cy), lisse=False)
+    tube(F, pts, [r0 + (r1 - r0) * i / (N - 1) for i in range(N)], n=n, cote=(0, 1, 0.01), coul=lambda i, cy, p: mel(coul, mel(coul, (0, 0, 0), .35), .5 - .5 * cy))
 
 
 # ------------------------------------------------------------------ la jeep (x vers l'avant), sans ses roues
@@ -69,33 +69,50 @@ def jeep():
     boite(F, (1.78, 0, .6), (.08, .86, .1), gris)                         # les pare-chocs
     boite(F, (-1.78, 0, .6), (.06, .86, .09), gris)
     for y in (.5, -.5):
-        boule(F, (1.72, y, 1.0), (.06, .14, .14), lin('#fff6c8'), n=8, m=4, lisse=False)                  # les phares
+        boule(F, (1.72, y, 1.0), (.06, .14, .14), lin('#fff6c8'), n=14, m=6)                  # les phares
         boite(F, (-1.34, y * 1.2, 1.05), (.02, .08, .06), rouge)
     boite(F, (1.73, 0, .98), (.02, .3, .13), noir)                        # la calandre
     for y, s in ((.86, 1), (-.86, -1)):                                   # les garde-boue
         for x in (1.1, -1.05):
             boite(F, (x, y, .98), (.5, .12, .04), vert2)
-    tube(F, [(-1.42, 0, 1.05), (-1.62, 0, 1.05)], [.36, .36], n=12, cote=(0, 1, 0), coul=lambda i, cy, p: noir, lisse=False)   # la roue de secours
+    pneu(F, (-1.52, 0, 1.05), .36, .11, noir, n=18, axe=(1, 0, 0), cote=(0, 1, 0))   # la roue de secours
     branche(F, [(.3, .34, 1.05), (.18, .34, 1.42)], .025, .025, noir)     # le volant
-    tube(F, [(.2, .34, 1.4), (.16, .34, 1.44)], [.17, .17], n=10, cote=(0, 1, 0), coul=lambda i, cy, p: noir, lisse=False)
+    tube(F, [(.2, .34, 1.4), (.16, .34, 1.44)], [.17, .17], n=16, cote=(0, 1, 0), coul=lambda i, cy, p: noir, lisse=False)
     return F
+
+
+def pneu(F, c, r, l, noir, n=20, axe=(0, 1, 0), cote=(1, 0, 0)):
+    """Un pneu : une bande de roulement, deux épaules arrondies, deux flancs. c : le centre ; r : le rayon ; l : la demi-largeur."""
+    c = np.array(c, float); a = np.array(axe, float)
+    tube(F, [c + a * (t * l) for t in (-1, -.93, -.6, .6, .93, 1)], [r * .72, r * .9, r, r, r * .9, r * .72], n=n, cote=cote, coul=lambda i, cy, p: noir)
 
 
 def roue():
     F = Forme()
     noir, gris = lin('#232326'), lin('#c9ccd0')
-    tube(F, [(0, -.14, 0), (0, .14, 0)], [.42, .42], n=14, cote=(1, 0, 0), coul=lambda i, cy, p: noir, lisse=False)
-    tube(F, [(0, -.16, 0), (0, .16, 0)], [.2, .2], n=8, cote=(1, 0, 0), coul=lambda i, cy, p: gris, lisse=False)
+    pneu(F, (0, 0, 0), .42, .15, noir)
+    tube(F, [(0, -.165, 0), (0, -.15, 0), (0, .15, 0), (0, .165, 0)], [.15, .2, .2, .15], n=12, cote=(1, 0, 0), coul=lambda i, cy, p: gris)      # la jante
     return F
 
 
 # ------------------------------------------------------------------ la savane
+def butte(F, c, r, g, n=12, m=8):
+    """Une flèche de terre durcie : large au pied, étroite en haut, lisse, avec les côtes que la pluie y creuse ; plus sombre au pied."""
+    d0 = len(F.v); boule(F, c, r, (1, 1, 1), n=n, m=m); c = np.array(c, float); r = np.array(r, float); t1, t2, t3 = lin('#c0703e'), lin('#8a4a2a'), lin('#d08a52')
+    for i in range(d0, len(F.v)):
+        d = unit((np.array(F.v[i]) - c) / r); x, y, z = d; a = math.atan2(y, x); h = .5 + .5 * z
+        R = (1.12 - .80 * h ** .8) * (1 if z < .55 else math.sqrt(max(0, 1 - ((z - .55) / .45) ** 2))) * (1 + .09 * math.sin(5 * a + g + 2.2 * z) * (1 - h * .5) + .05 * math.sin(9 * a - g * 2 + 3 * z))      # large au pied, étroite en haut, arrondie au sommet ; des côtes qui descendent
+        e = 0 if math.hypot(x, y) < 1e-6 else 1; q = c + np.array((math.cos(a) * r[0] * R * e, math.sin(a) * r[1] * R * e, z * r[2] * (1 + .05 * math.sin(3 * a + g)))); F.v[i] = tuple(q)
+        F.c[i] = mel(mel(t2, t1, doux(h * 1.6)), t3, .35 * doux((math.sin(5 * a + g + 2.2 * z) + .2) * 1.5) * h)
+
+
 def termitiere():
+    """Une termitière de savane : une grande flèche, deux plus petites contre elle, une cheminée. La terre, mâchée par les termites, durcit comme une brique."""
     F = Forme()
-    t1, t2 = lin('#b9683a'), lin('#8a4a2a')
-    caillou(F, (0, 0, .7), (.9, .8, 1.0), t1, t2, bruit=.2)
-    caillou(F, (.1, .1, 1.7), (.5, .5, .9), t1, t2, bruit=.2)
-    caillou(F, (-.45, .2, 1.1), (.35, .35, .7), t1, t2, bruit=.2)
+    butte(F, (0, 0, .95), (.78, .72, 1.5), 1.0, 14, 9)
+    butte(F, (.42, .3, .62), (.42, .4, .95), 3.0, 10, 7)
+    butte(F, (-.5, .12, .5), (.4, .38, .75), 5.0, 10, 6)
+    butte(F, (.05, -.5, .38), (.32, .3, .55), 7.0, 8, 5)
     return F
 
 

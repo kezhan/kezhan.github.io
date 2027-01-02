@@ -3854,6 +3854,8 @@ Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](..
 | Terre : 6 378,1 et 6 356,8 km de rayon ; Saturne : 60 268 et 54 364 km, un tour en 10,656 h | confirmé | [NASA, Terre](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html), [NASA, Saturne](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) |
 | La liste des nombres premiers ne finit pas : Euclide, livre IX, proposition 20 | confirmé ; sa preuve part de trois nombres, comme le jeu | [Clark University](https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html) |
 | 1/2 + 1/3 + 1/4 + … dépasse tout : Nicole Oresme, vers 1350, en regroupant les parts | confirmé ; l'année exacte varie, le jeu dit « vers » | [Wikipedia](https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), [University of Utah](https://www.math.utah.edu/history/oresme.html) |
+| Une année de 365 jours est plus courte que l'année des saisons de presque 6 heures (365 jours, 5 heures, 48 minutes, 45 secondes ; 365,2422 jours) ; un jour ajouté tous les quatre ans, le 29 février ; après lui les dates avancent de deux jours de la semaine ; l'Égypte ancienne comptait 365 jours sans jour en plus et son calendrier glissait d'environ un jour tous les quatre ans | confirmé ; le jeu calcule 52 × 7 + 1, 4 × 6 h, et une demi-année (182,5 jours) en 730 ans ; il dit « presque tous les quatre ans » sans détailler la règle des siècles | [Wikipedia, Leap year](https://en.wikipedia.org/wiki/Leap_year), [Wikipedia, Tropical year](https://en.wikipedia.org/wiki/Tropical_year) |
+| La piste : le couloir 1 fait 400 m, un couloir est large de 1,22 m, rayon de virage conseillé 37 m | confirmé pour ces trois nombres ; le reste est calculé par le jeu et recontrôlé par `verifier-creuser.js` : 2 × π × 1,22 = 7,7 m de plus par couloir quel que soit le rayon, 453,7 m au couloir 8, 6,28 m par mètre d'écart. Le règlement officiel (ligne de mesure à 30 cm puis 20 cm du bord, d'où un premier décalage un peu plus court) n'a pas été lu : le jeu ne donne pas les décalages officiels, seulement son calcul | [Wikipedia, Running track](https://en.wikipedia.org/wiki/Running_track) ; rayon de la Terre 6 371 km : [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) (déjà noté plus haut) |
 
 - **Hasard et fractions** : tout est calculé (1 296, les dix 6 en trop, la cloche de 12 dés, les pizzas pleines à 1/4, 1/11, 1/31 et 1/83) ; les 6 000 essais sont tirés au sort par la page.
 - **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
@@ -4993,6 +4995,10 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
 
+## jeu-ville — Paris « Mesure le fleuve » and Luxembourg « Monte la poussette » (GR74)
+
+No new page was read: the source hosts are refused from this machine. Paris: the only fact said (Paris began on the island; two small bridges rather than one big) is already in the game's panel « lutece » (`jeu-ville/histoire.js`); « a short bridge is easier to build » is common sense, not a quoted source; the two widths (90 and 31) are measured on the game's own map, between its own banks, and told as steps. Luxembourg: « built on a rock » is already in the game's panels (« bock »); the rule « 10 metres of length for 1 metre of height » is the game's own round rule and is said as such in GR74.md; it is not a quoted accessibility regulation. Slope = height over length is calculated.
+
 ## Dressing for the weather (jeu-ville/frileux.js, GR55, 2 January 2027)
 
 No page could be opened from here: only the summaries a web search gave back were read (a table of climate normals for Oslo Blindern: January mean about −2.3 °C ; weather tables for Seville: July average high about 36 °C ; popular-science pages on insulation, mittens, sweat). So the game shows **no figure**: it says « il gèle » for a winter morning in Oslo and « le soleil tape très fort » for a summer afternoon in Seville, and nothing more precise.
@@ -5005,6 +5011,18 @@ No page could be opened from here: only the summaries a web search gave back wer
 | In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
 | The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
 
+## The circuits in six steps (K52, `jeu-circuits`, 2 January 2027)
+
+Search extracts only: no official text was opened (gov.uk and education.gouv.fr are refused by this network).
+
+| Fact | Result | Source |
+|---|---|---|
+| England, year 4: appliances that run on electricity, a simple series circuit, conductors and insulators; pictures rather than symbols | extract, schools quoting the programme | [progression map](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/progression-map-Electricity.pdf), [progression of skills](https://www.goldsboroughprimary.co.uk/./sites/default/files/uploads/media/files/electricity-progression-of-skills.pdf) |
+| England, year 6: brightness and number of cells; recognised symbols in a diagram | extract, same schools | same pages |
+| France, cycle 2: a simple circuit, conductors and insulators, the switch, safety | extract | [Eduscol](https://eduscol.education.fr/document/15115/download), [académie de Grenoble](https://sciences-26.web.ac-grenoble.fr/sites/default/files/media-fichiers/2019-04/fiche_cycle_2-objets_techniques-la_realisation_dobjets_techniques.pdf) |
+| France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
+
+Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 

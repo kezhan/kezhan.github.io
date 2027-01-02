@@ -15,7 +15,7 @@ const ESPECES = {
   elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 520, long: .030, large: .0045, ou: 'duvet' } },
   jaguar: { genre: 'rosette', grain: .8, iris: '#e0b432', fond: '#8a7a1c', prunelle: [.34, .34], lourde: .56, bord: '#120c0a', paupiere: '#3a2414' },
   toucan: { genre: 'plume', grain: .25, iris: '#5a4028', fond: '#1c120c', prunelle: [.5, .5], lourde: .9, bord: '#2a4a9a', paupiere: '#3a6ed0' },
-  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .62, paupiere: '#b98a6c', poils: { n: 3200, long: .023, large: .0062, ventre: .45, couche: .55 } },
+  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .62, paupiere: '#b98a6c', poils: { n: 3200, long: .023, large: .0062, ventre: .45, couche: .55, ou: 'calotte' } },
   caiman: { genre: 'ecaille', grain: .055, plein: 1, iris: '#c8b23c', fond: '#7a7420', prunelle: [.13, .62], lourde: .45 },
   ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', paupiere: '#8d857c', poils: { n: 1900, long: .085, large: .04, clair: .55 } },
   ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .55, bord: '#1c1614', paupiere: '#8d857c', poils: { n: 1500, long: .040, large: .019, clair: .55 } },
@@ -161,6 +161,7 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
   /** Où poussent les longs poils, et de quelle longueur (0 : nulle part). p : un point du modèle au repos (x devant, y en haut) ; b : sa boîte ; oeil : la distance à l'œil le plus proche, en longueurs d'animal. */
   const OU = {
     partout: (p, b, oeil, c, av, P) => { if (P.clair && c.g < P.clair) return 0; const y = (p.y - b.min.y) / (b.max.y - b.min.y); return y < .07 ? 0 : (y < .3 ? .55 : 1) * (oeil < .014 ? 0 : Math.min(1, .3 + oeil * 6)) * Math.min(1, Math.max(0, 1 + av * 22)); },
+    calotte: (p, b, oeil, c, av, P) => OU.partout(p, b, oeil, c, av, P) * (c.r < .06 && p.y > .4 && p.x > .2 ? .4 : 1),      // le capucin : sur la calotte sombre, un poil ras ; de longues mèches y faisaient des triangles noirs
     criniere: (p, b, oeil, c) => c.r < .42 && c.r > c.b * 2.2 && p.x > .85 && p.y > .55 && oeil > .035 ? .55 + .45 * Math.min(1, oeil * 7) : p.x < -1.14 ? .7 : 0,
     laine: (p, b, oeil) => p.x > 1.95 ? 0 : Math.max(0, Math.min(1, (p.y - 1.95) * 4)) * (p.x < 1 ? 1 : .55) + (p.x > 1.15 && p.x < 1.8 && p.y < 1.75 ? .8 : 0),
     duvet: (p, b, oeil) => p.y > b.min.y + (b.max.y - b.min.y) * .78 && p.x > -.6 && Math.abs(p.z) < .16 && oeil > .02 ? .8 : 0

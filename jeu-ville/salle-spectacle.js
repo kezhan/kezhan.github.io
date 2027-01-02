@@ -60,12 +60,18 @@ export function auditorium(o) {
   const eclairer = k => { lum = k; ciel.intensity = .16 + 2.14 * k; lampe.intensity = 1.1 * k; appliques.emissiveIntensity = .06 + .94 * k; rampe.intensity = (1 - k) * (cinema ? 14 : 42); if (ecran) ecran.material.color.setScalar(.45 + .55 * (1 - k)); };
   eclairer(1); rideau(0);
   // where one walks: the aisles and between the rows ; not through the seats, the pillars or onto the stage
+  const siege = (x, z) => { const i = Math.round((z + .15 - ZA) / PAS); return i >= 0 && i < RANGS.length && abs(z - (ZA + i * PAS + .15)) < .3 && abs(x) > .58 && abs(x) < 3.5; };
   const libre = (x, z, r) => { if (abs(x) > W - .25 - r || z > -.15 - r || z < SCENE + .35 + r) return false; for (const [px, pz] of PILIERS) if (hypot(x - px, z - pz) < .2 + r) return false; const q = min(r, .16), i = Math.round((z + .15 - ZA) / PAS), zr = ZA + i * PAS + .15; if (i >= 0 && i < RANGS.length && abs(z - zr) < .3 + q && abs(x) > .58 - q && abs(x) < 3.5 + q) return false; return true; };
   let mien = null, photoRT = null, decale = false; const eyeY = 1.2, la = { scene: s, cadres: [], guide: null, sortie: { x: 0, z: -.6 }, L, W, salle: true,
-    S: { haut: (x, z) => sol(z), terre: (x, z) => sol(z), sur: () => null, case_: (x, z) => libre(x, z, .05) ? 1 : 0, passe: (x, z, y, x2, z2, r = .35) => !mien && libre(x2, z2, r) },
+    S: { haut: (x, z) => sol(z) + (siege(x, z) ? .55 : 0) /* a finger on a seat stops on the seat, not on the floor behind it */, terre: (x, z) => sol(z), sur: () => null, case_: (x, z) => libre(x, z, .05) ? 1 : 0, passe: (x, z, y, x2, z2, r = .35) => !mien && libre(x2, z2, r) },
     fermer() { s.traverse(q => { if (q.material && q.material.map && !garde.includes(q.material.map)) q.material.map.dispose(); }); garde.forEach(q => q.dispose()); [assise, dossier, pied].forEach(q => q.dispose()); },
     // the nearest seat, when one stands just in front of it or in the aisle beside it
     prise: (r, k) => prises.has(r * PAR_RANG + k),
+    /* walking to a seat (jeu.js): a finger on a seat goes round by the aisle and stops in front of it, never through the rows ; the stick pushed sideways against the end of a row slides to the nearest way in */
+    detour(x0, z0, x, z) { const dansRangs = (X, Z) => abs(X) > .42 && Z > ZA - 1 && Z < ZA + 5 * PAS + .6, couloir = Z => ZA - .6 + PAS * max(0, min(6, Math.round((Z + .6 - ZA) / PAS - .26))), a = dansRangs(x0, z0), b = dansRangs(x, z), zd = a ? couloir(z0) : z0, zt = b ? couloir(z) : z, l = [];
+      if (a && b && abs(zt - zd) < .3 && x * x0 > 0) return [[x, zt]]; if (!a && !b && (abs(x0) < .5 && abs(x) < .5 || z0 > ZA + 5 * PAS + .6 && z > ZA + 5 * PAS + .6 || z0 < ZA - 1 && z < ZA - 1)) return l;
+      if (abs(x0) > .5) l.push([0, zd]); l.push([0, zt]); if (b) l.push([x, zt]); return l; },
+    cale(pos, ux, uz, p) { if (mien || abs(ux) < .5 || abs(pos.x) > .6 || pos.z < ZA - 1.1 || pos.z > ZA + 5 * PAS + .2) return false; const zc = ZA - .6 + PAS * max(0, min(6, Math.round((pos.z + .6 - ZA) / PAS))), d = zc - pos.z; if (abs(d) < .02) return false; pos.z += max(-p, min(p, d)); return true; },
     proche(pos) { if (mien) return la.suite ? la.suite() : null; let d0 = 1.15, b = null; for (let r = 0; r < RANGS.length; r++) for (let k = 0; k < PAR_RANG; k++) { const p = place(r, k), d = hypot(p.x - pos.x, p.z - .55 - pos.z); if (d < d0) { d0 = d; b = [r, k]; } } return !la.choisir ? null : b ? { t: 'M’asseoir ici', f: () => la.choisir(b[0], b[1]) } : la.ailleurs ? la.ailleurs() : null; },
     vue(cam, r, k) { const p = place(r, k); cam.position.set(p.x, p.y + eyeY, p.z - .02); cam.lookAt(p.x * .25, HS + 1.5, -L + 1.5); },
     asseoir(r, k) { mien = [r, k]; }, lever() { mien = null; }, get assis() { return mien; },
