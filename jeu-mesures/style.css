@@ -255,7 +255,7 @@ body[data-age="4"] #fete #suivant { background: var(--rouge2); }
 
 /* cards to put in the crate of their unit */
 .tri { width: 100%; height: 100%; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
-.attente { position: relative; flex: 1 1 46%; min-height: 0; display: flex; justify-content: center; } .attente .encore { position: absolute; right: 4px; top: 0; color: var(--encre-douce); font: 700 18px/1 var(--f-titre); }
+.attente { position: relative; flex: 1 1 46%; min-height: 0; display: flex; justify-content: center; } .attente .encore { position: absolute; right: 8px; top: 8px; z-index: 1; color: var(--encre-douce); font: 700 18px/1 var(--f-titre); }
 .carte3 { height: 100%; width: min(100%, calc(var(--u) * 44)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .8); padding: calc(var(--u) * 1.2); border: var(--trait); border-radius: var(--r2); background: #fff; animation: pop .3s; } .carte3 .picto { flex: 1 1 0; min-height: 0; width: 100%; } .carte3 span { font: 700 max(18px, calc(var(--u) * 2.7))/1.12 var(--f-titre); text-align: center; }
 .caisses { flex: 1 1 40%; min-height: 0; display: flex; gap: calc(var(--u) * 1.6); }
 .cahier .caisse { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: calc(var(--u) * 1) 4px calc(var(--u) * 1.2); border: var(--trait); border-radius: 6px 6px var(--r2) var(--r2); background: repeating-linear-gradient(#eec48f 0 calc(var(--u) * 5), #d9a566 calc(var(--u) * 5) calc(var(--u) * 5.3)); box-shadow: 0 4px 0 var(--encre); } .cahier .caisse:active { transform: translateY(3px); }
@@ -265,11 +265,12 @@ body[data-age="4"] #fete #suivant { background: var(--rouge2); }
 
 @media (orientation: portrait) {
   #etablis[data-n] { grid-template-columns: repeat(2, 1fr); } #etablis[data-n="9"] { grid-template-columns: repeat(3, 1fr); }
-  .suite.n4:not(.mots) .places, .suite.n4:not(.mots) .reserve { gap: 7px; }
+  .suite.n4:not(.mots) .places, .suite.n4:not(.mots) .reserve { gap: 7px; } .tuile.mot b { font-size: max(15px, calc(var(--u) * 2.2)); } .cahier .tuile.mot { padding-inline: 2px; }
 }
 @media (orientation: portrait) and (max-width: 560px) {
   #atelier .fronton { flex-wrap: wrap; } #marches { margin: 0 auto; } .cahier .marche { width: 46px; height: 46px; }
-  #page .suite { gap: 16px; } .suite .places, .suite .reserve { gap: 8px; flex-basis: 30%; } .suite.mots .tuile, .suite.mots .vide, .suite.mots .trouee, .suite.mots.n5 .tuile, .suite.mots.n5 .vide, .suite.mots.n5 .trouee { width: calc(33% - 8px); }
+  #page .suite { gap: 16px; } .suite.n4:not(.mots) .places, .suite.n4:not(.mots) .reserve { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); flex: 1 1 0; padding: 0 6px 10px; } .suite.n4:not(.mots) .tuile, .suite.n4:not(.mots) .vide, .suite.n4:not(.mots) .trouee { max-width: none; width: 100%; } .suite .places, .suite .reserve { gap: 8px; flex-basis: 30%; } .suite.mots .tuile, .suite.mots .vide, .suite.mots .trouee, .suite.mots.n5 .tuile, .suite.mots.n5 .vide, .suite.mots.n5 .trouee { width: calc(33% - 8px); }
+  .attente .encore { right: 24px; } .caisse b { padding: 2px 8px; }
   .cahier .bonds .choix { min-width: 72px; padding-inline: 8px; font-size: 19px; }
 }
-@media (max-height: 520px) and (orientation: landscape) { .cahier .marche { width: 44px; height: 44px; } #etablis[data-n] { grid-template-columns: repeat(5, 1fr); } #etablis[data-n="7"], #etablis[data-n="8"] { grid-template-columns: repeat(4, 1fr); } }
+@media (max-height: 520px) and (orientation: landscape) { .reponse { gap: 6px; } .cahier .reponse .choix.image { width: 72px; height: 72px; min-height: 0; padding: 5px; } .reponse .dis { font-size: 15px; } .cahier .marche { width: 44px; height: 44px; } #etablis[data-n] { grid-template-columns: repeat(5, 1fr); } #etablis[data-n="6"] { grid-template-columns: repeat(3, 1fr); } #etablis[data-n="7"], #etablis[data-n="8"] { grid-template-columns: repeat(4, 1fr); } }

@@ -242,6 +242,7 @@
     /* ───────── jumps along the time line ───────── */
     function saut(x) { return x === 60 ? '1' + NB + 'h' : M.q(x, 'min'); }
     function heure(t) { return Math.floor(t / 60) + NB + 'h' + (t % 60 ? NB + ('0' + t % 60).slice(-2) : ''); }
+    function cadran(t) { return M.EN ? Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2) : heure(t); }      // the same time as drawn on the line; in the sentences the dictionary turns it round
     G.bonds = {
       init: function (d) { return { t: d.debut, faits: [], phase: 0, clav: O.clavInit(d) }; },
       vue: function (S, w, h, d) {
@@ -249,8 +250,8 @@
         s = '<path d="M' + n(m - 12) + ' ' + n(y) + 'H' + n(w - m + 12) + '" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round"/><path d="';
         for (i = a; i <= b; i += 5) if (i % 10 === 0 || fin) s += 'M' + n(X(i)) + ' ' + n(y) + 'v' + (i % 60 === 0 ? 20 : i % 30 === 0 ? 15 : i % 10 === 0 ? 11 : 6);
         s += '" stroke="' + C.encre + '" stroke-width="2"/>';
-        for (i = a; i <= b; i += 60) s += texte(X(i), y + 22 + f, heure(i), f);
-        function drapeau(t, c, cote) { var x = X(t), ly = y - Math.min(h * 0.46, 190), lw = 92, dx = borne(x - lw / 2, 4, w - lw - 4); return trait('M' + n(x) + ' ' + n(y) + 'V' + n(ly + 30), c, 3, 'stroke-dasharray="6 6"') + '<rect x="' + n(dx) + '" y="' + n(ly + (cote ? 0 : 36)) + '" width="' + lw + '" height="30" rx="9" fill="' + c + '"/>' + texte(dx + lw / 2, ly + (cote ? 21 : 57), heure(t), 20, '#fff'); }
+        for (i = a; i <= b; i += 60) s += texte(X(i), y + 22 + f, cadran(i), f);
+        function drapeau(t, c, cote) { var x = X(t), ly = y - Math.min(h * 0.46, 190), lw = 92, dx = borne(x - lw / 2, 4, w - lw - 4); return trait('M' + n(x) + ' ' + n(y) + 'V' + n(ly + 30), c, 3, 'stroke-dasharray="6 6"') + '<rect x="' + n(dx) + '" y="' + n(ly + (cote ? 0 : 36)) + '" width="' + lw + '" height="30" rx="9" fill="' + c + '"/>' + texte(dx + lw / 2, ly + (cote ? 21 : 57), cadran(t), 20, '#fff'); }
         s += drapeau(d.debut, C.bleu, 0) + drapeau(d.fin, C.rouge, 1);
         S.faits.forEach(function (x, j) { var p = X(t), q = X(t + x), hh = Math.min(h * 0.24, 22 + (q - p) * 0.35), c = COUL[(j + 1) % COUL.length]; s += trait('M' + n(p) + ' ' + n(y - 4) + 'Q' + n((p + q) / 2) + ' ' + n(y - 2 * hh) + ' ' + n(q) + ' ' + n(y - 4), c, 4) + ((q - p) > 24 ? texte((p + q) / 2, y - hh - 8, x === 60 ? '1' + NB + 'h' : x, Math.min(18, f)) : ''); t += x; });
         s += '<circle cx="' + n(X(S.t)) + '" cy="' + n(y) + '" r="10" fill="' + C.jaune + '" stroke="' + C.encre + '" stroke-width="3"/>';

@@ -72,7 +72,7 @@
     var u = '\u00a0' + f.u, H = f.b + (f.h || 0), k = Math.min(200 / f.a, 130 / H), w = f.a * k, l = f.b * k, x = 46 + (200 - w) / 2, y = 34 + (f.h || 0) * k + (130 - H * k) / 2, h;
     function cote(a, b, t, o) { return '<text x="' + a.toFixed(1) + '" y="' + b.toFixed(1) + '" font-size="17" font-weight="700" text-anchor="' + (o || 'middle') + '" fill="' + C.encre + '">' + t + '</text>'; }
     if (f.genre === 'pignon') {
-      h = '<path d="M' + x + ' ' + (y + l) + 'V' + y + 'L' + (x + w / 2) + ' ' + (y - f.h * k) + 'L' + (x + w) + ' ' + y + 'V' + (y + l) + 'z" fill="#f3d3a2" ' + B3 + '/><path d="M' + x + ' ' + y + 'h' + w + 'M' + (x + w / 2) + ' ' + y + 'v' + -f.h * k + 'H' + (x + w + 4) + '" stroke="' + C.bois3 + '" stroke-width="2.500" stroke-dasharray="7 6"/>';
+      h = '<path d="M' + x + ' ' + (y + l) + 'V' + y + 'L' + (x + w / 2) + ' ' + (y - f.h * k) + 'L' + (x + w) + ' ' + y + 'V' + (y + l) + 'z" fill="#f3d3a2" ' + B3 + '/><path d="M' + x + ' ' + y + 'h' + w + 'M' + (x + w / 2) + ' ' + y + 'v' + -f.h * k + 'H' + (x + w + 4) + '" stroke="' + C.bois3 + '" stroke-width="2.500" stroke-dasharray="7 6" fill="none"/>';
       return D.svg(h + cote(x + w / 2, y + l + 20, f.a + u) + cote(x + w + 9, y + l / 2 + 7, f.b + u, 'start') + cote(x + w + 9, y - f.h * k / 2 + 6, f.h + u, 'start'), '0 0 316 190', 'figure');
     }
     h = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + l + '" fill="#fff" stroke="' + C.acier2 + '" stroke-width="2.500" stroke-dasharray="7 6"/><path d="M' + x + ' ' + (y + l) + 'h' + w + 'L' + (f.cas === 'milieu' ? x + w / 2 : x) + ' ' + y + 'z" fill="#f3d3a2" ' + B3 + '/>';
