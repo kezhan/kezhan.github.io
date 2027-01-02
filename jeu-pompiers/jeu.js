@@ -27,6 +27,8 @@
 
   // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
   var JR = window.Joueurs;
+  function habit(a) { window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || a, 'F', 'vivre'); }   // the common style: letters, corners and inks follow the age
+  habit(4);
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
@@ -140,7 +142,7 @@
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
+    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; habit(a); document.body.dataset.serie = a;
     $('#plusFacile').hidden = a === 4;
     caserne(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une mission.') : 'Bienvenue à la caserne\u00a0! Je suis Pimpon. Touche la première mission.');

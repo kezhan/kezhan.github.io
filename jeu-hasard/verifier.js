@@ -308,7 +308,7 @@ ok(F.html('a < b ? *oui* !') === 'a &lt; b\u00a0? <b>oui</b>\u00a0!' && /^3 +moi
 // les fichiers de la page
 var ici = __dirname, page = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
 ['style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)) && page.indexOf(f) > 0, 'fichier ' + f); });
-ok(page.indexOf('../cartes/paquet.js') > 0 && page.indexOf('href="../jeux/"') > 0 && page.indexOf('Baloo+2') > 0 && /<html lang="fr">/.test(page), 'la page suit les conventions du site');
+ok(page.indexOf('../cartes/paquet.js') > 0 && page.indexOf('href="../jeux/"') > 0 && page.indexOf('../cahier/cahier.css') > 0 && /<html lang="fr">/.test(page), 'la page suit les conventions du site');
 ['accueil', 'carte', 'jeu', 'fete', 'scene', 'bas', 'texte', 'tete', 'stands', 'age4', 'age7', 'son', 'redire', 'maison', 'pts', 'titre', 'compte'].forEach(function (id) { ok(page.indexOf('id="' + id + '"') > 0, 'élément #' + id); });
 var css = fs.readFileSync(path.join(ici, 'style.css'), 'utf8'), js = fs.readFileSync(path.join(ici, 'jeu.js'), 'utf8');
 ok(/prefers-reduced-motion/.test(css) && /prefers-reduced-motion/.test(js), 'respect de prefers-reduced-motion');
