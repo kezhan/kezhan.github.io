@@ -2,7 +2,7 @@
  *   const D = decor(ville, { R, C, st, meubles, image, leger }) ; D.temps(t, pos) ; D.montrer(oui) the lights and signs ; D.vider(q) a place without parked cars, for a lesson ; D.gene(x, z, r) is there a parked car
  * True places, from the map: the crossings with lights, the benches, bins, letter boxes, hydrants, bollards, bus stops. Ours: where exactly a post stands, and the parked cars. */
 import { THREE, V } from '../joueurs/promenade3d.js';
-import { couleur } from './regles.js?v=2';
+import { couleur } from './regles.js?v=3';
 import { formes, roues, boite, tube, M as MAT, tole } from './autos.js?v=1'; import { cote as COTE_RUE } from './cote.js?v=1';
 const { sin, cos, abs, min, max, floor, hypot, PI } = Math;
 const Q = new THREE.Quaternion(), Y = V(0, 1, 0), MX = new THREE.Matrix4(), UN = V(1, 1, 1), C1 = new THREE.Color(), COUL = { rouge: '#ff3b2f', orange: '#ffb02e', vert: '#2fe06a' }, ETEINT = '#2b2f36';

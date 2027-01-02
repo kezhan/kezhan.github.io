@@ -5,14 +5,14 @@ import { police } from './police.js?v=1'; import { cockpit } from './volant.js?v
 import { THREE, V, borne, toile } from '../joueurs/promenade3d.js';
 import { nouveauRendu } from '../joueurs/perso3d.js';
 import { monde, voiture } from './monde.js?v=15';
-import { couleur } from './regles.js?v=2';
+import { couleur } from './regles.js?v=3';
 import { moment, SAUT, DUREE } from './heure.js?v=2';
 import { salle } from './salle.js?v=1';
 import { passant, moi } from './gens.js?v=1';
 import { foule } from '../joueurs/foule3d.js?v=8'; import { choisir as quiParle } from '../joueurs/rencontres.js?v=1'; import { CREUX, FAIM } from './monnaie.js?v=1'; import { DESSINS } from '../joueurs/rencontres-dessins.js?v=1'; import { ciel } from './ciel.js?v=2'; import { accident, chambre } from './accident.js?v=5';
 import { avants } from './avant.js?v=1'; import { MAISONS, jeuxDe, jeuxIci, convient, pourAge, tousLesJeux as parTheme } from './maisons.js?v=10'; import { LIEUX } from './lieux.js?v=1'; import { lieu } from './lieux3d.js?v=6'; import { chambre as maChambre, lirePlantes } from './chezmoi.js?v=5'; import { habiter } from './habiter.js?v=3';
 import { QUESTIONS, NOMS, RUE, ADULTES, COURSE, CHASSE, INDICES, BUS, TROTTOIR } from './defis.js?v=2';
-import { conduite } from './conduite.js?v=15'; import { faire } from './faire.js?v=7'; import { itineraire } from './code.js?v=2';
+import { conduite } from './conduite.js?v=16'; import { faire } from './faire.js?v=7'; import { itineraire } from './code.js?v=2';
 import { soiree } from './soiree.js?v=1';
 import { rues } from './rues.js?v=4'; import { cachees, CREATURES, jour as aujourdhui } from './cachees.js?v=3'; import { conduits } from './tournees.js?v=6'; import { compagnon } from './compagnon.js?v=1'; import { dechets } from './dechets.js?v=1'; import { enfant } from './enfant.js?v=2'; import { dessin } from './icones.js?v=2'; import { garderobe } from './garderobe.js?v=7'; import { gestes } from './gestes.js?v=3'; import { vitesses } from './grandeurs.js?v=2'; import { devantures, boutique, vendeur, oublier } from './boutiques.js?v=6'; import { COMMERCES } from './commerces.js?v=2'; import { rue as laRue } from './rue.js?v=15'; import { vie as laVie, LANGUES } from './vie.js?v=8'; import { lireRue, signes } from './lire-rue.js?v=1'; import { carte as laCarte, metres } from './carte.js?v=6';
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random, round } = Math, $ = i => document.getElementById(i), J = window.Joueurs, Son = window.Son, tr = t => window.Langues && window.Langues.t ? window.Langues.t(t) : t;
