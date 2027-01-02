@@ -377,7 +377,6 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
   body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: none; }
   body[data-ecran="bravo"] main { justify-content: flex-end; align-items: center; padding-left: calc(12px + var(--g)); padding-right: calc(12px + var(--d)); }
   .carton { width: max(250px, calc(42% - 8px)); padding: 26px 12px 12px; margin: 14px 0 0; align-self: center; border-width: 6px; } .etoiles i { width: 44px; height: 44px; } .etoiles i:nth-child(2) { width: 56px; height: 56px; } .etoiles { top: -28px; }
-  body[data-type="deduction"] .carton { width: max(250px, calc(36% - 8px)); }
   .carton h2 { font-size: 1.6rem; } #bravoTexte { font-size: .95rem; margin-top: 4px; } .carton .choix { gap: 8px; margin-top: 10px; } .carton .choix button { padding: 0 12px; font-size: 1rem; } .carton .choix .grand { min-height: 52px; padding: 0 22px; font-size: 1.2rem; }
   #paquet { gap: 10px; padding: 6px 10px; margin-top: 8px; font-size: .9rem; line-height: 1.2; border-width: 3px; box-shadow: 0 4px 0 var(--encre); } #paquet b { font-size: 1rem; } #paquet .cartes { width: 38px; height: 48px; } #paquet .cartes i:nth-child(3)::after { font-size: 1.3rem; }
   body[data-age="4"] #bravoTitre { font-size: 2rem; } body[data-age="4"] .carton .pic { font-size: 1.7rem; }
@@ -396,3 +395,16 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
 }
 /* small phone: five beds and the gift stay on their lawn */
 @media (max-width: 400px) { .allee { gap: 4px; padding: 10px 4px 8px; } .cahier .plant { width: 44px; } .cadeau { width: 32px; } }
+/* small phone, the investigation table: squares the size of a finger; the clues become numbered tabs, one at a time beside the help button */
+.onglets, .ficheIndice { display: none; }
+.enquete.fiches .indicesTexte { display: none; } .enquete.fiches { gap: 8px; } .enquete.fiches .onglets { display: flex; gap: 4px; justify-content: center; }
+.cahier .onglet { width: 48px; height: 44px; flex: 0 1 auto; min-width: 44px; border: 2px solid var(--encre); border-radius: var(--r1); background: #fff; font: 700 1.2rem/1 var(--f-titre); color: var(--encre); display: grid; place-items: center; }
+.cahier .onglet[aria-pressed="true"] { background: var(--matiere); color: #fff; } .cahier .onglet.montre { box-shadow: 0 0 0 3px var(--jaune), 0 0 0 5px var(--encre); animation: none; }
+.fiches #pieces { display: none; } .fiches #outil { flex: 1; min-width: 0; align-self: stretch; }
+.fiches .ficheIndice { display: flex; align-items: center; flex: 1; min-width: 0; min-height: 64px; margin: 0; padding: 6px 12px; background: #fff; border: 2px solid var(--encre); border-left: 8px solid var(--matiere); border-radius: var(--r1); font-size: 1rem; line-height: 1.3; }
+.fiches .tableD { padding: 6px; border-radius: 16px; } .fiches .tableD .rang { gap: 4px; } .fiches .tableD .rang + .rang { margin-top: 4px; }
+.fiches .tete, .fiches .tableD .coin { height: calc(var(--c) * .95); } .fiches .tete svg { height: calc(var(--c) * .95 - 15px); } .fiches .tete small { font-size: .7rem; line-height: 15px; } .fiches .tableD .coin { padding-bottom: 2px; } .fiches .tableD .coin small { font-size: .62rem; } .fiches .tableD .coin small:last-child { margin-top: 6px; } .fiches .tableD .coin i { bottom: 17px; }
+.fiches .tete .fenetre svg { height: 80%; }
+@media (orientation: portrait) { .attente .enquete.fiches .onglets { display: none; } .fiches #consigne { max-height: 6.5em; } .fiches #plateau { flex-wrap: nowrap; } }
+.enquete.fiches.couche { flex-direction: row; } .fiches.couche .onglets { flex-direction: column; } .fiches.couche .onglet { width: 44px; } .fiches.couche .rang { gap: 3px; } .fiches.couche .tableD .rang + .rang { margin-top: 3px; }
+@media (max-height: 520px) and (orientation: landscape) { .fiches #plateau { flex-wrap: nowrap; align-items: center; } .fiches .ficheIndice { min-height: 84px; padding: 4px 8px; font-size: .92rem; line-height: 1.25; } }
