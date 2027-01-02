@@ -2597,6 +2597,36 @@ Le mot, l’histoire, le moment, l’effet, pour les trente-huit histoires. Les 
 
 Le sens d’origine des mots voyageurs du cahier (`jeu-programme/mots-fr-cm2.js`, SENSDORIGINE), lu en extraits le 28 décembre 2026 : zéro (sifr, « vide »), magasin (makhazin, « entrepôts »), alcool (al-kuhl, le khôl) dans [Sherpas](https://sherpas.com/blog/mots-arabes-francais/) et [Wiktionnaire](https://fr.wiktionary.org/wiki/alcool) ; balcon (balco, « échafaudage », et le suffixe qui agrandit) dans [etymonline](https://www.etymonline.com/fr/word/balcony) ; opéra (« œuvre ») dans [Merriam-Webster](https://www.merriam-webster.com/dictionary/opera) ; clown (« rustre, paysan », origine plus lointaine inconnue) dans [Oxford University Press](https://blog.oup.com/2016/08/clown-word-origins). Weekend et football se lisent dans les mots eux-mêmes.
 
+## The trunk of little stories, in English (`jeu-origines/english.js`), vérifié le 2 janvier 2027
+**Une seule source, mais lue pour de vrai, article par article** : le GCIDE (GNU Collaborative International Dictionary of English, c’est-à-dire le Webster de 1913 et des ajouts), dans le paquet libre `dict-gcide` 0.48.5 d’Ubuntu. Sites fermés ce jour-là, donc **non consultés** : etymonline, Wiktionary, Merriam-Webster, Oxford (OED), Collins, Britannica, Dictionary.com, Bosworth-Toller, Internet Archive, Gutenberg. C’est un vieux dictionnaire : à relire contre un dictionnaire récent dès qu’un site s’ouvre, d’abord `eleven`, `walrus`, `lord` et `pyjamas`. Rien n’est recopié : les faits sont redits avec nos mots. Ce que le dictionnaire ne dit pas est retiré, ou dit inconnu à l’enfant. Pas trouvés là, donc pas racontés : robot, Chester, wellington.
+
+| Histoire | Ce qui est dit | Articles lus |
+|---|---|---|
+| `jours` | Tiw, Woden, Thor, Frigg, Saturn, Sun, Moon ; Wednesday translates the day of Mercury | Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Monday |
+| `septembre` | septem, octo, decem ; the Roman year began in March ; Quintilis and Sextilis renamed for Julius Caesar and Augustus | September, October, December, July, August |
+| `fortnight` | contraction of fourteen nights ; time reckoned by nights and winters ; sennight | Fortnight, Sennight |
+| `breakfast` | break + fast ; dine from an assumed Latin word, to stop fasting (said “probably”) ; noon, the ninth hour | Breakfast, Fast, Dine, Noon |
+| `window` | Icelandic vindauga, wind eye ; Danish vindue | Window |
+| `apron` | napron, nadder, nompere lost their n ; ekename took one ; apron, napkin and map from mappa | Apron, Adder, Umpire, Nickname, Map |
+| `pyjamas` | Hindi, literally leg closing ; loose trousers tied round the waist ; shampoo, to press ; bungalow, Bengali | Pajamas, Shampoo, Bungalow |
+| `clue` | clew or clue, a ball of thread ; to clew, to guide as by a thread ; to clew up a sail | Clew |
+| `sandwich` | named from the Earl of Sandwich, nothing more (no card game, no date) ; cardigan ; saxophone | Sandwich, Cardigan, Saxophone |
+| `beef` | beef, mutton, pork, veal from Old French ; cow, sheep, swine, calf from Old English ; beeves ; beef akin to cow | Beef, Mutton, Pork, Veal, Cow |
+| `companion` | com- + panis ; the Latin word is assumed, not attested, and the child is told so ; pantry | Companion, Pantry |
+| `lord` | hlaf-weard, bread keeper ; lady, hlaf + a root of uncertain origin, possibly akin to dairy ; laird | Lord, Lady, Laird |
+| `daisy` | dayesye, day’s eye. The reason is not given, and the child is told so | Daisy |
+| `dandelion` | dent de lion ; dentist, dental ; tooth, probably “eating” | Dandelion, Tooth |
+| `squirrel` | skia shade + oura tail, by Latin and Old French | Squirrel |
+| `caterpillar` | chatepelouse, hairy she-cat ; butterfly, “perhaps” from a yellow kind ; porcupine | Caterpillar, Butterfly, Porcupine |
+| `hippopotame` | hippos + potamos ; hippodrome ; rhinoceros ; octopus | Hippopotamus, Hippodrome, Rhinoceros, Octopus |
+| `walrus` | whale horse, from Scandinavia by Dutch ; Old English horshwael ; narwhal, “perhaps” a corpse | Walrus, Narwhal |
+| `dinosaur` | terrible + lizard ; birdlike hips and hind legs ; ichthyosaurus ; pterodactyl | Dinosaur, Dinosauria, Ichthyosaurus, Pterodactyl |
+| `spider` | from to spin ; German Spinne ; cob, a spider ; spinster | Spider, Cobweb, Spinster |
+| `muscle` | musculus, little mouse, and a muscle ; mussel is the same word | Muscle, Mussel, Mouse |
+| `goodbye` | God be with ye, and its shorter forms ; farewell ; adieu | Good-by, Farewell, Adieu |
+| `eleven` | one + probably “to be left over”, and the child is told “probably” ; twelve ; twenty ; score | Eleven, Twelve, Twenty, Score |
+| `ampersand` | and per se and ; alpha, from aleph, also an ox ; alphabet | Ampersand, Alpha, Alphabet |
+
 ## Safari et dinosaures en 3D (GR1, décembre 2026)
 
 Lu en extraits seulement (les résumés d'une recherche), pas les articles entiers.
@@ -4217,6 +4247,15 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
 
 - Conductrice de bus, architecte, agricultrice (31 décembre 2026) : durées d'études, 25 litres de lait par vache et par jour, 10 litres pour 1 kg de fromage à pâte dure, lait à près de neuf dixièmes d'eau, azote fixé par les légumineuses, 1,2 personne par voiture : ordres de grandeur de connaissance générale, à confirmer par une source datée (GR62). Le reste se calcule. Aucune paie montrée.
 
+- Scientist, musician, programmer, journalist, grocer (2 January 2027, GR62). **No page could be read**: this session's network refused the career sites (nationalcareers.service.gov.uk, bls.gov, onisep.fr, cidj.com, wikipedia.org). What is stated comes from **search extracts** of the UK [National Careers Service](https://nationalcareers.service.gov.uk/explore-careers) job profiles ([research scientist](https://nationalcareers.service.gov.uk/job-profiles/research-scientist), [classical musician](https://nationalcareers.service.gov.uk/job-profiles/classical-musician), [software developer](https://nationalcareers.service.gov.uk/job-profiles/software-developer), [newspaper journalist](https://nationalcareers.service.gov.uk/job-profiles/newspaper-journalist), [shopkeeper](https://nationalcareers.service.gov.uk/job-profiles/shopkeeper)) and of sites that copy them (Careerpilot) or sit beside them (Prospects, Morrisby), no date of update seen:
+  - research scientist: writes research proposals to seek funding, designs and runs experiments, records and analyses results; laboratory or university; 39 to 41 hours a week; evenings and weekends possible;
+  - classical musician: learns and rehearses pieces, looks after and sets up the instrument, prepares auditions, performs live; practises every day (Prospects); rehearsals often by day, performances in the evening, weekends (Whatuni, BLS extract);
+  - software developer: talks with users about what the software should do, plans, writes and amends code, tests and fixes problems (Morrisby extract); 37 to 40 hours;
+  - newspaper journalist: attends content planning meetings, investigates stories as they break, follows up leads, interviews people; 37 to 42 hours, variable, evenings and weekends;
+  - shopkeeper: keeps displays and pricing up to date, takes card and cash payments, deals with returns, calculates takings, processes wages, manages accounts; 42 to 48 hours a week.
+  **No hour-by-hour timetable was found in any extract**: the hours of these five days are arranged by us, and the game says so on the first and the last card (« Les tâches viennent de fiches métiers ; les heures, les gens et les chiffres sont inventés »). No pay is shown: the extracts give British pounds only (starter £27,000, £24,000, £30,000), nothing read for France. Who depends on whom is ordinary knowledge of each trade, unsourced. Every sum is computed by us; invented figures: one mistake every 50 lines, 2 people per square metre, the hall keeping 40 %, all prices. General knowledge, to confirm: a semibreve is 4 crotchets or 8 quavers; 2 to the power 20 is 1 048 576 (computed). To do when a session can read the pages: the Onisep sheets for training and first pay in France, and one dated account of a real day for each job.
+- The gestures done with the finger (`jeu-ville/doigts.js`, 2 January 2027): the school crossing patrol holds the sign until the last child is across; odd and even house numbers on opposite sides of a street (already in the game); nuts loosen to the left and tighten to the right, crosswise on a wheel; weighing against a known weight. Common practice, no page read. The drawings are ours.
+
 ## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
 
 - **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
@@ -4760,6 +4799,35 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - Invented: Galileo in Oslo, his clock and his notebook.
 
 
+## La comparaison des années d'école : l'Angleterre (joueurs/programmes.js, ticket B15)
+Consulté le 2 janvier 2027. **Aucune page de gov.uk n'a pu être ouverte** (réseau de la séance) : tout vient de réponses de recherche limitées à gov.uk, qui résument le texte officiel. Chaque case est donc marquée « extrait », comme celles des trois autres pays. Ce qu'une réponse ne disait pas, ou disait de façon contradictoire, reste « non vérifié ».
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Key stage 1 : 5 à 7 ans, Years 1 et 2 ; key stage 2 : 7 à 11, Years 3 à 6 ; key stage 3 : 11 à 14, Years 7 à 9 ; key stage 4 : 14 à 16, Years 10 et 11 | confirmé | [Programme d'ensemble, key stages 1 et 2](https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf) | extrait |
+| Mathématiques, année par année, et key stages 3 et 4 (26 cases) | confirmé | [Mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) | extrait |
+| Laissés « non vérifié » : fractions de même dénominateur, ordre des opérations, multiplier et diviser des fractions, développer k(a + b), puissances | les réponses se contredisent ou ne disent rien | même page | à relire |
+| Year 1 plantes, Year 3 lumière, Year 4 circuits et états de la matière (le titre seulement), Year 5 la Terre et l'espace | confirmé | [Science programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) | extrait |
+| Year 1 : plus de quarante phonèmes ; key stage 1 : cartes du monde, atlas et globes ; une langue étrangère aux key stages 2 et 3 | confirmé | programme d'ensemble ; [géographie](https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study/national-curriculum-in-england-geography-programmes-of-study) ; [langues](https://www.gov.uk/government/publications/national-curriculum-in-england-languages-progammes-of-study) | extrait |
+| Un nouveau programme est en consultation (CP 1711) | confirmé par le titre du document | [Consultation](https://consult.education.gov.uk/curriculum-strategy/education-for-all-a-national-curriculum/) | extrait |
+| « CP (like Year 2) » : la classe anglaise des enfants du même âge | déduit des âges, pas une équivalence officielle | — | — |
+
+## Paroles célèbres en anglais (ticket B15, janvier 2027)
+
+Aucune page n’a pu être ouverte : gutenberg, wikipedia, wikiquote, wikisource, poetryfoundation, mathshistory, poets.org, plato.stanford.edu et les autres sont refusés par le réseau. Sept paroles sont recopiées mot pour mot d’un extrait de recherche qui les montrait avec leur origine. Les dix autres n’ont pas été vues mot pour mot : elles restent fermées en anglais (`joueurs/textes/en/citations.js`).
+
+| Parole | Texte anglais | Source | Lu |
+|---|---|---|---|
+| Einstein, 1952 | I have no special talents. I am only passionately curious. | [conversational-leadership.net](https://conversational-leadership.net/quotation/passionately-curious/), lettre à Carl Seelig, 11 mars 1952 | extrait |
+| Newton | If I have seen further, it is by standing on the shoulders of giants (« ye » dans la lettre) | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/) | extrait |
+| Pasteur, 1854 | In the fields of observation chance favours only the prepared mind. | [Wikiquote](https://en.wikiquote.org/wiki/Louis_Pasteur) | extrait |
+| Térence | I am a man; I count nothing human alien to me. (Clyde Murley, 1951) | [Wikiquote](https://en.wikiquote.org/wiki/Heauton_Timorumenos) | extrait |
+| Archimède | Give me but one firm spot on which to stand, and I will move the earth. (Oxford Dictionary of Quotations, 1953) | [Wikipedia](https://en.wikipedia.org/wiki/File:Archimedes_lever.png) | extrait |
+| Gibran, 1923 | It is when you give of yourself that you truly give. | [poets.org](https://poets.org/poem/giving/print) | extrait |
+| Carroll, 1865 | it’s no use going back to yesterday, because I was a different person then. | [Wikisource, chapitre X](https://en.wikisource.org/wiki/Alice's_Adventures_in_Wonderland_(1866)/Chapter_10) | extrait |
+
+Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, Hampâté Bâ, Tagore, Montgomery, Keller, Gibran (la rosée), Al-Kindi.
+
 ## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
 
 **No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
@@ -4771,6 +4839,49 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
 
+## The puzzle garden, school steps (`jeu-logique/annees.js`, ticket K52, 2 January 2027)
+
+**No page was read for these puzzles.** The order of the steps rests on the lines already in this repository (`jeu-programme/programmes/fr-*-maths.js`), several of which are themselves marked « À relire dans le texte officiel »:
+
+- last nursery year: carry on a repeating pattern, say its rule, make it again with other symbols, towers that grow ; CP: patterns of shapes ; CE2: « Combien de tenues ? » ; CM1: all the ways, the pattern that grows ; CM2: the pattern and a far figure, unusual puzzles, the crossing with the wolf, the goat and the cabbage.
+- **Our own choice, not a programme**: the hoops, the queue, the pots, the buckets, the last flower, the chests, and the step where each one stands. The English page has the same puzzles in the same order: no English text was read.
+- **Proved by the computer, not read**: the smallest number of moves (crossing 7 and 11 trips, pots 3, 7 and 15, buckets), the good move in the last flower, one answer and only one for each queue, hoop and chest (`jeu-logique/verifier.js`).
+- The old origin of the crossing puzzle is not told in the game.
+- Invented: Lili, the hedgehog who rows, the rabbits and foxes in the boat.
+
+## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
+
+**No new page was read** for this mission: every fact it says was already in this file.
+
+- From the Grande Arche to the Arc de Triomphe, 4 809 m, on one straight line that goes on to the Louvre: section « Paris autour de la tour, et La Défense » above (worked out on the coordinates of OpenStreetMap) ; the Arc de Triomphe is 45 m wide: same section (Wikipédia, within a metre from one source to another).
+- **Worked out, no page read**: the band of the game is 255 m from the middle of the Arche, so 4 554 m from the Arc (« 4 kilomètres et demi ») ; one's stake is 5 m from the red stake, and the Arc 4 555 m from it: 760 times farther ; a stake 10 cm beside the line sends the line of the two stakes 76 m beside the middle of the Arc (similar triangles), more than half its width (22,5 m): it misses. The end card of level 11 multiplies the child's own measured gap by the same 760.
+- **What one sees in the game, and what one does not**: the Grande Arche stands behind the stakes. The Arc de Triomphe is **not seen** from the esplanade of the game (the buildings of the game hide it): the words say so, and nobody is asked to look at it.
+- **The game's own, not a fact**: two stakes that hide each other are in line with the eye: this is geometry, seen in the game itself. Nothing is said about how the real line was traced.
+- Invented: Ahmès at La Défense, his stakes, the painted band, the string of light.
+
+## Curiopolis : Berlin, the wall on the cobbles (`jeu-ville/faire2.js`, « mur », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission uses only what « Curiopolis : Berlin » above already holds (from search excerpts, still to be read in full): the wall from 1961 to 1989, the Brandenburg Gate behind it and shut all that time, the line of cobbles that marks where it stood.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The wall rises in 1961 and opens in 1989 | the two dates of the table above |
+| 28 years counted along the wall ; a child of 10 is 38 when it opens | worked out: 1989 − 1961 = 28 ; 10 + 28 = 38 (the wall stood 28 years and about three months: the game counts whole years) |
+| The wall stood where the cobbles are | the table above ; the game's line is the one of `outils/villes.json` (« marques »), our own approximate drawing of it |
+| The mission is behind the Reichstag, not in front of the gate | a choice of the game: in front of the gate its line runs in the roadway |
+| Anna, Jonas, the grey slab 3,2 m high, the sign with the year, « two steps, one year » | invented for the game ; the real wall was about 3,6 m high at the end (not said in the game) |
+
+## Curiopolis : Tokyo, the two towers one shakes (`jeu-ville/faire2.js`, « secouer », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission says of the real world only what « Curiopolis : Tokyo » above already holds (from excerpts, still to be read in full).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The pagoda has a great pillar in its middle ; the very tall tower across the river has one too | the table above (pagodas ; the tower's central column, « shinbashira ») |
+| A tower shaken at its own rhythm sways more and more ; too fast or too slowly, it hardly moves | worked out in the game: a weight on a spring, pushed by a table that follows the stick. It is what physics calls resonance ; no page read for it |
+| A weight hung in the tower, swinging more slowly than it, holds it back | worked out in the game: a second weight, three tenths of the first, at 0,78 of its rhythm. Engineers call it a tuned mass damper ; no page read for it |
+| The centimetres of the end card at 11 | measured in the game, on that very play |
+| A taller tower sways more slowly | true as a rule for buildings ; the two periods (1,6 s and 2,4 s) are invented |
+| Two towers of 5 then 7 storeys 65 cm high, a table that moves 12 cm, the golden tile, the blue weight | invented for the game. How a real pagoda's pillar works is still discussed (table above): the game does not say its model is the pagoda's |
+
 ## Open city: a home of one's own (GR50, jeu-ville/logis.js, habiter.js, rangement.js)
 
 Looked at on 2 January 2027.
@@ -4781,3 +4892,44 @@ Looked at on 2 January 2027.
 - **The room is drawn twice as large as its plan**, so that one can walk in it ; every length told to the child is the length of the plan, and the game says so. The furniture has ordinary sizes (a bed of 1 m 40 by 80 cm on the plan) ; no catalogue was read.
 - **A reasoning, no page read**: « le soleil se lève à l’est, passe au sud à midi et se couche à l’ouest », so a window to the east has the sun in the morning, to the south at midday, to the west in the evening, to the north never straight in. It holds north of the tropic of Cancer ; the thirteen cities of the game are all there (the southernmost, Wenzhou, is near 28° north). The hours used (6 to 11, 10 to 16, 15 to 21) are round hours of the game, not a measure.
 - **Points**: play points only (`joueurs/`). A flat is a wish of `joueurs/missions.js`: the grown-up sets its price in points or says « pas possible » in the parents' space. No money, no real payment.
+
+## Reading Chinese: twelve more texts, and the Chinese streets (`jeu-lire-chinois/`, `jeu-ville/langues.js`, ticket GR68, 2 January 2027)
+
+The texts, the errands and the notes were written here; none is taken from a textbook.
+
+- **Characters, pinyin and tones**: every word of the library, of the signs, of the errands and of the restaurant was compared, by `jeu-lire-chinois/outils/pinyin.js`, with two files really opened: CC-CEDICT (npm package `cedict-json` 1.3.20251213, CC BY-SA 4.0) and `kTGHZ2013.txt` (readings of the 2013 standard table of characters, from `https://github.com/mozillazg/pinyin-data`). Nothing of them is copied into the site. 一 and 不 are written as they are said (yí gè, yì wǎn, bù xiǎng), which the tool knows.
+- **For a Chinese reader to check, please.** (1) Full tone here, neutral tone in the dictionary: 一个 yí gè, 几个 jǐ gè, 太阳 tàiyáng, 地上 dì shàng, 喝不到 hē bu dào, 后面 hòumiàn, 街上 jiē shàng, 那里 nàlǐ. (2) Words with several readings, chosen by the meaning: the tool lists them with `--relire` (种 zhǒngzi / zhòng shù, 长, 得, 好, 给, 多少…). (3) Is this what one would really see above a door: 食品店, 服装店, 体育用品店, 棋社, 舞蹈教室, 健身房, 科技馆 or 实验室, 画室, 市政府 ? (4) Do the errands and the sentences sound natural to a child: 我想看书，不想买书。 妈妈要去取钱。 请给我们三杯茶和三碗面条。 爸爸在门上贴“福”字。
+- **Festivals: extracts of search results only, no page read in full.** 福 on doors and the play on 倒 / 到: `https://en.wikipedia.org/wiki/Fu_(character)`, `https://www.confuciusinstitute.ac.uk/welcoming-good-fortune-at-chinese-new-year`, `https://languagelog.ldc.upenn.edu/nll/?p=72883`. Mid-Autumn, the 15th day of the 8th month of the moon calendar, round cakes and the family together: `https://theconversation.com/what-is-the-moon-festival-a-scholar-of-chinese-religions-explains-167090`, `https://travelchinaguide.com/essential/holidays/mid-autumn-mooncake.htm`.
+- **看, a hand over an eye**: where the character comes from is disputed (extracts of `https://commons.princeton.edu/chinesecharacters/%E7%9C%8B-2/` and `https://www.dong-chinese.com/wiki/看`); the game gives it only as a way to remember.
+- **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
+- **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
+- Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.
+
+## Curiopolis : Pékin, the needle kept on north (`jeu-ville/faire2.js`, « cap », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says of the real palace only what « Curiopolis : Pékin » above holds: one line from south to north through the palace, with like sides.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The palace is built on one straight line from south to north ; its great gates and halls stand on it ; left and right are alike | the table above (UNESCO excerpt on the central axis) ; in the game, what one sees: the middle door and the great stairs |
+| 44 m and 85 m | measured in the game, between the disc and the gate's line |
+| 10 degrees over 44 m: almost 8 m | worked out: 44 × tan 10° = 7,76 |
+| One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
+| The lantern, the ribbon, the disc | invented for the game |
+
+## Curiopolis : Shanghai, the old hotel stacked beside the tower (`jeu-ville/faire2.js`, « empiler », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission uses only what « Curiopolis : Shanghai » above holds.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The hotel with the green roof: 77 m, 1929 ; the Shanghai tower: 632 m, 2015 ; the houses of the quay nearly a hundred years old (1923, 1927, 1929) | the table above ; the game's own buildings have these heights (measured by rays from the sky: 77,1 and 631,9) |
+| 8 whole hotels, 616 m, 16 m left, about a fifth ; 86 years ; eight times higher | worked out: 8 × 77 = 616 ; 632 − 616 = 16 ; 16 / 77 = 0,21 ; 2015 − 1929 = 86 |
+| Five hotels and a bit for Jin Mao | counted in the game: its roof stands at 396 m there (385 = 5 × 77) ; with the real « a little over 420 m » of the table above it is five too ; the text gives no number |
+| The copies, the bar, the number | invented for the game |
+
+## Open city: an evening at the theatre or the cinema (`jeu-ville/soiree.js`, `salle-spectacle.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (paragraphs of the pages):
+  - Somebody gives the signal to the crew and sometimes to the actors during a performance: « The DSM prompts actors and will usually cue technical crew members and sometimes cast », `https://en.wikipedia.org/wiki/Stage_management`. The game only says « somebody does this job in the shadows ».
+  - The noises of a film are made afterwards: « Foley sounds are added to the film in post-production after the film has been shot », `https://en.wikipedia.org/wiki/Foley_(filmmaking)`.
+  - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
+- **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
+- **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.

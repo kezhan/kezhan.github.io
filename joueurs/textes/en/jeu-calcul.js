@@ -552,7 +552,7 @@ Langues.textes('en', 'jeu-calcul', {
   "Et il y a une ruse pour {n} plus {n2}.": "And there’s a trick for {n} plus {n2}.",
   "Et il y a une ruse pour {n} moins {n2}.": "And there’s a trick for {n} minus {n2}.",
   "Et il y a une ruse pour {n} fois {n2}.": "And there’s a trick for {n} times {n2}.",
-  "La course des dragons": "The dragon race← Jeux => ← Games",
+  "La course des dragons": "The dragon race",
   "ans": "years",
   "OK": "OK",
   "Lui dire : C’est faux, recommence Lui donner la réponse. Ouvrir un nid de dix avec lui": "Tell him: “That’s wrong, start again”. Give him the answer. Open a nest of ten with him",

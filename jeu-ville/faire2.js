@@ -6,8 +6,20 @@
  * The arch holds only when every place is filled by a wedge: until then the wood carries the stones. Take the wood away too soon, and every stone slides and tumbles (nobody stands under: the button shows only from in front) ;
  * they hop back on the wood, nothing is lost. A block with straight sides, set in the last place, drops straight through, and the rest follows.
  * At 5: the top stone is missing, it lies beside the arch. At 8: twice, and the second time two stones lie there, a wedge and a block. At 11: a bet first (the top stone is in, one stone of the side is missing: how many fall ?),
- * the wood is taken away to see, the fallen stones are counted, then one closes the arch. */
-const { sin, cos, abs, min, max, hypot, atan2, PI, round } = Math;
+ * the wood is taken away to see, the fallen stones are counted, then one closes the arch.
+ *
+ * ---- « viser » (La Défense): the great straight line. Two stakes stand on it. One steps on the painted band across the line: the feet are held there, one sees through one's own eyes, and the stick slides one along the band,
+ * to the left or to the right. Where the near stake hides the far one, one is on the line: the one button plants one's own stake. A string of light then runs from stake to stake: it reaches one's stake, or it passes beside it.
+ *   m: { sorte: 'viser', qui, nom, fait, de: [lat, lon] one end of the line, vers: [lat, lon] the other end, a: metres from « de » to the first band, loin: metres from that band to « vers », large: width of what stands at « vers », textes }
+ * Nothing on the screen says « you are there »: only the two stakes, one behind the other. At 5: once. At 8: twice, the second time from the other end of the stakes, looking the other way (one's first stake is the third in the row).
+ * At 11: a bet first (a stake 10 cm beside the line: does the line still touch the arch, kilometres away ?), then one's own gap is measured and carried to the far end: so many times farther, so many times wider.
+ *
+ * ---- « mur » (Berlin): the line of cobbles is where a wall stood. One walks on the cobbles, and the wall rises under one's steps (1961).  One finds oneself on the far side, and tries to walk back to the one who asks: the wall stops the feet.
+ * The years pass (by themselves at 5 ; at 8 and 11 only while one walks along the wall, one year every two metres: 28 years are long), a sign on the wall shows the year ; in 1989 the wall sinks, and one walks across.
+ *   m: { sorte: 'mur', qui, nom, fait, ligne: [[x, z]…] a piece of the line in the city's metres (taken from « marques » in outils/villes.json), arc: [i0, i1] the part one walks, vers: [x, z] a place on the side of the one who asks, chez: [x, z] where that one stands, textes }
+ * At 8: twice, the second time from the other side: the wall stopped both sides. At 11: a bet first (a child of 10 in 1961: how old when the wall opens ?), and the sign adds the years to the ten as one walks.
+ * Sober: two imagined friends, and nothing about those who were hurt. */
+const { sin, cos, tan, abs, min, max, hypot, atan2, PI, round, floor } = Math;
 const TANG = .12;      // the head a little up when the wood goes: the top stone and the ground are both in the eyes
 const N = 7, RI = 1.25, EP = .5, HP = 1.5, PROF = .56, PIL = .72;      // wedges in the arch ; inner radius, thickness of the ring, height of the piers, depth, width of a pier (m)
 const TOURS = [[{ manque: 3, sol: ['coin'] }], [{ manque: 3, sol: ['coin'] }, { manque: 3, sol: ['coin', 'bloc'] }], [{ manque: 1, sol: ['coin', 'bloc'], pari: true }]];      // what is missing (3: the top) and what lies on the ground, at each level, for each time
@@ -102,4 +114,335 @@ function sorteArche(o, aide) {
   };
 }
 
-export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide) });
+const RECUL = 2.3, PRES = 6, ECART = 6, LONG = 5.5, DEPART = 1.4, TOL = [.22, .16, .12], TV = [1, 2, 1];      // the step back to see one's stake and the string ; the near stake from the band, the far one behind it (m) ; half the band ; where one steps on it ; how near the line counts, and how many times, by level
+function sorteViser(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 7000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, basic = (c, op = 1) => new T.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+  const pt = a => [G.c[0] + G.u[0] * a, G.c[1] + G.u[1] * a];      // a point of the line, so many metres from its first end
+  // a time: the band (so many metres along the line), and the way one looks from it (-1: back towards the first end)
+  const tour = i => i ? { a: M.a - PRES - ECART - PRES, sens: 1, cote: 1 } : { a: M.a, sens: -1, cote: -1 }, face = c => [G.u[0] * c.sens, G.u[1] * c.sens], droite = c => { const f = face(c); return [-f[1], f[0]]; };
+  const lieu = (c, s, av = 0) => { const b = pt(c.a), r = droite(c), f = face(c); return [b[0] + r[0] * s + f[0] * av, b[1] + r[1] * s + f[1] * av]; };
+  function piquet(c1, c2, h, boule) { const p = new T.Group(), n = round(h / .5); for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.CylinderGeometry(.055, .055, h / n, 10), new T.MeshLambertMaterial({ color: i % 2 ? c2 : c1 })); m.position.y = (i + .5) * h / n; m.castShadow = true; p.add(m); }
+    if (boule) { const b = new T.Mesh(new T.SphereGeometry(.2, 14, 10), new T.MeshLambertMaterial({ color: boule })); b.position.y = h + .16; p.add(b); } g.add(p); return p; }
+  const planter = (p, q) => { p.position.set(q[0], o.S().haut(q[0], q[1]), q[1]); };
+  function dessiner() { const S = o.S(), y = q => S.haut(q[0], q[1]) + .03;
+    G.p1 = piquet('#e2543b', '#ffffff', 2); planter(G.p1, pt(M.a - PRES)); G.p2 = piquet('#2f6fd0', '#ffffff', 4.2, '#ffc93c'); planter(G.p2, pt(M.a - PRES - ECART));
+    G.miens = [0, 1].map(() => { const p = piquet('#2e9e5b', '#ffffff', 2); p.visible = false; return p; });
+    G.bandes = [0, 1].map(i => { const c = tour(i), b = new T.Mesh(new T.PlaneGeometry(2 * LONG, .55), basic('#ffffff', .85)), q = pt(c.a); b.rotation.set(-PI / 2, 0, atan2(G.u[0], G.u[1])); b.position.set(q[0], y(q), q[1]); b.renderOrder = 2; g.add(b);
+      const d = new T.Mesh(new T.CircleGeometry(.7, 24), basic('#ffc93c', .9)), k = lieu(c, c.cote * DEPART); d.rotation.x = -PI / 2; d.position.set(k[0], y(k) + .01, k[1]); d.renderOrder = 3; g.add(d); return { b, d }; });
+    G.fil = new T.Mesh(new T.BoxGeometry(.09, .03, 1), basic('#ffd84a')); G.fil.visible = false; g.add(G.fil);
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile); }
+  // the string of light: from the far stake of the time, along the true line, as far as « k » of the way to the place where it ends
+  function fil(de, a, k) { const x = de[0] + (a[0] - de[0]) * k, z = de[1] + (a[1] - de[1]) * k, l = hypot(x - de[0], z - de[1]); G.fil.visible = l > .05; if (l <= .05) return; G.fil.scale.z = l; G.fil.position.set((de[0] + x) / 2, o.S().haut(x, z) + .06, (de[1] + z) / 2); G.fil.rotation.y = atan2(x - de[0], z - de[1]); }
+  function montrer() { if (!G) return; const su = o.su(M.fait);
+    G.miens.forEach((p, i) => { if (su && !G.ou[i]) G.ou[i] = lieu(tour(i), 0); const la = su ? i < (G.nFaits || TV[niv()]) : e ? i < e.tour || i === e.tour && (e.ph === 'juge' || e.ph === 'bon') : false; p.visible = la && !!G.ou[i]; if (p.visible) planter(p, G.ou[i]); });
+    G.bandes.forEach((q, i) => { const la = !su && i < TV[niv()] && (!e || i >= e.tour); q.b.visible = la; q.d.visible = la && (!e || i > e.tour || e.ph === 'marche'); });
+    const c = tour(e ? min(e.tour, 1) : 0), k = lieu(c, c.cote * DEPART); G.etoile.visible = !su && (!e || e.ph === 'marche'); G.etoile.position.set(k[0], o.S().haut(k[0], k[1]) + 2.6, k[1]);
+    if (su) { const i = (G.nFaits || TV[niv()]) - 1; fil(G.ou[0], i ? G.ou[1] : pt(M.a - PRES - ECART), 1); } else if (!e || e.ph === 'vise' || e.ph === 'pari') G.fil.visible = false; }      /* while one sights, no string on the ground: it would draw the line one is looking for */
+  const regarder = (c, bas = 0) => { const f = face(c); o.tete.set(atan2(f[0], -f[1]), bas); };
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function viser(i) { const c = tour(i); e.tour = i; e.ph = 'vise'; e.s = c.cote * DEPART; e.ax = 0; e.bouge = 0; o.arret(); const q = lieu(c, e.s); o.pos.x = q[0]; o.pos.z = q[1]; regarder(c); barre(); montrer(); }
+  function commencer() { const n = niv(), X = M.textes; e = { tour: 0, fautes: 0, pari: null, mesure: null, ph: 'vise', s: 0, ax: 0, dits: {} }; G.ou = []; o.son('juste'); viser(0);
+    if (n === 2) { e.ph = 'pari'; const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); e.ph = 'vise'; dit('prise2', 10000); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); }
+    else dit(n === 0 ? 'prise0' : 'prise', 10000); }
+  function planterIci() { if (!e || e.ph !== 'vise') return; const c = tour(e.tour); e.ph = 'juge'; e.t = 0; e.juste = abs(e.s) <= TOL[niv()]; G.ou[e.tour] = lieu(c, e.s); o.son('pas'); montrer(); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); e.ph = 'marche'; e.tour = 1; barre(); montrer(); dit('marche', 10000); }
+  function fini() { const n = niv(), X = M.textes, cm = round(abs(e.mesure) * 100), la = abs(e.mesure) * (M.loin + PRES) / PRES, m = round(la), touche = la <= M.large / 2, p = e.pari;
+    const texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + cm + '. ' + X.laBas + ' ' + X.laBas2 + ' ' + m + '. ' + (touche ? X.touche : X.manque) + (p === null ? '' : ' ' + (p === 2 ? X.pariJuste : X.pariFaux));
+    G.fautes = e.fautes; G.pari = p; G.mesure = e.mesure; G.nFaits = TV[n]; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (D && D.p && D.p.geste) D.p.geste('Cheering');
+    if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), su = o.su(M.fait); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); } montrer(); }
+    if (e && hypot(p.x - G.b[0], p.z - G.b[1]) > 90) { e = null; o.barre('', null); montrer(); return; }
+    if (e && (e.ph === 'vise' || e.ph === 'pari')) { const c = tour(e.tour); o.arret();      /* held: a way asked for before one stepped on the band is forgotten */ if (e.ph === 'vise' && !occupe) { const v = e.ax * (.25 + .75 * abs(e.ax)) * 1.1; e.s = max(-LONG, min(LONG, e.s + v * dt)); e.bouge += abs(v) * dt; } const q = lieu(c, e.s); p.x = q[0]; p.z = q[1]; regarder(c); }
+    else if (e && (e.ph === 'juge' || e.ph === 'bon')) { const c = tour(e.tour); e.t += dt; const k = e.ph === 'bon' ? min(1, (e.t - 1.7) / .9) : 0, q = lieu(c, e.s + 1.5 * k, -RECUL * min(1, e.t * 2.5)), v = pt(c.a + c.sens * PRES); p.x = q[0]; p.z = q[1]; o.tete.set(atan2(v[0] - p.x, -(v[1] - p.z)) * k + (1 - k) * o.tete.get(), -min(.22, e.t * .5)); if (!k) regarder(c, -min(.22, e.t * .5));      /* right: a step aside too, and the string is seen running from stake to stake */      /* a step back: the stake one has planted and the string are both in the eyes */
+      // the string runs from the far stake to the band: on the line, whatever one did
+      const loinP = e.tour ? G.ou[0] : pt(M.a - PRES - ECART), bout = lieu(c, 0); fil(loinP, bout, min(1, e.t / 1.6));
+      if (e.ph === 'juge' && e.t > 1.7) { if (e.juste) { e.ph = 'bon'; e.t = 1.7; o.son('fete'); if (e.tour === 0) e.mesure = e.s; dit(e.tour + 1 < TV[n] ? 'bon1' : n === 0 ? 'bon0' : 'bon', 7000); }
+        else if (!e.dit) { e.dit = true; e.fautes++; o.son('non'); const pas = abs(e.s) > .8; dit((e.s > 0 ? 'gauche' : 'droite') + (pas ? '' : 'Peu'), 7000); } }
+      if (e.ph === 'juge' && e.t > 5.2) { e.dit = false; G.ou[e.tour] = null; e.ph = 'vise'; e.bouge = 0; regarder(c); montrer(); }
+      else if (e.ph === 'bon' && e.t > 4.4 && !occupe) { if (e.tour + 1 < TV[n]) { e.ph = 'carte'; o.barre('', null); o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes.merci1, suite: [[M.textes.oui, suite]] }); } else fini(); return; } }
+    if (occupe) return;
+    if (!e) { const c = tour(0), k = lieu(c, c.cote * DEPART), la = hypot(p.x - k[0], p.z - k[1]) < .9; if (!la) G.quitte = false; else if (!su && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') { e.ph = 'vise'; dit('prise2', 10000); return; }      /* the card of the bet was closed without a bet */
+    if (e.ph === 'carte') return suite();
+    if (e.ph === 'marche') { const c = tour(1), k = lieu(c, c.cote * DEPART); if (hypot(p.x - k[0], p.z - k[1]) < 1) { viser(1); dit('prise1b', 10000); } } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e && e.ph !== 'marche' && e.ph !== 'carte'; }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 13 : 0; }, get videTenu() { return 13; },      /* nobody walks between the eye and the stakes */
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
+      const c = metres(M.de[0], M.de[1]), b = metres(M.vers[0], M.vers[1]), l = hypot(b[0] - c[0], b[1] - c[1]) || 1; G = { c, u: [(b[0] - c[0]) / l, (b[1] - c[1]) / l], ou: [] }; G.b = pt(M.a); G.chez = lieu(tour(0), -DEPART - 4.5, -1); dessiner(); montrer(); if (o.place) o.place({ x: G.b[0], z: G.b[1], r: 9 }); return D = { nom: M.qui, x: G.chez[0], z: G.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, ax) { if (e) e.ax = ax || 0; return !!e; }, bouton() { return e && e.ph === 'vise' ? { t: M.textes.bouton, f: planterIci } : null; },
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait)) return null; const c = tour(e ? min(1, e.tour) : 0), k = lieu(c, c.cote * DEPART); return { x: k[0], z: k[1], id: M.fait }; },
+    etat() { if (!M || !G) return null; const c = tour(e ? min(1, e.tour) : 0); return { sorte: 'viser', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: niv(), tour: e ? e.tour : 0, tours: TV[niv()], s: e ? e.s : null, tol: TOL[niv()], long: LONG, fautes: e ? e.fautes : G.fautes || 0, pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e ? e.mesure : G.mesure === undefined ? null : G.mesure,
+      disque: lieu(c, c.cote * DEPART), chez: G.chez, p1: pt(M.a - PRES), p2: pt(M.a - PRES - ECART), miens: G.miens.map((q, i) => q.visible ? [q.position.x, q.position.z] : null), fil: G.fil.visible ? G.fil.scale.z : 0, facteur: (M.loin + PRES) / PRES, auto: 99 }; },
+    fin() { if (e) { e = null; o.barre('', null); G.ou = []; G.quitte = true; montrer(); } }
+  };
+}
+
+const DALLE = 3, HMUR = 3.2, AN0 = 1961, AN1 = 1989, PAR_AN = 2, TM = [1, 2, 1];      // a slab of the wall (m), its height ; the years ; metres walked along the wall for one year ; how many times, by level
+function sorteMur(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 7500) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, gris = () => new T.MeshLambertMaterial({ color: '#b6b9bd' });
+  // the nearest point of the line: how far, where, and on which side one is (c > 0: the gate's side)
+  const pres = (x, z) => { const L = M.ligne; let m = null; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], ux = b[0] - a[0], uz = b[1] - a[1], k = max(0, min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))), px = a[0] + ux * k, pz = a[1] + uz * k, d = hypot(x - px, z - pz); if (!m || d < m.d) m = { d, x: px, z: pz, u: [ux / hypot(ux, uz), uz / hypot(ux, uz)], c: (ux * (z - a[1]) - uz * (x - a[0])) * G.est }; } return m; };
+  const cote = (x, z) => pres(x, z).c > 0 ? 1 : -1;
+  function dessiner() { const S = o.S(), L = M.ligne, [i0, i1] = M.arc; G.dalles = []; G.reste = new T.Group(); g.add(G.reste);
+    const bloc = (a, b, ou) => { const l = hypot(b[0] - a[0], b[1] - a[1]), m = new T.Mesh(new T.BoxGeometry(.3, HMUR, l + .04), gris()), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; m.rotation.y = atan2(b[0] - a[0], b[1] - a[1]); m.userData = { x, z, y: S.haut(x, z) }; m.position.set(x, m.userData.y - HMUR / 2 - .1, z); m.castShadow = true; ou.add(m); return m; };
+    for (let i = 1; i < L.length; i++) { if (i > i0 && i <= i1) { const a = L[i - 1], b = L[i], l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, round(l / DALLE)); for (let k = 0; k < n; k++) { const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n], q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n]; G.dalles.push({ m: bloc(p, q, g), h: 0, haut: false }); } } else bloc(L[i - 1], L[i], G.reste); }
+    G.hr = 0; G.toile = document.createElement('canvas'); G.toile.width = 256; G.toile.height = 160; G.tex = new T.CanvasTexture(G.toile); G.pancarte = new T.Sprite(new T.SpriteMaterial({ map: G.tex, depthTest: false })); G.pancarte.scale.set(1.9, 1.19, 1); G.pancarte.renderOrder = 9; G.pancarte.visible = false; g.add(G.pancarte);
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile); }
+  // the sign on the wall: the year, and at 11 the sum of the years on the child's ten
+  function ecrire() { const an = Math.floor(e.an + 1e-6); if (G.ecrit === an + '/' + niv()) return; G.ecrit = an + '/' + niv(); const c = G.toile.getContext('2d'); c.clearRect(0, 0, 256, 160); c.fillStyle = '#1d2340'; c.beginPath(); c.roundRect(8, 8, 240, 144, 22); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 ' + (niv() === 2 ? 70 : 92) + 'px sans-serif'; c.fillText(String(an), 128, niv() === 2 ? 76 : 112); if (niv() === 2) { c.fillStyle = '#ffc93c'; c.font = '700 40px sans-serif'; c.fillText('10 + ' + (an - AN0) + ' = ' + (10 + an - AN0), 128, 130); } G.tex.needsUpdate = true; }
+  const lever = v => { G.dalles.forEach(d => { d.haut = v; }); G.tout = v; };
+  const but = () => e && e.tour ? G.ouest : G.but;
+  function montrer() { if (!G) return; const su = o.su(M.fait), S = o.S(); let q = null; if (!su) { if (!e || e.ph === 'trace' || e.ph === 'pari') { const d = G.dalles.find(d => !d.haut) || G.dalles[0]; q = [d.m.userData.x, d.m.userData.z]; } else if (e.ph === 'ferme' || e.ph === 'ouvert') q = but(); }
+    G.etoile.visible = !!q; if (q) G.etoile.position.set(q[0], S.haut(q[0], q[1]) + (e && e.ph !== 'trace' && e.ph !== 'pari' ? 2.6 : 4.4), q[1]); G.pancarte.visible = !!e && e.ph === 'ferme'; }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function commencer() { const n = niv(), X = M.textes; e = { tour: 0, ph: 'trace', an: AN0, cote: -1, bute: false, butes: 0, pari: null, compte: 0, dits: {} }; lever(false); o.son('juste'); barre(); montrer();
+    if (n === 2) { e.ph = 'pari'; const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); e.ph = 'trace'; dit('trace', 9000); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(18)], [X.p1, choix(28)], [X.p2, choix(38)]] }); } else dit(n === 0 ? 'trace0' : 'trace', 9000); }
+  // the wall stands: one is put on one's side of it, a step away
+  function fermer(c) { e.ph = 'ferme'; e.cote = c; e.an = AN0; e.bute = false; e.dit89 = false; lever(true); const p = o.pos, m = pres(p.x, p.z); if (m.d < 1.6 || cote(p.x, p.z) !== c) { o.arret(); p.x = m.x - G.w[0] * 1.8 * c; p.z = m.z - G.w[1] * 1.8 * c; } G.ecrit = ''; ecrire(); o.son('pas'); montrer(); }
+  function ouvrir() { e.ph = 'ouvert'; lever(false); o.son('fete'); dit(e.tour ? 'ouvert2' : 'ouvert', 9000); montrer(); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); e.tour = 1; barre(); fermer(1); dit('debout2', 9000); }
+  function arrive() { const n = niv(), X = M.textes; if (D && D.p && D.p.geste) D.p.geste('Cheering');
+    if (e.tour + 1 < TM[n]) { e.ph = 'carte'; o.barre('', null); montrer(); o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui, suite]] }); return; }
+    const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.compte + ' ' + (AN1 - AN0) + '. ' + X.age + ' ' + (10 + AN1 - AN0) + '. ' + (p === null ? '' : p === 38 ? X.pariJuste + ' ' : X.pariFaux + ' ') + X.fin2;
+    G.butes = e.butes; G.pari = p; e = null; o.barre('', null); o.gagner(M.fait); lever(false); montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), su = o.su(M.fait), S = o.S(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); lever(false); } montrer(); }
+    // the slabs rise and sink
+    for (const d of G.dalles) { const v = d.haut ? 1 : 0; if (d.h !== v) { d.h = d.h < v ? min(v, d.h + dt * 2.4) : max(v, d.h - dt * 1.1); d.m.position.y = d.m.userData.y - HMUR / 2 - .1 + (HMUR + .1) * d.h; } }
+    { const v = G.tout ? 1 : 0; if (G.hr !== v) { G.hr = G.hr < v ? min(v, G.hr + dt * 1.6) : max(v, G.hr - dt * 1.1); G.reste.children.forEach(m => { m.position.y = m.userData.y - HMUR / 2 - .1 + (HMUR + .1) * G.hr; }); } G.reste.visible = G.hr > 0; }
+    const m = pres(p.x, p.z);
+    if (e && m.d > 130) { e = null; o.barre('', null); lever(false); montrer(); return; }
+    if (e && e.ph === 'ferme') {      // the wall stops the feet: one stays on one's side, and may walk along it
+      const c = m.c > 0 ? 1 : -1; if (m.d < .75 || c !== e.cote) { const l = m.d || 1, s = c === e.cote ? 1 : -1, x = m.x + (p.x - m.x) / l * s * .76, z = m.z + (p.z - m.z) / l * s * .76; p.x = x; p.z = z; if (!e.bute) { e.bute = true; e.butes++; o.son('non'); dit(n === 0 ? 'bute0' : 'bute', 9000); } else if (t - (e.tb || 0) > 6 && e.an < AN0 + 1) { e.butes++; o.son('non'); } e.tb = t; }
+      const pas = e.der ? abs((p.x - e.der[0]) * m.u[0] + (p.z - e.der[1]) * m.u[1]) : 0; e.der = [p.x, p.z];      // only the steps along the wall count: walking to it and away from it does not make a year pass
+      if (e.bute && !occupe) { e.an = min(AN1, e.an + (n === 0 ? dt * 7 : m.d < 6 && pas < 1 ? pas / PAR_AN : 0)); if (e.an >= AN1) { e.compte = AN1 - AN0; ecrire(); ouvrir(); } }
+      if (e.ph === 'ferme') { ecrire(); G.pancarte.position.set(m.x, S.haut(m.x, m.z) + HMUR - .75, m.z); } }
+    if (occupe) return;
+    if (!e) { const [i0, i1] = M.arc, la = m.d < 1.6 && G.dalles.some(d => hypot(p.x - d.m.userData.x, p.z - d.m.userData.z) < 2.5); if (!la) G.quitte = false; else if (!su && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') { e.ph = 'trace'; dit('trace', 9000); return; }
+    if (e.ph === 'carte') return suite();
+    if (e.ph === 'trace') { let neuf = false; for (const d of G.dalles) if (!d.haut && hypot(p.x - d.m.userData.x, p.z - d.m.userData.z) < 2.3) { d.haut = true; neuf = true; } if (neuf) { o.son('pas'); montrer(); if (G.dalles.every(d => d.haut)) { fermer(-1); dit('debout', 10000); } } return; }
+    if (e.ph === 'ouvert') { const b = but(); if (hypot(p.x - b[0], p.z - b[1]) < 3) arrive(); } }
+  return {
+    get actif() { return !!e; }, tient: false, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 7 : 0; },
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
+      const P = M.vers; G = { est: 1 }; G.est = pres(P[0], P[1]).c > 0 ? 1 : -1; const L = M.ligne, [i0, i1] = M.arc, a = L[i0], b = L[i1], mi = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dx = mi[0] - P[0], dz = mi[1] - P[1], l = hypot(dx, dz) || 1;
+      G.w = [dx / l, dz / l]; G.but = P.slice(); G.ouest = [mi[0] + dx / l * 5, mi[1] + dz / l * 5]; G.chez = M.chez; G.longe = c => [a, b].map(q => { const v = c > 0 ? -1 : 1; return [q[0] + dx / l * 2.2 * v, q[1] + dz / l * 2.2 * v]; }); dessiner(); montrer(); if (o.place) o.place({ x: mi[0], z: mi[1], r: 9 }); return D = { nom: M.qui, x: G.chez[0], z: G.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche() {}, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || !G.etoile.visible) return null; return { x: G.etoile.position.x, z: G.etoile.position.z, id: M.fait }; },
+    etat() { if (!M || !G) return null; const p = o.pos, m = pres(p.x, p.z); return { sorte: 'mur', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: niv(), tour: e ? e.tour : 0, tours: TM[niv()], an: e ? e.an : null, cote: m.c > 0 ? 1 : -1, pres: m.d, levees: G.dalles.filter(d => d.haut).length, dalles: G.dalles.map(d => [d.m.userData.x, d.m.userData.z]), haut: G.dalles.reduce((s, d) => s + d.h, 0) / G.dalles.length, reste: G.hr, bute: !!(e && e.bute), butes: e ? e.butes : G.butes || 0,
+      pari: e ? e.pari : G.pari === undefined ? null : G.pari, but: e && e.tour ? G.ouest : G.but, ouest: e && e.tour ? G.but : G.ouest, longe: G.longe(e ? e.cote : -1), chez: G.chez, pancarte: G.pancarte.visible ? G.ecrit : null, auto: 99 }; },
+    fin() { if (e) { e = null; o.barre('', null); lever(false); G.quitte = true; montrer(); } }
+  };
+}
+
+/* « secouer » (Tokyo): two small towers stand on a table that moves, in front of the pagoda ; one of them has a pillar hung in its middle. One pushes the stick left and right: the table follows the stick, and
+ * each tower answers as a weight on a spring does (worked out, not drawn by hand). Shaken at the tower's own rhythm, the tower without a pillar sways wider and wider, and its golden tile drops ; the pillar,
+ * which swings at a slower rhythm of its own, holds the other one back. Too fast or too slow, nothing falls, and a word says why.
+ *   m: { sorte: 'secouer', qui, nom, fait, ici: [x, z] the middle of the table, depuis: [x, z] where one stands, chez: [x, z] the one who asks, textes }
+ * 5: once. 8: twice ; the second time the pillar has changed tower and the towers are taller, so their rhythm is slower. 11: a bet first (how much will the top of the tower with a pillar have moved ?), and the two measures at the end. */
+const ETAGE = .65, NET = [5, 7], PERIODE = [1.6, 2.4], SEUIL = [.36, .45, .55], COURSE = .12, ZETA = .04, MU = .3, ACCORD = .78, ZPIL = .3, ECARTT = 1.5, TSEC = [1, 2, 1];      // a storey (m) ; storeys and period (s) of the towers, first and second time ; the sway of the top at which the tile drops, by level (m) ; how far the table goes (m) ; the tower's own damping ; the pillar: its weight against the tower's, its rhythm against the tower's, its damping ; half the gap between the towers ; how many times, by level
+function sorteSecouer(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, ax = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => { const x = M.textes[k]; if (x) o.dire(x, ms); };
+  const ou = (k, u, h) => [M.ici[0] + G.r[0] * (k * ECARTT + u), h, M.ici[1] + G.r[1] * (k * ECARTT + u)];      // a place above the table: tower k (-1 left, 1 right), u metres to the right of its foot, h metres up
+  function dessiner() { const S = o.S(), y0 = S.haut(M.ici[0], M.ici[1]), mat = c => new T.MeshLambertMaterial({ color: c }), cap = atan2(G.r[0], G.r[1]); G.y = y0 + .3;
+    const boite = (l, h, p, c, ou2) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), mat(c)); m.castShadow = true; (ou2 || g).add(m); return m; };
+    G.table = new T.Group(); G.table.rotation.y = cap - PI / 2; g.add(G.table); boite(ECARTT * 2 + 3.4, .3, 3, '#8d6e4f', G.table).position.y = .15;      // the table's long side lies along « r »
+    const regle = new T.Group(); regle.rotation.y = cap - PI / 2; regle.position.set(M.ici[0] - G.f[0] * 1.9, y0 + .03, M.ici[1] - G.f[1] * 1.9); g.add(regle); for (let i = -8; i <= 8; i++) boite(.25, .06, .5, i % 2 ? '#20243c' : '#fff', regle).position.x = i * .25;      // a ruler that does not move, in front of the table: one sees the table go
+    G.tours = [-1, 1].map(k => { const etages = []; for (let i = 0; i < NET[1]; i++) { const q = new T.Group(), l = .36 - i * .015; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) boite(.09, ETAGE, .09, '#b3402e', q).position.set(a * l, ETAGE / 2, b * l); const toit = boite(1.3 - i * .05, .11, 1.3 - i * .05, '#3d4a57', q); toit.position.y = ETAGE; q.rotation.y = cap; g.add(q); etages.push(q); }
+      const tuile = new T.Mesh(new T.ConeGeometry(.2, .42, 4), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#6b4a00' })); tuile.castShadow = true; g.add(tuile);
+      const pilier = new T.Mesh(new T.CylinderGeometry(.1, .1, 1, 10), mat('#fff6dc')); g.add(pilier); const poids = new T.Mesh(new T.SphereGeometry(.24, 14, 10), mat('#1f3fa8')); g.add(poids); return { k, etages, tuile, pilier, poids, y: 0, vy: 0, p: 0, vp: 0, max: 0, chute: null }; });
+    const d = new T.Mesh(new T.CylinderGeometry(.8, .8, .05, 24), mat('#ffc93c')); d.position.set(M.depuis[0], S.haut(M.depuis[0], M.depuis[1]) + .04, M.depuis[1]); g.add(d); G.disque = d;
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); G.etoile.position.set(d.position.x, d.position.y + 2.6, d.position.z); g.add(G.etoile);
+    G.x = 0; G.tour = 0; poser(0); placer(); }
+  const avec = k2 => (G.tour ? -1 : 1) === k2;      // which tower has the pillar: the right one first, the left one the second time
+  // the towers are set for a time (0 or 1): storeys shown, pillar in one of them, tiles back on top, all at rest
+  function poser(tour) { G.tour = tour; G.x = 0; for (const c of G.tours) { c.y = c.vy = c.p = c.vp = c.max = 0; c.chute = null; c.etages.forEach((q, i) => { q.visible = i < NET[tour]; }); c.pilier.visible = c.poids.visible = avec(c.k); c.tuile.visible = true; } }
+  function placer() { const n = NET[G.tour], up = new T.Vector3(0, 1, 0); G.table.position.set(M.ici[0] + G.r[0] * G.x, G.y - .3, M.ici[1] + G.r[1] * G.x);
+    for (const c of G.tours) { const u = c.y - G.x; c.etages.forEach((q, i) => { if (i >= n) return; const a = ou(c.k, G.x + u * sin(PI / 2 * i / n), G.y + i * ETAGE); q.position.set(a[0], a[1], a[2]); });
+      if (!c.chute) { const a = ou(c.k, c.y, G.y + n * ETAGE + .27); c.tuile.position.set(a[0], a[1], a[2]); c.tuile.rotation.set(0, atan2(G.r[0], G.r[1]), 0); } else { const h = c.chute, a = ou(c.k, h.u, max(G.y + .25, h.h)); c.tuile.position.set(a[0], a[1], a[2]); c.tuile.rotation.z = h.r; }
+      if (c.pilier.visible) { const haut = ou(c.k, c.y, G.y + n * ETAGE - .05), bas = ou(c.k, c.p, G.y + .45), v = new T.Vector3(bas[0] - haut[0], bas[1] - haut[1], bas[2] - haut[2]), l = v.length(); c.pilier.position.set((haut[0] + bas[0]) / 2, (haut[1] + bas[1]) / 2, (haut[2] + bas[2]) / 2); c.pilier.scale.set(1, l, 1); c.pilier.quaternion.setFromUnitVectors(up, v.multiplyScalar(-1 / l)); c.poids.position.set(bas[0], bas[1], bas[2]); } } }
+  // one small step of time: the table goes after the stick, each tower is pulled back to its foot, and the pillar to the top it hangs from
+  function pas(h, vers) { const P = PERIODE[G.tour], w = 2 * PI / P, wd = w * ACCORD, tau = .3 * P / 1.6, vx = (vers - G.x) / tau; G.x += vx * h;
+    for (const c of G.tours) { let a = -w * w * (c.y - G.x) - 2 * ZETA * w * (c.vy - vx); if (avec(c.k)) { const f = wd * wd * (c.p - c.y) + 2 * ZPIL * wd * (c.vp - c.vy); a += MU * f; c.vp -= f * h; c.p += c.vp * h; } else { c.p = c.y; c.vp = c.vy; } c.vy += a * h; c.y += c.vy * h; } }
+  function montrer() { if (!G) return; G.etoile.visible = G.disque.visible = !e && !o.su(M.fait); }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function secouer(tour) { poser(tour); e.tour = tour; e.ph = 'secoue'; e.t = 0; e.sens = 0; e.tr = 0; e.demis = []; e.td = 0; e.mot = ''; barre(); dit(tour ? 'secoue2' : niv() === 0 ? 'secoue0' : 'secoue', 10000); }
+  function commencer() { const n = niv(), X = M.textes; e = { tour: 0, ph: 'secoue', pari: null, essais: 0, mesures: [] }; o.arret(); o.pos.x = M.depuis[0]; o.pos.z = M.depuis[1]; o.son('juste'); montrer();
+    if (n === 2) { poser(0); e.ph = 'pari'; barre(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); secouer(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else secouer(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); secouer(1); }
+  const classe = (a, b) => a < b * 1.3 ? 0 : a < b * 2 ? 1 : 2;      // how much less the tower with a pillar moved: as much, a little less, at least twice less
+  function arrive() { const n = niv(), X = M.textes, [a, b] = e.mesures[e.mesures.length - 1];
+    if (e.tour + 1 < TSEC[n]) { e.ph = 'carte'; o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const v = classe(a, b), p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.sans + ' ' + round(a * 100) + '. ' + X.avec + ' ' + round(b * 100) + '. ' + X['v' + v] + ' ' + (p === null ? '' : p === v ? X.pariJuste : X.pariFaux);
+    G.mesure = [a, b]; G.pari = p; G.essais = e.essais; e = null; o.tete.set(o.tete.get(), -.16); o.barre('', null); o.gagner(M.fait); montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); poser(0); } montrer(); }
+    const joue = !!e && (e.ph === 'secoue' || e.ph === 'tombe') && !occupe, vers = joue && e.ph === 'secoue' ? max(-1, min(1, ax)) * COURSE : 0;
+    for (let r = min(.1, dt); r > 1e-6; r -= 1 / 120) pas(min(r, 1 / 120), vers);
+    for (const c of G.tours) if (c.chute) { const h = c.chute; h.v -= 9.8 * dt; h.h += h.v * dt; if (h.h > G.y + .25) { h.u += h.vu * dt; h.r += h.vu * dt * 3; } }
+    placer();
+    if (e && hypot(p.x - M.ici[0], p.z - M.ici[1]) > 60) { e = null; o.barre('', null); poser(0); montrer(); return; }
+    if (e && e.ph !== 'carte') { o.arret(); p.x = M.depuis[0]; p.z = M.depuis[1]; o.tete.set(atan2(G.f[0], -G.f[1]), .14); }      // one stands on the disc, and looks at the two towers
+    if (occupe) return;
+    if (!e) { const la = hypot(p.x - M.depuis[0], p.z - M.depuis[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') return secouer(0);
+    if (e.ph === 'carte') return suite();
+    if (e.ph === 'tombe') { e.t += dt; if (e.t > 3) arrive(); return; }
+    // one shakes: the rhythm of the stick is read from its turns, and a word says whether it is the tower's
+    e.t += dt; const s = ax > .3 ? 1 : ax < -.3 ? -1 : 0; if (s && s !== e.sens) { if (e.sens) { e.demis.push(e.t - e.tr); if (e.demis.length > 3) e.demis.shift(); o.son('pas'); } e.sens = s; e.tr = e.t; }
+    for (const c of G.tours) { const u = abs(c.y - G.x); c.max = max(c.max, u); if (!c.chute && u > SEUIL[n]) { c.chute = { u: c.y, h: G.y + NET[G.tour] * ETAGE + .27, v: 1.5, vu: (c.y > G.x ? 1 : -1) * 1.6, r: 0 }; } }
+    const sans = G.tours.find(c => !avec(c.k)), pil = G.tours.find(c => avec(c.k));
+    if (sans.chute) { e.ph = 'tombe'; e.t = 0; e.mesures.push([sans.max, pil.max]); o.son('juste'); dit('tombe', 6000); return; }
+    if (e.t - e.td > 5) { e.td = e.t; const d = e.demis, vieux = e.t - e.tr > 2.5, k = d.length < 2 || vieux ? 0 : d.reduce((a, b) => a + b, 0) / d.length / (PERIODE[G.tour] / 2), mot = !k ? 'rien' : k < .82 ? 'vite' : k > 1.22 ? 'lent' : 'bon'; if (mot === 'vite' || mot === 'lent') { e.essais++; if (e.mot !== mot) o.son('non'); } e.mot = mot; e.rythme = k; dit(mot, 6000); } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e && e.ph !== 'carte'; }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 13 : 0; }, videTenu: 13,
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; ax = 0; if (!M) return null; g = new T.Group(); o.scene().add(g);
+      const dx = M.ici[0] - M.depuis[0], dz = M.ici[1] - M.depuis[1], l = hypot(dx, dz) || 1; G = { f: [dx / l, dz / l] }; G.r = [-G.f[1], G.f[0]]; dessiner(); montrer(); if (o.place) o.place({ x: (M.ici[0] + M.depuis[0]) / 2, z: (M.ici[1] + M.depuis[1]) / 2, r: l / 2 + 3 }); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, x) { ax = x || 0; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || e) return null; return { x: M.depuis[0], z: M.depuis[1], id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(), u = G.tours.map(c => c.y - G.x); return { sorte: 'secouer', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, tour: e ? e.tour : 0, tours: TSEC[n], periode: PERIODE[G.tour], seuil: SEUIL[n], table: G.x, u, max: G.tours.map(c => c.max), tuiles: G.tours.map(c => !c.chute), pilier: G.tours.findIndex(c => avec(c.k)), etages: NET[G.tour], mot: e ? e.mot : '', rythme: e ? e.rythme || 0 : 0, essais: e ? e.essais : G.essais || 0,
+      pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e && e.mesures.length ? e.mesures[e.mesures.length - 1] : G.mesure || null, disque: M.depuis, chez: M.chez, ici: M.ici, auto: 99 }; },
+    fin() { if (e) { e = null; o.barre('', null); poser(0); G.quitte = true; montrer(); } }
+  };
+}
+
+/* « cap » (Beijing): the palace is built on one line from south to north: whoever keeps the needle of the compass on N walks into the middle of each gate without looking for it.
+ * One steps on a disc on that line, far from a gate. At 8 and 11 the eyes are on the ground (one sees the paving and the compass, not the gate): the stick turns and walks. A ribbon is laid behind one's steps.
+ * At the gate's line the eyes lift: a lantern stands on the middle line, and one sees how far beside it one has come. Too far: a word says which way the needle had turned, and one starts again from the disc.
+ *   m: { sorte: 'cap', qui, nom, fait, axe: x of the middle line (the city's metres), legs: [{ de: z of the disc, a: z of the line where the eyes lift, porte: [x, z] where one walks next }…], chez: [x, z], textes }
+ * 5: one leg, eyes free: keep N on top and walk ; one ends in the middle door. 8: two legs, eyes down ; the second twice as long, starting turned the other way. 11: a bet first (10 degrees off, how far beside ?), one leg, then the gap measured and the angle it makes. */
+const TOLC = [5, 4, 3], TC = [1, 2, 1], VITC = 3.4, BAS = -.62;      // how far beside the middle still counts, by level (m) ; how many legs ; walking speed with the eyes down (m/s) ; how far down one looks
+function sorteCap(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, man = [0, 0];
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, leg = () => M.legs[e ? e.leg : 0], sens = L => L.a < L.de ? -1 : 1;
+  function dessiner() { const S = o.S(), mat = c => new T.MeshLambertMaterial({ color: c }); G.disques = M.legs.map(L => { const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(M.axe, S.haut(M.axe, L.de) + .04, L.de); g.add(d); return d; });
+    G.lanterne = new T.Group(); const pied = new T.Mesh(new T.CylinderGeometry(.09, .09, 2.2, 8), mat('#7a1f1f')); pied.position.y = 1.1; const feu = new T.Mesh(new T.SphereGeometry(.42, 14, 10), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#a86a00' })); feu.position.y = 2.5; G.lanterne.add(pied, feu); G.lanterne.visible = false; g.add(G.lanterne);
+    G.ruban = new T.Group(); g.add(G.ruban); G.matRuban = mat('#d7263d');
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile); }
+  const vider = () => { while (G.ruban.children.length) { const m = G.ruban.children.pop(); m.geometry.dispose(); } };
+  function montrer() { if (!G) return; const su = o.su(M.fait), S = o.S(), i = e ? e.leg : 0, L = M.legs[i]; G.disques.forEach((d, k) => { d.visible = !su && k === i && (!e || e.ph === 'va'); });
+    let q = null; if (!su) { if (!e || e.ph === 'va') q = [M.axe, L.de]; else if (e.ph === 'passe') q = L.porte; } G.etoile.visible = !!q; if (q) G.etoile.position.set(q[0], S.haut(q[0], q[1]) + 2.6, q[1]); }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  // one leg begins: one stands on the disc, turned away from the north
+  function partir(i) { const L = M.legs[i], S = o.S(); e.leg = i; e.ph = 'marche'; e.cap = i ? -2.3 : 1.4; e.tt = 0; e.t = 0; e.pose = [M.axe, L.de]; e.ecart = null; vider(); G.lanterne.visible = false; o.arret(); o.pos.x = M.axe; o.pos.z = L.de; barre(); montrer(); dit(niv() === 0 ? 'marche0' : i ? 'marche2' : 'marche', 11000); }
+  function commencer() { const n = niv(), X = M.textes; e = { leg: 0, ph: 'marche', pari: null, essais: 0, mesures: [] }; o.son('juste');
+    if (n === 2) { e.ph = 'pari'; o.arret(); barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); partir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else partir(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); partir(1); }
+  // the line of the gate is reached: the eyes lift, the lantern shows the middle, and the gap is said
+  function juger() { const L = leg(), n = niv(), p = o.pos, S = o.S(), ec = p.x - M.axe, bon = abs(ec) <= TOLC[n]; e.ecart = ec; e.long = abs(L.a - L.de); e.t = 0; e.mesures.push([abs(ec), e.long]); G.lanterne.position.set(M.axe, S.haut(M.axe, L.a), L.a); G.lanterne.visible = true;
+    if (bon) { e.ph = 'passe'; o.son('fete'); if (n > 0) o.tete.set(sens(L) < 0 ? 0 : PI, -.16); dit(n === 0 ? 'bon0' : 'bon', 9000); } else { e.ph = 'rate'; e.essais++; o.son('non'); dit((ec * sens(L) < 0 ? 'est' : 'ouest') + (n === 0 ? '0' : ''), 9000); } montrer(); }
+  function arrive() { const n = niv(), X = M.textes, [ec, long] = e.mesures[e.mesures.length - 1];
+    if (e.leg + 1 < TC[n]) { e.ph = 'carte'; o.barre('', null); montrer(); o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const deg = round(atan2(ec, long) * 180 / PI), p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + round(ec) + '. ' + X.angle + ' ' + deg + '. ' + X.dix + ' ' + (p === null ? '' : p === 1 ? X.pariJuste : X.pariFaux);
+    G.mesure = [ec, long]; G.pari = p; G.essais = e.essais; e = null; o.barre('', null); o.gagner(M.fait); G.lanterne.visible = false; montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function ruban(p) { const a = e.pose, l = hypot(p.x - a[0], p.z - a[1]); if (l < 1.2 || G.ruban.children.length > 160) return; const S = o.S(), m = new T.Mesh(new T.BoxGeometry(.22, .04, l), G.matRuban); m.position.set((a[0] + p.x) / 2, S.haut(p.x, p.z) + .05, (a[1] + p.z) / 2); m.rotation.y = atan2(p.x - a[0], p.z - a[1]); G.ruban.add(m); e.pose = [p.x, p.z]; }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), S = o.S(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; } montrer(); }
+    if (e && hypot(p.x - M.axe, p.z - leg().de) > 260) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; montrer(); return; }
+    const tenu = !!e && n > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari');
+    if (tenu && !occupe && e.ph === 'marche') {      // eyes on the ground: the stick turns (slowly at first, so that a short push turns a little) and walks
+      const [az, ax] = man; e.tt = abs(ax) > .2 ? e.tt + dt : 0; e.cap += ax * min(1, .08 + e.tt * 1.6) * 1.5 * dt; if (az > .2) { const X = p.x + sin(e.cap) * VITC * az * dt, Z = p.z - cos(e.cap) * VITC * az * dt; if (S.passe(p.x, p.z, p.y, X, Z, .35)) { p.x = X; p.z = Z; } } o.arret(); o.tete.set(e.cap, BAS); }
+    else if (tenu) { o.arret(); e.t += occupe ? 0 : dt; if (e.ph === 'rate' && e.t >= 0) { const L2 = leg(), vers = atan2(M.axe - p.x, -(L2.a - sens(L2) * 6 - p.z)); let d = vers - e.cap; d = atan2(sin(d), cos(d)); e.cap += d * min(1, dt * 2.2); }      /* missed: the eyes lift, and the head turns to the lantern: one sees how far it is */
+      o.tete.set(e.cap === undefined ? 0 : e.cap, e.ph === 'rate' ? max(BAS, -.05 - max(0, .57 - e.t)) : BAS); }
+    if (occupe) return;
+    if (!e) { const la = hypot(p.x - M.axe, p.z - M.legs[0].de) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') return partir(0);
+    if (e.ph === 'carte') return suite();
+    const L = leg();
+    if (e.ph === 'va') { if (hypot(p.x - M.axe, p.z - L.de) < .9) partir(e.leg); return; }
+    if (e.ph === 'marche') { ruban(p); if ((p.z - L.a) * sens(L) >= 0) juger(); else if (n === 0 && abs(p.x - M.axe) > 40) { e.ph = 'va'; vider(); montrer(); dit('loin', 8000); } return; }
+    if (e.ph === 'rate') { if (n === 0) { e.ph = 'passe'; montrer(); return; } if (e.t > 5.5) o.voile(M.textes.encore, () => { if (!e) return; partir(e.leg); }); if (e.t > 5.5) e.t = -99; return; }
+    if (e.ph === 'passe') { if (hypot(p.x - L.porte[0], p.z - L.porte[1]) < 2.6) arrive(); } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e && niv() > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari'); }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 3.2 : 0; },
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; man = [0, 0]; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, ax) { man = [az || 0, ax || 0]; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || !G.etoile.visible) return null; return { x: G.etoile.position.x, z: G.etoile.position.z, id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(), L = M.legs[e ? e.leg : 0]; return { sorte: 'cap', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, leg: e ? e.leg : 0, legs: TC[n], tol: TOLC[n], axe: M.axe, de: L.de, a: L.a, porte: L.porte, cap: e && e.cap !== undefined ? e.cap : null, ecart: e ? e.ecart : null, yeux: !!e && n > 0 && e.ph === 'marche', ruban: G.ruban.children.length, lanterne: G.lanterne.visible, essais: e ? e.essais : G.essais || 0,
+      pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e && e.mesures.length ? e.mesures[e.mesures.length - 1] : G.mesure || null, chez: M.chez, auto: 99 }; },
+    fin() { if (e) { if (niv() > 0) o.tete.set(o.tete.get(), -.16); e = null; o.barre('', null); vider(); G.lanterne.visible = false; G.quitte = true; montrer(); } }
+  };
+}
+
+/* « empiler » (Shanghai): on the old quay the stone houses of a hundred years ago ; across the river the glass towers. How many old houses, one on the other, make a tower ? One measures it with the eyes.
+ * One stands on a disc on the quay, feet held. A copy of the old hotel flies over the river and lands beside the tower, at the tower's own distance (so that the eye compares truly). The stick lifts the gaze, and a gold bar
+ * shows its height on pile and tower: stopped on the roof of the pile, another copy lands on it. When the pile is as high as it can go, one stops the bar on the tower's top. Stopped there too early: a red bar shows where the pile ends on the tower.
+ *   m: { sorte: 'empiler', qui, nom, fait, ici: [x, z], chez: [x, z], unite: { x, z, h } the real old house (h: its top, metres), tours: [{ x, z, h, cote: -1 | 1 which side the pile stands }…], textes }
+ * 5: the first tower, each step spoken. 8: both towers. 11: a bet first, the tall tower, then the count and what is left over. The pile and the bar are drawn over everything (invented for the game). */
+const TE = [[0], [0, 1], [1]], TOLE = [30, 24, 20], LARG = 60, ECARTE = 112;      // which towers by level ; how near the bar must stop (m) ; width of a copy (m) ; pile to tower (m)
+function sorteEmpiler(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, man = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 9000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, u = () => M.unite.h;
+  const dessus = (c, ordre) => { const m = new T.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, depthWrite: false }); m.ordre = ordre; return m; };
+  // where a tower's pile stands, and how one looks at it from the disc
+  function lieu(k) { const q = M.tours[k], dx = q.x - M.ici[0], dz = q.z - M.ici[1], d = hypot(dx, dz), b = atan2(dx, -dz), da = ECARTE / d * q.cote; return { d, b, h: q.h, plein: floor(q.h / u()), pile: [M.ici[0] + d * sin(b + da), M.ici[1] - d * cos(b + da)], vue: b + da / 2, milieu: [M.ici[0] + d * sin(b + da / 2), M.ici[1] - d * cos(b + da / 2)] }; }
+  function copie() { const c = new T.Group(), h = u(), corps = new T.Mesh(new T.BoxGeometry(LARG, h * .8, 26), dessus('#e9d8b0')); corps.position.y = h * .4; const bande = new T.Mesh(new T.BoxGeometry(LARG + 2, h * .05, 27), dessus('#8a6a3a')); bande.position.y = h * .025; const toit = new T.Mesh(new T.ConeGeometry(17, h * .2, 4), dessus('#2f9d6b')); toit.position.y = h * .9; toit.rotation.y = PI / 4; c.add(corps, bande, toit); return c; }
+  function dessiner() { const S = o.S(), mat = c => new T.MeshLambertMaterial({ color: c }); const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(M.ici[0], S.haut(M.ici[0], M.ici[1]) + .04, M.ici[1]); g.add(d); G.disque = d;
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); G.etoile.position.set(M.ici[0], S.haut(M.ici[0], M.ici[1]) + 2.6, M.ici[1]); g.add(G.etoile);
+    G.oeil = S.haut(M.ici[0], M.ici[1]) + 1.5; G.piles = M.tours.map(() => { const p = new T.Group(); g.add(p); return p; }); G.n = M.tours.map(() => 0);
+    G.cadre = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(34, u(), 70)), new T.LineBasicMaterial({ color: '#ffc93c', depthTest: false, transparent: true })); G.cadre.position.set(M.unite.x, u() / 2, M.unite.z); G.cadre.renderOrder = 40; G.cadre.visible = false; g.add(G.cadre);
+    G.vol = copie(); G.vol.visible = false; g.add(G.vol); G.vol.traverse(m => { m.renderOrder = 60; });
+    G.barre = new T.Mesh(new T.BoxGeometry(ECARTE * 2.1, 8, 8), dessus('#ffc93c')); G.barre.renderOrder = 80; G.barre.visible = false; g.add(G.barre); G.rouge = new T.Mesh(new T.BoxGeometry(ECARTE * 2.1, 8, 8), dessus('#e5484d')); G.rouge.renderOrder = 79; G.rouge.visible = false; g.add(G.rouge);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; G.toile = cv; G.tex = new T.CanvasTexture(cv); G.nombre = new T.Sprite(new T.SpriteMaterial({ map: G.tex, depthTest: false, transparent: true })); G.nombre.scale.set(104, 104, 1); G.nombre.renderOrder = 90; G.nombre.visible = false; g.add(G.nombre); }
+  function ecrire(n) { const c = G.toile.getContext('2d'); c.clearRect(0, 0, 128, 128); c.fillStyle = '#1d2340'; c.beginPath(); c.arc(64, 64, 58, 0, 7); c.fill(); c.fillStyle = '#ffc93c'; c.font = 'bold 84px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), 64, 70); G.tex.needsUpdate = true; }
+  function vider(k) { const p = G.piles[k]; while (p.children.length) p.remove(p.children[0]); G.n[k] = 0; }
+  // one more copy on the pile of tower k (it comes down from above)
+  function poser(k) { const L = lieu(k), c = copie(), n = G.n[k]; c.position.set(L.pile[0], n * u(), L.pile[1]); c.rotation.y = -L.vue; c.traverse(m => { m.renderOrder = 50 + n; }); c.chute = 130; G.piles[k].add(c); G.n[k] = n + 1; ecrire(n + 1); const cote = M.tours[k].cote, da = (ECARTE * .5 + 90) / L.d * cote; G.nombre.position.set(M.ici[0] + L.d * sin(L.b + cote * ECARTE / L.d + da), (n + .5) * u(), M.ici[1] - L.d * cos(L.b + cote * ECARTE / L.d + da)); G.nombre.visible = true; }
+  function montrer() { if (!G) return; const su = o.su(M.fait); G.disque.visible = !su && !e; G.etoile.visible = !su && !e; }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function finir() { if (!G) return; G.barre.visible = G.rouge.visible = G.cadre.visible = G.vol.visible = G.nombre.visible = false; M.tours.forEach((q, k) => vider(k)); }
+  // tower number i of this level begins: the copy flies to its foot (from the old house the first time, from the first pile then)
+  function partir(i) { const k = TE[niv()][i], L = lieu(k), de = i ? lieu(TE[niv()][i - 1]).pile : [M.unite.x, M.unite.z]; e.i = i; e.k = k; e.ph = 'prend'; e.t = 0; e.de = de; e.l0 = o.tete.get(); e.p = .05; e.repos = 0; e.tt = 0; G.rouge.visible = false; G.barre.visible = false; G.cadre.visible = !i; barre(); montrer(); dit(i ? 'prend2' : 'prend', 8000); }
+  function commencer() { const n = niv(), X = M.textes; e = { i: 0, k: 0, ph: 'prend', pari: null, essais: 0 }; finir(); o.son('juste'); o.arret(); o.pos.x = M.ici[0]; o.pos.z = M.ici[1];
+    if (n === 2) { e.ph = 'pari'; barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); partir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else partir(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); partir(e.i + 1); }
+  function reussi() { const n = niv(), X = M.textes; o.son('fete'); G.barre.visible = false;
+    if (e.i + 1 < TE[n].length) { e.ph = 'carte'; o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + (p === 1 ? X.pariJuste : X.pariFaux); G.compte = G.n.slice(); G.pari = p; G.essais = e.essais; e = null; o.tete.set(o.tete.get(), -.16); o.barre('', null); o.gagner(M.fait); montrer();
+    const fermer = () => { finir(); o.fermer(); }; if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', fermer]] }); }
+  const tour = (a, b, k) => a + atan2(sin(b - a), cos(b - a)) * k, doux = k => k * k * (3 - 2 * k);
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
+    for (const pile of G.piles) for (const c of pile.children) if (c.chute > 0) { c.chute = max(0, c.chute - dt * 320); c.position.y = (c.parent.children.indexOf(c)) * u() + c.chute; if (!c.chute) o.son('pas'); }
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); finir(); } montrer(); }
+    if (!e) { if (occupe) return; const la = hypot(p.x - M.ici[0], p.z - M.ici[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    o.arret(); p.x = M.ici[0]; p.z = M.ici[1];
+    if (e.ph === 'carte') { const L = lieu(e.k); o.tete.set(L.vue, .2); if (!occupe) suite(); return; }
+    if (e.ph === 'pari') { if (!occupe) partir(0); return; }
+    const L = lieu(e.k), H = u();
+    if (e.ph === 'prend') { if (!occupe) e.t += dt; const a = e.t, vers = atan2(e.de[0] - p.x, -(e.de[1] - p.z)), d0 = hypot(e.de[0] - p.x, e.de[1] - p.z), T1 = e.i ? .8 : 1.4, T2 = e.i ? 1 : 2.6, T3 = 3;
+      if (a < T1) o.tete.set(tour(e.l0, vers, doux(a / T1)), e.i ? .1 : .06);
+      else if (a < T2) o.tete.set(vers, e.i ? .1 : .06);
+      else { const k = doux(min(1, (a - T2) / T3)), x = e.de[0] + (L.pile[0] - e.de[0]) * k, z = e.de[1] + (L.pile[1] - e.de[1]) * k, y = sin(k * PI) * 160; G.cadre.visible = false; G.vol.visible = k < 1; G.vol.position.set(x, y, z); G.vol.rotation.y = -atan2(x - p.x, -(z - p.z)); o.tete.set(tour(vers, L.vue, k), atan2(y + H / 2 - G.oeil, d0 + (L.d - d0) * k) * .8 + .05 * k);
+        if (k >= 1) { G.vol.visible = false; vider(e.k); poser(e.k); G.piles[e.k].children[0].chute = 0; e.ph = 'empile'; e.p = .012; e.repos = 0; e.vu = null; G.barre.visible = true; dit(n === 0 ? 'empile0' : e.i ? 'empile2' : 'empile', 8000); } }
+      return; }
+    // stacking: the stick lifts the gaze ; the bar is where one looks, on pile and tower
+    if (!occupe) { const az = man; e.tt = abs(az) > .2 ? e.tt + dt : 0; e.p = max(-.02, min(.56, e.p + az * min(1, .12 + e.tt * 1.3) * .17 * dt)); e.repos = abs(az) > .2 ? 0 : e.repos + dt; }
+    const hy = G.oeil + L.d * tan(e.p), nb = G.n[e.k], toit = nb * H, tol = TOLE[n]; e.hy = hy; o.tete.set(L.vue, e.p); G.barre.position.set(L.milieu[0], hy, L.milieu[1]); G.barre.rotation.y = -L.vue;
+    if (e.rouge > 0) { e.rouge -= dt; if (e.rouge <= 0) G.rouge.visible = false; }
+    if (occupe) return;
+    if (e.repos > .45 && e.vu !== nb + ':' + round(hy / 8)) {      // the bar has stopped: on the tower's top, on the roof of the pile, or elsewhere
+      const plein = nb >= L.plein;
+      if (abs(hy - L.h) < tol || (plein && abs(hy - toit) < tol)) { e.vu = nb + ':' + round(hy / 8); if (plein) return reussi(); e.essais++; o.son('non'); G.rouge.position.set(L.milieu[0], toit, L.milieu[1]); G.rouge.rotation.y = -L.vue; G.rouge.visible = true; e.rouge = 6; dit('manque', 9000); }
+      else if (abs(hy - toit) < tol) { e.vu = (nb + 1) + ':' + round(hy / 8); poser(e.k); o.son('juste'); if (n === 0 && nb + 1 >= L.plein) dit('sommet0', 9000); else if (n > 0 && nb + 1 === 3) dit('quand', 7000); } } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e; }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 13 : 0; }, videTenu: 13,
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; man = 0; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az) { man = az || 0; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || e) return null; return { x: M.ici[0], z: M.ici[1], id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(), k = e ? e.k : TE[n][0], L = lieu(k); return { sorte: 'empiler', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, tours: TE[n].length, k, n: G.n[k], plein: L.plein, unite: u(), sommet: L.h, toit: G.n[k] * u(), hy: e && e.hy !== undefined ? e.hy : null, tol: TOLE[n], loin: round(L.d), rouge: G.rouge.visible, barre: G.barre.visible,
+      essais: e ? e.essais : G.essais || 0, pari: e ? e.pari : G.pari === undefined ? null : G.pari, compte: G.compte || null, ici: M.ici, chez: M.chez, auto: 99 }; },
+    fin() { if (e) { o.tete.set(o.tete.get(), -.16); e = null; o.barre('', null); finir(); G.quitte = true; montrer(); } }
+  };
+}
+
+export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o), cap: sorteCap(o), empiler: sorteEmpiler(o) });

@@ -1,3 +1,4 @@
+@font-face { font-family: "Baloo 2"; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 /* La ronde du temps : un ciel qui va du jour à la nuit, des panneaux de papier crème, des dessins en SVG. */
 :root {
   --encre: #2b2540; --papier: #fff7e6; --papier2: #ffeecb; --corail: #ff6b5a; --jaune: #ffc93c; --menthe: #3fbf9f; --ciel: #4dabf7; --nuit: #27306b;

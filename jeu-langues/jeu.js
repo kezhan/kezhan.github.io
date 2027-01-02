@@ -2,6 +2,7 @@
 // Le luxembourgeois ne passe jamais par la voix de l'appareil (elle n'existe pas ou se trompe) : seulement de vrais enregistrements.
 (function () {
   'use strict';
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'langues');      // the common style: letters, sizes and inks follow the age
   var D = window.Cours, L = window.Lecons, M = D.MOTS, CLE = 'ecole-langues-v1', $ = function (id) { return document.getElementById(id); };
   var etat = { v: 1, lecons: { lb: {}, de: {}, en: {}, zh: {} }, mots: { lb: {}, de: {}, en: {}, zh: {} }, niveau: 7 }, lang = 'lb', S = null, tour = 0;
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.v === 1) L.TOUTES.forEach(function (l) { etat.lecons[l] = propre(lu.lecons && lu.lecons[l], function (x) { return x >= 1 && x <= 3; }); etat.mots[l] = propre(lu.mots && lu.mots[l], function (x) { return Array.isArray(x) && x[0] >= 0 && x[0] <= 6 && isFinite(x[1]); }); }); if (lu && lu.niveau >= 3 && lu.niveau <= 14) etat.niveau = lu.niveau; if (lu && lu.dessin) etat.dessin = 1; } catch (e) { /* partie abîmée : on recommence */ }
@@ -303,5 +304,10 @@
   function carteSansCouper(f) { var p = son.pause; son.pause = function () {}; try { carte(); } finally { son.pause = p; } fin = f; }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('feuille').hidden) $('feuille').hidden = true; });
   accueil();
+  // under 6 the entrance speaks: on arrival, or at the first touch beside a button when the browser wants one first
+  if (petit()) {
+    var dite = false, redit = function (e) { if (e && e.target.closest('button, a')) { dite = true; } if (dite || document.body.dataset.ecran !== 'accueil') return; consigneCarte(); if (e) dite = true; };
+    setTimeout(redit, 500); document.addEventListener('pointerdown', redit);
+  }
   window.EcoleLangues = { etat: function () { return etat; }, ecran: function () { return document.body.dataset.ecran; }, partie: function () { return S; }, niveau: niveau, evolue: evolue, langue: function (l) { lang = l; carte(); }, entre: function (ch, p) { lecon(L.chapitre(ch), p); } };
 })();

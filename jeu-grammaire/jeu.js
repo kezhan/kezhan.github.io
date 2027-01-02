@@ -172,7 +172,7 @@
   /* ───────────── l'accueil ───────────── */
   function accueil() {
     montrer('accueil');
-    document.title = 'Le cirque des mots';
+    document.title = PAGE_EN ? 'The circus of words' : 'Le cirque des mots';
     animerAccueil();
   }
   // le chapiteau s'anime quelques secondes puis se pose : au repos, l'accueil ne coûte rien

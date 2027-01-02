@@ -7,7 +7,7 @@
   'use strict';
   if (W.Langues) return;
   var D = document, L = W.LANGUES || { langues: {}, pages: {}, fichiers: {} }, ICI = D.currentScript ? D.currentScript.src.replace(/langues\.js.*$/, '') : '../joueurs/', J = W.Joueurs;
-  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [], lecteurs = [], citations = false, sages = false;
+  var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [], lecteurs = [], citations = false, nomsSeuls = false, sages = false;
   var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00f6\u00f8-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
   var MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), JOURS = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
   var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{1,2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
@@ -27,11 +27,11 @@
   }
   function rang(n) { try { return new Intl.PluralRules(langue).select(n); } catch (e) { return n === 1 ? 'one' : 'other'; } }
   function modele(cle, valeur, dujeu) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel, {{=x}} un mot étranger que le jeu écrit entre accolades ; à longueur égale, le modèle du jeu passe avant celui de commun.js
-    var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\{=([a-z]\d*)\}\}|\{(=?)([a-z]\d*)\}/g, function (m, mot, garde, n) { if (mot) { noms.push([mot, '=']); return '\\{([^{}]+)\\}'; } noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
+    var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\{=([a-z]\d*)\}\}|\{(=?)([a-z]\d*)\}/g, function (m, mot, garde, n, ou, tout) { if (mot) { noms.push([mot, '=']); return '\\{([^{}]+)\\}'; } noms.push([n, garde, garde && !/«\s*$/.test(tout.slice(0, ou))]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
     return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, liste: /^(,|et|ou|puis|\s)*$/.test(cle.replace(/\{[^}]*\}/g, '')), v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length + (dujeu ? .5 : 0) + (/\{h\d*\}/.test(cle) ? .1 : 0), debut: cle.slice(0, cle.indexOf('{')) };
   }
   function remplir(m, r) {
-    var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) v[n[0]] = t; else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
+    var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) { if (nomsSeuls && n[2] && /[.!?\u2026] \S/.test(t)) manque = true; v[n[0]] = t; } else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
     if (manque) return null;
     return m.v.replace(/\{([a-z]\d*)([\^_]?)(?:\?([^}]*))?\}/g, function (s, n, casse, formes) {
       if (formes !== undefined) { var f = formes.split('|'), k = rang(v['#' + n]), l = { 2: ['one', 'other'], 3: ['one', 'few', 'other'], 4: ['one', 'few', 'many', 'other'] }[f.length] || ['other'], i = l.indexOf(k); return f[i < 0 ? f.length - 1 : i]; }
@@ -84,7 +84,7 @@
     if (l !== langue) return; if (plus && plus.consignes) { apprendre(plus.consignes, mots); return; } livres[nom] = mots; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = mots[k]; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); }); if (typeof plus.lire === 'function') lecteurs.push(plus.lire);      // « lire » : une fonction, pour ce qu'un simple remplacement ne sait pas mettre en mots (3/4, x²)
-    if (plus.citations) citations = true; if (plus.listes) sages = true;      // « listes » : « {x}, {x2} » et « {x} et {x2} » ne traduisent qu'une liste, jamais plusieurs phrases d'un coup
+    if (plus.citations) citations = true; if (plus.listes) sages = true; if (plus.noms) nomsSeuls = true;      // « listes » : « {x}, {x2} » et « {x} et {x2} » ne traduisent qu'une liste, jamais plusieurs phrases d'un coup ; « noms » : {=x} hors guillemets garde un nom, jamais un nom et la phrase d'après
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }
     if (attendus && !--attendus) commencer(); else if (actif) traiter(D.documentElement);
   }
@@ -178,7 +178,7 @@
     E.insertAdjacentHTML = function (ou, h) { nInserer.apply(this, arguments); if (utile(h)) passer(/^(before|after)$/i.test(ou.slice(0, -5)) && /^(beforebegin|afterend)$/i.test(ou) && this.parentNode ? this.parentNode : this); };
     E.setAttribute = function (n, v) { nPoser.apply(this, arguments); if (NOMS.indexOf(n) >= 0 && NOMS.indexOf(n) < 7 && !dehors(this)) attribut(this, n); };
     E.getAttribute = function (n) { var v = nLire.apply(this, arguments), a = ATTR.get(this); return a && a[n] && a[n][1] === v ? a[n][0] : v; };
-    Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? francais(t).trim() : nTitre.get.call(D); }, set: function (v) { nTitre.set.call(D, v); } });
+    Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? nLire.call(t, 'data-nom') || francais(t).trim() : nTitre.get.call(D); }, set: function (v) { var t = D.querySelector('title'); if (t) t.removeAttribute('data-nom'); nTitre.set.call(D, v); } });      // data-nom : le nom français du jeu, sous le titre anglais posé au déploiement (trouver.js)
     var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t) && !entiers.some(function (x) { return x.indexOf(' ' + t + ' ') >= 0; })) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
   }
 
@@ -236,7 +236,9 @@
     });
   }
 
-  function commencer() { actif = true; D.documentElement.lang = langue; guetter(); parler(); traiter(D.documentElement); D.addEventListener('readystatechange', function () { if (D.readyState !== 'loading') traiter(D.documentElement); }); }
+  // au déploiement, trouver.js ajoute au titre des mots pour les moteurs, en français (« nom | mots ») : on n'en garde que le nom, qui a sa traduction
+  function titreNu() { var t = D.querySelector('title'), x = t && t.firstChild, v = x && nValeur.get.call(x); if (v && !t.hasAttribute('data-nom') && v.indexOf(' | ') > 0) nValeur.set.call(x, v.split(' | ')[0]); }
+  function commencer() { actif = true; titreNu(); D.documentElement.lang = langue; guetter(); parler(); traiter(D.documentElement); D.addEventListener('readystatechange', function () { if (D.readyState !== 'loading') { titreNu(); traiter(D.documentElement); } }); }
   function chemin() { return location.pathname.replace(/index\.html$/, '').split('/').slice(-2).join('/'); }
   function page() { var c = chemin(), d = c.split('/')[0] + '/', p = (L.pages[langue] || {}); return p[c] || p[d] || null; }
   function demander(n) { charges[n] = 1; return ICI + 'textes/' + langue + '/' + n + '.js'; }
