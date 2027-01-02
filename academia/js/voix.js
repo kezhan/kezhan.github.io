@@ -31,7 +31,7 @@ function voixPour(lang){
   return l.find(belle) || l[0] || null;
 }
 // emojis are shown, never read aloud ("🍎🍎" would be read as "pomme rouge pomme rouge")
-const sansEmoji = t => String(t || "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const sansEmoji = t => String(t || "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1").trim();
 let voixCoupee = false, generation = 0, audioLb = null;   // audioLb: the recording playing (any language, js/sons.js)
 const ENREGISTREES = ["en", "de"];
 // the music listens (js/sons.js): it steps back while the voice speaks

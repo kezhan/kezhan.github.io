@@ -1,19 +1,29 @@
 #!/usr/bin/env node
 // The texts, the words and the pictures hold together: node jeu-lire-chinois/verifier.js
 'use strict';
-const A = require('./textes.js'), D = require('./dessins.js'), tons = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/, neutres = ['了', '的', '着', '吗', '得']; let n = 0, mal = 0; const ok = (v, t) => { n++; if (!v) { mal++; console.log('  ! ' + t); } };
+const A = require('./textes.js'), D = require('./dessins.js'), tons = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/, neutres = ['了', '的', '着', '吗', '得', '呢']; let n = 0, mal = 0; const ok = (v, t) => { n++; if (!v) { mal++; console.log('  ! ' + t); } };
 const ids = new Set(), sert = new Set(), mot = (m, d) => { sert.add(m); ok(A.MOTS[m], d + ' : mot sans pinyin : ' + m); };
 for (const t of A.TEXTES) {
   ok(!ids.has(t.id), 'deux fois ' + t.id); ids.add(t.id); ok([1, 2, 3].includes(t.an) && t.fr && t.sais, t.id + ' : complet'); D.scene(t.vignette); ok(!t.poeme || t.qui && t.quiFr && t.lignes.length === 4, t.id + ' : le poème a son auteur et ses quatre vers'); A.mots(t.t).forEach(m => mot(m, t.id));
   ok(t.lignes.length >= 3 && t.lignes.length <= 4, t.id + ' : trois ou quatre lignes'); t.lignes.forEach(l => { ok(l.length === 2 && l[1], t.id + ' : le sens'); A.mots(l[0]).forEach(m => A.PONCT.test(m) || mot(m, t.id)); ok(/[，。！？”]$/.test(l[0]), t.id + ' : la ponctuation'); });
   ok(t.jeux.length >= 4 || t.id === 'x', t.id + ' : au moins quatre jeux');
+  (t.dit || []).forEach(l => { ok(l.length === 2 && l[1] && /[。！？]$/.test(l[0]), t.id + ' : dit'); A.mots(l[0]).forEach(m => A.PONCT.test(m) || mot(m, t.id)); });
+  const dans = (x, y) => x >= 0 && x <= 160 && y >= 0 && y <= 110, zone = (q, d) => { const [x, y, w, h] = q.split(',').map(Number); ok(dans(x, y) && dans(x + w, y + h) && w >= 20 && h >= 20, d + ' : zone ' + q); }, dessin = (s, d) => ok(!/undefined|NaN|\{/.test(D.scene(s)), d + ' : ' + s);
   for (const g of t.jeux) {
     const d = t.id + ' ' + g[0];
     if (g[0] === 'image') { ok(t.lignes[g[1]] && new Set(g.slice(2)).size === 3, d); g.slice(2).forEach(s => { ok(!/undefined|NaN/.test(D.scene(s)), d + ' : ' + s); }); }
     else if (g[0] === 'trou') { const l = A.mots(t.lignes[g[1]][0]); ok(l.includes(g[2]) && new Set(g.slice(2)).size === 3, d + ' : ' + g[2]); g.slice(2).forEach(m => mot(m, d)); }
     else if (g[0] === 'ordre') { const l = A.mots(t.lignes[g[1]][0]).filter(m => !A.PONCT.test(m)); ok(l.length >= 3 && l.length <= 7, d + ' : ' + l.length + ' mots'); (A.AUSSI[l.join(' ')] || []).forEach(s => ok(s.split(' ').sort().join() === l.slice().sort().join(), d + ' : autre ordre')); }
-    else if (g[0] === 'pense') ok(g.length === 6 && g.every(Boolean) && new Set(g.slice(2, 5)).size === 3, d); else ok(false, d + ' inconnu');
+    else if (g[0] === 'pense') ok(g.length === 6 && g.every(Boolean) && new Set(g.slice(2, 5)).size === 3, d);
+    else if (g[0] === 'touche') { ok(A.phrase(t, g[1]), d); dessin(g[2], d); const l = g[3].map(q => { zone(q, d); const m = q.split(',')[4]; mot(m, d); return m; }); ok(g[4].length && g[4].every(m => l.includes(m)) && (new Set(l).size > g[4].length || g[4].length > 2), d + ' : tout serait juste'); }
+    else if (g[0] === 'pose') { const l = A.phrase(t, g[1])[0]; dessin(g[2], d); ok(D.PARTS[g[3]] && g[4].length === 3 && g[4][0].length === 3, d); g[4].forEach((q, i) => { ok(dans(q[0] - 11, q[1] - 11) && dans(q[0] + 11, q[1] + 11), d + ' : place ' + i); dessin(q[2], d); if (i) { ok(q.length === 5 && q[3] !== l, d + ' : ce que la place dirait'); A.mots(q[3]).forEach(m => A.PONCT.test(m) || mot(m, d)); } g[4].forEach((r, j) => { if (j > i) ok(Math.hypot(q[0] - r[0], q[1] - r[1]) >= 24, d + ' : deux places trop près'); }); }); }
+    else if (g[0] === 'peins') { ok(g[1].every(i => A.phrase(t, i)), d); dessin(g[2].replace(/\{\d\}/g, '#fff'), d); ok(g[3].every((q, i) => g[2].includes('{' + i + '}')), d + ' : une partie sans couleur'); g[3].forEach(q => { zone(q[0], d); mot(q[0].split(',')[4], d); ok(['rouge', 'vert', 'bleu', 'jaune'].includes(q[1]), d); const c = { rouge: '红', vert: '绿', bleu: '蓝', jaune: '黄' }[q[1]], m = q[0].split(',')[4]; ok(g[1].some(i => { const l = A.phrase(t, i)[0].split(' '); return l.includes(c) && l.includes(m); }), d + ' : la phrase ne dit pas ' + q); }); }
+    else if (g[0] === 'panier') { const l = A.phrase(t, g[1])[0]; ok(g[2].length >= 3 && g[2].some(q => !q[2]), d + ' : rien en trop'); g[2].forEach(q => { ok(D.PARTS[q[0]], d + ' : ' + q[0]); mot(q[1], d); ok(!q[2] || l.includes(q[1]), d + ' : ' + q[1]); }); }
+    else if (g[0] === 'suite') { ok(g[1].length === g[2].length && g[1].length >= 3 && g[1].every((i, k) => t.lignes[i] && (!k || i > g[1][k - 1])), d); g[2].forEach(q => dessin(q, d)); } else ok(false, d + ' inconnu');
   }
 }
+// a word met in one text comes back in a later one (GR68): at least two in each of the new texts, one in the very first
+{ const lus = new Set(), petits = /^[了的着吗得呢在有是和我不]$/; A.TEXTES.forEach((t, i) => { const l = new Set(t.lignes.flatMap(x => A.mots(x[0])).filter(m => !A.PONCT.test(m) && !petits.test(m))), r = [...l].filter(m => lus.has(m)); if (i > 2 && !t.poeme && t.dit !== undefined) ok(r.length >= (i < 9 ? 1 : 2), t.id + ' : trop peu de mots qui reviennent : ' + r); l.forEach(m => lus.add(m)); if (process.argv.includes('--reviennent')) console.log(t.id + ' : ' + r.join(' ')); }); }
+{ const vus = {}; ok(A.TEXTES.length === 30, 'trente textes : ' + A.TEXTES.length); const j = d => A.duJour(A.TEXTES, {}, d), a = []; for (let d = 20500; d < 20530; d++) { const t = j(d); ok(t && t === j(d), 'un texte du jour, le même toute la journée'); a.push(t.id); if (a[a.length - 2] === t.id) vus[t.id] = 1; } ok(!Object.keys(vus).length && new Set(a).size > 8, 'le texte du jour change : ' + new Set(a).size); const lus = {}; A.TEXTES.forEach(t => { lus[t.id] = 3; }); lus.temps = 1; ok(j && A.duJour(A.TEXTES, lus, 20600), 'un texte du jour quand tout est lu'); }
 Object.keys(A.MOTS).forEach(m => { const [p, f] = A.MOTS[m]; ok(sert.has(m), 'mot jamais lu : ' + m); ok(f, m + ' : sens'); ok(tons.test(p) || neutres.includes(m), m + ' : le ton manque : ' + p); ok((p.match(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜaeiouü]+/g) || []).length <= m.length * 2, m + ' : ' + p); });
 console.log(n + ' contrôles, ' + mal + ' souci'); process.exit(mal ? 1 : 0);

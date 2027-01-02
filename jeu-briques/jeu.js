@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var K = window.Briques, M = window.Modeles, D = window.Dessins, S = window.Son, J = window.Joueurs, CLE = 'briques-v1', JOURNAL = 'briques-v1-journal', MAXI = 60, VITE = /[?&]presse/.test(location.search), CALME = VITE || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and inks follow the age
   var $ = function (s) { return document.querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); }, ic = D.icone;
   function insec(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u202f'); }
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -35,7 +36,7 @@
   /* ---------- d'un écran à l'autre ---------- */
   var vue = null, attente = null, plat = false, gestes = {}, etatJeu = {};
   function montrer(e, titre) {
-    tour++; S.taire(); fermer(); ecran = e; gestes = {}; etatJeu = {}; niv = tranche(); var table = e !== 'accueil' && e !== 'sac'; document.body.className = table ? 'e-stand' : ''; document.body.dataset.ecran = e; ['accueil', 'sac', 'stand'].forEach(function (s) { $('#' + s).hidden = s !== (table ? 'stand' : e); });
+    tour++; S.taire(); fermer(); ecran = e; gestes = {}; etatJeu = {}; niv = tranche(); var table = e !== 'accueil' && e !== 'sac'; document.body.className = table ? 'cahier e-stand' : 'cahier'; document.body.dataset.ecran = e; ['accueil', 'sac', 'stand'].forEach(function (s) { $('#' + s).hidden = s !== (table ? 'stand' : e); });
     $('#maison').hidden = e === 'accueil'; $('#retour').hidden = e !== 'accueil'; $('#titre').textContent = insec(titre || 'Avec mes briques'); $('#outils').innerHTML = ''; $('#tapis').hidden = true; $('#tapis').innerHTML = ''; $('#bDessus').setAttribute('aria-pressed', 'false'); scrollTo(0, 0); if (vue) { vue.vider(); vue.plaque(0); vue.ombrePiece(null); vue.evt.touche = vue.evt.saisir = null; vue.bord(null); vue.dezoom(); } if (window.Cordes) window.Cordes.taire();
   }
   // la 3D arrive ; en attendant, ou si l'appareil n'en a pas, le dessin plat de « liste » reste là. suite(vue ou null)

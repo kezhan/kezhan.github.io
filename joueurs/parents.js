@@ -195,10 +195,10 @@
   }
 
   /* ---------- les repères scolaires (programmes.js) ---------- */
-  function liste(l) { var x = l.slice(0, 3).map(petit).join(', '); return x + (l.length > 3 ? '…' : '.'); }      // avec sa ponctuation de fin
+  function liste(l) { var x = l.slice(0, 3).map(petit).join(' ; '); return x + (l.length > 3 ? '…' : '.'); }      // avec sa ponctuation de fin
   function petit(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
   function repere(r) { return r ? r[0] + ' ans, ' + r[1] : 'non vérifié'; }
-  function colonnes(tr, x, seul) { (seul ? [seul] : ['F', 'L', 'C']).forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
+  function colonnes(tr, x, seul) { (seul ? [seul] : Object.keys(Programmes.PAYS)).forEach(function (p) { var d = creer('td', repere(x[p]), x[p] ? '' : 'rien'); d.setAttribute('data-pays', Programmes.PAYS[p]); if (x[p]) d.title = x[p][3]; tr.appendChild(d); }); }
   // une matière mesurée : la carte de chaque pays, puis le tableau des notions
   function matiere(j, C, id, lieu, table, quoi, rien) {
     var P = window.Programmes, bilan = C.bilan(j.id), r = P.situer(bilan, j.age, id), z = $(lieu), par = {}; bilan.forEach(function (x) { par[x.id] = x; }); z.textContent = '';
@@ -213,20 +213,21 @@
       tr.appendChild(creer('th', x.nom)); colonnes(tr, x, m.seul); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? m.choix && v.some(function (y) { return y.justes + y.erreurs < 3; }) ? 'sans doute su' : 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
     }); });
   }
+  function francais(t) { var s = creer('span'); s.lang = 'fr'; s.textContent = t; return s; }      // un texte officiel reste en français dans toutes les langues
   // le programme officiel, ligne par ligne : ce qui a été réussi dans le cahier, ce qui a été su au contrôle, sans aide
   function officiel(j) {
     var m = J.partieDe(j.id, 'cahier-ecole') || {}, faits = m.faits || {}, su = m.su || {}, z = $('oCorps'), jour = function (t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }; $('oTitre').textContent = 'Le programme officiel de ' + j.nom; z.textContent = '';
     var couvre = creer('details', undefined, 'couvre'), ce = creer('div'); couvre.open = true; couvre.appendChild(creer('summary', 'Ce que le cahier couvre, et ce qu’il ne couvre pas encore')); Couverture.poser(ce, true); couvre.appendChild(ce); z.appendChild(couvre);
     window.Cahiers.forEach(function (p) {
-      var L = [], h = creer('p'), a = creer('a', p.source.titre); p.parties.forEach(function (x) { x.lignes.forEach(function (l) { L.push(p.id + '/' + l[0]); }); }); function sait(c) { return su[c] && su[c][1]; } function joue(c) { return +faits[c] > 0; } function fait(c) { return joue(c) || sait(c); } var nf = L.filter(fait).length, ns = L.filter(sait).length;
+      var L = [], h = creer('p'), a = creer('a'); p.parties.forEach(function (x) { x.lignes.forEach(function (l) { L.push(p.id + '/' + l[0]); }); }); function sait(c) { return su[c] && su[c][1]; } function joue(c) { return +faits[c] > 0; } function fait(c) { return joue(c) || sait(c); } var nf = L.filter(fait).length, ns = L.filter(sait).length;
       z.appendChild(creer('h3', p.matiere + ', ' + p.classe + ', ' + p.pays)); h.textContent = nf + ' ligne' + (nf > 1 ? 's' : '') + ' réussie' + (nf > 1 ? 's' : '') + ' sur ' + L.length + ', dont ' + ns + ' sue' + (ns > 1 ? 's' : '') + ' au contrôle, sans aide.'; z.appendChild(h);
       p.parties.forEach(function (x) {
         var d = creer('details'), s = creer('summary'), u = creer('ul', undefined, 'officiel'), c = x.lignes.map(function (l) { return p.id + '/' + l[0]; }), f = c.filter(fait).length, g = creer('span', undefined, 'jauge'), i = creer('i'), k = creer('i', undefined, 'su'); i.style.width = 100 * f / c.length + '%'; k.style.width = 100 * c.filter(sait).length / c.length + '%'; g.appendChild(i); g.appendChild(k);
         s.appendChild(creer('span', x.nom)); s.appendChild(g); s.appendChild(creer('b', f + '/' + c.length)); d.appendChild(s);
-        x.lignes.forEach(function (l, n) { var li = creer('li'), v = su[c[n]]; li.appendChild(creer('span', l[2])); li.appendChild(creer('b', v ? v[1] ? 'Su au contrôle le ' + jour(v[0]) : 'À revoir (contrôle du ' + jour(v[0]) + ')' : joue(c[n]) ? 'Réussi en jouant' : 'Pas encore', v && !v[1] ? 'revoir' : v ? 'su' : joue(c[n]) ? 'joue' : '')); u.appendChild(li); }); d.appendChild(u); z.appendChild(d);
+        x.lignes.forEach(function (l, n) { var li = creer('li'), v = su[c[n]]; li.appendChild(francais(l[2])); li.appendChild(creer('b', v ? v[1] ? 'Su au contrôle le ' + jour(v[0]) : 'À revoir (contrôle du ' + jour(v[0]) + ')' : joue(c[n]) ? 'Réussi en jouant' : 'Pas encore', v && !v[1] ? 'revoir' : v ? 'su' : joue(c[n]) ? 'joue' : '')); u.appendChild(li); }); d.appendChild(u); z.appendChild(d);
       });
       var t = (Array.isArray(m.controles) ? m.controles : []).filter(function (c) { return c && c.p === p.id; }).slice(-5).reverse(); if (t.length) { z.appendChild(creer('h3', 'Ses derniers contrôles')); var o = creer('ul', undefined, 'officiel'); t.forEach(function (c) { var li = creer('li'); li.appendChild(creer('span', (c.i === -2 ? c.nom || 'Contrôle préparé' : c.i < 0 ? 'Grand contrôle' : (p.parties[c.i] || {}).nom) + ', le ' + jour(c.t) + (c.c ? ', chronométré' : ''))); li.appendChild(creer('b', c.j + ' sur ' + c.n)); o.appendChild(li); }); z.appendChild(o); }
-      a.className = 'lien-officiel'; a.href = p.source.url; a.target = '_blank'; a.rel = 'noopener'; var r = creer('p', p.parties.some(function (x) { return x.lignes.some(function (l) { return /^À relire/.test(l[2]); }); }) ? 'Les lignes suivent le programme officiel : ' : 'Chaque ligne est recopiée du texte officiel : ', 'note'); r.appendChild(a); r.appendChild(document.createTextNode((p.parties.some(function (x) { return x.extrait; }) ? '. À partir de « ' + p.parties.filter(function (x) { return x.extrait; })[0].nom + ' », les lignes n’ont été lues que par extraits et restent à relire' : '') + '. Réussir ici ne remplace pas l’avis de l’enseignant.')); z.appendChild(r);
+      a.className = 'lien-officiel'; a.lang = 'fr'; a.textContent = p.source.titre; a.href = p.source.url; a.target = '_blank'; a.rel = 'noopener'; var r = creer('p', p.parties.some(function (x) { return x.lignes.some(function (l) { return /^À relire/.test(l[2]); }); }) ? 'Les lignes suivent le programme officiel : ' : 'Chaque ligne est recopiée du texte officiel : ', 'note'); r.appendChild(a); r.appendChild(document.createTextNode((p.parties.some(function (x) { return x.extrait; }) ? '. À partir de « ' + p.parties.filter(function (x) { return x.extrait; })[0].nom + ' », les lignes n’ont été lues que par extraits et restent à relire' : '') + '. Réussir ici ne remplace pas l’avis de l’enseignant.')); z.appendChild(r);
     });
     var b = creer('a', 'Ouvrir le cahier de l’école', 'bouton'); b.href = '../jeu-programme/'; z.appendChild(b); b = creer('a', 'À quoi sert chaque jeu ?', 'bouton'); b.href = '../jeux/programme.html'; b.style.marginLeft = '8px'; z.appendChild(b);
   }
@@ -238,8 +239,8 @@
     (window.ILE_DES_JEUX ? window.ILE_DES_JEUX.jeux : []).forEach(function (x) { titres[x.dossier] = x.titre; });
     P.MATIERES.forEach(function (m) { if (m.mesure) return; var b = creer('details'); b.appendChild(creer('summary', m.nom));
       m.notions.forEach(function (x) { var d = creer('div', undefined, 'notion'), u = creer('ul'), g = creer('div', undefined, 'rang'); d.appendChild(creer('h4', x.nom));
-        ['F', 'L', 'C'].forEach(function (p) { if (x[p]) u.appendChild(creer('li', P.PAYS[p] + ' : vers ' + x[p][0] + ' ans (' + x[p][1] + '). ' + x[p][3].charAt(0).toUpperCase() + x[p][3].slice(1) + '.')); });
-        var sans = ['F', 'L', 'C'].filter(function (p) { return !x[p]; }).map(function (p) { return P.PAYS[p]; }); if (sans.length) u.appendChild(creer('li', sans.join(', ') + ' : non vérifié.', 'rien')); d.appendChild(u);
+        Object.keys(P.PAYS).forEach(function (p) { if (x[p]) u.appendChild(creer('li', P.PAYS[p] + ' : vers ' + x[p][0] + ' ans (' + x[p][1] + '). ' + x[p][3].charAt(0).toUpperCase() + x[p][3].slice(1) + '.')); });
+        var sans = Object.keys(P.PAYS).filter(function (p) { return !x[p]; }).map(function (p) { return P.PAYS[p]; }); if (sans.length) u.appendChild(creer('li', sans.join(', ') + ' : non vérifié.', 'rien')); d.appendChild(u);
         x.jeux.forEach(function (k) { var l = creer('a', titres[k] || k, 'bouton jeu'); l.href = '../' + k + '/'; g.appendChild(l); }); d.appendChild(g); b.appendChild(d); }); a.appendChild(b); });
     Object.keys(P.SOURCES).forEach(function (k) { var s = P.SOURCES[k], li = creer('li', P.PAYS[s.pays] + ' : '), l = creer('a', s.titre); l.href = s.url; l.rel = 'noopener'; l.target = '_blank'; li.appendChild(l); li.appendChild(document.createTextNode('. Consulté le ' + s.date.split('-').reverse().join('/') + ', extrait seulement.' + (s.note ? ' ' + s.note : ''))); $('rSources').appendChild(li); });
   }

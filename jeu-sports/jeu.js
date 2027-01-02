@@ -6,6 +6,7 @@
   'use strict';
   var D = window.Donnees, S = window.Simulation, I = window.Images, P = window.Perso, Son = window.Son, CLE = 'tour-sports-v1', JOURNAL = 'tour-sports-v1-journal';
   var PRESSE = /[?&]presse/.test(location.search) ? 4 : 1, CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sport');      // the common style: letters, sizes and inks follow the age
   function $(s) { return document.querySelector(s); } function tous(s) { return [].slice.call(document.querySelectorAll(s)); } var page = $('#page');
   function insec(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})\b/g, '$1\u00a0$2'); }
   function objet(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
@@ -50,7 +51,7 @@
   function nb(id) { return etoiles[id] || 0; }
   function suivante(id) { var l = D.MISSIONS, i = l.findIndex(function (m) { return m.id === id; }), k; for (k = 1; k <= l.length; k++) if (!nb(l[(i + k) % l.length].id)) return l[(i + k) % l.length]; return l[(i + 1) % l.length]; }
   function tampon(e) { return [1, 2, 3].every(function (k) { return nb(e.id + '-' + k); }); }
-  function ecran(nom, titre) { arreter(); document.body.className = 'e-' + nom; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = titre || ''; page.scrollTop = 0; }
+  function ecran(nom, titre) { arreter(); document.body.className = 'cahier e-' + nom; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = titre || ''; page.scrollTop = 0; }
   function rang(n) { return '<span class="rang-et">' + [1, 2, 3].map(function (i) { return I.etoile(i <= n); }).join('') + '</span>'; }
   function accueil() {
     ecran('accueil'); M = null; var p = suivante(J.ou && nb(J.ou) ? J.ou : D.MISSIONS[D.MISSIONS.length - 1].id);
