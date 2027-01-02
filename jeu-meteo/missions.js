@@ -367,6 +367,6 @@
   // Les sept couleurs de l'arc-en-ciel, du haut vers le bas : [nom, avec l'article, teinte].
   var ARC = [['rouge', 'le rouge', '#e8443a'], ['orange', 'l’orange', '#ff8a2a'], ['jaune', 'le jaune', '#ffd23c'], ['vert', 'le vert', '#4fc26a'], ['bleu', 'le bleu', '#3aa7e8'], ['indigo', 'l’indigo', '#4f5fd0'], ['violet', 'le violet', '#9a55c9']];
 
-  var M = { 4: quatre, 7: sept, OPT: OPT, CYCLE: CYCLE, CYCLE4: CYCLE4, ARC: ARC, JOURS: JOURS, DU: DU, LA: { nord: 'au nord', ouest: 'à l’ouest', est: 'à l’est', sud: 'au sud', centre: 'au centre, sur la montagne' } };
+  var M = { 4: quatre, 7: sept, OPT: OPT, AIDE_TEMPS: AIDE_TEMPS, CYCLE: CYCLE, CYCLE4: CYCLE4, ARC: ARC, JOURS: JOURS, DU: DU, LA: { nord: 'au nord', ouest: 'à l’ouest', est: 'à l’est', sud: 'au sud', centre: 'au centre, sur la montagne' } };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.METEO = M;
 })(this);

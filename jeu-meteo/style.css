@@ -475,3 +475,32 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   .bouee .touche { scale: 1.06; }
   body[data-type="carte"] #options { flex-wrap: nowrap; align-items: center; } body[data-type="carte"][data-age] #options .opt.image { width: 62px; } body[data-type="carte"][data-age] #options .opt.image .ic { width: 36px; height: 36px; } body[data-type="carte"] .opt.valider { min-height: 46px !important; margin-left: 4px; white-space: nowrap; font-size: 1rem !important; }
 }
+
+/* ───────── les six étapes ───────── */
+#marches { display: flex; gap: 10px; justify-content: center; margin: 10px 0 4px; }
+.marche { width: 50px; height: 50px; border-radius: 50%; border: 4px solid var(--encre); background: #fff; font-weight: 800; font-size: 1.3rem; line-height: 1; box-shadow: 0 4px 0 var(--bois2); }
+.marche.faite { background: #bfeedd; } .marche.ici { background: var(--jaune); outline: 4px solid var(--corail); outline-offset: 1px; } .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bois2); }
+@media (min-width: 761px) and (min-height: 521px) { #missions { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 760px) and (min-height: 521px) { #missions li:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; } }
+@media (max-height: 520px) { #missions { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } #marches { margin: 2px 0 0; gap: 8px; } .marche { width: 44px; height: 44px; font-size: 1.1rem; box-shadow: none; } #carte h2 { display: none; } }
+@media (max-width: 480px) { #marches { gap: 6px; } .marche { width: 44px; height: 44px; } }
+
+/* ───────── les jeux où l'on agit (gestes.js) ───────── */
+.t-linge { aspect-ratio: 560 / 350; --t: 400px !important; } .t-cal { aspect-ratio: 560 / 190; --t: 230px !important; } .t-tours { aspect-ratio: 560 / 400; --t: 440px !important; }
+.t-ombre { aspect-ratio: 640 / 384; --t: 430px !important; } .t-souffle { aspect-ratio: 560 / 384; --t: 430px !important; } .t-ballon { aspect-ratio: 560 / 410; --t: 440px !important; } .t-radar { aspect-ratio: 560 / 396; --t: 440px !important; }
+.reglable.t-ombre { cursor: grab; touch-action: none; }
+.habit { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); cursor: pointer; } .habit:focus { outline: none; } .habit:focus-visible rect { stroke: var(--ciel); stroke-width: 4px; }
+.habit .pince { opacity: 0; } .habit.fil .pince { opacity: 1; } .habit .eau path { transition: opacity .5s; }
+#tableau[data-n="0"] .eau path, #tableau[data-n="1"] .eau path:nth-child(n+2), #tableau[data-n="2"] .eau path:nth-child(n+3) { opacity: 0; }
+.habit.vole > g:not(.eau) { transform-origin: 0 0; animation: vole .8s ease-in-out; } @keyframes vole { 30% { transform: rotate(-13deg); } 65% { transform: rotate(8deg); } }
+.mare { transform-origin: 280px 292px; transition: transform .8s; } #tableau[data-n="2"] .mare { transform: scale(.72); } #tableau[data-n="1"] .mare { transform: scale(.42); } #tableau[data-n="0"] .mare { transform: scale(0); }
+.buee path { opacity: 0; animation: buee 1.1s ease-out; } @keyframes buee { 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-70px); } }
+.opt.hesite { animation: none; } .cube { animation: arrive .3s both; }
+.ballon { transition: transform .8s ease-in-out; } .ballon .feu { opacity: 0; } .ballon.chaud .feu { opacity: 1; }
+.fremit { animation: fremit .35s linear infinite alternate; } @keyframes fremit { to { transform: translate(3px, -2px); } } .vol { animation: fremit .5s ease-in-out infinite alternate; }
+.geste.mesure { margin: 0; display: grid; place-items: center; min-width: 108px; border-style: solid; text-align: center; } body[data-marche="3"] .geste.mesure { min-width: min(430px, 100%); }
+#options.regle .opt.texte .pic { font-size: .8em; }
+@media (max-width: 760px) and (min-height: 521px) { body[data-type="ombre"] #tableau, body[data-type="souffle"] #tableau, body[data-type="ballon"] #tableau, body[data-type="radar"] #tableau, body[data-type="tours"] #tableau, body[data-type="linge"] #tableau, body[data-type="calendrier"] #tableau { width: min(calc(100vw - 20px), 620px); margin-left: auto; margin-right: auto; } body[data-type="ombre"] #tableau > svg, body[data-type="souffle"] #tableau > svg, body[data-type="ballon"] #tableau > svg, body[data-type="radar"] #tableau > svg, body[data-type="tours"] #tableau > svg, body[data-type="linge"] #tableau > svg, body[data-type="calendrier"] #tableau > svg { width: 100%; height: auto; max-height: calc(100dvh - var(--ph) - var(--ch) - 26px); } }
+@media (max-width: 480px) { body[data-type="radar"] #options, body[data-type="ballon"] #options { gap: 7px; } body[data-type="ballon"] .opt.texte { padding-left: 10px; padding-right: 10px; } }
+@media (prefers-reduced-motion: reduce) { .fremit, .vol, .habit.vole > g, .buee path { animation: none; } }
+body[data-type="tours"] #options .opt { align-self: center; }
