@@ -4855,3 +4855,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
 - **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
 - Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.
+
+## Curiopolis : Pékin, the needle kept on north (`jeu-ville/faire2.js`, « cap », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says of the real palace only what « Curiopolis : Pékin » above holds: one line from south to north through the palace, with like sides.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The palace is built on one straight line from south to north ; its great gates and halls stand on it ; left and right are alike | the table above (UNESCO excerpt on the central axis) ; in the game, what one sees: the middle door and the great stairs |
+| 44 m and 85 m | measured in the game, between the disc and the gate's line |
+| 10 degrees over 44 m: almost 8 m | worked out: 44 × tan 10° = 7,76 |
+| One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
+| The lantern, the ribbon, the disc | invented for the game |
