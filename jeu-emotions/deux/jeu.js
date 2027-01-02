@@ -4,6 +4,7 @@
    Rien ne sort de l'appareil. « jeu-emotions-deux-journal » garde les histoires vécues ; comme le journal des petites histoires, cette clé ne compte pas dans le niveau. */
 (function () {
 'use strict';
+window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'vivre');      // the common style: letters, sizes and inks follow the age
 var EN = window.Enfants, LI = window.Lieux, O = window.Decors.O, H = window.DeuxCotes, CLE = 'jeu-emotions-deux-journal';
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -66,7 +67,7 @@ function dessine(h, s, o) {
   var deux = o.pense ? s.g.filter(function (g) { return o.pense[g[0]]; }) : [], milieu = deux.length === 2 ? (deux[0][1] + deux[1][1]) / 2 : 0;      // deux pensées : chacune part de son côté
   s.g.forEach(function (g) {
     var a = g[3] || {}, q = g[0], e = EN.enfant(q, g[2], a), z = e.z * (a.z || 1) * (h.id === 'escargot' && q === 'anouk' && a.z ? 1.2 : 1), y = a.y || 440, sommet = y + e.haut / e.z * z, ty = y + e.tete / e.z * z;
-    out += '<g transform="translate(' + g[1] + ',' + y + ') scale(' + z + ')"><ellipse rx="' + (EN.QUI[q].roues ? 78 : 50) + '" ry="9" cy="2" fill="#3d3357" opacity=".13"/>' + (o.moi === q ? '<ellipse class="moi" rx="' + (EN.QUI[q].roues ? 84 : 60) + '" ry="13" cy="3"/>' : '') + '<g class="vit e-' + g[2].replace(/\d$/, '') + '">' + e.h + '</g></g>';
+    out += '<g transform="translate(' + g[1] + ',' + y + ') scale(' + z + ')"><ellipse rx="' + (EN.QUI[q].roues ? 78 : 50) + '" ry="9" cy="2" fill="#1d2b4f" opacity=".13"/>' + (o.moi === q ? '<ellipse class="moi" rx="' + (EN.QUI[q].roues ? 84 : 60) + '" ry="13" cy="3"/>' : '') + '<g class="vit e-' + g[2].replace(/\d$/, '') + '">' + e.h + '</g></g>';
     var parle = dit && dit[0] === q, sens = milieu ? (g[1] < milieu ? 1 : -1) : a.t || 1;
     if (parle) bulles += parole(g[1] + sens * (o.pense && o.pense[q] ? 62 : 24), Math.max(haut + (dit.length - 1) * 33 + 30, sommet - 26), dit.slice(1), v);
     if (o.pense && o.pense[q]) {
