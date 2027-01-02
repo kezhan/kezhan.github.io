@@ -2,6 +2,7 @@
  * window.LIEUX_VRAIS (or require) → [{ id, jeu: the game's folder, url: what to open from the root of the site, nom, pays, lat, lon: degrees, true,
  *   phrase: one true sentence, short: the same for the youngest, vrai: false when the game shows a place OF THIS KIND and not this very one, source: where the sentence was checked }]
  *   image: its picture, else the one of the game (a city: made by jeu-zoom/outils/villes.mjs)
+ *   ile: true for an island too small for the outlines of the countries (the check looks a little further)
  *   sorte: 'danse', 'musique' or 'sport' for a lesson one can choose by where it comes from ; then lieu: the town or the region, partout: true when it is also among the other places
  * A new place: add a line, its English in joueurs/textes/en/lieux-vrais.js, then node jeu-zoom/verifier.js. No place invented here, ever. */
 (function (r) {
@@ -56,6 +57,37 @@
       court: 'De très vieux signes, gravés sur des os.', phrase: 'On y a trouvé des os couverts de signes, vieux de plus de 3 000 ans : la plus ancienne écriture chinoise connue.', source: 'https://whc.unesco.org/en/list/1114' },
     { id: 'mariannes', jeu: 'jeu-3d-ocean', url: 'jeu-3d-ocean/', nom: 'La fosse des Mariannes', pays: 'Océan Pacifique', lat: 11.373, lon: 142.592, vrai: false,
       court: 'L’endroit le plus profond de la mer.', phrase: 'L’endroit le plus profond de la mer : presque 11 kilomètres. L’Everest y tiendrait tout entier.', source: 'https://oceanservice.noaa.gov/facts/oceandepth.html' },
+    // the great works and the instruments: the place where the thing was made, found or is played
+    { id: 'chauvet', jeu: 'jeu-musee', url: 'jeu-musee/#chauvet', nom: 'La grotte Chauvet', lieu: 'L’Ardèche', pays: 'France', lat: 44.388, lon: 4.416, vrai: true,
+      court: 'Des lions et des chevaux, peints dans le noir.', phrase: 'Ses dessins ont environ 36 000 ans. La grotte est fermée pour les protéger : on visite une copie, tout près.', source: 'https://www.culture.gouv.fr/Media/medias-creation-rapide/la-grotte-chauvet-pont-d-arc-et-les-grottes-ornees-d-ardeche.pdf' },
+    { id: 'stonehenge', jeu: 'jeu-musee', url: 'jeu-musee/#stonehenge', nom: 'Stonehenge', pays: 'Royaume-Uni', lat: 51.1789, lon: -1.8262, vrai: true,
+      court: 'De très grosses pierres, debout en rond.', phrase: 'Ces pierres ont été dressées il y a environ 4 500 ans. Elles visent le lever du soleil, au début de l’été.', source: 'https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/' },
+    { id: 'pontdugard', jeu: 'jeu-grandes-oeuvres', url: 'jeu-grandes-oeuvres/#gard', nom: 'Le pont du Gard', lieu: 'Près de Nîmes', pays: 'France', lat: 43.9475, lon: 4.535, vrai: true,
+      court: 'Un pont romain, à trois étages.', phrase: 'Ce pont portait de l’eau, tout en haut, jusqu’à la ville de Nîmes. Il a presque 2 000 ans.', source: 'https://www.pontdugard.fr/en/discover/history' },
+    { id: 'alhambra', jeu: 'jeu-musee', url: 'jeu-musee/#alhambra', nom: 'L’Alhambra', lieu: 'Grenade', pays: 'Espagne', lat: 37.1761, lon: -3.5881, vrai: true,
+      court: 'Un palais couvert de dessins réguliers.', phrase: 'On a commencé à bâtir ce palais en 1238. Le bas des murs est couvert de carreaux, le haut est sculpté.', source: 'https://www.alhambra-patronato.es/en/discover/alhambra-y-generalife/history' },
+    { id: 'samothrace', jeu: 'jeu-musee', url: 'jeu-musee/#samothrace', nom: 'La Victoire de Samothrace', lieu: 'L’île de Samothrace', pays: 'Grèce', lat: 40.47, lon: 25.53, ile: true, vrai: true,
+      court: 'Une statue avec de grandes ailes.', phrase: 'On l’a trouvée sur cette île en 1863, en plus de cent morceaux. Elle est maintenant au Louvre, à Paris.', source: 'https://www.louvre.fr/decouvrir/le-palais/un-escalier-pour-la-victoire' },
+    { id: 'petra', jeu: 'jeu-musee', url: 'jeu-musee/#petra', nom: 'Pétra', pays: 'Jordanie', lat: 30.3222, lon: 35.4517, vrai: true,
+      court: 'Un palais taillé dans une falaise rose.', phrase: 'Sa grande façade mesure près de 40 mètres. On l’a taillée dans la falaise, en commençant par le haut.', source: 'https://smarthistory.org/petra-rock-cut-facades' },
+    { id: 'taj', jeu: 'jeu-musee', url: 'jeu-musee/#taj', nom: 'Le Taj Mahal', lieu: 'Agra', pays: 'Inde', lat: 27.1751, lon: 78.0421, vrai: true,
+      court: 'Un grand tombeau de marbre blanc.', phrase: 'Le chantier a commencé en 1632. L’empereur Shah Jahan l’a voulu pour sa femme, et il y repose aussi.', source: 'https://www.history.com/articles/taj-mahal' },
+    { id: 'armee', jeu: 'jeu-musee', url: 'jeu-musee/#armee', nom: 'L’armée de terre cuite', lieu: 'Xi’an', pays: 'Chine', lat: 34.3841, lon: 109.2785, vrai: true,
+      court: 'Des milliers de soldats en terre.', phrase: 'En 1974, en creusant un puits, on a trouvé ici une armée de statues, grandes comme de vrais soldats.', source: 'https://www.ucl.ac.uk/social-historical-sciences/news/2014/dec/terracotta-warriors-and-portrait-debate' },
+    { id: 'ife', jeu: 'jeu-musee', url: 'jeu-musee/#ife', nom: 'Les têtes d’Ifè', lieu: 'Ifè', pays: 'Nigeria', lat: 7.48, lon: 4.56, vrai: true,
+      court: 'De très beaux visages en métal.', phrase: 'Ces visages de métal ont plus de 500 ans. On les a trouvés ici en 1938, et la plupart sont restés au musée d’Ifè.', source: 'https://www.britishmuseum.org/collection/object/E_CRS-9' },
+    { id: 'zimbabwe', jeu: 'jeu-musee', url: 'jeu-musee/#zimbabwe', nom: 'Le Grand Zimbabwe', lieu: 'Près de Masvingo', pays: 'Zimbabwe', lat: -20.2674, lon: 30.9338, vrai: true,
+      court: 'De hauts murs, sans rien pour coller les pierres.', phrase: 'Ses murs montent jusqu’à 11 mètres, sans mortier. Le pays a pris le nom de cette ville.', source: 'https://www.metmuseum.org/essays/great-zimbabwe' },
+    { id: 'olmeque', jeu: 'jeu-musee', url: 'jeu-musee/#olmeque', nom: 'Les têtes des Olmèques', lieu: 'San Lorenzo', pays: 'Mexique', lat: 17.755, lon: -94.76, vrai: true,
+      court: 'Des têtes de pierre, plus lourdes que des camions.', phrase: 'On connaît 17 de ces têtes géantes. Les plus lourdes pèsent environ 50 tonnes. Comment les a-t-on déplacées ? On ne sait pas bien.', source: 'https://en.wikipedia.org/wiki/Olmec_colossal_heads' },
+    { id: 'cremone', jeu: 'jeu-instruments', sorte: 'musique', partout: true, url: 'jeu-instruments/cordes.html#violon', nom: 'Le violon', lieu: 'Crémone', pays: 'Italie', lat: 45.133, lon: 10.022, vrai: false,
+      court: 'Ici, on fabrique des violons.', phrase: 'Vers 1560, Andrea Amati y fabriquait déjà des violons pour un roi. On en fabrique toujours.', source: 'https://www.metmuseum.org/en/perspectives/amati-family' },
+    { id: 'kora', jeu: 'jeu-instruments', sorte: 'musique', partout: true, url: 'jeu-instruments/cordes.html#kora', nom: 'La kora', lieu: 'La Gambie', pays: 'Gambie', lat: 13.45, lon: -16.58, vrai: false,
+      court: 'Une harpe faite avec une calebasse.', phrase: 'Elle a 21 cordes, que l’on pince avec les pouces et les index. On en joue aussi au Sénégal, au Mali et en Guinée.', source: 'https://en.wikipedia.org/wiki/Kora_(instrument)' },
+    { id: 'morin', jeu: 'jeu-instruments', sorte: 'musique', partout: true, url: 'jeu-instruments/cordes.html#morin', nom: 'Le morin khuur', lieu: 'La Mongolie', pays: 'Mongolie', lat: 47.92, lon: 106.92, vrai: false,
+      court: 'Ses cordes sont en crin de cheval.', phrase: 'Il n’a que deux cordes, en crin de cheval. On le tient entre les jambes, et on le frotte avec un archet.', source: 'https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068' },
+    { id: 'berimbau', jeu: 'jeu-instruments', sorte: 'musique', partout: true, url: 'jeu-instruments/cordes.html#berimbau', nom: 'Le berimbau', lieu: 'Salvador de Bahia', pays: 'Brésil', lat: -12.97, lon: -38.5, vrai: false,
+      court: 'Un arc, une corde et une calebasse.', phrase: 'Une seule corde, une pierre et une baguette : il donne le rythme à la ronde de capoeira.', source: 'https://en.wikipedia.org/wiki/Berimbau' },
     // the lessons of the whole world: a dance, a music, a game of the mind, and where it comes from
     { id: 'valse', jeu: 'jeu-scene', sorte: 'danse', url: 'jeu-scene/#valse', nom: 'La valse', lieu: 'Vienne', pays: 'Autriche', lat: 48.208, lon: 16.373, vrai: false, image: 'jeu-scene/vignettes/valse.webp',
       court: 'On tourne à deux : un, deux, trois.', phrase: 'La valse vient des campagnes d’Autriche et de Bavière. Vienne l’a fait entrer dans ses grands bals, et on l’y danse encore chaque hiver.', source: 'https://www.unesco.at/en/culture/intangible-cultural-heritage/national-inventory/news-1/article/the-viennese-waltz-played-danced-and-sung' },

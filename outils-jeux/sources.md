@@ -4980,3 +4980,24 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
+
+## Curiopolis : le quartier de la tour Eiffel (GR48, 2 janvier 2027)
+Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overture Maps](https://overturemaps.org/) et OpenStreetMap, lus en entier. Les faits : **extraits de recherche** seulement.
+
+| Fait | État | Source |
+|---|---|---|
+| Les quatre piliers s’appellent Nord, Sud, Est et Ouest | lu sur la carte (OpenStreetMap), à leur vraie place | OpenStreetMap |
+| 330 m ; 72 noms, 18 par côté, lettres de 60 cm | déjà vérifié plus haut (Les secrets de la tour) | plus haut |
+| Eiffel : chute d’objets depuis le deuxième étage en 1903, environ 115 m ; puis une soufflerie au Champ-de-Mars | confirmé ; pour la soufflerie, 1907 ou 1909 selon les sources : le jeu ne donne pas de date | [Universalis](https://www.universalis.fr/encyclopedie/gustave-eiffel/3-l-homme-de-science/), [Reflets de la physique](https://www.refletsdelaphysique.fr/articles/refdp/pdf/2020/02/refdp202065p30.pdf), [Ville de Paris](https://www.paris.fr/pages/mort-il-y-a-100-ans-gustave-eiffel-a-joue-plus-d-un-tour-a-paris-25457) |
+| Sauvée par la radio | confirmé | [Ville de Paris](https://www.paris.fr/pages/mort-il-y-a-100-ans-gustave-eiffel-a-joue-plus-d-un-tour-a-paris-25457) |
+| Le ballon à hydrogène de Jacques Charles, 27 août 1783, quatre jours de gonflage, fer et acide | confirmé | [RAF Museum](https://collections.rafmuseum.org.uk/collection/object/object-189622/), [Hérodote](https://www.herodote.net/21_novembre_1783-evenement-17831121.php) |
+| Le nom du Champ-de-Mars : celui de Rome, terrain d’exercice devant l’École militaire | confirmé ; les dates changent selon les sources, le jeu n’en donne pas | [Ville de Paris](https://www.paris.fr/equipements/parc-du-champ-de-mars-1807), [Napoleon.org](https://www.napoleon.org/magazine/lieux/ecole-militaire-et-champ-de-mars-paris/) |
+| Le palais de Chaillot : 1937, à la place du palais du Trocadéro ; musée de l’Homme, musée de la Marine, Cité de l’architecture | confirmé | [Ville de Paris](https://www.paris.fr/pages/le-palais-de-chaillot-s-etend-sur-55-000-metres-carres-25622) |
+| Le pont d’Iéna : 155 m | déjà vérifié plus haut | plus haut |
+| Foucault, 1851, 67 m, au Panthéon | déjà dans la carte de Paris | plus haut |
+
+- **Choisi par nous, jamais dit comme un fait** : le sol de la rive gauche est plat, à 33,6 m (les hauteurs libres voient les arbres et les toits, et se trompent de plusieurs mètres ; le service officiel est fermé d’ici) ; les hauteurs d’immeuble que personne n’a écrites ; les kiosques du jardin, 3 à 4 m ; les façades ; le nombre de poutres de la tour (1 776 ici, environ 18 000 pièces en vrai).
+- **De mémoire** : Mars, le mois et la planète portent le nom du même dieu ; l’entreprise d’Eiffel faisait surtout des ponts et des charpentes.
+
+## Le fil sur la Terre : quinze lieux de plus (GR48, 2 janvier 2027)
+Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instruments à cordes (`jeu-instruments/cordes.html`) : aucun fait nouveau, les sources sont celles de ces jeux, plus haut, et l’adresse est écrite à côté de chaque phrase dans `joueurs/lieux-vrais.js`. La place sur la Terre est de mémoire, puis vérifiée par `jeu-zoom/verifier.js` (le bon pays). Pour la kora et le morin khuur, qui se jouent dans tout un pays, le point est la capitale.

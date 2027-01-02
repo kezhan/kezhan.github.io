@@ -2,7 +2,7 @@
  *   const H = horizon(o) ; H.ouvrir(id?) a question ; H.arriver(id) just come from there: the thread leads back to it ; H.temps(dt) each picture, after the camera ; H.fermer() ; H.etat
  * o: { $, M, cam, Son, dire, libre(), regard(): the heading of the eye in radians, 0 to the north, clockwise ; tourner(d): turns it ; corps(): the body faces what the eye sees ; ici(): [x, y, z] in metres ; niveau(), calme, enAuto(), aller(id), visiter(address) }
  * The button to it is put here in the map of the city (#planAussi). Distances and directions are computed from the centres of villes/liste.js, never written by hand ; names and countries come from there too. */
-import { VILLES, ids } from './villes/liste.js?v=6';
+import { VILLES, ids } from './villes/liste.js?v=7';
 const { PI, sin, cos, asin, atan2, min, max, abs, round, floor, hypot, log10 } = Math, RD = PI / 180, TAU = 2 * PI, entre = a => atan2(sin(a), cos(a));
 export const loin = (a, b) => 12742 * asin(Math.sqrt(sin((b[0] - a[0]) * RD / 2) ** 2 + cos(a[0] * RD) * cos(b[0] * RD) * sin((b[1] - a[1]) * RD / 2) ** 2));
 /** The direction in which one leaves a for b, in radians from the north, clockwise. */
