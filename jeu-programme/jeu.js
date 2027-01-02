@@ -341,7 +341,7 @@
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
   Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage' && n !== 'outils' && (Gestes.outils || []).indexOf(n) < 0; }).forEach(function (n) {
-    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, dire: function (t) { dire(t, 'gestes'); }, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, ecrire: ecrire, dire: function (t, table) { dire(t, table || 'gestes'); }, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
   /* ---------- la barre du haut ---------- */
