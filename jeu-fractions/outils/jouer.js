@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--vite] [--captures dossier] [--graines n] [--seul activite] [--taille 390x844d,1366x768] [--scenes]
-// Joue vraiment au jeu dans Chromium (Playwright) : toutes les activités, aux deux âges, du premier au dernier défi,
+// node outils/jouer.js [--vite] [--captures dossier] [--graines n] [--seul activite] [--taille 390x844d,1366x768] [--scenes] [--marches 0,3]
+// Joue vraiment au jeu dans Chromium (Playwright) : toutes les activités des six marches, du premier au dernier défi,
 // à la souris et au doigt, aux quatre tailles d'écran (390x844, 844x390, 1024x768 au doigt, 1366x768 à la souris).
 // Les gestes sont de vrais gestes : on glisse les olives, les parts, le couteau, la roulette ; un défi sur deux se joue
 // en touchant plutôt qu'en glissant. À chaque défi, une erreur volontaire d'abord, puis la bonne réponse.
@@ -16,6 +16,7 @@ var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
 var RACINE = path.resolve(path.join(__dirname, '..', '..'));
 var CAPTURES = option('captures'), VITE = !!option('vite'), SEUL = option('seul'), GRAINES = +(option('graines') || 2);
+var MARCHES = option('marches') ? String(option('marches')).split(',').map(Number) : [0, 1, 2, 3, 4, 5];
 var TAILLES = VITE ? [[1024, 768, false]] : [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 var MIN = 44;
@@ -132,6 +133,7 @@ async function ecris(J, a, b) {
   }
   await J.b('ok');
 }
+var DOSSIER = null;
 async function jouerDefi(J, nom, faute) {
   var e = await J.etat(), d = e.d, S, i, j, k, page = J.page, glisser = d.k % 2 === 0, sol = F.resoudre(d);
   switch (d.type) {
@@ -217,6 +219,25 @@ async function jouerDefi(J, nom, faute) {
       if (faute) { await ecris(J, d.a + d.b, 2 * d.den); await J.aide(nom); }
       await ecris(J, d.a + d.b, d.den); break;
     }
+    case 'nombre': case 'calcul': {
+      var seul = d.type === 'nombre', h = seul ? d.rep : d.num;
+      if (faute) { if (seul) { for (k of String(h + 1)) await J.b('n' + k); await J.b('ok'); } else await ecris(J, h + 1, d.den); await J.aide(nom); await controle(page, nom + ' (aide)'); if (DOSSIER) await page.screenshot({ path: path.join(DOSSIER, nom.replace(/\W+/g, '-') + '-aide.png') }); }
+      if (!seul) await ecris(J, h, d.den);
+      else { for (i = (await J.etat()).S.haut.length; i > 0; i--) await J.b('eff'); if (faute && !J.doigt) { for (k of String(h)) await page.keyboard.press(k); await page.keyboard.press('Enter'); } else { for (k of String(h)) await J.b('n' + k); await J.b('ok'); } }
+      break;
+    }
+    case 'reste': {
+      if (faute) { await J.tz('haut'); await J.aide(nom); }
+      for (i = 0; i < d.b; i++) { if (glisser) await J.glisse(await J.z('A'), await J.z('B')); else await J.tz('A'); }
+      if (faute) { await ecris(J, d.a, d.den); await J.aide(nom); }
+      await controle(page, nom + ' (pavé)'); if (DOSSIER) await page.screenshot({ path: path.join(DOSSIER, nom.replace(/\W+/g, '-') + '-pave.png') });
+      await ecris(J, d.a - d.b, d.den); break;
+    }
+    case 'ranger': {
+      if (faute) { await J.tz('c' + sol.ordre[1]); await J.aide(nom); if (DOSSIER) await page.screenshot({ path: path.join(DOSSIER, nom.replace(/\W+/g, '-') + '-aide.png') }); }
+      for (i = 0; i < sol.ordre.length; i++) await J.tz('c' + sol.ordre[i]);
+      break;
+    }
     case 'bande': {
       if (faute) { await J.b('ok'); await J.aide(nom); }
       var b = await page.evaluate(function () { var z = document.querySelector('#sv [data-id="piste"] > .zone').getBoundingClientRect(); return { x0: z.left + 10, x1: z.right - 10, y: z.top + z.height / 2 }; });
@@ -229,8 +250,8 @@ async function jouerDefi(J, nom, faute) {
   }
 }
 
-async function jouerActivite(J, age, i, nom, dossier, suivant) {
-  var page = J.page, a = F.ACT[age][i], k;
+async function jouerActivite(J, m, i, nom, dossier, suivant) {      // m : la marche
+  var page = J.page, a = F.etape(m)[i], k, age = m; DOSSIER = dossier;
   await J.touche(await J.ou('#plats .plat[data-i="' + i + '"]'));
   try { await page.waitForFunction(function () { return document.body.dataset.ecran === 'jeu'; }, null, { timeout: 3000 }); }
   catch (err) {
@@ -258,7 +279,7 @@ async function jouerActivite(J, age, i, nom, dossier, suivant) {
   await page.waitForFunction(function () { return document.body.dataset.ecran === 'fete'; }, null, { timeout: 8000 });
   await page.waitForTimeout(450);       // en vrai la fête arrive 1,5 s après le dernier geste ; juste après un glisser, Chromium avale un toucher
   await controle(page, nom + ' ' + a.id + ' fête');
-  if (dossier && (i === 2 || i === F.ACT[age].length - 1)) await page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-' + age + '-' + (i + 1) + a.id + '-fete.png') });
+  if (dossier && (i === 2 || i === F.etape(m).length - 1)) await page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-' + age + '-' + (i + 1) + a.id + '-fete.png') });
   if (!suivant) await J.touche(await J.ou('#versCarte'));
   return true;
 }
@@ -282,14 +303,15 @@ async function tout(nav, base) {
       var o = await ouvrir(nav, base, t, '?tout&presse&graine=' + (g + 3));
       await controle(o.page, nom + ' accueil');
       if (dossier) await o.page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-accueil.png') });
-      for (var age of [4, 7]) {
-        await o.J.touche(await o.J.ou('#age' + age));
-        await o.page.waitForTimeout(100);
-        await controle(o.page, nom + ' carte ' + age);
-        if (dossier) await o.page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-carte' + age + '.png') });
-        for (var i = 0; i < F.ACT[age].length; i++) {
-          if (SEUL && F.ACT[age][i].id !== SEUL) continue;
-          var bien = await jouerActivite(o.J, age, i, nom, dossier);
+      for (var m of MARCHES) {
+        await o.J.touche(await o.J.ou('#age' + F.ageDe(m))); await o.page.waitForTimeout(60);
+        await o.J.touche(await o.J.ou('#marches [data-m="' + m + '"]')); await o.page.waitForTimeout(100);
+        ok(await o.page.evaluate(function () { return document.querySelector('.marche.ici').dataset.m + ' ' + document.querySelectorAll('.plat').length; }) === m + ' ' + F.MARCHES[m].length, nom + ' : la marche ' + m + ' s’ouvre');
+        await controle(o.page, nom + ' carte ' + m);
+        if (dossier) await o.page.screenshot({ path: path.join(dossier, nom.replace(/\W+/g, '-') + '-carte' + m + '.png') });
+        for (var i = 0; i < F.MARCHES[m].length; i++) {
+          if (SEUL && F.MARCHES[m][i] !== SEUL) continue;
+          var bien = await jouerActivite(o.J, m, i, nom, dossier);
           if (!bien) { await o.page.keyboard.press('Escape'); await o.page.waitForTimeout(100); }
         }
         await o.J.touche(await o.J.ou('#maison')); await o.page.waitForTimeout(80);
@@ -303,40 +325,43 @@ async function tout(nav, base) {
 
 /* ───────── comme un enfant : la progression, les paquets, les bêtises, les pannes ───────── */
 async function scenes(nav, base) {
-  var t = [1366, 768, false], o, e, i, age;
+  var t = [1366, 768, false], o, e, i, m, age, n;
   // 1. sans ?tout : les activités s'ouvrent une à une, un paquet toutes les trois activités, tout est gardé après rechargement
   o = await ouvrir(nav, base, t, '?presse&graine=11');
-  for (age of [4, 7]) {
+  for (m of [0, 1]) {
+    age = F.ageDe(m); n = F.MARCHES[m].length;
     await o.J.touche(await o.J.ou('#age' + age));
     e = await o.page.evaluate(function () { return [].map.call(document.querySelectorAll('.plat'), function (b) { return b.disabled; }); });
     ok(!e.some(Boolean), 'progression ' + age + ' : tout est ouvert dès le début (' + e + ')');
-    for (i = 0; i < F.ACT[age].length; i++) {
-      if (i === 0) await jouerActivite(o.J, age, 0, 'progression', null, true);
+    for (i = 0; i < n; i++) {
+      if (i === 0) await jouerActivite(o.J, m, 0, 'progression', null, true);
       else {
         await o.J.touche(await o.J.ou('#suivant'));
         await o.page.waitForFunction(function () { return document.body.dataset.ecran === 'jeu'; });
         // on rejoue la suite « à la main » : jouerActivite attend la carte, on y repasse
         await o.page.keyboard.press('Escape'); await o.page.waitForTimeout(80);
-        e = await o.page.evaluate(function (i) { var b = document.querySelectorAll('.plat'); return { ici: !b[i].disabled, apres: b[i + 1] ? b[i + 1].disabled : true, etoiles: document.querySelectorAll('.plat .etoile').length }; }, i);
-        ok(e.ici && e.apres && e.etoiles === i, 'progression ' + age + ' : après ' + i + ' activités, la suivante est ouverte et pas plus (' + JSON.stringify(e) + ')');
-        await jouerActivite(o.J, age, i, 'progression', null, true);
+        e = await o.page.evaluate(function (i) { var b = document.querySelectorAll('.plat'); return { ici: !b[i].disabled, apres: [].every.call(b, function (x) { return !x.disabled; }), etoiles: document.querySelectorAll('.plat .etoile').length }; }, i);
+        ok(e.ici && e.apres && e.etoiles === i, 'progression ' + age + ' : après ' + i + ' activités, tout est ouvert et les étoiles sont justes (' + JSON.stringify(e) + ')');
+        await jouerActivite(o.J, m, i, 'progression', null, true);
       }
       var cadeau = await o.page.evaluate(function () { var a = document.querySelector('.cadeau a'); return a ? a.getAttribute('href') : document.querySelector('.cadeau') ? 'sans lien' : ''; });
       if ((i + 1) % 3 === 0) ok(/cartes\/index\.html\?age=/.test(cadeau) && cadeau.slice(-1) === String(age), 'paquet ' + age + ' après ' + (i + 1) + ' activités : lien vers l’album (' + cadeau + ')');
       else ok(!cadeau, 'pas de paquet après ' + (i + 1) + ' activités (' + cadeau + ')');
     }
     var fin = await o.page.evaluate(function () { return document.querySelector('.carton h2').textContent; });
-    ok(/Toute la carte/.test(fin), 'tout fini à ' + age + ' ans : « ' + fin + ' »');
+    ok(/Toute la carte/.test(fin) && await o.page.evaluate(function () { return !!document.querySelector('#plusHaut') && !document.querySelector('#suivant'); }), 'marche ' + m + ' finie : « ' + fin + ' », et la suivante est proposée');
     await o.J.touche(await o.J.ou('#versCarte')); await o.J.touche(await o.J.ou('#maison'));
   }
   e = await o.page.evaluate(function () { return { a4: JSON.parse(localStorage.getItem('cartes-album-4') || '{}'), a7: JSON.parse(localStorage.getItem('cartes-album-7') || '{}'), m: JSON.parse(localStorage.getItem('fractions-v1')), t4: document.querySelector('#age4 .ou').textContent, t7: document.querySelector('#age7 .ou').textContent }; });
   ok(e.a4.paquets === 2 && e.a7.paquets === 2, 'albums : 2 paquets à 4 ans, 2 à 7 ans (' + e.a4.paquets + ', ' + e.a7.paquets + ')');
-  ok(e.m.fait[4].length === 6 && e.m.fait[7].length === 8 && e.t4 === '6 / 6' && e.t7 === '8 / 8', 'mémoire : tout est noté (' + e.t4 + ', ' + e.t7 + ')');
+  ok(e.m.fait[4].length === 6 && e.m.fait[7].length === 6 && e.t4 === '6 / 6' && e.t7 === '6 / 37', 'mémoire : tout est noté (' + e.t4 + ', ' + e.t7 + ')');
   await o.page.reload();
   e = await o.page.evaluate(function () { return document.querySelector('#age4 .ou').textContent + ' ' + document.querySelector('#age7 .ou').textContent; });
-  ok(e === '6 / 6 8 / 8', 'après rechargement, la progression est gardée (' + e + ')');
-  // rejouer une activité déjà réussie ne redonne pas de paquet
-  await o.J.touche(await o.J.ou('#age4')); await jouerActivite(o.J, 4, 2, 'rejouer', null, true);
+  ok(e === '6 / 6 6 / 37', 'après rechargement, la progression est gardée (' + e + ')');
+  // la marche finie mène à la suivante ; on redescend quand on veut ; rejouer une activité déjà réussie ne redonne pas de paquet
+  await o.J.touche(await o.J.ou('#age4'));
+  e = await o.page.evaluate(function () { return document.querySelector('.marche.ici').dataset.m + document.querySelectorAll('.marche.faite').length; }); ok(e === '22', 'deux marches finies : on propose la marche 2 (' + e + ')');
+  await o.J.touche(await o.J.ou('#marches [data-m="0"]')); await jouerActivite(o.J, 0, 2, 'rejouer', null, true);
   e = await o.page.evaluate(function () { return { c: !!document.querySelector('.cadeau'), p: JSON.parse(localStorage.getItem('cartes-album-4')).paquets }; });
   ok(!e.c && e.p === 2, 'rejouer ne redonne pas de paquet (' + JSON.stringify(e) + ')');
   ok(!o.erreurs.length, 'progression : ' + o.erreurs.slice(0, 3).join(' | '));
@@ -344,7 +369,7 @@ async function scenes(nav, base) {
 
   // 2. les bêtises : touches très rapides, retour en plein défi, son coupé, quatre erreurs au pavé, redimensionnement
   o = await ouvrir(nav, base, [1024, 768, true], '?tout&presse&graine=5');
-  await o.J.touche(await o.J.ou('#age7'));
+  await o.J.touche(await o.J.ou('#age7')); await o.J.touche(await o.J.ou('#marches [data-m="2"]'));
   await o.J.touche(await o.J.ou('#plats .plat[data-i="1"]')); await o.page.waitForTimeout(150);
   for (i = 0; i < 12; i++) await o.J.b('q' + (i % 3)).catch(function () {});
   await o.page.waitForTimeout(700);
@@ -377,7 +402,7 @@ async function scenes(nav, base) {
   await o.page.waitForFunction(function () { return window.Fractions.encours.d.k === 1; }, null, { timeout: 4000 }).catch(function () { ok(false, 'clavier : le partage ne se joue pas au clavier'); });
   await o.page.keyboard.press('Escape'); await o.page.keyboard.press('Escape');
   ok(await o.page.evaluate(function () { return document.body.dataset.ecran === 'accueil'; }), 'clavier : Échap ramène à la carte puis à l’accueil');
-  await o.page.focus('#age7'); await o.page.keyboard.press('Enter'); await o.page.focus('.plat[data-i="7"]'); await o.page.keyboard.press('Enter');
+  await o.page.focus('#age7'); await o.page.keyboard.press('Enter'); await o.page.focus('#marches [data-m="3"]'); await o.page.keyboard.press('Enter'); await o.page.focus('.plat[data-i="3"]'); await o.page.keyboard.press('Enter');
   await o.page.waitForFunction(function () { return window.Fractions.encours.d.type === 'bande' && document.body.dataset.ecran === 'jeu'; });
   e = await o.J.etat(); await o.page.focus('#sv [data-id="roul"]');
   for (i = 0; i < F.resoudre(e.d).pos; i++) await o.page.keyboard.press('ArrowRight');
@@ -397,13 +422,13 @@ async function scenes(nav, base) {
     o = await ouvrir(nav, base, t, '?presse&graine=4', p[1]);
     if (p[0] === 'sans voix ni son') await o.page.route(/paquet\.js/, function (r) { r.abort(); });
     await o.J.touche(await o.J.ou('#age4'));
-    for (i = 0; i < 3; i++) { if (i) await o.J.touche(await o.J.ou('#suivant')), await o.page.keyboard.press('Escape'), await o.page.waitForTimeout(60); await jouerActivite(o.J, 4, i, p[0], null, true); }
+    for (i = 0; i < 3; i++) { if (i) await o.J.touche(await o.J.ou('#suivant')), await o.page.keyboard.press('Escape'), await o.page.waitForTimeout(60); await jouerActivite(o.J, 0, i, p[0], null, true); }
     ok(await o.page.evaluate(function () { return !!document.querySelector('.cadeau'); }), p[0] + ' : la fête des trois activités s’affiche quand même');
     ok(!o.erreurs.length, p[0] + ' : ' + o.erreurs.slice(0, 3).join(' | '));
     await o.ctx.close();
   }
   o = await ouvrir(nav, base, t, '?presse&graine=4', pannes[2][1]);
-  ok(await o.page.evaluate(function () { return document.querySelector('#age4 .ou').textContent + '|' + document.querySelector('#age7 .ou').textContent; }) === '1 / 6|0 / 8', 'sauvegarde abîmée : on ne garde que le vrai');
+  ok(await o.page.evaluate(function () { return document.querySelector('#age4 .ou').textContent + '|' + document.querySelector('#age7 .ou').textContent; }) === '1 / 6|0 / 37', 'sauvegarde abîmée : on ne garde que le vrai');
   await o.ctx.close(); dit('  pannes : joué');
 }
 

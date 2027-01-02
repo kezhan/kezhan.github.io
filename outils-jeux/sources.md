@@ -4634,3 +4634,18 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 
 - Notre choix, à relire : les tables de 6 à 9 sont à la marche 3, alors que le programme les commence au CE1 ; les tables de 11 et de 12 (marche 3) ne sont dans aucune ligne, elles servent à couper un nombre en deux ; les multiplications et les divisions se font en coupant le nombre, jamais posées en colonnes.
 - Inventé pour le jeu : les histoires de Mirette et du hibou.
+
+## `jeu-fractions`, six étapes (K52, 2 janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel », celles des fractions au CE1 et au CE2 sont marquées « extrait ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| ★, maternelle | partager un par un, couper en deux, entier ou moitié, juste ou pas juste | les six activités de toujours |
+| 1, CP | moitié d’un bol, partager à trois et à quatre, le double, paquets et partages jusqu’à 30 ; aucune fraction écrite | `cp/doubles`, `moitie`, `pb3` |
+| 2, CE1 | lire et écrire une fraction plus petite que 1, numérateur et dénominateur, comparer un tiers et un sixième, ajouter et enlever des parts pareilles, ce qui manque pour faire 1 | `ce1/fracun`, `frac`, `motsfrac`, `compfrac`, `compun`, `addfrac` |
+| 3, CE2 | fractions égales, mesurer avec une unité, la bande graduée, ranger, un demi et un quart | `ce2/egalfrac`, `mesfrac`, `compfrac`, `addfrac` |
+| 4, CM1 | au-delà de 1, droite graduée, fractions égales, ranger autour de 1, sommes plus grandes que 1, dixièmes, centièmes, la virgule | `cm1/fracplus`, `fracent`, `compfrac`, `egalfrac`, `fracdroite`, `addfrac`, `dixiemes`, à relire |
+| 5, CM2 | fraction d’une quantité, simplifier, comparer et additionner quand un dénominateur est multiple de l’autre, fraction × entier, millièmes, pour cent | `fr-cm2-maths.js`, partie des fractions, à relire |
+
+- Peut-être au-delà du CM2, gardé parce que le jeu l’avait déjà : « Un morceau de morceau » (une fraction d’une fraction), et peut-être « Pour cent ». Ce sont les deux dernières activités de la marche 5.
+- Calculé : un litre vaut 1 000 millilitres, donc 250 mL font 250/1000 de litre. Inventé pour le jeu : les commandes de la pizzeria, les prix, les quantités de sauce.
