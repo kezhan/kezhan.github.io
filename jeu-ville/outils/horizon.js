@@ -15,6 +15,8 @@ const ok = (v, t) => { if (!v) { soucis.push(t); console.log('  ✗ ' + t); } re
     // in, by the address of the thread: straight into the street, with the thread leading back
     await p.goto(U + 'jeu-ville/?ville=' + de + '&venu=' + but); await pret(); ok(await p.evaluate(() => document.body.dataset.ecran) === 'rue', nom + 'on arrive dans la rue'); let e = await H(); ok(e.retour === but, nom + 'le fil mène à la ville d’où l’on vient ' + JSON.stringify(e)); ok(!/venu|ville=/.test(p.url()), nom + 'l’adresse est rendue'); await p.waitForTimeout(700); await voir('1-arrive');
     await p.evaluate(a => { const q = document.querySelector('#age'); q.value = a; q.dispatchEvent(new Event('input')); }, age);
+    // in winter the child may say first that it is cold (frileux.js): later
+    await p.waitForTimeout(1500); await p.evaluate(() => { const b = document.querySelector('#carte .croix, #fermer'); if (b && b.offsetParent) b.click(); }); await p.waitForTimeout(300);
     // from the map of the city
     await p.evaluate(() => document.querySelector('#mini').click()); await p.locator('#planVers').scrollIntoViewIfNeeded(); await voir('2-plan'); await p.locator('#planVers').click(); e = await H(); ok(e.phase === 'cherche' && e.but, nom + 'la question'); await p.evaluate(id => VILLE.loins.ouvrir(id), but); e = await H(); ok(e.but === but && e.phase === 'cherche', nom + 'la ville demandée');
     await p.evaluate(d => VILLE.regard(VILLE.loins.etat.regard * Math.PI / 180 + (VILLE.loins.etat.ecart + d) * Math.PI / 180, .05), 100); await p.waitForTimeout(300); await voir('3-question');
