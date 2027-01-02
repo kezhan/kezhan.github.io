@@ -254,6 +254,8 @@ window.LANGUES = {
   },
   fichiers: {
     en: [
+      "academia",
+      "academia-lieux",
       "accueil",
       "agenda",
       "ailleurs",
