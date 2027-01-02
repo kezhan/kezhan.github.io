@@ -27,7 +27,7 @@ def murs(ident, dire):
         if not len(a): continue
         u = (b - a) / L[:, None]; nrm = np.stack([-u[:, 1], u[:, 0]], 1)
         for s in np.arange(0, L.max() + .25, .25):
-            v = s <= L; p = a[v] + u[v] * s; c = case(p[:, 0], p[:, 1]); c1 = case(*(p + nrm[v]).T); c2 = case(*(p - nrm[v]).T); o = (gr[c] != 0) & (gr[c1] != 0) & (gr[c2] != 0); ferme[c[0][o], c[1][o]] = True
+            v = s <= L; p = a[v] + u[v] * s; c = case(p[:, 0], p[:, 1]); c1 = case(*(p + nrm[v]).T); c2 = case(*(p - nrm[v]).T); o = (gr[c] != 0) & (gr[c] != 2) & (gr[c1] != 0) & (gr[c2] != 0); ferme[c[0][o], c[1][o]] = True      # never the roadway: cars drive there, and a wall across a street is the business of passages.py
     # what the shut walls would lock: those walls stay as they were
     # (the feet stand where the four squares around them are open, sol.js passe: a way one square wide is no way)
     def grand(g): l, _ = nd.label(nd.binary_erosion((g != 0) & (g != 4), np.ones((2, 2), bool))); t = np.bincount(l.ravel()); t[0] = 0; return (l == t.argmax()) | (l == 0)      # (a place where nobody stands is not locked)
