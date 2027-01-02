@@ -4954,3 +4954,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - Numbers in the language of the city: German, Luxembourgish and Chinese copied from `ile-aux-mots/js/nombres.js` (same rules for the tens, the robot compares a few), Spanish from 1 to 12 from `jeu-espagnol/donnees.js`. Luxembourgish is written, never said by the device. Rome, Oslo and Tokyo have no number here: the site teaches none in Italian, Norwegian or Japanese yet.
 - Not claimed: what a letter costs by weight, what a hydrant plate says in real life (ours only carries a number), which animal left the track. The family names on the books are common French names, of nobody.
 - The drawings are ours (canvas).
+
+## Curiopolis : le Jardin d’Acclimatation, each boarder led to where it thrives (`jeu-ville/faire2.js`, « mener », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says only what « Curiopolis : le Jardin d’Acclimatation » above holds (itself read in search extracts).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The alpaca comes from very high, cold mountains, under thick wool | the table above (the Andes, 3 500 to 5 000 m) |
+| The lory: a small parrot of warm countries ; its tongue ends in a brush, for the nectar of flowers | the table above |
+| The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
+| To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
+| The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |

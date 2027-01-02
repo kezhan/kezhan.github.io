@@ -117,15 +117,12 @@ Langues.textes('en', 'jeu-ville', {
   "S’enfonce": "Sinks lower",
   "Monte": "Rises",
   
-  
   "Tout va bien": "All is well",
   "Au pied de la pagode : la plaque": "At the foot of the pagoda: the plate",
   "Penche": "Leans",
   "S’envole": "Flies away",
   "Siffle": "Whistles",
   "Mission : charge le bateau": "Mission: load the boat",
-  
-  
   
   "卖糖巷 : 卖 veut dire « vendre », 巷 « ruelle ». Et 糖, « tang » ?": "卖糖巷: 卖 means “to sell”, 巷 “lane”. And 糖, “tang”?",
   "Le sucre": "Sugar",
@@ -412,7 +409,6 @@ Langues.textes('en', 'jeu-ville', {
   "Un pont": "A bridge",
   "Tour de Shanghai : la plaque": "Shanghai Tower: the plate",
   "Mission : les deux rives": "Mission: the two banks",
-  
   "Nankin, Pékin, Fuzhou, Ningbo, Hankou, Jiujiang : cette rue porte le nom…": "Nanjing, Beijing, Fuzhou, Ningbo, Hankou, Jiujiang: this street is named after…",
   "D’une ville de Chine": "A city of China",
   "D’un poisson": "A fish",
@@ -464,7 +460,6 @@ Langues.textes('en', 'jeu-ville', {
   "40 mètres": "40 metres",
   "Quarante mètres :": "Forty metres:",
   "10 fois 4.": "10 times 4.",
-  "Retiens bien :": "Remember:",
   "Tour Atlantique :": "Atlantique tower:",
   "60 mètres": "60 metres",
   "Mission :": "Mission:",
@@ -697,7 +692,6 @@ Langues.textes('en', 'jeu-ville', {
   "Trinity, Légende, Atlantique.": "Trinity, Légende, Atlantique.",
   "Laquelle est la plus haute ?": "Which one is the tallest?",
   "D’en bas, on ne le voit pas.": "From the ground, you cannot tell.",
-  "Tu as lu les trois plaques.": "You have read the three plates.",
   "45 mètres": "45 metres",
   "La Défense": "La Défense", "Jardin d’Acclimatation": "Jardin d’Acclimatation", "Le Jardin": "The Garden",
   "Axe de la Défense": "Axe de la Défense",
@@ -1084,7 +1078,6 @@ Langues.textes('en', 'jeu-ville', {
   "Les murs d’un palais": "The walls of a palace",
   "Une pour le jour, une pour la nuit": "One for the day, one for the night",
   "La seconde remplace la première, tombée": "The second replaces the first, which fell",
-  
   "18": "18",
   "180": "180",
   "Un incendie": "A fire",
@@ -1124,15 +1117,10 @@ Langues.textes('en', 'jeu-ville', {
   "En brique et en pierre": "Of brick and stone",
   "Des loups": "Wolves",
   "Des singes": "Monkeys",
-  "Ni chaud ni froid": "Neither hot nor cold",
-  "Des graines dures": "Hard seeds",
-  "Des petits poissons": "Small fish",
-  "La feuille de vigne": "The vine leaf",
-  "Bâtir une volière": "Build an aviary",
-  "Creuser un bassin": "Dig a pond",
+  
+  
   
   "La plaque dit : à Oslo, en juin, le soleil reste très, très longtemps dans le ciel. Quand tu vas au lit, le soir…": "The plate says: in Oslo, in June, the sun stays in the sky for a very, very long time. When you go to bed in the evening…",
-  "Il fait encore jour ! Retiens bien : en juin, à Oslo, le jour est très long.": "It is still daylight! Remember: in June, in Oslo, the day is very long.",
   "Il fait encore jour": "It is still daylight",
   "La plaque dit : cette tour a 33 étages, posés l’un sur l’autre. Un étage, c’est haut comme…": "The plate says: this tower has 33 floors, one on top of the other. One floor is as tall as…",
   "Environ 4 mètres : deux grandes personnes, l’une sur l’autre.": "About 4 metres: two grown-ups, one on top of the other.",
@@ -1144,11 +1132,8 @@ Langues.textes('en', 'jeu-ville', {
   "Celle qui a 41 étages": "The one with 41 floors",
   "Celle qui a 27 étages": "The one with 27 floors",
   "Les Romains écrivaient I pour 1 : un bâton. II, c’est deux bâtons. Combien vaut III ?": "The Romans wrote I for 1: one stick. II is two sticks. How much is III?",
-  "3 : on compte les bâtons. Retiens bien : I, II, III, c’est 1, 2, 3.": "3: count the sticks. Remember: I, II, III is 1, 2, 3.",
   "Les Romains écrivaient V pour 5. VI, c’est 5 et encore 1. Combien vaut VI ?": "The Romans wrote V for 5. VI is 5 and 1 more. How much is VI?",
-  "6 : 5 et 1. Retiens bien : V, c’est 5.": "6: 5 and 1. Remember: V is 5.",
   "Les Romains écrivaient X pour 10. XI, c’est 10 et encore 1. Combien vaut XI ?": "The Romans wrote X for 10. XI is 10 and 1 more. How much is XI?",
-  "11 : 10 et 1. Retiens bien : X, c’est 10.": "11: 10 and 1. Remember: X is 10.",
   "20": "20",
   "La plaque dit : un jour de 1989, le mur s’ouvre enfin. Il a coupé la ville très longtemps : plus de 28 ans. Un bébé né quand on l’a bâti est alors…": "The plate says: one day in 1989, the wall opens at last. It cut the city for a very long time: more than 28 years. A baby born when it was built is by then…",
   "Devenu un adulte": "A grown-up",
@@ -3859,38 +3844,24 @@ Langues.textes('en', 'jeu-ville', {
   "La petite ferme": "The little farm",
   "Qui vit à la petite ferme ?": "Who lives at the little farm?",
   "L’alpaga :": "The alpaca:",
-  "l’alpaga vient des hautes montagnes des Andes, en Amérique du Sud, entre 3 500 et 5 000 mètres d’altitude.": "the alpaca comes from the high mountains of the Andes, in South America, between 3,500 and 5,000 metres up.",
-  "Là-haut, il fait…": "Up there, it is…",
+  
   "Très chaud": "Very hot",
   "Le lori :": "The lory:",
-  "le lori est un petit perroquet d’Australie et des îles chaudes voisines.": "the lory is a small parrot from Australia and the warm islands nearby.",
   "Sa langue finit en pinceau.": "Its tongue ends in a brush.",
-  "Pour manger quoi ?": "To eat what?",
-  "Le nectar des fleurs": "The nectar of flowers",
-  "Le ver à soie :": "The silkworm:",
-  "autrefois, le jardin avait une magnanerie, une maison où l’on élève les vers à soie.": "long ago, the garden had a silkworm house, where silkworms are raised.",
-  "Ce ver ne grandit bien qu’avec une seule feuille.": "This worm only grows well on one kind of leaf.",
-  "La feuille de mûrier": "The mulberry leaf",
-  "La feuille de chêne": "The oak leaf",
-  "pour élever des vers à soie, il faut d’abord des mûriers.": "to raise silkworms, you first need mulberry trees.",
+  
+  
+  
+  
   "trois pensionnaires": "three residents",
-  "Le lori vient de pays chauds.": "The lory comes from warm countries.",
-  "L’hiver, à Paris, où sera-t-il bien ?": "In winter, in Paris, where will it be well?",
-  "Dans la volière, à l’abri du froid": "In the aviary, sheltered from the cold",
-  "Sur la glace du lac": "On the ice of the lake",
-  "Dehors, sous la neige": "Outside, in the snow",
-  "L’alpaga vient d’une montagne froide.": "The alpaca comes from a cold mountain.",
+  
+  
+  
   "Le lori, de pays chauds.": "The lory, from warm countries.",
-  "Un jour d’été très chaud à Paris, lequel a le plus besoin d’ombre et d’eau fraîche ?": "On a very hot summer day in Paris, which one needs shade and cool water the most?",
-  "On veut élever ici des vers à soie, comme autrefois.": "We want to raise silkworms here, as in the old days.",
-  "Que faut-il faire en premier ?": "What must be done first?",
-  "Planter des mûriers": "Plant mulberry trees",
-  "L’alpaga vit à 3 500 mètres d’altitude au moins.": "The alpaca lives at least 3,500 metres up.",
-  "Ce jardin est à 40 mètres environ.": "This garden is at about 40 metres.",
-  "De combien de mètres est-il descendu, au moins ?": "How many metres has it come down, at least?",
-  "3 460 mètres": "3,460 metres",
-  "3 540 mètres": "3,540 metres",
-  "346 mètres": "346 metres",
+  
+  
+  
+  
+  
   "Le Jardin d’Acclimatation.": "The Jardin d’Acclimatation.",
   "Ici, pas de voitures :": "No cars here:",
   "des allées, des animaux, des manèges et un petit train.": "paths, animals, rides and a little train.",
@@ -3915,32 +3886,21 @@ Langues.textes('en', 'jeu-ville', {
   "Froid": "Cold",
   "Froid !": "Cold!",
   "Plus on monte, plus il fait froid.": "The higher you climb, the colder it gets.",
-  "l’alpaga vient de la haute montagne, sous une épaisse toison de laine.": "the alpaca comes from the high mountains, under a thick woolly fleece.",
   "Des cailloux": "Pebbles",
-  "Le nectar et le pollen des fleurs, et des fruits.": "The nectar and pollen of flowers, and fruit.",
-  "le lori vient de pays chauds, où il y a des fleurs toute l’année.": "the lory comes from warm countries, where there are flowers all year round.",
+  
   "Laquelle ?": "Which one?",
-  "Le soigneur a laissé un mot.": "The keeper has left a note.",
-  "Trois pensionnaires arrivent de loin :": "Three residents are arriving from far away:",
-  "un alpaga, un lori et des vers à soie.": "an alpaca, a lory and some silkworms.",
-  "Pour qu’ils se plaisent ici, il faut savoir d’où ils viennent et ce qu’il leur faut.": "For them to be happy here, we must know where they come from and what they need.",
-  "Trois plaques le disent.": "Three plates say so.",
-  "Va les lire : la question vient à la dernière.": "Go and read them: the question comes at the last one.",
-  "Dans la volière, à l’abri !": "In the aviary, in shelter!",
-  "Acclimater, c’est donner à chacun un peu de ce qu’il avait chez lui.": "To acclimatise is to give each one a little of what it had at home.",
+  
+  
+  
+  
   "L’alpaga": "The alpaca",
   "Le lori": "The lory",
   "Aucun des deux": "Neither",
-  "sa toison est faite pour le froid de la montagne.": "its fleece is made for the cold of the mountain.",
-  "Le lori, lui, a l’habitude de la chaleur.": "The lory is used to the heat.",
-  "Chacun garde les besoins du pays d’où il vient.": "Each one keeps the needs of the country it comes from.",
-  "sans leurs feuilles, les vers ne grandissent pas.": "without their leaves, the worms do not grow.",
-  "Avant de faire venir un animal, on prépare sa nourriture et son abri.": "Before bringing an animal, we prepare its food and its shelter.",
+  
+  
   "C’est cela, acclimater.": "That is what acclimatising means.",
-  "3 500 moins 40 :": "3,500 minus 40:",
-  "En bas, l’air est plus chaud :": "Down here, the air is warmer:",
-  "voilà à quoi un alpaga doit s’habituer.": "that is what an alpaca has to get used to.",
-  "Acclimater, c’est d’abord comparer deux climats.": "To acclimatise is first of all to compare two climates.",
+  
+  
   "Allemagne": "Germany",
   "une grande porte et une ville réunie": "a great gate and a city joined again",
   "Berlin.": "Berlin.",
@@ -4529,4 +4489,33 @@ Langues.textes('en', 'jeu-ville', {
   "Ton bateau part, le mât penché d’un nombre de degrés égal à :": "Your boat leaves, its mast leaning by a number of degrees equal to:",
   "Une grosse caisse à 1 pas pèse sur le bateau comme une petite à 2 pas : 2 fois 1 égale 1 fois 2.": "A big crate at 1 step weighs on the boat like a small one at 2 steps: 2 times 1 equals 1 times 2.",
   "C’est la règle du levier : le poids compte, et la distance au milieu aussi. Et plus un bateau est lourd, plus il pousse d’eau pour flotter.": "This is the rule of the lever: the weight counts, and the distance from the middle too. And the heavier a boat is, the more water it pushes aside to float.",
+  // The Jardin: each boarder led to where it thrives (faire2.js, GR74)
+  "Acclimater, c’est donner à chacun, ici, ce qu’il avait chez lui. Des pensionnaires arrivent de loin. Monte sur le rond jaune : ils te suivront. Mène chacun là où il se plaira.": "To acclimatise is to give each one, here, what it had at home. Boarders are coming from far away. Step on the yellow disc: they will follow you. Lead each one to where it will thrive.",
+  "Chacun a retrouvé ici un peu de chez lui : le froid de la montagne, la chaleur et les fleurs, les feuilles du mûrier.": "Each one has found a little of its home here: the cold of the mountain, warmth and flowers, the leaves of the mulberry tree.",
+  "Mène chacun chez lui": "Lead each one home",
+  "Voici l’alpaga : il vient de très hautes montagnes, où il fait froid. Il te suit ! Mène-le sur le rocher enneigé, ou dans la serre aux fleurs : où se plaira-t-il ?": "Here is the alpaca: it comes from very high mountains, where it is cold. It follows you! Lead it onto the snowy rock, or into the glasshouse with the flowers: where will it thrive?",
+  "Voici l’alpaga, des hautes montagnes : regarde sa laine épaisse. Il t’attend au rond jaune. Mène-le là où il se plaira.": "Here is the alpaca, from the high mountains: look at its thick wool. It is waiting for you at the yellow disc. Lead it to where it will thrive.",
+  "Le lori t’attend au rond jaune : un petit perroquet des pays chauds. Sa langue finit en pinceau, pour boire dans les fleurs. Va le chercher.": "The lory is waiting for you at the yellow disc: a small parrot from warm countries. Its tongue ends in a brush, to drink from flowers. Go and fetch it.",
+  "Voici les vers à soie, sur leur chariot. Ils te suivent : mène-les là où tu as parié.": "Here are the silkworms, on their cart. They follow you: lead them to where you bet.",
+  "Il broute, bien au frais : comme dans sa montagne.": "It grazes, nice and cool: as in its mountains.",
+  "Il halète et se couche : sous sa laine épaisse, il a trop chaud dans la serre. Emmène-le ailleurs.": "It pants and lies down: under its thick wool, it is too hot in the glasshouse. Take it somewhere else.",
+  "Il ne reste pas là : il cherche le froid de sa montagne.": "It will not stay there: it is looking for the cold of its mountains.",
+  "Il boit dans les fleurs, bien au chaud : comme dans son pays.": "It drinks from the flowers, nice and warm: as in its own country.",
+  "Il tremble et gonfle ses plumes : il vient de pays chauds. Emmène-le ailleurs.": "It shivers and fluffs its feathers: it comes from warm countries. Take it somewhere else.",
+  "Pas de fleurs sous cet arbre : il n’a rien à boire.": "No flowers under this tree: it has nothing to drink.",
+  "Ils mangent les feuilles du mûrier : c’est la seule feuille qui les fait grandir.": "They eat the leaves of the mulberry tree: it is the only leaf that makes them grow.",
+  "Ils ne touchent pas à l’herbe du rocher.": "They do not touch the grass of the rock.",
+  "Ils ne touchent pas aux fleurs.": "They do not touch the flowers.",
+  "L’alpaga a retrouvé le froid de sa montagne. Voici un autre pensionnaire : lui vient d’un pays chaud.": "The alpaca has found the cold of its mountains again. Here is another boarder: this one comes from a warm country.",
+  "Je mène le suivant": "I lead the next one",
+  "L’alpaga vient de la haute montagne : ici, il lui faut du frais. Acclimater, c’est donner à chacun ce qu’il avait chez lui.": "The alpaca comes from the high mountains: here, it needs a cool place. To acclimatise is to give each one what it had at home.",
+  "Le froid pour l’alpaga des montagnes, la chaleur et les fleurs pour le lori. Acclimater, c’est donner à chacun, ici, ce qu’il avait chez lui.": "Cold for the alpaca of the mountains, warmth and flowers for the lory. To acclimatise is to give each one, here, what it had at home.",
+  "Chez toi, regarde une plante : d’où vient-elle, et que lui faut-il ?": "At home, look at a plant: where does it come from, and what does it need?",
+  "Trois pensionnaires : des vers à soie, un alpaga et un lori. Commençons par les vers à soie. Où mangeront-ils ? Fais ton pari.": "Three boarders: silkworms, an alpaca and a lory. Let us begin with the silkworms. Where will they eat? Make your bet.",
+  "Sur le rocher, dans l’herbe": "On the rock, in the grass",
+  "Dans la serre, parmi les fleurs": "In the glasshouse, among the flowers",
+  "Sous le mûrier": "Under the mulberry tree",
+  "Pour nourrir les vers à soie, tu as essayé un nombre d’endroits égal à :": "To feed the silkworms, you tried a number of places equal to:",
+  "Ils n’ont mangé que sous le mûrier.": "They ate only under the mulberry tree.",
+  "Autrefois, ce jardin élevait des vers à soie : il lui fallait donc des mûriers. Acclimater, c’est donner à chacun, ici, ce qu’il avait chez lui.": "Long ago, this garden raised silkworms: so it needed mulberry trees. To acclimatise is to give each one, here, what it had at home.",
 }, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville', 'table-ville', 'metiers-ville', 'soiree-ville', 'avant-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "bǐsà", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent', /* the number tables of avant-lieux.js, in their own languages */ '^un deux trois ', '^eent zwee ', '^zwanzeg '] });
