@@ -5054,3 +5054,7 @@ No page could be opened from here: only the summaries a web search gave back wer
 | … and their delays | « It shows current train times compared to the published timetable, as well as known delays and expected arrival and departure times of the trains. » |
 - **Not sourced, so not claimed about the real world**: that the platform is on the board and not on the ticket, that a sign tells where each coach stops, that odd and even seats face each other across the aisle. They are rules of this game's station only ; the ticket's small line speaks of this ticket and this board.
 - **Invented, and the last card says so**: the six towns, the hours (they follow the city's hour), the platforms, the delays, the prices, the numbers of coaches and seats.
+
+## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
+
+**Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) and what each passer-by would pay are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
