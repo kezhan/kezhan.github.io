@@ -1,3 +1,4 @@
+@font-face { font-family: "Baloo 2"; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 /* La ville des métiers : papier crème, contours à l'encre, couleurs franches (comme les autres jeux du site). */
 :root {
   --encre: #2b2140; --papier: #fbf1dc; --creme: #fffaf0; --soleil: #ffc93c; --corail: #ff6b5e; --menthe: #3dbb7d; --ciel: #3aa7e8; --herbe: #9bd67a;
@@ -328,3 +329,6 @@ body.repos *, body.cache *, body.repos *::after, body.cache *::after { animation
 .versAutre { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; color: var(--encre); text-decoration: none; font-size: 18px; line-height: 1.1; }
 .versAutre svg { flex: none; } .versAutre:active { transform: translateY(2px); }
 @media (orientation: landscape) and (max-height: 480px) { #panneau { flex-wrap: nowrap; white-space: nowrap; gap: 6px 10px; } #panneau button, .versAutre { font-size: 15px; padding: 0 10px; } }
+/* once every mission is done the sign says more: it folds instead of leaving the screen, and the list keeps its room */
+@media (min-width: 600px) and (min-height: 561px) { #panneau { flex-wrap: wrap; justify-content: center; white-space: normal; width: max-content; max-width: calc(100% - 28px); } }
+@media (max-width: 599px) { body[data-serie="9"] #plan { height: 19vh; } body[data-serie="7"] #plan { height: 23vh; } #panneau { margin-top: 8px; gap: 4px 10px; } }

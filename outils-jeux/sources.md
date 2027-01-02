@@ -4760,6 +4760,35 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - Invented: Galileo in Oslo, his clock and his notebook.
 
 
+## La comparaison des années d'école : l'Angleterre (joueurs/programmes.js, ticket B15)
+Consulté le 2 janvier 2027. **Aucune page de gov.uk n'a pu être ouverte** (réseau de la séance) : tout vient de réponses de recherche limitées à gov.uk, qui résument le texte officiel. Chaque case est donc marquée « extrait », comme celles des trois autres pays. Ce qu'une réponse ne disait pas, ou disait de façon contradictoire, reste « non vérifié ».
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Key stage 1 : 5 à 7 ans, Years 1 et 2 ; key stage 2 : 7 à 11, Years 3 à 6 ; key stage 3 : 11 à 14, Years 7 à 9 ; key stage 4 : 14 à 16, Years 10 et 11 | confirmé | [Programme d'ensemble, key stages 1 et 2](https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf) | extrait |
+| Mathématiques, année par année, et key stages 3 et 4 (26 cases) | confirmé | [Mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) | extrait |
+| Laissés « non vérifié » : fractions de même dénominateur, ordre des opérations, multiplier et diviser des fractions, développer k(a + b), puissances | les réponses se contredisent ou ne disent rien | même page | à relire |
+| Year 1 plantes, Year 3 lumière, Year 4 circuits et états de la matière (le titre seulement), Year 5 la Terre et l'espace | confirmé | [Science programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) | extrait |
+| Year 1 : plus de quarante phonèmes ; key stage 1 : cartes du monde, atlas et globes ; une langue étrangère aux key stages 2 et 3 | confirmé | programme d'ensemble ; [géographie](https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study/national-curriculum-in-england-geography-programmes-of-study) ; [langues](https://www.gov.uk/government/publications/national-curriculum-in-england-languages-progammes-of-study) | extrait |
+| Un nouveau programme est en consultation (CP 1711) | confirmé par le titre du document | [Consultation](https://consult.education.gov.uk/curriculum-strategy/education-for-all-a-national-curriculum/) | extrait |
+| « CP (like Year 2) » : la classe anglaise des enfants du même âge | déduit des âges, pas une équivalence officielle | — | — |
+
+## Paroles célèbres en anglais (ticket B15, janvier 2027)
+
+Aucune page n’a pu être ouverte : gutenberg, wikipedia, wikiquote, wikisource, poetryfoundation, mathshistory, poets.org, plato.stanford.edu et les autres sont refusés par le réseau. Sept paroles sont recopiées mot pour mot d’un extrait de recherche qui les montrait avec leur origine. Les dix autres n’ont pas été vues mot pour mot : elles restent fermées en anglais (`joueurs/textes/en/citations.js`).
+
+| Parole | Texte anglais | Source | Lu |
+|---|---|---|---|
+| Einstein, 1952 | I have no special talents. I am only passionately curious. | [conversational-leadership.net](https://conversational-leadership.net/quotation/passionately-curious/), lettre à Carl Seelig, 11 mars 1952 | extrait |
+| Newton | If I have seen further, it is by standing on the shoulders of giants (« ye » dans la lettre) | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/) | extrait |
+| Pasteur, 1854 | In the fields of observation chance favours only the prepared mind. | [Wikiquote](https://en.wikiquote.org/wiki/Louis_Pasteur) | extrait |
+| Térence | I am a man; I count nothing human alien to me. (Clyde Murley, 1951) | [Wikiquote](https://en.wikiquote.org/wiki/Heauton_Timorumenos) | extrait |
+| Archimède | Give me but one firm spot on which to stand, and I will move the earth. (Oxford Dictionary of Quotations, 1953) | [Wikipedia](https://en.wikipedia.org/wiki/File:Archimedes_lever.png) | extrait |
+| Gibran, 1923 | It is when you give of yourself that you truly give. | [poets.org](https://poets.org/poem/giving/print) | extrait |
+| Carroll, 1865 | it’s no use going back to yesterday, because I was a different person then. | [Wikisource, chapitre X](https://en.wikisource.org/wiki/Alice's_Adventures_in_Wonderland_(1866)/Chapter_10) | extrait |
+
+Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, Hampâté Bâ, Tagore, Montgomery, Keller, Gibran (la rosée), Al-Kindi.
+
 ## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
 
 **No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
