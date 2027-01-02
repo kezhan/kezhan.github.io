@@ -1,7 +1,7 @@
 /* The cards of the money (ticket K51): where my money comes from and where it went, the jar where one sets coins aside with the finger, the lemonade stand, and the pay of the adults. The rules are in sous.js.
  * argent(o) → { ouvrir(), tirelire(), stand(k), paie(jour) } ; o: { $, M, carte, bouton, fermer, garder, Son, niveau, age, tr, garde: the wardrobe and its purse, J(): the players, journees(): the menu of the job days, marche(): null or { ici, guider() } the market of this city, jeu(job, folder): null or { d, titre, montrer() } a game of the job's places }
  * Each card with a drawing gives back { e: its state, cv, fait, bas(x, y), bouge(x, y), haut(), avance(seconds) } for the robot. Nothing on the drawings is written in words: numbers and pictures only. */
-import { dit } from './monnaie.js?v=1'; import { ENGINS } from './garderobe.js?v=8'; import { VOYAGES } from './envies.js?v=1'; import { LIENS } from './liens-jeux.js?v=2'; import { JOURNEES } from './journees.js?v=7';
+import { dit } from './monnaie.js?v=1'; import { ENGINS } from './garderobe.js?v=9'; import { VOYAGES } from './envies.js?v=2'; import { LIENS } from './liens-jeux.js?v=2'; import { JOURNEES } from './journees.js?v=7';
 import { ADULTE, CITRON, VERRES, COMMUNE, PAYE, PAR_SAVOIR, etat, comptes, points, unite, mettre, reprendre, manque, tenus, savoirs, mensuel, du, fiche, jour as jourStand, bilan, regler, exercice, peutMettre, jourDe, portraits as jourPortraits, bilanPortraits, PORTRAITS, MINUTES, gateau as jourGateau, cuire, faut, CHOSES } from './sous.js?v=2';
 const { min, max, floor, round, ceil, hypot, sin, PI } = Math, W = 600, H = 400, T2 = PI * 2, ENCRE = '#1d2340', FOND = '#fff8ec';
 const ESP = t => String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f');
@@ -27,6 +27,8 @@ const VA = { achats: ['Mes achats', '#c8553d'], citrons: ['Les citrons de mon st
 const PAIE = { ecole: 'l’école', hopital: 'l’hôpital', route: 'les routes', pompiers: 'les pompiers', parc: 'les parcs', bus: 'les bus' };
 const CIEL = { soleil: 'Aujourd’hui : du soleil, et beaucoup de passants.', nuage: 'Aujourd’hui : des nuages, et quelques passants.', pluie: 'Aujourd’hui : de la pluie, et peu de passants.' };
 const BILAN = { rien: 'Sans citron, pas de citronnade : rien de dépensé, rien de gagné.', cher: 'À ce prix, des passants n’avaient pas assez, et il te reste des verres. Un prix plus bas en aurait peut-être vendu plus.', trop: 'Il te reste des verres que personne ne boira : des citrons pressés pour rien. Compte les passants avant de presser.', peu: 'Tu as tout vendu, et des passants voulaient encore boire. Plus de citrons, ou un prix un peu plus haut ?', perte: 'Une perte apprend quelque chose. Que changerais-tu ?', bien: 'Bien compté : presque rien de perdu, presque personne d’oublié.' };
+// the pencils of these cards, for the other cards with a drawing (envies-cartes.js)
+export const dessins = { trait, rd, bt, mot, nb, piece, billet, argentDessin, gens, doigt, entre, dans, HABITS, ENCRE, FOND, W, H, ESP };
 
 export function argent(o) {
   const { $, M, carte, Son } = o, t = o.tr || (x => x), niv = () => min(2, o.niveau()), grand = () => o.age() >= ADULTE, B = () => { const b = M.bourse || (M.bourse = { v: 2, n: 3000, e: 3000, s: 0, a: {} }); b.t = max(0, +b.t || 0); return b; }, S = () => etat(M), somme = c => dit(c);
@@ -225,5 +227,5 @@ export function argent(o) {
       } };
     const h = toile('Ma paie', remplir(('Ta paie, avant le partage : {x}. Jours comptés : {n}. Sur 10 pièces, 2 vont à la boîte commune : glisse-les dans la boîte, et le reste est à toi.'), { x: somme(D.brut), n: D.jours }), [['Continuer', () => ouvrir()]], sc); liste(); return h;
   }
-  return { ouvrir, tirelire, stand, portraits, gateau, etals, versStand, proposer: B => B === 'marche' ? [['Tenir mon stand', () => etals()]] : [], paie, get ouvert() { return ouvert; }, get M() { return M; } };
+  return { outils: { toile, ecrire, note, remplir }, ouvrir, tirelire, stand, portraits, gateau, etals, versStand, proposer: B => B === 'marche' ? [['Tenir mon stand', () => etals()]] : [], paie, get ouvert() { return ouvert; }, get M() { return M; } };
 }

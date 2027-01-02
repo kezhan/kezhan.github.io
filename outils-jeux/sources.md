@@ -5160,3 +5160,6 @@ Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instrument
 No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m is 400 m: both are calculated. The Pont Neuf stands 425 m west of the stall on the game's own map (measured in the game), hence « about 400 » accepted from 355 to 445.
 
 **Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) what each passer-by would pay, the portraits (20 minutes each, paper at half a curio) and the cake (its recipe, half a curio a thing, 2 curios a slice) are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
+
+## Open city: other ways to spend (GR64)
+Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.
