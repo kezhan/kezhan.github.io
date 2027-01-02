@@ -4732,3 +4732,24 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: in the game every stone laid on the wood falls when one is missing, whichever it is (six stones at level 11). In a real arch the lowest stones, which lie almost flat, may stay where they are: **not read**, so the words say « les autres glissent », and the count told at level 11 is the count of the game. The fall itself is a toy (no stone pushes another).
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
+
+## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
+
+**No new page was read** for this mission: every fact it says was already in this file.
+
+- From the Grande Arche to the Arc de Triomphe, 4 809 m, on one straight line that goes on to the Louvre: section « Paris autour de la tour, et La Défense » above (worked out on the coordinates of OpenStreetMap) ; the Arc de Triomphe is 45 m wide: same section (Wikipédia, within a metre from one source to another).
+- **Worked out, no page read**: the band of the game is 255 m from the middle of the Arche, so 4 554 m from the Arc (« 4 kilomètres et demi ») ; one's stake is 5 m from the red stake, and the Arc 4 555 m from it: 760 times farther ; a stake 10 cm beside the line sends the line of the two stakes 76 m beside the middle of the Arc (similar triangles), more than half its width (22,5 m): it misses. The end card of level 11 multiplies the child's own measured gap by the same 760.
+- **What one sees in the game, and what one does not**: the Grande Arche stands behind the stakes. The Arc de Triomphe is **not seen** from the esplanade of the game (the buildings of the game hide it): the words say so, and nobody is asked to look at it.
+- **The game's own, not a fact**: two stakes that hide each other are in line with the eye: this is geometry, seen in the game itself. Nothing is said about how the real line was traced.
+- Invented: Ahmès at La Défense, his stakes, the painted band, the string of light.
+
+## Curiopolis : Berlin, the wall on the cobbles (`jeu-ville/faire2.js`, « mur », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission uses only what « Curiopolis : Berlin » above already holds (from search excerpts, still to be read in full): the wall from 1961 to 1989, the Brandenburg Gate behind it and shut all that time, the line of cobbles that marks where it stood.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The wall rises in 1961 and opens in 1989 | the two dates of the table above |
+| 28 years counted along the wall ; a child of 10 is 38 when it opens | worked out: 1989 − 1961 = 28 ; 10 + 28 = 38 (the wall stood 28 years and about three months: the game counts whole years) |
+| The wall stood where the cobbles are | the table above ; the game's line is the one of `outils/villes.json` (« marques »), our own approximate drawing of it |
+| The mission is behind the Reichstag, not in front of the gate | a choice of the game: in front of the gate its line runs in the roadway |
+| Anna, Jonas, the grey slab 3,2 m high, the sign with the year, « two steps, one year » | invented for the game ; the real wall was about 3,6 m high at the end (not said in the game) |
