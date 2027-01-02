@@ -19,10 +19,16 @@
 .puzzle svg { display: block; width: min(100%, calc(480 * var(--u)), calc(78 * var(--v, 1vh) * 1.5)); height: auto; margin: 0 auto; background: #fff; border-radius: calc(22 * var(--u)); overflow: visible; } .puzzle .decor { pointer-events: none; } .puzzle .tas { fill: #eaf3fd; } .puzzle .prise { fill: transparent; } .puzzle .plein { pointer-events: none; }
 
 /* tourelle : la planche dit si les deux tours ont la même hauteur */
-.puzzle.batir svg { width: min(100%, calc(480 * var(--u)), calc(56 * var(--v, 1vh) * 1.5)); } .petits .finie .puzzle.batir svg { width: min(100%, calc(480 * var(--u)), calc(50 * var(--v, 1vh) * 1.5)); } .batir .fond { fill: transparent; } .batir .planche { fill: none; stroke: #b9793f; stroke-width: 8; stroke-linecap: round; } .batir .vide { fill: rgba(255, 255, 255, .6); stroke: #8a98ad; stroke-width: 3; stroke-dasharray: 8 6; } .batir .trop { opacity: .5; } .batir .but, .batir .ami { pointer-events: none; } .batir .pose { animation: tombe .2s ease-in; }
-.batir.franchi .ami > g { transform: translateX(104px); animation: traverse 1.3s ease-in-out; }
-@keyframes tombe { from { transform: translateY(-26px); } }
-@keyframes traverse { from { transform: none; } 25% { transform: translate(26px, -4px); } 50% { transform: translate(52px, 0); } 75% { transform: translate(78px, -4px); } }
+.puzzle.batir svg { width: min(100%, calc(480 * var(--u)), calc(56 * var(--v, 1vh) * 1.5)); } .petits .finie .puzzle.batir svg { width: min(100%, calc(480 * var(--u)), calc(50 * var(--v, 1vh) * 1.5)); } .batir .fond { fill: transparent; } .batir .planche { fill: none; stroke: #b9793f; stroke-width: 8; stroke-linecap: round; } .batir .vide { fill: rgba(255, 255, 255, .6); stroke: #8a98ad; stroke-width: 3; stroke-dasharray: 8 6; } .batir .trop { opacity: .5; } .batir .but, .batir .ami { pointer-events: none; } .batir .pose { animation: seposer .2s ease-in; }
+.batir.franchi .ami > g { transform: translateX(104px); animation: traverserpont 1.3s ease-in-out; }
+@keyframes seposer { from { transform: translateY(-26px); } }
+@keyframes traverserpont { from { transform: none; } 25% { transform: translate(26px, -4px); } 50% { transform: translate(52px, 0); } 75% { transform: translate(78px, -4px); } }
+
+/* enfiler : le collier en haut, les perles à prendre dessous */
+.t-enfiler .reponse { display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--u)); } .parure { width: min(100%, calc(480 * var(--u)), calc(44 * var(--v, 1vh) * 1.7)); } .parure svg { display: block; width: 100%; height: auto; background: #fff; border-radius: calc(22 * var(--u)); overflow: visible; } .parure .ficelle { fill: none; stroke: #b98a4a; stroke-width: 4; stroke-linecap: round; } .parure .libre { fill: #fff; stroke: #b9c6da; stroke-width: 3; stroke-dasharray: 6 5; } .parure .libre.ici { fill: #fff3cf; stroke: #f2a52b; } .parure .meme { fill: #bfeeb0; } .parure .neuve { animation: perleenfile .25s ease-out; } .parure .chute { animation: perlechute .8s ease-in forwards; }
+.perles { display: flex; justify-content: center; gap: calc(16 * var(--u)); } .perles button { width: calc(96 * var(--u)); height: calc(96 * var(--u)); min-width: 64px; min-height: 64px; padding: calc(8 * var(--u)); background: #fff; border: calc(4 * var(--u)) solid transparent; border-radius: calc(24 * var(--u)); box-shadow: 0 calc(4 * var(--u)) 0 var(--bord), var(--ombre); } .perles svg { display: block; width: 100%; height: 100%; } .petits .finie .perles { display: none; }
+@keyframes perleenfile { from { transform: translateY(40px) scale(1.4); } }
+@keyframes perlechute { 30% { transform: none; opacity: 1; } to { transform: translateY(70px) rotate(60deg); opacity: 0; } }
 
 /* frapper */
 .t-frapper .reponse { display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--u)); } .tape { width: calc(210 * var(--u)); height: calc(210 * var(--u)); padding: calc(16 * var(--u)); border-radius: 50%; background: #fff; box-shadow: 0 calc(8 * var(--u)) 0 var(--bord), var(--ombre); touch-action: manipulation; } .tape svg { display: block; width: 100%; height: 100%; } .tape.frappe { animation: frappe .18s ease-out; }
@@ -39,8 +45,19 @@
 /* suivre */
 .sentier { touch-action: none; cursor: pointer; } .sentier svg { display: block; width: min(100%, calc(640 * var(--u)), calc(60 * var(--v, 1vh) * 1.6)); height: auto; margin: 0 auto; background: #fff; border-radius: calc(22 * var(--u)); } .sentier:focus-visible svg { outline: 3px solid var(--bleu); } .voie { fill: none; stroke: #f3e2bd; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; } .tirets { fill: none; stroke: #c9a86a; stroke-width: 3; stroke-dasharray: 4 12; stroke-linecap: round; } .passe { fill: none; stroke: #ffc93c; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
 
-/* donner, un par un */
+/* donner, un par un ; portes : ce qu'on a donné est déjà dans l'image */
+.petits .portes button { opacity: .45; }
 .petits .corbeille { width: min(100%, calc(440 * var(--u))); gap: calc(6 * var(--u)); } .petits .part { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); } .petits .part.trop { opacity: .55; } .petits .t-panier button, .petits .parti, .petits .rond { width: min(20vw, calc(84 * var(--u))); min-width: 62px; height: min(20vw, calc(84 * var(--u))); min-height: 62px; padding: calc(4 * var(--u)); } .petits .rond { display: block; border-radius: 50%; border: calc(4 * var(--u)) dashed #b98a4a; } .petits .invite { display: block; width: calc(72 * var(--u)); height: calc(72 * var(--u)); } .petits .invite svg { display: block; width: 100%; height: 100%; } .petits .convives { border-radius: calc(20 * var(--u)); background: #e9f6dd; border-color: #8fbf6a; box-shadow: none; } .petits .t-panier .reserve { max-width: calc(440 * var(--u)); } .petits .t-panier .vue svg { max-height: calc(22 * var(--v, 1vh)); }
+.petits .convives { align-items: flex-end; } .petits .venus + .reserve .parti { display: none; } .petits .venus + .reserve { min-height: 62px; }
+@media (min-aspect-ratio: 5/4) and (min-height: 521px) { .petits .t-panier .convives, .petits .t-panier .vue[hidden] + .reponse .reserve { width: min(96vw, calc(780 * var(--u))); max-width: none; } }
+/* un téléphone tenu debout : ni grand vide, ni petit dessin. À la fin, place à l'explication */
+@media (max-width: 699px) and (max-aspect-ratio: 4/5) {
+  .petits .puzzle.dresse svg { width: auto; max-width: 100%; height: 60vh; } .petits .finie .puzzle.dresse svg { height: 50vh; }
+  .petits .t-touche .vue svg { max-height: 62vh; } .petits .finie.t-touche .vue svg { max-height: 50vh; }
+  .petits .vue[hidden] + .reponse .choix.n2 { flex-direction: column; align-items: center; } .petits .vue[hidden] + .reponse .choix.n2 .img { width: min(66vw, 28vh); } .petits .finie .vue[hidden] + .reponse .choix.n2 .img { width: min(60vw, 21vh); } .petits .vue[hidden] + .reponse .choix.n3 .img { width: min(44vw, 25vh); } .petits .finie .vue[hidden] + .reponse .choix.n3 .img { width: min(44vw, 21vh); }
+  .petits .aranger { height: min(38vw, 20vh); } .petits .aranger span { width: min(38vw, 20vh); height: min(38vw, 20vh); } .petits .paniers button { min-height: 28vh; } .petits .paniers i svg { height: 10vh; } .petits .paniers em { width: min(13vw, 7vh); height: min(13vw, 7vh); }
+  .petits .tape { width: min(70vw, 36vh); height: min(70vw, 36vh); } .petits .pads.n2 { flex-direction: column; align-items: center; } .petits .pads.n2 .pad { width: min(58vw, 21vh); height: min(58vw, 21vh); }
+}
 /* la question est finie : il reste la réponse, l'explication et « Continuer », sans défiler */
 .petits .finie .reserve, .petits .finie .aranger, .petits .finie .encore, .petits .finie .gomme { display: none; }
 @media (min-aspect-ratio: 5/4) and (min-height: 521px) { .petits .finie.t-choix .vue svg { max-height: calc(27 * var(--v, 1vh)); } }
@@ -54,10 +71,11 @@
   .petits .t-trier .reponse, .petits .t-frapper .reponse, .petits .t-rejouer .reponse, .petits .t-ecouter .reponse { flex-direction: row; justify-content: center; align-items: center; gap: 18px; } .petits .t-trier .reponse { display: flex; } .aranger { height: 104px; margin: 0; flex: none; } .aranger span { width: 104px; height: 104px; } .paniers { width: auto; flex: 1; } .paniers button { min-height: 0; height: 186px; } .finie .paniers button { height: 164px; } .paniers i svg { height: 60px; } .paniers em { width: 34px; height: 34px; }
   .puzzle svg { width: auto; height: 60vh; max-width: 100%; } .sentier svg { width: auto; height: 60vh; max-width: 100%; }
   .puzzle.batir svg, .petits .finie .puzzle.batir svg { width: auto; height: 56vh; }
+  .petits .t-enfiler .reponse { flex-direction: row; justify-content: center; } .parure { width: auto; } .parure svg { width: auto; height: 56vh; max-width: 62vw; } .finie .parure svg { height: 42vh; } .perles { flex-direction: column; gap: 6px; } .perles button { width: 66px; height: 64px; }
   .tape { width: 170px; height: 170px; } .pad { width: 136px; height: 136px; } .pads.n3 .pad { width: 118px; height: 118px; } .trace { flex-direction: column; min-width: 40px; } .trace i { width: 32px; height: 32px; } .encore.grande { width: 84px; height: 84px; }
   .petits .t-panier button, .petits .parti, .petits .rond { width: 62px; height: 62px; } .petits .t-panier .vue { flex: .5; } .petits .t-panier .corbeille { flex: 1; padding: 6px; min-height: 140px; } .petits .t-panier .convives { flex: none; flex-wrap: nowrap; width: auto; min-height: 0; } .petits .invite { width: 56px; height: 56px; } .petits .t-panier .vue svg { max-height: 40vh !important; }
   .petits .t-ordre .places:not(.debout) > *, .petits .t-ordre .reserve:not(.debout) > * { width: 84px; height: 84px; } .petits .t-ordre .reponse:not(:has(.debout)) { display: flex; flex-direction: column; align-items: center; } .petits .debout > * { width: 62px; height: 132px; } .petits .t-ordre .places, .petits .t-ordre .reserve { flex-wrap: nowrap; min-height: 84px; }
   .petits .t-touche .vue svg { max-height: 65vh !important; }
 }
 @media (max-height: 700px) and (max-aspect-ratio: 5/4) { .petits .t-panier button, .petits .parti, .petits .rond { width: 62px; height: 62px; } .petits .invite { width: 54px; height: 54px; } .petits .corbeille { min-height: 86px; padding: 5px; margin-bottom: 8px; } .petits .convives { gap: 4px; } .petits .t-panier .vue svg { max-height: 17vh; } .petits #jeu { gap: 5px; } .petits #scene { gap: 10px; } }
-@media (prefers-reduced-motion: reduce) { .petits .guide, .pad.sonne, .tape.frappe, .paniers .entre, .encore.sonne, .batir .pose, .batir.franchi .ami > g { animation: none; } .pad.sonne { background: #ffe58a; } }
+@media (prefers-reduced-motion: reduce) { .petits .guide, .pad.sonne, .tape.frappe, .paniers .entre, .encore.sonne, .batir .pose, .parure .neuve, .parure .chute, .batir.franchi .ami > g { animation: none; } .pad.sonne { background: #ffe58a; } }
