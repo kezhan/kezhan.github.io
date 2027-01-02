@@ -2,6 +2,7 @@
  * Rien à lire, rien à écrire. Une erreur ne ferme rien : la bonne place s'éclaire (classe « guide »), et l'enfant refait le geste avec elle.
  *   trier      boites [{ v, n }], items [{ v, n, b, dit }] : un objet à la fois, on touche sa boite ou on l'y glisse
  *   encastrer  l, h, fond, arriere (derrière le décor), trous [{ x, y, w, h, c, n, vide, d, arriere }], items [{ c, n, d }], tas [x, y] : poser chaque pièce sur le trou de la même sorte c
+ *   tourelle   bon (cubes), max, modele (dessin, le pied en 0 0), ami (en haut du modèle), but (en haut de la tour de l'enfant) : bâtir aussi haut. Une planche se pose entre les deux tours : droite, l'ami traverse ; penchée, il attend
  *   frapper    image, nom, bon, compte [ce que dit chaque coup], max : taper le bon nombre de fois
  *   rejouer    touches [{ v, n, f (hauteur) ou cri }], suite [rangs] : regarder, écouter, puis refaire dans le même ordre
  *   ecouter    son (un bruit) ou cri (un mot dit), options, bon : qu'est-ce qu'on entend ?
@@ -59,6 +60,22 @@
     function finir() { for (; i < q.items.length; i++) pris[libre(q.items[i].c)] = i; m(); }
     function poser(j) { if (!g.actif() || !q.items[i] || pris[j] >= 0) return; if (q.trous[j].c !== q.items[i].c) { aidee = true; m(); g.juger(false, finir); return; } aidee = false; pris[j] = i++; g.tic(); m(); if (i === q.items.length) g.juger(true); }
     m(); g.toucher(z, function (k) { poser(+k); }); tirable(z, g, function (k) { poser(+k); });
+  };
+
+  // une tour aussi haute : c'est la planche qui juge. Après une erreur elle reste là et bouge avec la tour, et les cubes qui manquent se dessinent en pointillé
+  G.tourelle = function (z, vue, q, g) {
+    var n = 0, aidee = false, glisse = false, SOL = 214, H = 28, CUBE = ['#e2543b', '#ffc93c', '#2f8fd0', '#3fa66a', '#8f7ae0', '#ff9a3d'], BORD = ' stroke="#4a3526" stroke-width="3" stroke-linejoin="round"';
+    function cube(i, x, y) { return '<rect x="' + (x - 31) + '" y="' + y + '" width="62" height="' + H + '" rx="5" fill="' + CUBE[i % 6] + '"' + BORD + '/>'; }
+    function m(passe) {
+      var h = SOL - q.bon * H, t = SOL - n * H, s = '', i; for (i = 0; i < n; i++) s += '<g class="cube' + (aidee && i >= q.bon ? ' trop' : '') + (i === n - 1 && !passe ? ' pose' : '') + '">' + cube(i, 182, SOL - (i + 1) * H) + '</g>'; if (aidee) for (i = n; i < q.bon; i++) s += '<rect class="vide" x="151" y="' + (SOL - (i + 1) * H) + '" width="62" height="' + H + '" rx="5"/>';
+      z.innerHTML = '<div class="puzzle batir' + (passe ? ' franchi' : '') + '">' + monde.Exos.svg(340, 226, '<path d="M8 ' + SOL + 'H226" stroke="#b98a4a" stroke-width="5" stroke-linecap="round"/><g class="modele" transform="translate(56 ' + SOL + ')">' + q.modele + '</g>' +
+        '<g class="cible' + (aidee && n > q.bon ? ' guide' : '') + '" data-k="-" data-depot="t" role="button" tabindex="0" aria-label="Enlever un cube"><rect class="fond" x="134" y="4" width="94" height="' + (SOL - 2) + '" rx="12"/>' + s + '</g>' +
+        (aidee || passe ? '<path class="planche" d="M84 ' + (h - 4) + 'L154 ' + (t - 4) + '"/>' : '') + '<g class="but" transform="translate(180 ' + (t - 42) + ')">' + q.but + '</g><g class="ami" transform="translate(34 ' + (h - 45) + ')"><g>' + q.ami + '</g></g>' +
+        '<rect class="tas" x="' + (q.tas[0] - 52) + '" y="' + (q.tas[1] - 56) + '" width="104" height="112" rx="20"/>' + [2, 1].map(function (j) { return n + j < q.max ? cube(n + j, q.tas[0], q.tas[1] - H / 2 + (j - 0.5) * H) : ''; }).join('') + (n < q.max ? '<g class="prochain' + (aidee && n < q.bon ? ' guide' : '') + '" data-g="c" data-k="+" role="button" tabindex="0" aria-label="Poser un cube"><rect class="prise" x="' + (q.tas[0] - 52) + '" y="' + (q.tas[1] - 56) + '" width="104" height="112"/>' + cube(n, q.tas[0], q.tas[1] - H) + '</g>' : '')) + '</div>'; pret(n > 0);
+    }
+    function mettre(p) { var v = Math.max(0, Math.min(q.max, n + p)); if (v === n || !g.actif()) return; n = v; if (p > 0) g.note(300 + 50 * n, 0, 0.14, 0.1); else g.tic(); m(); }
+    g.verifier(function () { var bien = n === q.bon; if (!bien) aidee = true; m(bien); g.juger(bien, function () { n = q.bon; aidee = false; m(true); }); if (!bien) g.conseil('Regarde avec moi. La planche penche. ' + (n < q.bon ? 'Ta tour est trop petite : ajoute.' : 'Ta tour est trop haute : enlève.')); });
+    m(); tirable(z, g, function () { mettre(1); glisse = true; setTimeout(function () { glisse = false; }, 40); }); g.toucher(z, function (k) { if (!glisse) mettre(k === '+' ? 1 : -1); });
   };
 
   G.frapper = function (z, vue, q, g) {
