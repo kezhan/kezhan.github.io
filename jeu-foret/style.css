@@ -453,3 +453,4 @@ body:has(.voile:not([hidden])) #jeu *, body:has(.voile:not([hidden])) #carte * {
 /* une étape a jusqu'à sept animaux : ils passent à la ligne, et la carte de fin reste dans l'écran */
 .finale { max-width: 100%; } .amis { flex-wrap: wrap; max-width: 100%; justify-content: center; } .finale p { max-width: 100%; }
 @media (orientation: portrait) and (max-width: 500px) { .amis span { width: 58px; } }
+@media (max-height: 460px) and (max-width: 740px) { #marches { gap: 2px; left: 44%; } }   /* petit téléphone couché : les étapes ne passent pas sous le carnet */
