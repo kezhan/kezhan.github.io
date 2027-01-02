@@ -4711,3 +4711,13 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - What the mission says rests on what one sees in the game, measured by the robot `outils/histoires.js seville`: in the sun the ice cream melts and in the shade it holds (the game's own rule); between 9 h and 13 h the shade of the houses changes sides in Calle Mateos Gago (the game's own sun, which is not Seville's: see the ticket).
 - **Common knowledge, no page read**: the sun moves across the sky during the day and shadows turn with it (« le soleil avance dans le ciel, et les ombres tournent avec lui » ; « regarde l’ombre d’un arbre le matin, puis l’après-midi : elle aura tourné ») ; when the sun is strong one looks for the shade. A sentence on the sundial was written, then taken out, for want of a page read.
 - Invented: the ice cream, the seller and his cart, Archimedes in Seville, the second order at 13 h.
+
+## Curiopolis : Oslo, the lamp in December and in June (`jeu-ville/faire.js`, `villes/oslo.js`, ticket GR74, 2 January 2027)
+
+**No page was read for this mission, in full or as an extract** (the source hosts are refused from this machine). It rests on the section « Curiopolis : Oslo » above (extracts only, GR69): longest day « presque 19 heures » (18 h 50), shortest « 6 heures environ » (5 h 53), about 13 hours more in summer.
+
+- **Worked out here, not read**: the hours of the clock. December: the day set at 9:15 to 15:15 (6 hours around a midday near 12:15) ; June: 4:00 to 22:45 (18 h 45 around a midday near 13:20, the clocks being on summer time). The midday was reckoned from the longitude of Oslo (10.75° east, clocks of the 15° meridian): about a quarter of an hour late. The words say « après 9 heures », « vers 3 heures de l’après-midi », « vers 4 heures du matin », « vers 11 heures du soir ». **To be checked against a table of sunrise and sunset by whoever can read one.**
+- **Common knowledge, no page read**: « La Terre est penchée : en juin, le nord penche vers le Soleil, et en décembre, il s’en détourne » ; « Chez toi aussi, les jours d’été sont plus longs que les jours d’hiver » (true of every place away from the equator, in its own summer).
+- **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
+- Invented: Galileo in Oslo, his clock and his notebook.
+
