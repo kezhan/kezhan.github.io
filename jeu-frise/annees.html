@@ -9,10 +9,11 @@
 <meta name="theme-color" content="#e9d6b0">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
-<link rel="stylesheet" href="annees.css">
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="annees.css?v=2">
 </head>
-<body>
+<body class="cahier">
 <header>
   <a id="retour" href="index.html" aria-label="Retour à la frise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>La frise</span></a>
   <button type="button" id="maison" hidden aria-label="Toutes les années"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Les années</span></button>
@@ -24,9 +25,10 @@
   <div id="parole"><div id="ami" aria-hidden="true"></div><div class="bulle"><p id="bulle" aria-live="polite"></p><div id="points" role="img" aria-label=""></div></div></div>
   <section id="page"></section>
 </main>
+<script src="../cahier/cahier.js"></script>
 <script src="dessins.js"></script>
 <script src="voix.js"></script>
 <script src="liste-annees.js"></script>
-<script src="annees.js"></script>
+<script src="annees.js?v=2"></script>
 </body>
 </html>

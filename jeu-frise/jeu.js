@@ -13,6 +13,7 @@
   function insec(t) { return t.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})/g, '$1\u202f$2'); }
   function dire(v, e) { return typeof v === 'function' ? v(e) : v; }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'monde');      // the common style: letters, sizes and inks follow the age
 
   /* ---------- Pelote parle ---------- */
   var dernier = '', humeur = '';
@@ -51,13 +52,13 @@
     qsa('.case').forEach(function (b) { b.onclick = function () { var q = b.dataset.a.split('/'); qsa('.case.lue').forEach(function (y) { y.classList.remove('lue'); }); b.classList.add('lue'); S.bruit('tac'); dit(A[q[0]][+q[1]][2], 'content'); }; });
     suivreFil();
   }
-  function montrer(id, doux) { var b = $('[data-va="' + id + '"]'), z = $('#frise'); if (b) z.scrollTo({ left: b.offsetLeft - Math.max(GAUCHE + 8, (z.clientWidth - CO) / 2), behavior: doux && !CALME && !VITE ? 'smooth' : 'auto' }); }
+  function montrer(id, doux) { var b = $('[data-va="' + id + '"]'), z = $('#frise'); if (b) z.scrollTo({ left: Math.round((b.offsetLeft - Math.max(GAUCHE + 8, (z.clientWidth - CO) / 2)) / CO) * CO, behavior: doux && !CALME && !VITE ? 'smooth' : 'auto' }); }
   function suivreFil() { $('#frise').dataset.fil = fil; qsa('#fils button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.f === fil); }); qsa('.carte').forEach(function (b) { b.classList.toggle('loinfil', fil >= 0 && +b.dataset.fil !== fil); }); qsa('.laine').forEach(function (b) { var ok = fil < 0 || +b.dataset.fil === fil; b.classList.toggle('loinfil', !ok); b.previousSibling.classList.toggle('loinfil', !ok); b.classList.toggle('seul', fil >= 0 && ok); }); }
   var PAROLES = ['Le fil vert : se nourrir. Suis-le de carte en carte !', 'Le fil violet : se gouverner. Qui décide, et pour qui ?', 'Le fil orange : échanger des objets, de l’or et des idées.', 'Le fil bleu : inventer. Chaque idée en réveille une autre.', 'Le fil rouge : se battre, et faire la paix.'];
   $('#fils').innerHTML = X.FILS.map(function (f, i) { return '<button type="button" data-f="' + i + '" style="--t:' + D.FILS[i] + '"><i></i>' + insec(f.nom) + '</button>'; }).join('');
   qsa('#fils button').forEach(function (b) { b.onclick = function () { var f = +b.dataset.f; fil = fil === f ? -1 : f; S.bruit('pose'); suivreFil(); if (fil < 0) return dit('Voilà tous les fils ensemble.'); var l = X.liste.filter(function (q) { return q.fil === fil; }), z = l.filter(function (q) { return !memo.faits[q.id]; })[0] || l[0]; montrer(z.id, true); dit(PAROLES[fil]); }; });
   function accueil() {
-    var avant = x && x.id; quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); derniere = avant || derniere; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La grande frise du monde'; $('#points').innerHTML = '';
+    var avant = x && x.id; quitter(); var fait = Object.keys(memo.faits).length, ici = conseil(); derniere = avant || derniere; document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La grande frise du monde'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     frise(); montrer(ici ? ici.id : derniere || X.liste[0].id); scrollTo(0, 0);
     $('#etoile').setAttribute('aria-pressed', petit);
@@ -82,7 +83,7 @@
   function posee() { var i = ordre[k], q = etape(); if (!posees[i]) posees[i] = { dit: dire(q.dit, e), choix: dire(q.choix, e), oui: dire(q.oui, e), non: dire(q.non, e) }; return posees[i]; }
   function consigne() { return etape().ailleurs ? 'Et au même moment, ailleurs dans le monde ? Touche au moins deux images.' : etape().choix ? posee().dit : dire(etape().dit, e); }
   function ouvrir(id) {
-    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = petit && Q.liste[id] ? Q.etape(y) : y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.FILS[x.fil]);
+    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); $('#outils').classList.remove('occupe'); x = petit && Q.liste[id] ? Q.etape(y) : y; e = x.init(); e.o = e.o || {}; ordre = x.etapes.map(function (_, i) { return i; }); k = 0; essais = 0; posees = {}; verrou = false; document.body.className = 'cahier e-stand'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.FILS[x.fil]);
     $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); scrollTo(0, 0); dit(consigne(), 'cherche');
   }
   function entrer() { var q = etape(); essais = 0; if (posees[ordre[k]]) return; if (q.ailleurs) { e.vues = {}; e.lue = -1; } if (q.ouvre) e.o[q.ouvre] = 1; if (q.debut) q.debut(e); }
