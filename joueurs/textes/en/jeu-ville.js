@@ -266,12 +266,9 @@ Langues.textes('en', 'jeu-ville', {
   "Et Pékin, en Chine, s’écrit 北京 :": "And Beijing, in China, is written 北京:",
   "Le second signe est le même !": "The second sign is the same!",
   
-  
   "En face, la grande tour :": "Across the water, the great tower:",
   "634 mètres.": "634 metres.",
   "La lanterne rouge": "The red lantern",
-  
-  
   
   "Ce nom finit par 通り, « dōri ».": "This name ends in 通り, “dōri”.",
   "« Nakamise-dōri », c’est la rue Nakamise.": "“Nakamise-dōri” is Nakamise Street.",
@@ -329,16 +326,11 @@ Langues.textes('en', 'jeu-ville', {
   "« la capitale du nord ».": "“the northern capital”.",
   
   
-  
-  
   "le N en haut de la boussole.": "the N at the top of the compass.",
-  
   "Vers l’ouest :": "To the west:",
   "c’est une pagode.": "it is a pagoda.",
   "Maintenant, vers l’est :": "Now, to the east:",
   "Vers l’est :": "To the east:",
-  
-  
   
   "Pourquoi ?": "Why?",
   "shinbashira.": "shinbashira.",
@@ -428,31 +420,20 @@ Langues.textes('en', 'jeu-ville', {
   "Elles ont le même âge": "They are the same age",
   "La maison, de loin : elle a environ cent ans. Les livres ne sont pas d’accord sur l’année. Un armateur, Chen Guichun, l’a fait bâtir : il possédait des bateaux. Quand les tours ont poussé, on l’a gardée. C’est un musée.": "The house, by far: it is about a hundred years old. Books do not agree on the year. A shipowner, Chen Guichun, had it built: he owned boats. When the towers grew, it was kept. It is a museum.",
   "Hôtel de la Paix : la plaque": "Peace Hotel: the plate",
-  "La plaque dit : 77 mètres, bâti en 1929. Lève les yeux : de quelle couleur est la pyramide, tout en haut ?": "The plate says: 77 metres, built in 1929. Look up: what colour is the pyramid, right at the top?",
   "Verte": "Green",
   "Dorée": "Golden",
-  "Verte : elle est couverte de cuivre, un métal qui verdit avec le temps. Retiens bien : l’hôtel de la Paix mesure 77 mètres.": "Green: it is covered with copper, a metal that turns green with time. Remember: the Peace Hotel is 77 metres tall.",
   "Tour Jin Mao : la plaque": "Jin Mao Tower: the plate",
-  "La plaque dit : 420 mètres, 88 étages, finie en 1999. Regarde la tour : elle monte par paliers, comme…": "The plate says: 420 metres, 88 floors, finished in 1999. Look at the tower: it rises in steps, like…",
   "Une pagode": "A pagoda",
   "Un pont": "A bridge",
-  "Comme une pagode, ces tours chinoises à étages. En Chine, le 8 porte bonheur : la tour a 88 étages ! Retiens bien : la tour Jin Mao mesure 420 mètres.": "Like a pagoda, those Chinese towers with many storeys. In China, 8 brings good luck: the tower has 88 floors! Remember: the Jin Mao Tower is 420 metres tall.",
   "Tour de Shanghai : la plaque": "Shanghai Tower: the plate",
-  "La plaque dit : 632 mètres, 128 étages, finie en 2015. Regarde-la bien : que fait cette tour en montant ?": "The plate says: 632 metres, 128 floors, finished in 2015. Look at it closely: what does this tower do as it rises?",
-  "Elle tourne sur elle-même": "It turns on itself",
-  "Elle s’élargit": "It gets wider",
-  "Elle tourne : du bas jusqu’en haut, sa façade de verre fait un tiers de tour. Le vent glisse mieux, et pousse moins fort. Retiens bien : la tour de Shanghai mesure 632 mètres.": "It turns: from bottom to top, its glass front makes a third of a turn. The wind slides past more easily, and pushes less hard. Remember: the Shanghai Tower is 632 metres tall.",
+  
+  
   "Mission : les deux rives": "Mission: the two banks",
-  "Le géomètre a laissé un mot. D’ici, regarde l’autre rive : le Bund et ses vieilles maisons de pierre. Puis retourne-toi : les tours de verre de Pudong. De combien les nouvelles dépassent-elles les anciennes ? Trois plaques le disent : au pied de l’hôtel de la Paix, sur le Bund, sous la pyramide verte ; au pied de la tour Jin Mao ; au pied de la tour de Shanghai, celle qui tourne. Va les lire : la question vient à la dernière. Pour passer le fleuve, prends le bac.": "The surveyor has left a note. From here, look at the other bank: the Bund and its old stone houses. Then turn round: the glass towers of Pudong. By how much do the new ones rise above the old ones? Three plates tell you: at the foot of the Peace Hotel, on the Bund, under the green pyramid; at the foot of the Jin Mao Tower; at the foot of the Shanghai Tower, the one that turns. Go and read them: the question comes at the last one. To cross the river, take the ferry.",
-  "Tu as lu les trois plaques : 77, 420 et 632. La tour la plus haute porte le plus grand nombre. Lequel ?": "You have read the three plates: 77, 420 and 632. The tallest tower has the biggest number. Which one?",
-  "Six cent trente-deux : la tour de Shanghai, celle qui tourne. Le plus petit, 77, c’est le vieil hôtel d’en face. Les vieilles maisons sont sur une rive, les géantes sur l’autre.": "Six hundred and thirty-two: the Shanghai Tower, the one that turns. The smallest, 77, is the old hotel across the river. The old houses are on one bank, the giants on the other.",
-  "L’hôtel de la Paix, sur la vieille rive : 77 mètres. La tour Jin Mao, de ce côté-ci : 420 mètres. Combien d’hôtels faut-il empiler pour arriver à peu près en haut de la tour ?": "The Peace Hotel, on the old bank: 77 metres. The Jin Mao Tower, on this side: 420 metres. How many hotels must you stack to reach about the top of the tower?",
-  "5 fois 77 font 385, et 6 fois 77 font 462 : entre cinq et six. Pour la tour de Shanghai, 632 mètres, il en faut plus de huit !": "5 times 77 makes 385, and 6 times 77 makes 462: between five and six. For the Shanghai Tower, 632 metres, you need more than eight!",
-  "L’hôtel de la Paix : 77 mètres, en 1929. La tour de Shanghai : 632 mètres, en 2015. Combien de mètres de plus, et en combien d’années ?": "The Peace Hotel: 77 metres, in 1929. The Shanghai Tower: 632 metres, in 2015. How many metres more, and in how many years?",
-  "555 mètres, en 86 ans": "555 metres, in 86 years",
-  "709 mètres, en 86 ans": "709 metres, in 86 years",
-  "555 mètres, en 14 ans": "555 metres, in 14 years",
-  "632 moins 77 : 555 mètres. 2015 moins 1929 : 86 ans. Et encore : en 1990, il n’y avait ici que des champs, des entrepôts et des quais. Presque toutes ces tours ont poussé en 25 ans.": "632 minus 77: 555 metres. 2015 minus 1929: 86 years. And more: in 1990, there were only fields, warehouses and docks here. Almost all these towers grew in 25 years.",
+  
+  
+  
+  
+  
   "Nankin, Pékin, Fuzhou, Ningbo, Hankou, Jiujiang : cette rue porte le nom…": "Nanjing, Beijing, Fuzhou, Ningbo, Hankou, Jiujiang: this street is named after…",
   "D’une ville de Chine": "A city of China",
   "D’un poisson": "A fish",
@@ -734,13 +715,11 @@ Langues.textes('en', 'jeu-ville', {
   "Quatre-vingts mètres :": "Eighty metres:",
   "deux fois 40.": "twice 40.",
   "la plus haute tour": "the tallest tower",
-  "Le géomètre a laissé un mot.": "The surveyor left a note.",
   "Trinity, Légende, Atlantique.": "Trinity, Légende, Atlantique.",
   "Laquelle est la plus haute ?": "Which one is the tallest?",
   "D’en bas, on ne le voit pas.": "From the ground, you cannot tell.",
   "Tu as lu les trois plaques.": "You have read the three plates.",
   "45 mètres": "45 metres",
-  
   "La Défense": "La Défense", "Jardin d’Acclimatation": "Jardin d’Acclimatation", "Le Jardin": "The Garden",
   "Axe de la Défense": "Axe de la Défense",
   "des tours de verre et une arche géante": "glass towers and a giant arch",
@@ -1122,9 +1101,7 @@ Langues.textes('en', 'jeu-ville', {
   "Dix terrains de football": "Ten football pitches",
   "À faire entrer la lumière": "To let the light in",
   "À accrocher une horloge": "To hang a clock",
-  "Une colonne lisse": "A smooth column",
-  "Un phare": "A lighthouse",
-  "Elle penche d’un côté": "It leans to one side",
+  
   "Des rails et une gare": "Rails and a station",
   "Les murs d’un palais": "The walls of a palace",
   "Une pour le jour, une pour la nuit": "One for the day, one for the night",
@@ -4073,14 +4050,12 @@ Langues.textes('en', 'jeu-ville', {
   "Presque partout, il y avait deux murs, l’un derrière l’autre.": "Almost everywhere there were two walls, one behind the other.",
   "deux amis, deux côtés": "two friends, two sides",
   "Imagine deux amis, Anna et Jonas.": "Imagine two friends, Anna and Jonas.",
-  
   "38 ans": "38 years old",
   "18 ans": "18 years old",
   "28 ans": "28 years old",
   "38 ans :": "38 years old:",
   "Deux amis d’enfance se retrouvent adultes.": "Two childhood friends meet again as grown-ups.",
   "Non :": "No:",
-  
   "Lequel ?": "Which one?",
   "Le mot allemand Linden veut dire…": "The German word Linden means…",
   "Tilleuls": "Lime trees",
@@ -4542,4 +4517,26 @@ Langues.textes('en', 'jeu-ville', {
   "Sur 44 mètres, ton aiguille était donc tournée, en degrés, de :": "Over 44 metres, your needle was therefore turned, in degrees, by:",
   "Pour 10 degrés, le calcul donne presque 8 mètres.": "For 10 degrees, the sum gives almost 8 metres.",
   "Un petit angle, sur une longue marche, fait un grand écart. Les bâtisseurs ont tenu la même ligne d’un bout à l’autre du palais.": "A small angle, over a long walk, makes a large gap. The builders kept the same line from one end of the palace to the other.",
+  // Shanghai: the old hotel stacked beside the tower (faire2.js, GR74)
+  "Marie Curie": "Marie Curie",
+  "Derrière nous, le vieux quai : des maisons de pierre, bâties il y a près de cent ans. En face, de l’autre côté du fleuve, des tours de verre. Combien de vieilles maisons faut-il empiler pour faire une tour ? Monte sur le rond jaune : on va mesurer avec les yeux.": "Behind us, the old quay: stone houses, built nearly a hundred years ago. Opposite, across the river, glass towers. How many old houses must be stacked to make one tower? Step on the yellow disc: we shall measure with our eyes.",
+  "Pour mesurer une chose très grande, on compte combien de fois une petite y entre. Ici, la petite, c’était le vieil hôtel au toit vert.": "To measure a very large thing, one counts how many times a small one fits into it. Here the small one was the old hotel with the green roof.",
+  "Combien de maisons dans la tour ?": "How many houses in the tower?",
+  "Regarde, sur le vieux quai : l’hôtel au toit vert. J’en envoie une copie de l’autre côté du fleuve.": "Look, on the old quay: the hotel with the green roof. I am sending a copy of it across the river.",
+  "La copie va au pied de la tour la plus haute, celle qui tourne.": "The copy goes to the foot of the tallest tower, the one that twists.",
+  "Pousse le rond vers le haut, doucement : tes yeux montent, et la barre dorée aussi. Arrête la barre sur le toit vert : une autre copie se pose dessus.": "Push the stick upwards, gently: your eyes go up, and so does the gold bar. Stop the bar on the green roof: another copy lands on it.",
+  "Pousse le rond vers le haut : la barre dorée monte avec tes yeux. Arrête-la sur le toit vert : une autre copie se pose dessus.": "Push the stick upwards: the gold bar goes up with your eyes. Stop it on the green roof: another copy lands on it.",
+  "Quand ta pile ne peut plus monter, arrête la barre sur le sommet de la tour.": "When your pile can go no higher, stop the bar on the top of the tower.",
+  "Recommence : la barre sur le toit vert, encore et encore.": "Once more: the bar on the green roof, again and again.",
+  "Une de plus dépasserait la tour ! Monte la barre jusqu’au sommet de la tour.": "One more would go past the tower! Lift the bar to the top of the tower.",
+  "Pas encore : la barre rouge montre où s’arrête ta pile sur la tour. Il reste de la place : arrête la barre dorée sur le toit vert.": "Not yet: the red bar shows where your pile ends on the tower. There is room left: stop the gold bar on the green roof.",
+  "Cinq vieux hôtels l’un sur l’autre, et un petit bout : voilà la tour Jin Mao. Et la plus haute, celle qui tourne ?": "Five old hotels one on the other, and a little bit: that is the Jin Mao tower. And the tallest, the one that twists?",
+  "Je mesure la plus haute": "I measure the tallest",
+  "Tu as compté avec tes yeux : il faut cinq vieux hôtels, l’un sur l’autre, pour faire une seule tour de verre !": "You counted with your eyes: it takes five old hotels, one on the other, to make a single glass tower!",
+  "Cinq hôtels pour la tour Jin Mao, huit pour la tour de Shanghai, et chaque fois un petit bout en plus. Pour mesurer une chose très grande, on compte combien de fois une petite y entre.": "Five hotels for the Jin Mao tower, eight for the Shanghai tower, and each time a little bit more. To measure a very large thing, one counts how many times a small one fits into it.",
+  "Chez toi, mesure ta chambre avec tes pieds : combien de pieds de long ?": "At home, measure your room with your feet: how many feet long?",
+  "L’hôtel au toit vert, sur le vieux quai, mesure 77 mètres. Combien faut-il en empiler pour arriver en haut de la tour la plus haute, celle qui tourne ? Fais ton pari.": "The hotel with the green roof, on the old quay, is 77 metres high. How many must be stacked to reach the top of the tallest tower, the one that twists? Make your bet.",
+  "Seize": "Sixteen",
+  "Ta pile compte 8 hôtels entiers. 8 fois 77 font 616 mètres ; la tour en mesure 632. Il reste 16 mètres : à peu près un cinquième d’hôtel.": "Your pile holds 8 whole hotels. 8 times 77 make 616 metres; the tower is 632. 16 metres are left: about a fifth of a hotel.",
+  "L’hôtel date de 1929, la tour de 2015 : en 86 ans, on a bâti huit fois plus haut.": "The hotel dates from 1929, the tower from 2015: in 86 years, people built eight times higher.",
 }, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville', 'table-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "bǐsà", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
