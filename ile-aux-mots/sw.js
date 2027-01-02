@@ -10,8 +10,7 @@ self.addEventListener("fetch", ev => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const ownFile = url.origin === location.origin;
-  const font = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (!ownFile && !font) return;
+  if (!ownFile) return;
   // recordings (audio/): the player asks for a byte range, whose partial answer cannot be cached, so the whole file is fetched
   if (ownFile && url.pathname.includes("/audio/")) return ev.respondWith(wholeFile(url.href));
   ev.respondWith((async () => {

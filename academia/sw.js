@@ -7,7 +7,7 @@
       La page et les données passent par le réseau, mais pas plus de trois secondes : sinon la copie gardée.
    VERSION_SW est réécrite par publier.py à chaque publication : le navigateur voit un service worker neuf et
    installe la nouvelle version. En local (VERSION_SW = "dev"), rien n'est préchargé. */
-const VERSION_SW = "0.39-70aeb23df";
+const VERSION_SW = "0.39-a638ca4dd";
 const CACHE = "academia-" + VERSION_SW, EMPREINTES = "precache-empreintes.json";
 const ATTENTE_RESEAU = 3000, PRECHARGE_APRES = 15000;
 
@@ -93,9 +93,7 @@ self.addEventListener("fetch", ev => {
   const req = ev.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url), ici = url.origin === location.origin;
-  const police = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (!ici && !police) return;
-  if (police) return ev.respondWith(cacheDabord(ev, req));
+  if (!ici) return;
   const chemin = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (req.mode === "navigate") return ev.respondWith(reseauPuisCache(ev, new Request(req.url, {cache: "no-cache", credentials: "same-origin"}), ATTENTE_RESEAU, "./"));
   const q = /^assets\/(hd|leger)\//.exec(chemin);

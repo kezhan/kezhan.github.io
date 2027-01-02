@@ -32,6 +32,7 @@ def fabriquer(ident):
         c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
     nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
     collines = []      # « collines »: a building whose roof one walks on (the Oslo opera) becomes a white hill of the ground, rising from its edge ([height, metres to reach it, how far its hall stands back]) ; the building itself shrinks to the hall on top
+    if V.get('sous_terre'): D['batiments'] = [b_ for b_ in D['batiments'] if not b_.get('sous')]      # « sous_terre »: what is under the ground (a station) is not a house in the middle of the street
     for b_ in D['batiments']:
         if b_.get('n') in V.get('collines', {}) and len(b_['p']) > 3:
             h_, d_, r_ = V['collines'][b_['n']]; P_ = Polygon(b_['p']).buffer(0)

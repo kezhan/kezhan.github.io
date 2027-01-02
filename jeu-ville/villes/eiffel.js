@@ -31,6 +31,7 @@ export default {
       fin1: 'Deux fois plus loin, deux fois plus petite. Trois fois plus loin, trois fois plus petite. C’est vrai pour la tour, pour un arbre, et pour moi aussi !',
       fin2: 'Les crans multipliés par les mètres donnent toujours le même nombre. Un immeuble de 33 mètres, vu à 20 mètres, prend donc autant de place dans l’image que la tour, vue à 200 mètres.',
       chezToi: 'Essaie chez toi. Ferme un œil, et tiens une lampe entre deux doigts. Recule en la gardant bien entre tes doigts : ils se rapprochent !' } },
+  triangle: { de: [48.858124, 2.294503], vers: [48.85762, 2.294503] },      // the iron frame (triangle.js), under the tower, where no tree stands ; behind it the South foot
   panneaux: {
     'eif-pieds': { ou: [48.85756, 2.2946], t: 'Quatre pieds, quatre directions', q: 'Comment s’appellent les quatre pieds de la tour ?', c: ['Nord, Sud, Est et Ouest', 'Un, deux, trois et quatre', 'Printemps, été, automne et hiver'], ok: 0, r: 'Nord, Sud, Est et Ouest ! Chaque pied regarde un côté du monde. Ici, tu es au pied Sud. Ouvre ta boussole et vérifie : le pied Nord est juste en face, sous l’arche et de l’autre côté.' },
     'eif-noms': { ou: [48.85788, 2.2952], t: 'Des noms en lettres d’or', q: 'Lève la tête, sous le premier étage de la vraie tour. Combien de noms y sont écrits ?', c: ['72', '12', '1 000'], ok: 0, r: '72 noms de savants et d’ingénieurs, 18 de chaque côté, en lettres d’or de 60 centimètres. Dans notre dessin, ils sont trop petits pour être écrits : va les lire dans le jeu de la tour.' },

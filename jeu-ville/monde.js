@@ -1,11 +1,11 @@
 /* A city on the screen, from villes/ID.bin.gz and villes/ID-sol.webp: ground, buildings with painted façades, bridges, water, trees, lamps, doors, cars that drive in the streets.
  * const m = await monde('luxembourg', { calme, leger }) ; m.scene ; m.sol (sol.js) ; m.temps(t, dt, camera, pos). Metres everywhere. */
 import { fete } from './fete.js?v=2'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
-import { lire, Sol } from './sol.js?v=6';
+import { lire, Sol } from './sol.js?v=7';
 import { voiture, refleter } from './autos.js?v=2'; import { cote as COTE_RUE } from './cote.js?v=1';
 import { parapets } from './ponts.js?v=1'; import { bassins } from './bassins.js?v=1';
 import { loin } from './loin.js?v=3';
-import { cielVivant, heures } from './heure.js?v=2'; import { ORIENT } from './orient.js?v=1';
+import { cielVivant, heures } from './heure.js?v=3'; import { ORIENT } from './orient.js?v=1';
 export { voiture };
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random } = Math;
 const BRUME = new THREE.Color('#c9dff0');
@@ -59,7 +59,7 @@ function feuillage(fin) {
 }
 
 export async function monde(id, o = {}) {
-  const base = new URL('villes/', import.meta.url), [b, image, bord] = await Promise.all([prendre(new URL(id + '.bin.gz?v=7', base)), new THREE.TextureLoader().loadAsync(new URL(id + '-sol.webp?v=4', base).href), new THREE.TextureLoader().loadAsync(new URL(id + '-bord.webp?v=2', base).href)]), v = lire(b), S = Sol(v), scene = new THREE.Scene(), { W, H, pas, nx, nz } = v;
+  const base = new URL('villes/', import.meta.url), [b, image, bord] = await Promise.all([prendre(new URL(id + '.bin.gz?v=7', base)), new THREE.TextureLoader().loadAsync(new URL(id + '-sol.webp?v=5', base).href), new THREE.TextureLoader().loadAsync(new URL(id + '-bord.webp?v=3', base).href)]), v = lire(b), S = Sol(v), scene = new THREE.Scene(), { W, H, pas, nx, nz } = v;
   scene.background = BRUME; scene.fog = new THREE.Fog(BRUME, 60, 4200); const voute = cielVivant(); voute.scale.setScalar(2); voute.material.fog = false; voute.renderOrder = -5; scene.add(voute);
   const ambiance = new THREE.HemisphereLight('#dfeeff', '#b59f7c', 2.1); scene.add(ambiance); const lampe = new THREE.DirectionalLight('#fff0d2', 2.9); lampe.castShadow = true; let PO = o.leger ? 48 : 72, PK = 1; const PO0 = PO; Object.assign(lampe.shadow.camera, { left: -PO, right: PO, top: PO, bottom: -PO, near: 1, far: 320 }); lampe.shadow.mapSize.set(o.leger ? 1024 : 2048, o.leger ? 1024 : 2048); lampe.shadow.bias = -.0006; lampe.shadow.normalBias = .12; scene.add(lampe, lampe.target);
   // the ground, by squares
@@ -146,5 +146,5 @@ diffuseColor *= sampledDiffuseColor;\n{ vec2 vQ = vQ3.xz; vec3 c = diffuseColor.
     temps(t, dt, cam, pos, rendu, bouge = true) { const ecart = f => { const b = f.boundingSphere; return hypot(b.center.x - cam.position.x, b.center.y - cam.position.y, b.center.z - cam.position.z) - b.radius; };
       // three drawings of each tree, by distance ; lamp posts too thin to be seen are not drawn
       if (hypot(presDe.x - cam.position.x, presDe.y - cam.position.y, presDe.z - cam.position.z) > 3) { presDe.copy(cam.position); let n = 0; for (const a of troncs) if (n < 400 && hypot(a[0] - presDe.x, a[1] - presDe.y, a[2] - presDe.z) < 61.5) { fins[0].setMatrixAt(n, a[3]); fins[1].setMatrixAt(n, a[3]); fins[0].setColorAt(n++, a[4]); } fins.forEach(f => { f.count = n; f.instanceMatrix.needsUpdate = true; }); if (fins[0].instanceColor) fins[0].instanceColor.needsUpdate = true; }
-      bois.forEach(F => { const l = ecart(F[0]) > 100; F[0].visible = F[1].visible = !l; F[2].visible = l; }); petites.forEach(f => { f.visible = ecart(f) < 190; }); voute.position.copy(cam.position); voute.u.t.value = t; joie.temps(o.calme ? 0 : t, cam); if (eau) eau.t.value = t; mares.temps(t); { const e = cam.matrixWorld.elements, n = hypot(e[8], e[10]) || 1; regard = [cam.position.x, cam.position.z, -e[8] / n, -e[10] / n]; } if (bouge) rouler(dt, pos); if (force > 0 || hypot(ombre.x - pos.x, ombre.z - pos.z) > PO * .22) { ombre.copy(pos); lampe.target.position.copy(pos); lampe.position.copy(pos).addScaledVector(jour.soleil, 170 * PK); rendu.shadowMap.needsUpdate = true; force--; } } }; return retour;
+      bois.forEach(F => { const l = ecart(F[0]) > 100; F[0].visible = F[1].visible = !l; F[2].visible = l; }); petites.forEach(f => { f.visible = ecart(f) < 190; }); voute.position.copy(cam.position); voute.u.t.value = t; joie.temps(o.calme ? 0 : t, cam); if (eau) eau.t.value = t; mares.temps(t); { const e = cam.matrixWorld.elements, n = hypot(e[8], e[10]) || 1; regard = [cam.position.x, cam.position.z, -e[8] / n, -e[10] / n]; } if (bouge) rouler(dt, pos); if (force > 0 || hypot(ombre.x - pos.x, ombre.z - pos.z) > PO * .22) { ombre.copy(pos); lampe.target.position.copy(pos); lampe.position.copy(pos).addScaledVector(jour.lumiere, 170 * PK); rendu.shadowMap.needsUpdate = true; force--; } } }; return retour;
 }

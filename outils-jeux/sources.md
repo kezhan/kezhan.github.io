@@ -4374,11 +4374,15 @@ Trois pages ont été **lues en entier** ce jour-là (texte complet, par un outi
 | L’opéra : ouvert en 2008, toit de marbre blanc en pente depuis le bord de l’eau, ouvert à tous gratuitement | Snøhetta, 2008 (2007 pour la fin du chantier selon un autre) ; toit public, toujours ouvert, gratuit | visitnorway.com, dezeen.com, snohetta.com |
 | La forteresse d’Akershus : le roi Håkon V la fait bâtir quand Oslo devient capitale, en 1299 | « when Oslo became capital in 1299, King Håkon V ordered the construction of Akershus » | lonelyplanet.com |
 | Le musée Munch : ouvert au bord de l’eau le 22 octobre 2021, treize étages ; Munch, peintre du « Cri » | ouvert le 22 octobre 2021 à Bjørvika ; 13 étages en tout (11 d’expositions) ; « Le Cri » de 1910 y est montré | munch.no, en.wikipedia.org (Munch Museum), royalcourt.no |
-| La mairie : briques, deux tours, ouverte en 1950 ; le prix Nobel de la paix y est remis chaque 10 décembre | ouverte le 15 mai 1950, façades de briques ; cérémonie le 10 décembre ; la tour est a un carillon de 49 cloches | en.wikipedia.org (Oslo City Hall), nobelprize.org |
+| Le prix Nobel de la paix est remis chaque 10 décembre à la mairie ; Nobel a demandé qu'il soit décidé en Norvège, sans écrire pourquoi | le testament confie ce prix à un comité norvégien, aucune raison laissée ; cérémonie à la mairie depuis 1990 | nobelprize.org (2 janvier 2027) |
+| Munch a donné par testament à la ville d'Oslo toutes les œuvres qu'il avait gardées, « des milliers » | environ 1 200 peintures, 7 050 dessins, 18 322 estampes | munchmuseet.no (2 janvier 2027) |
+| La forteresse est sur une pointe de terre au-dessus du port, « vers 1299 » | sur un promontoire au-dessus du fjord, ordre du roi Håkon V vers 1299 | snl.no, historyhit.com (2 janvier 2027) |
+| Les heures de l'horloge : décembre 9 h 15 et 15 h 15, juin 4 h et 22 h 45 | 21 décembre : 9 h 18 et 15 h 12 ; 21 juin : 3 h 53 et 22 h 44 | nyc.no, alpenglowapp.com, sunrisesunset.io (2 janvier 2027) |
 
 - **Déduit, pas lu** : « à 4 heures ou à 5 heures de l’après-midi en décembre il fait nuit » et « le soleil se lève en milieu de matinée » viennent des 6 heures de jour autour de midi ; aucun extrait ne donnait les heures de lever et de coucher. « À 5 heures du soir en juin il fait grand jour » vient des 19 heures de jour.
 - **Savoir commun, sans extrait** : la Terre penchée explique les saisons ; un fjord est un bras de mer. Le drapeau est dessiné de mémoire.
-- **Choisi par nous** : l’opéra est une colline blanche du sol (13 m, on y monte de tous les côtés) avec une halle de verre en haut ; le vrai toit ne monte que de deux côtés et plus haut. La mairie est hors de la carte : le panneau le dit.
+- **Déduit, pas lu** (GR72, 2 janvier 2027) : la forteresse est là « pour voir venir les bateaux » (un extrait disait seulement où elle est). **Savoir commun, sans extrait** : Nobel était suédois ; un bateau va du fjord d'Oslo à la France par la mer.
+- **L'opéra est plat dans le jeu** (mesuré le 2 janvier 2027 : moins de 3 m partout) : la colline blanche de 13 m prévue dans `outils/villes.json` n'est dans aucune version de `oslo.bin.gz`. Les plaques disent donc « En vrai, le toit… » et ne demandent plus d'y monter. Voir GR72.
 - **Non fait** : la neige du plan des villes n’est pas traitée (aucun fait lu) ; le jeu ne montre pas la longueur du jour, elle s’apprend par les plaques et les questions.
 
 ## Curiopolis : Séville (`jeu-ville/villes/seville.js`, ticket GR69, 1er janvier 2027)
@@ -5208,6 +5212,20 @@ No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m i
 
 **Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) what each passer-by would pay, the portraits (20 minutes each, paper at half a curio) and the cake (its recipe, half a curio a thing, 2 curios a slice) are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
 
+## Curiopolis : le cadre de fer sous la tour (GR48, point 4, 2 janvier 2027)
+
+La leçon est celle du jeu « Les ponts » (`jeu-ponts`), vécue avec le corps. Le cadre et son atelier sont **inventés** ; la tour derrière et ses barres croisées sont celles de la carte.
+
+| Ce que dit la ville | D’où cela vient |
+|---|---|
+| Un carré aux coins qui tournent penche, un triangle jamais | géométrie : trois longueurs fixent un triangle. Vu aussi dans les résumés de recherche de « Grid bracing » (Wikipédia) et « Triangles & Trusses » (TeachEngineering) ; **les pages elles-mêmes n’ont pas pu être ouvertes d’ici** |
+| Trois barres au moins pour six côtés, cinq pour huit : toujours trois de moins que de côtés | calculé : n coins ont 2n − 3 distances à fixer, les côtés en donnent n. Vérifié pour les 64 choix de barres du jeu : aucun ne tient avec deux, 18 tiennent avec trois |
+| Il y a des triangles partout dans le fer de la tour | se voit sur la tour dessinée, barres en croix entre les montants |
+
+2027-01-02, branche claude/ticket-gr74-2 : the sun of the open city (`jeu-ville/soleil.js`) and the noon-shadow step of the story « chat ».
+
+No page read (the usual hosts are refused from this machine). Calculated, and checked by `jeu-ville/outils/soleil.js`: noon height = 90 − latitude + declination ; declination = −23.44° × cos(2π (day + 10) / 365) (a common approximation, within about a degree) ; direction from the hour angle. Latitudes are those of each city's `centre` in the game. « At noon the shadow points north » holds in all our cities (all north of the tropic) ; the game's noon is 12 h on its own clock, not the watch's noon of a real city (summer time, longitude), and the card does not claim otherwise.
+
 ## Open city: other ways to spend (GR64)
 Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.
 
@@ -5261,3 +5279,21 @@ The official pages on education.gouv.fr and eduscol refuse automatic reading: fo
 | 0800 1111: Childline, United Kingdom | [NSPCC](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
 
 Still to do before the page gets a door in the game: a reading by a child-protection or school professional.
+
+## Open city: a stand owned by several, one stand or three (K50, the youngest part)
+Nothing here comes from a source. What the big stand gives back, what each of the three stands gains or loses by the weather, and the weather of each week are invented for the game; the cards say so, and that it is not advice.
+
+## Open city: knife and fork at the restaurant (GR76, point 1)
+No fact comes from a source here. The gestures (hold with the fork, saw with the knife, pass the knife handle first, lay it with the blade inwards) are the ones the author asked for in the ticket; the dishes are invented.
+
+## Polices du site (`polices/`)
+
+Toutes sous licence libre SIL Open Font License 1.1, texte complet à côté de chaque police (`polices/LICENCE-*.txt`). Fichiers repris sans retouche des paquets npm `@fontsource` et `@fontsource-variable` (6.0.x), le 2 janvier 2027 : Baloo 2, Fredoka, Nunito, Caveat, Pacifico, Fraunces, Space Grotesk, JetBrains Mono, Inter, Manrope, Montserrat, Open Sans, Barlow. La partie latine de Baloo 2 est le fichier déjà présent, `ile-des-jeux/lib/baloo2-latin.woff2`. Le luxembourgeois (é, ë, ä) est dans la partie latine ; les accents du pinyin (ǎ, ō, ǚ) sont dans `baloo-2-latin-ext.woff2`, sauf ǹ, que Baloo 2 n’a pas.
+
+## Open city: the small stories of the restaurant (`jeu-ville/histoires-table.js`, GR76 point 4), 2 January 2027
+Read as summaries shown by the search engine, by the coordinating session, not as whole pages. The game says nothing more than this.
+
+- « Restaurant » comes from restaurer, to give strength back; it was first a broth said to do one good. Boulanger opening the first one in Paris in 1765 is told as a legend: the historian Rebecca Spang found no direct source that he existed. [Merriam-Webster](https://www.merriam-webster.com/wordplay/the-history-of-restaurant) ; [Alimentarium](https://www.alimentarium.org/en/node/1262) ; [Atlas Obscura](https://www.atlasobscura.com/articles/the-first-restaurants-only-served-soup)
+- The fork: in the 11th century a Byzantine princess used one in Venice and the churchman Peter Damian blamed it as vanity; sources disagree on which princess, the game names nobody. Forks were already in use in the Byzantine world and the Middle East; Italy first, the rest of Europe centuries later, no date given. [Fork, Wikipedia](https://en.wikipedia.org/wiki/Fork) ; [National Geographic](https://www.nationalgeographic.com/history/article/dinner-fork-history)
+- The cook's hat: a hundred pleats for a hundred ways to cook an egg is told as a legend, without evidence; today's hats do not always have a hundred. The hat whose pleats are counted is drawn for the game. [Snopes](https://www.snopes.com/articles/435023/folds-chefs-hat-eggs) ; [Alimentarium](https://www.alimentarium.org/en/story/chefs-hat-through-ages)
+- The aboyeur takes the orders from the dining room and calls them to each cook; many restaurants now use tickets or screens; Escoffier organised the kitchen as a brigade, after his time as an army cook. The three cooks of the game (pot, oven, grill) are invented, and the card says so. [Escoffier school](https://www.escoffier.edu/blog/culinary-pastry-careers/different-types-of-chef-jobs-in-the-brigade-de-cuisine) ; [Culinary Lore](https://culinarylore.com/food-history:kitchen-brigade-system)

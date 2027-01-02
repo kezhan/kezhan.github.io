@@ -22,7 +22,7 @@ RUE_AU_BOUT = {'luxembourg': [((276, 99), (263, 112))], 'tokyo': [((542, 172), (
 # It is left out: its streets are then plain streets on the ground
 SANS = {'oslo': ['Nylandsbrua']}
 
-SEC = {'londres': 1.5, 'tokyo': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
+FRANGE = {'eiffel'}; SEC = {'londres': 1.5, 'tokyo': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
 
 def axe(P):
     R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c, d = R[:4]
@@ -190,6 +190,17 @@ def ponts(ident):
         for ex in (0, .5, 1):      # the corners and the middle of the square: the page rounds where this file counts from the corner
             for ez in (0, .5, 1): noye |= (np.array([sol(x - W + ex, z - H + ez) for x, z in zip(xx, zz)]) < niv + SEC[ident]) & ~shapely.contains_xy(tabliers, xx - W + ex, zz - H + ez)
         g2[zz[noye], xx[noye]] = 0; grille = g2.astype('u1').tobytes(); print('   squares under water shut:', int(noye.sum()))
+    if ident in FRANGE and neufs:      # the same fringe where the quays themselves are low (Paris, the tower): a strip one or two metres wide, along a deck and well under it, is shut ; a true quay is wider, and stays
+        import shapely; from scipy import ndimage as nd
+        g2 = np.frombuffer(bytes(grille), 'u1').reshape(2 * H, 2 * W).copy(); dehors = g2 > 0; dehors &= g2 != 4; zz, xx = np.nonzero(dehors); ferme = []
+        for q in neufs:
+            E = Polygon(q['p']).buffer(0); pres = E.buffer(4); shapely.prepare(E); shapely.prepare(pres); c = shapely.contains_xy(pres, xx - W + .5, zz - H + .5); dehors[zz[c], xx[c]] &= ~shapely.contains_xy(E, xx[c] - W + .5, zz[c] - H + .5)
+            ferme.append((q, c))
+        large = nd.binary_dilation(nd.binary_erosion(dehors, np.ones((4, 4))), np.ones((6, 6))); n = 0
+        for q, c in ferme:
+            for x, z in zip(xx[c], zz[c]):
+                if dehors[z, x] and not large[z, x] and niveau_tablier(q, x - W + .5, z - H + .5) - sol(x - W + .5, z - H + .5) > 1.2: g2[z, x] = 0; n += 1
+        grille = g2.tobytes(); print('   squares of the fringe of the decks shut:', n)
     N = {k: v for k, v in T.items() if k not in ('tuiles', 'ponts', 'gardes')}; tailles = dict(sol=(nx * nz * 2, 'sol'), grille=(4 * W * H, 'grille')); N['sol'] = mets(brut[O + T['sol']:O + T['sol'] + nx * nz * 2]); N['grille'] = mets(grille)
     for k, oct in (('arbres', 8), ('lampes', 6), ('zebres', 20)): n, d = T[k]; N[k] = [n, mets(brut[O + d:O + d + max(1, n) * oct])]
     N.update(ponts=neufs, gardes=gardes, tuiles=TU); j = json.dumps(N, ensure_ascii=False, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)

@@ -1,5 +1,5 @@
 /* The ground of a city, without any drawing: heights, bridges, where one can walk, and the way from one place to another. Tested alone by outils/chemins.mjs.
- * lire(buffer) reads villes/ID.bin (see outils/fabriquer.py) ; Sol(v) answers: haut(x, z, y) the height under someone who stands at y ; case_(x, z): 0 wall, 1 on foot, 2 street, 3 grass, 4 water ; passe(x, z, y, x2, z2, r) can one step there (never onto a rock face: raide(x, z)) ; route(a, b) the way, as points. */
+ * lire(buffer) reads villes/ID.bin (see outils/fabriquer.py) ; Sol(v) answers: haut(x, z, y) the height under someone who stands at y ; case_(x, z): 0 wall, 1 on foot, 2 street, 3 grass, 4 water ; passe(x, z, y, x2, z2, r) can one step there (never onto a rock face: raide(x, z), nor up the abutment under a bridge) ; route(a, b) the way, as points. */
 const { min, max, abs, floor, hypot, sin, PI } = Math;
 export function lire(b) {
   const n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; t.b = b; t.o = o;
@@ -15,7 +15,9 @@ export function seuls(Z) {
 function bande(v, a, b, R, f) { const { W, H } = v, ux = b[0] - a[0], uz = b[1] - a[1], n = ux * ux + uz * uz || 1; for (let z = max(-H, floor(min(a[1], b[1]) - R)); z < min(H, max(a[1], b[1]) + R); z++) for (let x = max(-W, floor(min(a[0], b[0]) - R)); x < min(W, max(a[0], b[0]) + R); x++) { const t = min(1, max(0, ((x + .5 - a[0]) * ux + (z + .5 - a[1]) * uz) / n)); if (hypot(x + .5 - a[0] - ux * t, z + .5 - a[1] - uz * t) < R) f((z + H) * 2 * W + x + W); } }
 // where cars drive is a street, also where a footpath of the map was drawn over it ; zebre: the crossings, on the same squares
 function chaussee(v) {
-  const g = v.g = v.g.slice(); v.rues.forEach(r => { for (let i = 1; i < r.p.length; i++) bande(v, r.p[i - 1], r.p[i], r.l / 2, k => { if (g[k] === 1 || g[k] === 3) g[k] = 2; }); });
+  // the edge of a street that hangs over a rock face (grass in the built file, steeper than stairs, beyond 0.4 of the width: outils/terrasses.py) stays grass: one walked from there down the face. Pavement still becomes roadway there: a leaning pavement is sometimes the only way on foot
+  const { W, H, pas, nx, nz, h } = v, pentu = k => { const a = (k % (2 * W) + .5) / pas, b = (floor(k / (2 * W)) + .5) / pas, i = min(floor(a), nx - 2), j = min(floor(b), nz - 2), q = j * nx + i; return (a - i + b - j <= 1 ? hypot(h[q + 1] - h[q], h[q + nx] - h[q]) : hypot(h[q + nx + 1] - h[q + nx], h[q + nx + 1] - h[q + 1])) > .85 * pas * 50; };
+  const g = v.g = v.g.slice(); v.rues.forEach(r => { for (let i = 1; i < r.p.length; i++) { bande(v, r.p[i - 1], r.p[i], r.l / 2, k => { if (g[k] === 1 || g[k] === 3 && !pentu(k)) g[k] = 2; }); bande(v, r.p[i - 1], r.p[i], r.l * .4, k => { if (g[k] === 3) g[k] = 2; }); } });
   // a crossing that ends in a wall or in the water leads nowhere: it is not painted
   { const { W, H } = v, L = 2 * W, k = (x, z) => { const c = floor(x + W), r = floor(z + H); return c < 0 || r < 0 || c >= L || r >= 2 * H ? 0 : g[r * L + c]; }; v.zebres = v.zebres.filter(([x, z, a, l]) => [-1, 1].every(s => [0, 1.5, -1.5].some(w => { for (let e = Math.max(1, l * 5 - 2.5); e < l * 5 + 8; e += .25) { const c = k(x - Math.sin(a) * s * e + Math.cos(a) * w, z + Math.cos(a) * s * e + Math.sin(a) * w); if (c !== 2) return c === 1 || c === 3; } return false; }))); }
   const q = v.passages = new Uint8Array(g.length); v.zebres.forEach(([x, z, a, l]) => { const n = [-sin(a) * (l * 5 + .6), Math.cos(a) * (l * 5 + .6)]; bande(v, [x - n[0], z - n[1]], [x + n[0], z + n[1]], 1.75, k => { q[k] = 1; }); });
@@ -52,11 +54,12 @@ export function Sol(v) {
   function bord(x, z, y) { const c = floor(x + W), r = floor(z + H); if (c < 0 || r < 0 || c >= L || r >= 2 * H || !pres[r * L + c]) return false; if (y === undefined) y = haut(x, z); const pont = sur(x, z, y); for (let i = 0; i < 8; i++) { const X = x + BORD * sin(i * PI / 4), Z = z + BORD * sin(i * PI / 4 + PI / 2); if (sur(X, Z, y)) continue; if (eau(X, Z) || pont && haut(X, Z, y) < y - 1.2) return true; } return false; }
   const zebre = (x, z) => { const c = floor(x + W), r = floor(z + H); return c >= 0 && r >= 0 && c < L && r < 2 * H && v.passages[r * L + c] === 1; };
   const danger = (x, z) => case_(x, z) === 2 && !zebre(x, z);      // on the roadway, outside a crossing
+  const sousTablier = (x, z) => { const t = terre(x, z) + 2.2; for (const p of v.ponts) if (tablier(p, x, z) > t && (dedans(p, x, z) || dedans(p, x + .7, z) || dedans(p, x - .7, z) || dedans(p, x, z + .7) || dedans(p, x, z - .7))) return true; return false; };      // the squares of a deck reach a little beyond its outline
   function passe(x, z, y, x2, z2, r = .35, pente = 1.5) {
     if (v.gene && v.gene(x2, z2, min(r, .8))) return false;      // a parked car
     if (!(ouvert(x2 + r, z2) && ouvert(x2 - r, z2) && ouvert(x2, z2 + r) && ouvert(x2, z2 - r))) return false;
     if (contre(x, z, x2, z2, min(r, .6) - .05)) return false;
-    if (relief && raide(x2, z2) && case_(x2, z2) !== 2 && abs(haut(x2, z2, y) - terre(x2, z2)) < .2 && !(raide(x, z) && terre(x2, z2) <= terre(x, z))) return false;
+    if (relief && raide(x2, z2) && (case_(x2, z2) !== 2 || sousTablier(x2, z2)) && abs(haut(x2, z2, y) - terre(x2, z2)) < .2 && !(raide(x, z) && terre(x2, z2) <= terre(x, z))) return false;      // under a deck, the roadway square is the deck's: the face below it is the abutment, nobody climbs it
     const d = hypot(x2 - x, z2 - z) || 1e-6, u = (x2 - x) / d, w = (z2 - z) / d, e = max(d, 1.2), y2 = haut(x + u * e, z + w * e, y); if (y === undefined) y = haut(x, z); if (abs(y2 - y) > pente * e + (case_(x2, z2) === 2 ? 1 : .25)) return false;
     return !bord(x2, z2, haut(x2, z2, y)) || d > 1e-5 && bord(x, z, y);
   }

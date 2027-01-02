@@ -90,3 +90,19 @@ export function cuire(G, mis) {
   const cout = CHOSES.reduce((s, c) => s + (mis[c] || 0) * G.chose, 0), vendus = Math.min(parts, G.veut), prix = bon ? G.prix : G.prix / 2, recette = vendus * prix;
   return { parts, bon, ecart, sens: d > 0 ? 'trop' : 'peu', faut: ecart ? faut(G, ecart) : 0, mis: ecart ? mis[ecart] || 0 : 0, vendus, recette, cout, frais: cout, gain: recette - cout, restes: Math.max(0, parts - G.veut), tard: G.veut - vendus, mot: !parts ? 'rien' : !bon ? 'rate' : parts > G.veut ? 'trop' : parts < G.veut ? 'peu' : 'bien' };
 }
+
+/* ---- A stand owned by several, and the same coins in one stand or in three (ticket K50, the part of the youngest). Every number is invented for the game.
+ * The big stand opens with ten coins of one curio: the player puts some, two friends the rest. At the end of the day ten coins come back, each worth more or less than one curio:
+ * each child takes back as many coins as they put in. grandStand(k) → { temps, piece: what one coin comes back as } ; partager(G, p) → what each put, what each gets, and the player's gain. */
+export const POT = 10, MISE = [1, 6];
+const RETOURS = [200, 50, 100, 150, 50, 300, 100, 50];
+export const grandStand = k => { const piece = RETOURS[((k % 8) + 8) % 8]; return { piece, temps: piece > 100 ? 'soleil' : piece < 100 ? 'pluie' : 'nuage' }; };
+export const amis = p => { const r = POT - p; return [Math.ceil(r / 2), Math.floor(r / 2)]; };
+export function partager(G, p) { p = Math.max(MISE[0], Math.min(MISE[1], p)); const mises = [p, ...amis(p)]; return { mises, piece: G.piece, parts: mises.map(m => m * G.piece), recette: p * G.piece, cout: p * 100, gain: p * (G.piece - 100), tout: POT * G.piece }; }
+/* Three stands for six coins, over five days: lemonade likes the sun, umbrellas the rain (one goes up when the other goes down), cakes hardly move. semaine(k) → the five skies ; suivre(W, [a, b, c]) → what the coins are worth each evening. */
+export const TROIS = ['citronnade', 'parapluies', 'gateaux'], PIECES3 = 6;
+export const CHAQUE_JOUR = { citronnade: { soleil: 50, nuage: 0, pluie: -50 }, parapluies: { soleil: -50, nuage: 0, pluie: 50 }, gateaux: { soleil: 0, nuage: 50, pluie: 0 } };
+const SEMAINES = ['SSPNS', 'PPNSP', 'SNPSP', 'PSPNP', 'NSSPS', 'PNSPN'], CIELS = { S: 'soleil', N: 'nuage', P: 'pluie' };
+export const semaine = k => ({ jours: [...SEMAINES[((k % 6) + 6) % 6]].map(c => CIELS[c]) });
+export function suivre(W, mises) { let v = mises.map(m => m * 100); const valeurs = [v.reduce((a, b) => a + b, 0)]; W.jours.forEach(t => { v = v.map((x, i) => Math.max(0, x + mises[i] * CHAQUE_JOUR[TROIS[i]][t])); valeurs.push(v.reduce((a, b) => a + b, 0)); }); const fin = valeurs[valeurs.length - 1], mis = mises.reduce((a, b) => a + b, 0) * 100; return { valeurs, fin, bas: Math.min(...valeurs), haut: Math.max(...valeurs), recette: fin, cout: mis, gain: fin - mis }; }
+export const toutDans = (W, i) => suivre(W, TROIS.map((x, j) => j === i ? PIECES3 : 0));
