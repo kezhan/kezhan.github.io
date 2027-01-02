@@ -13,6 +13,15 @@ VRAIS = {'paris': [((-650, -230), 'pierre', 3, 0, 'Pont du Carrousel'), ('Arts',
          'londres': [('Westminster', 'fer', 7, 1), ('Hungerford', 'fer', 0, 1), ('Jubilee', 'fer', 0, 1)],
          'tokyo': [('吾妻橋', 'fer', 3, 1), ('駒形橋', 'fer', 3, 1), ('言問橋', 'fer', 0, 1), ('隅田川橋梁', 'fer', 0, 1)]}
 
+# a deck whose end the rule puts too high: the rule takes the highest ground beyond the end, and the bridge of the Chemin de la Corniche over Rue Large ends against the rock of the upper town, 10 m above its street.
+# In Tokyo, 東武橋 stops short of both banks of its canal: its ends were taken half way down the bank, and the street dipped 3 m to the deck.
+# (a point on the bridge) -> the points where its street leaves it: the end on that side takes the height of the street there, and the bridge is not made longer
+RUE_AU_BOUT = {'luxembourg': [((276, 99), (263, 112))], 'tokyo': [((542, 172), (542, 154), (542, 188))]}
+
+# a viaduct that flies over streets and rails in reality, and that the game cannot fly: the map gives it as one deck 600 m long lying on the ground, humped like a bridge over a river, 1.4 m above the streets that cross it.
+# It is left out: its streets are then plain streets on the ground
+SANS = {'oslo': ['Nylandsbrua']}
+
 SEC = {'londres': 1.5, 'tokyo': 1.5}      # the cities where a square lower than the water, plus this margin in metres (the slope of the bank), is shut to the feet (Paris and Luxembourg were built and checked before this: they stay as they are)
 
 def axe(P):
@@ -46,7 +55,9 @@ def ponts(ident):
     def polys(q): return [x for x in getattr(q, 'geoms', [q]) if x.geom_type == 'Polygon' and x.area > .03]
     for k in sorted(set(lot)):
         lp = [L0[i] for i in range(len(L0)) if lot[i] == k]; P = unary_union([a.buffer(1.4) for a, _ in lp]).buffer(-1.4); P = max(polys(P), key=lambda q: q.area); P = Polygon(P.exterior).simplify(.12)
-        noms = [p.get('n') for _, p in lp if p.get('n')]; nom = max(noms, key=len) if noms else None; P = prolonger(P, sol); R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c = R[:3]; r3 = R[3]
+        noms = [p.get('n') for _, p in lp if p.get('n')]; nom = max(noms, key=len) if noms else None; 
+        if nom in SANS.get(ident, []): print('   left out:', nom); continue
+        fixe = next((r for r in RUE_AU_BOUT.get(ident, []) if P.distance(Point(r[0])) < 5), None); P = P if fixe else prolonger(P, sol); R = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c = R[:3]; r3 = R[3]
         if math.dist(a, b) < math.dist(b, c): a, b, c, r3 = b, c, R[3], R[0]
         L, l = math.dist(a, b), math.dist(b, c); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); v = (r3[0] - a[0], r3[1] - a[1]); s = lambda x, z: (x - a[0]) * u[0] + (z - a[1]) * u[1]
         genre, n, metal = 'pierre', 0, 0
@@ -55,6 +66,7 @@ def ponts(ident):
         riv = bool(niv is not None and lp[0][1]['c']); bord = list(P.exterior.coords)
         m = lambda q, e: (a[0] + v[0] * e + u[0] * q, a[1] + v[1] * e + u[1] * q)
         y0, y1 = [max(sol(*m(q, e)) for e in (.3, .5, .7) for q in ((-1, -4, -8) if not f else (L + 1, L + 4, L + 8))) for f in (0, 1)]
+        if fixe: y0, y1 = [next((sol(*q) for q in fixe[1:] if f == (s(*q) > L / 2)), y) for f, y in ((0, y0), (1, y1))]
         fond = niv - 1 if riv else min(sol(*m(L * q / 20, .5)) for q in range(21)); fle = .9 if riv else 0
         if fle and L > 90: fle = 1.3
         tab = lambda q: y0 + (y1 - y0) * min(1, max(0, q / L)) + fle * math.sin(math.pi * min(1, max(0, q / L)))
@@ -118,6 +130,23 @@ def ponts(ident):
         li = LineString(ga['p']).difference(unary_union([Polygon(q['p']).buffer(0).buffer(-.9) for k, q in enumerate(neufs) if k != ga['k']]))
         G += [dict(ga, p=[[round(x, 2), round(z, 2)] for x, z in m.coords]) for m in getattr(li, 'geoms', [li]) if m.geom_type == 'LineString' and m.length > 3]
     gardes[:] = G
+    # where a street crosses a deck that lies on the ground (Nylandsbrua in Oslo: a viaduct in reality, drawn at the level of the streets it flies over), no parapet across its lanes
+    def niveau_tablier(q, x, z): e = min(1, max(0, ((x - q['a'][0]) * q['u'][0] + (z - q['a'][1]) * q['u'][1]) / q['l'])); return q['y'][0] + (q['y'][1] - q['y'][0]) * e + q['c'] * math.sin(math.pi * e)
+    G = []; coupes = 0
+    for ga in gardes:
+        li = LineString(ga['p']); q = neufs[ga['k']]; trous = []
+        for r in T.get('rues', []):
+            if len(r['p']) < 2: continue
+            R = LineString(r['p']); I = R.intersection(li)
+            for c in ([] if I.is_empty else getattr(I, 'geoms', [I])):
+                if c.geom_type != 'Point' or abs(niveau_tablier(q, c.x, c.y) - sol(c.x, c.y)) > 1: continue
+                a1, a2 = R.interpolate(max(0, R.project(c) - 1)), R.interpolate(R.project(c) + 1); b1, b2 = li.interpolate(max(0, li.project(c) - 1)), li.interpolate(li.project(c) + 1)
+                d1, d2 = (a2.x - a1.x, a2.y - a1.y), (b2.x - b1.x, b2.y - b1.y); co = abs(d1[0] * d2[0] + d1[1] * d2[1]) / ((math.hypot(*d1) * math.hypot(*d2)) or 1)
+                if co < .8: trous.append(R.buffer(r['l'] / 2 + 1).intersection(c.buffer(r['l'] / 2 + 4)))
+        if trous: li = li.difference(unary_union(trous)); coupes += len(trous)
+        G += [dict(ga, p=[[round(x, 2), round(z, 2)] for x, z in m.coords]) for m in getattr(li, 'geoms', [li]) if m.geom_type == 'LineString' and m.length > 3]
+    gardes[:] = G
+    if coupes: print('   parapets opened where a street crosses at the level of the deck:', coupes)
     # the quays: a stone parapet along the high ones, stopped at the bridges
     if niv is not None:
         tout = unary_union([Polygon(p['p']).buffer(.2) for p in neufs]); cadre = box(-W + 3, -H + 3, W - 3, H - 3)
