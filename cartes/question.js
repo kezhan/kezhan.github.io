@@ -45,8 +45,9 @@ window.Question = (function () {
           return setTimeout(passer, 900);
         }
         const texte = juste ? 'Tu sais maintenant : ' + suite.apprise.titre + '.' + (suite.paquet ? ' Un paquet de cartes pour toi !' : '') : q.explication || '';
-        apres.innerHTML = '<p><b' + (juste ? '>Bravo ! ' : ' class="non">Pas tout à fait. ') + '</b>' + A.echappe(texte) + '</p><button type="button" class="gros suite">Suite</button>';
+        apres.innerHTML = '<p><b' + (juste ? '>Bravo !' : ' class="non">Pas tout à fait.') + '</b> ' + A.echappe(texte) + '</p><button type="button" class="gros suite">Suite</button>';
         A.un('.suite', apres).onclick = passer;
+        apres.scrollIntoView({ block: 'nearest' });   // l'explication et « Suite » se voient toujours, même sous une longue question
         if (petit) A.dire((juste ? 'Bravo ! ' : 'Pas tout à fait. ') + texte);
       }
     });

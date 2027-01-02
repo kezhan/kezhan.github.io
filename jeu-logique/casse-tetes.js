@@ -664,7 +664,7 @@ window.CasseTetes = function (ctx) {
     var racine = el('div', 'chercher'), journal = el('ol', 'journal');
     var zg = bouton('cible plateauCible g', '', 'Plateau de gauche'), zd = bouton('cible plateauCible d', '', 'Plateau de droite'); zg.dataset.cote = 'G'; zd.dataset.cote = 'D';
     b.racine.appendChild(zg); b.racine.appendChild(zd); racine.appendChild(b.racine); racine.appendChild(journal); ctx.zone.appendChild(racine);
-    function pastille(i) { return D.objet('pomme').replace('</svg>', '<circle cx="50" cy="62" r="17" fill="#fff8ec"/><text x="50" y="70" text-anchor="middle" font-size="26" font-weight="800" font-family="Baloo 2, sans-serif" fill="#2d2a4a">' + (i + 1) + '</text></svg>'); }
+    function pastille(i) { return D.objet('pomme').replace('</svg>', '<circle cx="50" cy="62" r="17" fill="#fff8ec"/><text x="50" y="70" text-anchor="middle" font-size="26" font-weight="800" style="font-family:var(--f-titre)" fill="#1d2b4f">' + (i + 1) + '</text></svg>'); }
     for (i = 0; i < n; i++) { lieu.push('T'); suspects.push(i); var pc = bouton('piece pomme', pastille(i), 'Pomme ' + (i + 1)); pc.dataset.i = i; pommes.push(pc); ctx.pieces.appendChild(pc); }
     ctx.pieces.classList.add('cible', 'table'); ctx.pieces.dataset.cote = 'T';
     var peserB = bouton('peser', 'Peser', 'Peser'), compte = el('span', 'nbPesees');

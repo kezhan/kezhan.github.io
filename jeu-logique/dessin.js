@@ -2,7 +2,7 @@
 (function (racine) {
   'use strict';
   var D = {};
-  var ENCRE = '#2d2a4a';
+  var ENCRE = '#1d2b4f';
   function svg(contenu, vb, cls) { return '<svg viewBox="' + (vb || '0 0 100 100') + '"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true" focusable="false">' + contenu + '</svg>'; }
   function oeil(x, y, r) { r = r || 4.6; return '<g class="oeil"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + ENCRE + '"/><circle cx="' + (x + r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + (r * 0.36) + '" fill="#fff"/></g>'; }
   function joues(y, dx) { return '<circle cx="' + (50 - dx) + '" cy="' + y + '" r="5.5" fill="#f58aa0" opacity=".55"/><circle cx="' + (50 + dx) + '" cy="' + y + '" r="5.5" fill="#f58aa0" opacity=".55"/>'; }

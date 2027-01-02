@@ -90,13 +90,13 @@
   // les six marches (T.MARCHES) : ★ sans lecture, puis une par année d'école. Toutes sont ouvertes : on commence où le joueur en est, et il va plus haut ou plus bas quand il veut.
   function etapes() { return T.MARCHES[J.m]; }      // les étapes de la marche, dans l'ordre de la carte
   function rang() { return etapes().indexOf(J.etape); }
-  function dite() { return J.m < 3; }      // jusqu'à la marche 2, tout est dit à voix haute
+  function dite() { return J.m < 3 || J.porte === '4' || !!joueur && +joueur.age < 7; }      // jusqu'à la marche 2, tout est dit à voix haute ; et partout pour qui ne lit pas encore (entré par la porte des petits, ou moins de 7 ans)
   function faite(m, k) { return !!mem.fait[T.ageDe(m)][T.memo(T.ageDe(m), k)]; }
   function finie(m) { return T.MARCHES[m].every(function (k) { return faite(m, k); }); }
   function depart() { var l = T.ETAPES['4']; return !J.m && joueur && JR.avance ? JR.avance(l.map(function (e) { return e.des; }), l.map(function (e) { return e.savoir; })) : 0; }
   function nomMarche(m) { return m ? 'Étape ' + m : 'Première marche'; }
   // en entrant par une porte : la marche choisie tout à l'heure, sinon celle du joueur
-  function versMarche(age) { var v = J.voulue; J.m = v >= 0 && T.ageDe(v) === age && !finie(v) ? v : T.marche0(age, cran(), finie); J.age = T.ageDe(J.m); ouvrirCarte(); }
+  function versMarche(age) { var v = J.voulue; J.porte = age; J.m = v >= 0 && T.ageDe(v) === age && !finie(v) ? v : T.marche0(age, cran(), finie); J.age = T.ageDe(J.m); ouvrirCarte(); }
   function secouer(e) { e.classList.remove('secoue'); void e.offsetWidth; e.classList.add('secoue'); }
 
   var NOMS = { champignon: ['champignon', 'champignons', 'un'], etoile: ['étoile', 'étoiles', 'une'], cristal: ['cristal', 'cristaux', 'un'], baie: ['baie', 'baies', 'une'], plume: ['plume', 'plumes', 'une'],

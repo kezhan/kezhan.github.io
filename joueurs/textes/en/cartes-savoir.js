@@ -14,6 +14,7 @@ Langues.textes('en', 'cartes-savoir', {
   "Oui !": "Yes!",
   "Bravo !": "Well done!",
   "Pas tout à fait.": "Not quite.",
+  "<1>Pas tout à fait.</1> {x}": "<1>Not quite.</1> {x}", "<1>Oui !</1> {x}": "<1>Yes!</1> {x}", "<1>Bravo !</1> {x}": "<1>Well done!</1> {x}",
   "Tu sais maintenant : {x}.": "Now you know: {x}.",
   "Un paquet de cartes pour toi !": "A pack of cards for you!",
   "Suite": "Next",
