@@ -37,7 +37,7 @@ function zones() {
 let prevu = 0; function demander() { if (!prevu) prevu = requestAnimationFrame(image); } D.quand(demander);
 function anime(n, fin) { if (abs(S[n] - fin) < .001) { S[n] = fin; delete anims[n]; } else anims[n] = [S[n], fin, performance.now()]; demander(); }
 function image(t) {
-  prevu = 0; if (vol) { const p = min(1, (t - vol.t0) / vol.ms), e = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; S.u = vol.u0 + (vol.u1 - vol.u0) * e; if (vol.lat !== undefined) { const v0 = 10 ** vol.u0, v1 = 10 ** vol.u1, w = abs(vol.u1 - vol.u0) < .4 ? 1 - e : (10 ** S.u - v1) / (v0 - v1); S.lat = vol.lat + (vol.lat0 - vol.lat) * w; S.lon = vol.lon + (vol.lon0 - vol.lon) * w; } if (p >= 1) { const f = vol.fin; vol = null; if (f) f(); } demander(); }
+  prevu = 0; if (vol) { const p = max(0, min(1, (t - vol.t0) / vol.ms)) /* the clock of the picture may be a little behind */, e = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; S.u = vol.u0 + (vol.u1 - vol.u0) * e; if (vol.lat !== undefined) { const v0 = 10 ** vol.u0, v1 = 10 ** vol.u1, w = abs(vol.u1 - vol.u0) < .4 ? 1 - e : (10 ** S.u - v1) / (v0 - v1); S.lat = vol.lat + (vol.lat0 - vol.lat) * w; S.lon = vol.lon + (vol.lon0 - vol.lon) * w; } if (p >= 1) { const f = vol.fin; vol = null; if (f) f(); } demander(); }
   for (const n of Object.keys(anims)) { const [a, b, t0] = anims[n], p = calme ? 1 : min(1, max(0, (t - t0) / 1100)); S[n] = a + (b - a) * (p * p * (3 - 2 * p)); if (p >= 1) { S[n] = b; delete anims[n]; } demander(); }
   const pos = versT(S.u), i = min(6, max(0, round(pos))); if (i !== etape && !vol) { changer(i); } epingles(); D.peindre(); echelle(); $('pouce').style.left = pouce(pos) + 'px'; if (document.activeElement !== $('glisse')) $('glisse').value = round(pos * 100);
 }

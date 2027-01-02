@@ -17,8 +17,7 @@ export function fil(o) {
   const { S, D, LIEUX, MAISONS, el, puce, rang, montrer, dire, lien, aller, demander, nombre, tr, ecart, Son } = o, $ = i => document.getElementById(i);
   const lieu = id => MAISONS[id] ? LIEUX.find(p => p.id === id) || { id, ...MAISONS[id] } : LIEUX.find(p => p.id === id);
   let de = null, but = null, bout = null, phase = '', essais = 0, aide = false, tenu = null, part = 0, t0 = 0, indice = '', voyage = { l: [], km: 0 }, retour = null, derniere = 0, pays = '', ecrit = null, juste = false;
-  // the figures as the language writes them: 9 500 km, 9,500 km
-  const chiffre = n => tr(nombre(n) + ' km').replace(/\s*km$/, '');
+  // every sentence is finished in French, figures included: the language module translates it whole, on the page and aloud
   // how much the thread bends on a flat map, as a part of its length there
   const plie = () => { const m = sur(de, but, .5), x = lo => ecart(m.lon, lo), p = [x(de.lon), de.lat], q = [x(but.lon), but.lat], l = hypot(q[0] - p[0], q[1] - p[1]) || 1; return abs((q[0] - p[0]) * (p[1] - m.lat) - p[0] * (q[1] - p[1])) / l / l; };
   const garde = () => o.garder(o.SES, 'zoom-fil', { de: de.id, but: but.id, phase, juste, voyage }), loin = () => km(de, but), marge = () => max(loin() * MARGE[S.niveau], 28 * D.mpp() / 1000);
@@ -37,36 +36,36 @@ export function fil(o) {
   }
   function lancer(p) { but = p; phase = 'tirer'; S.tus = [de.nom]; essais = 0; aide = S.niveau < 1; indice = ''; pays = ''; bout = null; S.touche = ''; S.sansNoms = S.niveau > 1; const d = loin(), c = hauteur(d); aller(c, [max(-55, min(60, de.lat - (c > 7 ? 14 : 0))), S.lon + ecart(S.lon, de.lon)]); consigne(true); demander(); garde(); }
   const tete = p => { const d = el('div', 'but'), im = new Image(), t = el('div'); im.alt = ''; im.src = '../' + (p.image || 'jeux/apercus/' + p.jeu + '.jpg'); const s = el('small'); if (p.lieu) s.append(el('span', '', p.lieu), ', '); s.append(el('span', '', p.pays)); t.append(el('b', '', p.nom), s); d.append(im, t); return d; };
-  const mesure = () => { const d = arrondi(km(de, bout)); return chiffre(d) + ' km' + ', ' + tr(rose(cap(de, bout))); };
+  const mesure = () => { const d = arrondi(km(de, bout)); return nombre(d) + ' km, ' + rose(cap(de, bout)); };
   function consigne(parle) {
     const t = ['Ça brille ! Tire le fil jusque-là.', 'Tire le fil rouge jusque-là. Puis dis : c’est\u00a0là !', 'Où est-ce ? Tends le fil : sa longueur donne la distance.', 'Où est-ce ? Tends le fil sur la boule : il suit le chemin le plus court.'][S.niveau], m = el('p', 'mesure'); ecrit = m; m.hidden = !bout;
-    montrer('Un fil sur la Terre', tete(but), indice ? el('p', 'non', indice) : el('p', '', t), m, rang(bout ? puce('lieux', 'C’est là !', verifier, 'or') : null, aide ? null : puce('question', 'Un indice', () => { aide = true; tourner(); consigne(); demander(); }), puce('autre', 'Un autre', () => lancer(choisir()), 'court'))); montrerMesure(); if (parle) dire(tr(but.nom) + ', ' + tr(but.pays) + '. ' + tr(indice || t));
+    montrer('Un fil sur la Terre', tete(but), indice ? el('p', 'non', indice) : el('p', '', t), m, rang(bout ? puce('lieux', 'C’est là !', verifier, 'or') : null, aide ? null : puce('question', 'Un indice', () => { aide = true; tourner(); consigne(); demander(); }), puce('autre', 'Un autre', () => lancer(choisir()), 'court'))); montrerMesure(); if (parle) dire(but.nom + '. ' + (but.pays === but.nom ? '' : but.pays + '. ') + (indice || t));
   }
-  function montrerMesure() { if (!ecrit || !bout) return; ecrit.hidden = false; ecrit.textContent = S.niveau ? mesure() + (pays && S.niveau < 2 ? ' · ' + tr(pays) : '') : tr(pays); ecrit.hidden = !ecrit.textContent; }
+  function montrerMesure() { if (!ecrit || !bout) return; ecrit.hidden = false; ecrit.textContent = S.niveau ? mesure() + (pays && S.niveau < 2 ? ' · ' + pays : '') : pays; ecrit.hidden = !ecrit.textContent; }
   // the clue: the ball turns until the place is in view
   function tourner() { const m = sur(de, but, .5), d = loin(); aller(vue(d), [m.lat, S.lon + ecart(S.lon, m.lon)]); }
   const vue = d => { const a = d / RT; return a > 1.5 ? 7.21 : max(5.9, min(7.21, log10(2 * RT * 1000 * sin(a / 2) * 1.9))); };
   function verifier() {
     if (!bout || phase !== 'tirer') return; const e = km(bout, but); if (e <= marge()) return tendre(true); essais++;
     Son.bruit('non'); if (window.Joueurs && Joueurs.resultat) try { Joueurs.resultat(false); } catch (x) { /* no player */ }
-    if (essais > 1) return tendre(false); const r = e / loin(); indice = tr(r < .4 ? 'Presque ! Va encore un peu {x}.' : 'Pas encore. Va {x}.').replace('{x}', tr(rose(cap(bout, but)))); aide = S.niveau < 2 || aide; if (D.ecran(but.lat, but.lon)[2] < .2) tourner(); consigne(); dire(indice); demander();
+    if (essais > 1) return tendre(false); const r = e / loin(); indice = (r < .4 ? 'Presque ! Va encore un peu {x}.' : 'Pas encore. Va {x}.').replace('{x}', rose(cap(bout, but))); aide = S.niveau < 2 || aide; if (D.ecran(but.lat, but.lon)[2] < .2) tourner(); consigne(); dire(indice); demander();
   }
   // the true thread: it runs from the town to the place, and the view follows
   function tendre(ok) {
     juste = ok; phase = 'vu'; S.sansNoms = false; S.tus = [de.nom, but.nom, but.pays]; S.touche = ''; const d = loin(), m = sur(de, but, .5); part = 0; t0 = performance.now(); Son.bruit(ok ? 'juste' : 'tic'); if (ok && !essais && window.Joueurs && Joueurs.resultat) try { Joueurs.resultat(true); } catch (x) { /* no player */ }
     voyage.l.push(but.id); voyage.km += d; aller(vue(d), [m.lat, S.lon + ecart(S.lon, m.lon)]); carteVu(true); garde(); demander();
   }
-  const avion = d => { const h = d / 900; return S.niveau < 1 ? (h < 2 ? 'En avion, c’est tout près.' : h < 6 ? 'En avion, c’est déjà loin.' : 'En avion, c’est très, très loin.') : h < .95 ? tr('Un avion y va en {n} minutes environ.').replace('{n}', round(h * 12) * 5) : tr(round(h) > 1 ? 'Un avion y va en {n} heures environ.' : 'Un avion y va en {n} heure environ.').replace('{n}', round(h)); };
+  const avion = d => { const h = d / 900; return S.niveau < 1 ? (h < 2 ? 'En avion, c’est tout près.' : h < 6 ? 'En avion, c’est déjà loin.' : 'En avion, c’est très, très loin.') : h < .95 ? 'Un avion y va en {n} minutes environ.'.replace('{n}', round(h * 12) * 5) : (round(h) > 1 ? 'Un avion y va en {n} heures environ.' : 'Un avion y va en {n} heure environ.').replace('{n}', round(h)); };
   function carteVu(parle) {
-    const d = loin(), n = chiffre(arrondi(d)) + ' km', c = rose(cap(de, but)), t1 = tr(juste ? 'C’est bien là !' : 'C’était ici.'), t2 = tr(avion(d)), t3 = tr(S.niveau ? but.phrase : but.court), tour = voyage.km >= TOUR, v = el('div', 'tour'), j = el('i');
-    j.style.width = min(100, voyage.km / TOUR * 100) + '%'; v.append(j); const total = tr(tour ? 'Tes fils mis bout à bout : {n} km. Ils feraient le tour de la Terre !' : 'Tes fils mis bout à bout : {n} km. Le tour de la Terre : 40 000 km.').replace('{n}', chiffre(arrondi(voyage.km))), q = el('div', 'plat');
+    const d = loin(), n = nombre(arrondi(d)) + ' km', c = rose(cap(de, but)), t1 = juste ? 'C’est bien là !' : 'C’était ici.', t2 = avion(d), t3 = S.niveau ? but.phrase : but.court, tour = voyage.km >= TOUR, v = el('div', 'tour'), j = el('i');
+    j.style.width = min(100, voyage.km / TOUR * 100) + '%'; v.append(j); const total = (tour ? 'Tes fils mis bout à bout : {n} km. Ils feraient le tour de la Terre !' : 'Tes fils mis bout à bout : {n} km. Le tour de la Terre : 40 000 km.').replace('{n}', nombre(arrondi(voyage.km))), q = el('div', 'plat');
     const plat = d > 4000 && plie() > .09 && S.niveau > 0 ? puce('plat', 'Sur une carte plate', e => { aplatir(q); e.currentTarget.remove(); }) : null;
-    montrer(but.nom, el('p', juste ? 'oui' : 'mot', t1), el('p', 'mesure', n + ', ' + tr(c)), el('p', '', t2), lien(but.url, but.jeu === 'jeu-ville' ? 'Se promener dans la ville' : 'On y va !', true), q, rang(puce('suite', 'Repartir d’ici', () => { de = but; lancer(choisir()); }, 'or'), plat, km(de, lieu(S.de)) < 1 ? null : puce('ville', 'Repartir de {x}'.replace('{x}', MAISONS[S.de].nom), () => { de = lieu(S.de); lancer(choisir()); }, 'court')), el('p', '', t3), voyage.l.length > 1 ? el('small', '', total) : null, voyage.l.length > 1 ? v : null);
-    if (parle) dire([t1, n + ', ' + tr(c) + '.', t2, t3].join(' ')); else demander();
+    montrer(but.nom, el('p', juste ? 'oui' : 'mot', t1), el('p', 'mesure', n + ', ' + c), el('p', '', t2), lien(but.url, but.jeu === 'jeu-ville' ? 'Se promener dans la ville' : 'On y va !', true), q, rang(puce('suite', 'Repartir d’ici', () => { de = but; lancer(choisir()); }, 'or'), plat, km(de, lieu(S.de)) < 1 ? null : puce('ville', 'Repartir de {x}'.replace('{x}', MAISONS[S.de].nom), () => { de = lieu(S.de); lancer(choisir()); }, 'court')), el('p', '', t3), voyage.l.length > 1 ? el('small', '', total) : null, voyage.l.length > 1 ? v : null);
+    if (parle) dire([t1, n + ', ' + c + '.', t2, t3].join(' ')); else demander();
   }
   // the same thread on a flat map: it looks bent
   function aplatir(q) {
-    const c = el('canvas'), t = tr('Le même fil, sur une carte plate. Il a l’air courbé ! C’est la carte qui trompe : on ne peut pas aplatir une boule sans la déformer.'), L = min(560, q.clientWidth || 320), k = min(2, devicePixelRatio || 1), H = round(L * .46); c.width = L * k; c.height = H * k; c.style.aspectRatio = L + '/' + H; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t); q.append(c, el('p', '', t)); const g = c.getContext('2d'); g.scale(k, k);
+    const c = el('canvas'), t = 'Le même fil, sur une carte plate. Il a l’air courbé ! C’est la carte qui trompe : on ne peut pas aplatir une boule sans la déformer.', L = min(560, q.clientWidth || 320), k = min(2, devicePixelRatio || 1), H = round(L * .46); c.width = L * k; c.height = H * k; c.style.aspectRatio = L + '/' + H; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t); q.append(c, el('p', '', t)); const g = c.getContext('2d'); g.scale(k, k);
     const m0 = sur(de, but, .5).lon, X = lo => L / 2 + ecart(m0, lo) / 360 * L, Y = la => (84 - la) / 144 * H; g.fillStyle = '#8fc4df'; g.fillRect(0, 0, L, H); g.fillStyle = '#f1e6c8';
     D.pays.forEach(p => p.brut.forEach(l => { let x = 0, y = 0, xa = 0, dx = 0; g.beginPath(); for (let i = 0; i < l.length; i += 2) { x += l[i]; y += l[i + 1]; let a = X(x / 1000); if (i && abs(a + dx - xa) > L / 2) dx += a + dx > xa ? -L : L; xa = a + dx; i ? g.lineTo(xa, Y(y / 1000)) : g.moveTo(xa, Y(y / 1000)); } g.closePath(); g.fill(); [-L, L].forEach(s => { if (dx) { g.save(); g.translate(s, 0); g.fill(); g.restore(); } }); }));
     const pts = Array.from({ length: 81 }, (z, i) => sur(de, but, i / 80)).map(p => [X(p.lon), Y(p.lat)]); [['#fff8ec', 6], ['#e2543b', 3.4]].forEach(([s, w]) => { g.strokeStyle = s; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach((p, i) => i && abs(p[0] - pts[i - 1][0]) < L / 2 ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); }); [pts[0], pts[80]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 5.5, 0, 7); g.fillStyle = '#f6c85f'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#1d2340'; g.stroke(); }); dire(t);

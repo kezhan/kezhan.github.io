@@ -213,5 +213,7 @@ Langues.textes('en', 'jeu-zoom', {
   "On y va !": "Let’s go!",
   "Repartir d’ici": "Set off from here",
   "Repartir de {x}": "Set off from {x}",
-  "Le même fil, sur une carte plate. Il a l’air courbé ! C’est la carte qui trompe : on ne peut pas aplatir une boule sans la déformer.": "The same thread, on a flat map. It looks bent! The map is fooling us: you can’t flatten a ball without changing its shape."
+  "Le même fil, sur une carte plate. Il a l’air courbé ! C’est la carte qui trompe : on ne peut pas aplatir une boule sans la déformer.": "The same thread, on a flat map. It looks bent! The map is fooling us: you can’t flatten a ball without changing its shape.",
+  "{n} km, {x}": "{n} km, {x}",
+  "{n} km, {x} · {x2}": "{n} km, {x} · {x2}"
 }, { avec: ['lieux-vrais', 'noms-cartes', 'jeux'], pareil: ["{n} m", "{n} km", "Paris", "Luxembourg", "France", "Mars", "Jupiter", "Uranus", "Neptune", "Voyager 1", "Proxima", "Wolf 359", "Lalande 21185", "Sirius", "Procyon", "Tau Ceti", "Philippines", "3", "10", "30"] });
