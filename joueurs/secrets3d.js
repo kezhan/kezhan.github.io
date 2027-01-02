@@ -5,7 +5,7 @@
  * Un secret peut avoir une première marche pour qui ne lit pas encore : petit: { q, choix: [[dessin de petits-dessins.js, nom], …], bon, aide, histoire, vrai } ; c'est l'étape -1, son bouton est une étoile, montrée à l'école maternelle ou si elle est déjà faite.
  * Entre les trois étapes, deux plus douces si le secret les a : cp (avant la première) et ce2 (entre la première et la deuxième) : { q, objets: [dessin, rangée, rangée…] (un nombre, ou 'oooxx' : x est pâle), dessous: 1 (les rangées l'une sous l'autre, pour comparer ; 2 : empilées, comptées ensemble), choix (nombres, ou mots : bon est alors la place du bon mot), bon, unite, aide, histoire, formule }. Ce sont les étapes 3 et 4 du code ; l'enfant voit 1, 2, 3, 4, 5 dans l'ordre.
  * Gardé : cle { faits: { ombre1: 1, ombre0: 1 (la première marche), ombre4: 1 (cp), ombre5: 1 (ce2) } } (joueurs.js en fait des points) ; cle-journal { muet, et ce que le jeu y ajoute }. Tout est ouvert. */
-import { choisir as quiParle } from './rencontres.js?v=1'; import { DESSINS } from './rencontres-dessins.js?v=1'; import { PETITS, OBJETS } from './petits-dessins.js?v=2';
+import { choisir as quiParle } from './rencontres.js?v=2'; import { DESSINS } from './rencontres-dessins.js?v=1'; import { PETITS, OBJETS } from './petits-dessins.js?v=2';
 const $ = id => document.getElementById(id), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, VITE = /[?&]presse/.test(location.search);
 export function jouer(D) {
   const S = D.S, T = D.mots, J = window.Joueurs, CLE = D.cle;

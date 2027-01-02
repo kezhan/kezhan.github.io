@@ -1,0 +1,21 @@
+/* Mon corps est à moi — ce qui s'ajoute au style des deux côtés (deux/style.css). */
+#marches { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 24px); max-width: 1120px; margin: clamp(14px, 4vmin, 40px) auto; }
+#marches .carte b { font-size: clamp(19px, 3.4vmin, 30px); min-height: 60px; }
+#panneau .ask { color: var(--corail-f); }
+.choix .dessin { width: clamp(44px, 8vmin, 66px); height: clamp(44px, 8vmin, 66px); }
+.c2 { flex-direction: row; } .c2 .opt { flex: 1 1 0; min-width: 0; flex-direction: column; text-align: center; padding: 12px 8px; } .c2 .dessin { width: clamp(64px, 17vmin, 130px); height: clamp(64px, 17vmin, 130px); }
+.ligne { display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-radius: 18px; background: #fff; font-weight: 700; font-size: clamp(15px, 2.4vmin, 20px); line-height: 1.2; } .ligne b { flex: none; min-width: 5.4em; font-size: 1.2em; font-weight: 800; color: var(--menthe-f); }
+#grands { margin-bottom: 14px; }
+#aider { background: var(--soleil); } #aider span { white-space: nowrap; }
+@media (orientation: portrait) {
+  #marches { grid-template-columns: 1fr; max-width: 520px; margin-top: 12px; gap: 12px; } #marches .carte { flex-direction: row; align-items: center; } #marches .carte svg.scene { width: 46%; flex: none; }
+  #marches .carte b { min-height: 0; font-size: clamp(20px, 5.6vw, 32px); }
+}
+@media (orientation: portrait) and (min-height: 760px) { .choix .dessin { width: 58px; height: 58px; } .c2 .dessin { width: min(100%, 26vw); height: auto; aspect-ratio: 1; } .ligne { font-size: clamp(16px, 4.2vw, 23px); } }
+@media (max-width: 600px) { #aider span { display: none; } }
+@media (orientation: portrait) and (min-height: 760px) { #panneau { gap: 12px; padding-top: 8px; } .mots { gap: 8px; } #panneau .dit { font-size: clamp(20px, 5.2vw, 31px); } #panneau .ask { font-size: clamp(22px, 5.8vw, 34px); } .c3 { gap: 9px; } .c3 .opt { min-height: 66px; padding: 5px 14px 5px 10px; } .c3 .opt b { font-size: clamp(17px, 4.5vw, 26px); } .c3 .dessin { width: 50px; height: 50px; } .c2 .opt b { font-size: clamp(19px, 5vw, 28px); } }
+/* les deux pages à lire : sur un petit écran, le texte passe avant l'image */
+@media (max-height: 500px) { .lecture #cadre { display: none; } .lecture #histoire { grid-template-columns: minmax(0, 1fr); } .lecture #panneau { max-width: none; gap: 8px; } .lecture .mots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } .lecture h2, .lecture .dit { grid-column: 1 / -1; } .lecture .dit { font-size: 16px; } .ligne { padding: 5px 12px; font-size: 15px; line-height: 1.15; } }
+@media (orientation: portrait) and (max-height: 700px) { .lecture #cadre { width: 240px; } .ligne { padding: 5px 12px; font-size: 14.5px; line-height: 1.15; } .lecture .mots { gap: 6px; } }
+@media (max-width: 600px) and (min-height: 760px) { body:not(.lecture) #cadre { aspect-ratio: 1 / .98; } }
+#scene { background: #dff3ec; }

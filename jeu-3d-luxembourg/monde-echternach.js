@@ -1,12 +1,12 @@
 /* Echternach en 3D : on y marche (echternach3d.js), avec ce qui bouge ou qui est imaginé (objets-echternach.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=12';
-import { SOLEIL } from './campus3d.js?v=2';
-import { repere } from './objets-kinneksbond.js?v=2';
-import { ville } from './echternach3d.js?v=2';
-import { devantures } from './etals-echternach.js?v=1';
-import { salle, LIEU, COMPTOIR } from './salles-echternach.js?v=1';
-import { fete, FETE } from './fete-echternach.js?v=1';
-import * as O from './objets-echternach.js?v=1';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=13';
+import { SOLEIL } from './campus3d.js?v=3';
+import { repere } from './objets-kinneksbond.js?v=3';
+import { ville } from './echternach3d.js?v=3';
+import { devantures } from './etals-echternach.js?v=2';
+import { salle, LIEU, COMPTOIR } from './salles-echternach.js?v=2';
+import { fete, FETE } from './fete-echternach.js?v=2';
+import * as O from './objets-echternach.js?v=2';
 export { V };
 const { max, min, hypot, sin, cos, abs, atan2, tan, PI } = Math, S = window.Secrets, PIECE = V(-40, 251, -30);      // l'atelier imaginé attend dans le ciel, là où personne ne regarde
 export const LIEUX = { denzelt: [-115, 71], or: [-16, -46], eglise: [-81, -14], saute: [-46, -58], saisons: [-98, -168], pavillon: [128, -232], riviere: [150, -267] };

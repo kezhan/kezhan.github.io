@@ -65,7 +65,7 @@
   // ce qu'il achète à Curiopolis : le même portrait que dans la ville (jeu-ville/envies.js), avec les questions à poser
   function envies(j) {
     $('envies').hidden = true;
-    import('../jeu-ville/envies.js?v=1').then(function (E) {
+    import('../jeu-ville/envies.js?v=2').then(function (E) {
       var m = J.partieDe(j.id, 'ville-journal') || {}, p = E.portrait(m, m.bourse && m.bourse.n || 0, 2); if (choisi !== j.id || p.manque) return;
       $('eTitre').textContent = 'Achats en ville : ' + j.nom; $('eLignes').textContent = ''; $('eMots').textContent = '';
       p.parts.forEach(function (x) { var l = creer('tr'); l.append(creer('td', E.GENRES[x[0]][0]), creer('td', String(Math.round(x[1] / 100)), 'n'), creer('td', x[2] + ' %', 'n')); $('eLignes').appendChild(l); });

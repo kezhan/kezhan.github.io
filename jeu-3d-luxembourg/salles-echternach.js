@@ -1,8 +1,8 @@
 /* Echternach : l'intérieur des neuf boutiques, imaginé. Une seule petite pièce, qui flotte dans le ciel et que l'on change ; un marchand, un comptoir, et sur le comptoir la chose à faire avec les mains.
  * salle(souris) rend { g, ouvrir(b), faire(niveau), scene, touche(rayon), anime(t, dt, calme), parler(ms), geste(nom), fermer() }. scene : ce que marche-echternach.js commande (poser, peser, couper…).
  * Repère : le comptoir au milieu (son dessus à y = COMPTOIR), le marchand derrière, l'œil devant. */
-import * as O from './objets-marche.js?v=1';
-import { VITRINES } from './etals-echternach.js?v=1';
+import * as O from './objets-marche.js?v=2';
+import { VITRINES } from './etals-echternach.js?v=2';
 import { HEROS, heros } from '../joueurs/heros3d.js';
 const { THREE, V, un, groupe, B, C, K, P, mat, ecriteau } = O, S = window.Boutiques, { sin, cos, PI, abs, min, max, hypot } = Math, BOIS = '#8f5e36', OR = '#e9b83a';
 export const LIEU = V(-150, 250, 40), COMPTOIR = .92;
