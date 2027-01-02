@@ -4822,3 +4822,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
 - **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
 - Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.
+
+## Open city: the small real task before a hidden game (`jeu-ville/avant.js`, `avant-lieux.js`; ticket GR47, 2 January 2027)
+« Avant le jeu ». Nothing new was looked up: each task repeats one fact that the game behind it already teaches, with that game's own words and sources.
+- Road signs (a triangle edged with red warns, a round sign edged with red forbids, a blue round one orders, a blue square informs), and the eight signs drawn: `jeu-route` (its lines above: Sécurité routière, Code de la route).
+- Washing hands, in order (wet, soap, rub, rinse, dry): `jeu-sante` (« Je mouille, je frotte avec le savon, je rince, je sèche. »).
+- A tighter string sounds higher; a shorter bar or string sounds higher: `jeu-instruments`, `jeu-notes`, `jeu-son`. The notes of the xylophone are the scale of C of `jeu-ville/voix.js` and `rue.js`.
+- A leaf is made of cells: `jeu-microscope`. From wheat to bread: `jeu-metiers`. Seed, shoot, flower, fruit: `jeu-potager`.
+- One litre is 1 000 millilitres; « 17 h » is 5 on a clock face: definitions.
+- Numbers in the language of the city: German, Luxembourgish and Chinese copied from `ile-aux-mots/js/nombres.js` (same rules for the tens, the robot compares a few), Spanish from 1 to 12 from `jeu-espagnol/donnees.js`. Luxembourgish is written, never said by the device. Rome, Oslo and Tokyo have no number here: the site teaches none in Italian, Norwegian or Japanese yet.
+- Not claimed: what a letter costs by weight, what a hydrant plate says in real life (ours only carries a number), which animal left the track. The family names on the books are common French names, of nobody.
+- The drawings are ours (canvas).
