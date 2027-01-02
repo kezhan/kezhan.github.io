@@ -181,7 +181,7 @@ body[data-age="4"] .rep:nth-child(3n+1) { background: #ffe9a8; } body[data-age="
 .cahier .tam:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--encre); }
 .tam.boum .img { animation: boum .25s; }
 @keyframes boum { 40% { transform: scale(.88, .8) translateY(8%); } }
-.cahier .fini { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 20px 10px; border: 2px solid var(--encre); border-radius: var(--r3); background: var(--matiere); box-shadow: 0 6px 0 var(--encre); color: #fff;
+.cahier .fini { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 20px 10px; border: 2px solid var(--encre); border-radius: var(--r3); background: var(--vert); box-shadow: 0 6px 0 var(--encre); color: #fff;      /* the instruction says « the green button » */
   font: 700 clamp(16px, 3vh, 24px)/1.1 var(--f-titre); }
 .fini svg { width: clamp(44px, 9vh, 76px); aspect-ratio: 1; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .cahier .fini:disabled { background: #cfd7e2; box-shadow: 0 4px 0 var(--encre-douce); border-color: var(--encre-douce); cursor: default; }
