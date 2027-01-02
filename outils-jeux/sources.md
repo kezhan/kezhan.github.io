@@ -5159,3 +5159,13 @@ Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instrument
 No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m is 400 m: both are calculated. The Pont Neuf stands 425 m west of the stall on the game's own map (measured in the game), hence « about 400 » accepted from 355 to 445.
 
 **Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) what each passer-by would pay, the portraits (20 minutes each, paper at half a curio) and the cake (its recipe, half a curio a thing, 2 curios a slice) are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
+
+## Curiopolis : le cadre de fer sous la tour (GR48, point 4, 2 janvier 2027)
+
+La leçon est celle du jeu « Les ponts » (`jeu-ponts`), vécue avec le corps. Le cadre et son atelier sont **inventés** ; la tour derrière et ses barres croisées sont celles de la carte.
+
+| Ce que dit la ville | D’où cela vient |
+|---|---|
+| Un carré aux coins qui tournent penche, un triangle jamais | géométrie : trois longueurs fixent un triangle. Vu aussi dans les résumés de recherche de « Grid bracing » (Wikipédia) et « Triangles & Trusses » (TeachEngineering) ; **les pages elles-mêmes n’ont pas pu être ouvertes d’ici** |
+| Trois barres au moins pour six côtés, cinq pour huit : toujours trois de moins que de côtés | calculé : n coins ont 2n − 3 distances à fixer, les côtés en donnent n. Vérifié pour les 64 choix de barres du jeu : aucun ne tient avec deux, 18 tiennent avec trois |
+| Il y a des triangles partout dans le fer de la tour | se voit sur la tour dessinée, barres en croix entre les montants |
