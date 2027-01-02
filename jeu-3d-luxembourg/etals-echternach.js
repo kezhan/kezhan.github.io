@@ -1,6 +1,6 @@
 /* Echternach : les devantures des neuf boutiques, posées devant de vraies façades de la place. Tout est imaginé : la vitrine, le store, l'enseigne. Une devanture = trois dessins.
  * devantures(sol) rend { g, liste: [{ b, f, g, enseigne, porte, seuil }], tenir(q), touche(rayon), anime(t, p) }. Repère d'une devanture : x vers la droite de qui la regarde, z vers la place, y = 0 au sol. */
-import * as O from './objets-marche.js?v=1';
+import * as O from './objets-marche.js?v=2';
 const { THREE, V, un, groupe, B, C, K, P, mat } = O, S = window.Boutiques, { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, HAUT = 3.3, BOIS = '#7a4a28';
 const verre = new THREE.MeshBasicMaterial({ color: '#dff1fb', transparent: true, opacity: .13, depthWrite: false });
 const poser = (o, x, y, z, k = 1, ry = 0, ou) => { o.position.set(x, y, z); o.scale.multiplyScalar(k); o.rotation.y += ry; ou.add(o); return o; };

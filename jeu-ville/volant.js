@@ -1,7 +1,7 @@
 /* The driver's seat: what one sees with one's own eyes in a car. cockpit(auto) adds, once, a dashboard, a wheel that turns and a dial to the car.
  *   const c = cockpit(auto) ; c.montre(true) ; c.temps(dt, turn in radians per second, speed in m/s) ; c.oeil: where the eyes are, in the frame of the car (x to the left, z forward). */
 import { THREE, V } from '../joueurs/promenade3d.js';
-import { M } from './autos.js?v=1'; import { cote as COTE_RUE } from './cote.js?v=1';
+import { M } from './autos.js?v=2'; import { cote as COTE_RUE } from './cote.js?v=1';
 const { PI, cos, sin, min, max, abs } = Math;
 function cadran() {      // the dial: 0 to 60 km/h, in true numbers
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#1d2340'; g.stroke(); g.fillStyle = '#1d2340'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 40px "Baloo 2", sans-serif';

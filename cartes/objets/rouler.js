@@ -3,7 +3,7 @@
 import { THREE, M, piece, pave, toile, plat } from './scene.js?v=13';
 import { etiquette, zone, verre, socle, hasard } from './loin.js?v=13';
 import { bonhomme } from './naviguer.js?v=13';
-import { bouton, appuie } from './musique.js?v=13';
+import { bouton, appuie } from './musique.js?v=15';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), V = (...a) => new THREE.Vector3(...a), cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 26) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), s1 = (n, m) => n + ' ' + m + (n > 1 ? 's' : ''), un = l => l[h(0, l.length - 1)], muet = m => { m.raycast = () => {}; m.castShadow = m.receiveShadow = false; return m; };
 const tige = (a, b, r, m) => { const v = V().subVectors(b, a), p = piece(cyl(r, v.length(), 10), m); p.position.addVectors(a, b).multiplyScalar(.5); p.quaternion.setFromUnitVectors(V(0, 1, 0), v.normalize()); return p; };
 const mot = (t, l, H, c = '#2b2350', f = '#fff6e0', rond = .25) => { const e = toile(Math.round(l * 220), Math.round(H * 220), (x, L, K) => { if (f) { x.fillStyle = f; x.beginPath(); x.roundRect(2, 2, L - 4, K - 4, K * rond); x.fill(); } let k = K * .76; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = c; do { x.font = '800 ' + k + 'px "Baloo 2", system-ui'; k -= 2; } while (x.measureText(t).width > L * .88 && k > 10); x.fillText(t, L / 2, K * .56); }); e.peindre(); return e.mat; };

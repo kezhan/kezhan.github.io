@@ -1,7 +1,7 @@
 /* Echternach, le marché : neuf boutiques imaginées, une liste de courses, une fête. Dans chaque boutique : on devine, on fait avec les mains, on comprend, et la course est dans le panier.
  * Les textes et les lois : boutiques-echternach.js ; les salles : salles-echternach.js ; les devantures : etals-echternach.js.
  * marche(E, M) rend { occupe(), lister(), ici }. Gardé : luxembourg-v1-boutiques { faits: { pain1: 1 }, fete: 1 } (joueurs.js en fait des points). Rien n'est fermé : tout se fait dans l'ordre qu'on veut, et la fête avec une seule course. */
-import { LIEU, COMPTOIR } from './salles-echternach.js?v=1';
+import { LIEU, COMPTOIR } from './salles-echternach.js?v=2';
 const S = window.Boutiques, CLE = 'luxembourg-v1-boutiques', $ = id => document.getElementById(id), N = '#1d2340';
 const T = (d, w = 3.5) => `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`, F = (d, c) => `<path d="${d}" fill="${c}" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`;
 const ICONES = {

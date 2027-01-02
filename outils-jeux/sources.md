@@ -5169,3 +5169,54 @@ No page read (the usual hosts are refused from this machine). Calculated, and ch
 
 ## Open city: other ways to spend (GR64)
 Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.
+
+## Twelve shops of the city (`jeu-ville/interieurs4.js`), 1 January 2027
+
+- Furniture, goods and people are imagined. General knowledge, not looked up: flowers kept in buckets, pralines under glass, cheeses ripening on planks, the chart with shrinking letters at the optician's.
+- The gallery hangs eight real paintings, labelled as copies: the files of `jeu-musee/vraies` (public domain, authors and pages in `jeu-musee/vraies.js`).
+- The pedestrian crossings come from the map, which has one for each footpath: those closer than 10 m on the same street are now drawn once (Paris 434 out of 468, Luxembourg 114 out of 117).
+
+## Pedestrian lights in the city (`jeu-ville/bonhomme.js`), 2 January 2027
+
+- One starts crossing only on the green man; whoever is already on the crossing finishes: articles R412-38 and R415-11 of the French code, read through secondary pages (digischool.fr, legipermis.com), not on Légifrance itself. Luxembourg: brochure "Passt Duebel op" of the Ministry of Transport (2005, transports.public.lu).
+- Karl Peglau, East Berlin, 1961, a man with a hat meant to be friendly: germanhistorydocs.org, ddr-museum.de. First in the streets in 1969. Our drawing is our own, not his.
+- Which crossroads have lights comes from the map. Where each pedestrian post stands, and how long each colour lasts, are ours. Crossings that ended in a wall of our city are no longer painted.
+
+## Safe in the street (`jeu-ville/gestes-rue.js`, `joueurs/rencontres.js`), 2 January 2027
+Read as extracts shown by the search engine, not as full pages.
+
+- At night a driver sees somebody in dark clothes at about 30 metres; reflective bands are seen from much further, the usual figure being 150 metres: Prévention routière and Sécurité routière ([Être vu la nuit](https://www.preventionroutiere.asso.fr/wp-content/uploads/2016/01/Être-vu-la-nuit.pdf)), [police.be](https://www.police.be/5337/node/19631). A newer test found less (44 against 28 metres in dipped headlights), so the game gives no figure for the vest. 30 metres at 50 km/h: 2.2 seconds.
+- Get off the scooter to cross, and hold it: [TCS](https://www.tcs.ch/mam/Verkehrssicherheit/PDF/Booklets/minitrottinette.pdf), [Pornic](https://www.pornicagglo.fr/wp-content/uploads/2022/08/flyer-secu-routiere-enfants2022.pdf). Advice, not a law we found.
+- Blind spots in front of, beside and behind buses and lorries, catch the driver's eye: [police.be](https://www.police.be/5998/fr/node/23113).
+- A grown-up watches without a break, a child can drown within seconds: [Santé publique France](https://www.santepubliquefrance.fr/presse/2025/noyades-la-prevention-et-la-vigilance-restent-essentielles).
+- Lost: know one's name and a phone number of the family: [HealthLinkBC](https://www.healthlinkbc.ca/sites/default/files/documents/tfs-safety-in-the-community-fr.pdf). Stay there, ask somebody who works in a shop, let the bus leave before crossing: common advice, no official page found.
+
+## On the spot (`jeu-ville/surplace.js`), 2 January 2027
+General knowledge and arithmetic, no page read for it.
+
+- Xylophone: the note of a plain bar goes as one over its length squared, so an octave needs 1/√2 ≈ 0.71 of the length (real bars are also thinned underneath, hence "about"). The tune is the first line of "Au clair de la lune", anonymous, 18th century.
+- Vote: eleven ballots, ten drawn at random and said to be made up; never a tie. Absolute majority: more than half, so six.
+- Scales: 1, 2, 4, 8 give each weight from 1 to 15 in exactly one way (binary writing).
+- Pulse: 15 seconds × 4. The child counts for real; the game gives no "normal" figure and judges nothing.
+- Address: person, number and street, postcode and town, country; Madame Lune and her street are made up.
+
+## The Fontaine du Palmier and the pools (`jeu-ville/bassins.js`), 2 January 2027
+
+- Built 1806 to 1808, drinking water for the neighbourhood, victories of Bonaparte, sphinxes of 1858, raised from about 18 to 22 metres: extracts of [Wikipedia](https://en.wikipedia.org/wiki/Fontaine_du_Palmier) and [napoleon.org](https://www.napoleon.org/histoire-des-2-empires/tableaux/la-fontaine-et-la-place-du-chatelet-en-1810). The four figures, the palm leaves and the gilded Victory: general knowledge, drawn by eye, not measured.
+- Where the pools are comes from the map; their rims are ours.
+
+## My body is mine (`jeu-emotions/corps.html`), 2 January 2027
+The official pages on education.gouv.fr and eduscol refuse automatic reading: for France, only the extracts shown by the search engine were read, not the full text. In the English guidance, the whole "Being safe" section was read.
+
+| Said on the page | Source | Read |
+|---|---|---|
+| Nursery to primary: know your body, what intimacy is, agree or refuse and accept a refusal, tell what one may keep from what must be shared with a trusted adult | [Programme, February 2025](https://www.education.gouv.fr/media/199596/download) ; [Éduscol, before age 4, session 2 on consent](https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementevaravant4anspdf-112857.pdf) | extract |
+| A secret must never hurt; silence or hesitation is a refusal; one may refuse at any time without giving a reason | [Éduscol, CE2 booklet, 2026](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementevarce2-128761.pdf) | extract |
+| Each person's body belongs to them; it is not always right to keep secrets if they relate to being safe; keep trying until you are heard; a picture sent cannot be taken back; ask before hugging is our example of a boundary | [Department for Education, statutory guidance, "Being safe"](https://assets.publishing.service.gov.uk/media/6970e7e67e827090d02d42e0/Relationships_education_relationships_and_sex_education__RSE__and_health_education__for_intro_1_September_2026_.pdf) | read |
+| Private parts are those covered by swimwear; say no; tell an adult you trust | [NSPCC, PANTS](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
+| 119: free, day and night, not shown on the bill, also for adults in doubt | [Service-public](https://www.service-public.gouv.fr/particuliers/vosdroits/F781?lang=fr) ; [info.gouv.fr](https://www.info.gouv.fr/actualite/allo-119-enfant-en-danger-il-faut-en-parler) | extract |
+| 3018: bullying and online violence, free, 9 am to 11 pm | [e-Enfance, opening hours](https://e-enfance.org/wp-content/uploads/2026/08/Fiche-horaires-3018-4.pdf) | extract |
+| 116 111: Luxembourg children's helpline, free, anonymous | [Commune de Kehlen](https://www.kehlen.lu/fr/vie-communale/jeunesse/kjt-kanner-jugendtelefon) | extract |
+| 0800 1111: Childline, United Kingdom | [NSPCC](https://www.nspcc.org.uk/keeping-children-safe/support-for-parents/pants-underwear-rule/) | extract |
+
+Still to do before the page gets a door in the game: a reading by a child-protection or school professional.
