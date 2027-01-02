@@ -1,7 +1,9 @@
 /* The hour in the city: the colour of the sky, of the sun and of the air from midnight to midnight, and what lights up at night. A whole day lasts 20 minutes.
- *   const H = heures(scene, voute, lampe, ambiance) ; H.met(10.5) ; H.nuit: 0 in daylight, 1 at night ; H.soleil: where the light comes from */
+ *   const H = heures(scene, voute, lampe, ambiance) ; H.lieu(latitude, day of the year) ; H.met(10.5) ; H.nuit: 0 in daylight, 1 at night ; H.soleil: where the sun is in the sky (soleil.js: due south at noon, at the height of that city on that day) ;
+ *   H.lumiere: where the light and the shadows come from (the same side, never lower than 15 degrees). */
 import { THREE, V } from '../joueurs/promenade3d.js';
-const { sin, cos, PI, max, min, floor } = Math;
+import { soleil, lumiere } from './soleil.js?v=1';
+const { sin, cos, PI, max, min, floor } = Math, BAS_FORT = 1.6;
 //     hour, top of the sky, horizon and mist, sun, its strength, light from the sky, from the ground, their strength, night
 const T = [[0, '#0c1738', '#2b3a63', '#9db7ff', .75, '#7f9ae0', '#4a4a6a', 1.55, 1], [5, '#14224d', '#46507c', '#9db7ff', .7, '#8aa0e0', '#54506a', 1.5, 1], [6.4, '#4d6cae', '#f2b48c', '#ffb27a', 1.5, '#d8cfe8', '#a08a84', 1.7, .55], [8, '#3f92e4', '#dfe8f0', '#ffe3b8', 2.6, '#dfeeff', '#b59f7c', 2, 0], [12, '#2f86ea', '#bfe0f8', '#fff0d2', 2.9, '#dfeeff', '#b59f7c', 2.1, 0], [16.5, '#3b8ae2', '#cfe3f2', '#ffe6bc', 2.8, '#e2ebfa', '#b59f7c', 2.05, 0], [19, '#5b74b8', '#f6b27c', '#ff9d58', 2.4, '#e6cfd8', '#a88468', 1.75, .3], [20.3, '#2f3c78', '#b0708a', '#e58ca0', 1.1, '#a9a4dc', '#6a5a72', 1.6, .8], [21.5, '#0f1c44', '#34406c', '#9db7ff', .75, '#7f9ae0', '#4a4a6a', 1.55, 1], [24, '#0c1738', '#2b3a63', '#9db7ff', .75, '#7f9ae0', '#4a4a6a', 1.55, 1]].map(l => l.map(x => typeof x === 'string' ? new THREE.Color(x) : x));
 export function cielVivant() {
@@ -15,8 +17,8 @@ void main(){ vec3 d = normalize(v); float y = max(d.y, 0.), e = max(dot(d, s), 0
   m.u = u; return m;
 }
 export function heures(scene, voute, lampe, ambiance) {
-  const o = { h: 0, nuit: 0, soleil: V(.52, .72, .46).normalize(), met(h) {
+  const o = { h: 0, nuit: 0, lat: 48.86, jourAn: 172, soleil: V(.52, .72, .46).normalize(), lumiere: V(.52, .72, .46).normalize(), lieu(lat, j) { if (isFinite(lat)) o.lat = lat; if (isFinite(j)) o.jourAn = j; return o.met(o.h); }, met(h) {
     h = (h % 24 + 24) % 24; o.h = h; let i = 0; while (i < T.length - 2 && T[i + 1][0] <= h) i++; const a = T[i], b = T[i + 1], k = (h - a[0]) / (b[0] - a[0]), c = (j, q) => q.copy(a[j]).lerp(b[j], k), n = j => a[j] + (b[j] - a[j]) * k, u = voute.u; c(1, u.h.value); c(2, u.b.value); c(3, u.l.value); lampe.color.copy(u.l.value); lampe.intensity = n(4); c(5, ambiance.color); c(6, ambiance.groundColor); ambiance.intensity = n(7); o.nuit = u.n.value = n(8); scene.fog.color.copy(u.b.value); scene.background.copy(u.b.value);
-    const jour = h > 5.7 && h < 20.6, x = jour ? (h - 5.7) / 14.9 : ((h + 24 - 20.6) % 24) / 9.1, el = max(.24, sin(PI * x) * .95), az = -1.3 + x * 2.9; o.soleil.set(cos(az) * .75, el, sin(az) * .6 + .3).normalize(); u.s.value.copy(o.soleil); return o; } }; return o;
+    o.soleil.set(...soleil(h, o.lat, o.jourAn)); o.lumiere.set(...lumiere(h, o.lat, o.jourAn)); u.s.value.copy(o.soleil); lampe.intensity *= min(BAS_FORT, max(1, .62 / o.lumiere.y)) * (1 - o.nuit) + o.nuit;      /* a low sun lights the ground less: the lamp is made a little stronger, so that a winter noon stays bright */ return o; } }; return o;
 }
 export const DUREE = 20 * 60, moment = h => h < 5.7 || h >= 20.8 ? 'nuit' : h < 11.5 ? 'matin' : h < 18 ? 'jour' : 'soir', SAUT = { matin: 14, jour: 19.1, soir: 22.5, nuit: 8.5 };

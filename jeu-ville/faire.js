@@ -9,7 +9,7 @@
  * Before the step one has looked where the cars come from AND the other way (« regards »): the rule one takes home is « look where they come from, and both ways », not « right first ».
  * At 11 nothing presses: the one who waits holds a watch, one bets which way is quicker (straight across, or by the island), tries one, then the other on the way back if one likes, and the real times are compared.
  * The cars are the city's own (monde.js): the mission only sends them along the street. Nobody is ever hit: the foot stops before the lane, and the engine holds the child. */
-import { sorteCadre } from './cadre.js?v=1'; import { sortes2 } from './faire2.js?v=3';      // the kinds of the other cities (Rome…)
+import { sorteCadre } from './cadre.js?v=1'; import { sortes2 } from './faire2.js?v=4';      // the kinds of the other cities (Rome…)
 const { sin, cos, abs, min, max, hypot, atan2, PI, random } = Math;
 // the words every crossing shares ; a city's own words (who asks, what is carried) are in its file and come over these
 const MOTS = {

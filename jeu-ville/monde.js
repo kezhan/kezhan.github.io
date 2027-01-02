@@ -5,7 +5,7 @@ import { lire, Sol } from './sol.js?v=4';
 import { voiture, refleter } from './autos.js?v=1'; import { cote as COTE_RUE } from './cote.js?v=1';
 import { parapets } from './ponts.js?v=1';
 import { loin } from './loin.js?v=3';
-import { cielVivant, heures } from './heure.js?v=2'; import { ORIENT } from './orient.js?v=1';
+import { cielVivant, heures } from './heure.js?v=3'; import { ORIENT } from './orient.js?v=1';
 export { voiture };
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random } = Math;
 const BRUME = new THREE.Color('#c9dff0');
@@ -146,5 +146,5 @@ diffuseColor *= sampledDiffuseColor;\n{ vec2 vQ = vQ3.xz; vec3 c = diffuseColor.
     temps(t, dt, cam, pos, rendu, bouge = true) { const ecart = f => { const b = f.boundingSphere; return hypot(b.center.x - cam.position.x, b.center.y - cam.position.y, b.center.z - cam.position.z) - b.radius; };
       // three drawings of each tree, by distance ; lamp posts too thin to be seen are not drawn
       if (hypot(presDe.x - cam.position.x, presDe.y - cam.position.y, presDe.z - cam.position.z) > 3) { presDe.copy(cam.position); let n = 0; for (const a of troncs) if (n < 400 && hypot(a[0] - presDe.x, a[1] - presDe.y, a[2] - presDe.z) < 61.5) { fins[0].setMatrixAt(n, a[3]); fins[1].setMatrixAt(n, a[3]); fins[0].setColorAt(n++, a[4]); } fins.forEach(f => { f.count = n; f.instanceMatrix.needsUpdate = true; }); if (fins[0].instanceColor) fins[0].instanceColor.needsUpdate = true; }
-      bois.forEach(F => { const l = ecart(F[0]) > 100; F[0].visible = F[1].visible = !l; F[2].visible = l; }); petites.forEach(f => { f.visible = ecart(f) < 190; }); voute.position.copy(cam.position); voute.u.t.value = t; joie.temps(o.calme ? 0 : t, cam); if (eau) eau.t.value = t; { const e = cam.matrixWorld.elements, n = hypot(e[8], e[10]) || 1; regard = [cam.position.x, cam.position.z, -e[8] / n, -e[10] / n]; } if (bouge) rouler(dt, pos); if (force > 0 || hypot(ombre.x - pos.x, ombre.z - pos.z) > PO * .22) { ombre.copy(pos); lampe.target.position.copy(pos); lampe.position.copy(pos).addScaledVector(jour.soleil, 170 * PK); rendu.shadowMap.needsUpdate = true; force--; } } }; return retour;
+      bois.forEach(F => { const l = ecart(F[0]) > 100; F[0].visible = F[1].visible = !l; F[2].visible = l; }); petites.forEach(f => { f.visible = ecart(f) < 190; }); voute.position.copy(cam.position); voute.u.t.value = t; joie.temps(o.calme ? 0 : t, cam); if (eau) eau.t.value = t; { const e = cam.matrixWorld.elements, n = hypot(e[8], e[10]) || 1; regard = [cam.position.x, cam.position.z, -e[8] / n, -e[10] / n]; } if (bouge) rouler(dt, pos); if (force > 0 || hypot(ombre.x - pos.x, ombre.z - pos.z) > PO * .22) { ombre.copy(pos); lampe.target.position.copy(pos); lampe.position.copy(pos).addScaledVector(jour.lumiere, 170 * PK); rendu.shadowMap.needsUpdate = true; force--; } } }; return retour;
 }
