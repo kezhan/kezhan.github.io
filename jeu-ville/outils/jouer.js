@@ -50,7 +50,7 @@ async function trafic(o, ville, gauche = false) {      // aucune voiture ne roul
 }
 async function metier(o, age, w, h) {      // chaque arrêt de chaque métier, sans la route : le geste, la question, le mot de la fin ; tout dans la page, sans attendre le dessin de la ville
   const { p, cap, ok } = await o(w, h, true, 'paris', age);
-  for (const id of ['boulangerie', 'police', 'pompiers', 'hopital', 'poste', 'cuisine', 'ecole', 'garage', 'jardin', 'bus', 'chantier', 'ferme']) {
+  for (const id of await p.evaluate(async () => Object.keys((await import('./journees.js?v=5')).JOURNEES))) {
     const r = await p.evaluate(async id => { const mal = [], c = document.getElementById('carte'), l = VILLE.tour.arrets(id), n = l.length; for (let k = 0; k < n; k++) { let fini = 0; l[k].f(() => { fini = 1; VILLE.fermer(); }); for (let i = 0; i < 400 && !fini; i++) { if (c.scrollWidth > c.clientWidth + 1) mal.push(k + ' dépasse'); const b = [...document.querySelectorAll('#choix button, #suite button')].filter(b => !b.disabled && b.offsetWidth); if (b.length) b[Math.floor(Math.random() * b.length)].click(); else await new Promise(f => setTimeout(f, 200)); } if (!fini) mal.push(k + ' ne finit pas'); } l[0].f(() => {}); document.querySelector('#suite button').click(); return { n, mal: [...new Set(mal)] }; }, id);
     ok(r.n > 2 && !r.mal.length, id + ' : ' + JSON.stringify(r)); if (/hopital|cuisine|ecole|garage|jardin/.test(id)) await cap(id + age);
   }
