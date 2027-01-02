@@ -78,7 +78,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR43](tickets/GR43.md) Open city: more great cities of the world
 - [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
-- [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
