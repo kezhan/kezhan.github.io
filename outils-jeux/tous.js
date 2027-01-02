@@ -155,7 +155,7 @@ async function controler(nav, base, jeu) {
     var ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, reducedMotion: calme ? 'reduce' : 'no-preference' });
     await ctx.route(function (u) { return u.origin !== base; }, function (r) {
       var u = r.request().url();
-      if (/fonts\.googleapis\.com/.test(u)) return r.fulfill({ contentType: 'text/css', body: '@font-face{font-family:"Baloo 2";font-weight:400 800;src:url(' + base + '/jeu-3d-ocean/moteur/baloo2-latin.woff2) format("woff2")}' });
+      if (/^(font|stylesheet)$/.test(r.request().resourceType()) && !/^(data|blob):/.test(u)) { note(ou, graves, 'une police ou un style vient d’un autre site : ' + new URL(u).host); return r.abort(); }
       if (!/^(data|blob):/.test(u)) { note(ou, doutes, 'appelle un autre site : ' + new URL(u).host); return r.abort(); }
       r.continue();
     });

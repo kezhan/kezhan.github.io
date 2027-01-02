@@ -5259,3 +5259,7 @@ Nothing here comes from a source. What the big stand gives back, what each of th
 
 ## Open city: knife and fork at the restaurant (GR76, point 1)
 No fact comes from a source here. The gestures (hold with the fork, saw with the knife, pass the knife handle first, lay it with the blade inwards) are the ones the author asked for in the ticket; the dishes are invented.
+
+## Polices du site (`polices/`)
+
+Toutes sous licence libre SIL Open Font License 1.1, texte complet à côté de chaque police (`polices/LICENCE-*.txt`). Fichiers repris sans retouche des paquets npm `@fontsource` et `@fontsource-variable` (6.0.x), le 2 janvier 2027 : Baloo 2, Fredoka, Nunito, Caveat, Pacifico, Fraunces, Space Grotesk, JetBrains Mono, Inter, Manrope, Montserrat, Open Sans, Barlow. La partie latine de Baloo 2 est le fichier déjà présent, `ile-des-jeux/lib/baloo2-latin.woff2`. Le luxembourgeois (é, ë, ä) est dans la partie latine ; les accents du pinyin (ǎ, ō, ǚ) sont dans `baloo-2-latin-ext.woff2`, sauf ǹ, que Baloo 2 n’a pas.

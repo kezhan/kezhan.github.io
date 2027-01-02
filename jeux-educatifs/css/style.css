@@ -1,5 +1,5 @@
 /* L'Île aux mots — feuille de style commune */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+@import url("../../polices/polices.css");
 
 :root {
   --sea-1: #7fd3f0;
