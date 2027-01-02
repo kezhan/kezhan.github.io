@@ -4933,3 +4933,20 @@ The texts, the errands and the notes were written here; none is taken from a tex
   - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
 - **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
 - **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
+
+## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
+
+| What the game says | Where it comes from |
+|---|---|
+| Apples: August to April | « Pomme » is in the lists of August, September, October, November, December, January, February, March, April ; not in May, June, July |
+| Pears: August to March | « Poire » in August to March ; not in April to July |
+| Clementines: November to February | « Clémentine » in November, December, January, February only |
+| Oranges: January to March | « Orange » in January, February, March only |
+| Strawberries: May to July | « Fraise » in May, June, July (« Fraise des bois », another line of the calendar, runs later and is not used) |
+| Cherries: June and July | « Cerise » in June and July only |
+| Peaches: June to September | « Pêche » in June, July, August, September (« Pêche de vigne », another line, is not used) |
+| Plums: July to September | « Prune » in July, August, September |
+| The month shown | the month of the day one plays ; the seasons are said to be those of France, whatever the city of the game |
+- **Invented, and the last card says so**: the stall, the two sellers, every price, the weight of a handful (about 250 g), the fruit « from far away » on the stall. That a fruit out of season costs more here is the game's own price, not a fact read.
+- Worked out: the price of a kilo from a price for 2 kg, 400 g, 250 g or 100 g ; the price from the weight counted by 100 g ; the change, from the price up to the note.
