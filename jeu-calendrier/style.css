@@ -620,3 +620,4 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   #carte:has(.creuser-entree) .choix { margin-top: 6px; } #carte [data-creuser] { margin-top: 6px; }
 }
 @media (min-width: 700px) and (min-height: 600px) and (max-height: 800px) { #carte:has(.creuser-entree) #etapes { gap: 9px 16px; margin-top: 12px; } }
+@media (max-width: 620px) { #carte:has(.creuser-entree) #etapes { gap: 4px; margin-top: 6px; } #carte [data-creuser] { margin-top: 5px; } #carte:has(.creuser-entree) .choix { margin-top: 7px; } }
