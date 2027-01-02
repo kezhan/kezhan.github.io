@@ -60,3 +60,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 .cahier .question .gros.image { flex: 1 0 130px; min-height: calc(clamp(84px, 20vh, 220px) + 18px); padding: 6px; display: grid; place-items: center; } .gros.image svg { display: block; width: 100%; height: clamp(84px, 20vh, 220px); }
 /* older children have no companion (joueurs/ton.css): no beak on the bubble either */
 html:is([data-ton="1"], [data-ton="2"]) .bulle::before { display: none; }
+
+/* a tablet lying down: the welcome is as easy to read as the rest, and two or three cards fill their panel */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) { .e-accueil #bulle { font-size: clamp(20px, var(--t3), 26px); line-height: 1.3; } .cahier .n2:not(.ensemble) .carte:not(.tout) { max-height: 340px; } .cahier .n2:not(.ensemble) .carte:not(.tout) .icone { flex-basis: 200px; max-width: 190px; }
+  .cartes.n3:not(.ensemble) { grid-template-columns: 1fr; } .cahier .n3:not(.ensemble) .carte { flex-direction: row; justify-content: flex-start; gap: 20px; min-height: 96px; padding: 4px 20px; text-align: left; } .cahier .n3:not(.ensemble) .carte:not(.tout) .icone { flex: none; width: 130px; height: 88px; } .n3:not(.ensemble) .carte b { font-size: 22px; } }
+/* the narrowest phones: no room is left between the buttons of the entrance, the title would lie under the star */
+@media (max-width: 359px) { .e-accueil header { gap: 6px; } .e-accueil #titre { overflow: hidden; visibility: hidden; max-height: 44px; } }
