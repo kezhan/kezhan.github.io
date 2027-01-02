@@ -37,7 +37,7 @@ export function dessin(cv, S) {
 
   // ---------- the map: from the streets to the countries
   function carte(al) {
-    g.save(); g.globalAlpha = al; const V = 10 ** S.u, fin = V < 6e6; if (R < hypot(L, H)) { g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); } g.fillStyle = '#8fc4df'; g.fillRect(0, 0, L, H); g.lineJoin = g.lineCap = 'round'; const chez = MAISONS[S.de].code, montres = pays.filter(p => formes(p).some(f => dansVue(f)));
+    g.save(); g.globalAlpha = al; const V = 10 ** S.u, fin = V < 6e6; if (R < hypot(L, H)) { g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); } g.fillStyle = '#8fc4df'; g.fillRect(0, 0, L, H); g.lineJoin = g.lineCap = 'round'; const chez = S.chez ? (pays.find(p => p.nom === S.chez) || {}).code : MAISONS[S.de].code, montres = pays.filter(p => formes(p).some(f => dansVue(f)));
     montres.forEach(p => { g.beginPath(); formes(p).forEach(f => { if (dansVue(f)) trace(f, true); }); g.fillStyle = S.touche === p.code ? '#ffd873' : p.code === chez && fin ? '#fff3c4' : p.c; g.fill('evenodd'); });
     const a2 = doux(1.4e5, 4e4, V), a3 = doux(4e6, 1.5e6, V); if (a3) { g.globalAlpha = al * a3; bati.forEach(o => { const f = forme(o); if (dansVue(f)) { g.beginPath(); trace(f, true); g.fillStyle = '#d9cbb4'; g.fill(); } }); }
     if (V < 8e6) { g.globalAlpha = al * doux(8e6, 3e6, V); g.strokeStyle = '#7fb8d8'; g.lineWidth = V < 4e5 ? 3 : 1.6; fleuves.forEach(o => { const f = forme(o); if (dansVue(f)) { g.beginPath(); trace(f, false); g.stroke(); } }); }
