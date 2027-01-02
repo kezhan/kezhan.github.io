@@ -2,7 +2,7 @@
  * vie(o) with the words of jeu.js: carte, bouton, fermer, gagner, niveau, Son, tr, $ ; .restaurant(lang, who, served) ; .achat(shop, who, back) ; .visiteur(q, cible, cote) */
 import { BIENS, VIVRES, dit, chiffre, arrondi } from './monnaie.js?v=1';
 import { argent, classe, table } from './pieces.js?v=1';
-import { genre } from './envies.js?v=1';
+import { genre } from './envies.js?v=2';
 import { LANGUES, PLATS, VISITEURS, MESURES, PLATEAU } from './langues.js?v=2';
 import { pizza, assiettes, addition as feuille } from './tablee.js?v=1';
 const { floor, random, round } = Math;

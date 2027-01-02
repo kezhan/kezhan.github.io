@@ -20,6 +20,7 @@ const id = A.find((a, i) => a[0] !== '-' && (i === 0 || A[i - 1].slice(0, 2) !==
 const SITE = process.env.SITE || 'http://localhost:8123', nom = [id, AGE, LANGUE, W + 'x' + H].join('-'), soucis = [], journal = []; let n = 0;
 const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.test(t) && process.env.TEMPS ? '   ' + Math.round((Date.now() - T0) / 1000) + ' s' : '')); }, ok = (v, t) => { if (!v) soucis.push(t); dire((v ? '  ✓ ' : '  ✗ ') + t); return v; };
 
+if (id === 'eiffel') { console.error('The mission of the Eiffel Tower has its own robot: node jeu-ville/outils/cadre.js'); process.exit(2); }
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 700 }), p = await c.newPage();

@@ -66,6 +66,8 @@ Object.keys(X).filter(function (id, i) { return SEULS.length ? SEULS.indexOf(id)
   // la petite et la moyenne section (gestes-mat.js)
   else if (q.type === 'trier') ok(q.boites.length > 1 && q.boites.length < 4 && q.items.length < 7 && q.boites.every(function (b, j) { return b.v && b.n && q.items.some(function (o) { return o.b === j; }); }) && q.items.every(function (o) { return o.v && o.n && q.boites[o.b]; }), ou + 'trier');
   else if (q.type === 'encastrer') ok(q.items.length <= q.trous.length && q.items.every(function (o) { return q.trous.filter(function (t) { return t.c === o.c; }).length >= q.items.filter(function (p) { return p.c === o.c; }).length; }) && q.trous.every(function (t) { return t.w > 61 && t.h > 55 && t.x - t.w / 2 >= 0 && t.x + t.w / 2 <= q.tas[0] - 52 && t.y - t.h / 2 >= -1 && t.y + t.h / 2 <= q.h; }), ou + 'encastrer');
+  else if (q.type === 'tourelle') ok(q.bon > 0 && q.bon < q.max && q.max < 7 && q.modele && q.ami && q.but, ou + 'tourelle');
+  else if (q.type === 'enfiler') ok(q.perles.length > 1 && q.perles.length < 4 && q.suite.length < 10 && q.depart >= 2 * q.pas && q.suite.every(function (x, i) { return q.perles[x] && x === q.suite[i % q.pas]; }) && q.ami, ou + 'enfiler');
   else if (q.type === 'frapper') ok(q.bon > 0 && q.bon < q.max && q.max < 7 && q.image && q.nom && Gestes.outils.indexOf('bruit') >= 0, ou + 'frapper');
   else if (q.type === 'rejouer') ok(q.suite.length > 1 && q.suite.length < 7 && q.suite.every(function (j) { return q.touches[j]; }) && q.touches.every(function (t) { return t.v && t.n && (t.f || t.cri); }), ou + 'rejouer');
   else if (q.type === 'ecouter') ok(q.options.length === 3 && q.options[q.bon] && !!q.son !== !!q.cri && q.secours, ou + 'ecouter');
@@ -138,6 +140,8 @@ Object.keys(X).filter(function (id, i) { return SEULS.length ? SEULS.indexOf(id)
   if (id === 'comparer' && k < 2) { var w = q.dit.match(/\d+/g).map(Number); ok(q.options[q.bon].t === (w[0] < w[1] ? '<' : w[0] > w[1] ? '>' : '='), ou + w); } if (id === 'comparer' && k === 2) { w = q.dit.match(/\d+/g).map(Number); ok(q.options.filter(function (o) { return +o.t > w[0] && +o.t < w[1]; }).length === 1, ou + 'deux nombres conviennent'); }
   var v = refaire(id, k, q); if (v !== undefined) ok((q.type === 'choix' ? +q.options[q.bon].t : q.bon) === v, ou + q.dit + ' donne ' + q.bon + ', recalculé ' + v);
 } } });
+// deux gestes du même nom : le dernier chargé effacerait l'autre sans rien dire
+(function () { var fs = require('fs'), vus = {}; fs.readdirSync(__dirname).filter(function (f) { return /^gestes.*\.js$/.test(f); }).forEach(function (f) { (fs.readFileSync(__dirname + '/' + f, 'utf8').match(/^  G\.\w+ = function/gm) || []).forEach(function (x) { ok(!vus[x], 'deux gestes du même nom :' + x.slice(3, -11) + ' (' + vus[x] + ', ' + f + ')'); vus[x] = f; }); }); })();
 Programmes.forEach(function (p) { p.parties.forEach(function (pa) { if (pa.extrait) pa.lignes.forEach(function (l) { ok(REFAIRE[l[3]], l[3] + ' : pas refait par outils/refaire-ce1.js ou refaire-ce2.js, refaire-cm1.js, refaire-cm2.js, refaire-gs.js, refaire-fr.js, refaire-fr-ce1.js, refaire-fr-ce2.js, refaire-fr-cm1.js, refaire-fr-cm2.js, refaire-sci.js, refaire-sci3.js, refaire-mat.js'); }); }); });
 if (PART[0] === 1) { REFAIRE.lexique(ok); REFAIRE.lexiqueCE1(ok); REFAIRE.lexiqueCE2(ok); REFAIRE.lexiqueCM1(ok); REFAIRE.lexiqueCM2(ok); REFAIRE.faits(ok); }
 ok(Programmes.every(function (p) { return p.parties.length > 5 || p.suite; }), 'un cahier incomplet le dit');
