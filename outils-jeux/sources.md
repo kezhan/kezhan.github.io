@@ -956,7 +956,9 @@ Consulté le 28 décembre 2026. **Extraits de recherche seulement** : le minist�
 - Maths : annexe 2 du BO n° 41 du 31 octobre 2024 (acquisition des premiers outils mathématiques). Langage : annexe 1 du même BO (développement et structuration du langage oral et écrit). Version consolidée : [eduscol](https://eduscol.education.gouv.fr/sites/default/files/document/programme-cycle-1-consolide-127565.pdf).
 - **À relire en premier** : un nouveau programme de maternelle semble avoir paru au [BO n° 19 du 7 mai 2026](https://www.education.gouv.fr/bo/2026/Hebdo19/MENE2608627A) (arrêté du 16 avril 2026). Vu dans des résultats de recherche seulement. S'il change ces deux domaines, les lignes sont à revoir, celles de la grande section aussi.
 - Extraits venus de résumés : [Teetsh](https://teetsh.com/referentiels/france/cycle1/acquisition-des-premiers-outils-mathematiques/), [Maitresse Lunicole](https://maitresselunicole.fr/wp-content/uploads/2024/11/resume-par-tranches-dage-programme-denseignement-pour-lacquisition-des-premiers-outils-mathematiques-du-cycle-1-2024.pdf), et d'autres sites de classe.
-- 19 lignes en petite section, 20 en moyenne section. Les lignes sans mot lu dans un extrait commencent par « À relire dans le texte officiel : ». Le programme parle en âges, pas en sections : le partage entre les deux classes est en partie le nôtre. Les rimes, vues à partir de cinq ans, n'y sont pas.
+- 2 janvier 2027 : une ligne de plus en moyenne section, « Le collier à continuer » (`collierms`), marquée « À relire », pour la même raison que la suivante.
+- 2 janvier 2027 : une ligne de plus en petite section, « Une tour aussi haute » (`tourps`), marquée « À relire ». Les sites officiels étaient toujours fermés ; l'idée vient de la demande de l'auteur et de la ligne voisine sur les longueurs, pas d'un texte lu.
+- Le 28 décembre : 19 lignes en petite section, 20 en moyenne section. Les lignes sans mot lu dans un extrait commencent par « À relire dans le texte officiel : ». Le programme parle en âges, pas en sections : le partage entre les deux classes est en partie le nôtre. Les rimes, vues à partir de cinq ans, n'y sont pas.
 - **De mémoire, à relire** : les débuts de comptines traditionnelles.
 - **À écouter sur une vraie tablette** : les syllabes dites une à une. La voix lit de petits mots choisis pour sonner juste (« bas, long » pour « ballon ») ; personne ne les a encore entendues.
 - Limites : parler en phrases, soupeser, tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
@@ -3856,6 +3858,11 @@ Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](..
 | 1/2 + 1/3 + 1/4 + … dépasse tout : Nicole Oresme, vers 1350, en regroupant les parts | confirmé ; l'année exacte varie, le jeu dit « vers » | [Wikipedia](https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), [University of Utah](https://www.math.utah.edu/history/oresme.html) |
 | Une année de 365 jours est plus courte que l'année des saisons de presque 6 heures (365 jours, 5 heures, 48 minutes, 45 secondes ; 365,2422 jours) ; un jour ajouté tous les quatre ans, le 29 février ; après lui les dates avancent de deux jours de la semaine ; l'Égypte ancienne comptait 365 jours sans jour en plus et son calendrier glissait d'environ un jour tous les quatre ans | confirmé ; le jeu calcule 52 × 7 + 1, 4 × 6 h, et une demi-année (182,5 jours) en 730 ans ; il dit « presque tous les quatre ans » sans détailler la règle des siècles | [Wikipedia, Leap year](https://en.wikipedia.org/wiki/Leap_year), [Wikipedia, Tropical year](https://en.wikipedia.org/wiki/Tropical_year) |
 | La piste : le couloir 1 fait 400 m, un couloir est large de 1,22 m, rayon de virage conseillé 37 m | confirmé pour ces trois nombres ; le reste est calculé par le jeu et recontrôlé par `verifier-creuser.js` : 2 × π × 1,22 = 7,7 m de plus par couloir quel que soit le rayon, 453,7 m au couloir 8, 6,28 m par mètre d'écart. Le règlement officiel (ligne de mesure à 30 cm puis 20 cm du bord, d'où un premier décalage un peu plus court) n'a pas été lu : le jeu ne donne pas les décalages officiels, seulement son calcul | [Wikipedia, Running track](https://en.wikipedia.org/wiki/Running_track) ; rayon de la Terre 6 371 km : [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) (déjà noté plus haut) |
+| Le piano : la gamme majeure suit « ton, ton, demi-ton, ton, ton, ton, demi-ton » ; celle de do n'utilise que les touches blanches, celle de ré demande fa♯ et do♯ ; une octave compte douze demi-tons égaux et double la fréquence | confirmé ; le jeu calcule le reste depuis le la à 440 Hz (déjà noté plus haut) : 262 et 523 vibrations par seconde pour les deux do, environ 1,06 par petite marche, le nombre de touches noires de chaque gamme | [Wikipedia, Major scale](https://en.wikipedia.org/wiki/Major_scale) |
+| Le timbre : ce qui distingue deux instruments jouant la même note à la même force ; il dépend d'abord du spectre (les fréquences mêlées), et aussi du déroulement du son dans le temps ; les harmoniques valent 2, 3, 4… fois la fréquence de la note | confirmé ; les voix du jeu sont fabriquées par l'ordinateur (une note à 220 Hz et ses harmoniques), aucun instrument réel n'est nommé ni imité | [Simple Wikipedia, Timbre](https://simple.wikipedia.org/wiki/Timbre) (cite la définition de l'Acoustical Society of America), [Simple Wikipedia, Harmonic](https://simple.wikipedia.org/wiki/Harmonic) ; trois autres pages (Equal temperament, Musical keyboard) refusées ou absentes : rien n'en est tiré |
+| Une histoire redite : en 1932 (livre *Remembering*), Frederic Bartlett fit relire puis redire à des lecteurs anglais un conte amérindien, « The War of the Ghosts » ; plus l'intervalle était long, moins le rappel était fidèle ; ce qui ne cadrait pas avec ce que le lecteur connaissait était omis ou changé en formes familières (des « canoes » redits « boats ») ; on lui attribue aussi la méthode de la chaîne de transmission | confirmé ; la nouvelle du pêcheur et des phoques est inventée pour le jeu, et l'ordre dans lequel ses détails tombent est un exemple, pas une mesure | [Wikipedia, Frederic Bartlett](https://en.wikipedia.org/wiki/Frederic_Bartlett) ; la page « War of the Ghosts » a répondu 429 puis 404 : rien n'en est tiré |
+| Une histoire : un début qui pose le personnage et son monde, un évènement qui le bouscule et ouvre une question (« réussira-t-il ? »), des essais qui empirent, puis un dénouement qui répond à la question et laisse le personnage changé | confirmé comme un modèle d'écriture (structure en trois actes, décrite par Syd Field en 1979), pas comme une loi : le jeu le dit (« un savoir-faire de conteur… certaines s'amusent à le casser ») ; les trois petites histoires sont inventées | [Wikipedia, Three-act structure](https://en.wikipedia.org/wiki/Three-act_structure) ; Simple Wikipedia « Dramatic structure » : page absente |
+| La fable du corbeau et du renard : fable d'Ésope (n° 124 de l'index de Perry), le plus souvent lue comme une mise en garde contre les flatteurs ; chez La Fontaine (I, 2) c'est le renard qui dit la leçon ; il existe d'autres fins : dans un conte bouddhique de l'Inde (Jambhu-Khadaka-Jataka), un chacal loue la voix du corbeau, qui fait tomber des fruits pour les partager | confirmé ; les deux autres fins du jeu (le corbeau se tait ; ils partagent), les masques (poule et chat, roi et courtisan), les trois moments et les trois petites fables sont inventés pour le jeu ; « personne n'est montré du doigt » est une explication d'usage, dite comme telle | [Wikipedia, The Fox and the Crow (Aesop)](https://en.wikipedia.org/wiki/The_Fox_and_the_Crow_(Aesop)) |
 
 - **Hasard et fractions** : tout est calculé (1 296, les dix 6 en trop, la cloche de 12 dés, les pizzas pleines à 1/4, 1/11, 1/31 et 1/83) ; les 6 000 essais sont tirés au sort par la page.
 - **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
@@ -5023,6 +5030,43 @@ Search extracts only: no official text was opened (gov.uk and education.gouv.fr 
 | France, cycle 3: circuits with batteries, conductors and insulators, safety | extract | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
 
 Not found: parallel circuits in either primary programme. The symbols (one long and one short line; a circle with a cross) agree with an extract from a [set of revision cards](https://www.brainscape.com/flashcards/circuit-symbols-for-electricity-6528257/packs/9918932) only. From memory, not found on a page: the long line is the +; a small motor turns the other way when the battery is reversed.
+
+## The kitchen garden in six steps (K52, `jeu-potager`, 2 January 2027)
+
+Search extracts only: no page was opened. Sites are named, not pages, where the extract did not separate them.
+
+| What the game says | Result | Source |
+|---|---|---|
+| Sweetcorn: 2 seeds in each hole | extract: 2 to 3 | un-jardin-bio.com, table of sowing depths and distances |
+| Beans: 3 seeds in each hole | extract: 3 to 4, 3 to 5 or 5 to 6, depending on the site | the same search |
+| Radishes: one seed in each place | extract: one every 2 to 3 cm, in spring | consoglobe.com, jardiner-malin.fr |
+| Tulip bulbs every 10 cm, in autumn | extract: at least 10 cm ; other sites say 15 to 30 | bricomarche.com, truffaut.com, jardiner-malin.fr |
+| Garlic every 15 cm, in autumn | extract: 10 to 15 cm, October and November | jardiner-malin.fr, habitatpresto.com |
+| Strawberry plants every 30 cm, in autumn | extract: 30 to 40 cm, September and October | terrevivante.org, jardiner-malin.fr |
+| The onion drinks little, the courgette a lot, the tomato and the lettuce in between | extract: onions watered only in drought, courgettes greedy | gardena.com, jardiner-malin.fr |
+| In waterlogged soil the roots lack air | extract | futura-sciences.com, consoglobe.com |
+
+Not found: the height of a bean plant or a sunflower week by week. Those heights, and the number of drops on each label, are examples made up for the game.
+
+
+## The weather station in six steps (K52, `jeu-meteo`, 2 January 2027)
+
+Search extracts only: no page was opened. canada.ca, vikidia.org and wikipedia.org are refused by this network.
+
+| What the game says | Result | Source |
+|---|---|---|
+| Washing and puddles dry because water goes into the air; sun and wind help, damp air slows it | extract | jechange.fr, consoglobe.com, selectra.info |
+| The weather calendar filled in every day, then the days compared, early in primary school | extract | pass-education.fr, prim27.ac-normandie.fr, eduscol.education.fr |
+| The shadow is shortest at solar noon; it changes direction and length during the day | extract | fondation-lamap.org (gnomons, midi solaire), schoolmouv.fr |
+| Force 0 smoke straight up; force 1 smoke drifts, 1 to 5 km/h | extract | MeteoSwiss, wind force table |
+| Force 2 wind felt on the face, leaves rustle, 6 to 11 or 7 to 12 km/h | extract | Hong Kong Observatory, UVic |
+| Force 4 raises dust and loose paper, 20 to 28 km/h | extract | Royal Meteorological Society, UVic |
+| Force 5 small trees in leaf begin to sway, 29 to 38 km/h; force 6 umbrellas used with difficulty | extract | UVic, seabreeze.com.au |
+| A hot-air balloon has no steering: the pilot changes altitude to find another wind; hot air rises | extract | sport-decouverte.com |
+| Rain radar images every 5 or 15 minutes, used for forecasts over the next hours | extract | meteociel.fr |
+
+Not found on a page, from general knowledge: force 3 stretches a light flag; the shadow is on the side opposite the Sun; prolonging the movement of the rain between two images. Invented for the game: the weeks of the calendar, the winds of the balloon, the radar maps. The height of the Sun in the drawing is a simplified summer path seen from France, facing south.
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
@@ -5095,5 +5139,29 @@ Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overt
 - **Choisi par nous, jamais dit comme un fait** : le sol de la rive gauche est plat, à 33,6 m (les hauteurs libres voient les arbres et les toits, et se trompent de plusieurs mètres ; le service officiel est fermé d’ici) ; les hauteurs d’immeuble que personne n’a écrites ; les kiosques du jardin, 3 à 4 m ; les façades ; le nombre de poutres de la tour (1 776 ici, environ 18 000 pièces en vrai).
 - **De mémoire** : Mars, le mois et la planète portent le nom du même dieu ; l’entreprise d’Eiffel faisait surtout des ponts et des charpentes.
 
+## Curiopolis : le bateau sur la Seine (GR48, suite, 2 janvier 2027)
+Le cours de la Seine, ses berges, la place, la longueur et la largeur des ponts : [Overture Maps](https://overturemaps.org/), lus en entier par `jeu-ville/outils/seine.py`. Les faits : **extraits de recherche** seulement.
+
+| Fait | État | Source |
+|---|---|---|
+| Dix ponts entre le quai du Châtelet et celui de la tour Eiffel, environ 4 km par le fleuve, 3,8 km en ligne droite | mesuré sur la carte ; le pont au Change et le pont d’Iéna sont juste hors du trajet | Overture Maps |
+| Rive gauche et rive droite se disent en regardant vers l’aval | confirmé | [Vikidia](https://fr.vikidia.org/wiki/Rive_gauche) |
+| Dans Paris, un grand bateau de passagers ne dépasse pas 12 km/h ; environ 20 minutes pour ce trajet | confirmé pour la vitesse ; la durée est notre calcul, sans arrêt ni attente. Les bateaux de plaisance de moins de 20 m ont 18 km/h, et les règles sont en révision : à relire | [Haropa Port](https://realestate.haropaport.com/appel_a_projets/41/telechargement/354/annexe-navigation-regles-incontournables), [Figaro Nautisme](https://figaronautisme.meteoconsult.fr/actus-nautisme-escales/2026-10-07/92615-naviguer-sur-la-seine-a-paris-en-2026-les-regles-a-connaitre-avant-la-traversee) |
+| Cinq arches au Pont Royal, sept au Pont des Arts | confirmé | [Pont Royal](https://www.wikipedia.org/wiki/Pont_Royal), [Liste des ponts de Paris](https://franco.wiki/fr/Liste_des_ponts_de_Paris.html) |
+
+- **Choisi par nous, jamais dit comme un fait** : le nombre d’arches des autres ponts et la forme de tous, les maisons et les arbres des quais, les pontons, les feuilles sur l’eau, le courant, et les trois passagers. Le bateau va dix fois plus vite qu’un vrai : le jeu le dit à l’arrivée.
+
+## Curiopolis : la tour dans le cadre (GR48, suite, 2 janvier 2027)
+Aucun fait nouveau : 330 m (plus haut), et la géométrie. Dans une image prise par un objectif bien droit, la hauteur d’une chose est sa vraie hauteur divisée par sa distance ; l’image du jeu est calculée ainsi, depuis les yeux de l’enfant. Le « cran » est notre unité (crans × mètres = 1 800). L’immeuble de 33 mètres est un exemple. L’antenne, trop fine pour l’image, y est redessinée à sa place.
+
 ## Le fil sur la Terre : quinze lieux de plus (GR48, 2 janvier 2027)
 Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instruments à cordes (`jeu-instruments/cordes.html`) : aucun fait nouveau, les sources sont celles de ces jeux, plus haut, et l’adresse est écrite à côté de chaque phrase dans `joueurs/lieux-vrais.js`. La place sur la Terre est de mémoire, puis vérifiée par `jeu-zoom/verifier.js` (le bon pays). Pour la kora et le morin khuur, qui se jouent dans tout un pays, le point est la capitale.
+
+## jeu-ville — story « colis », the two steps one does (GR74)
+
+No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m is 400 m: both are calculated. The Pont Neuf stands 425 m west of the stall on the game's own map (measured in the game), hence « about 400 » accepted from 355 to 445.
+
+**Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) what each passer-by would pay, the portraits (20 minutes each, paper at half a curio) and the cake (its recipe, half a curio a thing, 2 curios a slice) are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
+
+## Open city: other ways to spend (GR64)
+Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.

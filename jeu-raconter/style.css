@@ -100,3 +100,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 @media (max-width: 400px) and (max-height: 700px) { #bulle { font: 600 16px/1.16 var(--f-titre); } }
 @media (max-width: 420px) { #retour, #maison { padding: 0 9px 0 4px; } header { gap: 5px; } #titre { font-size: 15px; } }
 @media (max-width: 380px) { header { gap: 3px; padding-inline: 5px; } #retour, #maison { padding: 0 6px 0 2px; } #titre { letter-spacing: -.2px; } }
+
+/* la question à creuser (joueurs/creuser.js), sous l'accueil : sur tablette tout tient sans défiler, même en anglais où une carte prend une ligne de plus */
+@media (min-width: 700px) and (min-height: 700px) { #accueil:has([data-creuser]) { gap: 8px; } #accueil .creuser-entree { min-height: 46px !important; padding-top: 2px !important; padding-bottom: 2px !important; } }

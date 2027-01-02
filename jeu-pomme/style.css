@@ -49,3 +49,6 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; m
 
 /* older children have no companion (joueurs/ton.css): no beak on the bubble either */
 html:is([data-ton="1"], [data-ton="2"]) .bulle::before { display: none; }
+
+/* a tablet lying down: the welcome is as easy to read as the rest */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) { .e-accueil #bulle { font-size: clamp(20px, var(--t3), 26px); line-height: 1.3; } }

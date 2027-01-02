@@ -25,7 +25,7 @@
   try { relire(JSON.parse(localStorage.getItem('meteo-progres') || 'null')); } catch (e) {}
   function garder() { try { localStorage.setItem('meteo-progres', JSON.stringify(memo)); } catch (e) {} }
 
-  var age = null, iM = 0, iK = 0, mission = null, manches = [], manche = null, erreurs = 0, resolu = false, apres = null, minuteries = [], comptes = [];
+  var serie = '4', iS = 0, iM = 0, iK = 0, mission = null, manches = [], manche = null, erreurs = 0, resolu = false, apres = null, minuteries = [], comptes = [];
   function plusTard(fn, ms) { var t = setTimeout(fn, ms); minuteries.push(t); return t; }
   function oublier() { minuteries.forEach(clearTimeout); minuteries = []; comptes.forEach(clearTimeout); comptes = []; }
   // Un enfant tape souvent deux fois : pendant un court instant après l'arrivée d'un nouvel écran, ses boutons n'écoutent pas encore,
@@ -34,21 +34,21 @@
   function patience(ms) { sourd = Date.now() + ms; }
   function tropTot() { return Date.now() < sourd; }
 
-  /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
-  var SERIES = ['4', '7', '9'], JR = window.Joueurs, ouvertes = {};
-  var NIVEAUX = { '4': [3, 3.4, 3.8, 4.2, 4.6, 5, 5.4, 5.7], '7': [6, 6.4, 6.8, 7.2, 7.6, 8, 8.4, 8.7], '9': [8.8, 9.4, 10, 10.6, 11.2, 11.8, 12.5, 13.3] };
+  /* ───────── les six étapes (annees.js) ; le niveau qui suit l'enfant (joueurs.js) choisit la première ───────── */
+  // marche : 0 (l'étoile) à 5. Jusqu'à 1, tout se touche et tout est dit ; à 2, l'enfant lit les phrases courtes et la voix aide encore.
+  var ETAPES = M.ETAPES, JR = window.Joueurs, marche = 0;
+  function petit() { return marche < 2; }
+  function ecoute() { return marche < 3; }
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
-  function cran() { return joueur() ? JR.difficulte() : 0; }
-  function finie(a) { return memo[a].faits.length >= M[a].length; }
-  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo['9'].faits.length > 0) ? '9' : p; }
-  function dAvance(a) {      // les missions déjà ouvertes à un enfant qui les sait sans doute
-    if (!joueur()) return 0; var porte = a === '4' ? '4' : '7';
-    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
-    return Math.max(0, Math.min(7, (ouvertes[porte] || 0) - (a === '9' ? 8 : 0)));
+  function fait(x) { return memo[x[0]].faits.indexOf(x[1]) >= 0; }
+  function finie(e) { return ETAPES[e].l.every(fait); }
+  function choisirMarche(porte) {
+    var c = joueur() ? JR.difficulte() : porte === '4' ? 5 : 7.5, e = c < 6 ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5;
+    while (e < 5 && finie(e)) e++; return e;
   }
-  function majSeries() {
-    var i = SERIES.indexOf(age); $('plusFacile').hidden = i < 1;
-    $('plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || memo['9'].faits.length > 0 || cran() >= 8.8);
+  function nomEtape(e) { return e ? 'Étape ' + e : 'Étape étoile, pour la maternelle'; }
+  function majEtapes() {
+    $('marches').innerHTML = ETAPES.map(function (x, e) { return '<button type="button" class="marche' + (finie(e) ? ' faite' : '') + (e === marche ? ' ici' : '') + '" data-e="' + e + '" aria-pressed="' + (e === marche) + '" aria-label="' + nomEtape(e) + '">' + (e || '★') + '</button>'; }).join('');
   }
 
   /* ───────── le hasard : d'une partie à l'autre, ni les mêmes mesures ni les réponses à la même place ───────── */
@@ -58,7 +58,7 @@
     var liste = mi.manches.slice(), iv = -1;
     (mi.permute || []).forEach(function (g) { var m = melanger(g.map(function (i) { return mi.manches[i]; })); g.forEach(function (i, k) { liste[i] = m[k]; }); });
     return liste.map(function (base, k) {
-      var m = {}, c, v, cle = age + '/' + mi.id + '/' + mi.manches.indexOf(base), n = base.var ? base.var.length : 0;
+      var m = {}, c, v, cle = serie + '/' + mi.id + '/' + mi.manches.indexOf(base), n = base.var ? base.var.length : 0;
       for (c in base) if (c !== 'var') m[c] = base[c];
       if (n) {
         if (!base.suit || iv < 0 || iv >= n) { do iv = Math.floor(Math.random() * n); while (n > 1 && iv === deja[cle]); }
@@ -130,7 +130,7 @@
     var r = $('redire'); if (r) r.hidden = !parle || !aRedire();
   }
   var ditCarte = '';                                  // à 4 ans, la carte et le bravo se réécoutent aussi
-  function aRedire() { var e = document.body.getAttribute('data-ecran'); return e === 'jeu' || age === '4' && (e === 'carte' || e === 'bravo'); }
+  function aRedire() { var e = document.body.getAttribute('data-ecran'); return e === 'jeu' || ecoute() && (e === 'carte' || e === 'bravo'); }
   function dire(texte) {
     if (!memo.son || !parle || !texte) return;
     try {
@@ -260,28 +260,28 @@
   function versAccueil() { oublier(); taire(); poser({ t: 'soleil', s: 'ete' }, true); ecran('accueil'); patience(350); M.enCours = null; }
   function versCarte() {
     oublier(); taire(); poser({ t: 'soleil', s: 'printemps' }, true); M.enCours = null;
-    var ol = $('missions'), faits = memo[age].faits, prochain = dAvance(age), loin; while (faits.indexOf(prochain) >= 0) prochain++; if (prochain >= M[age].length) { prochain = 0; while (faits.indexOf(prochain) >= 0) prochain++; }
-    loin = M[age].length; majSeries();
+    var ol = $('missions'), liste = ETAPES[marche].l, prochain = 0; while (prochain < liste.length && fait(liste[prochain])) prochain++;
+    majEtapes();
     ol.innerHTML = '';
-    M[age].forEach(function (mi, i) {
-      var li = el('li'), b = el('button', faits.indexOf(i) >= 0 ? 'fait' : i === prochain ? 'ici' : ''), n = memo[age].etoiles[i] || 0;
-      b.type = 'button'; b.disabled = i > loin; b.setAttribute('data-m', i);
-      b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + mi.titre + (i > loin ? ' (à débloquer)' : faits.indexOf(i) >= 0 ? ' (réussie)' : ''));
-      b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + D.ic(mi.icone) + '<b>' + mi.titre + '</b><span class="et" aria-hidden="true">' + (faits.indexOf(i) >= 0 ? '★★★'.slice(0, n || 1) + '<i>' + '★★★'.slice(n || 1) + '</i>' : i > loin ? '<span class="cadenas"></span>' : '') + '</span>';
+    liste.forEach(function (x, i) {
+      var mi = M[x[0]][x[1]], ok = fait(x), li = el('li'), b = el('button', ok ? 'fait' : i === prochain ? 'ici' : ''), n = memo[x[0]].etoiles[x[1]] || 0;
+      b.type = 'button'; b.setAttribute('data-m', i);
+      b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + mi.titre + (ok ? ' (réussie)' : ''));
+      b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + D.ic(mi.icone) + '<b>' + mi.titre + '</b><span class="et" aria-hidden="true">' + (ok ? '★★★'.slice(0, n || 1) + '<i>' + '★★★'.slice(n || 1) + '</i>' : '') + '</span>';
       b.addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(i); });
       li.appendChild(b); ol.appendChild(li);
     });
     ecran('carte'); patience(350);
     var ici = ol.querySelector('.ici') || ol.querySelector('button'); if (ici) ici.focus({ preventScroll: true });
-    if (age === '4') dire(ditCarte = ol.querySelector('.ici') ? 'Touche la mission qui brille !' : 'Choisis une mission !');
+    if (ecoute()) dire(ditCarte = ol.querySelector('.ici') ? 'Touche la mission qui brille !' : 'Choisis une mission !');
   }
-  function lancer(i) { iM = i; mission = M[age][i]; manches = tirer(mission); iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
+  function lancer(i) { var x = ETAPES[marche].l[i]; iM = i; serie = String(x[0]); iS = x[1]; mission = M[serie][iS]; manches = tirer(mission); iK = 0; erreurs = 0; ecran('jeu'); jouer(); }
 
   /* ───────── une manche ───────── */
-  function consigne(texte) { $('texte').textContent = typo(texte); if (age === '4') dire(texte); }
+  function consigne(texte) { $('texte').textContent = typo(texte); if (ecoute()) dire(texte); }
   function bulle(texte) {
     var b = $('bulle'); $('bulleTexte').textContent = typo(texte); b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-    if (age === '4') dire(texte);
+    if (ecoute()) dire(texte);
   }
   function rater(texte, bouton) {
     erreurs++; son.doux(); if (bouton) { bouton.classList.add('non'); bouton.disabled = true; }
@@ -295,7 +295,7 @@
   function reussir() {
     if (resolu) return; resolu = true; oublier(); son.juste(); if (manche.ap) changer(manche.ap);
     louSaute(); ciel.confettis(window.innerWidth / 2, window.innerHeight * 0.55, 26);
-    montrerSavoir(manche.savoir || 'Bravo !', suivante); if (age === '4') dire((manche.savoir || 'Bravo !') + SUITE);
+    montrerSavoir(manche.savoir || 'Bravo !', suivante); if (ecoute()) dire((manche.savoir || 'Bravo !') + SUITE);
   }
   function suivante() { iK++; if (iK < manches.length) jouer(); else finMission(); }
   appui($('continuer'), function () { if (tropTot()) return; son.clic(); var s = apres; apres = null; if (s) s(); });
@@ -325,7 +325,7 @@
     poser(m.sc); tableau(m.tab);
     $('pas').innerHTML = manches.map(function (x, k) { return '<li class="' + (k < iK ? 'fait' : k === iK ? 'ici' : '') + '"></li>'; }).join('');
     consigne(m.q);
-    ({ choix: mChoix, multi: mMulti, regle: mRegle, peins: mPeins, ordre: mOrdre, orbite: mOrbite, carte: mCarte, cycle: mCycle, info: mInfo })[m.type](m, O);
+    ({ choix: mChoix, multi: mMulti, regle: mRegle, peins: mPeins, ordre: mOrdre, orbite: mOrbite, carte: mCarte, cycle: mCycle, info: mInfo, linge: G.linge, calendrier: G.calendrier, tours: G.tours, ombre: G.ombre, souffle: G.souffle, ballon: G.ballon, radar: G.radar })[m.type](m, O);
     mesurer();
   }
 
@@ -372,6 +372,12 @@
     for (i = 0; i < t.length; i++) { z = t[i].closest && t[i].closest('#tableau .zone'); if (z) return z; }
     return null;
   }
+
+  // Les jeux où l'on agit sont dans gestes.js ; voici ce que le moteur leur prête.
+  var G = window.GestesMeteo({ el: el, appui: appui, son: son, bulle: bulle, rater: function (t) { rater(t); }, reussir: reussir, plusTard: plusTard, changer: changer, tropTot: tropTot, ecoute: ecoute, dire: dire, consigne: consigne,
+    fini: function () { return resolu; }, cache: function () { $('bulle').hidden = true; },
+    aideTemps: function (o) { return M.AIDE_TEMPS[o]; },
+    tableau: function (html, cle) { var T = $('tableau'); T.hidden = false; T.setAttribute('data-k', cle); T.innerHTML = html; return T; } });
 
   // Une seule bonne réponse. À 4 ans, une mauvaise carte du temps montre quand même ce qu'elle fait, deux secondes.
   function mChoix(m, O) {
@@ -469,7 +475,7 @@
         if (resolu || b.disabled || tropTot()) return;
         if (c !== M.ARC[k]) { erreurs++; son.doux(); b.classList.remove('hesite'); void b.offsetWidth; b.classList.add('hesite'); bulle('Ça, c’est ' + c[1] + '. La bande à colorier est d’une autre couleur : regarde-la bien, puis cherche la même.'); return; }
         b.disabled = true; b.classList.add('oui'); k++; son.pop(); $('bulle').hidden = true; viser();
-        if (k === M.ARC.length) plusTard(reussir, 500); else if (age === '4') dire(c[0] + ' !');
+        if (k === M.ARC.length) plusTard(reussir, 500); else if (ecoute()) dire(c[0] + ' !');
       });
       O.appendChild(b);
     });
@@ -554,7 +560,7 @@
         ['nord', 'ouest', 'est', 'sud'].forEach(function (c) { if (!place[c]) manque.push(M.LA[c]); });
         if (manque.length) { rater('Ton bulletin n’est pas complet. Il manque encore le temps ' + manque.join(manque.length > 2 ? ', ' : ' et ').replace(/, ([^,]*)$/, ' et $1') + '.'); return; }
         m.savoir = 'Bonjour ! Voici la météo de demain. ' + ['nord', 'ouest', 'est', 'sud', 'centre'].filter(function (c) { return place[c]; }).map(function (c) { return M.LA[c].charAt(0).toUpperCase() + M.LA[c].slice(1) + ', ' + M.DU[place[c]] + '.'; }).join(' ') + ' Bonne journée !';
-        scene.h = ['micro']; appliquer(true); T.classList.add('antenne'); reussir(); if (age !== '4') dire(m.savoir); return;
+        scene.h = ['micro']; appliquer(true); T.classList.add('antenne'); reussir(); if (!ecoute()) dire(m.savoir); return;
       }
       for (z in m.bulletin) { if (!place[z]) manque.push(z); else if (place[z] !== m.bulletin[z]) faux.push(z); }
       for (z in place) if (!m.bulletin[z]) trop.push(z);
@@ -596,7 +602,7 @@
       if (e.etiq) $('cEtiq').insertAdjacentHTML('beforeend', '<text class="etiq" x="' + e.etiq[0] + '" y="' + e.etiq[1] + '">' + e.nom + '</text>');
       Array.prototype.forEach.call(document.querySelectorAll('#frise li'), function (li, k) { if (k === ce) li.className = 'fait'; });
       montrerSavoir((e.nom ? '<b>' + e.nom + '.</b> ' : '') + e.savoir, function () { if (ce < CY.length - 1) { ce++; cycleEtape(); } else suivante(); });
-      if (age === '4') dire(e.savoir + SUITE);
+      if (ecoute()) dire(e.savoir + SUITE);
     }, calme ? 200 : 1100);
   }
   function condenser() {
@@ -635,25 +641,26 @@
   paysage.addEventListener('click', function (ev) { var t = ev.target.closest ? ev.target.closest('[data-c]') : null; if (t) cycleTouche(t.getAttribute('data-c'), ev.target); });
 
   /* ───────── fin de mission ───────── */
+  var suite = '';                                       // ce que fait « Suivant » après la fête : la mission d'après, ou l'étape d'après
   function finMission() {
-    var faits = memo[age].faits, n = age === '4' || erreurs === 0 ? 3 : erreurs <= 2 ? 2 : 1, dernier = iM === M[age].length - 1, etape = iM < 4 ? 0 : 1, adresse = '', complet = true, i;
-    if (faits.indexOf(iM) < 0) { if (joueur()) JR.resultat(erreurs <= 2); faits.push(iM); }
-    memo[age].etoiles[iM] = Math.max(memo[age].etoiles[iM] || 0, n); garder();
-    for (i = etape * 4; i < etape * 4 + 4; i++) if (faits.indexOf(i) < 0) complet = false;
-    // Un paquet de cartes par étape (quatre missions) réussie, une seule fois : paquet.js retient la raison.
-    if (complet && (iM === 3 || iM === 7)) { try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === '4' ? '4' : '7', 'meteo-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; } }
+    var faits = memo[serie].faits, n = petit() || erreurs === 0 ? 3 : erreurs <= 2 ? 2 : 1, dernier = iM === ETAPES[marche].l.length - 1, adresse = '', fin;
+    if (faits.indexOf(iS) < 0) { if (joueur()) JR.resultat(erreurs <= 2); faits.push(iS); }
+    memo[serie].etoiles[iS] = Math.max(memo[serie].etoiles[iS] || 0, n); garder();
+    fin = finie(marche); suite = !dernier ? 'mission' : fin && marche < 5 ? 'etape' : '';
+    // Un paquet de cartes par étape finie, une seule fois : paquet.js retient la raison.
+    if (fin) { try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(petit() ? '4' : '7', 'meteo-etape-' + marche) || ''; } catch (e) { adresse = ''; } }
+    fin = fin && (dernier || !!adresse);
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('bravo').setAttribute('data-n', n);
-    $('bravoTitre').textContent = typo(dernier ? 'Tu es chef de la station !' : 'Mission réussie !');
-    var t = dernier ? (age === '4' ? 'Soleil, pluie, neige, vent, orage et saisons : tu connais tout le ciel.' : age === '9' ? 'Pression, vent, humidité, altitude, fronts et climats : tu raisonnes comme les météorologues.' : 'Instruments, nuages, cycle de l’eau, saisons et bulletin : tu sais lire le ciel.')
-      : '« ' + mission.titre + ' »' + (n === 3 && age !== '4' ? ', sans aucune erreur !' : ' : bien joué !');
-    $('bravoTexte').textContent = typo(t); $('suivant').hidden = dernier;
+    $('bravoTitre').textContent = typo(fin ? 'L’étape est finie !' : 'Mission réussie !');
+    $('bravoTexte').textContent = typo(fin ? ETAPES[marche].fin : '« ' + mission.titre + ' »' + (n === 3 && !petit() ? ', sans aucune erreur !' : ' : bien joué !'));
+    $('suivant').hidden = !suite; $('suivant').setAttribute('aria-label', suite === 'etape' ? 'Étape suivante' : 'Mission suivante');
     tableau(null); ranger();
     poser({ t: 'pluie', arc: 1, s: 'printemps' }, true); ecran('bravo'); patience(600); M.enCours = null;
-    if (dernier) son.fanfare(); else son.bravo();
+    if (fin) son.fanfare(); else son.bravo();
     ciel.confettis(window.innerWidth * 0.3, window.innerHeight * 0.5, 50); ciel.confettis(window.innerWidth * 0.7, window.innerHeight * 0.5, 50);
-    if (age === '4') dire(ditCarte = (dernier ? 'Bravo ! Tu es chef de la station !' : 'Bravo ! Mission réussie !') + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (dernier ? '' : SUITE));
-    (dernier ? $('versCarte') : $('suivant')).focus({ preventScroll: true });
+    if (ecoute()) dire(ditCarte = (fin ? 'L’étape est finie ! ' + ETAPES[marche].fin : 'Bravo ! Mission réussie !') + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (suite ? SUITE : ''));
+    (suite ? $('suivant') : $('versCarte')).focus({ preventScroll: true });
   }
 
   /* ───────── boutons ───────── */
@@ -664,12 +671,12 @@
   $('changer').addEventListener('click', function () { if (tropTot()) return; son.clic(); versAccueil(); });
   $('refaire').addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(iM); });
   $('versCarte').addEventListener('click', function () { if (tropTot()) return; son.clic(); versCarte(); });
-  $('suivant').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (iM + 1 < M[age].length) lancer(iM + 1); else versCarte(); });
+  $('suivant').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (suite === 'mission') lancer(iM + 1); else if (suite === 'etape') entrer(marche + 1); else versCarte(); });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { if (tropTot()) return; son.reveil(); son.clic(); entrer(choisirPorte(b.getAttribute('data-age'))); });
+    b.addEventListener('click', function () { if (tropTot()) return; son.reveil(); son.clic(); entrer(choisirMarche(b.getAttribute('data-age'))); });
   });
-  function entrer(a) { age = a; document.body.setAttribute('data-age', a === '4' ? '4' : '7'); versCarte(); }
-  [['plusFacile', -1], ['plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (!s || tropTot()) return; son.clic(); entrer(s); }); });
+  function entrer(e) { marche = e; document.body.setAttribute('data-age', petit() ? '4' : '7'); document.body.setAttribute('data-marche', e); versCarte(); }
+  $('marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (!b || tropTot()) return; son.reveil(); son.clic(); entrer(+b.getAttribute('data-e')); });
   document.querySelector('[data-v="4"]').innerHTML = '<svg viewBox="-120 -340 280 350" class="p-parapluie p-bottes p-cire" aria-hidden="true">' + D.lou() + '</svg>';
   document.querySelector('[data-v="7"]').innerHTML = D.ic('thermo') + D.ic('girouette') + D.ic('pluvio');
   window.addEventListener('pagehide', taire);

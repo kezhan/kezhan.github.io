@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body data-ecran="accueil">
 
@@ -44,12 +44,9 @@
 
   <section id="carte" class="panneau" hidden>
     <h2>Les missions</h2>
+    <div id="marches" role="group" aria-label="Les six étapes"></div>
     <ol id="missions"></ol>
-    <div class="choix" id="series">
-      <button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
-      <button type="button" id="changer">Accueil</button>
-      <button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button>
-    </div>
+    <div class="choix" id="series"><button type="button" id="changer">Accueil</button></div>
   </section>
 
   <div id="tableau" hidden></div>
@@ -75,10 +72,12 @@
 </div>
 
 <script src="../cartes/paquet.js"></script>
-<script src="missions.js"></script>
+<script src="missions.js?v=2"></script>
 <script src="grands.js"></script>
+<script src="annees.js"></script>
 <script src="dessin.js?v=2"></script>
-<script src="dessin-grands.js?v=2"></script>
-<script src="jeu.js?v=5"></script>
+<script src="dessin-grands.js?v=3"></script>
+<script src="gestes.js"></script>
+<script src="jeu.js?v=6"></script>
 </body>
 </html>

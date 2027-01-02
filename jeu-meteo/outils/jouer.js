@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-meteo/outils/jouer.js [options]
-// Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les 8 missions des trois séries,
+// Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les missions des six étapes,
 // jusqu'au bout, aux 6 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
 // d'un enfant (taper partout, double toucher, deux doigts, retour, rechargement) et les pannes (sauvegarde abîmée,
 // localStorage interdit, pas de paquet.js, pas de voix, son coupé, animations réduites).
@@ -12,7 +12,10 @@
 //   --polices dossier              dossier contenant baloo.css et ses .woff2 (sinon la police de secours du système)
 //   --vite                         une seule taille (1180x820)
 //   --taille 390x844               seulement cette taille
-//   --serie 9                      seulement cette série (4, 7 ou 9)
+//   --etapes 0,1                   seulement ces étapes (0 : l'étoile, puis 1 à 5)
+//   --tailles 1180x820,390x844     seulement ces tailles
+//   --missions linge,radar         seulement ces missions, prises dans leur étape
+//   --nouvelles                    seulement les six missions où l'on agit (linge, calendrier, ombres, vent, ballon, radar)
 //   --souris                       joue à la souris (clics et glisser-déposer) au lieu du doigt
 //   --sans-scenes                  seulement les parcours complets
 //   --scenes [mot]                 seulement les bêtises et les pannes (celles dont le nom contient ce mot)
@@ -31,6 +34,7 @@ var SOURIS = option('souris');
 var PERF_SEULE = option('perf-seule'), PERF = option('perf') || PERF_SEULE;
 var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [1366, 768], [844, 390], [390, 844]];
 if (option('vite')) TAILLES = [TAILLES[0]];
+if (typeof option('tailles') === 'string') TAILLES = option('tailles').split(',').map(function (t) { return t.split('x').map(Number); });
 if (typeof option('taille') === 'string') TAILLES = [option('taille').split('x').map(Number)];
 var MIN = 44;
 
@@ -229,6 +233,42 @@ function manche(page, age, i, k) {
   return page.evaluate(function (a) { var M = window.METEO, m = M.enCours || M[a[0]][a[1]].manches[a[2]]; return JSON.parse(JSON.stringify({ m: m, cycle: M[m.etapes || 'CYCLE'], arc: M.ARC })); }, [age, i, k]);
 }
 
+/* ───────── les jeux où l'on agit (gestes.js) ───────── */
+async function agir(page, m, ou, o, aideOk) {
+  var j, e, v;
+  async function opt(x, pause) { await toucher(page, { opt: String(x) }, ou); await attendre(pause || 90); }
+  async function aide(quoi) { e = await jusqua(page, function (s) { return s.bulle; }, 1500); aideOk(e, quoi); await attendre(520); await verifier(page, ou + ' (aide)'); await photo(page, o.nom + '-aide'); }
+  if (!o.erreur || m.type === 'calendrier' || m.acte === 'etendre' || m.acte === 'rentrer' || m.but) await photo(page, o.nom + '-debut');
+  if (m.type === 'linge') {
+    if (m.options) {
+      if (o.erreur) { await opt('pluie'); await aide('la pluie'); }
+      for (j = 0; j < 3 && !(await etat(page)).savoir; j++) { await opt(j % 2 ? 'vent' : 'soleil', 420); if (await page.evaluate(function () { return document.getElementById('tableau').getAttribute('data-n') === '0'; })) break; }
+    } else for (j = 0; j < 4; j++) { await toucher(page, '#tableau .habit[data-k="' + j + '"]', ou); await attendre(650); if (j === 1) await photo(page, o.nom + '-milieu'); }
+  } else if (m.type === 'calendrier') {
+    for (j = 0; j < 5; j++) {
+      if (o.erreur && j === 1) { await opt(m.options.filter(function (x) { return x !== m.jours[1]; })[0]); await aide('un autre temps'); }
+      await opt(m.jours[j], 950);
+    }
+  } else if (m.type === 'tours') {
+    if (o.erreur) { await opt(m.tours[0]); await opt(m.tours[0]); await opt(m.tours[0]); await opt(m.tours[0]); await opt('valider'); await aide('une tour trop haute'); for (j = 0; j < 4; j++) await opt('enlever'); }
+    for (j = 0; j < 5; j++) await opt(m.jours[j]);
+    await opt('valider');
+  } else if (m.type === 'ombre' || m.type === 'souffle') {
+    v = m.v; if (o.erreur && !m.but) { await opt('valider'); await aide('valider sans régler'); }
+    while (v !== m.cible) { j = m.cible > v ? 1 : -1; await opt(j, 70); v += j; }
+    if (!m.but) await opt('valider');
+  } else if (m.type === 'ballon') {
+    var C = await page.evaluate(function () { return METEO.cheminBallon(METEO.enCours); });
+    if (o.erreur) { await opt(1, 900); await opt(-1, 900); if (m.depart + m.vents[1] !== m.but) { await aide('se poser à côté'); await opt(1, 900); for (j = 0; j < 9 && !/début|start/.test((await etat(page)).bulle); j++) await opt(0, 250); await attendre(1500); ok(await page.evaluate(function (d) { var t = document.getElementById('tableau'); return t.getAttribute('data-h') === '0' && t.getAttribute('data-x') === String(d); }, m.depart), ou, 'le ballon sorti de la carte ne revient pas au départ'); } }
+    for (j = 0; j < C.length; j++) { await opt(C[j], 260); if (j === 2) { await attendre(700); await photo(page, o.nom + '-milieu'); } }
+  } else if (m.type === 'radar') {
+    if (o.erreur) { await opt('valider'); await aide('valider sans régler'); }
+    if (m.quoi === 'lieu') { for (j = m.b[0]; j < m.cible[0]; j++) await opt('d', 60); for (j = m.b[1]; j < m.cible[1]; j++) await opt('b', 60); for (j = m.b[1]; j > m.cible[1]; j--) await opt('h', 60); }
+    else for (j = m.quoi === 'heure' ? (m.cible - m.tb) / 30 : m.cible / 10 - 1; j > 0; j--) await opt(1, 60);
+    await photo(page, o.nom + '-place'); await opt('valider');
+  }
+}
+
 /* ───────── jouer une manche comme un enfant ───────── */
 // o.erreur : se tromper une fois d'abord (l'aide doit apparaître et expliquer)
 var POSE = 660;      // le temps qu'un enfant met à regarder avant de toucher
@@ -310,6 +350,8 @@ async function jouerManche(page, age, i, k, ou, o) {
       await toucher(page, { opt: m.bulletin[zones[0]] }, ou); await attendre(90); await toucher(page, { zone: zones[0] }, ou); await attendre(90);
     } else await photo(page, o.nom + '-debut');
     await toucher(page, '#valider', ou);
+  } else if (/^(linge|calendrier|tours|ombre|souffle|ballon|radar)$/.test(m.type)) {
+    await agir(page, m, ou, o, aideOk);
   } else if (m.type === 'info') {
     if (m.tab && m.tab.k === 'orbite') for (j = 0; j < 4; j++) { await toucher(page, { terre: ['ete', 'automne', 'hiver', 'printemps'][j] }, ou); await attendre(620); if (j === 1) { await verifier(page, ou + ' (bulle)'); await photo(page, o.nom + '-bulle'); } }
     await photo(page, o.nom + '-debut');
@@ -354,44 +396,48 @@ async function jouerManche(page, age, i, k, ou, o) {
   ok(!!e, ou, '« Continuer » ne fait pas avancer');
 }
 
-var SEPT = JSON.stringify({ son: true, 7: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: {} } });
-/* ───────── un parcours complet : les 8 missions d'un âge, de l'accueil à la dernière fête ───────── */
-async function parcours(nav, base, age, taille, o) {
+// Aller à une étape depuis l'accueil.
+async function allerEtape(page, e, ou) {
+  await toucher(page, '.age[data-age="' + (e < 2 ? '4' : '7') + '"]', ou); var x = await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); if (!ok(!!x, ou, 'la carte des missions ne s’ouvre pas')) return false;
+  await attendre(450); await toucher(page, '#marches [data-e="' + e + '"]', ou); await attendre(450);
+  return ok(await page.evaluate(function (e) { return document.querySelector('#marches .ici').getAttribute('data-e') === String(e); }, e), ou, 'l’étape ' + e + ' ne s’ouvre pas');
+}
+/* ───────── un parcours : les missions d'une étape, de l'accueil à la dernière fête ───────── */
+async function parcours(nav, base, etape, taille, o) {
   o = o || {};
-  var T = taille.join('x'), ou0 = age + ' ans ' + T + (o.calme ? ' (calme)' : ''), pre = age + 'ans-' + T + (o.calme ? '-calme' : '');
-  var page = await ouvrir(nav, base, { taille: taille, calme: o.calme });
+  var T = taille.join('x'), ou0 = 'étape ' + etape + ' ' + T + (o.calme ? ' (calme)' : ''), pre = 'e' + etape + '-' + T + (o.calme ? '-calme' : '');
+  var page = await ouvrir(nav, base, { taille: taille, calme: o.calme }), filtre = typeof option('missions') === 'string' ? option('missions').split(',') : null;
   try {
-    await verifier(page, ou0 + ' accueil'); await photo(page, pre + '-0-accueil');
-    if (age === '9') { await page.evaluate(function (m) { localStorage.setItem('meteo-progres', m); }, SEPT); await page.reload(); await attendre(700); }      // la troisième série s'ouvre quand la deuxième est finie
-    await toucher(page, '.age[data-age="' + (age === '9' ? '7' : age) + '"]', ou0);
-    if (age === '9') { await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); await attendre(600); await verifier(page, ou0 + ' carte 7 finie'); await photo(page, pre + '-0-carte7'); await toucher(page, '#plusDifficile', ou0); }
-    var e = await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); if (!ok(!!e, ou0, 'la carte des missions ne s’ouvre pas')) return;
-    await attendre(600); await verifier(page, ou0 + ' carte'); await photo(page, pre + '-0-carte');
-    var nb = await page.evaluate(function (a) { return window.METEO[a].map(function (m) { return m.manches.length; }); }, age), i, k;
-    var missions = o.missions || nb.map(function (_, z) { return z; });
-    for (i = 0; i < nb.length; i++) {
-      if (missions.indexOf(i) < 0) break;
-      if (i === 0) await toucher(page, '#missions button.ici', ou0);
-      e = await jusqua(page, function (s) { return s.ecran === 'jeu'; }, 3000); if (!ok(!!e, ou0 + ' mission ' + (i + 1), 'la mission ne démarre pas')) return;
-      for (k = 0; k < nb[i]; k++) {
-        var ou = ou0 + ' m' + (i + 1) + '.' + (k + 1);
+    await verifier(page, ou0 + ' accueil'); if (!etape) await photo(page, pre + '-0-accueil');
+    if (!await allerEtape(page, etape, ou0)) return;
+    await verifier(page, ou0 + ' carte'); await photo(page, pre + '-0-carte');
+    var liste = await page.evaluate(function (e) { return METEO.ETAPES[e].l.map(function (x) { var m = METEO[x[0]][x[1]]; return { s: x[0], i: x[1], id: m.id, n: m.manches.length, nv: x[1] > 7 }; }); }, etape), i, k, e, tout = !filtre && !option('nouvelles') && !o.une, suite = false;
+    for (i = 0; i < liste.length; i++) {
+      var x = liste[i]; if (filtre && filtre.indexOf(x.id) < 0 || option('nouvelles') && !x.nv || o.une && i) { suite = false; continue; }
+      if (!suite) { e = await etat(page); if (e.ecran !== 'carte') { await toucher(page, '#versCarte', ou0); await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); } await attendre(450); await toucher(page, '#missions button[data-m="' + i + '"]', ou0); }
+      e = await jusqua(page, function (s) { return s.ecran === 'jeu'; }, 3000); if (!ok(!!e, ou0 + ' ' + x.id, 'la mission ne démarre pas')) return;
+      for (k = 0; k < x.n; k++) {
+        var ou = ou0 + ' ' + x.id + '.' + (k + 1);
         e = await jusqua(page, function (s) { return s.ecran === 'jeu' && s.pas === k && !s.savoir; }, 4000);
         if (!ok(!!e, ou, 'la manche ne démarre pas')) return;
-        await jouerManche(page, age, i, k, ou, { erreur: o.erreurs !== false, nom: pre + '-m' + (i + 1) + '-' + (k + 1) });
+        await jouerManche(page, String(x.s), x.i, k, ou, { erreur: o.erreurs !== false, nom: pre + '-' + x.id + '-' + (k + 1) });
       }
-      e = await jusqua(page, function (s) { return s.ecran === 'bravo'; }, 4000); if (!ok(!!e, ou0 + ' mission ' + (i + 1), 'pas de fête à la fin de la mission')) return;
-      await attendre(700); await verifier(page, ou0 + ' fête ' + (i + 1)); await photo(page, pre + '-m' + (i + 1) + '-fete');
-      var f = await page.evaluate(function () { var p = document.getElementById('paquet'); return { paquet: !p.hidden, href: p.getAttribute('href'), suivant: !document.getElementById('suivant').hidden, memo: localStorage.getItem('meteo-progres'), album: localStorage.getItem('cartes-album-' + document.body.getAttribute('data-age')) }; });
-      ok(f.paquet === (i === 3 || i === 7), ou0 + ' fête ' + (i + 1), i === 3 || i === 7 ? 'le paquet de cartes n’est pas offert' : 'un paquet de cartes est offert trop tôt');
-      if (f.paquet) { ok(/cartes\/index\.html\?age=/.test(f.href || ''), ou0 + ' fête ' + (i + 1), 'adresse du paquet : ' + f.href); ok(JSON.parse(f.album || '{}').paquets === (i === 3 ? 1 : 2), ou0, 'album de cartes : ' + f.album); }
-      var memo = JSON.parse(f.memo || '{}'); ok(memo[age] && memo[age].faits.indexOf(i) >= 0, ou0 + ' fête ' + (i + 1), 'mission non gardée dans meteo-progres : ' + f.memo);
-      ok(f.suivant === (i < nb.length - 1), ou0 + ' fête ' + (i + 1), 'bouton « Suivant » ' + (f.suivant ? 'présent à la dernière mission' : 'absent'));
-      if (i < nb.length - 1 && missions.indexOf(i + 1) >= 0) await toucher(page, '#suivant', ou0);
+      e = await jusqua(page, function (s) { return s.ecran === 'bravo'; }, 4000); if (!ok(!!e, ou0 + ' ' + x.id, 'pas de fête à la fin de la mission')) return;
+      await attendre(700); await verifier(page, ou0 + ' fête ' + x.id); await photo(page, pre + '-' + x.id + '-fete');
+      var f = await page.evaluate(function () { var p = document.getElementById('paquet'); return { paquet: !p.hidden, href: p.getAttribute('href'), suivant: !document.getElementById('suivant').hidden, titre: document.getElementById('bravoTitre').textContent, memo: localStorage.getItem('meteo-progres') }; });
+      var memo = JSON.parse(f.memo || '{}'), fin = tout && i === liste.length - 1; ok(memo[x.s] && memo[x.s].faits.indexOf(x.i) >= 0, ou0 + ' fête ' + x.id, 'mission non gardée dans meteo-progres : ' + f.memo);
+      ok(f.paquet === fin, ou0 + ' fête ' + x.id, fin ? 'le paquet de cartes n’est pas offert' : 'un paquet de cartes est offert trop tôt');
+      if (f.paquet) ok(/cartes\/index\.html\?age=/.test(f.href || ''), ou0 + ' fête ' + x.id, 'adresse du paquet : ' + f.href);
+      ok(/étape est finie|step is finished|Step complete/i.test(f.titre) === fin, ou0 + ' fête ' + x.id, 'titre de la fête : ' + f.titre);
+      ok(f.suivant === (i < liste.length - 1 || fin && etape < 5), ou0 + ' fête ' + x.id, 'bouton « Suivant » ' + (f.suivant ? 'présent' : 'absent'));
+      suite = i < liste.length - 1; if (suite && tout) await toucher(page, '#suivant', ou0); else suite = false;
+      console.log('  ✓ ' + ou0 + ' ' + x.id);
     }
-    if (missions.length === nb.length) {
-      await toucher(page, '#versCarte', ou0); e = await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); ok(!!e, ou0, 'retour à la carte impossible après la dernière mission');
+    if (tout) {
+      if (etape < 5) { await toucher(page, '#suivant', ou0); await attendre(700); ok(await page.evaluate(function (e) { return document.body.getAttribute('data-ecran') === 'carte' && document.querySelector('#marches .ici').getAttribute('data-e') === String(e + 1) && document.querySelector('#marches [data-e="' + e + '"]').classList.contains('faite'); }, etape), ou0, 'l’étape suivante ne s’ouvre pas'); await toucher(page, '#marches [data-e="' + etape + '"]', ou0); }
+      else await toucher(page, '#versCarte', ou0);
       await attendre(600); await verifier(page, ou0 + ' carte finie'); await photo(page, pre + '-9-carte-finie');
-      ok(await page.evaluate(function () { return document.querySelectorAll('#missions button.fait').length; }) === nb.length, ou0, 'toutes les missions ne sont pas marquées réussies');
+      ok(await page.evaluate(function () { return document.querySelectorAll('#missions button.fait').length; }) === liste.length, ou0, 'toutes les missions ne sont pas marquées réussies');
     }
   } catch (err) { defaut(ou0, 'le robot s’est arrêté : ' + err.message.split('\n')[0]); }
   finally { await verifier(page, ou0 + ' fin').catch(function () {}); await page.context().close(); }
@@ -399,9 +445,15 @@ async function parcours(nav, base, age, taille, o) {
 
 /* ───────── les bêtises d'un enfant et les pannes ───────── */
 var TOUT = JSON.stringify({ son: true, 4: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: {} }, 7: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: {} } });
+// Ouvrir une mission (sa série et son numéro dans la série), depuis l'accueil ou depuis la carte : on passe par son étape.
+async function ouvrirMission(page, age, i, ou) {
+  var x = await page.evaluate(function (a) { var r = null; METEO.ETAPES.forEach(function (E, e) { E.l.forEach(function (y, k) { if (String(y[0]) === a[0] && y[1] === a[1]) r = [e, k]; }); }); return r; }, [age, i]);
+  await toucher(page, '#marches [data-e="' + x[0] + '"]', ou); await attendre(500);
+  await toucher(page, '#missions button[data-m="' + x[1] + '"]', ou); var e = await jusqua(page, function (s) { return s.ecran === 'jeu'; }, 3000); ok(!!e, ou, 'la mission ' + age + '/' + i + ' ne s’ouvre pas'); await attendre(POSE);
+}
 async function entrer(page, age, i, ou) {
-  await toucher(page, '.age[data-age="' + age + '"]', ou); await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); await attendre(550);
-  await toucher(page, '#missions button[data-m="' + i + '"]', ou); var e = await jusqua(page, function (s) { return s.ecran === 'jeu'; }, 3000); ok(!!e, ou, 'la mission ' + (i + 1) + ' ne s’ouvre pas'); await attendre(POSE);
+  await toucher(page, '.age[data-age="' + (age === '4' ? '4' : '7') + '"]', ou); await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); await attendre(550);
+  await ouvrirMission(page, age, i, ou);
 }
 // aller à la manche k d'une mission en jouant juste
 async function avancer(page, age, i, k, ou) { for (var j = 0; j < k; j++) { await jusqua(page, function (s) { return s.pas === j && !s.savoir; }, 4000); await jouerManche(page, age, i, j, ou + ' (en route)', { nom: 'x' }); } await jusqua(page, function (s) { return s.pas === k && !s.savoir; }, 4000); await attendre(POSE); }
@@ -504,7 +556,7 @@ async function scenes(nav, base) {
       var ag = z ? '7' : '4';
       await toucher(page, '.age[data-age="' + ag + '"]', ou); e = await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); ok(!!e, ou, 'la carte ne s’ouvre pas (' + ag + ' ans)'); await attendre(500);
       r = await page.evaluate(function () { var bs = [].slice.call(document.querySelectorAll('#missions button')); return { n: bs.length, ouverts: bs.filter(function (x) { return !x.disabled; }).length, premier: !bs[0].disabled, etoiles: bs.map(function (x) { return x.querySelector('.et').textContent.length; }) }; });
-      ok(r.n === 8 && r.premier && r.ouverts >= 1 && r.etoiles.every(function (x) { return x <= 3; }), ou, 'carte incohérente (' + ag + ' ans) : ' + JSON.stringify(r));
+      ok(r.n === 5 && r.premier && r.ouverts === 5 && r.etoiles.every(function (x) { return x <= 3; }), ou, 'carte incohérente (' + ag + ' ans) : ' + JSON.stringify(r));
       await verifier(page, ou + ' carte ' + ag);
       if (!z) await toucher(page, '#changer', ou); await attendre(600);
     }
@@ -515,37 +567,48 @@ async function scenes(nav, base) {
     ok(r, ou, 'la sauvegarde n’est pas réparée après une mission : ' + await page.evaluate(function () { return localStorage.getItem('meteo-progres'); }));
   });
 
+  // 4 bis. une partie d'avant les étapes : les huit missions de chaque série sont faites ; rien n'est perdu, il reste la nouvelle mission de chaque étape
+  await scene('ancienne sauvegarde complète', { memo: JSON.stringify({ son: true, 4: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: { 0: 3 } }, 7: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: { 0: 2 } }, 9: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: { 0: 1 } } }) }, async function () {
+    await toucher(page, '.age[data-age="7"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500);
+    for (var e6 = 0; e6 < 6; e6++) {
+      await toucher(page, '#marches [data-e="' + e6 + '"]', ou); await attendre(450);
+      r = await page.evaluate(function (e) { var b = [].slice.call(document.querySelectorAll('#missions button')), i = b.findIndex(function (x) { return x.classList.contains('ici'); }); return { faits: b.filter(function (x) { return x.classList.contains('fait'); }).length, nouvelle: i >= 0 && METEO.ETAPES[e].l[i][1] > 7 }; }, e6);
+      ok(r.faits === 4 && r.nouvelle, ou, 'étape ' + e6 + ' : ' + JSON.stringify(r));
+    }
+    await photo(page, 'scene-ancienne-sauvegarde');
+  });
+
   // 5. localStorage interdit (il lève une exception), de deux façons
   var interdits = [function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new DOMException('interdit', 'SecurityError'); } }); },
     function () { Storage.prototype.getItem = Storage.prototype.setItem = Storage.prototype.removeItem = function () { throw new DOMException('plein', 'QuotaExceededError'); }; }];
   for (var q = 0; q < 2; q++) await scene('localStorage interdit (' + (q ? 'getItem/setItem lèvent' : 'accès refusé') + ')', { init: interdits[q] }, async function () {
     await toucher(page, '.age[data-age="4"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500); await toucher(page, '#missions button.ici', ou);
-    for (var i = 0; i < 4; i++) {
-      for (var k = 0; k < [5, 6, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
+    for (var i = 0; i < 5; i++) {
+      for (var k = 0; k < [5, 6, 4, 3, 5][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', [0, 1, 8, 2, 4][i], k, ou, { nom: 'x' }); }
       e = await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); ok(!!e, ou, 'pas de fête à la mission ' + (i + 1)); await attendre(750);
-      if (i < 3) await toucher(page, '#suivant', ou);
+      if (i < 4) await toucher(page, '#suivant', ou);
     }
     ok(await page.evaluate(function () { return document.getElementById('paquet').hidden; }), ou, 'un paquet est annoncé alors que rien ne peut être gardé');
     await toucher(page, '#son', ou); await toucher(page, '#versCarte', ou); e = await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000);
-    ok(!!e && await page.evaluate(function () { return document.querySelectorAll('#missions button.fait').length; }) === 4, ou, 'la progression de la séance est perdue');
+    ok(!!e && await page.evaluate(function () { return document.querySelectorAll('#missions button.fait').length; }) === 5, ou, 'la progression de la séance est perdue');
   });
 
   // 6. paquet.js manquant (404)
   await scene('paquet.js absent', { sansPaquet: true }, async function () {
     await toucher(page, '.age[data-age="4"]', ou); await jusqua(page, function (x) { return x.ecran === 'carte'; }, 3000); await attendre(500); await toucher(page, '#missions button.ici', ou);
-    for (var i = 0; i < 4; i++) {
-      for (var k = 0; k < [5, 6, 3, 4][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', i, k, ou, { nom: 'x' }); }
+    for (var i = 0; i < 5; i++) {
+      for (var k = 0; k < [5, 6, 4, 3, 5][i]; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', [0, 1, 8, 2, 4][i], k, ou, { nom: 'x' }); }
       e = await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); ok(!!e, ou, 'pas de fête à la mission ' + (i + 1)); await attendre(750);
-      if (i < 3) await toucher(page, '#suivant', ou);
+      if (i < 4) await toucher(page, '#suivant', ou);
     }
     ok(await page.evaluate(function () { return !window.Paquet && document.getElementById('paquet').hidden; }), ou, 'le lien du paquet est montré sans paquet.js');
     await verifier(page, ou + ' fête'); await photo(page, 'scene-sans-paquet-fete');
   });
   // le paquet n'est donné qu'une fois, même en refaisant la mission
-  await scene('paquet donné une seule fois', { memo: JSON.stringify({ son: true, 4: { faits: [0, 1, 2], etoiles: {} }, 7: { faits: [], etoiles: {} } }) }, async function () {
-    await entrer(page, '4', 3, ou);
+  await scene('paquet donné une seule fois', { memo: JSON.stringify({ son: true, 4: { faits: [0, 1, 2, 8], etoiles: {} }, 7: { faits: [], etoiles: {} } }) }, async function () {
+    await entrer(page, '4', 4, ou);
     for (var tour = 0; tour < 2; tour++) {
-      for (var k = 0; k < 4; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', 3, k, ou, { nom: 'x' }); }
+      for (var k = 0; k < 5; k++) { await jusqua(page, function (x) { return x.ecran === 'jeu' && x.pas === k && !x.savoir; }, 4000); await jouerManche(page, '4', 4, k, ou, { nom: 'x' }); }
       await jusqua(page, function (x) { return x.ecran === 'bravo'; }, 4000); await attendre(750);
       r = await page.evaluate(function () { return { vu: !document.getElementById('paquet').hidden, album: JSON.parse(localStorage.getItem('cartes-album-4') || '{}').paquets }; });
       ok(r.vu === !tour && r.album === 1, ou, 'tour ' + (tour + 1) + ' : ' + JSON.stringify(r));
@@ -703,7 +766,7 @@ async function fluidite(nav, base, fichier) {
         }
         if (s === 2) {   // 7 ans, le thermomètre puis l'orage
           await entrer(page, '7', 0, 'perf'); await attendre(1200); var m7 = (await manche(page, '7', 0, 0)).m; await mesure(page, cdp, 'en jeu, 7 ans (thermomètre)', { opt: m7.options.filter(function (z) { return z !== m7.bon; })[0] });
-          await toucher(page, '#maison', 'perf'); await attendre(900); await toucher(page, '#missions button[data-m="7"]', 'perf'); await attendre(9000);
+          await toucher(page, '#maison', 'perf'); await attendre(900); await ouvrirMission(page, '7', 7, 'perf'); await attendre(9000);
           var mo = (await manche(page, '7', 7, 0)).m; await mesure(page, cdp, 'en jeu, 7 ans (orage)', { opt: mo.options.filter(function (z) { return z !== mo.bon; })[0] });
         }
         if (s === 3) {   // la fête : dès l'arrivée des confettis
@@ -738,10 +801,10 @@ async function fluidite(nav, base, fichier) {
       if (!option('scenes')) {
         console.log('Parcours complets (' + TAILLES.map(function (t) { return t.join('x'); }).join(', ') + '), une erreur exprès à chaque manche');
         var taches = [];
-        TAILLES.forEach(function (t) { (option('serie') ? [String(option('serie'))] : ['4', '7', '9']).forEach(function (age) { taches.push(function () { console.log('  · ' + age + ' ans ' + t.join('x')); return parcours(nav, base, age, t); }); }); });
+        var E = typeof option('etapes') === 'string' ? option('etapes').split(',').map(Number) : [0, 1, 2, 3, 4, 5], choix = option('etapes') || option('missions') || option('nouvelles');
+        TAILLES.forEach(function (t) { E.forEach(function (e) { taches.push(function () { return parcours(nav, base, e, t); }); }); });
         // sans erreur aussi (trois étoiles) et en animations réduites, sur une tablette
-        if (!option('serie')) taches.push(function () { console.log('  · 7 ans sans erreur, animations réduites'); return parcours(nav, base, '7', TAILLES[0], { calme: true, erreurs: false }); });
-        if (!option('serie')) taches.push(function () { console.log('  · 4 ans sans erreur, animations réduites'); return parcours(nav, base, '4', TAILLES[0], { calme: true, erreurs: false }); });
+        if (!choix) [2, 0].forEach(function (e) { taches.push(function () { return parcours(nav, base, e, TAILLES[0], { calme: true, erreurs: false }); }); });
         var enCours = [], LARGEUR = 3;     // trois parcours à la fois
         for (var i = 0; i < taches.length; i++) { (function (p) { enCours.push(p); p.then(function () { enCours.splice(enCours.indexOf(p), 1); }); })(taches[i]()); if (enCours.length >= LARGEUR) await Promise.race(enCours); }
         await Promise.all(enCours);

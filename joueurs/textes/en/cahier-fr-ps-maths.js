@@ -9,5 +9,6 @@ Langues.textes("en", "cahier-fr-ps-maths", {
   "Touche le {x} le plus long.": "Touch the longest {x}.", "Touche le {x} le plus court.": "Touch the shortest {x}.",
   "Ils partent du même trait. Le plus long va le plus loin.": "They all start from the same line. The longest goes the furthest.", "Ils partent du même trait. Le plus court s’arrête le premier.": "They all start from the same line. The shortest stops first.",
   "Touche le {x} aussi long que celui d’en haut.": "Touch the {x} as long as the one at the top.", "Regarde les petits points : il s’arrête juste au même endroit.": "Look at the little dots: it stops at just the same place.",
+  "Fais une tour aussi haute que celle du {x}.": "Build a tower as tall as the {x}’s.", "Fais une tour aussi haute que celle de la {x}.": "Build a tower as tall as the {x}’s.", "Fais une tour aussi haute que celle de l’{x}.": "Build a tower as tall as the {x}’s.", "La planche est droite : les deux tours sont aussi hautes.": "The plank is level: the two towers are just as tall.",
   "Regarde, écoute, puis refais pareil.": "Look, listen, then do the same."
 }, { sansManques: true, composes: [""] });
