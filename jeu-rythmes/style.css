@@ -336,3 +336,5 @@ body:has(#muet:not([hidden])) #bas:empty { display: block; height: 16px; }
 
 /* ───────── le cahier : l’encre autour de ce qui se touche et de ce qui se lit ───────── */
 #barre a, #barre button, .cahier .btn, .cahier .porte, .cahier .char, .cahier .rep, .cahier .palier, #consigne, .carton, .cadeau { border: 2px solid var(--encre); }
+/* a short phone held upright, the loop : the band steps aside (as on a phone lying down), the two buttons stand side by side */
+@media (orientation: portrait) and (max-width: 520px) and (max-height: 700px) { .fanfare { display: none; } #jeu:has(.grille) #bas { flex-wrap: nowrap; gap: 8px; } .cahier #jeu:has(.grille) #bas .btn { min-width: 0; padding: 4px 12px; font-size: 15px; } }
