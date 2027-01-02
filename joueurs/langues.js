@@ -178,7 +178,7 @@
     E.insertAdjacentHTML = function (ou, h) { nInserer.apply(this, arguments); if (utile(h)) passer(/^(before|after)$/i.test(ou.slice(0, -5)) && /^(beforebegin|afterend)$/i.test(ou) && this.parentNode ? this.parentNode : this); };
     E.setAttribute = function (n, v) { nPoser.apply(this, arguments); if (NOMS.indexOf(n) >= 0 && NOMS.indexOf(n) < 7 && !dehors(this)) attribut(this, n); };
     E.getAttribute = function (n) { var v = nLire.apply(this, arguments), a = ATTR.get(this); return a && a[n] && a[n][1] === v ? a[n][0] : v; };
-    Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? francais(t).trim() : nTitre.get.call(D); }, set: function (v) { nTitre.set.call(D, v); } });
+    Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? nLire.call(t, 'data-nom') || francais(t).trim() : nTitre.get.call(D); }, set: function (v) { var t = D.querySelector('title'); if (t) t.removeAttribute('data-nom'); nTitre.set.call(D, v); } });      // data-nom : le nom français du jeu, sous le titre anglais posé au déploiement (trouver.js)
     var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t) && !entiers.some(function (x) { return x.indexOf(' ' + t + ' ') >= 0; })) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
   }
 
@@ -236,7 +236,9 @@
     });
   }
 
-  function commencer() { actif = true; D.documentElement.lang = langue; guetter(); parler(); traiter(D.documentElement); D.addEventListener('readystatechange', function () { if (D.readyState !== 'loading') traiter(D.documentElement); }); }
+  // au déploiement, trouver.js ajoute au titre des mots pour les moteurs, en français (« nom | mots ») : on n'en garde que le nom, qui a sa traduction
+  function titreNu() { var t = D.querySelector('title'), x = t && t.firstChild, v = x && nValeur.get.call(x); if (v && !t.hasAttribute('data-nom') && v.indexOf(' | ') > 0) nValeur.set.call(x, v.split(' | ')[0]); }
+  function commencer() { actif = true; titreNu(); D.documentElement.lang = langue; guetter(); parler(); traiter(D.documentElement); D.addEventListener('readystatechange', function () { if (D.readyState !== 'loading') { titreNu(); traiter(D.documentElement); } }); }
   function chemin() { return location.pathname.replace(/index\.html$/, '').split('/').slice(-2).join('/'); }
   function page() { var c = chemin(), d = c.split('/')[0] + '/', p = (L.pages[langue] || {}); return p[c] || p[d] || null; }
   function demander(n) { charges[n] = 1; return ICI + 'textes/' + langue + '/' + n + '.js'; }
