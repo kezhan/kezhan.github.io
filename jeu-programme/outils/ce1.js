@@ -108,7 +108,7 @@ Object.assign(JUSTE, {
   partager2: async (c, q, p) => { await REP(c, '[data-k="d+"]', q.d - 1); await REP(c, '[data-k="n+"]', q.n); await c('#ok'); await ecrit2(c, q, p, q.bon); }, roue: async (c, q, p) => { await REP(c, '.cote [data-k="1"]', 8); await c('#ok'); await ecrit2(c, q, p, q.bon); }
 });
 // les gestes des sciences et de l'histoire-géographie (gestes-sci.js). La prévision n'est jamais jugée : on la fait exprès fausse une fois sur deux, sans rien perdre
-const prevu = async (c, q, p) => { if (!await p.isVisible('.idees')) return; await c('[data-k="i' + q.dit.length % q.idees.length + '"]'); await p.waitForSelector('.conclure .choix'); ok((await p.textContent('.constate')).includes(q.resultat) && await p.locator('.paillasse.vu').count() === 1 && await p.evaluate(() => Cahier.etat().essais) === 0, 'prévoir : on voit le résultat, et la prévision ne compte pas'); };
+const prevu = async (c, q, p) => { if (!await p.isVisible('.idees')) return; await c('[data-k="i' + q.dit.length % q.idees.length + '"]'); await p.waitForSelector('.conclure .choix'); ok((await p.textContent('.constate')).includes(await dit(p, q.resultat)) && await p.locator('.paillasse.vu').count() === 1 && await p.evaluate(() => Cahier.etat().essais) === 0, 'prévoir : on voit le résultat, et la prévision ne compte pas'); };
 const regle = async (c, q, v, d) => { let r = v - d; for (const g of [q.grand, q.pas]) if (g) for (; Math.abs(r) >= g; r -= Math.sign(r) * g) await c('.reglage [data-k="' + Math.sign(r) * g + '"]'); };
 Object.assign(JUSTE, {
   prevoir: async (c, q, p) => { await prevu(c, q, p); await c('.conclure [data-k="' + q.bon + '"]'); },
