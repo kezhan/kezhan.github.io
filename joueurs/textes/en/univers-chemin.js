@@ -196,6 +196,15 @@ Langues.textes('en', 'univers-chemin', {
   "Touche une autre étoile : je cherche le chemin.": "Tap another star: I’ll look for the path.",
   "À essayer en 3D": "To try in 3D",
   "Il y a eu avant": "Who came before",
+  "Debout sur leurs épaules": "Standing on their shoulders",
+  "Debout sur les épaules des géants": "Standing on the shoulders of giants",
+  "Sous ses pieds : {n} personnes venues avant.": "Under their feet: {n} people who came before.",
+  "Sous ses pieds : une personne venue avant.": "Under their feet: one person who came before.",
+  "Elles aussi sont montées sur d’autres.": "They too climbed on others.",
+  "Elle aussi est montée sur d’autres.": "That person too climbed on others.",
+  "Sur ses épaules : {n} personnes venues après.": "On their shoulders: {n} people who came after.",
+  "Sur ses épaules : une personne venue après.": "On their shoulders: one person who came after.",
+  "Touche un visage.": "Touch a face.",
   "Et après": "And after",
   "Ses idées aujourd’hui": "Their ideas today",
   "Relié à": "Linked to",
@@ -213,7 +222,7 @@ Langues.textes('en', 'univers-chemin', {
 }, {
   pages: ['univers/', 'univers/index.html', 'univers/ciel.html'],
   avec: ['noms-cartes', 'jeux', 'univers-gens', 'objets-liens', 'objets-donnees', 'notions', 'cartes', 'defis', 'univers-fils', 'univers-raisons', 'univers-jeux'],
-  sources: ['univers/index.html', 'univers/ciel.html', 'univers/chemin.js', 'univers/ciel.js', 'univers/voix.js'],
+  sources: ['univers/index.html', 'univers/ciel.html', 'univers/chemin.js', 'univers/ciel.js', 'univers/epaules.js', 'univers/voix.js'],
   composes: ['\\{', 'point', 'Je suis parti', 'Dans le livre', 'En vrai', 'Avance d’étoile', 'Touche ', 'étoiles', 'Choisis un voyage', 'Les géants\\.', 'brille', 'les as toutes', 'arrivé !', '^(SEL|Maternelle|CP|CE1 et CE2|CM1 et CM2|Collège|Lycée|Après le bac)$'],
   garde: ['au', 'jour', 'hui'],      // le dessin de « aujourd’hui » montre le mot français
   ignore: ['^Sciences de la vie$']      // le nom d'une matière, dans le calcul des places
