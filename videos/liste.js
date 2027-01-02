@@ -96,4 +96,10 @@ var VIDEOS_SOURCES = { m: 'le petit cinéma', q: '1 jour, 1 question', c: 'C’e
 var VIDEOS_CHAINES = { q: 'https://www.youtube.com/@1jour1questionFR', c: 'https://www.youtube.com/@Cestpassorcierofficiel', r: 'https://www.youtube.com/@reseaucanope' };
 var VIDEOS_THEMES = [['maths', 'Les maths en images'], ['animaux', 'Les animaux'], ['espace', 'L’espace'], ['terre', 'La Terre et la météo'], ['nature', 'Protéger la nature'], ['corps', 'Le corps et la santé'], ['objets', 'Comment ça marche'], ['histoire', 'L’histoire'],
   ['arts', 'Les arts et les livres'], ['fetes', 'Les fêtes et l’année'], ['langues', 'Les langues'], ['ecole', 'Comme à l’école']];
-if (typeof module === 'object') module.exports = { VIDEOS: VIDEOS, SOURCES: VIDEOS_SOURCES, THEMES: VIDEOS_THEMES, CHAINES: VIDEOS_CHAINES };
+// Ce qui est dessiné en français dans nos films, pour le récrire sur une page dans une autre langue (lecteur.js, legender) : la phrase de l'image fixe, puis les mots au milieu du film [à partir de la seconde, gauche, haut, largeur, hauteur en % de l'image, texte].
+// Le titre tient au-dessus de 15 % de l'image et les phrases en dessous de 80 % : un nouveau film ne dessine rien d'autre là.
+var VIDEOS_ECRITS = {
+  dix: ['La boîte est pleine : ça fait dix !'], pairs: ["Et avec huit ? Plus personne n'est seul !"], tables: ["Non ! C'est toujours quinze."], partage: ['Quelle part est la plus grande ?'], carres: ['Et neuf ! Toujours un carré.'],
+  aires: ['… et le vert aussi !', [24.2, 20, 68, 60, 11.5, 'aire = base × hauteur ÷ 2']], triangle180: ['Une ligne toute droite : un demi-tour, 180 degrés !'], pi: ['Trois largeurs, et encore un petit bout !', [25.4, 57.5, 31, 38, 13, 'π = 3,14159…']]
+};
+if (typeof module === 'object') module.exports = { VIDEOS: VIDEOS, SOURCES: VIDEOS_SOURCES, THEMES: VIDEOS_THEMES, CHAINES: VIDEOS_CHAINES, ECRITS: VIDEOS_ECRITS };

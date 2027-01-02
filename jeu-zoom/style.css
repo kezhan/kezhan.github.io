@@ -40,3 +40,8 @@ button:focus-visible, a:focus-visible { outline: 4px solid #4fb0f5; outline-offs
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* the round buttons of the card stand beside the title: the text starts under them */
 #titre:has(+ #corps > p:first-child) { min-height: 40px; }
+/* the thread on the globe */
+.but { display: flex; align-items: center; gap: 12px; padding-right: 40px; } .but img { flex: none; width: 64px; height: 64px; object-fit: cover; border: 3px solid var(--encre); border-radius: 18px; } .but b { display: block; font-size: 21px; line-height: 1.1; } #corps .but small { font-size: 16px; } .ample .but img { width: 92px; height: 92px; } .ample .but b { font-size: 26px; }
+#corps .mesure { font-size: 23px; font-weight: 800; color: #a92f1a; line-height: 1.1; } .ample #corps .mesure { font-size: 28px; }
+.tour { height: 12px; border: 2.5px solid var(--encre); border-radius: 8px; background: #fff; overflow: hidden; } .tour i { display: block; height: 100%; background: #e2543b; } .plat:empty { display: none; } .plat canvas { display: block; width: 100%; border: 3px solid var(--encre); border-radius: 14px; margin-bottom: 6px; }
+#corps p { text-wrap: pretty; }

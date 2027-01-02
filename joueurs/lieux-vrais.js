@@ -1,15 +1,35 @@
 /* The true places behind the games: one shared list, for any game that wants to say « this exists, and it is there » (first reader: jeu-zoom, on the globe).
  * window.LIEUX_VRAIS (or require) → [{ id, jeu: the game's folder, url: what to open from the root of the site, nom, pays, lat, lon: degrees, true,
  *   phrase: one true sentence, short: the same for the youngest, vrai: false when the game shows a place OF THIS KIND and not this very one, source: where the sentence was checked }]
- *   sorte: 'danse', 'musique' or 'sport' for a lesson one can choose by where it comes from ; then lieu: the town or the region, image: its picture (else the one of the game) ; partout: true when it is also among the other places
+ *   image: its picture, else the one of the game (a city: made by jeu-zoom/outils/villes.mjs)
+ *   sorte: 'danse', 'musique' or 'sport' for a lesson one can choose by where it comes from ; then lieu: the town or the region, partout: true when it is also among the other places
  * A new place: add a line, its English in joueurs/textes/en/lieux-vrais.js, then node jeu-zoom/verifier.js. No place invented here, ever. */
 (function (r) {
   'use strict';
   var L = [
-    { id: 'paris', jeu: 'jeu-ville', url: 'jeu-ville/?ville=paris', nom: 'Paris', pays: 'France', lat: 48.8573, lon: 2.342, vrai: true,
+    { id: 'paris', jeu: 'jeu-ville', url: 'jeu-ville/?ville=paris', nom: 'Paris', pays: 'France', lat: 48.8573, lon: 2.342, vrai: true, image: 'jeu-zoom/villes/paris.svg',
       court: 'Une vraie ville, à explorer.', phrase: 'Curiopolis suit les vraies rues de Paris. La ville, elle, a plus de deux mille ans.', source: 'https://archeologie.culture.gouv.fr/paris/en/gallic-lutetia' },
-    { id: 'luxembourg', jeu: 'jeu-ville', url: 'jeu-ville/?ville=luxembourg', nom: 'Luxembourg', pays: 'Luxembourg', lat: 49.6107, lon: 6.1303, vrai: true,
+    { id: 'luxembourg', jeu: 'jeu-ville', url: 'jeu-ville/?ville=luxembourg', nom: 'Luxembourg', pays: 'Luxembourg', lat: 49.6107, lon: 6.1303, vrai: true, image: 'jeu-zoom/villes/luxembourg.svg',
       court: 'Une vraie ville, sur ses rochers.', phrase: 'Une ville haute et une ville basse, autour d’une ancienne forteresse. Curiopolis suit ses vraies rues.', source: 'https://whc.unesco.org/en/list/699/' },
+    // the other cities of Curiopolis (jeu-ville/villes/): the centre of their map ; the sentences are those of outils-jeux/sources.md
+    { id: 'rome', jeu: 'jeu-ville', url: 'jeu-ville/?ville=rome', nom: 'Rome', pays: 'Italie', lat: 41.8915, lon: 12.4885, vrai: true, image: 'jeu-zoom/villes/rome.svg',
+      court: 'Un grand cercle de pierres, très ancien.', phrase: 'Le Colisée a été achevé en l’an 80. C’était le plus grand amphithéâtre de l’Empire romain.', source: 'https://fr.wikipedia.org/wiki/Colis%C3%A9e' },
+    { id: 'londres', jeu: 'jeu-ville', url: 'jeu-ville/?ville=londres', nom: 'Londres', pays: 'Royaume-Uni', lat: 51.50345, lon: -0.12425, vrai: true, image: 'jeu-zoom/villes/londres.svg',
+      court: 'Une grosse cloche, dans une tour.', phrase: 'Big Ben, c’est la grosse cloche, pas la tour. On l’a entendue pour la première fois le 11 juillet 1859.', source: 'https://www.parliament.uk/about/living-heritage/building/palace/big-ben/' },
+    { id: 'berlin', jeu: 'jeu-ville', url: 'jeu-ville/?ville=berlin', nom: 'Berlin', pays: 'Allemagne', lat: 52.515, lon: 13.379, vrai: true, image: 'jeu-zoom/villes/berlin.svg',
+      court: 'Une grande porte, avec un char dessus.', phrase: 'La porte de Brandebourg a plus de deux cents ans. Son modèle est l’entrée de l’Acropole, à Athènes.', source: 'https://en.wikipedia.org/wiki/Brandenburg_Gate' },
+    { id: 'pekin', jeu: 'jeu-ville', url: 'jeu-ville/?ville=pekin', nom: 'Pékin', pays: 'Chine', lat: 39.91396, lon: 116.39303, vrai: true, image: 'jeu-zoom/villes/pekin.svg',
+      court: 'De grands palais aux toits courbés.', phrase: 'Son nom veut dire « la capitale du nord ». Une ligne toute droite traverse la vieille ville, du sud au nord.', source: 'https://whc.unesco.org/en/list/1714/' },
+    { id: 'shanghai', jeu: 'jeu-ville', url: 'jeu-ville/?ville=shanghai', nom: 'Shanghai', pays: 'Chine', lat: 31.2391, lon: 121.4936, vrai: true, image: 'jeu-zoom/villes/shanghai.svg',
+      court: 'Un grand fleuve, et de très hautes tours.', phrase: 'Un vieux quai d’un côté du fleuve, des tours de l’autre. La plus haute mesure 632 mètres.', source: 'https://en.wikipedia.org/wiki/Shanghai_Tower' },
+    { id: 'wenzhou', jeu: 'jeu-ville', url: 'jeu-ville/?ville=wenzhou', nom: 'Wenzhou', pays: 'Chine', lat: 28.027788, lon: 120.644779, vrai: true, image: 'jeu-zoom/villes/wenzhou.svg',
+      court: 'Une île au milieu du fleuve.', phrase: 'Au milieu du fleuve, il y avait deux petites îles. En 1137, un moine les a réunies en une seule.', source: 'https://en.wikipedia.org/wiki/Jiangxin_Temple' },
+    { id: 'seville', jeu: 'jeu-ville', url: 'jeu-ville/?ville=seville', nom: 'Séville', pays: 'Espagne', lat: 37.3845, lon: -5.9925, vrai: true, image: 'jeu-zoom/villes/seville.svg',
+      court: 'Une ville chaude, avec des orangers.', phrase: 'On monte dans la Giralda, sa haute tour, par 35 rampes. Autrefois, on pouvait y aller à cheval.', source: 'https://en.wikipedia.org/wiki/Giralda' },
+    { id: 'oslo', jeu: 'jeu-ville', url: 'jeu-ville/?ville=oslo', nom: 'Oslo', pays: 'Norvège', lat: 59.90775, lon: 10.748, vrai: true, image: 'jeu-zoom/villes/oslo.svg',
+      court: 'L’été, le soleil se couche très tard.', phrase: 'En juin, le soleil y brille presque 19 heures par jour. En décembre, 6 heures environ.', source: 'https://www.timeanddate.com/sun/norway/oslo' },
+    { id: 'tokyo', jeu: 'jeu-ville', url: 'jeu-ville/?ville=tokyo', nom: 'Tokyo', pays: 'Japon', lat: 35.711, lon: 139.8025, vrai: true, image: 'jeu-zoom/villes/tokyo.svg',
+      court: 'Une grosse lanterne rouge, à la porte d’un temple.', phrase: 'Avant 1868, la ville s’appelait Edo. Tokyo veut dire « la capitale de l’est ».', source: 'https://en.wikipedia.org/wiki/Tokyo' },
     { id: 'eiffel', jeu: 'jeu-3d-tour', url: 'jeu-3d-tour/', nom: 'La tour Eiffel', pays: 'France', lat: 48.8583, lon: 2.2945, vrai: true,
       court: 'Une très haute tour en fer.', phrase: 'De 1889 à 1930, aucune construction au monde n’était plus haute.', source: 'https://www.weforum.org/stories/2019/09/tallest-historical-structures/' },
     { id: 'notredame', jeu: 'jeu-3d-notredame', url: 'jeu-3d-notredame/', nom: 'Notre-Dame de Paris', pays: 'France', lat: 48.853, lon: 2.3499, vrai: true,

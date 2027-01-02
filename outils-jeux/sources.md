@@ -4255,11 +4255,27 @@ Dessiné, et dit comme tel : la galaxie ; la taille des planètes et des étoile
   - shopkeeper: keeps displays and pricing up to date, takes card and cash payments, deals with returns, calculates takings, processes wages, manages accounts; 42 to 48 hours a week.
   **No hour-by-hour timetable was found in any extract**: the hours of these five days are arranged by us, and the game says so on the first and the last card (« Les tâches viennent de fiches métiers ; les heures, les gens et les chiffres sont inventés »). No pay is shown: the extracts give British pounds only (starter £27,000, £24,000, £30,000), nothing read for France. Who depends on whom is ordinary knowledge of each trade, unsourced. Every sum is computed by us; invented figures: one mistake every 50 lines, 2 people per square metre, the hall keeping 40 %, all prices. General knowledge, to confirm: a semibreve is 4 crotchets or 8 quavers; 2 to the power 20 is 1 048 576 (computed). To do when a session can read the pages: the Onisep sheets for training and first pay in France, and one dated account of a real day for each job.
 - The gestures done with the finger (`jeu-ville/doigts.js`, 2 January 2027): the school crossing patrol holds the sign until the last child is across; odd and even house numbers on opposite sides of a street (already in the game); nuts loosen to the left and tighten to the right, crosswise on a wheel; weighing against a known weight. Common practice, no page read. The drawings are ours.
+- Nine more gestures (`jeu-ville/doigts2.js`, 2 January 2027), no page read (the network of the session refuses the sites), so only what a child can check at home or at school is said, and nothing with a figure: dough is kneaded, then rises alone and sinks if pressed; water is aimed at the foot of a fire, and a child moves away and calls 112 (already in the game); the places forgotten when washing hands show under a lamp: that lamp is said to be « la lampe du jeu », it is a device of ours; salt cannot be taken out of a soup, one adds water and vegetables; wood, an apple and a cork float, a stone and a coin sink, a ball of modelling clay sinks and the same clay shaped as a boat floats (the classroom experiment); a hole wider than the roots, and much water after planting (already in the game); standing passengers go on when the bus brakes (already in the game); a plan on squared paper, 1 square for 1 metre, area = length × width; grain sown by hand in a kitchen garden, by a seed drill in a field. The three pinches of salt, the 12 m² room, the ten handfuls are invented for the game. To check against a read source when a session can reach one: hand-washing zones most often missed, and how bakers fold dough.
 
 ## Les achats et les voyages de Curiopolis (`jeu-ville/envies.js`)
 
 - **Le portrait** ne parle que des achats (30 derniers jours, au moins cinq), jamais d'une personnalité : aucune étude ne permet de la lire dans quelques achats de jeu. Rien ne quitte l'appareil.
 - **Billets et durées** (Londres, Rome, Dakar, New York, Pékin, Tokyo) : ordres de grandeur de connaissance générale, à confirmer ; le jeu dit « prix approximatifs ». Tunnel sous la Manche : 38 km sous la mer. Japon : plus de 14 000 îles (recompte officiel de 2023).
+
+## The thread on the globe (`jeu-zoom/fil.js`, ticket GR48, 2 January 2027)
+**No new page was read.** The facts come from sections already in this file; what is new is calculated.
+
+| What the game says | Where it comes from |
+|---|---|
+| The map: countries, rivers, cities | `jeu-zoom/cartes.js`, already in the repository: [Natural Earth](https://www.naturalearthdata.com), **public domain**, no permission needed; credited on the page. The small flat map is drawn from the same outlines |
+| Distances, directions | calculated between the two points of `joueurs/lieux-vrais.js`, on a ball of radius 6,371 km, as the crow flies; the direction is the one in which one leaves. Shown rounded: to 10 km below 1,000, to 100 km above. Checked by `jeu-zoom/verifier.js` with a second formula |
+| « A plane gets there in about… » | the distance divided by 900 km/h (the airliner, in this file: en.wikipedia.org/wiki/Cruise_(aeronautics)). Take-off, landing and detours are not counted: a real journey is longer. The game says « about » |
+| « All the way round the Earth: 40,000 km » | 2 × π × 6,371 = 40,030 km, rounded |
+| A flat map bends the shortest way | geometry; offered only when the bend can be seen (`plie` in `fil.js`) |
+| The sentences of Rome, London, Berlin, Beijing, Shanghai, Wenzhou, Seville, Oslo, Tokyo | the « Curiopolis » section of each city, below. Most were read **in search extracts only**: to be read again in full, as those sections say |
+
+- The point of a city is the centre of its map in Curiopolis (`jeu-ville/villes/liste.js`), not the official centre of the city.
+- The pictures of the cities (`jeu-zoom/villes/`) are the drawings of Curiopolis, copied by `jeu-zoom/outils/villes.mjs`.
 
 ## Music, dance and sport on the map (jeu-zoom, joueurs/lieux-vrais.js, 31 December 2026)
 
@@ -4954,6 +4970,17 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - Numbers in the language of the city: German, Luxembourgish and Chinese copied from `ile-aux-mots/js/nombres.js` (same rules for the tens, the robot compares a few), Spanish from 1 to 12 from `jeu-espagnol/donnees.js`. Luxembourgish is written, never said by the device. Rome, Oslo and Tokyo have no number here: the site teaches none in Italian, Norwegian or Japanese yet.
 - Not claimed: what a letter costs by weight, what a hydrant plate says in real life (ours only carries a number), which animal left the track. The family names on the books are common French names, of nobody.
 - The drawings are ours (canvas).
+
+## Curiopolis : le Jardin d’Acclimatation, each boarder led to where it thrives (`jeu-ville/faire2.js`, « mener », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says only what « Curiopolis : le Jardin d’Acclimatation » above holds (itself read in search extracts).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The alpaca comes from very high, cold mountains, under thick wool | the table above (the Andes, 3 500 to 5 000 m) |
+| The lory: a small parrot of warm countries ; its tongue ends in a brush, for the nectar of flowers | the table above |
+| The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
+| To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
+| The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
 
 ## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
 

@@ -13,7 +13,9 @@
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sans mémoire */ } }
   var memo = { faits: {} }, lu = lire(CLE).faits, lj = lire(JOURNAL), carnet = { muet: lj.muet === true, creuse: {}, portes: {} };
   var ANGLAIS = ' fortnight breakfast window apron pyjamas clue beef companion lord daisy dandelion squirrel caterpillar walrus dinosaur spider goodbye eleven ampersand ';
-  var EN = window.OriginesEnglish, PAGE_EN = !!EN, ANG = PAGE_EN && lj.cours !== 'fr', TOUS = H.L.concat(EN ? EN.H.L : []); if (lj.cours === 'fr') carnet.cours = 'fr';
+  var EN = window.OriginesEnglish, PAGE_EN = !!EN, ANG = PAGE_EN && (coursDe(location.hash) || (lj.cours === 'fr' ? 'fr' : 'en')) === 'en', TOUS = H.L.concat(EN ? EN.H.L : []); if (lj.cours === 'fr') carnet.cours = 'fr';
+  // an address that names a word opens the course of that word, whatever course was chosen last (and that choice is kept). A word of both courses: « #muscle.en » is the English one, « #muscle.histoire » a French door
+  function coursDe(h) { var k = h.slice(1).split('.'), f = !!window.Petites.un(k[0]), e = !!EN && !!EN.H.un(k[0]); return !EN || !f && !e ? '' : k[1] ? k[1] === 'en' ? 'en' : 'fr' : f && e ? '' : e ? 'en' : 'fr'; }
   function T(fr, en) { return ANG ? en : fr; }
   TOUS.forEach(function (h) { if (lu && lu[h.id] === 1) memo.faits[h.id] = 1; var c = lj.creuse && +lj.creuse[h.id]; if (c > 0) carnet.creuse[h.id] = Math.min(h.encore.length, Math.floor(c)); });
   // an id of the English course is also kept when the page is in French: the French course must not forget it
@@ -177,8 +179,8 @@
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#feuille').hidden) accueil(true); });
 
-  function route() { var h = location.hash.slice(1), k = h.split('.'); if (k[1] && Q.P[k[0]]) { if (Q.NOMS[k[1]]) entrer(k[0], k[1]); else salle(k[0]); } else if (H.un(h)) ouvrir(h); else accueil(); }
-  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && (!x || x.id !== h || porte)) route(); });
+  function route() { var h = location.hash.slice(1).replace(/\.en$/, ''), k = h.split('.'); if (k[1] && Q.P[k[0]]) { if (Q.NOMS[k[1]]) entrer(k[0], k[1]); else salle(k[0]); } else if (H.un(h)) ouvrir(h); else accueil(); }
+  window.addEventListener('hashchange', function () { var c = PAGE_EN && coursDe(location.hash), h = location.hash.slice(1).replace(/\.en$/, ''); if (c && c !== (ANG ? 'en' : 'fr')) return location.reload(); if (h && (!x || x.id !== h || porte)) route(); });
   window.OriginesJeu = { ouvrir: ouvrir, salle: salle, entrer: entrer, accueil: accueil, conseil: conseil, etat: function () { return { id: x && x.id, joue: !!m, fini: !!(m && m.fini), suite: m && !m.fini ? m.suite() : null, faits: Object.keys(memo.faits), creuse: carnet.creuse, porte: porte, portes: carnet.portes, ouvertes: x && Q.P[x.id] ? ouvertes(x.id) : [], fiche: !$('#feuille').hidden, dernier: dernier, court: court() }; } };
   route();
 })();

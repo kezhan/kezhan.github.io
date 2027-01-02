@@ -7,6 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), R = pa
 const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
 const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), MAT = { francais: 'Français', sciences: 'Sciences', histgeo: 'Histoire-géographie' }[CE.split('-')[2]], FR = !!MAT; // ce2.js, gs.js, francais.js et sciences.js s'en servent aussi
 // --erreurs=1180x820 : l'écran où l'on se trompe (360x640 sinon)
+// --toutes : on se trompe dans toutes les lignes, pas seulement dans celles des parties nouvelles
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
 const UNE = { 'fr-cp-sciences': 'glaceS', 'fr-ce1-sciences': 'circuitS', 'fr-ce2-sciences': 'muesS', 'fr-cm1-sciences': 'cleS', 'fr-cm2-sciences': 'luneS', 'fr-cp-histgeo': 'ventsH', 'fr-ce1-histgeo': 'periodesH', 'fr-ce2-histgeo': 'fleuvesH', 'fr-cm1-histgeo': 'explorerH', 'fr-cm2-histgeo': 'europeH' }[CE] || (CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : CE === 'fr-cm1-francais' ? 'laboF' : CE === 'fr-cm2-francais' ? 'labo5F' : FR ? 'sujetF' : 'relation');
@@ -198,19 +199,21 @@ async function lignes(nav, l, h, base, L) {
     await p.evaluate(x => Cahier.commencer(x), cle);
     for (let k = 0; k < 5; k++) {
       await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); const q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), o = t + id + ' ' + k; await mesure({ id, k, debut: true }); for (const [l2, h2] of opt('aussi') ? AUSSI(l, h) : []) { await p.setViewportSize({ width: l2, height: h2 }); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await mesure({ id, k, debut: true, t: l2 + 'x' + h2 + ' (retaillé) ' }); if (D) await p.screenshot({ path: path.join(D, id + k + '-' + l2 + '.png') }); await p.setViewportSize({ width: l, height: h }); } if (D) await p.screenshot({ path: path.join(D, id + k + '-' + l + '.png') });
-      await auClavier(p); if (!JUSTE[q.type]) { ok(false, o + ' type ' + q.type); break; } await JUSTE[q.type](c, q, p); await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); await mesure({ id, k }); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
+      await auClavier(p); if (!JUSTE[q.type]) { ok(false, o + ' type ' + q.type); break; } await JUSTE[q.type](c, q, p); await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); ok(!await p.evaluate(SCENE_VIDE), o + ' juste : il ne reste rien à voir'); await mesure({ id, k }); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
     }
     ok(await p.evaluate(x => Cahier.memo.faits[x], cle) === 3, t + id + ' trois étoiles');
   } catch (e) { ok(false, t + id + ' ' + e.message.slice(0, 300)); }
   await p.close();
 }
+// une question finie laisse toujours quelque chose à voir : un texte ou un dessin visible dans la scène, l'emblème ne compte pas (une règle CSS d'un autre geste avait caché la phrase transformée)
+const SCENE_VIDE = () => { const s = document.querySelector('#scene'), voit = e => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.embleme'); }; if ([...s.querySelectorAll('svg, img, canvas, .face3')].some(voit)) return false; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && voit(w.currentNode.parentElement)) return false; return true; };
 async function erreurs(nav, base, L) {
   const p = await ouvrir(nav, ...(opt('erreurs') || '360x640').split('x').map(Number), base), c = s => p.locator(s).first().click({ timeout: 1500 });
   for (const { id, cle } of L) for (const k of [0, 3]) try {
     let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await auClavier(p); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
     await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await auClavier(p); await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
     if (q.type === 'pliage' && !q.places) continue; /* oui ou non : la deuxième réponse est forcément juste */
-    await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse|Here is the answer/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
+    await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse|Here is the answer/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); ok(!await p.evaluate(SCENE_VIDE), 'erreur ' + id + ' ' + k + ' : il ne reste rien à voir'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
   } catch (e) { ok(false, 'erreur ' + id + ' ' + k + ' : ' + e.message.slice(0, 250)); }
   await p.close();
 }
@@ -223,6 +226,6 @@ async function cahier(nav, base) {
 srv.listen(0, async () => {
   if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/', p0 = await ouvrir(nav, 390, 844, b);
   let L = await p0.evaluate(CE => { const P = Programmes.find(p => p.id === CE).parties; return Cahier.lignes().map(x => ({ id: x.id, cle: x.cle, neuf: !!P[x.partie].extrait })); }, CE); await p0.close(); L = L.filter(x => !SEULES || SEULES.includes(x.id)).filter((x, i) => i % SUR === PART - 1);
-  const T = [() => erreurs(nav, b, L.filter(x => x.neuf))]; if (PART === 1) T.push(() => cahier(nav, b)); TAILLES.forEach(t => { for (let i = 0; i < L.length; i += 12) T.push(() => lignes(nav, t[0], t[1], b, L.slice(i, i + 12))); });
+  const T = [() => erreurs(nav, b, L.filter(x => x.neuf || process.argv.includes('--toutes')))]; if (PART === 1) T.push(() => cahier(nav, b)); TAILLES.forEach(t => { for (let i = 0; i < L.length; i += 12) T.push(() => lignes(nav, t[0], t[1], b, L.slice(i, i + 12))); });
   await Promise.all([0, 1, 2].map(async () => { while (T.length) await T.shift()().catch(e => ok(false, e.message.slice(0, 400))); })); await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 });
