@@ -267,16 +267,9 @@ Langues.textes('en', 'jeu-ville', {
   "Le second signe est le même !": "The second sign is the same!",
   
   
-  
-  
   "En face, la grande tour :": "Across the water, the great tower:",
-  
   "634 mètres.": "634 metres.",
-  
   "La lanterne rouge": "The red lantern",
-  
-  
-  
   
   
   
@@ -337,28 +330,17 @@ Langues.textes('en', 'jeu-ville', {
   
   
   
-  "Pas de flèche :": "No arrow:",
-  
-  "Pas par là !": "Not that way!",
-  
   
   "le N en haut de la boussole.": "the N at the top of the compass.",
   
-  
   "Vers l’ouest :": "To the west:",
-  "le O en haut de la boussole.": "the W at the top of the compass.",
   "c’est une pagode.": "it is a pagoda.",
   "Maintenant, vers l’est :": "Now, to the east:",
   "Vers l’est :": "To the east:",
   
   
   
-  
-  
-  
-  
   "Pourquoi ?": "Why?",
-  
   "shinbashira.": "shinbashira.",
   "C’est…": "It is…",
   "Une rue": "A street",
@@ -498,7 +480,7 @@ Langues.textes('en', 'jeu-ville', {
   // Beijing (villes/pekin.js)
   "Pékin": "Beijing", "la Cité interdite et les ruelles": "the Forbidden City and the lanes", "Hop ! Pékin. Ici, bonjour se dit 你好 : « ni hao ».": "Hop! Beijing. Here, hello is 你好: “ni hao”.", "La Cité interdite": "The Forbidden City", "Le palais des empereurs de Chine, bâti de 1406 à 1420. Vingt-quatre empereurs y ont habité. Depuis 1925, c’est un musée.": "The palace of the emperors of China, built from 1406 to 1420. Twenty-four emperors lived here. Since 1925, it has been a museum.", "Tian’anmen": "Tian’anmen", "La grande porte rouge au sud du palais. Son nom veut dire « porte de la Paix céleste ».": "The great red gate south of the palace. Its name means “Gate of Heavenly Peace”.", "Combien d’empereurs ont habité ce palais ?": "How many emperors lived in this palace?", "24 : quatorze de la dynastie Ming, puis dix de la dynastie Qing. On a bâti le palais de 1406 à 1420. Depuis 1925, c’est un musée : tout le monde peut entrer.": "24: fourteen of the Ming dynasty, then ten of the Qing dynasty. The palace was built from 1406 to 1420. Since 1925, it has been a museum: everyone can come in.", "Tian’anmen s’écrit 天安门. Comment traduit-on ce nom ?": "Tian’anmen is written 天安门. How is this name translated?", "La porte de la Paix céleste": "The Gate of Heavenly Peace", "La porte a reçu ce nom vers 1651. Devant elle, des ponts de marbre blanc passent une petite rivière. Celui du milieu était réservé à l’empereur.": "The gate was given this name around 1651. In front of it, white marble bridges cross a small river. The middle one was kept for the emperor.", "La porte du Midi": "The Meridian Gate", "Cette porte est l’entrée sud du palais. Combien de pavillons porte-t-elle ?": "This gate is the south entrance of the palace. How many pavilions stand on it?", "Un": "One", "Cinq": "Five", "Douze": "Twelve", "Cinq. On les appelle « les cinq tours du phénix ». Le phénix est un oiseau de légende.": "Five. They are called “the Five Phoenix Towers”. The phoenix is a bird of legend.", "La salle de l’Harmonie suprême": "The Hall of Supreme Harmony", "En quoi est bâtie la plus grande salle du palais ?": "What is the largest hall of the palace built of?", "En bois": "Wood", "En fer": "Iron", "En bois ! C’est le plus grand bâtiment ancien en bois encore debout en Chine. Il est posé sur trois étages de marbre blanc. On y fêtait le Nouvel An, et l’arrivée d’un nouvel empereur.": "Wood! It is the largest old wooden building still standing in China. It sits on three levels of white marble. New Year was celebrated here, and the coming of a new emperor.", "Les toits jaunes": "The yellow roofs", "Pourquoi tant de toits jaunes ici ?": "Why so many yellow roofs here?", "C’était la couleur de l’empereur": "It was the emperor’s colour", "Pour ressembler au soleil couchant": "To look like the setting sun", "Les tuiles jaunes étaient réservées aux palais de l’empereur. On raconte que le palais a 9 999 pièces : c’est une légende. Ceux qui ont compté en ont trouvé moins de 9 000.": "Yellow tiles were kept for the emperor’s palaces. People say the palace has 9,999 rooms: that is a legend. Those who counted found fewer than 9,000.", "Le fossé plein d’eau": "The moat", "Un fossé plein d’eau entoure le palais. Quelle est sa largeur ?": "A moat full of water runs round the palace. How wide is it?", "52 mètres": "52 metres", "500 mètres": "500 metres", "52 mètres : à peu près la moitié d’un terrain de football. Et derrière l’eau, un mur haut de presque 8 mètres.": "52 metres: about half a football pitch. And behind the water, a wall almost 8 metres high.", "Les hutongs": "The hutongs", "À Pékin, un hutong, c’est…": "In Beijing, a hutong is…", "Une ruelle entre des maisons basses": "A lane between low houses", "Une ruelle étroite. Les maisons y sont rangées autour d’une cour carrée : on les appelle siheyuan, « la cour entourée des quatre côtés ». Dans le jeu, les maisons des ruelles sont imaginées : la carte n’en donne que le contour.": "A narrow lane. The houses stand round a square courtyard: they are called siheyuan, “the courtyard closed on four sides”. In the game, the houses of the lanes are imagined: the map only gives their outline.", "Ce nom finit par 胡同, « hutong ». D’où vient ce mot ?": "This name ends with 胡同, “hutong”. Where does the word come from?", "Peut-être d’un mot mongol": "Perhaps from a Mongolian word", "D’un mot français": "From a French word", "D’un nom de dragon": "From a dragon’s name", "Peut-être du mongol, où un mot proche voulait dire « puits ». Les savants en discutent encore.": "Perhaps from Mongolian, where a similar word meant “well”. Scholars are still discussing it.", "Les premiers hutongs de Pékin ont plus de sept cents ans. On habitait près du puits, et le mot serait resté pour la ruelle.": "The first hutongs of Beijing are more than seven hundred years old. People lived near the well, and the word may have stayed for the lane.",
   // Beijing's mission (villes/pekin.js, axe.js): follow the middle line with the compass
-  "Au milieu du palais passe une ligne droite, du sud au nord. Allons la voir ! Pas de flèche : regarde la boussole, autour de la carte ronde. D’abord vers l’ouest : tourne-toi jusqu’à voir le O en haut, puis marche tout droit, par la porte rouge.": "A straight line runs through the middle of the palace, from south to north. Let’s go and see! No arrow: look at the compass, around the round map. First to the west: turn until the W is at the top, then walk straight on, through the red gate.", "Oui, c’est bien l’ouest ! Tu as passé la porte de l’est. Continue vers l’ouest, tout droit, jusqu’à la très grande cour.": "Yes, that is west! You went through the east gate. Keep going west, straight on, to the very large court.", "Je pars vers l’ouest": "I’m off to the west", "Vers l’ouest : le O en haut de la boussole": "To the west: the W at the top of the compass", "Pas par là ! L’ouest : tourne-toi jusqu’à voir le O en haut de la boussole.": "Not that way! West: turn until the W is at the top of the compass.", "Te voilà sur la ligne du milieu. Maintenant vers le nord, 北 : tourne-toi jusqu’à voir le N en haut, et passe la grande porte.": "You are on the middle line. Now to the north, 北: turn until the N is at the top, and go through the great gate.", "Vers le nord, 北 : le N en haut de la boussole": "To the north, 北: the N at the top of the compass", "Tu quittes la ligne du milieu. Le nord, 北 : le N en haut de la boussole.": "You are leaving the middle line. North, 北: the N at the top of the compass.", "Tu as passé la porte : 门. Regarde à gauche, puis à droite : les deux côtés sont pareils. Encore vers le nord, jusqu’en haut des marches !": "You went through the gate: 门. Look left, then right: both sides are the same. North again, up to the top of the steps!", "Tu y es : la plus grande salle, sur la ligne du milieu. Retourne-toi : à gauche et à droite, les mêmes toits. C’est une symétrie. Tu as marché vers le nord. Quel signe veut dire « nord » ?": "You made it: the biggest hall, on the middle line. Turn round: on the left and on the right, the same roofs. That is symmetry. You walked north. Which sign means “north”?", "北 se dit « bei » : le nord. 南, « nan », c’est le sud, et 门, « men », une porte. Pékin s’écrit 北京, Beijing : « la capitale du nord ». Il y a aussi 南京, Nankin : « la capitale du sud ».": "北 is said “bei”: north. 南, “nan”, is south, and 门, “men”, is a gate. Beijing is written 北京: “the northern capital”. There is also 南京, Nanjing: “the southern capital”.",
+  "Vers le nord, 北 : le N en haut de la boussole": "To the north, 北: the N at the top of the compass", 
   // the map where one chooses a city (choix.js, villes/)
   "Europe": "Europe",
   "Asie": "Asia",
@@ -657,7 +639,6 @@ Langues.textes('en', 'jeu-ville', {
   "50, puis IV, qui vaut 4.": "50, then IV, which is 4.",
   "La première arche entière porte XXIII :": "The first whole arch bears XXIII:",
   "Compte les bâtons.": "Count the strokes.",
-  
   "le Colisée et deux mille ans de pierres": "the Colosseum and two thousand years of stones",
   "Ici, les voisins ont deux mille ans :": "Here, the neighbours are two thousand years old:",
   "Le plus grand amphithéâtre de l’Empire romain :": "The largest amphitheatre of the Roman Empire:",
@@ -758,9 +739,7 @@ Langues.textes('en', 'jeu-ville', {
   "Laquelle est la plus haute ?": "Which one is the tallest?",
   "D’en bas, on ne le voit pas.": "From the ground, you cannot tell.",
   "Tu as lu les trois plaques.": "You have read the three plates.",
-  
   "45 mètres": "45 metres",
-  
   
   "La Défense": "La Défense", "Jardin d’Acclimatation": "Jardin d’Acclimatation", "Le Jardin": "The Garden",
   "Axe de la Défense": "Axe de la Défense",
@@ -3456,8 +3435,13 @@ Langues.textes('en', 'jeu-ville', {
   "Pairs d’un côté, impairs de l’autre. Au bout d’une rue inconnue, tu sais déjà de quel côté chercher.": "Even on one side, odd on the other. At the end of an unknown street, you already know which side to look at.",
   "10 lettres sont en désordre. Combien de façons de les ranger existe-t-il ?": "10 letters are jumbled up. How many ways of ordering them are there?",
   "10 × 9 × 8 × … × 1 = 3 628 800. Une seule est la bonne tournée. Trier est l’un des grands problèmes de l’informatique.": "10 × 9 × 8 × … × 1 = 3 628 800. Only one is the right round. Sorting is one of the great problems of computer science.",
+  "Range les lettres, du plus petit numéro au plus grand.": "Sort the letters, from the smallest number to the biggest.",
   "Le 3": "Number 3",
   "Le 8": "Number 8",
+  "Le 12": "Number 12",
+  "Le 21": "Number 21",
+  "Le 40": "Number 40",
+  "Tu as trié ! Cherche toujours la plus petite qui reste : cette méthode a un nom, le tri par sélection.": "You sorted them! Always look for the smallest one left: this method has a name, selection sort.",
   "9 heures : de porte en porte": "9 o’clock: from door to door",
   "Une boîte, une lettre, un bonjour. Certains jours, la factrice est la seule visite d’une personne seule.": "A box, a letter, a hello. Some days, the postwoman is the only visit a lonely person gets.",
   "Il reste 5 lettres. Tu en donnes 2. Combien en reste-t-il ?": "There are 5 letters left. You deliver 2. How many are left?",
@@ -3670,6 +3654,13 @@ Langues.textes('en', 'jeu-ville', {
   "deux fois plus dure à tourner": "twice as hard to turn",
   "pareille": "the same",
   "Force × longueur : c’est le couple. Avec un levier assez long, disait Archimède, on soulèverait le monde. Mais la main fait deux fois plus de chemin.": "Force × length: that’s torque. With a long enough lever, said Archimedes, you could move the world. But your hand travels twice as far.",
+  "Change la roue ! Touche les gestes dans l’ordre.": "Change the wheel! Tap the steps in order.",
+  "Serrer le frein à main": "Put the handbrake on",
+  "Desserrer un peu les écrous": "Loosen the nuts a little",
+  "Lever la voiture": "Jack up the car",
+  "Changer la roue": "Swap the wheel",
+  "Redescendre et bien serrer": "Lower the car and tighten well",
+  "On desserre avant de lever : tant que la roue touche le sol, elle ne tourne pas dans le vide. C’est le travail d’un adulte.": "You loosen before lifting: while the wheel touches the ground, it can’t spin freely. This is a job for an adult.",
   "11 heures : changer une roue": "11 o’clock: changing a wheel",
   "Un pneu est usé. En Europe, il doit garder au moins 1,6 mm de creux, pour chasser l’eau de la route.": "A tyre is worn. In Europe it must keep at least 1.6 mm of tread, to push away the water on the road.",
   "Une dame demande : « Faut-il tout changer ? » Un seul pneu est usé. Que dis-tu ?": "A lady asks: “Does everything need changing?” Only one tyre is worn. What do you say?",
@@ -4083,8 +4074,6 @@ Langues.textes('en', 'jeu-ville', {
   "deux amis, deux côtés": "two friends, two sides",
   "Imagine deux amis, Anna et Jonas.": "Imagine two friends, Anna and Jonas.",
   
-  
-  
   "38 ans": "38 years old",
   "18 ans": "18 years old",
   "28 ans": "28 years old",
@@ -4092,9 +4081,7 @@ Langues.textes('en', 'jeu-ville', {
   "Deux amis d’enfance se retrouvent adultes.": "Two childhood friends meet again as grown-ups.",
   "Non :": "No:",
   
-  
   "Lequel ?": "Which one?",
-  
   "Le mot allemand Linden veut dire…": "The German word Linden means…",
   "Tilleuls": "Lime trees",
   "Lions": "Lions",
@@ -4527,4 +4514,32 @@ Langues.textes('en', 'jeu-ville', {
   "C’est un peu moins.": "That is a little less.",
   "C’est au moins deux fois moins.": "That is at least twice less.",
   "Le pilier n’arrête pas la secousse : il se balance à son propre rythme, plus lentement que la tour, et lui reprend de l’élan. La très grande tour, de l’autre côté du fleuve, a elle aussi un pilier au milieu.": "The pillar does not stop the shaking: it swings at its own rhythm, more slowly than the tower, and takes some of its swing away. The very tall tower, across the river, also has a pillar in its middle.",
+  // Beijing: the needle kept on north (faire2.js, GR74)
+  "Ce palais est bâti sur une ligne droite, du sud au nord : toutes ses grandes portes sont dessus. Je ne l’ai pas tracée. Monte sur le rond jaune : la boussole, autour de la carte ronde, te mènera à la porte.": "This palace is built on one straight line, from south to north: all its great gates stand on it. I have not drawn it. Step on the yellow disc: the compass, round the round map, will lead you to the gate.",
+  "Du sud au nord, une seule ligne : les grandes portes et les grandes salles. À gauche et à droite, les toits se répondent.": "From south to north, one single line: the great gates and the great halls. On the left and on the right, the roofs answer each other.",
+  "Droit vers le nord": "Straight to the north",
+  "Tourne-toi jusqu’à voir le N en haut de la boussole. Puis marche tout droit : un ruban rouge suit tes pas.": "Turn until you see the N at the top of the compass. Then walk straight on: a red ribbon follows your steps.",
+  "Tes yeux regardent le sol. Tourne avec le rond jusqu’à voir le N en haut de la boussole, puis pousse le rond vers le haut. Garde le N en haut !": "Your eyes look at the ground. Turn with the stick until you see the N at the top of the compass, then push the stick upwards. Keep the N on top!",
+  "Cette cour est deux fois plus longue, et je t’ai fait tourner. Retrouve le N, et garde-le en haut jusqu’au grand escalier.": "This court is twice as long, and I have turned you round. Find the N again, and keep it on top as far as the great stairs.",
+  "Tu es loin de la ligne. Reviens sur le rond jaune.": "You are far from the line. Come back to the yellow disc.",
+  "Regarde : la porte du milieu est juste devant toi ! Passe-la.": "Look: the middle door is right in front of you! Walk through it.",
+  "Lève les yeux : la lanterne est sur la ligne du milieu, et tu es tout près d’elle. Avance jusqu’à l’étoile.": "Look up: the lantern is on the middle line, and you are very close to it. Walk on to the star.",
+  "La porte du milieu est un peu plus à gauche : tu avais tourné vers l’est. Va jusqu’à l’étoile.": "The middle door is a little more to the left: you had turned towards the east. Go to the star.",
+  "La porte du milieu est un peu plus à droite : tu avais tourné vers l’ouest. Va jusqu’à l’étoile.": "The middle door is a little more to the right: you had turned towards the west. Go to the star.",
+  "Lève les yeux : la lanterne est loin sur ta gauche. Ton aiguille penchait vers l’est, et ton ruban aussi.": "Look up: the lantern is far on your left. Your needle leaned towards the east, and so does your ribbon.",
+  "Lève les yeux : la lanterne est loin sur ta droite. Ton aiguille penchait vers l’ouest, et ton ruban aussi.": "Look up: the lantern is far on your right. Your needle leaned towards the west, and so does your ribbon.",
+  "On recommence, du rond jaune": "Once more, from the yellow disc",
+  "Tu as passé la porte du milieu sans la chercher ! Est-ce que la ligne continue ? La cour suivante est deux fois plus longue.": "You went through the middle door without looking for it! Does the line go on? The next court is twice as long.",
+  "Je continue vers le nord": "I go on to the north",
+  "Tu as gardé le N en haut, et te voilà dans la porte du milieu. Tout le palais est rangé sur cette ligne, du sud au nord.": "You kept the N on top, and here you are in the middle door. The whole palace is set along this line, from south to north.",
+  "Deux cours, une seule ligne : en gardant le nord, tu es arrivé au milieu de la porte, puis au pied du grand escalier. À gauche et à droite de la ligne, les toits sont pareils.": "Two courts, one single line: keeping to the north, you came to the middle of the gate, then to the foot of the great stairs. On the left and on the right of the line, the roofs are alike.",
+  "Chez toi, cherche le nord avec une boussole, et regarde vers où donne ta fenêtre.": "At home, find the north with a compass, and see which way your window looks.",
+  "Tu vas marcher 44 mètres, les yeux au sol. Si ton aiguille est tournée de 10 degrés seulement, de combien manqueras-tu le milieu de la porte ? Fais ton pari.": "You will walk 44 metres, eyes on the ground. If your needle is turned by only 10 degrees, by how much will you miss the middle of the gate? Make your bet.",
+  "D’un mètre à peine": "Hardly a metre",
+  "De 7 à 8 mètres": "By 7 to 8 metres",
+  "De plus de 20 mètres": "By more than 20 metres",
+  "Ton écart à la ligne du milieu, en mètres :": "Your gap from the middle line, in metres:",
+  "Sur 44 mètres, ton aiguille était donc tournée, en degrés, de :": "Over 44 metres, your needle was therefore turned, in degrees, by:",
+  "Pour 10 degrés, le calcul donne presque 8 mètres.": "For 10 degrees, the sum gives almost 8 metres.",
+  "Un petit angle, sur une longue marche, fait un grand écart. Les bâtisseurs ont tenu la même ligne d’un bout à l’autre du palais.": "A small angle, over a long walk, makes a large gap. The builders kept the same line from one end of the palace to the other.",
 }, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville', 'table-ville', 'metiers-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "bǐsà", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', 'Einstein', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
