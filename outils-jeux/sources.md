@@ -4721,3 +4721,26 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
 - Invented: Galileo in Oslo, his clock and his notebook.
 
+
+## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
+
+**No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
+
+- « Until the keystone is inserted an arch has no strength and needs the centring to keep the voussoirs in their correct relative positions » (search excerpt, given for https://en.wikipedia.org/wiki/Centring) ; « When the voussoirs have been fitted, the centering is removed and the arch stands unaided » (search excerpt, given for https://www.oneonta.edu/faculty/farberas/arth/arth109/Arch_Vaults.html). The mission rests on these two: the wood carries the stones until the arch is closed ; taken away sooner, the stones come down.
+- « Every voussoir carries the thrust. The keystone closes the ring and lets the compression start working, but it does not hold the arch up by itself » (search excerpt, given for https://www.coddykit.com/labs/architecture/building-with-blocks). The second card of level 11 rests on it: « La pierre du haut n’est pas magique : c’est seulement la dernière posée. »
+- **Worked out from the shape, no page read**: a stone with parallel sides, as wide as the bottom of a place between two wedges, has nothing to rest on and goes straight through ; a wedge, wider at the top than at the bottom, cannot.
+- **The game's own, not a fact**: in the game every stone laid on the wood falls when one is missing, whichever it is (six stones at level 11). In a real arch the lowest stones, which lie almost flat, may stay where they are: **not read**, so the words say « les autres glissent », and the count told at level 11 is the count of the game. The fall itself is a toy (no stone pushes another).
+- Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
+- Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
+
+## Reading Chinese: twelve more texts, and the Chinese streets (`jeu-lire-chinois/`, `jeu-ville/langues.js`, ticket GR68, 2 January 2027)
+
+The texts, the errands and the notes were written here; none is taken from a textbook.
+
+- **Characters, pinyin and tones**: every word of the library, of the signs, of the errands and of the restaurant was compared, by `jeu-lire-chinois/outils/pinyin.js`, with two files really opened: CC-CEDICT (npm package `cedict-json` 1.3.20251213, CC BY-SA 4.0) and `kTGHZ2013.txt` (readings of the 2013 standard table of characters, from `https://github.com/mozillazg/pinyin-data`). Nothing of them is copied into the site. 一 and 不 are written as they are said (yí gè, yì wǎn, bù xiǎng), which the tool knows.
+- **For a Chinese reader to check, please.** (1) Full tone here, neutral tone in the dictionary: 一个 yí gè, 几个 jǐ gè, 太阳 tàiyáng, 地上 dì shàng, 喝不到 hē bu dào, 后面 hòumiàn, 街上 jiē shàng, 那里 nàlǐ. (2) Words with several readings, chosen by the meaning: the tool lists them with `--relire` (种 zhǒngzi / zhòng shù, 长, 得, 好, 给, 多少…). (3) Is this what one would really see above a door: 食品店, 服装店, 体育用品店, 棋社, 舞蹈教室, 健身房, 科技馆 or 实验室, 画室, 市政府 ? (4) Do the errands and the sentences sound natural to a child: 我想看书，不想买书。 妈妈要去取钱。 请给我们三杯茶和三碗面条。 爸爸在门上贴“福”字。
+- **Festivals: extracts of search results only, no page read in full.** 福 on doors and the play on 倒 / 到: `https://en.wikipedia.org/wiki/Fu_(character)`, `https://www.confuciusinstitute.ac.uk/welcoming-good-fortune-at-chinese-new-year`, `https://languagelog.ldc.upenn.edu/nll/?p=72883`. Mid-Autumn, the 15th day of the 8th month of the moon calendar, round cakes and the family together: `https://theconversation.com/what-is-the-moon-festival-a-scholar-of-chinese-religions-explains-167090`, `https://travelchinaguide.com/essential/holidays/mid-autumn-mooncake.htm`.
+- **看, a hand over an eye**: where the character comes from is disputed (extracts of `https://commons.princeton.edu/chinesecharacters/%E7%9C%8B-2/` and `https://www.dong-chinese.com/wiki/看`); the game gives it only as a way to remember.
+- **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
+- **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
+- Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.

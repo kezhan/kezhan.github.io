@@ -583,7 +583,6 @@ Langues.textes('en', 'jeu-ville', {
   "Combien vaut XII ?": "What is XII?",
   "Douze :": "Twelve:",
   "10, puis 1 et 1.": "10, then 1 and 1.",
-  "I vaut 1, V vaut 5, X vaut 10.": "I is 1, V is 5, X is 10.",
   "IV, c’est 5 moins 1.": "IV is 5 minus 1.",
   "Combien vaut IX ?": "What is IX?",
   "10 moins 1.": "10 minus 1.",
@@ -696,32 +695,19 @@ Langues.textes('en', 'jeu-ville', {
   "Combien vaut LIV, le numéro de la dernière arche restée entière ?": "What is LIV, the number of the last arch still whole?",
   "50, puis IV, qui vaut 4.": "50, then IV, which is 4.",
   "La première arche entière porte XXIII :": "The first whole arch bears XXIII:",
-  "trouve ta porte": "find your door",
-  "Imagine ton billet pour le Colisée :": "Imagine your ticket for the Colosseum:",
-  "un morceau de poterie, avec un numéro.": "a piece of pottery, with a number.",
-  "Les entrées portaient des numéros, écrits en chiffres romains.": "The entrances had numbers, written in Roman numerals.",
-  "Autour du Colisée, trois pierres t’apprennent à les lire.": "Around the Colosseum, three stones teach you to read them.",
-  "Va lire les trois pierres : la question vient à la dernière.": "Go and read the three stones: the question comes at the last one.",
-  "ton billet dit « porte III ».": "your ticket says “door III”.",
+  
+  
+  
   "Compte les bâtons.": "Count the strokes.",
-  "Quelle est ta porte ?": "Which is your door?",
-  "La porte 2": "Door 2",
-  "La porte 3": "Door 3",
-  "La porte 5": "Door 5",
-  "Trois bâtons :": "Three strokes:",
-  "Un bâton pour un, comme un doigt levé.": "One stroke for one, like a raised finger.",
-  "ton billet dit « porte XXXVIII ».": "your ticket says “door XXXVIII”.",
-  "La porte 38": "Door 38",
-  "La porte 43": "Door 43",
-  "La porte 313": "Door 313",
-  "trois X font 30, V fait 5, et trois I font 3.": "three X make 30, V makes 5, and three I make 3.",
-  "Cette arche est toujours debout, du côté nord :": "This arch is still standing, on the north side:",
-  "celles de XXIII à LIV sont restées entières.": "those from XXIII to LIV are still whole.",
-  "ton billet dit « porte XLIV ».": "your ticket says “door XLIV”.",
-  "La porte 44": "Door 44",
-  "La porte 46": "Door 46",
-  "La porte 64": "Door 64",
-  "XL, c’est 50 moins 10, et IV, c’est 5 moins 1.": "XL is 50 minus 10, and IV is 5 minus 1.",
+  
+  
+  
+  
+  
+  
+  
+  
+  
   "le Colisée et deux mille ans de pierres": "the Colosseum and two thousand years of stones",
   "Ici, les voisins ont deux mille ans :": "Here, the neighbours are two thousand years old:",
   "Le plus grand amphithéâtre de l’Empire romain :": "The largest amphitheatre of the Roman Empire:",
@@ -3315,9 +3301,7 @@ Langues.textes('en', 'jeu-ville', {
   "{n} curios": "{n} curios",
   "Retirer à la banque": "Take money from the bank",
   "À la banque : mes points": "At the bank: my points",
-  
   "Tu as des curios ! Quand on en dépense, il en reste moins.": "You have curios! When you spend some, fewer are left.",
-  
   
   "Une découverte : 1 curio. Une journée de travail : 10 curios. Un point gagné dans les jeux : 1 curio à la banque. Les curios ne s’achètent pas, et ne s’échangent pas contre du vrai argent.": "One discovery: 1 curio. One day of work: 10 curios. One point won in the games: 1 curio at the bank. Curios can’t be bought, and can’t be swapped for real money.",
   "Il n’y a plus de points à la banque. Joue à un jeu, et reviens !": "There are no points left at the bank. Play a game, then come back!",
@@ -4019,7 +4003,6 @@ Langues.textes('en', 'jeu-ville', {
   "Une grande cage de verre et de fonte, dessinée par l’architecte Gabriel Davioud pour l’ouverture du jardin, en 1860.": "A great cage of glass and cast iron, drawn by the architect Gabriel Davioud for the opening of the garden, in 1860.",
   "Des oiseaux venus de loin y vivent à l’abri.": "Birds from far away live there in shelter.",
   "Un robot": "A robot",
-  
   "L’habituer à vivre sous un nouveau climat :": "To get it used to living in a new climate:",
   "dans « acclimater », on entend « climat ».": "inside “acclimatise” you can hear “climate”.",
   "En 1854, le savant Isidore Geoffroy Saint-Hilaire fonde une société pour faire venir de loin des animaux utiles.": "In 1854, the scientist Isidore Geoffroy Saint-Hilaire founded a society to bring useful animals from far away.",
@@ -4486,5 +4469,39 @@ Langues.textes('en', 'jeu-ville', {
   "les étoiles": "the stars",
   "le film": "the film",
   "les légumes": "vegetables",
-  "nager": "to swim"
-}, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "le médicament", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
+  "nager": "to swim",
+  // Rome: the arch one closes (faire2.js, GR74)
+  "Regarde le Colisée : des arches, partout ! J’en bâtis une petite, pour voir comment elles tiennent. Ses pierres reposent sur du bois. Tiendra-t-elle sans lui ? Regarde-la bien, et essaie.": "Look at the Colosseum: arches everywhere! I am building a small one, to see how they hold. Its stones rest on wood. Will it hold without it? Look at it well, and try.",
+  "Mon arche tient toute seule ! Passe dessous quand tu veux.": "My arch holds by itself! Walk under it whenever you like.",
+  "Emmy Noether": "Emmy Noether",
+  "L’arche de Noether": "Noether’s arch",
+  "Passe sous l’arche": "Walk under the arch",
+  "J’enlève le bois": "Take the wood away",
+  "Voici l’arche. Le bois porte les pierres. Regarde bien : est-elle finie ?": "Here is the arch. The wood carries the stones. Look well: is it finished?",
+  "Voici l’arche, sur son bois. Enlève le bois quand tu penses qu’elle tiendra toute seule.": "Here is the arch, on its wood. Take the wood away when you think it will hold by itself.",
+  "Tu portes la pierre. Pose-la sur l’arche !": "You are carrying the stone. Put it on the arch!",
+  "Tu portes la pierre. Apporte-la devant l’arche.": "You are carrying the stone. Bring it in front of the arch.",
+  "La pierre est en haut. L’arche est fermée !": "The stone is at the top. The arch is closed!",
+  "La pierre est posée : l’arche est fermée.": "The stone is in place: the arch is closed.",
+  "Le bloc est posé. Ses côtés sont droits… Tiendra-t-il ?": "The block is in place. Its sides are straight… Will it hold?",
+  "Patatras ! Il manquait une pierre : sans le bois, les autres ont glissé.": "Crash! One stone was missing: without the wood, the others slid down.",
+  "Patatras ! Le bloc a les côtés droits : il a glissé entre ses voisines, et tout a suivi.": "Crash! The block has straight sides: it slipped between its neighbours, and everything followed.",
+  "Patatras ! Compte les pierres par terre.": "Crash! Count the stones on the ground.",
+  "Les pierres sont remontées sur le bois. Deux pierres sont arrivées : à toi de fermer l’arche.": "The stones are back on the wood. Two stones have arrived: it is your turn to close the arch.",
+  "Elle tient ! Sans le bois ! Passe dessous.": "It holds! Without the wood! Walk under it.",
+  "Elle tient toute seule ! Passe dessous.": "It holds by itself! Walk under it.",
+  "Tu es passé sous mon arche ! J’en bâtis une autre. Cette fois, j’ai deux pierres, et une seule est la bonne. Tu viens ?": "You walked under my arch! I am building another one. This time I have two stones, and only one is right. Are you coming?",
+  "Plus tard… Une nouvelle arche.": "Later… A new arch.",
+  "Deux pierres par terre : une en coin, une aux côtés droits. Laquelle fermera l’arche ?": "Two stones on the ground: a wedge, and one with straight sides. Which will close the arch?",
+  "La pierre du haut est posée. Mais il manque une pierre sur le côté. Si j’enlève le bois maintenant, combien de pierres vont tomber ? Fais ton pari.": "The top stone is in place. But one stone is missing on the side. If I take the wood away now, how many stones will fall? Make your bet.",
+  "Une ou deux": "One or two",
+  "Les six": "All six",
+  "Voyons ! Mets-toi devant l’arche, enlève le bois, et compte.": "Let us see! Stand in front of the arch, take the wood away, and count.",
+  "Tu es passé sous mon arche ! La pierre du haut ferme l’arche : alors les pierres se tiennent entre elles, sans le bois.": "You walked under my arch! The top stone closes the arch: then the stones hold one another, without the wood.",
+  "Deux arches qui tiennent ! La pierre en coin est plus large en haut : serrée entre ses voisines, elle ne glisse pas. Le bloc aux côtés droits passe au travers.": "Two arches that hold! The wedge stone is wider at the top: squeezed between its neighbours, it does not slip. The block with straight sides goes straight through.",
+  "Chez toi, cherche un arc de pierre ou de brique, sur une porte ou sous un pont, et regarde la forme de ses pierres.": "At home, look for an arch of stone or brick, over a door or under a bridge, and look at the shape of its stones.",
+  "Pierres tombées quand il en manquait une seule :": "Stones that fell when only one was missing:",
+  "Ton pari disait moins : maintenant, tu les as comptées.": "Your bet said fewer: now you have counted them.",
+  "Une fois l’arche fermée, plus rien n’a bougé.": "Once the arch was closed, nothing moved any more.",
+  "La pierre du haut n’est pas magique : c’est seulement la dernière posée. Chaque pierre en coin pousse sur ses voisines, et toutes se tiennent. Qu’il en manque une, et les autres glissent.": "The top stone is not magic: it is only the last one laid. Each wedge stone pushes on its neighbours, and they all hold one another. Take one away, and the others slide.",
+}, { avec: ['envies', 'jeux', 'accueil', 'rencontres', 'rues-ville', 'missions-ville', 'gestes-ville'], garde: [/* the pinyin of the Chinese signs and errands */ "miànbāo diàn", "wǒ xiǎng mǎi miànbāo", "shípǐn diàn", "wǒ xiǎng mǎi jīdàn hé qīngcài", "nǎilào diàn", "qiǎokèlì diàn", "wǒ xiǎng chī qiǎokèlì", "fànguǎn", "wǒ è le, wǒ xiǎng chī fàn", "shūdiàn", "huādiàn", "wǒ xiǎng gěi māma mǎi huā", "wánjù diàn", "wǒ xiǎng gěi mèimei mǎi wánjù", "fúzhuāng diàn", "tiān lěng le, wǒ yào mǎi yīfu", "xiédiàn", "wǒ yào mǎi yì shuāng xié", "yǎnjìng diàn", "yéye yào mǎi yǎnjìng", "shǒushì diàn", "yàodiàn", "nǎinai yào mǎi yào", "lǐfà diàn", "wǒ yào lǐfà", "yuèqì diàn", "huàláng", "wǒ xiǎng kàn huà", "tǐyù yòngpǐn diàn", "bīngqílín diàn", "tiān rè le, wǒ xiǎng chī bīngqílín", "chēzhàn", "wǒ yào zuò chē", "wǒ de jiā", "yīnyuè xuéxiào", "wǔdǎo jiàoshì", "jiànshēn fáng", "qí shè", "bówùguǎn", "shíyàn shì", "wǒ xiǎng kàn shū, bù xiǎng mǎi shū", "māma yào qù qǔ qián", "wǒ yào jì yì fēng xìn", "wǒ de ěrduo téng, wǒ yào kàn yīshēng", "tiānwénguǎn", "wǒ xiǎng kàn xīngxing", "shì zhèngfǔ", "xuéxiào", "bā diǎn le, wǒ yào shàngxué", "jùyuàn", "diànyǐngyuàn", "wǒmen yìqǐ qù kàn diànyǐng", "huàshì", "xiāofáng zhàn", "càishìchǎng", "māma yào mǎi cài hé yú", "tiān rè le, wǒ xiǎng yóuyǒng", "lǚxíngshè", "yì wǎn miàntiáo", "liǎng wǎn miàntiáo", "sān wǎn miàntiáo", "yì wǎn mǐfàn", "liǎng wǎn mǐfàn", "sān wǎn mǐfàn", /* said and written in their own language, whatever that of the page */ "Goodbye!", "Que désirez-vous ?", "Je voudrais la soupe, s’il vous plaît.", "Je voudrais le poisson, s’il vous plaît.", "Je voudrais le poulet, s’il vous plaît.", "Je voudrais la tarte aux pommes, s’il vous plaît.", "L’addition, s’il vous plaît.", "Merci, au revoir !", "Buongiorno!", "Arrivederci!", "Buonanotte!", "Vorrei la pizza, per favore.", "Vorrei la zuppa, per favore.", "Vorrei il gelato, per favore.", "Menù", "Il conto, per favore.", "¿Qué desea?", "Quisiera la tortilla, por favor.", "Quisiera la sopa, por favor.", "La carta", "La cuenta, por favor.", "Äddi!", "Ech hätt gär d’Zopp, wann ech gelift.", "Ech hätt gär de Fësch, wann ech gelift.", "Ech hätt gär d’Gromperekichelcher, wann ech gelift.", "Fësch", "D’Rechnung, wann ech gelift.", "go-chūmon wa?", "nǐ xiǎng chī shénme?", "zàijiàn", "wǒ yào jiǎozi, xièxie", "wǒ yào miàntiáo, xièxie", "wǒ yào mǐfàn, xièxie", "wǒ yào chá, xièxie", "càidān", "miàntiáo", "mǐfàn", "mǎidān, xièxie", "xièxie, zàijiàn", "Straight on", "On the left", "On the right", "Pardon, où est cet endroit, s’il vous plaît ?", "Derrière vous", "Scusi, dov’è questo posto, per favore?", "A la izquierda", "A la derecha", "Detrás de usted", "Pardon, wou ass dës Plaz, wann ech gelift?", "Lénks", "BRÉCK", "MËLLECH"], pareil: ["Jardin d’Acclimatation", "Oslo", "Oslo.", "Håkon V", "Louis XIV", "Edvard Munch", "Berlin", "Berlin.", "Lions", "Café", "En chinois, la voix monte ou descend, et le mot change. « Mǎi » veut dire acheter, « mài » veut dire vendre. Attention au magasin !", "Notre-Dame de Paris", "le beurre", "Léiwchen", "un bateau", "l’aile", "Jusqu’au premier café", "« Être en grève », c’était d’abord attendre du travail sur cette place. Ensuite, c’est devenu refuser de travailler, pour obtenir mieux. Les mots aussi changent de métier.", "La Géode", "un oiseau", "un ours", "« Faire grève »", "Frère Jacques", "Le café", "Les Invalides", "Boulangeries, cafés, librairies : {n} boutiques sont ouvertes.", 'Agathe', 'Perrette', 'Colette', 'Guillot', 'Jeannot', 'Mahaut', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'La Défense', 'Axe de la Défense', 'Trinity, Légende, Atlantique.', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', 'Emmy Noether', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^À \\{n\\} (kilo)?mètres d’ici', '^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
