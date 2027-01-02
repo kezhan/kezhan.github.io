@@ -4950,3 +4950,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The month shown | the month of the day one plays ; the seasons are said to be those of France, whatever the city of the game |
 - **Invented, and the last card says so**: the stall, the two sellers, every price, the weight of a handful (about 250 g), the fruit « from far away » on the stall. That a fruit out of season costs more here is the game's own price, not a fact read.
 - Worked out: the price of a kilo from a price for 2 kg, 400 g, 250 g or 100 g ; the price from the weight counted by 100 g ; the change, from the price up to the note.
+
+## Open city: the library (`jeu-ville/pret.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (the paragraphs of the page): `https://en.wikipedia.org/wiki/Library_classification`. The French page tried first, `fr.wikipedia.org/wiki/Cote_(bibliothéconomie)`, does not exist (404).
+
+| What the game says | Where it comes from |
+|---|---|
+| The shelf mark is the address of the book | « a call number (essentially a book's address) based on the classification system in use at the particular library will be assigned to the work » |
+| A book has only one place | « each work can only be placed in one class. This is due to shelving purposes: A book can have only one physical place » |
+| A number for the subject, then letters | « Firstly, the subject or topic of the material is ascertained » ; « Most classification systems like the Dewey Decimal Classification (DDC) and Library of Congress Classification also add a cutter number to each work which adds a code for the main entry (primary access point) of the work (e.g. author) ». The game's three letters stand for that code ; it does not say whose letters they are |
+- **Invented, and the card says so**: the nine books and their titles, every shelf mark, the three bays and their names (the numbers are not those of any real classification), the coloured dots of the small ones, the length of the loan (one week, three weeks, 30 days), the reader's card and its number.
+- Worked out: the order of the marks (by number, then by letters ; numbers with a point digit after digit) ; the day of return from the real day one plays (7, 21 or 30 days later) ; the days early or late.
