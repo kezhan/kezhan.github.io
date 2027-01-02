@@ -63,7 +63,7 @@ function jourParents(j){
   if (j === jour()) return "aujourd'hui";
   if (j === jour(Date.now() - 864e5)) return "hier";
   const [a, m, d] = j.split("-").map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
+  return new Date(a, m - 1, d).toLocaleDateString(window.Langues && Langues.active ? (Langues.langue === "en" ? "en-GB" : Langues.langue) : "fr-FR", {weekday: "short", day: "numeric", month: "short"});
 }
 const plurielParents = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 // French typography: no line break before « ? », « ! » or « : », nor between a number and its word

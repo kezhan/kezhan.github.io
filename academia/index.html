@@ -10,20 +10,24 @@
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=a9a835de3">
-<link rel="stylesheet" href="style_combat.css?v=a9a835de3">
-<link rel="stylesheet" href="style_scenes.css?v=a9a835de3">
-<link rel="stylesheet" href="style_jardin.css?v=a9a835de3">
-<link rel="stylesheet" href="style_chantier.css?v=a9a835de3">
-<link rel="stylesheet" href="style_lieux.css?v=a9a835de3">
-<link rel="stylesheet" href="style_formes.css?v=a9a835de3">
-<link rel="stylesheet" href="style_coupole.css?v=a9a835de3">
-<link rel="stylesheet" href="style_maison.css?v=a9a835de3">
-<link rel="stylesheet" href="style_quartiers.css?v=a9a835de3">
-<link rel="stylesheet" href="style_surprises.css?v=a9a835de3">
-<link rel="stylesheet" href="style_kleeschen.css?v=a9a835de3">
-<link rel="stylesheet" href="style_moderne.css?v=a9a835de3">
+<link rel="stylesheet" href="style.css?v=70aeb23df">
+<link rel="stylesheet" href="style_combat.css?v=70aeb23df">
+<link rel="stylesheet" href="style_scenes.css?v=70aeb23df">
+<link rel="stylesheet" href="style_jardin.css?v=70aeb23df">
+<link rel="stylesheet" href="style_chantier.css?v=70aeb23df">
+<link rel="stylesheet" href="style_lieux.css?v=70aeb23df">
+<link rel="stylesheet" href="style_formes.css?v=70aeb23df">
+<link rel="stylesheet" href="style_coupole.css?v=70aeb23df">
+<link rel="stylesheet" href="style_maison.css?v=70aeb23df">
+<link rel="stylesheet" href="style_quartiers.css?v=70aeb23df">
+<link rel="stylesheet" href="style_surprises.css?v=70aeb23df">
+<link rel="stylesheet" href="style_kleeschen.css?v=70aeb23df">
+<link rel="stylesheet" href="style_moderne.css?v=70aeb23df">
 <link rel="prefetch" href="vendor/three/three.min.js" as="script">
+<script>
+/* un enfant qui joue dans une autre langue : les joueurs (et la traduction, ../joueurs/langues.js) viennent avant le jeu ; en français, rien ne change, ils viennent après lui */
+try { if (/^http/.test(location.protocol) && (/[?&]langue=/.test(location.search) || Object.keys(localStorage).some(function (k) { return k.indexOf("joueurs-langue") === 0; }))) document.write('<script src="../joueurs/joueurs.js"><\/script>'); } catch (e) { /* mémoire refusée : en français */ }
+</script>
 <script>
 /* Before everything. Opened as a file (a double click on index.html), the game cannot read its pictures and
    questions; a script that did not come (the network cut during the first visit) stops it. In both cases a clear
@@ -77,10 +81,12 @@
   <!-- back to all the games; a full address and its own style here, like the links below, so that it works from the Android app too -->
   <style>
     #accueil#accueil .vers-jeux{position:absolute; top:max(10px, env(safe-area-inset-top)); left:max(12px, env(safe-area-inset-left)); width:auto; min-height:44px; padding:4px 16px; font-size:17px; text-decoration:none}
+    #accueil #drapeau{position:absolute; top:max(10px, env(safe-area-inset-top)); left:calc(128px + env(safe-area-inset-left))}
     @media (orientation:portrait) and (max-width:700px){ #accueil{padding-top:62px} #accueil .logo{width:min(560px, 78vw)} }
   </style>
   <a class="moyen gris vers-jeux" href="https://kezhan.github.io/jeux/">← Jeux</a>
   <script>try { if (sessionStorage.getItem('ville-retour')) document.querySelector('.vers-jeux').href = '../jeu-ville/'; } catch (e) { /* mémoire refusée */ }      // venu de la ville : on y retourne, au même endroit</script>
+  <span id="drapeau"></span>
   <h1 class="logo" aria-label="Académia">
     <svg viewBox="0 0 560 170" aria-hidden="true">
       <defs>
@@ -307,144 +313,144 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/phaser/phaser.min.js"></script>
-<script src="js/outils.js?v=a9a835de3"></script>
+<script src="js/outils.js?v=70aeb23df"></script>
 <script src="../jeux/monde.js"></script>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../univers/carte.js"></script>
-<script src="js/etat.js?v=a9a835de3"></script>
-<script src="js/journal.js?v=a9a835de3"></script>
-<script src="js/voix.js?v=a9a835de3"></script>
-<script src="js/sons.js?v=a9a835de3"></script>
-<script src="js/bouton_son.js?v=a9a835de3"></script>
-<script src="js/compagnons.js?v=a9a835de3"></script>
-<script src="js/questions/maths.js?v=a9a835de3"></script>
-<script src="js/questions/maths_mult.js?v=a9a835de3"></script>
-<script src="js/questions/maths_nombres.js?v=a9a835de3"></script>
-<script src="js/questions/maths_calcul.js?v=a9a835de3"></script>
-<script src="js/questions/maths_fractions.js?v=a9a835de3"></script>
-<script src="js/questions/logique.js?v=a9a835de3"></script>
-<script src="js/questions/echecs.js?v=a9a835de3"></script>
-<script src="js/questions.js?v=a9a835de3"></script>
-<script src="js/formes.js?v=a9a835de3"></script>
-<script src="js/adaptatif.js?v=a9a835de3"></script>
-<script src="js/sprite_dom.js?v=a9a835de3"></script>
-<script src="js/dialogue.js?v=a9a835de3"></script>
-<script src="js/question_figures.js?v=a9a835de3"></script>
-<script src="js/question_dessin.js?v=a9a835de3"></script>
-<script src="js/question_formes.js?v=a9a835de3"></script>
-<script src="js/question_vue.js?v=a9a835de3"></script>
-<script src="js/question_gestes.js?v=a9a835de3"></script>
-<script src="js/question_experiences.js?v=a9a835de3"></script>
-<script src="js/question_parades.js?v=a9a835de3"></script>
-<script src="js/question_chefs.js?v=a9a835de3"></script>
-<script src="js/question_chefs2.js?v=a9a835de3"></script>
-<script src="js/combo_famille.js?v=a9a835de3"></script>
-<script src="js/mots_du_jeu.js?v=a9a835de3"></script>
-<script src="js/mots_appris.js?v=a9a835de3"></script>
-<script src="js/combat.js?v=a9a835de3"></script>
-<script src="js/combat_choix.js?v=a9a835de3"></script>
-<script src="js/astuces.js?v=a9a835de3"></script>
-<script src="js/progression.js?v=a9a835de3"></script>
-<script src="js/bilan.js?v=a9a835de3"></script>
-<script src="js/moments.js?v=a9a835de3"></script>
-<script src="js/effets_dom.js?v=a9a835de3"></script>
-<script src="js/evolution.js?v=a9a835de3"></script>
-<script src="js/liberation.js?v=a9a835de3"></script>
-<script src="js/dragon.js?v=a9a835de3"></script>
-<script src="js/transition.js?v=a9a835de3"></script>
-<script src="js/equipe.js?v=a9a835de3"></script>
-<script src="js/album.js?v=a9a835de3"></script>
-<script src="js/temps.js?v=a9a835de3"></script>
-<script src="js/parents.js?v=a9a835de3"></script>
-<script src="js/parents_mots.js?v=a9a835de3"></script>
-<script src="js/jardin.js?v=a9a835de3"></script>
-<script src="js/jardin_vue.js?v=a9a835de3"></script>
-<script src="js/chantiers.js?v=a9a835de3"></script>
-<script src="js/chantier_vue.js?v=a9a835de3"></script>
-<script src="js/habitants_ile.js?v=a9a835de3"></script>
-<script src="js/lieux.js?v=a9a835de3"></script>
-<script src="js/lieu_vue.js?v=a9a835de3"></script>
-<script src="js/coupole_3d.js?v=a9a835de3"></script>
-<script src="js/coupole.js?v=a9a835de3"></script>
-<script src="js/cartes_objets.js?v=a9a835de3"></script>
-<script src="js/maison_chose.js?v=a9a835de3"></script>
-<script src="js/album_maisons.js?v=a9a835de3"></script>
-<script src="js/quartiers.js?v=a9a835de3"></script>
-<script src="js/surprises_donnees.js?v=a9a835de3"></script>
-<script src="js/surprises.js?v=a9a835de3"></script>
-<script src="js/plan_village.js?v=a9a835de3"></script>
-<script src="js/fetes.js?v=a9a835de3"></script>
-<script src="js/kleeschen.js?v=a9a835de3"></script>
-<script src="js/noel.js?v=a9a835de3"></script>
-<script src="js/missions.js?v=a9a835de3"></script>
-<script src="js/marchand.js?v=a9a835de3"></script>
-<script src="js/accueil.js?v=a9a835de3"></script>
-<script src="js/jeu/carte.js?v=a9a835de3"></script>
-<script src="js/jeu/carte_ile.js?v=a9a835de3"></script>
-<script src="js/jeu/carte_maison.js?v=a9a835de3"></script>
-<script src="js/jeu/carte_quartier.js?v=a9a835de3"></script>
-<script src="js/jeu/qualite.js?v=a9a835de3"></script>
-<script src="js/icones.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_village_hd_pieces.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_village_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_village_hd_vivant.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_village_hd_jeu.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_ile_hd_pieces.js?v=a9a835de3"></script>
-<script src="js/jeu/decor_ile_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/chargement.js?v=a9a835de3"></script>
-<script src="js/jeu/sprites_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/accessoires.js?v=a9a835de3"></script>
-<script src="js/jeu/effets_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/fond_combat_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/silhouettes_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/vie_village.js?v=a9a835de3"></script>
-<script src="js/jeu/portes_village.js?v=a9a835de3"></script>
-<script src="js/jeu/guide_village.js?v=a9a835de3"></script>
-<script src="js/jeu/jardin_village.js?v=a9a835de3"></script>
-<script src="js/jeu/arbre_monde.js?v=a9a835de3"></script>
-<script src="js/jeu/histoire_village.js?v=a9a835de3"></script>
-<script src="js/jeu/langues_habitants.js?v=a9a835de3"></script>
-<script src="js/jeu/marchand_village.js?v=a9a835de3"></script>
-<script src="js/jeu/betes_village.js?v=a9a835de3"></script>
-<script src="js/jeu/conversations.js?v=a9a835de3"></script>
-<script src="js/jeu/voyage.js?v=a9a835de3"></script>
-<script src="js/jeu/ile_village.js?v=a9a835de3"></script>
-<script src="js/jeu/epreuve_poids.js?v=a9a835de3"></script>
-<script src="js/jeu/epreuve_robot.js?v=a9a835de3"></script>
-<script src="js/jeu/grand_batiment.js?v=a9a835de3"></script>
-<script src="js/jeu/interieur_maison.js?v=a9a835de3"></script>
-<script src="js/jeu/quartier_village.js?v=a9a835de3"></script>
-<script src="js/jeu/archipel.js?v=a9a835de3"></script>
-<script src="js/jeu/sorties_village.js?v=a9a835de3"></script>
-<script src="js/jeu/chantiers_ile_pieces.js?v=a9a835de3"></script>
-<script src="js/jeu/recoltes_ile.js?v=a9a835de3"></script>
-<script src="js/jeu/lieux_ile.js?v=a9a835de3"></script>
-<script src="js/jeu/habitants_ile.js?v=a9a835de3"></script>
-<script src="js/jeu/chantiers_ile.js?v=a9a835de3"></script>
-<script src="js/jeu/fetes_village.js?v=a9a835de3"></script>
-<script src="js/jeu/noel_village.js?v=a9a835de3"></script>
-<script src="js/jeu/surprises_village.js?v=a9a835de3"></script>
-<script src="js/jeu/camera_dialogue.js?v=a9a835de3"></script>
-<script src="js/jeu/monde.js?v=a9a835de3"></script>
-<script src="js/jeu/vitrine.js?v=a9a835de3"></script>
-<script src="js/jeu/traversee.js?v=a9a835de3"></script>
-<script src="js/jeu/scene_combat.js?v=a9a835de3"></script>
-<script src="js/jeu/cases_combat.js?v=a9a835de3"></script>
-<script src="js/jeu/combat_spectacle.js?v=a9a835de3"></script>
-<script src="js/jeu/gestes_combat.js?v=a9a835de3"></script>
-<script src="js/jeu/attaques_hd.js?v=a9a835de3"></script>
-<script src="js/jeu/ombres_regions.js?v=a9a835de3"></script>
-<script src="js/jeu/ombres_village.js?v=a9a835de3"></script>
-<script src="js/jeu/parler_chef.js?v=a9a835de3"></script>
-<script src="js/jeu/lanceur.js?v=a9a835de3"></script>
-<script src="js/jeu/vue_3d.js?v=a9a835de3"></script>
-<script src="js/passages.js?v=a9a835de3"></script>
-<script src="js/prechargement.js?v=a9a835de3"></script>
-<script src="js/scene_accueil.js?v=a9a835de3"></script>
-<script src="js/demarrage.js?v=a9a835de3"></script>
+<script src="js/etat.js?v=70aeb23df"></script>
+<script src="js/journal.js?v=70aeb23df"></script>
+<script src="js/voix.js?v=70aeb23df"></script>
+<script src="js/sons.js?v=70aeb23df"></script>
+<script src="js/bouton_son.js?v=70aeb23df"></script>
+<script src="js/compagnons.js?v=70aeb23df"></script>
+<script src="js/questions/maths.js?v=70aeb23df"></script>
+<script src="js/questions/maths_mult.js?v=70aeb23df"></script>
+<script src="js/questions/maths_nombres.js?v=70aeb23df"></script>
+<script src="js/questions/maths_calcul.js?v=70aeb23df"></script>
+<script src="js/questions/maths_fractions.js?v=70aeb23df"></script>
+<script src="js/questions/logique.js?v=70aeb23df"></script>
+<script src="js/questions/echecs.js?v=70aeb23df"></script>
+<script src="js/questions.js?v=70aeb23df"></script>
+<script src="js/formes.js?v=70aeb23df"></script>
+<script src="js/adaptatif.js?v=70aeb23df"></script>
+<script src="js/sprite_dom.js?v=70aeb23df"></script>
+<script src="js/dialogue.js?v=70aeb23df"></script>
+<script src="js/question_figures.js?v=70aeb23df"></script>
+<script src="js/question_dessin.js?v=70aeb23df"></script>
+<script src="js/question_formes.js?v=70aeb23df"></script>
+<script src="js/question_vue.js?v=70aeb23df"></script>
+<script src="js/question_gestes.js?v=70aeb23df"></script>
+<script src="js/question_experiences.js?v=70aeb23df"></script>
+<script src="js/question_parades.js?v=70aeb23df"></script>
+<script src="js/question_chefs.js?v=70aeb23df"></script>
+<script src="js/question_chefs2.js?v=70aeb23df"></script>
+<script src="js/combo_famille.js?v=70aeb23df"></script>
+<script src="js/mots_du_jeu.js?v=70aeb23df"></script>
+<script src="js/mots_appris.js?v=70aeb23df"></script>
+<script src="js/combat.js?v=70aeb23df"></script>
+<script src="js/combat_choix.js?v=70aeb23df"></script>
+<script src="js/astuces.js?v=70aeb23df"></script>
+<script src="js/progression.js?v=70aeb23df"></script>
+<script src="js/bilan.js?v=70aeb23df"></script>
+<script src="js/moments.js?v=70aeb23df"></script>
+<script src="js/effets_dom.js?v=70aeb23df"></script>
+<script src="js/evolution.js?v=70aeb23df"></script>
+<script src="js/liberation.js?v=70aeb23df"></script>
+<script src="js/dragon.js?v=70aeb23df"></script>
+<script src="js/transition.js?v=70aeb23df"></script>
+<script src="js/equipe.js?v=70aeb23df"></script>
+<script src="js/album.js?v=70aeb23df"></script>
+<script src="js/temps.js?v=70aeb23df"></script>
+<script src="js/parents.js?v=70aeb23df"></script>
+<script src="js/parents_mots.js?v=70aeb23df"></script>
+<script src="js/jardin.js?v=70aeb23df"></script>
+<script src="js/jardin_vue.js?v=70aeb23df"></script>
+<script src="js/chantiers.js?v=70aeb23df"></script>
+<script src="js/chantier_vue.js?v=70aeb23df"></script>
+<script src="js/habitants_ile.js?v=70aeb23df"></script>
+<script src="js/lieux.js?v=70aeb23df"></script>
+<script src="js/lieu_vue.js?v=70aeb23df"></script>
+<script src="js/coupole_3d.js?v=70aeb23df"></script>
+<script src="js/coupole.js?v=70aeb23df"></script>
+<script src="js/cartes_objets.js?v=70aeb23df"></script>
+<script src="js/maison_chose.js?v=70aeb23df"></script>
+<script src="js/album_maisons.js?v=70aeb23df"></script>
+<script src="js/quartiers.js?v=70aeb23df"></script>
+<script src="js/surprises_donnees.js?v=70aeb23df"></script>
+<script src="js/surprises.js?v=70aeb23df"></script>
+<script src="js/plan_village.js?v=70aeb23df"></script>
+<script src="js/fetes.js?v=70aeb23df"></script>
+<script src="js/kleeschen.js?v=70aeb23df"></script>
+<script src="js/noel.js?v=70aeb23df"></script>
+<script src="js/missions.js?v=70aeb23df"></script>
+<script src="js/marchand.js?v=70aeb23df"></script>
+<script src="js/accueil.js?v=70aeb23df"></script>
+<script src="js/jeu/carte.js?v=70aeb23df"></script>
+<script src="js/jeu/carte_ile.js?v=70aeb23df"></script>
+<script src="js/jeu/carte_maison.js?v=70aeb23df"></script>
+<script src="js/jeu/carte_quartier.js?v=70aeb23df"></script>
+<script src="js/jeu/qualite.js?v=70aeb23df"></script>
+<script src="js/icones.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_village_hd_pieces.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_village_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_village_hd_vivant.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_village_hd_jeu.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_ile_hd_pieces.js?v=70aeb23df"></script>
+<script src="js/jeu/decor_ile_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/chargement.js?v=70aeb23df"></script>
+<script src="js/jeu/sprites_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/accessoires.js?v=70aeb23df"></script>
+<script src="js/jeu/effets_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/fond_combat_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/silhouettes_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/vie_village.js?v=70aeb23df"></script>
+<script src="js/jeu/portes_village.js?v=70aeb23df"></script>
+<script src="js/jeu/guide_village.js?v=70aeb23df"></script>
+<script src="js/jeu/jardin_village.js?v=70aeb23df"></script>
+<script src="js/jeu/arbre_monde.js?v=70aeb23df"></script>
+<script src="js/jeu/histoire_village.js?v=70aeb23df"></script>
+<script src="js/jeu/langues_habitants.js?v=70aeb23df"></script>
+<script src="js/jeu/marchand_village.js?v=70aeb23df"></script>
+<script src="js/jeu/betes_village.js?v=70aeb23df"></script>
+<script src="js/jeu/conversations.js?v=70aeb23df"></script>
+<script src="js/jeu/voyage.js?v=70aeb23df"></script>
+<script src="js/jeu/ile_village.js?v=70aeb23df"></script>
+<script src="js/jeu/epreuve_poids.js?v=70aeb23df"></script>
+<script src="js/jeu/epreuve_robot.js?v=70aeb23df"></script>
+<script src="js/jeu/grand_batiment.js?v=70aeb23df"></script>
+<script src="js/jeu/interieur_maison.js?v=70aeb23df"></script>
+<script src="js/jeu/quartier_village.js?v=70aeb23df"></script>
+<script src="js/jeu/archipel.js?v=70aeb23df"></script>
+<script src="js/jeu/sorties_village.js?v=70aeb23df"></script>
+<script src="js/jeu/chantiers_ile_pieces.js?v=70aeb23df"></script>
+<script src="js/jeu/recoltes_ile.js?v=70aeb23df"></script>
+<script src="js/jeu/lieux_ile.js?v=70aeb23df"></script>
+<script src="js/jeu/habitants_ile.js?v=70aeb23df"></script>
+<script src="js/jeu/chantiers_ile.js?v=70aeb23df"></script>
+<script src="js/jeu/fetes_village.js?v=70aeb23df"></script>
+<script src="js/jeu/noel_village.js?v=70aeb23df"></script>
+<script src="js/jeu/surprises_village.js?v=70aeb23df"></script>
+<script src="js/jeu/camera_dialogue.js?v=70aeb23df"></script>
+<script src="js/jeu/monde.js?v=70aeb23df"></script>
+<script src="js/jeu/vitrine.js?v=70aeb23df"></script>
+<script src="js/jeu/traversee.js?v=70aeb23df"></script>
+<script src="js/jeu/scene_combat.js?v=70aeb23df"></script>
+<script src="js/jeu/cases_combat.js?v=70aeb23df"></script>
+<script src="js/jeu/combat_spectacle.js?v=70aeb23df"></script>
+<script src="js/jeu/gestes_combat.js?v=70aeb23df"></script>
+<script src="js/jeu/attaques_hd.js?v=70aeb23df"></script>
+<script src="js/jeu/ombres_regions.js?v=70aeb23df"></script>
+<script src="js/jeu/ombres_village.js?v=70aeb23df"></script>
+<script src="js/jeu/parler_chef.js?v=70aeb23df"></script>
+<script src="js/jeu/lanceur.js?v=70aeb23df"></script>
+<script src="js/jeu/vue_3d.js?v=70aeb23df"></script>
+<script src="js/passages.js?v=70aeb23df"></script>
+<script src="js/prechargement.js?v=70aeb23df"></script>
+<script src="js/scene_accueil.js?v=70aeb23df"></script>
+<script src="js/demarrage.js?v=70aeb23df"></script>
 <script>
 /* les points du joueur (../joueurs/ailleurs.js) : chargés après le jeu, qui marche aussi sans eux */
-if (/^http/.test(location.protocol)) addEventListener("load", function () { ["joueurs", "ailleurs"].forEach(function (n) { var s = document.createElement("script"); s.async = false; s.src = "../joueurs/" + n + ".js"; document.head.appendChild(s); }); });
+if (/^http/.test(location.protocol)) addEventListener("load", function () { (window.Joueurs ? ["ailleurs"] : ["joueurs", "ailleurs"]).forEach(function (n) { var s = document.createElement("script"); s.async = false; s.src = "../joueurs/" + n + ".js"; if (n === "ailleurs") s.onload = function () { var d = document.getElementById("drapeau"); if (d && !d.firstChild && window.Joueurs && Joueurs.boutonLangue) d.appendChild(Joueurs.boutonLangue()); }; document.head.appendChild(s); }); });
 </script>
 </body>
 </html>

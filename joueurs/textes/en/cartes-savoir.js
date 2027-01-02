@@ -81,6 +81,6 @@ Langues.textes('en', 'cartes-savoir', {
   "L’Île aux Mots": "Word Island",
   "Académia": "Academia",
   "Calendrier de l’avent": "Advent calendar"
-}, { pages: ['cartes/defi.html', 'cartes/progres.html'], avec: ['cartes', 'cartes-textes', 'jeux', 'notions', 'cartes-album', 'cartes-etapes', 'questions-ecrites', 'questions-calculs', 'phrases-celebres'],
+}, { pages: ['cartes/defi.html', 'cartes/progres.html'], avec: ['cartes', 'cartes-textes', 'jeux', 'notions', 'cartes-album', 'cartes-etapes', 'questions-ecrites', 'questions-calculs', 'phrases-celebres', 'citations'],
   sources: ['cartes/defi.html', 'cartes/progres.html', 'cartes/question.js', 'cartes/savoir.js', 'cartes/defi.js', 'cartes/progres.js'], sansManques: true,
   composes: ['^Tu gagnes (un|deux) paquets? de cartes', '^{n} bonnes? réponses? sur', ', {n} justes? sur', '^C’était : ', '^Cartes : erreur', '^Tu sais\\.$', '^(🔢|🧩|🔬) '], pareil: ['Maths', '🔢 Maths', '⭐ Points', 'Piano'] });
