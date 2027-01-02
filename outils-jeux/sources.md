@@ -5097,3 +5097,7 @@ Le contour et la place des immeubles, des ponts, de l’eau et des rues : [Overt
 
 ## Le fil sur la Terre : quinze lieux de plus (GR48, 2 janvier 2027)
 Onze œuvres du musée (`jeu-musee`, `jeu-grandes-oeuvres`) et quatre instruments à cordes (`jeu-instruments/cordes.html`) : aucun fait nouveau, les sources sont celles de ces jeux, plus haut, et l’adresse est écrite à côté de chaque phrase dans `joueurs/lieux-vrais.js`. La place sur la Terre est de mémoire, puis vérifiée par `jeu-zoom/verifier.js` (le bon pays). Pour la kora et le morin khuur, qui se jouent dans tout un pays, le point est la capitale.
+
+## jeu-ville — story « colis », the two steps one does (GR74)
+
+No page read. West is on the left when one faces north; 4 cm at 1 cm for 100 m is 400 m: both are calculated. The Pont Neuf stands 425 m west of the stall on the game's own map (measured in the game), hence « about 400 » accepted from 355 to 445.
