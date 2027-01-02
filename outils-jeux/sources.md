@@ -4954,3 +4954,7 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - Numbers in the language of the city: German, Luxembourgish and Chinese copied from `ile-aux-mots/js/nombres.js` (same rules for the tens, the robot compares a few), Spanish from 1 to 12 from `jeu-espagnol/donnees.js`. Luxembourgish is written, never said by the device. Rome, Oslo and Tokyo have no number here: the site teaches none in Italian, Norwegian or Japanese yet.
 - Not claimed: what a letter costs by weight, what a hydrant plate says in real life (ours only carries a number), which animal left the track. The family names on the books are common French names, of nobody.
 - The drawings are ours (canvas).
+
+## Open city: pocket money, the jar, the lemonade stand and the pay (jeu-ville/sous.js, ticket K51, 2 January 2027)
+
+**Nothing here comes from a source, and the game says so on the cards.** The wage of a job (20 curios a month, 5 more for each game known), the share that goes to the common box (2 coins out of 10), the price of a lemon (1 curio for 2 glasses), the pitch at the market (2 curios) and what each passer-by would pay are invented for the game. No real wage, no real tax rate and no real price is shown: none was read for this ticket. The real first pay of a few jobs stays where it was, at the end of a job day (journees.js), with its own note.
