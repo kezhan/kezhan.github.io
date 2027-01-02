@@ -351,6 +351,11 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
 /* ───────────── en largeur : le clavier (et le tableau) passent à droite ───────────── */
 /* ───────────── les grandes potions : un calcul coupé en morceaux ───────────── */
 .s-grande .appui { width: 100%; }
+/* le rectangle coupé en deux, à l'échelle : --l rangées, --t colonnes, --c les colonnes d'un morceau */
+.plan { --k: min(clamp(110px, 30vmin, 250px) / var(--l), clamp(210px, 52vmin, 440px) / var(--t)); display: flex; align-items: flex-end; gap: 8px; }
+.plan em { align-self: flex-end; height: calc(var(--k) * var(--l)); display: grid; place-items: center; font: 800 clamp(18px, 3.400vmin, 28px)/1 "Baloo 2", sans-serif; }
+.plan div { display: flex; gap: 6px; width: calc(var(--k) * var(--t) + 6px); } .plan span { position: relative; min-width: 0; height: calc(var(--k) * var(--l)); margin-top: 1.9em; border: 2px solid var(--encre); border-radius: 3px; background: linear-gradient(#0003 1px, #0000 1px) 0 0 / 100% calc(100% / var(--l)), linear-gradient(90deg, #0003 1px, #0000 1px) 0 0 / calc(100% / var(--c)) 100%, var(--menthe); }
+.plan .deux { background-color: var(--or); } .plan b { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); font: 800 clamp(18px, 3.400vmin, 28px)/1 "Baloo 2", sans-serif; }
 .aire { display: flex; gap: 6px; width: min(94%, 620px); } .aire span { display: grid; place-items: center; align-content: center; gap: 2px; min-height: clamp(54px, 15vmin, 130px); padding: 6px 8px; border-radius: 16px; background: var(--menthe); color: var(--encre); text-align: center; }
 .aire span + span { background: var(--or); } .aire b { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; white-space: nowrap; } .aire i { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; } .aire i::before { content: "= "; }
 

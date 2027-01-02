@@ -641,12 +641,18 @@
   // 9 ans et plus — les grandes potions : le calcul écrit, un dessin des morceaux (tout de suite dans les premiers exercices, sinon après une erreur)
   // morceaux : [[écrit, résultat, part de la largeur]…] ; les résultats ne se montrent qu'avec l'aide.
   function morceaux(l, montre) { return '<div class="aire">' + l.map(function (m) { return '<span style="flex:' + m[2] + '"><b>' + m[0] + '</b>' + (montre ? '<i>' + m[1] + '</i>' : '') + '</span>'; }).join('') + '</div>'; }
+  // le rectangle à l'échelle, carreau par carreau, coupé en deux : haut rangées de (d + u) carreaux. Il reste là tout le temps : il montre où couper, pas le résultat.
+  function rectangle(haut, d, u) {
+    function part(n, c) { return '<span class="' + c + '" style="flex:' + n + ';--c:' + n + '"><b>' + n + '</b></span>'; }
+    var nom = 'Un rectangle de ' + haut + ' sur ' + (d + u) + ', coupé en deux : ' + d + ' et ' + u;
+    return '<div class="plan" role="img" aria-label="' + nom + '" style="--l:' + haut + ';--t:' + (d + u) + '"><em>' + haut + '</em><div>' + part(d, 'un') + part(u, 'deux') + '</div></div>';
+  }
   function dec(d) { return Math.floor(d / 10) + ',' + d % 10; }      // des dixièmes : 25 → 2,5
-  function grande(ex, calcul, question, l, texte) {
+  function grande(ex, calcul, question, l, texte, plan) {
     vue.className = 's-grande';
-    vue.innerHTML = equation(calcul + ' = ' + TROU) + '<div class="appui">' + (l && J.etoiles < 2 && !J.erreur ? morceaux(l) : '') + '</div>';
+    vue.innerHTML = equation(calcul + ' = ' + TROU) + '<div class="appui">' + (plan || '') + (l && J.etoiles < 2 && !J.erreur ? morceaux(l) : '') + '</div>';
     consigne(question);
-    attendre(ex.rep, function () { if (l) vue.querySelector('.appui').innerHTML = morceaux(l, true); aide(texte); return 900; });
+    attendre(ex.rep, function () { if (l) vue.querySelector('.appui').innerHTML = (plan || '') + morceaux(l, true); aide(texte); return 900; });
   }
   SCENES.dizaines = function (ex) {
     var d = ex.b / 10;
@@ -656,12 +662,12 @@
   SCENES.coupe = function (ex) {
     var d = Math.floor(ex.a / 10) * 10, u = ex.a - d;
     grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? Coupe le ' + ex.a + ' : <b>' + d + '</b> et <b>' + u + '</b>.', [[d + ' × ' + ex.b, d * ex.b, 5], [u + ' × ' + ex.b, u * ex.b, 3]],
-      '<b>' + d + ' × ' + ex.b + ' = ' + d * ex.b + '</b> et <b>' + u + ' × ' + ex.b + ' = ' + u * ex.b + '</b>. Ajoute les deux morceaux.');
+      '<b>' + d + ' × ' + ex.b + ' = ' + d * ex.b + '</b> et <b>' + u + ' × ' + ex.b + ' = ' + u * ex.b + '</b>. Ajoute les deux morceaux.', rectangle(ex.b, d, u));
   };
   SCENES.deux = function (ex) {
     var d = Math.floor(ex.b / 10) * 10, u = ex.b - d;
     grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? Coupe le ' + ex.b + ' : <b>' + d + '</b> et <b>' + u + '</b>.', [[ex.a + ' × ' + d, ex.a * d, 5], [ex.a + ' × ' + u, ex.a * u, 3]],
-      '<b>' + ex.a + ' × ' + d + ' = ' + ex.a * d + '</b> et <b>' + ex.a + ' × ' + u + ' = ' + ex.a * u + '</b>. Ajoute les deux morceaux.');
+      '<b>' + ex.a + ' × ' + d + ' = ' + ex.a * d + '</b> et <b>' + ex.a + ' × ' + u + ' = ' + ex.a * u + '</b>. Ajoute les deux morceaux.', rectangle(ex.a, d, u));
   };
   SCENES.virgule = function (ex) {
     grande(ex, '<b>' + dec(ex.d) + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + dec(ex.d) + ' × ' + ex.b + '</b> ?', null,

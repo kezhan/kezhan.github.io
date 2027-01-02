@@ -213,7 +213,7 @@
   function px(p) { return { x: G.ox + p.x * G.ech, y: G.oy + p.y * G.ech }; }
   function chemin(t, a, b) { var s = ''; for (var i = a || 0; i <= (b === undefined ? t.length - 1 : b); i++) { var q = px(t[i]); s += (s ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); } return s; }
 
-  function sansLever() { return marche > 1 ? 'Écris sans lever le crayon' : 'Sans lever le crayon, puis les points et les barres'; }
+  function sansLever() { return marche > 1 ? 'Écris sans lever le crayon' : 'Sans lever le crayon, points et barres à la fin'; }
   function etiquette(f) { return f.genre === 'geste' || f.nom.length < 3 ? '' : f.nom.length > 6 ? 'long tres' : 'long'; }
   function parole(f) {
     if (f.genre === 'geste') return f.quoi;

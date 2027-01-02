@@ -102,7 +102,7 @@ function questions() {
   function gap(q, c) { var t = dans(q.texte)[0].split('…'); return t[0] + c + t[1]; }
   function table(t) { return function (f, q, c) { var k = dans(q.texte).join('/'); faux(!t[k], f.nom + ' : “' + k + '” is not in the table'); return c === t[k]; }; }
   function entendu(f, q, c) { return gap(q, c) === f.nom && q.dit.indexOf(' ' + f.nom + '.') > 0; }
-  var V2 = /[aeiou]/, CHS = { echo: 'k', chef: 'sh', chair: 'ch', cheese: 'ch', chorus: 'k', chicken: 'ch', machine: 'sh', kitchen: 'ch', chemist: 'k', cherry: 'ch', parachute: 'sh', brochure: 'sh', teacher: 'ch' }, MUTE = { island: 's', lamb: 'b', listen: 't', ghost: 'h', sword: 'w', calm: 'l' };
+  var V2 = /[aeiou]/, CHS = { echo: 'k', chef: 'sh', chair: 'ch', cheese: 'ch', chorus: 'k', chicken: 'ch', machine: 'sh', kitchen: 'ch', school: 'k', cherry: 'ch', parachute: 'sh', brochure: 'sh', teacher: 'ch' }, MUTE = { island: 's', lamb: 'b', listen: 't', ghost: 'h', sword: 'w', calm: 'l' };
   function lng(b) { return /[^aeiou]e$/.test(b) ? b.slice(0, -1) + 'ing' : /(^|[^aeiou])[aeiou][^aeiouwxy]$/.test(b) ? b + b.slice(-1) + 'ing' : b + 'ing'; }
   var EN = {
     vowels: entendu, pairs: entendu,
@@ -193,7 +193,7 @@ function questions() {
     await p.mouse.move(pts[pts.length - 1].x, pts[pts.length - 1].y); await p.mouse.up(); return true;
   }
   async function ecrireFiche(p) {
-    for (var g = 0; g < 30; g++) { var e = await etat(p); if (e.fini || e.ecran !== 'ecrire') return true; await tracer(p); }
+    for (var g = 0; g < 40; g++) { var e = await etat(p); if (e.question) { await p.evaluate(function () { var e = window.EcoleLettres.etat(); document.querySelector('.tuile[data-c="' + e.ordre.indexOf(e.q.bon) + '"]').click(); var b = document.getElementById('qVa'); if (b && b.getClientRects().length) b.click(); }); await p.waitForFunction(function () { return !window.EcoleLettres.etat().question; }); continue; } if (e.fini || e.ecran !== 'ecrire') return true; await tracer(p); }
     return false;
   }
   function suivant(p) { return p.evaluate(function () { var b = document.getElementById('suivant'); if (!b.disabled) b.click(); }); }   // le jeu avance aussi tout seul après 2 secondes
@@ -205,7 +205,7 @@ function questions() {
   var modeles = await p.evaluate(function () {
     var L = window.Lettres, pb = [], nb = 0;
     function aire(t) { var a = 0; for (var i = 0; i < t.length; i++) { var q = t[(i + 1) % t.length]; a += t[i].x * q.y - q.x * t[i].y; } return a / 2; }   // y vers le bas : aire < 0 = sens inverse des aiguilles
-    ['3', '4', '7', '9'].forEach(function (age) {
+    Object.keys(L.PAGES).forEach(function (age) {
       L.PAGES[age].forEach(function (pg) {
         pg.fiches.forEach(function (f) {
           nb++;
@@ -237,10 +237,10 @@ function questions() {
   });
   dit(!modeles.pb.length, modeles.nb + ' modèles : verticales vers le bas, horizontales vers la droite, ronds vers la gauche, 7 barré, chapeau du 5 en dernier' + (modeles.pb.length ? ' → ' + modeles.pb.join(' ; ') : ''));
 
-  /* ---------- 2. toutes les pages, aux deux âges ---------- */
-  var pages = await p.evaluate(function () { var o = {}; ['4', '7'].forEach(function (a) { o[a] = window.Lettres.PAGES[a].map(function (x) { return { id: x.id, titre: x.titre, n: x.fiches.length, prenom: !!x.prenom }; }); }); return o; });
+  /* ---------- 2. toutes les pages des deux premières étapes (jouer.js fait les autres) ---------- */
+  var pages = await p.evaluate(function () { var o = {}; ['4', '7'].forEach(function (a) { o[a] = window.Lettres.MARCHES[a === '4' ? 0 : 1].map(function (x) { return { s: x.s, id: x.id, titre: x.titre, n: x.fiches.length, prenom: !!x.prenom }; }); }); return o; });
   for (var age of ['4', '7']) {
-    console.log('Toutes les pages des ' + age + ' ans');
+    console.log('Toutes les pages de l’étape ' + (age === '4' ? '★' : 1));
     await p.goto(URL); await p.click('.age[data-age="' + age + '"]');
     for (var i = 0; i < pages[age].length; i++) {
       var pg = pages[age][i], n = pg.n;
@@ -254,7 +254,7 @@ function questions() {
         await suivant(p);
       }
       var fin = await attendre(p, async function () { return (await etat(p)).ecran === 'fin'; });
-      var garde = await p.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('ecole-des-lettres')); return { page: m.pages[a.age][a.id], cahier: Object.keys(m.cahier[a.age]).length }; }, { age: age, id: pg.id });
+      var garde = await p.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('ecole-des-lettres')); return { page: m.pages[a.age][a.id], cahier: Object.keys(m.cahier[a.age]).length }; }, { age: pg.s, id: pg.id });
       dit(bon && fin && !!garde.page, pg.titre + ' : ' + vues + ' modèles tracés, page finie et notée dans le cahier');
       if (i === 0) {
         await p.waitForTimeout(700);
@@ -274,7 +274,7 @@ function questions() {
 
   /* ---------- 3. les erreurs d'un enfant ---------- */
   console.log('Comme un enfant qui se trompe');
-  await p.goto(URL); await p.click('.age[data-age="4"]'); await p.click('.fiche[data-i="0"]'); await p.waitForTimeout(500);
+  await p.goto(URL); await p.click('.age[data-age="4"]'); await p.click('.marche[data-m="0"]'); await p.click('.fiche[data-i="6"]'); await p.waitForTimeout(500);
   await p.evaluate(function () { window.__dit.length = 0; });
   await tracer(p, 'envers'); var e2 = await etat(p);
   dit(e2.raison === 'sens' && e2.ti === 0, 'un trait tracé à l’envers est refusé (« Dans l’autre sens ! »)');
@@ -304,13 +304,13 @@ function questions() {
   // retour à la maison en plein tracé, puis reprise
   pts = await p.evaluate(function () { return window.EcoleLettres.trait(); });
   await p.mouse.move(pts[0].x, pts[0].y); await p.mouse.down(); await p.mouse.move(pts[6].x, pts[6].y); await p.mouse.up();
-  await p.click('#maison'); await p.click('.fiche[data-i="0"]'); await p.waitForTimeout(200);
+  await p.click('#maison'); await p.click('.fiche[data-i="6"]'); await p.waitForTimeout(200);
   dit(await ecrireFiche(p), 'retour aux pages en pleine page, puis on recommence : la page se rejoue');
   // rechargement en pleine page
   var avant = await p.evaluate(function () { return localStorage.getItem('ecole-des-lettres'); });
   await p.reload(); var apres = await p.evaluate(function () { return localStorage.getItem('ecole-des-lettres'); });
   dit(avant === apres && (await etat(p)).ecran === 'accueil', 'rechargement en pleine page : le cahier est intact');
-  await p.click('.age[data-age="4"]'); await p.click('#versCahier');
+  await p.click('.age[data-age="4"]'); await p.click('.marche[data-m="0"]'); await p.click('#versCahier');
   var ecrit = await p.evaluate(function () { return document.querySelectorAll('.case.ecrit').length; });
   dit(ecrit >= 40, 'le cahier montre les ' + ecrit + ' modèles déjà écrits');
   await p.click('.case'); await p.waitForTimeout(200); dit(await ecrireFiche(p), 's’entraîner depuis le cahier marche');
@@ -335,7 +335,7 @@ function questions() {
   // la progression déjà enregistrée (ancien format) reste lue
   var q2 = await ouvrir(TAILLES[1], { avant: function () { try { if (!localStorage.getItem('ecole-des-lettres')) localStorage.setItem('ecole-des-lettres', JSON.stringify({ son: false, prenom: 'ZOÉ', cahier: { '4': { 'M-I': { t: [[150, 0, 150, 300]], e: 3, c: '#e2463f' } }, '7': {} } })); } catch (e) { } } });
   await q2.click('.age[data-age="4"]');
-  var ancien = await q2.evaluate(function () { return { nb: document.getElementById('nbCahier').textContent, prenom: document.querySelector('.fiche[data-i="10"] span').textContent, muet: document.getElementById('son').getAttribute('aria-pressed') }; });
+  var ancien = await q2.evaluate(function () { return { nb: document.getElementById('nbCahier').textContent, prenom: document.querySelector('.fiche[data-i="16"] span').textContent, muet: document.getElementById('son').getAttribute('aria-pressed') }; });
   dit(ancien.nb === '(1)' && ancien.prenom === 'ZOÉ' && ancien.muet === 'true', 'un cahier enregistré avant cette version (sans « pages ») est repris tel quel : prénom, son coupé, traces');
   await q2.context().close();
 
@@ -346,10 +346,10 @@ function questions() {
     async function voir(nom) { await r.waitForTimeout(250); (await r.evaluate(examiner)).forEach(function (s) { soucis.push(nom + ' : ' + s); }); await capture(r, nom); }
     await voir('accueil');
     await r.click('.age[data-age="4"]'); await voir('pages-4');
-    await r.click('.fiche[data-i="10"]'); await voir('prenom'); for (var c2 of 'MAXIMILIENNE'.split('')) await r.click('.touche[data-c="' + c2 + '"]'); await voir('prenom-long'); await r.click('#maison');
-    await r.click('.fiche[data-i="0"]'); await r.waitForTimeout(900); await voir('geste');
+    await r.click('.fiche[data-i="16"]'); await voir('prenom'); for (var c2 of 'MAXIMILIENNE'.split('')) await r.click('.touche[data-c="' + c2 + '"]'); await voir('prenom-long'); await r.click('#maison');
+    await r.click('.fiche[data-i="6"]'); await r.waitForTimeout(900); await voir('geste');
     await tracer(r, 'envers'); await voir('conseil'); await r.click('#maison');
-    await r.click('.fiche[data-i="6"]'); await r.waitForTimeout(500); await voir('capitale');
+    await r.click('.fiche[data-i="12"]'); await r.waitForTimeout(500); await voir('capitale');
     var dedans = await r.evaluate(function () { var f = document.getElementById('feuille').getBoundingClientRect(), o = document.getElementById('outils').getBoundingClientRect(); return f.width > 250 && f.height > 180 && f.bottom <= innerHeight + 1 && o.bottom <= innerHeight + 1 && o.right <= innerWidth + 1; });
     if (!dedans) soucis.push('écrire : la feuille ou les outils sortent de l’écran');
     for (var f2 = 0; f2 < 5; f2++) { await ecrireFiche(r); if (f2 === 0) await voir('bravo'); await suivant(r); }
@@ -358,7 +358,7 @@ function questions() {
     if (!atteint) soucis.push('fin : le bouton « Une autre page » est inatteignable');
     await r.click('#finCahier'); await voir('cahier');
     await r.goto(URL); await r.click('.age[data-age="7"]'); await voir('pages-7');
-    await r.click('.fiche[data-i="8"]'); await r.waitForTimeout(600); await voir('mot'); await r.click('#maison');
+    await r.click('.fiche[data-i="10"]'); await r.waitForTimeout(600); await voir('mot'); await r.click('#maison');
     await r.click('.fiche[data-i="0"]'); await r.waitForTimeout(600); await voir('cursive');
     dit(!soucis.length, t[0] + ' × ' + t[1] + ' : douze écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
     await r.context().close();
