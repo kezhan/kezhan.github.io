@@ -1,4 +1,4 @@
-// Mon cahier d'écriture : les grandes pages, ce qu'on apprend à écrire au CM1, au CM2 et en sixième.
+// Mon cahier d'écriture : les grandes pages. Leur année d'école est dite dans annees.js.
 // Il faut d'abord trouver quoi écrire (le bon accent, le bon pluriel, le bon mot…), le retenir, ou l'entendre ; puis l'écrire en attaché, sans modèle.
 // q : texte (sur l'étiquette), dit (ce que dit la voix, sinon le texte), aide (après une erreur), oui (la règle, quand c'est écrit),
 //     pieges : les mauvaises réponses que le jeu reconnaît quand on les écrit, avec leur explication. Contrôlé par verifier.js.
@@ -70,5 +70,5 @@
       savant('photographe', 'Son métier : prendre des photos.', 'Le son « f » s’écrit ph, deux fois.', { fotographe: 'Le premier son « f » s’écrit ph.', photografe: 'Le second son « f » s’écrit aussi ph.' })] },
     { id: 'dictee10', titre: 'La dictée de phrases', sous: 'Avec toute la ponctuation', vue: '?!', phases: DICTEE, fiches: M.serie('cur', ['L’eau a gelé.', 'J’ai réussi !', 'Où vas-tu ?', 'Viens, Luc !', 'Qui a gagné ?', 'Ça m’amuse !']) }
   ];
-  M.NIVEAUX['9'] = [8.8, 9, 9.2, 9.5, 9.7, 10, 10.2, 10.4, 10.7, 11, 11.3, 11.8];
+  M.POSER = { q: q, trou: trou, accorde: accorde, savant: savant, ICI: ICI };      // pour annees.js
 })();
