@@ -6,10 +6,10 @@
 <title>Au feu ! Sortir en sécurité</title>
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Trois exercices à jouer : le détecteur sonne, la fumée descend. Se baisser, toucher la porte, sortir ou rester à l’abri, appeler le 112, aider les pompiers.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="sortie.css?v=2">
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="sortie.css?v=3">
 </head>
-<body data-ecran="choix">
+<body class="cahier" data-ecran="choix">
 <header>
   <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Retour</a>
   <button type="button" id="dis" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
@@ -31,6 +31,8 @@
   </section>
   <section id="fin" hidden></section>
 </main>
+<script src="../cahier/cahier.js"></script>
+<script>Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 7, 'F', 'vivre');</script>
 <script src="dessins.js"></script>
 <script src="sortie.js?v=3"></script>
 </body>
