@@ -48,6 +48,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR76](tickets/GR76.md) At the restaurant: knife and fork, and the small stories of the table
 - [GR74](tickets/GR74.md) Open city: missions one does, not missions one reads
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
