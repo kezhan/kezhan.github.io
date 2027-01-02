@@ -7,7 +7,9 @@
  * It writes DIR/VILLE-AGE-LANGUE-TAILLE-NN-step.png and DIR/VILLE-AGE-LANGUE-TAILLE.txt: every text that was shown, in order. The pictures are to be looked at.
  * What it says is wrong (exit 1): a plate one cannot walk to, a button that does not come, a text that leaves its card or the screen, a question that accepts a wrong answer,
  * a mission that can be finished before its plates are read, a sentence left in French when the game is in English.
- * Kinds of mission: « faut » (three plates to read, then one question for the level: rue.js), « mission » (walk by the compass: axe.js). */
+ * Kinds of mission: « faut » (three plates to read, then one question for the level: rue.js), « mission » (walk by the compass: axe.js),
+ * « faire » (a mission one does: faire.js, GR74). For « traverser » the robot turns the head, waits and goes as a child would, and first makes a child's mistakes, which must not get it across.
+ *   --faux: it only does it wrong (goes without looking, looks the wrong way, goes while a car comes), many times, and must NOT get across ; --droit (at 11): straight across, without the island ; --juste: no mistake made on purpose (at 11, to catch the first boat). */
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), A = process.argv.slice(2), arg = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; };
 const id = A.find((a, i) => a[0] !== '-' && (i === 0 || A[i - 1].slice(0, 2) !== '--')) || 'seville', AGE = +arg('age', 8), LANGUE = arg('langue', 'fr'), [W, H] = arg('taille', '1180x820').split('x').map(Number), CAPT = arg('captures', '');
@@ -66,16 +68,52 @@ const T0 = Date.now(), dire = t => { journal.push(t); console.log(t + (/^\[/.tes
   const V = await p.evaluate(async id => { const v = (await import('../jeu-ville/villes/' + id + '.js')).default, t = s => window.Langues ? Langues.t(s) : s, niv = VILLE.journal.age < 7 ? 0 : VILLE.journal.age < 11 ? 1 : VILLE.journal.age < 16 ? 2 : 3, P = VILLE.rue.panneaux;
     const m = P.find(q => q.p.faut), un = q => { const p = q.p.petits && niv === 0 ? { ...q.p, ...q.p.petits } : q.p; return { id: q.id, x: q.x, z: q.z, t: t(p.t), juste: t(p.c[p.ok]) }; };
     return { faut: m ? { ...un({ ...m, p: { ...m.p, c: ['?'], ok: 0 } }), juste: t(m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].c[m.p.niveaux[Math.min(niv, m.p.niveaux.length - 1)].ok]), plaques: m.p.faut.map(k => un(P.find(q => q.id === k))) } : null,
-      axe: v.mission ? { points: VILLE.mission.points, juste: (F => t(F.c[F.ok]))(v.mission.fin.niveaux ? v.mission.fin.niveaux[Math.min(niv, v.mission.fin.niveaux.length - 1)] : v.mission.fin), rayons: v.mission.etapes.map(e => e.r || 0), depart: (VILLE.etat.donneurs || []).filter(q => q.sorte === 'mission').map(q => [q.x, q.z])[0] } : null, depart: VILLE.depart }; }, id);
-  ok(!!(V.faut || V.axe), 'the city has a mission of its own');
-  if (V.faut) { for (let i = 0; i < 180 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
+      faire: VILLE.faire && VILLE.faire.etat() ? VILLE.faire.etat() : null, axe: v.mission ? { points: VILLE.mission.points, juste: (F => t(F.c[F.ok]))(v.mission.fin.niveaux ? v.mission.fin.niveaux[Math.min(niv, v.mission.fin.niveaux.length - 1)] : v.mission.fin), rayons: v.mission.etapes.map(e => e.r || 0), depart: (VILLE.etat.donneurs || []).filter(q => q.sorte === 'mission').map(q => [q.x, q.z])[0] } : null, depart: VILLE.depart }; }, id);
+  ok(!!(V.faut || V.axe || V.faire), 'the city has a mission of its own');
+  if (V.faut || V.faire) { for (let i = 0; i < 180 && !/mission/i.test((await ecran()).dit); i++) await att(500); e = await noter('invitation'); ok(/mission/i.test(e.dit), 'on arrival, the child is told that a mission waits (« ' + e.dit + ' »)'); francais(e.dit, 'invitation'); }
   let total = 0;
   const plaque = async (q, k) => {      // walk to a plate, touch the button a child would touch, and check that it is this plate that opens
     total += await marcher(q.x, q.z, 3.2, k); let e = await noter(k + '-there'); ok(!!e.agir, k + ' : near the plate, a button to read it (« ' + e.agir + ' »)');
     if (e.agir) { await p.click('#agir'); await att(600); } e = await ecran();
     if (!ok(e.carte && e.qui === q.t, k + ' : the button opens this plate (« ' + e.qui + ' » for « ' + q.t + ' »)')) { await p.evaluate(i => { VILLE.fermer(); VILLE.rue.lire(VILLE.rue.panneaux.find(q => q.id === i)); }, q.id); await att(500); }
   };
-  if (V.faut) {
+  if (V.faire) {      // a mission one does: really cross the street
+    const F = () => p.evaluate(() => VILLE.faire.etat()), FAUX = A.includes('--faux'), DROIT = A.includes('--droit'), JUSTE = A.includes('--juste'), autre = c => c === 'droite' ? 'gauche' : 'droite'; let pres = 99, g = V.faire;
+    const suivre = async () => { const q = await F(); pres = Math.min(pres, q.auto); return q; };
+    // the head: towards the side the cars of a lane come from (« droite », « gauche », as the game names them for whoever faces the other pavement), or straight ahead
+    const tete = c => p.evaluate(c => { const e = VILLE.faire.etat().lieu, v = e.voies.find(v => v.cote === c), w = v || e.voies[0], k = v ? 1 : -1; VILLE.regard(Math.atan2(w.am[0] * k, -w.am[1] * k), -.1); }, c);
+    const face = () => p.evaluate(() => { const e = VILLE.faire.etat().lieu; VILLE.regard(Math.atan2(e.vers[0] - e.x[0], -(e.vers[1] - e.x[1])), -.13); });
+    const jyVais = async touche => { if (touche) { await p.keyboard.down('ArrowUp'); await att(260); await p.keyboard.up('ArrowUp'); } else await p.click('#agir'); };
+    const rate = async (k, quoi, avant) => { const a = avant || await suivre(); if (!avant) await jyVais(false); await att(1100); const e1 = await noter(k); let q = await suivre(); ok(q.fautes === a.fautes + 1 && q.i === a.i && q.ph !== 'marche', k + ' : ' + quoi + ', one does not get across'); ok(!!e1.dit, k + ' : a word says why (« ' + e1.dit + ' »)'); francais(e1.dit, k);
+      for (let i = 0; i < 14 && (q = await suivre()).ph !== 'regarde'; i++) await att(300); ok(q.ph === 'regarde' && Math.hypot(q.lieu.x[0] - (await ecran()).x, q.lieu.x[1] - (await ecran()).z) < .3, k + ' : one is back where one waits'); };
+    const lieu = async (k, premier) => {      // at a place where one waits: a child's mistakes first, then the right way. Returns false when the robot only does it wrong.
+      g = await suivre(); if (!ok(g.ph === 'regarde', k + ' : the feet are held where one waits')) return false; const cotes = g.lieu.voies.map(v => v.cote); e = await noter(k + '-held'); if (e.dit) francais(e.dit, k + '-held');
+      ok(await p.evaluate(() => VILLE.vue()) === 2, k + ' : one sees through the child’s own eyes'); ok(!!e.agir, k + ' : one button to go (« ' + e.agir + ' »)'); francais(e.agir, k + '-button');
+      for (let tour = 0; tour < (FAUX ? 6 : JUSTE ? 0 : 1); tour++) {
+        if (premier || FAUX) { await face(); await att(FAUX ? 700 : 2400); await rate(k + '-wrong-no-look' + (tour || ''), 'going without looking'); }
+        await tete(cotes.length > 1 ? cotes[0] : autre(cotes[0])); await att(900); await rate(k + '-wrong-side' + (tour || ''), cotes.length > 1 ? 'looking to one side only' : 'looking to the ' + (autre(cotes[0]) === 'droite' ? 'right' : 'left') + ', where no car comes from');
+        for (const c of cotes) { await tete(c); await att(600); } g = await suivre(); const tot = await p.evaluate(() => { const e = VILLE.faire.etat(); if (!e.clair.includes(false) || e.ph !== 'regarde') return null; document.getElementById('agir').click(); return { fautes: e.fautes, i: e.i }; });      /* seen and touched in the same instant: a street that empties between the look and the touch would make an honest crossing of it */
+        if (tot) await rate(k + '-wrong-too-early' + (tour || ''), 'going while a car still comes', tot); else dire('   (no car was coming at that moment: the too-early try is not made here)'); }
+      if (FAUX) { g = await suivre(); ok(g.i === 0 && g.ph === 'regarde', k + ' : done wrong ' + g.fautes + ' times, one is still on the first pavement'); return false; }
+      let pret = false; const t1 = Date.now(); const voir = async () => { for (let j = 0; j < cotes.length; j++) { if (cotes.length > 1 && (await F()).vu[j]) continue; await tete(cotes[j]); for (let n = 0; n < 12 && !(await F()).vu[j]; n++) await att(250); } return suivre(); };      /* the head stays on a side until the game has counted the look (the robot's pictures are slow, the game's clock is its own) */
+      for (let i = 0; i < 200 && !pret; i++) { g = await voir(); pret = g.vu.every(Boolean) && g.clair.every(Boolean); if (!pret) await att(250); }
+      ok(pret, k + ' : having looked, one sees the street empty (waited ' + Math.round((Date.now() - t1) / 1000) + ' s)'); e = await noter(k + '-empty'); for (let i = 0; i < 300; i++) { g = await voir(); if (await p.evaluate(b => { const e = VILLE.faire.etat(); if (!(e.vu.every(Boolean) && e.clair.every(Boolean))) return false; if (b) document.getElementById('agir').click(); return true; }, !premier)) break; await att(200); }      /* the picture took its time: one looks again, as one does, and goes in the same instant (the button); at the first kerb the stick is pushed, as a child may do */ if (premier) await jyVais(true); await att(650); g = await suivre(); ok(g.ph === 'marche', k + ' : one walks across (' + (premier ? 'the stick pushed up' : 'the button') + ')'); await photo(k + '-walking');
+      for (let i = 0; i < 40 && (g = await suivre()).ph === 'marche'; i++) await att(250); return true; };
+    const M0 = await p.evaluate(() => VILLE.faire.mission()); ok(!!M0, 'a gold star shows where the mission begins'); dire('-- the gold steps are ' + Math.round(Math.hypot(g.depart[0] - (await ecran()).x, g.depart[1] - (await ecran()).z)) + ' m from the arrival ; level ' + g.niveau);
+    total += await marcher(g.depart[0], g.depart[1], .9, 'gold-steps'); await att(900); let fini = true;
+    if (g.niveau === 2 && !DROIT && !FAUX) {      // at 11: one looks at the straight way, then chooses the island
+      g = await suivre(); ok(g.ph === 'regarde' && g.lieu.voies.length === 2, 'straight : here the whole street is crossed at once (two lanes to look at)'); e = await noter('straight-held'); francais(e.dit, 'straight-held'); ok(g.cloche > 0 && /\d+ s/.test(e.titre), 'straight : the bell is counted down (« ' + e.titre + ' »)');
+      await p.keyboard.down('ArrowDown'); await att(300); await p.keyboard.up('ArrowDown'); await att(300); g = await suivre(); ok(g.ph === 'libre', 'straight : pulling back frees the feet'); total += await marcher(g.autre[0], g.autre[1], .9, 'island-steps'); await att(900); }
+    if (g.niveau === 2 && DROIT || FAUX && g.niveau === 2) fini = await lieu('straight', true);
+    else { fini = await lieu('kerb', true); if (fini) { g = await suivre(); ok(g.ph === 'regarde' && g.i === 1, 'island : one stands on the island, in the middle'); fini = await lieu('island', false); } }
+    if (fini) {
+      g = await suivre(); ok(g.ph === 'libre', 'across : the feet are free again'); e = await noter('across'); if (e.dit) francais(e.dit, 'across'); total += await marcher(g.chez[0], g.chez[1], 2.4, 'to-the-one-who-waits'); for (let i = 0; i < 20 && !(await ecran()).carte; i++) await att(300);
+      if (g.niveau === 1) { e = await noter('thanks-and-back'); ok(e.carte, 'the one who waits thanks, and sends one back'); francais(e.texte, 'thanks-and-back'); await toucher(''); await att(400); g = await suivre(); ok(g.retour, 'back : the way back begins'); total += await marcher(g.retourDe[0], g.retourDe[1], .9, 'back-steps'); await p.evaluate(([x, z]) => { if (Math.hypot(VILLE.etat.x - x, VILLE.etat.z - z) > .9) { VILLE.allerA(x, z); VILLE.avance(3); } }, g.retourDe);      /* two steps away, the way found is a single point: one touches the gold steps, as a child would */ await att(900);
+        if (await lieu('back-kerb', false)) await lieu('back-island', false); for (let i = 0; i < 20 && !(await ecran()).carte; i++) await att(300); }
+      e = await noter('end'); ok(e.carte && e.texte.length > 20, 'end : the one who waits says what was done'); francais(e.texte, 'end'); g = await suivre(); await toucher(''); await att(500); await noter('after');
+      ok(await p.evaluate(() => !VILLE.faire.mission() && VILLE.faire.etat().ph === 'fini'), 'the mission is done: its star goes'); if (g.niveau === 2 || V.faire.niveau === 2) dire('-- boat: ' + (await F()).bateau + ' (1: before the first bell) ; ' + (await F()).fautes + ' mistake(s) made on purpose or not'); }
+    ok(pres > 1.5, 'no car ever came close to the child (nearest: ' + pres + ' m, centre to centre)');
+  } else if (V.faut) {
     const m = V.faut; dire('-- the mission plate « ' + m.t + ' » is ' + Math.round(Math.hypot(m.x - e.x, m.z - e.z)) + ' m from the arrival, as the crow flies');
     await plaque(m, 'mission'); e = await noter('mission-before'); francais(e.texte, 'mission-before');
     ok(e.choix.length === 0, 'mission : nothing to answer before the plates are read'); ok(e.suite.length >= 2, 'mission : « show me the way » is offered (' + e.suite.join(' / ') + ')');
