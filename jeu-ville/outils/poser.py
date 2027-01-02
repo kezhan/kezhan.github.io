@@ -84,6 +84,21 @@ def poser(ident, dire, plat=False):
             if seuil < ht[j, i] < haut or ht[j, i] < haut and gr[z + H, x + W] == 2 and P.exterior.distance(Point(x, z)) < 4.5: ht[j, i] = haut; n += 1      # and the street itself, where the outline of the deck stops a metre or two before the bank
         print('   abutments of the bridge at', c, ':', n, 'points of the ground raised to', round(float(haut), 1))
         if not dire: struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel())
+    for c in [a.split('=')[1] for a in sys.argv if a.startswith('--bouts=')]:      # --bouts=x,z : the two ends of the bridge at that point are joined to the street again. Its outline stops a few metres before the bank ; ponts.py (SEC) then shut every square of that gap, lower than the water: the deck of Westminster Bridge was an island, nobody walked onto it
+        from shapely.geometry import Polygon, Point, LineString
+        from shapely.affinity import translate
+        from shapely.ops import unary_union
+        x0, z0 = map(float, c.split(',')); q = next(p for p in T['ponts'] if Polygon(p['p']).distance(Point(x0, z0)) < 3); P = Polygon(q['p']); u = q['u']; B = unary_union([translate(P, u[0] * d, u[1] * d) for d in (-9, -6, -3, 3, 6, 9)]).difference(P.buffer(.6)); B = unary_union([g for g in getattr(B, 'geoms', [B]) if g.area > 20]); ht = ht.copy()
+        haut = max(q['y']); n = 0; rues = [(LineString(r['p']), r['l']) for r in T['rues'] if len(r['p']) > 1 and LineString(r['p']).distance(P) < 12]; gr = np.frombuffer(bytes(brut[O + T['grille']:O + T['grille'] + 4 * W * H]), 'u1').reshape(2 * H, 2 * W).copy(); m = 0
+        for j in range(nz):
+            for i in range(nx):
+                if ht[j, i] < haut and B.distance(Point(-W + i * pas, -H + j * pas)) < 2.9 and not P.buffer(-3).contains(Point(-W + i * pas, -H + j * pas)): ht[j, i] = haut; n += 1
+        x1, z1, x2, z2 = B.bounds
+        for z in range(int(z1) - 1, int(z2) + 2):
+            for x in range(int(x1) - 1, int(x2) + 2):
+                if gr[z + H, x + W] == 0 and B.distance(Point(x + .5, z + .5)) < 1.6: gr[z + H, x + W] = 2 if any(l.distance(Point(x + .5, z + .5)) < w / 2 for l, w in rues) else 1; m += 1
+        print('   ends of the bridge at', c, ':', n, 'points of the ground raised to', round(float(haut), 1), ',', m, 'squares opened again')
+        if not dire: struct.pack_into('<%dH' % (nx * nz), brut, O + T['sol'], *np.round(ht * 50).astype(int).ravel()); brut[O + T['grille']:O + T['grille'] + 4 * W * H] = gr.tobytes()
     if plat and T['arbres'][0]:      # the trees keep the height they were given when the city was built: those the flattened ground left in the air or buried come back to the ground
         n, o = T['arbres']; A = np.frombuffer(brut, '<i2', n * 4, O + o).reshape(-1, 4).astype(float) / 20; g = sol(A[:, 0], A[:, 1]); mal = abs(A[:, 2] - g) > .3; A[mal, 2] = g[mal]; print('   trees put back on the ground:', int(mal.sum()), 'of', n)
         if not dire: struct.pack_into('<%dh' % (n * 4), brut, O + o, *np.round(A * 20).astype(int).ravel())
