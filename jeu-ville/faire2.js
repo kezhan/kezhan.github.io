@@ -90,7 +90,7 @@ function sorteArche(o, aide) {
     for (const s of G.pierres) if (s.etat === 'sol' && !s.vol && hypot(X - s.p[0], Z - s.p[2]) < 1.05) { prendre(s); break; } }      /* walking onto the other stone while one carries: the first goes back to its place, the other is taken */
   return {
     get actif() { return !!e; }, get tient() { return !!e && (e.ph === 'bois' || e.ph === 'remet'); },      /* while the wood goes: the feet are held and one sees through the child's own eyes, so that nothing hides the arch */ get allure() { return e && porte() ? 2.6 : 0; }, fige: false,
-    get seul() { return !!e && (e.ph !== 'libre' || !!porte() || devant()); }, get vide() { return e ? 7 : 0; },      /* at the arch: its one button or none, and the passers-by walk elsewhere */
+    get seul() { return !!e; }, get vide() { return e ? 7 : 0; },      /* at the arch: its one button or none, and the passers-by walk elsewhere */
     ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; A = null; if (!M) return null; g = new T.Group(); o.scene().add(g);
       const c = metres(M.ou[0], M.ou[1]), b = metres(M.vers[0], M.vers[1]), l = hypot(b[0] - c[0], b[1] - c[1]) || 1, u = [(b[0] - c[0]) / l, (b[1] - c[1]) / l], n = [u[1], -u[0]]; G = { c, u, n, passe: 2.4, kBois: 0 }; G.chez = monde(-3.9, -2.3); dessiner(); ranger(o.su(M.fait)); if (o.place) o.place({ x: c[0], z: c[1], r: 8 }); return D = { nom: M.qui, x: G.chez[0], z: G.chez[1], sorte: 'faire' }; },
     qui(d) { D = d; }, manche() {}, bouton() { return e && e.ph === 'libre' && !porte() && devant() ? { t: M.textes.bouton, f: tirer } : null; },
