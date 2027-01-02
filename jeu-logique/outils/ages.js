@@ -1,5 +1,6 @@
 // Les cinq âges d'essai pour outils-jeux/ages.js : ce que montre le plan du jardin, puis des parterres joués en entier (aide et faute comprises dès 9 ans).
 'use strict';
+var N = require('../annees.js');
 async function tape(J, sel) { await J.page.locator(sel).first().tap({ force: true }); await J.pause(60); }
 function etat(J) { return J.eval(function () { var e = Jardin.etat; return { p: e.mod && e.mod.p, type: document.body.dataset.type, manche: e.manche, fini: e.fini, ecran: document.body.dataset.ecran }; }); }
 async function chiffres(J, n) { for (var c of String(n)) await tape(J, '.touche[data-k="' + c + '"]'); await tape(J, '.touche[data-k="ok"]'); }
@@ -58,12 +59,11 @@ module.exports = {
   pret: function () { return !!window.Jardin && !!document.querySelector('#portrait7 svg'); },
   partie: async function (J, age) {
     await J.controle('accueil'); await J.clic('.age[data-age="' + (age <= 5 ? 4 : 7) + '"]'); await J.pause(700); await J.controle('carte');
-    var c = await J.eval(function () { return { i: +document.querySelector('.plant.ici').dataset.i, n: Jardin.liste().length, vus: document.querySelectorAll('.plant').length, autre: !document.querySelector('#autrePage').hidden }; }), i;
-    J.note('départ au parterre ' + (c.i + 1) + ' sur ' + c.n);
-    J.verifie(c.i === { 3: 0, 5: 3, 7: 0, 9: 13, 12: 21 }[age] && c.n === (age <= 5 ? 12 : age < 9 ? 14 : 24) && c.vus === (age <= 5 ? 12 : age === 12 ? 10 : 14) && c.autre === age >= 9, age + ' ans : plan ' + JSON.stringify(c));
-    if (c.autre) { await J.clic('#autrePage'); await J.pause(500); await J.controle('autre page'); await J.clic('#autrePage'); await J.pause(500); }
+    var m = { 3: 0, 5: 0, 7: 2, 9: 4, 12: 5 }[age], E = N.ETAPES[m], c = await J.eval(function () { return { i: +document.querySelector('.plant.ici').dataset.i, n: document.querySelectorAll('.plant').length, m: +document.querySelector('.marche.ici').dataset.m }; }), i;
+    J.note('départ à l’étape ' + (c.m || '★') + ', parterre ' + (E.l.indexOf(c.i) + 1) + ' sur ' + c.n);
+    J.verifie(c.m === m && c.i === E.l[0] && c.n === E.l.length, age + ' ans : plan ' + JSON.stringify(c));
     await tape(J, '.plant.ici'); await J.pause(500);
-    for (i of { 3: [0, 1, 2, 3], 5: [3], 7: [6], 9: [14, 15, 16, 17, 18], 12: [19, 20, 21, 22, 23] }[age]) await parterre(J, i, age >= 9);
+    for (i of { 3: [0, 1, 2, 3], 5: [3], 7: [3], 9: [14, 11, 12, 15, 16], 12: [19, 20, 21, 22, 23] }[age]) await parterre(J, i, age >= 9);
     // l'énigme finie reste en décor derrière le carton de fête (le robot du jeu contrôle cet écran) : ici, on contrôle le plan fleuri
     await J.pause(900); await tape(J, '#versCarte'); await J.pause(600); await J.controle('plan fleuri');
     J.verifie(await J.eval(function () { return !!JSON.parse(localStorage.getItem('joueurs-crans-essai1')); }), 'les réussites sont notées');

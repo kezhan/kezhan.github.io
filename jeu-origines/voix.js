@@ -2,12 +2,12 @@
 window.Son = (function () {
   'use strict';
   var S = { muet: false }, ctx = null, voix = null, sortie = null;
-  function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }); voix = l.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
-  choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
+  function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return (S.langue === 'en' ? /^en/i : /^fr/i).test(v.lang); }); voix = l.filter(function (v) { return (S.langue === 'en' ? /en[-_]GB/i : /fr[-_]FR/i).test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
+  S.langue = 'fr'; try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } if (sortie && ctx) try { sortie.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } catch (e) { /* rien */ } sortie = null; };
   S.dire = function (t) {
     try { speechSynthesis.cancel(); } catch (e) { return false; } if (S.muet || document.hidden || !window.SpeechSynthesisUtterance) return false;
-    try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); return true; } catch (e) { return false; }
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = S.langue === 'en' ? 'en-GB' : 'fr-FR'; if (S.entier) u.consigne = ''; choisir(); if (voix) u.voice = voix; u.rate = 0.95; speechSynthesis.speak(u); return true; } catch (e) { return false; }
   };
   function pret() { if (S.muet || document.hidden) return false; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!sortie) { sortie = ctx.createGain(); sortie.connect(ctx.destination); } return true; } catch (e) { return false; } }
   function note(f, r, d, a, type) { var t = ctx.currentTime + r, g = ctx.createGain(), o = ctx.createOscillator(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + d); g.connect(sortie); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.connect(g); o.start(t); o.stop(t + d + 0.05); return o; }

@@ -221,5 +221,32 @@
   D.etre = function (nom) { return ANIMAUX[nom] ? D.animal(nom) : D.fleur(nom); };
   D.info = function (nom) { return ANIMAUX[nom] || FLEURS[nom]; };
 
+  // ---------- small pictures of each kind of puzzle, for the map ----------
+  function c_(x, y, r, k) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + k + '"/>'; }
+  function r_(x, y, w, h, k) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="' + k + '"/>'; }
+  var R = '#e9504a', B = '#3f8fd6', J = '#f7c12a', V = '#4fae5a', BOIS = '#c98d4f';
+  var mini = function (x, y, t, s) { return s.replace('<svg ', '<svg x="' + x + '" y="' + y + '" width="' + t + '" height="' + t + '" '); };
+  var PICTOS = {
+    grille: function () { return [[0, 0, R], [1, 0, B], [2, 0, V], [0, 1, V], [1, 1, R], [2, 1, '#fff'], [0, 2, B], [1, 2, V], [2, 2, R]].map(function (q) { return r_(12 + q[0] * 26, 12 + q[1] * 26, 23, 23, '#fff6e4') + c_(23.5 + q[0] * 26, 23.5 + q[1] * 26, 8.5, q[2]); }).join(''); },
+    tableau: function () { return r_(38, 12, 50, 22, '#e9dcc0') + r_(12, 38, 22, 50, '#e9dcc0') + [[0, 0, R], [1, 0, B], [0, 1, R], [1, 1, B]].map(function (q) { return r_(38 + q[0] * 26, 38 + q[1] * 26, 24, 24, '#fff6e4') + (q[1] ? r_(43 + q[0] * 26, 43 + q[1] * 26, 14, 14, q[2]) : c_(50 + q[0] * 26, 50 + q[1] * 26, 8, q[2])); }).join('') + c_(50, 23, 7, R) + c_(76, 23, 7, B) + c_(23, 50, 7, '#fff') + r_(16.500, 70, 13, 13, '#fff'); },
+    laby: function () { return '<path d="M16 84V18h30v40h34V18" fill="none" stroke="#f3dfb3" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>' + mini(64, 2, 32, D.carotte()) + c_(16, 84, 9, R); },
+    maisons: function () { return mini(0, 22, 62, D.maison(0)) + mini(42, 22, 62, D.maison(1)); }, deduction: function () { return mini(4, 0, 50, D.maison(3)) + mini(48, 0, 50, D.maison(1)) + r_(10, 54, 24, 36, '#fff') + r_(38, 54, 24, 36, '#fff') + r_(66, 54, 24, 36, V) + '<path d="M15 64l14 14M29 64L15 78M43 64l14 14M57 64L43 78" stroke="' + R + '" stroke-width="5" stroke-linecap="round"/><path d="M71 72l5 6 9-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'; },
+    formes: function () { return c_(16, 50, 12, R) + r_(33, 38, 24, 24, B) + c_(74, 50, 12, R) + '<text x="92" y="88" text-anchor="end" font-size="34" font-weight="700" fill="#fff">?</text>'; },
+    nombres: function () { return '<g font-weight="700" font-size="27" text-anchor="middle" fill="#1d2b4f">' + [[22, 74, 2], [50, 50, 4], [78, 26, 6]].map(function (q) { return c_(q[0], q[1], 18, '#f6efe0') + '<text x="' + q[0] + '" y="' + (q[1] + 10) + '">' + q[2] + '</text>'; }).join('') + '</g>'; },
+    matrice: function () { return [[0, 0, R], [1, 0, B], [2, 0, J], [0, 1, B], [1, 1, J], [2, 1, R], [0, 2, J], [1, 2, R]].map(function (q) { return r_(12 + q[0] * 26, 12 + q[1] * 26, 23, 23, '#fff') + r_(17 + q[0] * 26, 17 + q[1] * 26, 13, 13, q[2]); }).join('') + r_(64, 64, 23, 23, '#ffc83d') + '<text x="75.500" y="83" text-anchor="middle" font-size="21" font-weight="700" fill="#1d2b4f">?</text>'; },
+    pesees: function () { return '<path d="M50 22v62M30 86h40M16 30l68 14" stroke="#fff6e4" stroke-width="6" stroke-linecap="round"/>' + mini(2, 30, 34, D.objet('citron')) + mini(64, 42, 34, D.objet('pomme')); }, balance: function () { return '<path d="M50 20v64M30 86h40M16 34h68" stroke="#fff6e4" stroke-width="6" stroke-linecap="round"/>' + mini(0, 36, 36, D.objet('pomme')) + mini(64, 36, 36, D.objet('pomme', true)); },
+    collier: function () { return '<path d="M6 30Q50 100 94 30" fill="none" stroke="#fff6e4" stroke-width="4"/>' + [[14, 42, R], [33, 59, J], [54, 64, R], [74, 53, J]].map(function (q) { return c_(q[0], q[1], 10, q[2]); }).join('') + '<circle cx="90" cy="36" r="9" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>'; },
+    cerceaux: function () { return '<circle cx="38" cy="50" r="30" fill="#fff6e4" fill-opacity=".35" stroke="' + R + '" stroke-width="6"/><circle cx="64" cy="50" r="30" fill="#fff6e4" fill-opacity=".35" stroke="' + B + '" stroke-width="6"/>' + r_(44, 43, 14, 14, J) + c_(22, 50, 7, J) + r_(74, 43, 12, 14, R); },
+    file: function () { return mini(0, 30, 40, D.animal('lapin')) + mini(31, 30, 40, D.animal('renard')) + mini(62, 30, 40, D.animal('chat')); },
+    pots: function () { return r_(12, 76, 76, 10, '#7d5126') + r_(20, 56, 60, 19, B) + r_(29, 36, 42, 19, J) + r_(37, 16, 26, 19, R); },
+    grandit: function () { var s = '', i, j; [[4, 1], [24, 2], [56, 3]].forEach(function (q) { for (i = 0; i < q[1]; i++) for (j = 0; j <= i; j++) s += r_(q[0] + i * 14, 70 - j * 14, 13, 13, j ? J : '#fff6e4'); }); return s + '<path d="M10 92h76" stroke="#fff6e4" stroke-width="3"/>'; },
+    tous: function () { return mini(4, 18, 44, D.animal('chat')) + mini(52, 18, 44, D.animal('chat')) + '<path d="M12 24q14-22 28 0z" fill="' + R + '"/><path d="M60 24q14-22 28 0z" fill="' + B + '"/><path d="M12 62h28l3 12H9zM60 62h28l3 12H57z" fill="' + V + '"/>'; },
+    traversee: function () { return '<path d="M4 72q12-9 23 0t23 0 23 0 23 0v22H4z" fill="' + B + '"/>' + mini(30, 22, 40, D.animal('lapin')) + '<path d="M18 58h64c-3 14-12 20-22 20H40c-10 0-19-6-22-20z" fill="' + BOIS + '" stroke="#1d2b4f" stroke-width="3"/>'; },
+    seaux: function () { return [[6, 24, 40], [54, 44, 38]].map(function (q) { return '<path d="M' + q[0] + ' ' + q[1] + 'l6 ' + (84 - q[1]) + 'h' + (q[2] - 12) + 'l6-' + (84 - q[1]) + 'z" fill="#fff" stroke="#1d2b4f" stroke-width="4" stroke-linejoin="round"/><path d="M' + (q[0] + 4) + ' 62l3 20h' + (q[2] - 14) + 'l3-20z" fill="#69b7ef"/>'; }).join(''); },
+    petales: function () { return mini(4, 26, 46, D.fleur('tulipe')) + mini(50, 26, 46, D.fleur('marguerite')); },
+    etiquettes: function () { return r_(12, 42, 76, 44, R) + r_(12, 42, 76, 9, '#b93530') + r_(42, 38, 16, 22, J) + r_(22, 8, 56, 26, '#fff6e4') + '<path d="M30 17h40M30 25h26" stroke="#1d2b4f" stroke-width="4" stroke-linecap="round"/>'; }
+  };
+  D.picto = function (type) { return svg((PICTOS[type] || PICTOS.formes)()); };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else racine.Dessin = D;
 })(typeof window !== 'undefined' ? window : this);

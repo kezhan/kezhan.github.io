@@ -742,5 +742,6 @@ window.CasseTetes = function (ctx) {
       consigne: 'Une de ces pommes cache une pépite d’or : elle est plus lourde que les autres. Trouve-la en ' + ['une seule pesée', 'deux pesées', 'trois pesées'][k - 1] + ' ! Touche une pomme, puis un plateau.' };
   };
 
+  types.outils = { jeton: jeton, bouton: bouton, nomPiece: nomPiece, maj: maj, secoue: secoue };      // for annees-jeux.js
   return types;
 };
