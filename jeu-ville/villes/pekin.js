@@ -1,7 +1,8 @@
 /* Beijing: the Forbidden City, the gate of Tian'anmen, and the lanes (hutongs) east of the palace. Everything of this city is in this file: monuments, panels, street stories.
  * Every fact was found in a source: outils-jeux/sources.md, « Curiopolis : Pékin ». What is imagined (the lane houses, the heights nobody wrote down) is said there too. */
 export default {
-  nom: 'Pékin', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [39.91396, 116.39303], regard: [39.9140, 116.3935],
+  nom: 'Pékin', pays: 'Chine', iso: 'cn', langues: ['zh'], gauche: false, centre: [39.91396, 116.39303], arrivee: [39.91338, 116.39135], regard: [39.91390, 116.39088],      // one arrives inside the palace, in the court before the gate of the middle line (the map's own start is 480 m east, outside the walls)
+ 
   dit: 'la Cité interdite et les ruelles', hop: 'Hop ! Pékin. Ici, bonjour se dit 你好 : « ni hao ».', portail: 'paris',
   credit: 'Terrain Tiles',
   // drawn by us, from the construction sheet of the flag: a large star and four small ones turned towards it
@@ -23,15 +24,30 @@ export default {
     hutong: { ou: [39.91086, 116.39849], t: 'Les hutongs', q: 'À Pékin, un hutong, c’est…', c: ['Une ruelle entre des maisons basses', 'Un marché couvert', 'Une porte de la ville'], ok: 0, r: 'Une ruelle étroite. Les maisons y sont rangées autour d’une cour carrée : on les appelle siheyuan, « la cour entourée des quatre côtés ». Dans le jeu, les maisons des ruelles sont imaginées : la carte n’en donne que le contour.' }
   },
   // what this city teaches best: north and south, the straight line of the palace and its two like sides, three first characters. The mission needs the compass: no arrow is drawn
-  mission: { qui: 'alkhwarizmi', nom: 'Al-Khwarizmi', fait: 'pekin-axe', depart: [39.91367, 116.3964],
-    dit: 'Au milieu du palais passe une ligne droite, du sud au nord. Allons la voir ! Pas de flèche : regarde la boussole, autour de la carte ronde. D’abord vers l’ouest : tourne-toi jusqu’à voir le O en haut, puis marche tout droit, par la porte rouge.', oui: 'Je pars vers l’ouest',
-    etapes: [
-      { ou: [39.91372, 116.39479], r: 14, titre: 'Vers l’ouest : le O en haut de la boussole', faux: 'Pas par là ! L’ouest : tourne-toi jusqu’à voir le O en haut de la boussole.', la: 'Oui, c’est bien l’ouest ! Tu as passé la porte de l’est. Continue vers l’ouest, tout droit, jusqu’à la très grande cour.' },
-      { ou: [39.91342, 116.39093], r: 16, titre: 'Vers l’ouest : le O en haut de la boussole', faux: 'Pas par là ! L’ouest : tourne-toi jusqu’à voir le O en haut de la boussole.', la: 'Te voilà sur la ligne du milieu. Maintenant vers le nord, 北 : tourne-toi jusqu’à voir le N en haut, et passe la grande porte.' },
-      { ou: [39.91432, 116.3909], r: 14, large: 28, titre: 'Vers le nord, 北 : le N en haut de la boussole', faux: 'Tu quittes la ligne du milieu. Le nord, 北 : le N en haut de la boussole.', la: 'Tu as passé la porte : 门. Regarde à gauche, puis à droite : les deux côtés sont pareils. Encore vers le nord, jusqu’en haut des marches !' },
-      { ou: [39.91558, 116.39084], r: 14, large: 28, titre: 'Vers le nord, 北 : le N en haut de la boussole', faux: 'Tu quittes la ligne du milieu. Le nord, 北 : le N en haut de la boussole.' }
-    ],
-    fin: { q: 'Tu y es : la plus grande salle, sur la ligne du milieu. Retourne-toi : à gauche et à droite, les mêmes toits. C’est une symétrie. Tu as marché vers le nord. Quel signe veut dire « nord » ?', c: ['北', '南', '门'], ok: 0, r: '北 se dit « bei » : le nord. 南, « nan », c’est le sud, et 门, « men », une porte. Pékin s’écrit 北京, Beijing : « la capitale du nord ». Il y a aussi 南京, Nankin : « la capitale du sud ».' } },
+  // The mission one does (faire2.js, « cap »): keep the needle on north, and one walks into the middle door. « axe »: x of the middle line, in the city's metres ; each leg: from the disc (z) to the line where the eyes lift (z), then the place one walks to
+  faire: { sorte: 'cap', qui: 'alkhwarizmi', nom: 'Al-Khwarizmi', fait: 'pekin-axe', axe: -184.5, chez: [-178, 79], legs: [{ de: 75, a: 31, porte: [-184, -36] }, { de: -36, a: -121, porte: [-187, -124.5] }],
+    textes: {
+      demande: 'Ce palais est bâti sur une ligne droite, du sud au nord : toutes ses grandes portes sont dessus. Je ne l’ai pas tracée. Monte sur le rond jaune : la boussole, autour de la carte ronde, te mènera à la porte.',
+      deja: 'Du sud au nord, une seule ligne : les grandes portes et les grandes salles. À gauche et à droite, les toits se répondent.',
+      barre: 'Droit vers le nord',
+      marche0: 'Tourne-toi jusqu’à voir le N en haut de la boussole. Puis marche tout droit : un ruban rouge suit tes pas.',
+      marche: 'Tes yeux regardent le sol. Tourne avec le rond jusqu’à voir le N en haut de la boussole, puis pousse le rond vers le haut. Garde le N en haut !',
+      marche2: 'Cette cour est deux fois plus longue, et je t’ai fait tourner. Retrouve le N, et garde-le en haut jusqu’au grand escalier.',
+      loin: 'Tu es loin de la ligne. Reviens sur le rond jaune.',
+      bon0: 'Regarde : la porte du milieu est juste devant toi ! Passe-la.',
+      bon: 'Lève les yeux : la lanterne est sur la ligne du milieu, et tu es tout près d’elle. Avance jusqu’à l’étoile.',
+      est0: 'La porte du milieu est un peu plus à gauche : tu avais tourné vers l’est. Va jusqu’à l’étoile.', ouest0: 'La porte du milieu est un peu plus à droite : tu avais tourné vers l’ouest. Va jusqu’à l’étoile.',
+      est: 'Lève les yeux : la lanterne est loin sur ta gauche. Ton aiguille penchait vers l’est, et ton ruban aussi.', ouest: 'Lève les yeux : la lanterne est loin sur ta droite. Ton aiguille penchait vers l’ouest, et ton ruban aussi.',
+      encore: 'On recommence, du rond jaune',
+      merci1: 'Tu as passé la porte du milieu sans la chercher ! Est-ce que la ligne continue ? La cour suivante est deux fois plus longue.', oui1: 'Je continue vers le nord',
+      fin0: 'Tu as gardé le N en haut, et te voilà dans la porte du milieu. Tout le palais est rangé sur cette ligne, du sud au nord.',
+      fin1: 'Deux cours, une seule ligne : en gardant le nord, tu es arrivé au milieu de la porte, puis au pied du grand escalier. À gauche et à droite de la ligne, les toits sont pareils.',
+      chezToi: 'Chez toi, cherche le nord avec une boussole, et regarde vers où donne ta fenêtre.',
+      pari: 'Tu vas marcher 44 mètres, les yeux au sol. Si ton aiguille est tournée de 10 degrés seulement, de combien manqueras-tu le milieu de la porte ? Fais ton pari.',
+      p0: 'D’un mètre à peine', p1: 'De 7 à 8 mètres', p2: 'De plus de 20 mètres',
+      mesure: 'Ton écart à la ligne du milieu, en mètres :', angle: 'Sur 44 mètres, ton aiguille était donc tournée, en degrés, de :', dix: 'Pour 10 degrés, le calcul donne presque 8 mètres.',
+      pariJuste: 'Ton pari était le bon.', pariFaux: 'Ton pari disait autre chose.',
+      sens: 'Un petit angle, sur une longue marche, fait un grand écart. Les bâtisseurs ont tenu la même ligne d’un bout à l’autre du palais.' } },
   rues: [
     { r: ["东厂胡同 · Dongchang Alley", "丰富胡同 · Fengfu Hutong", "北口袋胡同", "南口袋胡同", "南湾子胡同 · Nanwanzi Hutong", "后宅胡同", "大宴乐胡同", "大甜水井胡同 · Big Sweet Well Alley", "大石作胡同", "大草厂胡同", "大阮府胡同", "小草厂胡同 · Xiaocaochang Hutong", "康健胡同 · Kangjian Hutong", "缎库胡同", "翠花胡同", "菜厂胡同", "银闸胡同 · Yinzha Hutong", "锡拉胡同", "飞龙桥胡同"], q: 'Ce nom finit par 胡同, « hutong ». D’où vient ce mot ?', c: ['Peut-être d’un mot mongol', 'D’un mot français', 'D’un nom de dragon'], ok: 0, d: 'Peut-être du mongol, où un mot proche voulait dire « puits ». Les savants en discutent encore.', p: 'Les premiers hutongs de Pékin ont plus de sept cents ans. On habitait près du puits, et le mot serait resté pour la ruelle.' }
   ]
