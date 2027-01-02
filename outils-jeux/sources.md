@@ -4144,6 +4144,8 @@ Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de co
 - **Les martinets** : dix mois sans se poser ; on ne sait pas encore s'ils dorment en volant : [Nature](https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873), [université de Lund](https://www.lunduniversity.lu.se/article/watch-bird-can-stay-ten-months-air-without-landing).
 - **À confirmer** (connaissances générales) : Röntgen et la lettre X (1895), la loi française de 1985, les animaux de la montgolfière de 1783, −6,5 °C par kilomètre, l'histoire des habits.
 - **L'assurance du jeu n'a pas de nom** : aucune marque à l'écran.
+- **Dans l'ambulance** (`jeu-ville/ambulance.js`, 2 janvier 2027, lus en extraits d'une recherche, pas les pages entières) : compter son pouls 15 secondes et multiplier par 4 pour avoir les battements par minute : [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/adult-health/in-depth/how-to-take-pulse/art-20482581), [MedlinePlus](https://medlineplus.gov/ency/imagepages/20000.htm), [Harvard Health](https://www.health.harvard.edu/heart-health/how-do-i-check-my-heart-rate) ; le mot AMBULANCE souvent écrit à l'envers sur l'avant, pour être lu dans un rétroviseur : [Wikipedia, Mirror writing](https://en.wikipedia.org/wiki/Mirror_writing), [Science ABC](https://www.scienceabc.com/eyeopeners/mirror-reverse-left-right-not-top-bottom). Le jeu ne dit aucun rythme « normal » : le cœur du jeu bat entre 80 et 100 fois par minute, sans commentaire. **À confirmer** (connaissances générales) : la sirène plus aiguë quand elle approche, plus grave quand elle s'éloigne (effet Doppler) ; on attache la personne sur le brancard avant de rouler ; les amis signent un plâtre.
+- **La table du restaurant** (`jeu-ville/tablee.js`) : aucun fait à vérifier, seulement des parts et des comptes ; la pizza dessinée est une margherita (tomate, mozzarella, basilic), sans marque. En japonais ピザ (piza), en chinois 比萨 (bǐsà) : connaissances générales, à confirmer.
 
 ## Le gardien du frigo (`jeu-frigo/`)
 
@@ -4700,6 +4702,42 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 - Origine des mots, lue sur Etymonline le 2 janvier 2027 (`https://www.etymonline.com/word/…`) : telephone, telescope, biology, geology, ecology, polygon, hexagon, carnivorous (*caro, carnis* la chair, *vorare* dévorer), echo, chorus, school (grec *skholê*), chef, machine, brochure (par le français), nocturnal, medical, twin (« deux »), health (même famille que *heal*) ; kn- et wr- : le k et le w se sont prononcés jusque vers 1450-1750. Écarté : « chemist », venu du grec par trop de détours.
 - Non relus dans une source : aquatic, paternal, urban, lunar, dental, pressure, et les adjectifs savants français (usage courant).
 
+## Les six étapes du cirque des mots (`jeu-grammaire/annees.js`, `english.js`), ticket K52
+- Français : l’ordre suit `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-francais.js`, lignes marquées « À relire dans le texte officiel ». Lus seulement **en extraits** de recherche le 2 janvier 2027 : une progression de circonscription (rouen-sud.circonscription.ac-normandie.fr) pour CM1 et CM2. Les pages du ministère et d’Éduscol n’ont pas pu être ouvertes.
+- Anglais : *English Appendix 2: Vocabulary, grammar and punctuation*, **en extraits seulement**, par des copies : https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-02.pdf et https://www.lancashire.gov.uk/media/964225/progression-of-statutory-terminology-in-english.pdf. Year 1 : word, sentence, full stop, question mark, exclamation mark, capital letter, singular, plural. Year 2 : noun phrase, statement, question, exclamation, command, suffixes, apostrophe, comma. Year 3 : preposition, conjunction, word family, prefix, clause, inverted commas. Year 4 : determiner, pronoun, adverbial, plural et possessive -s. Year 5 : modal verb, relative clause, parenthesis, bracket. Year 6 : subject, object, passive, synonym, antonym, colon, semi-colon, subjunctive.
+- Notre choix : Years 5 et 6 sont réunis à l’étape 5. Toutes les phrases sont inventées.
+
+## Les six étapes de la chasse aux mots (jeu-orthographe, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucun texte officiel n'a pu être ouvert d'ici : les sites des deux ministères sont fermés. L'ordre des années vient d'extraits de recherche et des lignes du dépôt ; rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre du CP au CM2 est celui de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-francais.js`, encore marqué « à relire dans le texte officiel ».
+- **Anglais** : « English Appendix 1: Spelling » du programme d'Angleterre ([texte visé](https://assets.publishing.service.gov.uk/media/5a7de93840f0b62305b7f8ee/PRIMARY_national_curriculum_-_English_220714.pdf), non ouvert), par extraits de copies d'écoles : [Hartlepool](https://files.schudio.com/st-joseph-s-catholic-primary-school-hartlepool/files/documents/curriculum/English-Appendix-01.pdf), [Sitwell, Years 1 et 2](https://files.schudio.com/sitwell-infant-school/files/documents/spelling-appendix-y1-and-y2.pdf), [Grange Park, Years 3 et 4](https://www.grangepark.enfield.sch.uk/_site/data/files/curriculum/english/nc-english-appendix-1-spelling-year-3-and-4.pdf), [St Mary's Fields, listes de mots](https://www.st-marysfields.leicester.sch.uk/content/uploads/sites/28/2024/06/national-curriculum-spelling-lists.pdf).
+
+| Point | État |
+|---|---|
+| Year 1 : ff ll ss zz ck après une voyelle courte ; Year 2 : ge et dge, g doux, -le ; Years 3-4 : -ous, la liste de mots ; Years 5-6 : -able et -ible (le mot entier qui reste), homophones, lettres muettes (doubt, island, lamb, solemn, thistle, knight), la liste de mots | confirmé par extraits |
+| Year 1 : tch | confirmé en partie |
+| Year 2 : k, g, w muets, -el -al -il, y en ies ; Years 3-4 : -cian ; Years 5-6 : ei après c | année donnée de mémoire, aucun extrait ne l'a montrée : **à relire** |
+| -ful, -less, -ness, -ment, contractions, -fer, ough, ch, -gue et -que, sc | année donnée de mémoire : **à relire** |
+| Les règles elles-mêmes (doubler, enlever le e, in- devant l, m, p, r) et le sens des racines grecques et latines | usage courant, pas recherché mot à mot |
+
+- Les phrases, devinettes et dessins sont de nous.
+
+## Les six étapes de l’atelier des mesures (jeu-mesures, K52, 2 janvier 2027)
+**Ce qui a été lu, et comment.** Aucune page n'a pu être ouverte d'ici (ncetm.org.uk, home.oxfordowl.co.uk, files.schudio.com et les sites des deux ministères sont refusés) : seulement des extraits de recherche. Rien dans le jeu ne dit « suit le programme officiel ».
+- **Français** : l'ordre vient de `jeu-programme/programmes/fr-{ps,ms,gs,cp,ce1,ce2,cm1,cm2}-maths.js` (et `fr-cp-sciences.js` pour le thermomètre), encore marqués « à relire dans le texte officiel ».
+- **Anglais**, par extraits : [NCETM, progression map](https://www.ncetm.org.uk/media/14iciudq/7-progression-map-measurement.pdf), [NCETM, outil](https://ncetm.org.uk/in-the-classroom/national-curriculum-resource-tool?topic=1563), [Oxford Owl, mesures](https://home.oxfordowl.co.uk/maths/primary-measurement/), [Hampshire](https://assessment.hias.hants.gov.uk/mod/resource/view.php?id=705).
+
+| Point | État |
+|---|---|
+| Year 2 : m et cm, kg et g, °C, litres et ml, avec règle, balance, thermomètre, récipients gradués | confirmé par extraits |
+| Year 3 : mm, masses, litres et ml, périmètre de figures simples ; Year 4 : convertir (km en m, heures en minutes), aire en comptant des carreaux | confirmé par extraits |
+| Year 5 : tracer et mesurer des angles, aire du rectangle, volume avec des cubes de 1 cm³, équivalences avec les anciennes unités | confirmé par extraits ; une école met ces équivalences en Year 6 |
+| Year 1 (mètre, kilos, jours et mois) ; Year 6 : même aire et autre périmètre, aire du triangle | probable, l'extrait ne montre pas le détail : **à relire** |
+| 1 pouce ≈ 2,5 cm, 5 miles ≈ 8 km, 1 livre ≈ 450 g, 1 pinte ≈ 570 ml | arrondis courants, dits « environ » dans le jeu, non recherchés |
+| Tailles et masses des cartes à trier (clou 5 cm, porte 2 m, vélo 15 kg, éléphant 6 t, camion chargé plus de 10 t…) et repères (1 km : un quart d'heure de marche) | ordres de grandeur courants, dits « environ », non recherchés |
+
+- Les images, histoires et énoncés sont de nous.
+
 ## Curiopolis : London, the crossing one does (`jeu-ville/faire.js`, ticket GR74, 2 January 2027)
 
 No new fact was looked up: the source hosts are refused from this machine. What the mission says rests on what was already here: in the United Kingdom one drives on the left (already in `villes/londres.js`, `cote: 'gauche'`, and in the city's old plate), so the nearest lane brings its cars from the right; in Paris one drives on the right (« À Paris, c’est le contraire »). The end cards add that in France and in Luxembourg one drives on the right, so the first cars come from the left: not read at a source in this session (hosts refused), it rests on the cities of the game itself (Paris, Luxembourg: `cote` on the right). The rule said to the child, « look where the cars come from, then both ways », was given by the coordinating session; no road-safety text was read for it. Invented, and said as a story, not as a fact: Newton waiting in Bridge Street, his apple and his watch. The island and the footprints are drawn by the mission; the real Bridge Street has its own crossings, which the model does not show on that stretch.
@@ -4750,3 +4788,14 @@ Aucune page n’a pu être ouverte : gutenberg, wikipedia, wikiquote, wikisource
 | Carroll, 1865 | it’s no use going back to yesterday, because I was a different person then. | [Wikisource, chapitre X](https://en.wikisource.org/wiki/Alice's_Adventures_in_Wonderland_(1866)/Chapter_10) | extrait |
 
 Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, Hampâté Bâ, Tagore, Montgomery, Keller, Gibran (la rosée), Al-Kindi.
+
+## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
+
+**No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
+
+- « Until the keystone is inserted an arch has no strength and needs the centring to keep the voussoirs in their correct relative positions » (search excerpt, given for https://en.wikipedia.org/wiki/Centring) ; « When the voussoirs have been fitted, the centering is removed and the arch stands unaided » (search excerpt, given for https://www.oneonta.edu/faculty/farberas/arth/arth109/Arch_Vaults.html). The mission rests on these two: the wood carries the stones until the arch is closed ; taken away sooner, the stones come down.
+- « Every voussoir carries the thrust. The keystone closes the ring and lets the compression start working, but it does not hold the arch up by itself » (search excerpt, given for https://www.coddykit.com/labs/architecture/building-with-blocks). The second card of level 11 rests on it: « La pierre du haut n’est pas magique : c’est seulement la dernière posée. »
+- **Worked out from the shape, no page read**: a stone with parallel sides, as wide as the bottom of a place between two wedges, has nothing to rest on and goes straight through ; a wedge, wider at the top than at the bottom, cannot.
+- **The game's own, not a fact**: in the game every stone laid on the wood falls when one is missing, whichever it is (six stones at level 11). In a real arch the lowest stones, which lie almost flat, may stay where they are: **not read**, so the words say « les autres glissent », and the count told at level 11 is the count of the game. The fall itself is a toy (no stone pushes another).
+- Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
+- Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.

@@ -11,7 +11,7 @@
    * Il faut un joueur pour retenir ce qu'on sait : sans joueur, pas de bouton. Le sommaire fait choisir son personnage avant d'ouvrir un jeu. */
   var b = $('entrainer');
   function accueil() {
-    moi = J && J.possible ? J.actif() : null; b.hidden = !moi; if (moi) $('entrainerTexte').textContent = 'Dix questions choisies pour ' + moi.nom;
+    moi = J && J.possible ? J.actif() : null; if (window.Chasse.anglais) moi = null;      /* l'entraînement est en français */ b.hidden = !moi; if (moi) $('entrainerTexte').textContent = 'Dix questions choisies pour ' + moi.nom;
   }
   b.addEventListener('click', function () { O.son.clic(); if (moi) commencer(); });
 

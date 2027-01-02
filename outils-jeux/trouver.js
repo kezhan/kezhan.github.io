@@ -70,8 +70,8 @@ function cibles() {
   [HUB].concat(PAGES).forEach(p => l.push({ f: 'jeux/parents/' + p.id + '.html', url: A + 'jeux/parents/' + (p === HUB ? '' : p.id + '.html'), mots: '', dit: p.desc, image: image(p.une || 'jeu-ferme'),
     donnees: (n, dit) => ({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: n, url: A + 'jeux/parents/' + (p === HUB ? '' : p.id + '.html'), description: dit, inLanguage: 'fr', isAccessibleForFree: true, isPartOf: SITEWEB }) }));
   JEUX.forEach(d => { const t = TEXTES[d] || ['', '']; l.push({ f: d + '/index.html', jeu: d, url: A + d + '/', mots: t[0], dit: t[1], image: image(d), donnees: (n, dit) => donneesJeu(d, n, dit) }); });
-  const enAnglais = l.filter(c => /^[^/]+\/index\.html$/.test(c.f) && PAGES_EN[c.f.replace('index.html', '')]).map(c => {
-    const s = c.f.replace('index.html', ''), t = EN[s.slice(0, -1)] || ['', '']; c.en = { fr: c.url, url: A + 'en/' + s };
+  const enAnglais = l.filter(c => /^[^/]+\/index\.html$/.test(c.f) && PAGES_EN[c.f.replace('index.html', '')] && EN[c.f.split('/')[0]]).map(c => {   // sans sa ligne anglaise, pas de page anglaise (et le contrôle la réclame)
+    const s = c.f.replace('index.html', ''), t = EN[s.slice(0, -1)]; c.en = { fr: c.url, url: A + 'en/' + s };
     return { f: 'en/' + c.f, de: c.f, source: s, jeu: c.jeu, anglais: true, en: c.en, url: c.en.url, mots: t[0], dit: t[1], image: c.image,
       donnees: c.jeu ? (n, dit) => donneesJeu(c.jeu, n, dit, true) : (n, dit) => Object.assign({ '@context': 'https://schema.org' }, SITEWEB_EN, { description: dit, inLanguage: 'en', isAccessibleForFree: true }) };
   });

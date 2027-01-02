@@ -21,6 +21,8 @@ module.exports = {
   'jeu-lecture': ['learn to read in French', 'Learn to read French step by step: letter sounds, blending syllables, words, then sentences. Everything is read aloud, with instructions in English.'],
   'jeu-ecriture': ['French cursive handwriting practice', 'Practise French joined-up handwriting on ruled paper: the movements, joined letters, words, then dictation.'],
   'jeu-moulin': ['French syllables, rhymes and sounds', 'Clap the syllables of a French word, find the rhyme, hear the hidden sound: what gets a child ready to read. Then verbs, agreement and spelling.'],
+  'jeu-orthographe': ['English spelling, ages 4 to 11', 'Catch words with a squirrel’s net, then spell them: letters, sounds, beats and tricky words, in six steps. A French spelling course is one button away.'],
+  'jeu-grammaire': ['English grammar, ages 4 to 11', 'Rhymes, opposites, one or lots, nouns, verbs and sentences: English grammar in six short steps, in a circus tent. A French course is one button away.'],
   'jeu-histoires': ['stories to listen to and read', 'Eighteen picture stories to listen to or read, understand and put back in order, and a workshop to make up your own.'],
   'jeu-poste': ['read and write a letter', 'Sort the post, recognise a name, write an address and a real letter with a carrier pigeon: reading and writing for a real reason.'],
   'jeu-riviere': ['writing styles, for ages 9 and up', 'One rainy scene told in fourteen ways, from the storyteller to the modern novel, then your own page to write.'],
