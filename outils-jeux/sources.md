@@ -5083,6 +5083,16 @@ Search extracts only: no page was opened. Sites are named, not pages.
 
 Not found on a page, from general knowledge: the woodlouse is the crustacean with 14 legs; a squirrel's trail stops at the foot of a tree; a mouse has one skull and two half-jaws; the snail glides on one foot. Simplified or invented for the game, and announced by "Imagine" where the child calculates: one pellet a day all alike (a barn owl makes about two; nothing found for the tawny owl), ten squares alike, a tree growing by the same length every year, the numbers of creatures and bones.
 
+## The lighthouse and the shadows in six steps (K52, `jeu-lumiere`, 2 January 2027)
+
+No page was opened and no search was made for the seven new challenges: they are ordinary school physics, from general knowledge, and the geometry is recalculated by `verifier.js`. To be checked by a teacher.
+
+- Light sources: the Sun, a star, a flame, a firefly. Lit objects: the Moon, a mirror, a bicycle reflector, a book.
+- Three plates with holes: the usual school experiment to show that light travels straight.
+- Plane mirror: the image is as far behind the mirror as the object is in front; in still water it is upside down.
+- Pinhole camera: upside-down image, image ÷ object = screen distance ÷ object distance; the image on the retina is upside down too.
+- Invented: the sizes and distances (candle 20 cm, screen up to 40 cm).
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 

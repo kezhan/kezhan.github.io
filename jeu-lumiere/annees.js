@@ -62,7 +62,8 @@
       bougie: 20, px: 7, depart: 20, etapes: [{ D: 40, but: 15, bravo: 'L’image est à l’envers ! La lumière va tout droit : ce qui vient du haut passe par le trou et arrive en bas.', dire: 'La bougie est à {D2} cm du trou. Calcule où mettre l’écran pour une image de {b2} cm : elle apparaîtra quand tu lâcheras.' },
         { D: 60, but: 10, cache: true, bravo: '{e2}', dire: 'La bougie est maintenant à {D3} cm. Où mettre l’écran pour une image de {b3} cm ?' }, { D: 80, but: 5, cache: true }],
       preparer: function (d, mots, alea) {
-        var cas = [melange([[40, 15], [40, 5], [60, 10]], alea)[0], melange([[60, 5], [60, 12], [80, 10], [40, 10]], alea)[0], melange([[80, 5], [80, 8], [40, 20], [60, 8]], alea)[0]];      // distance de la bougie, taille de l'image : l'écran tombe sur un nombre entier de centimètres, 40 au plus
+        var cas = [melange([[40, 15], [40, 5], [60, 10]], alea)[0], melange([[60, 5], [60, 12], [80, 10], [40, 10]], alea)[0], null];      // distance de la bougie, taille de l'image : l'écran tombe sur un nombre entier de centimètres, 40 au plus
+        cas[2] = melange([[80, 5], [80, 8], [40, 20], [60, 8]], alea).filter(function (c) { return c[0] * c[1] !== cas[1][0] * cas[1][1]; })[0];      // jamais à la place où l'écran est déjà
         cas.forEach(function (c, i) { d.etapes[i].D = c[0]; d.etapes[i].but = c[1]; mots['D' + (i + 1)] = c[0]; mots['b' + (i + 1)] = c[1]; });
         var x = cas[1]; mots.e2 = 'Oui : ' + x[1] + ' cm d’image pour 20 cm de bougie, comme ' + x[0] * x[1] / 20 + ' cm d’écran pour ' + x[0] + ' cm de distance. Ce sont les mêmes proportions.';
       },

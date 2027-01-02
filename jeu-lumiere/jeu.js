@@ -351,7 +351,7 @@
     scene = S[defi.type](defi, env);
     $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/' + liste().length;
     $('#titre').textContent = typo(defi.titre); message(defi.dire);
-    toile.setAttribute('aria-label', defi.titre + '. ' + defi.dire + ' Flèches du clavier pour régler.');
+    toile.setAttribute('aria-label', defi.titre + (/[?!]$/.test(defi.titre) ? ' ' : '. ') + defi.dire + ' Flèches du clavier pour régler.');
     bd.hidden = true;
     ecran('jeu'); construitChoix(); majFil(-1);
     taille(); demande();

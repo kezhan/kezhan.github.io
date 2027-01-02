@@ -41,6 +41,7 @@ function geste(d) {
     });
   } else if (d.type === 'stenope') d.etapes.forEach(function (e, i) {
     var ecran = e.but * e.D / 20, dit = i ? d.etapes[i - 1].dire : d.dire; n(ecran === Math.round(ecran) && ecran >= 5 && ecran <= 40 && D.regles.stenope(d, i, ecran).gagne && !D.regles.stenope(d, i, ecran + 1).gagne && !D.regles.stenope(d, i, ecran - 1).gagne, 'écran à ' + ecran + ' cm');
+    if (i) n(e.but * e.D !== d.etapes[i - 1].but * d.etapes[i - 1].D, 'l’écran est déjà à la bonne place');
     n(dit.indexOf(e.but + ' cm') > 0 && (!i || dit.indexOf('à ' + e.D + ' cm') > 0), 'la consigne dit d’autres nombres'); if (!i) n(!D.regles.stenope(d, 0, d.depart).gagne, 'gagné d’avance');
   });
   return pb;
