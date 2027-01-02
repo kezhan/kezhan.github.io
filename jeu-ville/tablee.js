@@ -2,7 +2,7 @@
  * Angles count in eighths of a turn: a cut is one of the four straight lines through the middle (0 —, 1 \, 2 |, 3 /).
  * pizza({ coupe(r, k) }) → { el, parts(): [[first eighth, how many eighths]…], couper(k), neuve(), servir(c), grosses() } ; coupe tells what a stroke of the finger did: 'coupe', 'deja' (cut already), 'cote' (not through the middle)
  * assiettes({ d, a, b, noms, son }) → { el, couperTout() } : a parts of a pizza cut in d, b parts of one cut in 2 d ; touching a big part cuts it in two
- * addition(titre, lignes, v) → the sheet of paper ; lignes: [[words, price]…], the last one is the total */
+ * addition(titre, lignes, v) → the sheet of paper ; lignes: [[words, price, how to say them, a word in the language of the page]…], the last one is the total */
 const NS = 'http://www.w3.org/2000/svg', { sin, cos, hypot, atan2, round, abs, min, PI } = Math;
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const rad = h => h * PI / 4, pt = (r, h) => (r * cos(rad(h))).toFixed(1) + ' ' + (r * sin(rad(h))).toFixed(1), secteur = (r, a, b) => `M0 0L${pt(r, a)}A${r} ${r} 0 ${b - a > 4 ? 1 : 0} 1 ${pt(r, b)}Z`;
@@ -56,6 +56,6 @@ export function assiettes({ d, a, b, noms, son }) {
 
 export function addition(titre, lignes, v) {
   style(); const d = document.createElement('div'), h = document.createElement('b'); d.className = 'note menu addition'; h.textContent = titre; d.appendChild(h);
-  lignes.forEach(([mots, prix, dit]) => { const p = document.createElement('p'), a = document.createElement('span'), e = document.createElement('em'); a.textContent = mots; if (v && dit !== undefined) { a.lang = v; a.setAttribute('translate', 'no'); if (dit) { const i = document.createElement('i'); i.textContent = ' · ' + dit; a.appendChild(i); } } e.textContent = prix; e.setAttribute('translate', 'no'); p.append(a, e); d.appendChild(p); });
+  lignes.forEach(([mots, prix, dit, plus]) => { const p = document.createElement('p'), a = document.createElement('span'), e = document.createElement('em'); a.textContent = mots; if (v && dit !== undefined) { a.lang = v; a.setAttribute('translate', 'no'); if (dit) { const i = document.createElement('i'); i.textContent = ' · ' + dit; a.appendChild(i); } } e.textContent = prix; e.setAttribute('translate', 'no'); if (plus) { const g = document.createElement('span'), i = document.createElement('i'); i.textContent = plus; g.append(a, ' ', i); p.append(g, e); } else p.append(a, e); d.appendChild(p); });
   return d;
 }

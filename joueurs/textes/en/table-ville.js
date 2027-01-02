@@ -31,6 +31,7 @@ Langues.textes('en', 'table-ville', {
   // the bill of the table
   "Sur la table : {x}": "On the table: {x}",
   "L’addition": "The bill",
+  "à partager": "to share",
   "Tes amis ont pris la même chose que toi : {m} assiettes en tout. Aujourd’hui, c’est toi qui invites. Lis l’addition, et paie le tout.": "Your friends had the same as you: {m} plates in all. Today it is your treat. Read the bill and pay for everything.",
   "{m} fois {a}, cela fait {b}.": "{m} times {a} makes {b}.",
   "Voici l’addition de la table : quatre fois le même plat, et la pizza. Avant de compter : à peu près combien, en tout ?": "Here is the bill for the table: the same dish four times, and the pizza. Before you count: roughly how much in all?",
