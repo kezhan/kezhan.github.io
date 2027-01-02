@@ -12,6 +12,25 @@ export default {
   loin: [
     ['arc', 48.87379, 2.29504, 'L’Arc de Triomphe', 1836, 'Droit vers le nord, de l’autre côté de la Seine, à moins de deux kilomètres.', ''],
     ['eglise', 48.85296, 2.3499, 'Notre-Dame de Paris', 1163, 'Vers l’est, à quatre kilomètres : remonte la Seine du regard.', '']],
+  // the mission one does with one's legs (cadre.js): a height in the picture is height / distance. 1 800: notches × metres
+  faire: { sorte: 'cadre', qui: 'galilee', nom: 'Galilée', fait: 'eiffel-cadre', de: [48.85827, 2.29452], vers: [48.8540, 2.30128], haut: 330, pointe: .9, K: 1800, niveaux: [[150, [7.5]], [150, [6, 4]], [200, [5, 8]]],
+    textes: {
+      demande: 'Je veux une belle photo de la tour. Mais mon appareil ne sait pas zoomer : pour changer l’image, il faut marcher ! Va sur le rond jaune, et prends mon appareil.',
+      deja: 'Nos photos sont superbes ! La tour n’a jamais changé de taille. C’est toi qui as changé de place.',
+      bouton: 'Prendre la photo', barre: 'Il faut {n} crans', barre0: 'Fais tenir la tour dans le cadre', mesure: '{n} crans, à {m} m',
+      ordre0: 'Regarde l’image : la tour dépasse du cadre doré ! Marche, et trouve la place où elle tient pile dedans.',
+      ordre1: 'À {m} mètres, la tour mesure {c} crans sur la photo. J’en voudrais une où elle est deux fois plus petite : {k} crans. Où te placer ?',
+      ordre2: 'À {m} mètres, la tour mesure {c} crans sur la photo. J’en voudrais une de {k} crans. Calcule où te placer, puis vas-y !',
+      pres: 'Tu t’approches, et la tour grandit encore. Essaie dans l’autre sens !', loin: 'Cette fois, elle est trop petite pour le cadre. Rapproche-toi un peu.',
+      grande: 'Ta tour mesure {c} crans, et j’en veux {k}. Elle est trop grande : il faut être plus loin.', petite: 'Ta tour mesure {c} crans, et j’en veux {k}. Elle est trop petite : il faut être plus près.',
+      aide1: 'Une chose deux fois plus loin paraît deux fois plus petite. À {m} mètres, la tour mesurait {n} crans. Compte à partir de là !',
+      aide2: 'Multiplie les crans par les mètres : {n} fois {m}, cela fait {p}. Et c’est toujours {p}, où que tu sois !',
+      place: 'Va à {m} mètres de la tour : elle mesurera {k} crans. Tu verras pourquoi en comparant les deux photos.', cache: 'D’ici, un immeuble cache la tour. Retourne sur la grande pelouse.',
+      bravo1: 'Parfait : deux fois plus loin, deux fois plus petite ! Et maintenant, trois fois plus petite que sur la première photo : {k} crans.', bravo2: 'Parfait ! Et maintenant, une photo de {k} crans.',
+      fin0: 'Pile dans le cadre, bravo ! Plus tu t’éloignes, plus la tour paraît petite. Mais en vrai, elle n’a pas changé du tout.',
+      fin1: 'Deux fois plus loin, deux fois plus petite. Trois fois plus loin, trois fois plus petite. C’est vrai pour la tour, pour un arbre, et pour moi aussi !',
+      fin2: 'Les crans multipliés par les mètres donnent toujours le même nombre. Un immeuble de 33 mètres, vu à 20 mètres, prend donc autant de place dans l’image que la tour, vue à 200 mètres.',
+      chezToi: 'Essaie chez toi. Ferme un œil, et tiens une lampe entre deux doigts. Recule en la gardant bien entre tes doigts : ils se rapprochent !' } },
   panneaux: {
     'eif-pieds': { ou: [48.85756, 2.2946], t: 'Quatre pieds, quatre directions', q: 'Comment s’appellent les quatre pieds de la tour ?', c: ['Nord, Sud, Est et Ouest', 'Un, deux, trois et quatre', 'Printemps, été, automne et hiver'], ok: 0, r: 'Nord, Sud, Est et Ouest ! Chaque pied regarde un côté du monde. Ici, tu es au pied Sud. Ouvre ta boussole et vérifie : le pied Nord est juste en face, sous l’arche et de l’autre côté.' },
     'eif-noms': { ou: [48.85788, 2.2952], t: 'Des noms en lettres d’or', q: 'Lève la tête, sous le premier étage de la vraie tour. Combien de noms y sont écrits ?', c: ['72', '12', '1 000'], ok: 0, r: '72 noms de savants et d’ingénieurs, 18 de chaque côté, en lettres d’or de 60 centimètres. Dans notre dessin, ils sont trop petits pour être écrits : va les lire dans le jeu de la tour.' },
