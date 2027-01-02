@@ -1,0 +1,22 @@
+Langues.textes('en', 'triangle-ville', {
+  'Le cadre de fer': 'The iron frame', 'Pousse-le avec ton corps. Comment l’empêcher de pencher ?': 'Push it with your body. How can you stop it leaning?', 'Fais tenir le cadre': 'Make the frame hold',
+  'Prendre une barre': 'Take a bar', 'Reposer la barre': 'Put the bar back', 'Mettre la barre ici': 'Put the bar here', 'Enlever la barre': 'Take this bar off', 'Regarder la tour': 'Look at the tower', 'Construire un pont': 'Build a bridge',
+  'Un cadre de fer ! Marche contre lui, et pousse-le avec ton corps.': 'An iron frame! Walk into it, and push it with your body.',
+  'Un cadre de fer à deux étages ! Marche contre lui, et pousse. Tiendra-t-il ?': 'An iron frame with two floors! Walk into it, and push. Will it hold?',
+  'Pousse ce cadre à six côtés. Ses barres sont dures, mais ses coins tournent.': 'Push this six-sided frame. Its bars are stiff, but its corners turn.',
+  'Il penche ! Les barres sont dures, mais les coins tournent. Prends une barre, et cherche où la mettre.': 'It leans! The bars are stiff, but the corners turn. Take a bar, and find where to put it.',
+  'La barre est bien droite, et le cadre penche toujours. Il faut le tenir en travers.': 'The bar is nice and level, and the frame still leans. It has to be held across.',
+  'Il penche encore. Cherche la forme qui n’a pas encore trois côtés, et coupe-la en deux.': 'It still leans. Find the shape that does not have three sides yet, and cut it in two.',
+  'Regarde le rond qui brille : une barre ira là, d’un coin à l’autre.': 'Look at the shining circle: a bar goes there, from corner to corner.',
+  'En bas, ça tient. Mais le vent fait pencher le haut : il reste un carré là-haut.': 'The bottom holds. But the wind makes the top lean: there is still a square up there.',
+  'Ça tient ! Mais il y a du fer en trop, et le fer est lourd. Quelle barre peux-tu enlever ?': 'It holds! But there is more iron than needed, and iron is heavy. Which bar can you take off?',
+  'Rien ne bouge. Et avec du vent ?': 'Nothing moves. What about in the wind?',
+  'Ce cadre a six côtés. Combien de barres faut-il ajouter, au moins, pour qu’il ne bouge plus du tout ?': 'This frame has six sides. How many bars must be added, at least, so that it cannot move at all?',
+  'Une seule': 'Just one', 'Trois': 'Three', 'Six': 'Six',
+  'Il ne bouge plus ! Ta barre a fait deux triangles. Un carré peut pencher, un triangle jamais.': 'It no longer moves! Your bar made two triangles. A square can lean, a triangle never can.',
+  'Il tient, même dans le vent ! Chaque étage est coupé en deux triangles. Un triangle ne se déforme pas : chaque côté retient les deux autres.': 'It holds, even in the wind! Each floor is cut into two triangles. A triangle keeps its shape: each side holds the other two.',
+  'Trois barres suffisent : elles coupent la forme en quatre triangles. Pour un cadre à huit côtés, il en faudrait cinq : toujours trois de moins que de côtés.': 'Three bars are enough: they cut the shape into four triangles. An eight-sided frame would need five: always three fewer than the number of sides.',
+  'Trois barres suffisent, même croisées : chacune bloque un mouvement du cadre. Pour un cadre à huit côtés, il en faudrait cinq : toujours trois de moins que de côtés.': 'Three bars are enough, even crossed: each one stops one movement of the frame. An eight-sided frame would need five: always three fewer than the number of sides.',
+  'Ton idée du début était la bonne.': 'Your first idea was right.', 'Tu pensais à un autre nombre, et tu as trouvé en poussant.': 'You had another number in mind, and you found out by pushing.',
+  'Lève la tête, et cherche les triangles dans le fer de la tour. Il y en a partout !': 'Look up, and find the triangles in the iron of the tower. They are everywhere!'
+}, { sources: ['jeu-ville/triangle.js'], pages: [], avec: ['jeu-ville'] });

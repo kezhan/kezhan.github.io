@@ -59,7 +59,7 @@ function feuillage(fin) {
 }
 
 export async function monde(id, o = {}) {
-  const base = new URL('villes/', import.meta.url), [b, image, bord] = await Promise.all([prendre(new URL(id + '.bin.gz?v=7', base)), new THREE.TextureLoader().loadAsync(new URL(id + '-sol.webp?v=4', base).href), new THREE.TextureLoader().loadAsync(new URL(id + '-bord.webp?v=2', base).href)]), v = lire(b), S = Sol(v), scene = new THREE.Scene(), { W, H, pas, nx, nz } = v;
+  const base = new URL('villes/', import.meta.url), [b, image, bord] = await Promise.all([prendre(new URL(id + '.bin.gz?v=7', base)), new THREE.TextureLoader().loadAsync(new URL(id + '-sol.webp?v=5', base).href), new THREE.TextureLoader().loadAsync(new URL(id + '-bord.webp?v=3', base).href)]), v = lire(b), S = Sol(v), scene = new THREE.Scene(), { W, H, pas, nx, nz } = v;
   scene.background = BRUME; scene.fog = new THREE.Fog(BRUME, 60, 4200); const voute = cielVivant(); voute.scale.setScalar(2); voute.material.fog = false; voute.renderOrder = -5; scene.add(voute);
   const ambiance = new THREE.HemisphereLight('#dfeeff', '#b59f7c', 2.1); scene.add(ambiance); const lampe = new THREE.DirectionalLight('#fff0d2', 2.9); lampe.castShadow = true; let PO = o.leger ? 48 : 72, PK = 1; const PO0 = PO; Object.assign(lampe.shadow.camera, { left: -PO, right: PO, top: PO, bottom: -PO, near: 1, far: 320 }); lampe.shadow.mapSize.set(o.leger ? 1024 : 2048, o.leger ? 1024 : 2048); lampe.shadow.bias = -.0006; lampe.shadow.normalBias = .12; scene.add(lampe, lampe.target);
   // the ground, by squares
