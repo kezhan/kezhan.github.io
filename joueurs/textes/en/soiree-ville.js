@@ -66,7 +66,7 @@ Langues.textes('en', 'soiree-ville', {
   "Avancer l’heure": "Bring the hour forward", "Me promener en attendant": "Go for a walk meanwhile", "Entrer dans la salle": "Go into the hall", "Changer de spectacle": "Change show",
   // in the hall
   "La salle de cinéma": "The cinema hall", "La salle de spectacle": "The hall",
-  "M’asseoir ici": "Sit here", "Mon billet": "My ticket", "Suivre le spectacle": "Follow the show",
+  "M’asseoir ici": "Sit here", "Mon billet": "My ticket", "Rang {=r} en grand. Pour un autre rang, touche-le sur le plan.": "Row {r}, enlarged. For another row, touch it on the plan.", "Rang {=r}": "Row {r}", "Suivre le spectacle": "Follow the show",
   "Chut ! Le spectacle a commencé. Ce n’est pas grave : on te laisse entrer sans bruit.": "Shh! The show has begun. Never mind: they let you in without a sound.",
   "Cherche ta place. Les lettres des rangées sont au bout de chaque rangée, les numéros sur le dossier des fauteuils.": "Look for your seat. The letters of the rows are at the end of each row, the numbers on the backs of the seats.",
   "Cherche ta place : la même lettre, de la même couleur, puis le même numéro sur le fauteuil.": "Look for your seat: the same letter, in the same colour, then the same number on the seat.",

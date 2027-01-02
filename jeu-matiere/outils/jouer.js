@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Le labo des petits savants : joue TOUT le jeu comme un enfant, avec de vrais événements tactiles (CDP Input.dispatchTouchEvent),
-// aux trois séries et aux cinq tailles d'écran, et vérifie les invariants à chaque écran. Sort en code 1 au premier souci.
+// aux six étapes et aux cinq tailles d'écran, et vérifie les invariants à chaque écran. Sort en code 1 au premier souci.
 //
 //   node jeu-matiere/outils/jouer.js http://127.0.0.1:8205/ /tmp/captures
-//   options : --tailles=1180x820,390x844   --ages=4,7   --paralleles=2   --sans-captures   --verbeux
+//   options : --tailles=1180x820,390x844   --etapes=0,3   --paralleles=2   --sans-captures   --verbeux
 //
 // L'URL de base est celle de la racine du site (le jeu est dans <base>jeu-matiere/).
 // Le script lit window.__labo (état du jeu et geste attendu, prévus pour cela dans jeu.js), mais n'agit que par l'écran :
@@ -16,7 +16,7 @@ const args = process.argv.slice(2), opt = {};
 const libres = args.filter(a => { const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a); if (m) opt[m[1]] = m[2] === undefined ? true : m[2]; return !m; });
 const BASE = (libres[0] || 'http://127.0.0.1:8205/').replace(/\/?$/, '/'), DOSSIER = libres[1] || path.join(require('os').tmpdir(), 'jeu-matiere-captures');
 const TAILLES = (opt.tailles || '1180x820,820x1180,1024x768,844x390,390x844').split(',').map(t => t.split('x').map(Number));
-const AGES = (opt.ages || '4,7,9').split(',').map(Number), PARALLELES = +(opt.paralleles || 2), CAPTURES = !opt['sans-captures'];
+const ETAPES = (opt.etapes || '0,1,2,3,4,5').split(',').map(Number), PARALLELES = +(opt.paralleles || 2), CAPTURES = !opt['sans-captures'];
 const pause = ms => new Promise(r => setTimeout(r, ms));
 class Souci extends Error {}
 
@@ -49,8 +49,8 @@ function invariants() {
   return pb;
 }
 
-async function partie(nav, larg, haut, age) {
-  const tag = larg + 'x' + haut + '-' + age + 'ans', journal = [], t0 = Date.now();
+async function partie(nav, larg, haut, marche) {
+  const tag = larg + 'x' + haut + '-etape' + marche, journal = [], t0 = Date.now();
   const dire = m => { journal.push(m); if (opt.verbeux) console.log('[' + tag + '] ' + m); };
   const ctx = await nav.newContext({ viewport: { width: larg, height: haut }, hasTouch: true, isMobile: larg < 900 || haut < 500, deviceScaleFactor: 1, locale: 'fr-FR' });
   const page = await ctx.newPage(), erreurs = [];
@@ -113,13 +113,10 @@ async function partie(nav, larg, haut, age) {
     await page.goto(BASE + 'jeu-matiere/', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__labo && document.querySelector('#pipoA svg'));
     await pause(400); await controle('accueil', true);
-    if (age === 9) { // la troisième série s'ouvre quand la deuxième est finie
-      await page.evaluate(() => { const f = {}; EXPERIENCES[7].forEach(e => { f[e.id] = 1; }); localStorage.setItem('labo-matiere', JSON.stringify({ faits: { 7: f } })); });
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__labo && document.querySelector('#pipoA svg')); await pause(400);
-    }
-    await toucherEl('.age[data-age="' + (age === 9 ? 7 : age) + '"]'); await pause(500);
-    if (age === 9) { await controle('menu-7-fini', true); await toucherEl('#plusDifficile'); await pause(500); }
-    const EXP = await page.evaluate(a => window.EXPERIENCES[a].map(e => ({ id: e.id, titre: e.titre, essais: e.essais.length, juste: e.conclusion ? e.conclusion.choix.filter(c => c[1])[0][0] : null })), age);
+    await toucherEl('.age[data-age="' + (marche < 2 ? 4 : 7) + '"]'); await pause(500); await controle('menu-arrivee', false);
+    await toucherEl('.marche[data-m="' + marche + '"]'); await pause(500);
+    if ((await etat()).marche !== marche) throw new Souci(tag + ' · l’étape ' + marche + ' ne s’ouvre pas');
+    const EXP = await page.evaluate(m => window.MARCHES_MATIERE[m].map(e => ({ id: e.id, serie: e.serie, titre: e.titre, essais: e.essais.length, juste: e.conclusion ? e.conclusion.choix.filter(c => c[1])[0][0] : null })), marche);
     await controle('menu', true);
     for (let i = 0; i < EXP.length; i++) {
       const X = EXP[i];
@@ -164,7 +161,7 @@ async function partie(nav, larg, haut, age) {
       await page.waitForFunction(() => { const c = document.querySelector('#bravo .carton'); return !c.getAnimations().some(a => a.playState === 'running'); }, null, { timeout: 8000 }).catch(() => {});
       await controle(X.id + '-bravo', i === 0 || i === EXP.length - 1);
       const mem = await page.evaluate(() => JSON.parse(localStorage.getItem('labo-matiere')));
-      if (!mem || !mem.faits[age][X.id]) throw new Souci(tag + ' · ' + X.id + ' · la réussite n’est pas gardée');
+      if (!mem || !mem.faits[X.serie][X.id]) throw new Souci(tag + ' · ' + X.id + ' · la réussite n’est pas gardée');
       if (i < EXP.length - 1) await toucherEl('#suivante');
       else {
         if (!/Carnet complet/.test(await page.evaluate(() => document.querySelector('#bravoSur').textContent))) throw new Souci(tag + ' · fin : pas de « Carnet complet »');
@@ -185,7 +182,7 @@ async function partie(nav, larg, haut, age) {
 (async () => {
   if (CAPTURES) fs.mkdirSync(DOSSIER, { recursive: true });
   const nav = await chromium.launch(), file = [];
-  TAILLES.forEach(t => AGES.forEach(a => file.push([t[0], t[1], a])));
+  TAILLES.forEach(t => ETAPES.forEach(a => file.push([t[0], t[1], a])));
   let echec = null; const faits = [];
   await Promise.all(Array.from({ length: Math.min(PARALLELES, file.length) }, async () => {
     while (file.length && !echec) { const j = file.shift(), r = await partie(nav, j[0], j[1], j[2]); faits.push(r); console.log((r.ok ? 'OK    ' : 'SOUCI ') + r.tag + ' (' + r.s + ' s)' + (r.ok ? '' : '\n      ' + r.souci)); if (!r.ok) echec = r; }

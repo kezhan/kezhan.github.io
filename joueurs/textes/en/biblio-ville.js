@@ -1,0 +1,57 @@
+/* The open city in English: the library (jeu-ville/pret.js). */
+Langues.textes('en', 'biblio-ville', {
+  // the catalogue
+  "Emprunter un livre": "Borrow a book", "Rendre un livre": "Bring a book back", "La bibliothèque": "The library", "Le catalogue": "The catalogue",
+  "Quel livre veux-tu emprunter ? Chaque livre a une cote : c’est son adresse sur les rayons. Un nombre pour le sujet, puis trois lettres.": "Which book would you like to borrow? Each book has a shelf mark: it is its address on the shelves. A number for the subject, then three letters.",
+  "Quel livre veux-tu emporter à la maison ? Chaque livre a une étiquette : une pastille de couleur et une lettre.": "Which book would you like to take home? Each book has a label: a coloured dot and a letter.",
+  "Le gros gâteau": "The big cake", "Le petit loup": "The little wolf", "La lune ronde": "The round moon", "Contes du vent": "Tales of the wind", "Les loups": "Wolves", "Dessiner les animaux": "Drawing animals", "Bêtes des contes": "Beasts of the tales", "Les loups de Sibérie": "The wolves of Siberia", "Pliages de papier": "Paper folding",
+  // the bay
+  "La cote de ce livre : {=c}. Les rayons sont rangés par nombres. Touche le rayon où se trouve ce nombre.": "The shelf mark of this book: {c}. The bays are in the order of the numbers. Touch the bay where this number is.",
+  "Les rayons": "The bays", "Histoires du monde": "Stories of the world", "Nature et sciences": "Nature and science", "Arts et jeux": "Arts and games",
+  "Ce rayon va de {=a} à {=b}. Ton livre porte {=c} : ce nombre n’est pas entre les deux. Cherche un autre rayon.": "This bay goes from {a} to {b}. Your book bears {c}: this number is not between the two. Look for another bay.",
+  "Un autre livre": "Another book", "Un autre rayon": "Another bay",
+  // the shelf
+  "Le rayon": "The shelf", "Tu cherches :": "You are looking for:",
+  "Voici le rayon. Les livres sont rangés par couleur, puis par lettre, comme l’alphabet. Touche un livre pour le sortir : trouve celui qui a la même étiquette.": "Here is the shelf. The books are in order of colour, then of letter, like the alphabet. Touch a book to pull it out: find the one with the same label.",
+  "Voici le rayon. Il se lit comme une page : de gauche à droite, puis la ligne du dessous. Les livres sont rangés par nombre, puis par lettres. Sors le livre {=c}.": "Here is the shelf. It reads like a page: from left to right, then the line below. The books are in order of number, then of letters. Pull out the book {c}.",
+  "Voici le rayon. Il se lit comme une page. Les nombres à point se rangent chiffre après chiffre : 599.5 vient après 599.32. Sors le livre {=c}.": "Here is the shelf. It reads like a page. Numbers with a point are put in order digit after digit: 599.5 comes after 599.32. Pull out the book {c}.",
+  "Dans ce jeu, les livres et leurs cotes sont inventés.": "In this game, the books and their shelf marks are invented.",
+  "La couleur est la bonne. Mais ce livre porte la lettre {=a}, et tu cherches le {=b} : c’est plus loin dans l’alphabet. Cherche plus loin.": "The colour is right. But this book bears the letter {a}, and you are looking for {b}: it is further on in the alphabet. Look further on.",
+  "La couleur est la bonne. Mais ce livre porte la lettre {=a}, et tu cherches le {=b} : c’est avant, dans l’alphabet. Cherche avant.": "The colour is right. But this book bears the letter {a}, and you are looking for {b}: it is earlier in the alphabet. Look before.",
+  "Ce livre a {x}. Tu cherches {y}.": "This book has {x}. You are looking for {y}.",
+  "une pastille rouge": "a red dot", "une pastille verte": "a green dot", "une pastille bleue": "a blue dot",
+  "Le nombre est le bon. Mais les lettres sont {=a}, et tu cherches {=b} : c’est plus loin dans l’alphabet. Cherche plus loin sur le rayon.": "The number is right. But the letters are {a}, and you are looking for {b}: it is further on in the alphabet. Look further on along the shelf.",
+  "Le nombre est le bon. Mais les lettres sont {=a}, et tu cherches {=b} : c’est avant, dans l’alphabet. Cherche avant sur le rayon.": "The number is right. But the letters are {a}, and you are looking for {b}: it is earlier in the alphabet. Look before on the shelf.",
+  "Ce livre porte {=a}. Tu cherches {=b}, qui est plus grand : cherche plus loin sur le rayon.": "This book bears {a}. You are looking for {b}, which is greater: look further on along the shelf.",
+  "Ce livre porte {=a}. Tu cherches {=b}, qui est plus petit : cherche avant sur le rayon.": "This book bears {a}. You are looking for {b}, which is smaller: look before on the shelf.",
+  "Après le point, compare le premier chiffre, puis le suivant.": "After the point, compare the first digit, then the next one.",
+  // the date
+  "Le calendrier": "The calendar", "lun.": "Mon", "mar.": "Tue", "mer.": "Wed", "jeu.": "Thu", "ven.": "Fri", "sam.": "Sat", "dim.": "Sun",
+  "Tu l’as trouvé ! Nous sommes le {d}.": "You have found it! Today is {d}.",
+  "Tu peux le garder une semaine : sept jours. Touche, sur le calendrier, le jour où tu le rapportes.": "You may keep it for one week: seven days. Touch, on the calendar, the day when you bring it back.",
+  "Le prêt dure trois semaines. Touche, sur le calendrier, le jour où il faut le rapporter.": "The loan lasts three weeks. Touch, on the calendar, the day when it must come back.",
+  "Le prêt dure 30 jours. Touche, sur le calendrier, le dernier jour pour le rapporter.": "The loan lasts 30 days. Touch, on the calendar, the last day to bring it back.",
+  "Le point rouge : aujourd’hui.": "The red dot: today.",
+  "Oui : le {d}, sept jours plus tard, le même jour de la semaine.": "Yes: {d}, seven days later, the same day of the week.",
+  "Oui : le {d}. Trois semaines, c’est 21 jours, et le même jour de la semaine.": "Yes: {d}. Three weeks are 21 days, and the same day of the week.",
+  "Oui : le {d}. 30 jours, c’est quatre semaines et deux jours.": "Yes: {d}. 30 days are four weeks and two days.",
+  "Tamponner ma carte": "Stamp my card",
+  "Ce jour-là, c’est aujourd’hui.": "That day is today.", "Le {d}, c’est demain.": "{d} is tomorrow.", "Le {d}, c’est dans {n} jours.": "{d} is in {n} days.",
+  "Une semaine, c’est 7 jours : la même colonne, la ligne juste en dessous.": "One week is 7 days: the same column, the line just below.",
+  "Trois semaines, c’est 3 fois 7 jours : descends de trois lignes, dans la même colonne.": "Three weeks are 3 times 7 days: go three lines down, in the same column.",
+  "30 jours, c’est 4 semaines et 2 jours : descends de quatre lignes, puis avance de deux jours.": "30 days are 4 weeks and 2 days: go four lines down, then two days on.",
+  // the card
+  "Carte de lecteur n° {n}": "Reader’s card no. {n}", "Aucun livre en ce moment.": "No book at the moment.",
+  "Les livres, les cotes et la durée du prêt sont inventés. Dans une vraie bibliothèque aussi, la cote est l’adresse du livre : il n’a qu’une place.": "The books, the shelf marks and the length of the loan are invented. In a real library too, the shelf mark is the address of the book: it has only one place.",
+  "Ta carte de lecteur": "Your reader’s card",
+  "Le livre est dans ton sac. La date est tamponnée sur ta carte : à rendre le {d}, au plus tard. Avant, c’est encore mieux.": "The book is in your bag. The date is stamped on your card: to bring back on {d}, at the latest. Before is even better.",
+  "Emprunter un autre livre": "Borrow another book",
+  // bringing back
+  "Quel livre rapportes-tu ?": "Which book are you bringing back?", "Tu rapportes ton livre ?": "Are you bringing your book back?",
+  "Tu rends ce livre {n} jours avant la date : quelqu’un d’autre pourra le lire plus tôt.": "You bring this book back {n} days before the date: somebody else will be able to read it sooner.",
+  "Tu rends ce livre la veille de la date : quelqu’un d’autre pourra le lire plus tôt.": "You bring this book back the day before the date: somebody else will be able to read it sooner.",
+  "Tu rends ce livre le jour même de la date : juste à temps.": "You bring this book back on the very day: just in time.",
+  "Ce livre a un jour de retard. Ici, cela ne coûte rien ; mais quelqu’un l’attendait peut-être.": "This book is one day late. Here, that costs nothing; but somebody was perhaps waiting for it.",
+  "Ce livre a {n} jours de retard. Ici, cela ne coûte rien ; mais quelqu’un l’attendait peut-être.": "This book is {n} days late. Here, that costs nothing; but somebody was perhaps waiting for it.",
+  "Il retourne à son adresse : {=c}.": "It goes back to its address: {c}."
+}, { sources: ['jeu-ville/pret.js'], pages: [], avec: ['jeu-ville'] });
