@@ -41,7 +41,7 @@
   function enDeuxLangues(t, table) { var l = LANG.consigne(t, table); return l ? l.map(function (m) { return m[1] ? '\u201c' + parle(m[0]).replace(/[\u201c\u201d]/g, '') + '\u201d' : m[0]; }).join(' ') : ''; }
   function dire(t, table) {
     if (memo.muet || !window.speechSynthesis || !window.SpeechSynthesisUtterance || document.hidden) return; taire(); var moi = parole;
-    try { (Array.isArray(t) ? t : [[t, '']]).forEach(function (m) { var v = parle(m[0]); if (LANG) LANG.dit(m[0], v); var u = new SpeechSynthesisUtterance(v); if (exercice && deFrancais()) u.consigne = enDeuxLangues(m[0], table || 'question'); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1]) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(''); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
+    try { (Array.isArray(t) ? t : [[t, '']]).forEach(function (m) { var v = parle(m[0]); if (LANG) LANG.dit(m[0], v); var u = new SpeechSynthesisUtterance(v); if ((exercice || table === 'question') && deFrancais()) u.consigne = enDeuxLangues(m[0], table || 'question'); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1]) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(''); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
   }
   choisirVoix(); try { speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* vieux navigateur */ }
 
@@ -253,9 +253,10 @@
   // une petite histoire vraie, pour qui veut (programmes/fr-cm1-maths.js : histoires) : d'où vient ce qu'on vient d'apprendre
   // en maternelle (programmes/fr-gs-francais.js), une question d'abord : h[3] = { q la question, choix [des dessins], bon, scene }. On devine, il n'y a pas de faute, et l'histoire répond
   function histoire(l) {
-    var h = (prog.histoires || {})[l.id], d, v; if (!h) return; v = h[3]; d = document.createElement('div'); d.className = 'vrai histoire'; d.innerHTML = '<h3>Une histoire vraie</h3>' + (v ? '<p class="devine" lang="fr" hidden>' + esc(propre(v.q)) + '</p><div class="choix n' + v.choix.length + '" hidden>' + v.choix.map(function (m, i) { return carte({ v: X.svg(100, 100, X.mat.d(m, 4, 4, 92)), n: X.lg.nom(m) }, i); }).join('') + '</div><div class="scenette" hidden>' + (v.scene ? X.lg[v.scene]() : '') + '</div>' : '') + '<p class="recit"' + enFrancais() + ' hidden>' + esc(propre(h[0])) + '</p><a class="btn clair"' + (traduit(prog) ? '' : ' lang="fr"') + ' hidden href="' + esc(h[1]) + '">' + esc(h[2]) + '</a>';
-    function raconter(debut) { $('.recit', d).hidden = $('a', d).hidden = false; if (v) $('.scenette', d).hidden = !v.scene; dire((debut || '') + h[0]); }
-    var b = bouton('Écouter l’histoire', 'clair', function () { b.remove(); if (!v) { raconter(); return; } $('.devine', d).hidden = $('.choix', d).hidden = false; dire(v.q); }); d.appendChild(b); $('#scene').appendChild(d);
+    var h = (prog.histoires || {})[l.id], fr = traduit(prog) ? '' : ' lang="fr"', d, v; if (!h) return; v = h[3]; d = document.createElement('div'); d.className = 'vrai histoire'; d.innerHTML = '<h3>Une histoire vraie</h3>' + (v ? '<p class="devine"' + fr + ' hidden></p><div class="choix n' + v.choix.length + '" hidden>' + v.choix.map(function (m, i) { return carte({ v: X.svg(100, 100, X.mat.d(m, 4, 4, 92)), n: X.lg.nom(m) }, i); }).join('') + '</div><div class="scenette" hidden>' + (v.scene ? X.lg[v.scene]() : '') + '</div>' : '') + '<p class="recit"' + fr + ' hidden></p><a class="btn clair"' + fr + ' hidden href="' + esc(h[1]) + '">' + esc(h[2]) + '</a>';
+    ecrire($('.recit', d), h[0]); if (v) ecrire($('.devine', d), v.q);
+    function raconter(debut) { $('.recit', d).hidden = $('a', d).hidden = false; if (v) $('.scenette', d).hidden = !v.scene; dire((debut || '') + h[0], 'question'); }
+    var b = bouton('Écouter l’histoire', 'clair', function () { b.remove(); if (!v) { raconter(); return; } $('.devine', d).hidden = $('.choix', d).hidden = false; dire(v.q, 'question'); }); d.appendChild(b); $('#scene').appendChild(d);
     if (v) $('.choix', d).addEventListener('click', function (ev) { var c = ev.target.closest('button'); if (!c || c.disabled) return; $$('.choix button', d).forEach(function (x, i) { x.disabled = true; x.classList.toggle('bon', i === v.bon); }); SON.tic(); raconter(+c.dataset.k === v.bon ? 'Bien deviné ! ' : 'Bonne idée, mais écoute. '); });
   }
 
