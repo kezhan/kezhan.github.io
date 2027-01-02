@@ -65,7 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
 - [GR50](tickets/GR50.md) Open city: a home of one's own, a room, and what a flat really costs
-- [GR51](tickets/GR51.md) Open city: the restaurant, where every meal is real maths
 - [K48](tickets/K48.md) The collection of real visits: our photos of places, plants, animals and monuments, on the map
 - [K50](tickets/K50.md) Investing for real: a play portfolio that follows the true stock market
 - [K51](tickets/K51.md) Earning a living: a salary that grows with what one knows, and starting one's own business
