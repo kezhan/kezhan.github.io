@@ -211,17 +211,17 @@
   function rect(w, h) { var r = [], i, j; for (i = 0; i < w; i++) for (j = 0; j < h; j++) r.push([i, j]); return r; }
   function boite(c) { var x = c.map(function (q) { return q[0]; }), y = c.map(function (q) { return q[1]; }), a = Math.min.apply(0, x), b = Math.min.apply(0, y); return { x: a, y: b, w: Math.max.apply(0, x) - a + 1, h: Math.max.apply(0, y) - b + 1 }; }
   function forme(c) { if (!c.length) return ''; var b = boite(c); return c.map(function (q) { return (q[0] - b.x) + ',' + (q[1] - b.y); }).sort().join(' '); }
-  function grandit(o, rnd) {
-    var f = un(rnd, o.figures), F = FIGURES[f], b = boite(F(4)), debut = f === 'escalier' || f === 'rectangle' || f === 'carre' ? 1 : 1, figs = [1, 2, 3].map(function (i) { return F(i + debut - 1); });
-    return { figure: f, figs: figs, but: F(4), w: Math.max(3, b.w + (b.w < 6 ? 1 : 0)), h: b.h + (b.h < 5 ? 1 : 0), nombres: [1, 2, 3, 4].map(function (n) { return F(n).length; }), rang: o.rang || 0, total: o.rang ? F(o.rang).length : 0 };
+  function grandit(o, rnd, bas) {        // bas: a low screen, only figures four tiles high and five wide, so that a tile stays as wide as a finger
+    var l = bas ? o.figures.filter(function (x) { var b = boite(FIGURES[x](4)); return b.h <= 4 && b.w <= 5; }) : o.figures, f = un(rnd, l.length ? l : ['carre']), F = FIGURES[f], b = boite(F(4)), debut = f === 'escalier' || f === 'rectangle' || f === 'carre' ? 1 : 1, figs = [1, 2, 3].map(function (i) { return F(i + debut - 1); });
+    return { figure: f, figs: figs, but: F(4), w: Math.max(3, b.w + (b.w < 6 ? 1 : 0)), h: b.h + (b.h < 5 && !bas ? 1 : 0), nombres: [1, 2, 3, 4].map(function (n) { return F(n).length; }), rang: o.rang || 0, total: o.rang ? F(o.rang).length : 0 };
   }
 
   var creer = L.creer;
-  L.creer = function (niv, manche, rnd) {
+  L.creer = function (niv, manche, rnd, bas) {
     var o = {}, k; for (k in niv) o[k] = niv[k]; if (niv.reglages) { var g = niv.reglages[(manche || 0) % niv.reglages.length]; for (k in g) o[k] = g[k]; }
     switch (niv.type) {
       case 'collier': return collier(o, rnd); case 'cerceaux': return cerceaux(o, rnd, manche || 0); case 'file': return L.qui.generer(o, rnd); case 'pots': return pots(o, rnd); case 'traversee': return traversee(o);
-      case 'tous': return tous(o, rnd); case 'seaux': return seaux(o); case 'petales': return petales(o, rnd); case 'etiquettes': return etiquettes(o, rnd); case 'grandit': return grandit(o, rnd);
+      case 'tous': return tous(o, rnd); case 'seaux': return seaux(o); case 'petales': return petales(o, rnd); case 'etiquettes': return etiquettes(o, rnd); case 'grandit': return grandit(o, rnd, bas);
     }
     return creer(niv, manche, rnd);
   };

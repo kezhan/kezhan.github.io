@@ -94,7 +94,7 @@ window.CasseTetesAnnees = function (ctx, types) {
     var racine = el('div', 'parterre cerceaux', '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Les cerceaux">' + s + '<g class="dedans"></g></svg>'), sv = racine.firstChild, dedans = sv.querySelector('.dedans'), etqs = sv.querySelectorAll('.etq');
     racine.style.setProperty('--w', W / 100); racine.style.setProperty('--h', H / 100); ctx.zone.appendChild(racine);
     function etiquette(i, cr) {
-      var large = !cr ? 120 : tendre() ? 92 : 168; etqs[i].innerHTML = '<g class="bouge"><rect x="' + -large / 2 + '" y="-36" width="' + large + '" height="72" rx="18"/>' + (cr ? place(image(cr), tendre() ? -29 : -78, -29, 58) + (cr.non ? '<path class="barre" d="M' + (tendre() ? '-26 26 26 -26' : '-75 26 -23 -26') + '"/>' : '') + (tendre() ? '' : '<text x="26" y="8">' + mot(cr) + '</text>') : '<text class="quoi" y="13">?</text>') + '</g>';
+      var large = !cr ? 120 : tendre() ? 92 : 168; etqs[i].innerHTML = '<g class="bouge"><rect x="' + -large / 2 + '" y="-38" width="' + large + '" height="76" rx="18"/>' + (cr ? place(image(cr), tendre() ? -29 : -78, -29, 58) + (cr.non ? '<path class="barre" d="M' + (tendre() ? '-26 26 26 -26' : '-75 26 -23 -26') + '"/>' : '') + (tendre() ? '' : '<text x="26" y="8">' + mot(cr) + '</text>') : '<text class="quoi" y="13">?</text>') + '</g>';
       etqs[i].setAttribute('aria-label', cr ? mot(cr) : 'Étiquette à trouver');
     }
     C.forEach(function (x, i) { etiquette(i, p.devine ? null : p.cercles[i]); });
@@ -394,7 +394,7 @@ window.CasseTetesAnnees = function (ctx, types) {
       c.appendChild(et); c.appendChild(vf); c.appendChild(b); c.appendChild(el('small', '', 'coffre ' + coul(i))); cols.push(c); racine.appendChild(c); marques.push(null);
     }
     ctx.zone.appendChild(racine); var ouvre = grand('grand ouvrir', 'Ouvrir ce coffre', '', ouvrir); ctx.outil.appendChild(ouvre);
-    ctx.mesure(function (W, H) { var debout = W < 620 && H > W; racine.classList.toggle('debout', debout); return debout ? { cols: 3, rows: n * 1.02, mx: 20, my: 20 + n * 8, max: 120 } : { cols: n * 1.1, rows: 1.75, mx: 30 + n * 14, my: 20, max: 250 }; });
+    ctx.mesure(function (W, H) { var debout = W < 620 && H > W; racine.classList.toggle('debout', debout); return debout ? { cols: 3, rows: n * 1.02, mx: 20, my: 20 + n * 8, max: 120 } : H < 330 ? { cols: n * 1.02, rows: 1.25, mx: 16 + n * 7, my: 60, max: 180 } : { cols: n * 1.1, rows: 1.75, mx: 30 + n * 14, my: 20, max: 250 }; });
     function dessine() { cols.forEach(function (c, i) { c.classList.toggle('suppose', i === suppose); Array.prototype.forEach.call(c.querySelectorAll('.marqueVF'), function (q) { q.setAttribute('aria-pressed', marques[i] === (q.dataset.m === 'vrai') ? 'true' : 'false'); q.disabled = suppose < 0; }); }); ouvre.disabled = suppose < 0; }
     dessine();
     function marquer(i, v) {
@@ -423,7 +423,7 @@ window.CasseTetesAnnees = function (ctx, types) {
   // FIGURES THAT GROW: build the next one, then foresee a far one
   // =====================================================================================================
   types.grandit = function (niv, reglage, manche) {
-    var p = L.creer(niv, manche, hasard), pose = {}, phase = 1, saisie = '', racine = el('div', 'grandit'), figs = el('div', 'figures'), champ = el('div', 'chantier'), cases = [], i, x, y, nb = p.nombres, hm = Math.max.apply(0, p.figs.map(function (f) { return A.boite(f).h; })), fini = false;
+    var bas = window.innerHeight < 520 && window.innerWidth > window.innerHeight, p = L.creer(niv, manche, hasard, bas), pose = {}, phase = 1, saisie = '', racine = el('div', 'grandit'), figs = el('div', 'figures'), champ = el('div', 'chantier'), cases = [], i, x, y, nb = p.nombres, hm = Math.max.apply(0, p.figs.map(function (f) { return A.boite(f).h; })), fini = false;
     // small drawing of a figure: what is new since the one before is darker
     function dessin(f, avant) { var b = A.boite(f), T = 20, W = Math.max(b.w, 3), s = ''; f.forEach(function (q) { s += '<rect x="' + ((q[0] - b.x + (W - b.w) / 2) * T + 1.5) + '" y="' + ((q[1] - b.y + hm - b.h) * T + 1.5) + '" width="' + (T - 3) + '" height="' + (T - 3) + '" rx="4"/>'; }); return '<svg viewBox="0 0 ' + W * T + ' ' + hm * T + '" style="--w:' + W + ';--h:' + hm + '" aria-hidden="true">' + s + '</svg>'; }
     p.figs.forEach(function (f, i) { figs.appendChild(el('span', 'figure', dessin(f) + '<small>' + (i + 1) + '</small><b class="nb">' + nb[i] + '</b>')); });
@@ -432,8 +432,8 @@ window.CasseTetesAnnees = function (ctx, types) {
     var valide = grand('grand valider', COCHE, 'J’ai fini', juger); ctx.outil.appendChild(valide);
     ctx.mesure(function (W, H) {
       var large = W > H * 1.1, lf = p.figs.reduce(function (s, f) { return s + Math.max(3, A.boite(f).w); }, 0), t; racine.classList.toggle('large', large);
-      if (large) { t = Math.min((W - 90 - p.w * 4) / (p.w + lf * 0.55 + 1), (H - 40 - p.h * 4) / p.h, 92); } else t = Math.min((W - 30 - p.w * 4) / p.w, (H - 110 - p.h * 4) / (p.h + hm * 0.5), 92);
-      var g = large ? t * 0.55 : Math.min(t * 0.5, (W - 70) / lf); racine.style.setProperty('--g', Math.max(7, Math.floor(g)) + 'px'); return { cols: 1, rows: 1, mx: W - Math.floor(t), my: H - Math.floor(t), max: 92, pieces: 6, parLigne: phase === 2 ? 6 : 0, pmax: phase === 2 ? 66 : 84 };
+      if (bas) { t = Math.min((W - 76 - lf * 10 - p.w * 4 - (phase === 2 ? 70 : 0)) / p.w, (H - 30 - p.h * 4) / p.h, 92); } else if (large) { t = Math.min((W - 90 - p.w * 4) / (p.w + lf * 0.55 + 1), (H - 40 - p.h * 4) / p.h, 92); } else t = Math.min((W - 30 - p.w * 4) / p.w, (H - 110 - (phase === 2 ? 90 : 0) - p.h * 4) / (p.h + hm * 0.5), 92);
+      var g = bas ? 10 : large ? t * 0.55 : Math.min(t * 0.5, (W - 70) / lf); racine.style.setProperty('--g', Math.max(7, Math.floor(g)) + 'px'); return { cols: 1, rows: 1, mx: W - Math.floor(t), my: H - Math.floor(t), max: 92, pieces: 6, parLigne: phase === 2 ? 6 : 0, pmax: phase === 2 ? 66 : 84 };
     });
     function cles() { return Object.keys(pose).map(function (k) { return k.split(',').map(Number); }); }
     function ajoute() { var d = []; for (var i = 1; i < 4; i++) d.push(nb[i] - nb[i - 1]); return d; }
