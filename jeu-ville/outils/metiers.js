@@ -14,7 +14,7 @@ const T0 = Date.now(), soucis = [], ok = (v, t) => { if (!v) { soucis.push(t); c
     const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.on('pageerror', e => ok(false, 'erreur : ' + e.message));
     await p.goto(URL0 + '?ville=paris' + (process.argv.includes('--fin') ? '' : '&essai') + (LANGUE === 'fr' ? '' : '&langue=' + LANGUE)); await p.waitForSelector('#accueil:not([hidden])', { timeout: 45000 }); await p.evaluate(a => { const i = document.getElementById('age'); i.value = a; i.oninput({ target: i }); }, age);
     await p.click('#villes .gros:not(.pale)'); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 30000 }); await p.waitForTimeout(1500);
-    const liste = await p.evaluate(async () => { const { JOURNEES } = await import('./journees.js?v=7'), { SORTES } = await import('./doigts.js?v=3'); return Object.entries(JOURNEES).flatMap(([id, J]) => J.l.map((s, k) => [id, k, s[5] && s[5][0]]).filter(q => SORTES.includes(q[2]))); });
+    const liste = await p.evaluate(async () => { const { JOURNEES } = await import('./journees.js?v=7'), { SORTES } = await import('./doigts.js?v=4'); return Object.entries(JOURNEES).flatMap(([id, J]) => J.l.map((s, k) => [id, k, s[5] && s[5][0]]).filter(q => SORTES.includes(q[2]))); });
     ok(liste.length >= 3, 'aucun geste au doigt dans les journées');
     // the place on the screen of a point of the drawing (400 × 240), or of the middle of a part
     const pt = (x, y) => p.evaluate(([x, y]) => { const r = document.querySelector('svg.doigt').getBoundingClientRect(), s = Math.min(r.width / 400, r.height / 240); return [r.left + r.width / 2 + (x - 200) * s, r.top + r.height / 2 + (y - 120) * s]; }, [x, y]);

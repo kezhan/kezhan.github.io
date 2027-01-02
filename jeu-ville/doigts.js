@@ -5,7 +5,7 @@
  * Nine more kinds are in doigts2.js (petrir, lance, mains, saler, flotte, planter, freiner, plan, semer). fini(what) tells o.trace(kind, what), if there is one: tournees.js leaves something of the gesture in the city (traces.js).
  * The drawing takes all the width the card and the screen allow: fingers need room.
  * Each drawing is 400 × 240. For the robot (outils/metiers.js): the svg carries data-fait="1" once done, and the parts to touch carry data-k. */
-import { GESTES2 } from './doigts2.js?v=2';
+import { GESTES2 } from './doigts2.js?v=2'; import { GESTES3 } from './frileux.js?v=2';
 const NS = 'http://www.w3.org/2000/svg', { sin, cos, hypot, atan2, abs, min, max, PI, round, floor, random } = Math;
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const ENCRE = '#2b2440', ROUGE = '#e2543b', BLEU = '#3f78cf', VERT = '#58a65c', JAUNE = '#f0b429', PAPIER = '#fffaf0', PEAUX = ['#f2c9a0', '#8d5a3b', '#d9a06b', '#5e3b26', '#f6dcc0'];
@@ -158,7 +158,7 @@ const GESTES = {
     } }
 };
 
-Object.assign(GESTES, GESTES2);
+Object.assign(GESTES, GESTES2, GESTES3);
 export const SORTES = Object.keys(GESTES);
 export function doigt(o, nom, g, fin) {
   const G = GESTES[g[0]]; if (!G) return false; style(); const { $, carte, bouton, Son } = o, n = min(2, o.niveau());

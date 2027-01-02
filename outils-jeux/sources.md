@@ -4966,3 +4966,15 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
+
+## Dressing for the weather (jeu-ville/frileux.js, GR55, 2 January 2027)
+
+No page could be opened from here: only the summaries a web search gave back were read (a table of climate normals for Oslo Blindern: January mean about −2.3 °C ; weather tables for Seville: July average high about 36 °C ; popular-science pages on insulation, mittens, sweat). So the game shows **no figure**: it says « il gèle » for a winter morning in Oslo and « le soleil tape très fort » for a summer afternoon in Seville, and nothing more precise.
+
+| What the game says | Where it comes from |
+|---|---|
+| Clothes do not make heat: they hold the air the body has warmed ; layers are thicknesses of air ; wind carries that air away unless a layer stops it | the search summaries (still air conducts heat badly ; a windproof outer layer keeps the air in place), and checkable at home |
+| Mittens and a hat: heat leaves through bare head and hands | the same summaries ; the game does not say how much |
+| Wet clothes keep no air, and water carries heat away faster than air ; the raincoat goes on top ; a thin raincoat stops water, not cold | the search summaries (a health page: wet clothing greatly increases heat loss ; water draws heat faster than air) |
+| In great heat the body cools by sweating ; sweat must evaporate, which needs moving air ; light, loose, light-coloured clothes ; a brimmed hat gives shade | the search summaries (an engineering school's answer on sweat ; a radio science piece on summer clothes) |
+| The thresholds (how many layers are enough at each level), the little thermometer, the child shivering or sweating in the street in Oslo from December to February and in Seville from June to August | invented for the game, to show the above ; the season follows the real date of the day one plays |
