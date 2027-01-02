@@ -7,7 +7,7 @@
  * The hour can be brought forward with one touch ; being late or early costs nothing. Shows, times and prices are made up, and the game says so.
  * soiree(o) with the words of jeu.js: $, Son, carte, bouton, fermer, gagner, niveau, tr, garde, payer, rendu, heureLa, heure, piece, dedans, journal, garder, jeu, jouer, sortir, cacher, dire
  *   .proposer(genre) → what the guide of the place offers ; .etat() for the robots */
-import { RANGS, PAR_RANG, TEINTES, auditorium, genee } from './salle-spectacle.js?v=1';
+import { RANGS, PAR_RANG, TEINTES, auditorium, genee } from './salle-spectacle.js?v=2';
 import { dit, chiffre } from './monnaie.js?v=1';
 import { addition as feuille } from './tablee.js?v=1';
 const { floor, round, abs, min, max, PI, sin, cos } = Math, NS = 'http://www.w3.org/2000/svg';
