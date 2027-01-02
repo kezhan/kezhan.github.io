@@ -91,14 +91,15 @@
     var marge = debut ? 0 : 6 * e;
     return { gauche: debut ? debut * 10 * e : -marge, largeur: (cm - (debut || 0)) * 10 * e + marge + 6 * e, haut: Math.max(46, Math.min(92, 13 * e)) };
   };
-  D.regle = function (x0, y, e, cm, debut) {
+  // simple : the first ruler, with the centimetres only
+  D.regle = function (x0, y, e, cm, debut, simple) {
     var b = D.regleBoite(e, cm, debut), xg = x0 + b.gauche, s, i, h, f = Math.max(11, Math.min(22, e * 3.4)), fin = e >= 2.2;
     if (debut) {
       s = '<path d="M' + n(xg - 4) + ' ' + n(y) + 'l5 ' + n(b.haut * 0.22) + 'l-7 ' + n(b.haut * 0.2) + 'l8 ' + n(b.haut * 0.2) + 'l-6 ' + n(b.haut * 0.2) + 'l4 ' + n(b.haut * 0.18) + 'H' + n(xg + b.largeur - 5) + 'q5 0 5-5V' + n(y + 5) + 'q0-5-5-5Z" fill="' + C.jaune + '" stroke="' + C.jaune2 + '" stroke-width="1.500"/>';
     } else s = '<rect x="' + n(xg) + '" y="' + n(y) + '" width="' + n(b.largeur) + '" height="' + n(b.haut) + '" rx="5" fill="' + C.jaune + '" stroke="' + C.jaune2 + '" stroke-width="1.500"/>';
     s += '<path d="';
     for (i = (debut || 0) * 10; i <= cm * 10; i++) {
-      if (!fin && i % 5) continue;
+      if ((!fin && i % 5) || (simple && i % 10)) continue;
       h = i % 10 === 0 ? b.haut * 0.36 : i % 5 === 0 ? b.haut * 0.26 : b.haut * 0.16;
       s += 'M' + n(x0 + i * e) + ' ' + n(y) + 'v' + n(h);
     }

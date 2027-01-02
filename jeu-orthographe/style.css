@@ -18,7 +18,7 @@ ol, ul { list-style: none; }
 .nuage { position: absolute; width: 190px; height: 54px; border-radius: 60px; background: #fff; opacity: .85; animation: passe 70s linear infinite; }
 .nuage::before, .nuage::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
 .nuage::before { width: 84px; height: 84px; left: 26px; top: -40px; } .nuage::after { width: 62px; height: 62px; left: 96px; top: -26px; }
-.n1 { top: 12vh; left: -4vw; } .n2 { top: 26vh; left: 46vw; transform: scale(.7); animation-duration: 95s; animation-delay: -30s; } .n3 { top: 7vh; left: 72vw; transform: scale(.85); animation-duration: 120s; animation-delay: -60s; }
+.nuage.n1 { top: 12vh; left: -4vw; } .nuage.n2 { top: 26vh; left: 46vw; transform: scale(.7); animation-duration: 95s; animation-delay: -30s; } .nuage.n3 { top: 7vh; left: 72vw; transform: scale(.85); animation-duration: 120s; animation-delay: -60s; }
 @keyframes passe { from { translate: -30vw 0; } to { translate: 60vw 0; } }
 
 /* la barre du haut */
@@ -76,10 +76,10 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 @keyframes respire { to { transform: translateY(-9px); } }
 .vol { position: absolute; display: grid; place-items: center; width: clamp(44px, 6.2vw, 78px); aspect-ratio: 1; border: 2px solid var(--encre); border-radius: 22%; box-shadow: 0 6px 0 var(--encre);
   font: 700 clamp(26px, 4vw, 50px)/1 var(--f-titre); animation: flotte 3s ease-in-out infinite alternate; }
-.v0 { left: 2%; top: 4%; background: #ffd966; rotate: -10deg; } .v1 { left: 30%; top: 0; background: #9fd8ff; rotate: 6deg; animation-delay: -1s; }
-.v2 { left: 56%; top: 6%; background: #ffb3c7; rotate: -5deg; animation-delay: -2s; } .v3 { right: 2%; top: 22%; background: #b9efc8; rotate: 9deg; animation-delay: -.5s; }
+.vol.v0 { left: 2%; top: 4%; background: #ffd966; rotate: -10deg; } .vol.v1 { left: 30%; top: 0; background: #9fd8ff; rotate: 6deg; animation-delay: -1s; }
+.vol.v2 { left: 56%; top: 6%; background: #ffb3c7; rotate: -5deg; animation-delay: -2s; } .vol.v3 { right: 2%; top: 22%; background: #b9efc8; rotate: 9deg; animation-delay: -.5s; }
 .bulleImg { position: absolute; width: clamp(54px, 8.4vw, 108px); aspect-ratio: 1; padding: 9px; background: var(--papier); border: 2px solid var(--encre); border-radius: 50%; box-shadow: 0 6px 0 var(--encre); animation: flotte 3.4s ease-in-out infinite alternate; }
-.b0 { left: 0; top: 40%; } .b1 { right: 0; top: 52%; animation-delay: -1.2s; } .b2 { left: 4%; bottom: 2%; animation-delay: -2s; } .b3 { right: 8%; bottom: -2%; animation-delay: -.6s; }
+.bulleImg.b0 { left: 0; top: 40%; } .bulleImg.b1 { right: 0; top: 52%; animation-delay: -1.2s; } .bulleImg.b2 { left: 4%; bottom: 2%; animation-delay: -2s; } .bulleImg.b3 { right: 8%; bottom: -2%; animation-delay: -.6s; }
 @keyframes flotte { to { translate: 0 -12px; } }
 #motTitre { display: block; }
 #motTitre i { display: inline-block; font-style: normal; color: var(--c); -webkit-text-stroke: 2.5px var(--encre); paint-order: stroke fill; text-shadow: 0 5px 0 var(--encre); animation: lettre 2.8s ease-in-out infinite; animation-delay: var(--d); }
@@ -116,9 +116,6 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 .cahier .mission.prochain::after, #suivant::after, .cahier .rep.indice::after { content: ""; position: absolute; inset: 0; box-shadow: 0 0 0 9px rgba(255, 212, 84, .8); border-radius: inherit; pointer-events: none; animation: appel 1s ease-in-out infinite alternate; }
 #suivant::after { border-radius: 50%; }
 @keyframes appel { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
-.cahier .mission.ferme { background: #e8edf3; box-shadow: 0 4px 0 var(--encre-douce); border-color: var(--encre-douce); color: var(--encre-douce); cursor: default; }
-.mission.ferme .ico { filter: grayscale(1); opacity: .45; } .mission.ferme .num { background: #d3dae4; border-color: var(--encre-douce); }
-.cadenas svg { width: 26px; height: 26px; fill: var(--encre-douce); stroke: var(--encre-douce); stroke-width: 2.5; stroke-linecap: round; display: block; }
 .etoiles { display: flex; gap: 4px; }
 .etoiles i, #bravoEtoiles i { width: 24px; aspect-ratio: 1; background: #d3dae4; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .etoiles i.oui, #bravoEtoiles i.oui { background: #f5a800; }
@@ -238,8 +235,7 @@ body[data-age="4"] .rep:nth-child(3n+1) { background: #ffe9a8; } body[data-age="
 .points .rep { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 96px; min-height: 96px; padding: 12px 20px; border-radius: 26px; } .points .rep i { width: clamp(24px, 5vh, 40px); background: var(--corail); }
 
 /* avec un joueur : l'autre série, les premières missions (deux réponses) et les grandes */
-#autreSerie { margin-left: auto; flex: none; min-height: 44px; padding: 4px 16px 2px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); font: 700 clamp(15px, 2.2vh, 18px)/1.1 var(--f-titre); }
-#autreSerie:active { transform: translateY(3px); } #carte header > div:nth-child(2) { min-width: 0; }
+#carte header > div:nth-child(2) { min-width: 0; }
 @media (min-width: 721px) { #missions[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .seul .images.deux { flex-wrap: nowrap; } .seul .images.deux .rep { flex: 1 1 0; max-width: 340px; } .images .trois .img { height: 100%; min-height: 0; }
 .modeleLettre { display: grid; place-items: center; width: clamp(84px, 24vh, 190px); aspect-ratio: 1; padding-top: .1em; border: 4px dashed var(--corail); border-radius: 24%; background: #fff; color: var(--corail); font: 700 clamp(56px, 16vh, 128px)/1 var(--f-titre); }
@@ -362,7 +358,7 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #bravo .choix > * { padding: 6px 18px 4px; }
   #carte header h2 { font-size: 27px; }
   .graphies .rep { height: clamp(64px, 11vh, 96px); font-size: clamp(30px, 11.5cqw, 46px); padding-left: 14px; padding-right: 14px; } .graphies { gap: 10px; }
-  #carte header:has(#autreSerie:not([hidden])) #cartePepin { display: none; } #carte header:has(#autreSerie:not([hidden])) h2 { font-size: 24px; } #autreSerie { max-width: 128px; line-height: 1.05; }
+  
   /* les douze missions tiennent dans l'écran */
   #missions[data-n="12"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px 8px; }
   #missions[data-n="12"] .mission { padding: 10px 4px 8px; border-radius: 20px; } #missions[data-n="12"] .mission b { font-size: 14px; } #missions[data-n="12"] .etoiles i { width: 19px; }
@@ -384,4 +380,53 @@ body.repos *, body.repos *::after, body.cache-onglet *, body.cache-onglet *::aft
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   .nuage, #image, .pepin *, .a-tourne, .a-brille, .a-flamme, .a-vapeur, .a-vague, .vol, .bulleImg, #motTitre i, .cahier .mission.prochain::after, #suivant::after, .cahier .rep.indice::after, #heros .grand, #bravoPepin { animation: none !important; }
+}
+
+/* ───────── les six étapes ───────── */
+#carte header > div:nth-child(2) { flex: 1 1 0; } #carte header h2 { line-height: 1.05; }
+#marches { flex: none; margin-left: auto; display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.cahier .marche { flex: none; width: 48px; height: 48px; padding: 0; border: 2px solid var(--encre); border-radius: 50%; background: #fff; box-shadow: 0 4px 0 var(--encre); font: 700 22px/1 var(--f-titre); color: var(--encre); }
+.cahier .marche.faite { background: #cdeebb; } .cahier .marche.ici { background: var(--jaune); transform: translateY(3px); box-shadow: 0 1px 0 var(--encre), 0 0 0 4px #fff; }
+#cours { min-height: 48px; margin-top: 10px; padding: 4px 20px 2px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font: 700 17px/1.1 var(--f-titre); color: var(--encre); }
+#missions[data-n="9"], #missions[data-n="10"], #missions[data-n="11"], #missions[data-n="13"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } #missions[data-n="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#missions[data-n="11"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ───────── les gestes (../jeu-grammaire/gestes.css), ici dans le pré : des paniers d'osier et un tapis d'herbe ───────── */
+:root { --rouge: #d9482f; }
+#zone.t-geste { display: block; padding: 0; overflow: hidden; } .t-geste .geste { padding: clamp(10px, 2.4vh, 22px) clamp(10px, 1.8vw, 24px); border: 0; border-radius: 0; background: none; box-shadow: none; } .t-geste .geste::before { display: none; }
+.t-geste .img { display: block; width: 100%; height: 100%; } .t-geste .img svg { display: block; width: 100%; height: 100%; }
+.cahier .t-geste .boite { border-radius: 12px 12px 30px 30px; background: repeating-linear-gradient(90deg, transparent 0 20px, rgba(90, 50, 20, .22) 20px 23px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .2) 0 11px, transparent 11px 22px) var(--m); box-shadow: 0 6px 0 var(--encre); }
+.cahier .t-geste .boite .nom { border-radius: 9px 9px 0 0; background: rgba(255, 255, 255, .78); }
+.t-geste .boite.m0 { --m: #e9b877; } .t-geste .boite.m1 { --m: #a9d488; } .t-geste .boite.m2 { --m: #9fcbe8; } .t-geste .boite.m3 { --m: #f2b2c4; }
+.t-geste .rail { border-color: #7bbf6a; background: repeating-linear-gradient(90deg, #cdebb8 0 26px, #bfe3a8 26px 52px); border-radius: 18px; }
+.dans-mots .creux, .dans-mots .ecrit { line-height: 1.2; }
+/* des blocs de bois : un son, ou un morceau de mot */
+#zone.blocs .tuile { --c: clamp(44px, min(13vh, 15cqw), 104px); width: auto; height: var(--c); aspect-ratio: auto; min-width: var(--c); max-width: 100%; padding-inline: .32em; font-size: min(clamp(22px, 6.4vh, 54px), 8cqw); }
+#zone.blocs .case { --c: clamp(44px, min(13vh, 15cqw), 104px); width: auto; height: var(--c); aspect-ratio: auto; min-width: min(calc(var(--c) * 1.1), calc((100cqw - 40px) / var(--n))); padding-inline: .2em; font-size: min(clamp(22px, 6.4vh, 54px), 8cqw); }
+/* la phrase s'écrit sur une bande de cahier, et les étiquettes attendent dans une caisse de bois : la feuille n'est plus vide */
+.t-geste .fil, .phrase.grande { align-self: stretch; width: 100%; max-width: none; padding: clamp(10px, 3.4vh, 34px) 14px; border: 2px solid var(--encre); border-radius: 20px; background: linear-gradient(90deg, transparent 0 34px, #f0a3a0 34px 36px, transparent 36px), repeating-linear-gradient(0deg, transparent 0 21px, #d5e3f5 21px 23px), #fff; box-shadow: 0 5px 0 rgba(38, 30, 60, .18); }
+.t-geste .fil { flex: 1 1 0; min-height: min-content; align-content: center; padding-left: 46px; } .phrase.grande { padding-left: 46px; }
+.t-geste .etiquettes, .t-geste .ordre .pile, .t-geste .geste.ordre .pile { align-self: stretch; padding: clamp(8px, 2.6vh, 26px) 12px; border: 2px solid var(--encre); border-radius: 16px; background: repeating-linear-gradient(0deg, rgba(90, 50, 20, .2) 0 2px, transparent 2px 30px), #e3b47c; box-shadow: 0 6px 0 var(--encre); }
+.cahier .t-geste .etiquette { min-width: 88px; }
+@media (min-width: 761px) and (min-height: 600px) { .cahier .t-geste .etiquette { min-height: 82px; min-width: 116px; font-size: calc(clamp(24px, min(5.2vh, 3.6vw), 44px) * var(--z, 1)); } .t-geste .fil { font-size: calc(clamp(28px, min(8.4vh, 5.4vw), 70px) * var(--z, 1)); } }
+@media (max-width: 760px) { .t-geste .fil, .phrase.grande { padding: 10px 8px 10px 22px; background-size: auto; background: linear-gradient(90deg, transparent 0 14px, #f0a3a0 14px 16px, transparent 16px), repeating-linear-gradient(0deg, transparent 0 21px, #d5e3f5 21px 23px), #fff; } .cahier .t-geste .etiquette { min-width: 64px; } }
+.cahier .mission .ico { width: 100%; height: 100%; aspect-ratio: auto; } .mission .ico svg { width: 100%; height: 100%; }
+@media (max-width: 720px), (orientation: portrait) {
+  #carte header { flex-wrap: wrap; row-gap: 4px; } #marches { flex-basis: 100%; justify-content: center; margin: 0; order: 3; }
+}
+@media (orientation: portrait) and (min-width: 721px) { #missions[data-n] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 720px) and (orientation: portrait) { #missions[data-n] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none; grid-auto-rows: minmax(74px, 1fr); gap: 9px; overflow: auto; } #missions[data-n] .mission { padding: 8px 6px 6px; } #missions[data-n] .mission b { font-size: 16px; line-height: 1.1; } }
+@media (max-height: 560px) and (orientation: landscape) { #marches { order: 0; flex-basis: auto; } #carte header { flex-wrap: nowrap; } .cahier .marche { width: 44px; height: 44px; } #missions[data-n] { overflow: auto; } }
+#zone.blocs .cases, #zone.blocs .tuiles { padding: clamp(8px, 2.6vh, 24px) 10px; border: 2px solid var(--encre); border-radius: 18px; }
+#zone.blocs .cases { flex: 0 1 auto; background: repeating-linear-gradient(0deg, transparent 0 21px, #d5e3f5 21px 23px), #fff; } #zone.blocs .tuiles { background: repeating-linear-gradient(0deg, rgba(90, 50, 20, .2) 0 2px, transparent 2px 30px), #e3b47c; box-shadow: 0 6px 0 var(--encre); }
+#zone.blocs .case { background: rgba(255, 255, 255, .8); } #zone.blocs .case.plein { background: #ffe08a; } #zone.blocs .case.ok { background: var(--vert-clair); }
+@media (min-width: 761px) and (min-height: 600px) {
+  .seul #zone.blocs .tuile, .seul #zone.blocs .case { --c: clamp(70px, 15vh, 124px); font-size: clamp(30px, 7vh, 60px); } .seul #zone.blocs .sens { font-size: clamp(24px, 5vh, 42px); }
+  #zone.t-faute .phrase.grande { flex: 1 1 0; align-content: center; font-size: clamp(28px, min(7.6vh, 5vw), 62px); line-height: 1.6; } .t-geste .rail, .t-geste .ordre .pile { flex: 1 1 0; align-content: center; } .t-geste .ordre .carte, .t-geste .vide { min-height: 12vh; min-width: 150px; font-size: calc(clamp(28px, min(7vh, 4.4vw), 58px) * var(--z, 1)); }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  /* une mission sur une ligne : l'image à gauche, le titre à droite, pour que treize tiennent */
+  .cahier #missions[data-n] .mission { grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 4px; padding: 6px 6px 6px 8px; } #missions[data-n] .mission .ico { display: grid; grid-row: 1 / 3; grid-column: 1; width: 46px; height: 46px; min-height: 0; margin-top: 14px; }
+  #missions[data-n] .mission b { grid-column: 2; justify-self: stretch; align-self: center; text-align: center; } #missions[data-n] .mission .etoiles { grid-column: 2; } #missions[data-n] .mission .etoiles i { width: 20px; } #missions[data-n] .mission .num { left: 5px; top: 5px; position: absolute; width: 26px; height: 26px; font-size: 15px; grid-area: auto; }
+  .t-geste .fil, #zone.t-faute .phrase.grande { font-size: calc(clamp(24px, 7vw, 40px) * var(--z, 1)); } #zone.t-faute .phrase.grande { flex: 1 1 0; align-content: center; line-height: 1.8; }
 }
