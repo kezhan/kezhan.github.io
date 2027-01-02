@@ -53,3 +53,6 @@ body.e-histoire { height: 100dvh; } #histoire { flex: 1; min-height: 0; display:
 /* ce qui se touche dans une image : un petit rond qui respire, sans dire lequel est le bon */
 #zones button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: rgba(255, 255, 255, .8); box-shadow: 0 0 0 3px rgba(43, 32, 51, .75), 0 0 0 8px rgba(255, 211, 77, .5); animation: respire 1.7s ease-in-out infinite; pointer-events: none; } @keyframes respire { 50% { transform: scale(1.18); opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { #zones button::after { animation: none; } }
+
+/* la question à creuser (joueurs/creuser.js), sous les livres */
+#accueil [data-creuser] { margin: 16px 0 8px !important; }
