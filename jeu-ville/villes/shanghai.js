@@ -32,11 +32,11 @@ export default {
     'sh-bouteille': { ou: [31.23640, 121.50253], t: 'Le trou dans la tour', q: 'Regarde tout en haut de cette tour : il y a un trou ! À quoi sert-il ?', c: ['À laisser passer le vent', 'À faire entrer la lumière', 'À accrocher une horloge'], ok: 0, r: 'Le vent passe au travers, et pousse moins fort sur la tour. Elle mesure 492 mètres, avec 101 étages, et date de 2008. Les gens l’appellent « le décapsuleur ». Au début, on voulait un trou rond.' },
     'sh-maison': { ou: [31.23854, 121.50252], t: 'Une maison restée là', q: 'Cette maison basse est entourée de tours géantes. Qui était là en premier ?', c: ['La maison', 'Les tours', 'Elles ont le même âge'], ok: 0, r: 'La maison, de loin : elle a environ cent ans. Les livres ne sont pas d’accord sur l’année. Un armateur, Chen Guichun, l’a fait bâtir : il possédait des bateaux. Quand les tours ont poussé, on l’a gardée. C’est un musée.' } },
   // The mission one does (faire2.js, « empiler »): how many old houses of the quay, one on the other, make a glass tower ? Measured with the eyes, from the quay. Places in the city's metres ; heights as the game builds them (the hotel's top at 77 m, the tower's at 632 m, Jin Mao's roof at 396 m: measured in the game)
-  faire: { sorte: 'empiler', qui: 'curie', nom: 'Marie Curie', fait: 'shanghai-pile', ici: [-622, 256], chez: [-628, 263], unite: { x: -796, z: -248, h: 77 }, tours: [{ x: 743, z: 204, h: 396, cote: -1 }, { x: 734, z: 392, h: 632, cote: 1 }],
+  faire: { sorte: 'empiler', qui: 'curie', nom: 'Marie Curie', fait: 'shanghai-pile', ici: [-614, 258.5], chez: [-620, 263.5], unite: { x: -796, z: -248, h: 77 }, tours: [{ x: 743, z: 204, h: 396, cote: -1 }, { x: 734, z: 392, h: 632, cote: 1 }],
     textes: {
       demande: 'Derrière nous, le vieux quai : des maisons de pierre, bâties il y a près de cent ans. En face, de l’autre côté du fleuve, des tours de verre. Combien de vieilles maisons faut-il empiler pour faire une tour ? Monte sur le rond jaune : on va mesurer avec les yeux.',
       deja: 'Pour mesurer une chose très grande, on compte combien de fois une petite y entre. Ici, la petite, c’était le vieil hôtel au toit vert.',
-      barre: 'Combien de maisons dans la tour ?',
+      barre: 'Mesure la tour',
       prend: 'Regarde, sur le vieux quai : l’hôtel au toit vert. J’en envoie une copie de l’autre côté du fleuve.',
       prend2: 'La copie va au pied de la tour la plus haute, celle qui tourne.',
       empile0: 'Pousse le rond vers le haut, doucement : tes yeux montent, et la barre dorée aussi. Arrête la barre sur le toit vert : une autre copie se pose dessus.',

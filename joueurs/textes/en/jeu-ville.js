@@ -4394,7 +4394,7 @@ Langues.textes('en', 'jeu-ville', {
   "Marie Curie": "Marie Curie",
   "Derrière nous, le vieux quai : des maisons de pierre, bâties il y a près de cent ans. En face, de l’autre côté du fleuve, des tours de verre. Combien de vieilles maisons faut-il empiler pour faire une tour ? Monte sur le rond jaune : on va mesurer avec les yeux.": "Behind us, the old quay: stone houses, built nearly a hundred years ago. Opposite, across the river, glass towers. How many old houses must be stacked to make one tower? Step on the yellow disc: we shall measure with our eyes.",
   "Pour mesurer une chose très grande, on compte combien de fois une petite y entre. Ici, la petite, c’était le vieil hôtel au toit vert.": "To measure a very large thing, one counts how many times a small one fits into it. Here the small one was the old hotel with the green roof.",
-  "Combien de maisons dans la tour ?": "How many houses in the tower?",
+  "Mesure la tour": "Measure the tower",
   "Regarde, sur le vieux quai : l’hôtel au toit vert. J’en envoie une copie de l’autre côté du fleuve.": "Look, on the old quay: the hotel with the green roof. I am sending a copy of it across the river.",
   "La copie va au pied de la tour la plus haute, celle qui tourne.": "The copy goes to the foot of the tallest tower, the one that twists.",
   "Pousse le rond vers le haut, doucement : tes yeux montent, et la barre dorée aussi. Arrête la barre sur le toit vert : une autre copie se pose dessus.": "Push the stick upwards, gently: your eyes go up, and so does the gold bar. Stop the bar on the green roof: another copy lands on it.",
