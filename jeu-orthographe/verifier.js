@@ -278,6 +278,7 @@ var REMPLACE = { a: 'avait', 'à': 'avait', est: 'était', et: 'était', on: 'il
   dit(n >= 30, 'conjugaison : ' + n + ' tableaux recalculés');
 })();
 
+dit(require('./outils/etapes.js') === 0, 'les six étapes, en français et en anglais (outils/etapes.js)');
 console.log(lignes.join('\n'));
 console.log('\n' + (soucis ? soucis + ' souci(s) sur ' : 'Tout est bon : ') + total + ' vérifications.');
 process.exit(soucis ? 1 : 0);

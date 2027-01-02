@@ -9,7 +9,8 @@
 <meta name="description" content="Un jeu d’orthographe et de vocabulaire : premières lettres, syllabes, lettres mobiles, sons qui s’écrivent de plusieurs façons, lettres muettes et homophones, avec Pépin l’écureuil.">
 <meta name="theme-color" content="#bfe6ff">
 <link rel="stylesheet" href="../cahier/cahier.css?v=2">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="../jeu-grammaire/gestes.css?v=1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-ecran="accueil">
 
@@ -43,6 +44,7 @@
         <button type="button" class="age" data-age="4"><b>4</b><i>ans</i><span>Les lettres, les sons, les syllabes</span><em id="fait4"></em></button>
         <button type="button" class="age" data-age="7"><b>7</b><i>ans</i><span>Écrire les mots sans se tromper</span><em id="fait7"></em></button>
       </div>
+      <button type="button" id="cours" lang="fr" hidden></button>
       <button type="button" id="entrainer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span><b>Mon entraînement</b><i id="entrainerTexte"></i></span></button>
     </div>
   </section>
@@ -50,8 +52,8 @@
   <section id="carte" hidden>
     <header>
       <div id="cartePepin" aria-hidden="true"></div>
-      <div><p class="sur" id="carteSur"></p><h2>Les missions de Pépin</h2></div>
-      <button type="button" id="autreSerie" hidden></button>
+      <div><p class="sur" id="carteSur"></p><h2 id="carteTitre"></h2></div>
+      <div id="marches" role="group" aria-label="Les six étapes"></div>
     </header>
     <ol id="missions"></ol>
   </section>
@@ -93,9 +95,13 @@
 <script src="mots.js"></script>
 <script src="petits.js"></script>
 <script src="grands.js"></script>
+<script src="socle.js?v=1"></script>
+<script src="../jeu-grammaire/formes.js?v=2"></script>
+<script src="annees.js?v=1"></script>
+<script src="../jeu-grammaire/gestes.js?v=2"></script>
 <script src="exercices.js"></script>
-<script src="jeu.js?v=4"></script>
+<script src="jeu.js?v=5"></script>
 <script src="../ecriture/ecriture.js" defer></script>
-<script src="entrainement.js"></script>
+<script src="entrainement.js?v=2"></script>
 </body>
 </html>

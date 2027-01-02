@@ -123,9 +123,8 @@ h1 { font: 700 clamp(40px, 9vh, 88px)/.92 var(--f-titre); letter-spacing: -.01em
 /* ───────── le programme ───────── */
 #programme, #piste { position: absolute; inset: 66px calc(14px + var(--droite)) calc(12px + var(--bas)) calc(14px + var(--gauche)); display: grid; grid-template-columns: clamp(200px, 27vw, 330px) minmax(0, 1fr); gap: 18px; }
 .passages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-#changer, #plusFacile, #plusDifficile { min-height: 46px; padding: 4px 18px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font: 700 17px/1 var(--f-titre); }
-#plusDifficile { background: var(--jaune); }
-#changer:active, #plusFacile:active, #plusDifficile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#changer, #cours { min-height: 46px; padding: 4px 18px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font: 700 17px/1 var(--f-titre); }
+#changer:active, #cours:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
 #affichage { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 #affichage h2 { flex: none; color: var(--papier); font: 700 clamp(26px, 5vh, 42px)/1 var(--f-titre); text-shadow: 0 4px 0 var(--encre); }
 #affiches { flex: 1; min-height: 0; margin: 0; padding: 2px 2px 8px; list-style: none; display: grid; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
@@ -255,7 +254,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   .bulle::after { left: -13px; bottom: auto; top: 50%; margin: -11px 0 0; border-width: 0 0 2px 2px; }
   #aide { font-size: clamp(14px, 1.9vw + 7px, 22px); padding: 8px 10px; }
   #continuer { margin-top: 8px; min-height: 48px; font-size: 19px; }
-  #programme .loge { flex-wrap: wrap; } .passages { order: 3; flex: 1 1 100%; justify-content: flex-start; } #changer, #plusFacile, #plusDifficile { min-height: 44px; font-size: 15px; padding: 2px 14px; }
+  #programme .loge { flex-wrap: wrap; } .passages { order: 3; flex: 1 1 100%; justify-content: flex-start; } #changer, #cours { min-height: 44px; font-size: 15px; padding: 2px 14px; }
   #programme .capucine { width: clamp(62px, 12vw, 104px); }
   #affichage { overflow: auto; } #affichage h2 { display: none; }
   #affiches { flex: none; grid-auto-rows: auto; } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -285,7 +284,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   #affichage { overflow: visible; } #affiches { flex: 1; grid-auto-rows: minmax(0, 1fr); } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cahier .affiche { min-height: 0; } .affiche .vignette { height: clamp(64px, 9vh, 120px); } .a7 .affiche .vignette { height: clamp(56px, 6.4vh, 96px); } .a7 .affiche .nom { font-size: clamp(18px, 2vh, 26px); }
   .affiche .nom, .a4 .affiche .nom { font-size: clamp(20px, 2.4vh, 30px); } .affiche .sous { font-size: clamp(14px, 1.5vh, 18px); } .affiche .etoiles, .ferme { height: 28px; }
-  #changer, #plusFacile, #plusDifficile { min-height: 48px; font-size: 18px; padding: 4px 18px; } .cahier .age { min-height: 150px; } .age b { font-size: 76px; } .age span { font-size: 18px; } .ages { gap: 20px; }
+  #changer, #cours { min-height: 48px; font-size: 18px; padding: 4px 18px; } .cahier .age { min-height: 150px; } .age b { font-size: 76px; } .age span { font-size: 18px; } .ages { gap: 20px; }
   #continuer { min-height: 56px; font-size: 22px; }
 }
 /* tablette couchée : des cartes d'âge à la taille des doigts */
@@ -298,7 +297,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   #programme, #piste { top: 60px; grid-template-columns: clamp(150px, 22vw, 220px) minmax(0, 1fr); gap: 12px; }
   .loge { gap: 10px; } .capucine { width: min(100%, 30vh); }
   .bulle { padding: 8px 10px; font-size: 17px; border-width: 2px; } #aide { font-size: 14px; padding: 6px 8px; margin-top: 6px; } #continuer { min-height: 44px; font-size: 17px; margin-top: 6px; } .bulle.longue { padding: 4px 8px; font-size: 15px; } .bulle.longue #aide { padding: 4px 8px; margin-top: 3px; } .bulle.longue #continuer { margin-top: 3px; }
-  #changer, #plusFacile, #plusDifficile { min-height: 44px; font-size: 14px; } #programme .capucine { width: min(100%, 24vh); }
+  #changer, #cours { min-height: 44px; font-size: 14px; } #programme .capucine { width: min(100%, 24vh); }
   #affichage h2 { display: none; } #affiches { gap: 8px; } .cahier .affiche { border-width: 2px; border-radius: 16px; } .affiche .num { width: 26px; height: 26px; font-size: 14px; top: 15px; left: 5px; }
   .affiche .sous { display: none; }
   #numero, #reponses { gap: 10px; } #support { padding: 10px 14px 6px; border-radius: 20px; }
@@ -328,3 +327,28 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 .phrase .ensemble { white-space: nowrap; } /* la virgule reste collée au mot à trouver */
 /* small phone: the eight stars stay inside their ribbon */
 @media (max-width: 400px) { #progres { padding: 5px 6px; gap: 1px; } #progres li { min-width: 0; flex-basis: 14px; display: grid; place-items: center; } #progres .et { width: 12px; height: 12px; } }
+
+/* ───────── les six étapes ───────── */
+#affichage .tete { flex: none; display: flex; align-items: center; gap: 12px; } #affichage .tete h2 { min-width: 0; flex: 1 1 0; font-size: clamp(22px, min(4.4vh, 2.9vw), 38px); line-height: 1.05; } #marches { flex: none; }
+#marches { margin-left: auto; display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.cahier .marche { flex: none; width: 48px; height: 48px; padding: 0; border: 2px solid var(--encre); border-radius: 50%; background: #fff; box-shadow: 0 4px 0 var(--encre); font: 700 22px/1 var(--f-titre); color: var(--encre); }
+.cahier .marche.faite { background: #cdeebb; } .cahier .marche.ici { background: var(--jaune); transform: translateY(3px); box-shadow: 0 1px 0 var(--encre), 0 0 0 4px #fff; }
+#affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7 { grid-template-columns: repeat(3, minmax(0, 1fr)); } #affiches.a4.n10 { grid-template-columns: repeat(4, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: span 2; }
+#affiches.a7 li:last-child:not(:has(.finale)) { grid-column: auto; } #affiches .etoiles { flex: none; } .cahier #affiches .glyphe.long { font-size: clamp(19px, 3.4vh, 30px); } #affiches.n12, #affiches.n14 { gap: 9px; } #affiches.n12 .affiche, #affiches.n14 .affiche { padding: 12px 6px 4px; gap: 1px; } #affiches.n12 .sous, #affiches.n14 .sous { font-size: 14px; line-height: 1.05; } #affiches.n12 .vignette, #affiches.n14 .vignette { height: clamp(28px, 4.6vh, 48px); } #affiches.n14 .glyphe, #affiches.n12 .glyphe { font-size: clamp(22px, 3.6vh, 34px); } #affiches.n12 .vignette, #affiches.n14 .vignette { margin-top: 0; }
+
+@media (max-width: 760px) and (min-height: 521px), (orientation: portrait) and (max-width: 1100px) {
+  #affichage .tete { justify-content: center; } #marches { margin: 0 auto; }
+  #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(2, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: auto; }
+}
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1100px) and (min-height: 900px) { #affiches.a7.n12, #affiches.a7.n14, #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(3, minmax(0, 1fr)); } #affiches.n14 .vignette { height: clamp(40px, 4.4vh, 64px); } .a4 .vignette { height: clamp(56px, 7vh, 96px) !important; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  #affichage .tete h2 { display: none; } #affichage .tete { margin-top: -4px; } .cahier .marche { width: 44px; height: 44px; } #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(5, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: auto; } #affiches.n12, #affiches.n14 { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; } #affiches.a7 li:last-child { grid-column: auto; }
+  .a7 .affiche.finale { display: flex; padding-inline: 4px; }
+}
+@media (max-width: 520px) and (orientation: portrait) { #changer, #cours { padding: 2px 11px !important; font-size: 14px !important; flex: 1 1 auto; } .passages { flex-wrap: nowrap; } }
+@media (orientation: portrait) and (max-width: 520px) {
+  body[data-age="7"] .n4.phrases .option { min-height: 50px; flex: 0 1 auto; font-size: clamp(17px, 4.5vw, 20px); padding-block: 4px; } .phrases #reponses { gap: 8px; } .phrases #support { flex: 1 0 auto; min-height: 0; } .phrases .phrase { font-size: clamp(19px, 5.2vw, 24px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #affiches.n12 .affiche, #affiches.n14 .affiche { padding-inline: 2px; } #affiches.n12 .nom, #affiches.n14 .nom { font-size: 12.5px; letter-spacing: -.02em; } #affiches.n12 .sous, #affiches.n14 .sous { display: none; }
+}
