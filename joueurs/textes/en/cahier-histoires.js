@@ -1,4 +1,4 @@
-/* The school notebook: the little true stories told after a line (maths, science, history), and the links under them. The stories of the French subject are about French words: they stay in French. */
+/* The school notebook: the little true stories told after a line (maths, science, history), and the links under them. The stories of the French subject are in cahier-francais.js, with the French words between “ ”. */
 Langues.textes('en', 'cahier-histoires', {
   /* maths */
   "En 1585, Simon Stevin, à Leyde, écrit un petit livre pour les marchands et les arpenteurs : on peut compter les morceaux par dix, comme les nombres entiers. Il ne mettait pas de virgule, mais des petits chiffres entourés. D’autres savants, en pays arabe et en Perse, avaient déjà eu l’idée bien avant lui.": "In 1585, in Leiden, Simon Stevin wrote a little book for merchants and land surveyors: you can count parts in tens, just like whole numbers. He didn’t use a point, but little numbers with a circle around them. Other scholars, in Arab lands and in Persia, had already had the idea long before him.",

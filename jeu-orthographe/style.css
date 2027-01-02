@@ -131,6 +131,7 @@ h2 { font-size: clamp(26px, 5.2vh, 46px); line-height: 1; }
 #cadre.joie #image { animation: saute .55s cubic-bezier(.3, 1.6, .5, 1) 2; }
 @keyframes saute { 50% { transform: translateY(-22px) scale(1.07) rotate(-3deg); } }
 #etiquette { flex: none; display: flex; justify-content: center; align-items: baseline; gap: .06em; font: 700 clamp(30px, 7vh, 66px)/1 var(--f-titre); letter-spacing: .04em; }
+@media (orientation: landscape) and (min-width: 761px) { #etiquette { font-size: clamp(30px, min(7vh, 4.9vw), 66px); } }
 #etiquette span { display: inline-block; }
 #etiquette .vise { color: var(--corail); animation: vise .5s ease-in-out infinite alternate; }
 @keyframes vise { to { transform: translateY(-8px) scale(1.25); } }
@@ -376,6 +377,7 @@ body.repos *, body.repos *::after, body.cache-onglet *, body.cache-onglet *::aft
   #accueil { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-content: center; padding-top: 54px; } #heros { height: 62vh; } .histoire { font-size: 15px; line-height: 1.2; } .age b { font-size: 34px; }
   #scene { grid-template-columns: minmax(0, .55fr) minmax(0, 1.45fr); grid-template-rows: minmax(0, 1fr); gap: 10px; } #zone { padding: 6px 8px; gap: 8px; } #cadre { padding: 6px; }
   .lettres .rep { --l: clamp(56px, 20vh, 78px); } .mots .rep { height: 46px; font-size: 26px; }
+  #etiquette { font-size: clamp(17px, 3vw, 24px); }      /* the word stays inside the narrow picture card */
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }

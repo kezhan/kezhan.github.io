@@ -2597,6 +2597,36 @@ Le mot, l’histoire, le moment, l’effet, pour les trente-huit histoires. Les 
 
 Le sens d’origine des mots voyageurs du cahier (`jeu-programme/mots-fr-cm2.js`, SENSDORIGINE), lu en extraits le 28 décembre 2026 : zéro (sifr, « vide »), magasin (makhazin, « entrepôts »), alcool (al-kuhl, le khôl) dans [Sherpas](https://sherpas.com/blog/mots-arabes-francais/) et [Wiktionnaire](https://fr.wiktionary.org/wiki/alcool) ; balcon (balco, « échafaudage », et le suffixe qui agrandit) dans [etymonline](https://www.etymonline.com/fr/word/balcony) ; opéra (« œuvre ») dans [Merriam-Webster](https://www.merriam-webster.com/dictionary/opera) ; clown (« rustre, paysan », origine plus lointaine inconnue) dans [Oxford University Press](https://blog.oup.com/2016/08/clown-word-origins). Weekend et football se lisent dans les mots eux-mêmes.
 
+## The trunk of little stories, in English (`jeu-origines/english.js`), vérifié le 2 janvier 2027
+**Une seule source, mais lue pour de vrai, article par article** : le GCIDE (GNU Collaborative International Dictionary of English, c’est-à-dire le Webster de 1913 et des ajouts), dans le paquet libre `dict-gcide` 0.48.5 d’Ubuntu. Sites fermés ce jour-là, donc **non consultés** : etymonline, Wiktionary, Merriam-Webster, Oxford (OED), Collins, Britannica, Dictionary.com, Bosworth-Toller, Internet Archive, Gutenberg. C’est un vieux dictionnaire : à relire contre un dictionnaire récent dès qu’un site s’ouvre, d’abord `eleven`, `walrus`, `lord` et `pyjamas`. Rien n’est recopié : les faits sont redits avec nos mots. Ce que le dictionnaire ne dit pas est retiré, ou dit inconnu à l’enfant. Pas trouvés là, donc pas racontés : robot, Chester, wellington.
+
+| Histoire | Ce qui est dit | Articles lus |
+|---|---|---|
+| `jours` | Tiw, Woden, Thor, Frigg, Saturn, Sun, Moon ; Wednesday translates the day of Mercury | Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Monday |
+| `septembre` | septem, octo, decem ; the Roman year began in March ; Quintilis and Sextilis renamed for Julius Caesar and Augustus | September, October, December, July, August |
+| `fortnight` | contraction of fourteen nights ; time reckoned by nights and winters ; sennight | Fortnight, Sennight |
+| `breakfast` | break + fast ; dine from an assumed Latin word, to stop fasting (said “probably”) ; noon, the ninth hour | Breakfast, Fast, Dine, Noon |
+| `window` | Icelandic vindauga, wind eye ; Danish vindue | Window |
+| `apron` | napron, nadder, nompere lost their n ; ekename took one ; apron, napkin and map from mappa | Apron, Adder, Umpire, Nickname, Map |
+| `pyjamas` | Hindi, literally leg closing ; loose trousers tied round the waist ; shampoo, to press ; bungalow, Bengali | Pajamas, Shampoo, Bungalow |
+| `clue` | clew or clue, a ball of thread ; to clew, to guide as by a thread ; to clew up a sail | Clew |
+| `sandwich` | named from the Earl of Sandwich, nothing more (no card game, no date) ; cardigan ; saxophone | Sandwich, Cardigan, Saxophone |
+| `beef` | beef, mutton, pork, veal from Old French ; cow, sheep, swine, calf from Old English ; beeves ; beef akin to cow | Beef, Mutton, Pork, Veal, Cow |
+| `companion` | com- + panis ; the Latin word is assumed, not attested, and the child is told so ; pantry | Companion, Pantry |
+| `lord` | hlaf-weard, bread keeper ; lady, hlaf + a root of uncertain origin, possibly akin to dairy ; laird | Lord, Lady, Laird |
+| `daisy` | dayesye, day’s eye. The reason is not given, and the child is told so | Daisy |
+| `dandelion` | dent de lion ; dentist, dental ; tooth, probably “eating” | Dandelion, Tooth |
+| `squirrel` | skia shade + oura tail, by Latin and Old French | Squirrel |
+| `caterpillar` | chatepelouse, hairy she-cat ; butterfly, “perhaps” from a yellow kind ; porcupine | Caterpillar, Butterfly, Porcupine |
+| `hippopotame` | hippos + potamos ; hippodrome ; rhinoceros ; octopus | Hippopotamus, Hippodrome, Rhinoceros, Octopus |
+| `walrus` | whale horse, from Scandinavia by Dutch ; Old English horshwael ; narwhal, “perhaps” a corpse | Walrus, Narwhal |
+| `dinosaur` | terrible + lizard ; birdlike hips and hind legs ; ichthyosaurus ; pterodactyl | Dinosaur, Dinosauria, Ichthyosaurus, Pterodactyl |
+| `spider` | from to spin ; German Spinne ; cob, a spider ; spinster | Spider, Cobweb, Spinster |
+| `muscle` | musculus, little mouse, and a muscle ; mussel is the same word | Muscle, Mussel, Mouse |
+| `goodbye` | God be with ye, and its shorter forms ; farewell ; adieu | Good-by, Farewell, Adieu |
+| `eleven` | one + probably “to be left over”, and the child is told “probably” ; twelve ; twenty ; score | Eleven, Twelve, Twenty, Score |
+| `ampersand` | and per se and ; alpha, from aleph, also an ox ; alphabet | Ampersand, Alpha, Alphabet |
+
 ## Safari et dinosaures en 3D (GR1, décembre 2026)
 
 Lu en extraits seulement (les résumés d'une recherche), pas les articles entiers.
@@ -4809,6 +4839,16 @@ Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, H
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
 
+## The puzzle garden, school steps (`jeu-logique/annees.js`, ticket K52, 2 January 2027)
+
+**No page was read for these puzzles.** The order of the steps rests on the lines already in this repository (`jeu-programme/programmes/fr-*-maths.js`), several of which are themselves marked « À relire dans le texte officiel »:
+
+- last nursery year: carry on a repeating pattern, say its rule, make it again with other symbols, towers that grow ; CP: patterns of shapes ; CE2: « Combien de tenues ? » ; CM1: all the ways, the pattern that grows ; CM2: the pattern and a far figure, unusual puzzles, the crossing with the wolf, the goat and the cabbage.
+- **Our own choice, not a programme**: the hoops, the queue, the pots, the buckets, the last flower, the chests, and the step where each one stands. The English page has the same puzzles in the same order: no English text was read.
+- **Proved by the computer, not read**: the smallest number of moves (crossing 7 and 11 trips, pots 3, 7 and 15, buckets), the good move in the last flower, one answer and only one for each queue, hoop and chest (`jeu-logique/verifier.js`).
+- The old origin of the crossing puzzle is not told in the game.
+- Invented: Lili, the hedgehog who rows, the rabbits and foxes in the boat.
+
 ## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
 
 **No new page was read** for this mission: every fact it says was already in this file.
@@ -4895,3 +4935,11 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | Loaded on one side it leans ; a big crate at 1 step weighs like a small one at 2 steps: 2 × 1 = 1 × 2 | the law of the lever (weight times distance), worked out |
 | How much it sinks and leans, the red line, six crates | invented for the game: it sinks 10 cm per crate ; it leans 0,08 radian per unit of weight and metre ; the edge goes under when half the width times the sine of the lean passes what is left of the side |
 | The lean told at the end | measured on that very play |
+
+## Open city: an evening at the theatre or the cinema (`jeu-ville/soiree.js`, `salle-spectacle.js`, ticket GR44, 2 January 2027)
+- **Read in full, 2 January 2027** (paragraphs of the pages):
+  - Somebody gives the signal to the crew and sometimes to the actors during a performance: « The DSM prompts actors and will usually cue technical crew members and sometimes cast », `https://en.wikipedia.org/wiki/Stage_management`. The game only says « somebody does this job in the shadows ».
+  - The noises of a film are made afterwards: « Foley sounds are added to the film in post-production after the film has been shot », `https://en.wikipedia.org/wiki/Foley_(filmmaking)`.
+  - The conductor says when each one plays: « ensure correct entries by ensemble members », and « The indication of entries, when a performer or section should begin playing, is called "cueing" », `https://en.wikipedia.org/wiki/Conducting`.
+- **Already in this file**: middle C at 261.6 Hz and the twelfth root of 2 (`jeu-notes`); the game plays C, E and G at 262, 330 and 392 Hz, rounded.
+- **Invented, and the game says so on the programme**: the shows, their titles, their times and lengths, the prices, half price for a child, the cheaper seats behind a pillar, the hall itself (six rows of eight, two pillars, somebody with a tall hat in row B). Rows named by letters and seats by numbers is common practice, no page read. The drawings, the puppets and the sounds are ours, computed by the game.
