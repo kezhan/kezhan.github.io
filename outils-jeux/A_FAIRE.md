@@ -49,7 +49,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [GR74](tickets/GR74.md) Open city: missions one does, not missions one reads
-- [GR73](tickets/GR73.md) Open city: the last places that are wrong in the 3D maps
 - [GR72](tickets/GR72.md) Open city: walk every mission to its end, in every city
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 
@@ -78,7 +77,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR43](tickets/GR43.md) Open city: more great cities of the world
 - [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
-- [GR47](tickets/GR47.md) Open city: hide the other games in real life
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde

@@ -15,13 +15,20 @@ var Cinema = (function () {
       + 'button.oui{background:#f6c85f}button:focus-visible{outline:4px solid #4a7bd8;outline-offset:2px}' + css + '</style>' + html;
     document.body.appendChild(h); return { h: h, q: function (s) { return r.querySelector(s); } };
   }
+  // Nos films portent leur titre et leurs phrases dessinés en français. Sur une page dans une autre langue, deux bandes de la couleur du fond les couvrent, et la page y récrit le texte (traduit par joueurs/langues.js). z entoure l'image, au même format.
+  function legender(z, v) {
+    var E = window.VIDEOS_ECRITS && VIDEOS_ECRITS[v[0]]; if (!etranger() || !E) return null; var c = document.createElement('div'), un = function (g, h, l, t, px, texte) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff8ec;color:#1d2340;font-weight:700;font-style:normal;line-height:1.08;padding:0 2%;left:' + g + '%;top:' + h + '%;width:' + l + '%;height:' + t + '%;font-size:' + px + 'cqw'; d.textContent = texte; c.appendChild(d); return d; };
+    c.className = 'legende'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;container-type:inline-size'; z.appendChild(c);
+    var h = un(0, 0, 100, 15, 4.6, v[1]), b = un(0, 81, 100, 19, 3.6, E[0]), m = E.slice(1).map(function (x) { var d = un(x[1], x[2], x[3], x[4], 5, x[5]); d.style.visibility = 'hidden'; return [x[0], d]; });
+    return function (t, phrase, reste) { h.textContent = reste > 1 ? v[1] : ''; b.textContent = reste > 1 ? phrase : ''; m.forEach(function (x) { x[1].style.visibility = t >= x[0] && reste > 1 ? '' : 'hidden'; }); };
+  }
   function lire(v, fini) {
     if (document.getElementById('cinema')) return; var nous = v[3] === 'm';
     var o = ombre('cinema', ':host{position:fixed;inset:0;z-index:2147483600}.f{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#12162e;color:#fff}'
-      + '.h{display:flex;align-items:center;gap:12px}h2{flex:1;min-width:0;margin:0;font-size:clamp(17px,2.6vw,25px);line-height:1.15}.e{flex:1;min-height:0;display:grid;place-items:center;container-type:size}iframe,video{width:min(100cqw,177.78cqh);aspect-ratio:16/9;border:0;border-radius:16px;background:#000}'
+      + '.h{display:flex;align-items:center;gap:12px}h2{flex:1;min-width:0;margin:0;font-size:clamp(17px,2.6vw,25px);line-height:1.15}.e{flex:1;min-height:0;display:grid;place-items:center;container-type:size}iframe,video{width:min(100cqw,177.78cqh);aspect-ratio:16/9;border:0;border-radius:16px;background:#000}.cadre{position:relative;border-radius:16px;width:min(100cqw,177.78cqh);aspect-ratio:16/9}.cadre video{display:block;width:100%;height:100%}'
       + '.b{text-align:center}.b p{font-size:24px;font-weight:800;margin:0 0 16px}.s{margin:0;font-size:15px;opacity:.8}@media (max-height:430px){.s{display:none}}',
       '<div class="f" role="dialog" aria-modal="true"><div class="h"><h2></h2><button class="oui">Fermer</button></div><div class="e"></div><p class="s"></p></div>');
-    var avant = document.activeElement, e = o.q('.e'), f = document.createElement(nous ? 'video' : 'iframe'), t, dites = -1;
+    var avant = document.activeElement, e = o.q('.e'), f = document.createElement(nous ? 'video' : 'iframe'), t, dites = -1, cadre = null, ecrit = null;
     o.q('h2').textContent = v[1]; o.q('.f').setAttribute('aria-label', v[1]); o.q('.s').textContent = nous ? 'Touche le film pour l’arrêter ou le reprendre.' : 'Une vidéo de « ' + VIDEOS_SOURCES[v[3]] + ' », lue sur YouTube.';
     if (nous) film(); else youtube();
     function youtube() {
@@ -33,7 +40,7 @@ var Cinema = (function () {
     function film() {
       f.src = ICI + 'films/' + v[0] + '.mp4'; f.playsInline = true; f.style.cursor = 'pointer'; f.poster = ICI + 'films/' + v[0] + '.jpg'; f.setAttribute('aria-label', v[1]); f.onended = finie;
       fetch(ICI + 'films/' + v[0] + '.json').then(function (r) { return r.json(); }).then(function (d) {
-        f.ontimeupdate = function () { var i = -1; d.paroles.forEach(function (p, k) { if (p[0] <= f.currentTime) i = k; }); if (i !== dites && !f.paused) { dites = i; if (i >= 0) parler(d.paroles[i][1]); } };
+        f.ontimeupdate = function () { var i = -1; d.paroles.forEach(function (p, k) { if (p[0] <= f.currentTime) i = k; }); if (ecrit && (f.currentTime || !f.paused)) ecrit(f.currentTime, i < 0 ? '' : d.paroles[i][1], d.duree - f.currentTime); if (i !== dites && !f.paused) { dites = i; if (i >= 0) parler(d.paroles[i][1]); } };
       }).catch(function () { /* sans paroles : elles sont écrites dans le film */ });
       // on touche le film pour l'arrêter ou le reprendre ; la phrase en cours est alors redite
       f.onpause = taire; f.onplay = function () { dites = -1; }; f.onclick = function () { if (f.paused) f.play(); else f.pause(); };
@@ -47,12 +54,12 @@ var Cinema = (function () {
       clearInterval(t); var i = d.info, etat = d.event === 'onStateChange' ? i : i && typeof i === 'object' ? i.playerState : null; if (etat === 0) finie();
     }
     function finie() {
-      if (!f.parentNode) return; f.remove(); try { var c = lireCle('joueurs-cinema', {}); c.vues = c.vues || {}; c.vues[v[0]] = Date.now(); S.setItem('joueurs-cinema', JSON.stringify(c)); } catch (x) { /* mémoire fermée */ }
+      if (!f.parentNode) return; (cadre || f).remove(); try { var c = lireCle('joueurs-cinema', {}); c.vues = c.vues || {}; c.vues[v[0]] = Date.now(); S.setItem('joueurs-cinema', JSON.stringify(c)); } catch (x) { /* mémoire fermée */ }
       e.innerHTML = '<div class="b"><p>La vidéo est finie !</p><button class="oui">Retour</button> <button class="encore">Revoir</button></div>'; e.querySelector('.oui').onclick = sortir; e.querySelector('.encore').onclick = function () { sortir(); lire(v, fini); }; e.querySelector('.oui').focus();
     }
     function sortir() { clearInterval(t); if (nous) { f.pause(); taire(); } window.removeEventListener('message', entendu); document.removeEventListener('keydown', touche, true); o.h.remove(); if (avant && avant.focus) avant.focus(); if (fini) fini(); }
     function touche(k) { if (k.key === 'Escape') { k.stopPropagation(); sortir(); } }
-    window.addEventListener('message', entendu); document.addEventListener('keydown', touche, true); o.q('button').onclick = sortir; e.appendChild(f); o.q('button').focus();
+    window.addEventListener('message', entendu); document.addEventListener('keydown', touche, true); o.q('button').onclick = sortir; if (nous) { cadre = document.createElement('div'); cadre.className = 'cadre'; cadre.appendChild(f); e.appendChild(cadre); ecrit = legender(cadre, v); } else e.appendChild(f); o.q('button').focus();
   }
   function etranger() { return !!(window.Langues && Langues.active); }      // un enfant qui ne joue pas en français : la carte ne lui propose que nos films, dits dans sa langue
   function choisir(jeu, niveau, vues) {
@@ -76,5 +83,5 @@ var Cinema = (function () {
     var t = setTimeout(function () { o.h.remove(); }, 15000);
     o.q('.oui').onclick = function () { clearTimeout(t); o.h.remove(); lire(v); }; o.q('.non').onclick = function () { clearTimeout(t); o.h.remove(); };
   }
-  return { lire: lire, proposer: proposer, ferme: ferme, duree: duree, choisir: choisir };
+  return { lire: lire, proposer: proposer, ferme: ferme, duree: duree, choisir: choisir, legender: legender };
 })();
