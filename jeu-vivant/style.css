@@ -13,7 +13,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 
 /* ---------- Tardi et sa bulle ---------- */
 #parole { flex: none; display: flex; align-items: center; gap: 6px; } #ami { flex: none; width: 80px; } #ami svg { width: 100%; overflow: visible; }
-.bulle { flex: 1; min-width: 0; background: var(--papier); border: 2px solid var(--encre); border-radius: var(--r2); padding: 6px 14px; position: relative; } .bulle::before { content: ""; position: absolute; left: -8px; top: calc(50% - 7px); width: 13px; height: 13px; background: var(--papier); border: solid var(--encre); border-width: 0 0 2px 2px; transform: rotate(45deg); } #bulle { margin: 0; line-height: 1.35; }
+.bulle { flex: 1; min-width: 0; background: var(--papier); border: 2px solid var(--encre); border-radius: var(--r2); padding: 6px 14px; position: relative; } .bulle::before { content: ""; position: absolute; left: -8px; top: calc(50% - 7px); width: 13px; height: 13px; background: var(--papier); border: solid var(--encre); border-width: 0 0 2px 2px; transform: rotate(45deg); } html:is([data-ton="1"], [data-ton="2"]) .bulle::before { display: none; }      /* the older ones have no companion (joueurs/ton.css): no beak either */
+#bulle { margin: 0; line-height: 1.35; }
 .bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; } .e-zoom .bas { display: none; } #points { display: flex; gap: 6px; } #points i { width: 18px; height: 7px; border-radius: 4px; background: var(--ligne-forte); } #points .fait { background: #ffb629; } #points .ici { background: var(--encre); }
 .tardi .patte { animation: marche 1.6s ease-in-out infinite; } .tardi .corps { animation: souffle 3s ease-in-out infinite; } @keyframes marche { 50% { transform: translateY(-4px); } } @keyframes souffle { 50% { transform: translateY(-2px); } }
 

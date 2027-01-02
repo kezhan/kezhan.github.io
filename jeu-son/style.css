@@ -13,7 +13,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 
 /* ---------- Écho et sa bulle ---------- */
 #parole { flex: none; display: flex; align-items: center; gap: 6px; } #ami { flex: none; width: 78px; } #ami svg { width: 100%; }
-.bulle { flex: 1; min-width: 0; background: var(--papier); border: 2px solid var(--encre); border-radius: var(--r2); padding: 6px 14px; position: relative; } .bulle::before { content: ""; position: absolute; left: -8px; top: calc(50% - 7px); width: 13px; height: 13px; background: var(--papier); border: solid var(--encre); border-width: 0 0 2px 2px; transform: rotate(45deg); } #bulle { margin: 0; line-height: 1.35; }
+.bulle { flex: 1; min-width: 0; background: var(--papier); border: 2px solid var(--encre); border-radius: var(--r2); padding: 6px 14px; position: relative; } .bulle::before { content: ""; position: absolute; left: -8px; top: calc(50% - 7px); width: 13px; height: 13px; background: var(--papier); border: solid var(--encre); border-width: 0 0 2px 2px; transform: rotate(45deg); } html:is([data-ton="1"], [data-ton="2"]) .bulle::before { display: none; }      /* the older ones have no companion (joueurs/ton.css): no beak either */
+#bulle { margin: 0; line-height: 1.35; }
 #points { display: flex; gap: 6px; margin-top: 5px; } #points:empty { display: none; } #points i { width: 22px; height: 7px; border-radius: 4px; background: var(--ligne-forte); } #points .fait { background: #ffb629; } #points .ici { background: var(--encre); }
 .aile-g, .aile-d { animation: aile 2.6s ease-in-out infinite; transform-origin: 0 10px; } .aile-d { animation-name: aile2; } @keyframes aile { 50% { transform: rotate(9deg); } } @keyframes aile2 { 0%, 100% { transform: scale(-1, 1); } 50% { transform: scale(-1, 1) rotate(9deg); } }
 
