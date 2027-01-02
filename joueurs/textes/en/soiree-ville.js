@@ -101,5 +101,6 @@ Langues.textes('en', 'soiree-ville', {
   "La salle se rallume. Il est {h} : on vient te chercher, comme prévu.": "The lights come back on. It is {h}: somebody is here to fetch you, as planned.",
   "La salle se rallume. Il est {h} : on vient te chercher.": "The lights come back on. It is {h}: somebody is here to fetch you.",
   "Ce spectacle a son jeu : {x}.": "This show has its own game: {x}.",
-  "Sortir": "Go out", "Rester un peu": "Stay a little"
-}, { sources: ['jeu-ville/soiree.js', 'jeu-ville/salle-spectacle.js'], pages: [], avec: ['jeu-ville'], pareil: ['Concert'] });
+  "Sortir": "Go out", "Rester un peu": "Stay a little",
+  "CURIOPOLIS": "CURIOPOLIS"
+}, { sources: ['jeu-ville/soiree.js', 'jeu-ville/salle-spectacle.js'], pages: [], avec: ['jeu-ville'], pareil: ['Concert', 'CURIOPOLIS'], composes: ['^CURIOPOLIS$'] });
