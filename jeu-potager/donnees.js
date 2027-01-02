@@ -7,10 +7,10 @@
   'use strict';
 
   var SAISONS = [
-    { id: 'printemps', nom: 'Printemps', le: 'le printemps', du: 'du printemps' },
-    { id: 'ete', nom: 'Été', le: 'l’été', du: 'de l’été' },
-    { id: 'automne', nom: 'Automne', le: 'l’automne', du: 'de l’automne' },
-    { id: 'hiver', nom: 'Hiver', le: 'l’hiver', du: 'de l’hiver' }
+    { id: 'printemps', nom: 'Printemps', le: 'le printemps' },
+    { id: 'ete', nom: 'Été', le: 'l’été' },
+    { id: 'automne', nom: 'Automne', le: 'l’automne' },
+    { id: 'hiver', nom: 'Hiver', le: 'l’hiver' }
   ];
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   var SAISON_DU_MOIS = ['hiver', 'hiver', 'printemps', 'printemps', 'printemps', 'ete', 'ete', 'ete', 'automne', 'automne', 'automne', 'hiver'];
@@ -107,8 +107,8 @@
   }
   function aideCalendrier(q, n) {
     var d = CULTURES[q.plante].duree;
-    if (q.sens === 'semis') return n < 2 ? 'Pars de ' + MOIS[q.mois] + ' et recule de ' + d + ' mois.' : 'Regarde la coccinelle : elle recule de ' + d + ' mois. Touche le mois où elle s’arrête.';
-    return n < 2 ? 'Pars de ' + MOIS[q.mois] + ' et avance de ' + d + ' mois.' : 'Regarde la coccinelle : elle avance de ' + d + ' mois. Touche le mois où elle s’arrête.';
+    if (q.sens === 'semis') return n < 2 ? 'Pars ' + (/^[ao]/.test(MOIS[q.mois]) ? 'd’' : 'de ') + MOIS[q.mois] + ' et recule de ' + d + ' mois.' : 'Regarde la coccinelle : elle recule de ' + d + ' mois. Touche le mois où elle s’arrête.';
+    return n < 2 ? 'Pars ' + (/^[ao]/.test(MOIS[q.mois]) ? 'd’' : 'de ') + MOIS[q.mois] + ' et avance de ' + d + ' mois.' : 'Regarde la coccinelle : elle avance de ' + d + ' mois. Touche le mois où elle s’arrête.';
   }
 
   /* ───────── les expériences : on ne change qu'une seule chose ───────── */
