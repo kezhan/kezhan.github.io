@@ -4809,6 +4809,16 @@ Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, H
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
 
+## The puzzle garden, school steps (`jeu-logique/annees.js`, ticket K52, 2 January 2027)
+
+**No page was read for these puzzles.** The order of the steps rests on the lines already in this repository (`jeu-programme/programmes/fr-*-maths.js`), several of which are themselves marked « À relire dans le texte officiel »:
+
+- last nursery year: carry on a repeating pattern, say its rule, make it again with other symbols, towers that grow ; CP: patterns of shapes ; CE2: « Combien de tenues ? » ; CM1: all the ways, the pattern that grows ; CM2: the pattern and a far figure, unusual puzzles, the crossing with the wolf, the goat and the cabbage.
+- **Our own choice, not a programme**: the hoops, the queue, the pots, the buckets, the last flower, the chests, and the step where each one stands. The English page has the same puzzles in the same order: no English text was read.
+- **Proved by the computer, not read**: the smallest number of moves (crossing 7 and 11 trips, pots 3, 7 and 15, buckets), the good move in the last flower, one answer and only one for each queue, hoop and chest (`jeu-logique/verifier.js`).
+- The old origin of the crossing puzzle is not told in the game.
+- Invented: Lili, the hedgehog who rows, the rabbits and foxes in the boat.
+
 ## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
 
 **No new page was read** for this mission: every fact it says was already in this file.
