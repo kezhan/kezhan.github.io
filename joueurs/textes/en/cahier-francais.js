@@ -6,8 +6,7 @@ Langues.textes('en', 'cahier-francais', {
   "Regarde encore, et essaie une autre réponse.": "Look again, and try another answer.", "Reprends doucement, tu as un autre essai.": "Take your time, you have another try.", "Touche le crayon.": "Touch the pencil.",
 
   /* nursery and Reception */
-  "Où est {x} ?": "Where is “{x}”?", "Touche ce qui nage dans l’eau.": "Touch the one that swims in the water.", "Touche ce qui se met sur la tête.": "Touch what you wear on your head.", "Touche ce qui vole dans le ciel.": "Touch what flies in the sky.",
-  "Touche ce qui sert à dormir.": "Touch what we sleep in.", "Touche ce qui se met au pied.": "Touch what you wear on your foot.", "Touche ce qui protège de la pluie.": "Touch what keeps the rain off.", "Touche ce qui ouvre la porte.": "Touch what opens the door.",
+  "Donne {x}.": "Give the right thing to the right animal: “Donne {x}.”", "Rends {x}.": "Give it back to the right animal: “Rends {x}.”",
   "Range chaque image avec sa famille.": "Put each picture with its family.", "Pose {x}.": "Put it in the right place: “{x}”.",
   "Qui est triste ?": "Who is this? “Il est triste.”", "Qui est content ?": "Who is this? “Il est content.”", "Qui a peur ?": "Who is this? “Il a peur.”", "Qui est en colère ?": "Who is this? “Il est en colère.”",
   "Quel visage va avec cette histoire ?": "Which face goes with this story?", "Quel visage ?": "Which face?", "Écoute.": "Listen.", "Écoute bien.": "Listen carefully.", "Quel animal fait ce bruit ?": "Which animal makes this noise?", "Qu’est-ce que c’est ?": "What is it?",
@@ -16,7 +15,6 @@ Langues.textes('en', 'cahier-francais', {
   "Avec ton doigt, amène le bateau à son île.": "With your finger, take the boat to its island.", "Fais sauter la grenouille jusqu’à la fleur.": "Make the frog jump all the way to the flower.", "Avec ton doigt, amène le lapin à sa carotte.": "With your finger, take the rabbit to its carrot.", "Fais faire des boucles à l’avion.": "Make the plane loop the loop.", "Suis la coquille avec l’escargot, jusqu’au milieu.": "Follow the shell with the snail, right to the middle.",
   "Tape les morceaux du mot : {x}.": "Clap the beats of the word: “{x}”.", "Quel est ce mot ?": "What is this word?", "Écoute les animaux, puis refais pareil.": "Listen to the animals, then do the same.", "Avec ta voix aussi !": "With your voice too!",
   "Voici {x}.": "Here is “{x}”.", "Voici {x} !": "Here is “{x}”!", "Touche le contraire.": "Touch the opposite.", "Range les images.": "Put the pictures in order.", "Que se passe-t-il au début ?": "What happens first?", "Et après ?": "And then?", "Écoute l’histoire.": "Listen to the story.",
-  "Qui a très faim ?": "Who is very hungry?", "Qui a le chapeau sur la tête ?": "Who has the hat on their head?", "Qui a perdu son chapeau ?": "Who has lost their hat?", "Qui veut dormir ?": "Who wants to sleep?", "Qui fait trop de bruit ?": "Who is making too much noise?", "Qui a peur de l’eau ?": "Who is afraid of the water?", "Qui lui tient la patte ?": "Who holds their paw?", "Qui montre le chemin ?": "Who shows the way?", "Qui ne trouve plus sa maison ?": "Who can’t find their way home?",
   "Voici le mot {x}.": "Here is the word “{x}”.",
 
   /* Year 1 */

@@ -12,24 +12,27 @@
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-foret-v1';
-  let memo = { muet: false, age: '', fait: { 4: {}, 7: {}, 9: {} }, saisons: { 4: {}, 7: {}, 9: {} } };
+  let memo = { muet: false, age: '', fait: { 4: {}, 7: {}, 9: {} }, saisons: { 4: {}, 7: {}, 9: {} }, etapes: {} };
   try {
     const lu = JSON.parse(localStorage.getItem(CLE) || '{}'), objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
     memo.muet = !!objet(lu).muet;
-    ['4', '7'].forEach(a => { memo.fait[a] = Object.assign({}, objet(objet(objet(lu).fait)[a])); memo.saisons[a] = Object.assign({}, objet(objet(objet(lu).saisons)[a])); });
+    memo.etapes = Object.assign({}, objet(objet(lu).etapes));
+    ['4', '7', '9'].forEach(a => { memo.fait[a] = Object.assign({}, objet(objet(objet(lu).fait)[a])); memo.saisons[a] = Object.assign({}, objet(objet(objet(lu).saisons)[a])); });
   } catch (e) { /* mode privé ou mémoire abîmée : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '', rates = 0;
-  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9, les enquêtes difficiles, s'ouvre quand le niveau est là ou quand la 7 est finie.
+  // Six étapes (annees.js) ; le niveau qui suit l'enfant (joueurs.js) choisit la première. marche : 0 (l'étoile) à 5 ; age : la série où ses enquêtes sont gardées.
+  let marche = 0; const ETAPES = F.ETAPES;
   const JR = window.Joueurs;
   const joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } };
   const cran = () => joueur() ? JR.difficulte() : 0;
-  const nbFaits = a => F.ENQUETES[a].filter(q => memo.fait[a][q.id]).length, finie = a => nbFaits(a) >= F.ENQUETES[a].length;
-  const serieDe = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbFaits('9') > 0) ? '9' : p;
-  const enquetes = () => F.ENQUETES[age] || [];
+  const finie = e => ETAPES[e].enquetes.every(q => memo.fait[ETAPES[e].serie][q.id]);
+  const choisirMarche = porte => { const c = joueur() ? cran() : porte === '4' ? 5 : 7.5; let e = c < 6 ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5; while (e < 5 && finie(e)) e++; return e; };
+  const nomEtape = e => e ? 'Étape ' + e : 'Étape étoile, pour la maternelle';
+  const enquetes = () => age ? ETAPES[marche].enquetes : [], serie = () => F.ENQUETES[age] || [];
   const estFait = q => !!memo.fait[age][q.id];
-  const animauxDuCarnet = () => enquetes().map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i);
-  const trouves = () => animauxDuCarnet().filter(a => enquetes().some(q => q.animal === a && estFait(q)));
+  const animauxDuCarnet = () => serie().map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i);
+  const trouves = () => animauxDuCarnet().filter(a => serie().some(q => q.animal === a && estFait(q)));
 
   /* ---------- La forêt : on plante les arbres ---------- */
   function planter() {
@@ -158,6 +161,8 @@
   const sons = {
     clic() { note(520, 0, .09, 'triangle', .12, 700); },
     fouille() { souffle(0, .16, 2600, .22); souffle(.14, .16, 3400, .18); souffle(.3, .2, 2200, .2); },
+    vent() { souffle(0, .5, 700, .3); souffle(.12, .5, 1200, .16); },
+    souffle() { note(150, 0, .5, 'sine', .07, 110); note(190, .7, .6, 'sine', .06, 130); },
     pop() { note(300, 0, .14, 'sine', .16, 620); },
     oups() { note(392, 0, .16, 'sine', .12); note(330, .15, .26, 'sine', .12); },
     bon() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .08, .3, 'triangle', .14)); },
@@ -225,7 +230,8 @@
   const ditCarte = () => enquetes().every(estFait) ? 'Toutes les enquêtes sont résolues ! Tu peux rejouer celle que tu veux.' : 'Choisis une enquête : touche une image.';
   function carte() {
     montrer('carte'); document.body.dataset.serie = age;
-    $('#plusFacile').hidden = age === '4'; $('#plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || nbFaits('9') > 0 || cran() >= 8.8);
+    document.body.dataset.marche = marche;
+    $('#marches').innerHTML = ETAPES.map((x, e) => '<button type="button" class="marche' + (finie(e) ? ' faite' : '') + (e === marche ? ' ici' : '') + '" data-e="' + e + '" aria-pressed="' + (e === marche) + '" aria-label="' + nomEtape(e) + '">' + (e || '★') + '</button>').join('');
     const prochaine = enquetes().find(q => !estFait(q));
     $('#saisons').innerHTML = F.SAISONS.map(s => {
       const qs = enquetes().filter(q => q.saison === s.id), finie = qs.every(estFait);
@@ -280,12 +286,20 @@
   const versCentre = (elm, cible, echelle) => { const a = elm.getBoundingClientRect(), b = cible.getBoundingClientRect(); elm.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(' + (echelle || 1) + ')'; };
 
   function lancer(q) {
-    Q = q; pause = false; rates = 0; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
+    Q = q; pause = false; rates = 0; surTaille = null; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
     const qs = enquetes().filter(z => z.saison === q.saison), s = F.SAISONS.find(z => z.id === q.saison);
     $('#barre-centre').innerHTML = '<span class="pastille s-' + s.id + '">' + ICONES[s.id] + '<b>' + s.nom + '</b></span><span class="points">' + qs.map(z => '<i class="' + (z === q ? 'ici' : estFait(z) ? 'fait' : '') + '"></i>').join('') + '</span>';
     essai = { etape: q.type || '' };
     if (q.pourquoi) q.choix = melange([q.animal].concat(melange(Object.keys(q.pourquoi)).slice(0, 2)));   // deux faux suspects tirés au sort, dans un ordre qui change
-    if (age === '4') jeuCherche(q); else ({ empreintes: jeuEmpreintes, indices: jeuIndices, tri: jeuTri, chaine: jeuChaine, grand: jeuGrand })[q.type](q);
+    if (q.type === 'geste') jeuGeste(q); else if (age === '4') jeuCherche(q); else ({ empreintes: jeuEmpreintes, indices: jeuIndices, tri: jeuTri, chaine: jeuChaine, grand: jeuGrand })[q.type](q);
+  }
+
+  /* ---------- Les enquêtes où l'on agit (gestes.js) ---------- */
+  function jeuGeste(q) {
+    window.GestesForet[q.geste](q, {
+      scene: scene, consigne: consigne, dire: dire, sons: sons, audio: audio, plusTard: plusTard, souffler: souffler, enPause: () => pause, glissable: glissable, versCentre: versCentre, typo: typo, loupe: ICONES.loupe, saison: mettreSaison, terminer: terminer,
+      etat: o => { essai = o; }, surTaille: f => { surTaille = f; }, rate: doux => { if (!doux) rates++; sons.oups(); }
+    });
   }
 
   /* ---------- 4 ans, étape 1 : où se cache l'animal ? ---------- */
@@ -299,7 +313,7 @@
     const loupe = $('#loupe');
     const loupeVers = (x, y) => { const r = scene.getBoundingClientRect(); loupe.style.transform = 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px)'; loupe.classList.add('visible'); };
     scene.onpointermove = e => { if (e.pointerType === 'mouse' && !fini) { loupe.classList.remove('douce'); loupeVers(e.clientX, e.clientY); } };
-    consigne('Où se cache ' + A[q.animal].le + ' ? Cherche avec ta loupe : touche les cachettes !', D.animal(q.animal));
+    consigne(marche ? 'Où se cache ' + A[q.animal].le + ' ? Cherche avec ta loupe : touche les cachettes !' : 'Touche les cachettes pour trouver ' + A[q.animal].le + '.', D.animal(q.animal));
     $$('.cachette-bouton', scene).forEach(b => {
       b.onclick = () => {
         if (fini || pause || b.classList.contains('fouille') || b.classList.contains('vide')) return;
@@ -563,38 +577,38 @@
     const deja = estFait(q);
     if (!deja) { try { if (joueur()) JR.resultat(rates <= (age === '9' ? 2 : 1)); } catch (e) { /* sans joueur */ } }   // avant noter() : la sauvegarde ferait compter la réussite deux fois
     memo.fait[age][q.id] = 1;
-    const qs = enquetes().filter(z => z.saison === q.saison), saisonFinie = qs.every(estFait) && !memo.saisons[age][q.saison];
-    if (saisonFinie) {
-      memo.saisons[age][q.saison] = 1; paquetRecu = '';
-      // Un paquet de Cartes des sciences par saison terminée, une seule fois par album.
-      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age === '4' ? '4' : '7', 'foret-' + (age === '9' ? '9-' : '') + q.saison) || ''; } catch (e) { paquetRecu = ''; }
+    const etapeFinie = finie(marche) && !memo.etapes[marche];
+    if (etapeFinie) {
+      memo.etapes[marche] = 1; paquetRecu = '';
+      // Un paquet de Cartes des sciences par étape terminée, une seule fois par album.
+      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age === '4' ? '4' : '7', 'foret-etape-' + marche) || ''; } catch (e) { paquetRecu = ''; }
     }
     noter(); majCarnet();
     const suivante = enquetes().find(z => !estFait(z));
     const f = $('#fin'), d = $('#fin-dedans');
     d.innerHTML = '<div class="page-double arrive' + (deja ? '' : ' nouvelle') + '">' + pageAnimal(q.animal, q) + '</div>';
-    $('#actions', d).innerHTML = boutonRedire() + '<button class="gros" id="fin-suite">' + (saisonFinie ? 'Continuer' : suivante ? 'Enquête suivante' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      (saisonFinie || !suivante ? '' : '<button class="petit" id="fin-carte">Les saisons</button>');
+    $('#actions', d).innerHTML = boutonRedire() + '<button class="gros" id="fin-suite">' + (etapeFinie ? 'Continuer' : suivante ? 'Enquête suivante' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      (etapeFinie || !suivante ? '' : '<button class="petit" id="fin-carte">Les saisons</button>');
     f.hidden = false; f.className = 'voile ouvert s-' + q.saison;
     sons.fanfare(); plusTard(() => { sons.tampon(); Fete.lancer(110); }, 750); ditVoile = q.bravo + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 1100);
     const cri = criDe(q.animal); if (cri) plusTard(cri, 2200);
-    $('#fin-suite').onclick = () => { sons.clic(); if (saisonFinie) finDeSaison(q.saison); else { fermerFin(); if (suivante) lancer(suivante); else carte(); } };
+    $('#fin-suite').onclick = () => { sons.clic(); if (etapeFinie) finDEtape(); else { fermerFin(); if (suivante) lancer(suivante); else carte(); } };
     const fc = $('#fin-carte'); if (fc) fc.onclick = () => { sons.clic(); fermerFin(); carte(); };
     plusTard(() => $('#fin-suite').focus(), 900);
   }
   const fermerFin = () => { toutArreter(); Fete.vider(); $('#fin').hidden = true; Meteo.reprendre(); };
 
-  function finDeSaison(id) {
+  function finDEtape() {
     toutArreter();
-    const s = F.SAISONS.find(z => z.id === id), tout = F.SAISONS.every(z => memo.saisons[age][z.id]), suivante = enquetes().find(z => !estFait(z)), d = $('#fin-dedans');
-    const texte = tout ? 'Tu as terminé les quatre saisons. Te voilà détective de la forêt !' : 'Tu as résolu toutes les enquêtes ' + (id === 'printemps' ? 'du printemps' : id === 'ete' ? 'de l’été' : id === 'automne' ? 'de l’automne' : 'de l’hiver') + ' !';
-    d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : maj(s.le) + ' est terminé !') + '</h3><p>' + texte + '</p><p class="conseil">' + s.conseil + '</p>' +
-      '<div class="amis">' + enquetes().filter(q => q.saison === id).map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i).map((a, i) => '<span style="--i:' + i + '">' + D.animal(a) + '</span>').join('') + '</div>' +
+    const E = ETAPES[marche], tout = ETAPES.every((x, e) => finie(e)), monter = marche < 5, d = $('#fin-dedans'), id = E.conseil, s = F.SAISONS.find(z => z.id === id);
+    const texte = tout ? 'Tu as résolu toutes les enquêtes. Te voilà détective de la forêt !' : 'Tu as résolu toutes les enquêtes de cette étape !';
+    d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Toutes les étapes !' : 'Étape terminée !') + '</h3><p>' + texte + '</p><p class="conseil">' + s.conseil + '</p>' +
+      '<div class="amis">' + enquetes().map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i).map((a, i) => '<span style="--i:' + i + '">' + D.animal(a) + '</span>').join('') + '</div>' +
       (paquetRecu ? '<a class="paquet" id="lien-paquet" href="' + paquetRecu + '">' + ICONES.paquet + '<span><b>Un paquet de Cartes des sciences !</b><small>Touche pour l’ouvrir dans ton album</small></span></a>' : '') +
-      '<div class="actions">' + boutonRedire() + '<button class="gros" id="fin-suite">' + (suivante ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
+      '<div class="actions">' + boutonRedire() + '<button class="gros" id="fin-suite">' + (monter ? 'Continuer' : 'Retour aux saisons') + '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';
     sons.fanfare(); Fete.lancer(160); plusTard(() => Fete.lancer(120), 700);
     ditVoile = texte + ' ' + s.conseil + (paquetRecu ? ' Tu gagnes un paquet de cartes des sciences !' : '') + (age === '4' ? ' Touche le gros bouton pour continuer.' : ''); plusTard(() => dire(ditVoile), 500);
-    $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (suivante) lancer(suivante); else carte(); };
+    $('#fin-suite').onclick = () => { sons.clic(); fermerFin(); if (monter) entrer(marche + 1); else carte(); };
   }
 
   /* ---------- Le carnet de naturaliste ---------- */
@@ -618,6 +632,8 @@
     sommaire(); c.hidden = false;
   }
 
+  function entrer(e) { marche = e; age = ETAPES[e].serie; memo.age = age; noter(); document.body.dataset.age = age; carte(); }
+
   /* ---------- Démarrage ---------- */
   function majSon() { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   function demarrer() {
@@ -625,9 +641,8 @@
     const mois = new Date().getMonth();
     mettreSaison(mois < 2 || mois === 11 ? 'hiver' : mois < 5 ? 'printemps' : mois < 8 ? 'ete' : 'automne');
     accueil(); majSon();
-    const ouvrir = a => { age = a; memo.age = a; noter(); document.body.dataset.age = a; audio(); sons.clic(); oiseaux(); carte(); };
-    $$('.age').forEach(b => { b.onclick = () => ouvrir(serieDe(b.dataset.age)); });
-    $('#plusFacile').onclick = () => ouvrir(age === '9' ? '7' : '4'); $('#plusDifficile').onclick = () => ouvrir(age === '4' ? '7' : '9');
+    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); oiseaux(); entrer(choisirMarche(b.dataset.age)); }; });
+    $('#marches').onclick = e => { const b = e.target.closest('.marche'); if (!b) return; audio(); sons.clic(); entrer(+b.dataset.e); };
     $('#btn-carte').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-carnet').onclick = ouvrirCarnet;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
@@ -641,5 +656,5 @@
   }
   demarrer();
   // pour les essais automatiques (outils/jouer.js) : où en est la partie, rien de plus
-  window.__foret = { etat: () => ({ ecran: document.body.dataset.ecran, age: age, saison: saisonIci, q: Q && Q.id, essai: essai, fin: !$('#fin').hidden, carnet: !$('#carnet').hidden }) };
+  window.__foret = { etat: () => ({ ecran: document.body.dataset.ecran, age: age, marche: marche, saison: saisonIci, q: Q && Q.id, essai: essai, fin: !$('#fin').hidden, carnet: !$('#carnet').hidden }) };
 })();

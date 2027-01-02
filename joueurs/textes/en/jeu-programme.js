@@ -1363,7 +1363,7 @@ var PROGRAMME = {
   "À relire dans le texte officiel : poursuivre un motif répétitif.": "To check against the official text: continue a repeating pattern.",
   "Avec un grand, enfile de grosses pâtes peintes : une rouge, une bleue, une rouge… Dites la suite tout haut.": "With a grown-up, thread big painted pasta tubes: a red one, a blue one, a red one… Say the pattern out loud.",
   "Le trou dans la suite": "The gap in the pattern",
-  "Où est le lapin ?": "Where is the rabbit?",
+  "À qui le chapeau ?": "Who gets the hat?",
   "Chacun sa famille": "To each its family",
   "Sur, sous, dans": "On, under, in",
   "Content, triste, en colère": "Happy, sad, angry",

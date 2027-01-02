@@ -10,7 +10,7 @@
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%201%20%E2%80%93%20Programme%20d%E2%80%98enseignement%20pour%20le%20d%C3%A9veloppement%20et%20la%20structuration%20du%20langage%20oral%20et%20%C3%A9crit%20du%20cycle%201-403812.pdf' },
   parties: [
     { nom: 'Les mots', dessin: 'mots', extrait: true, lignes: [
-      ['nommerps', 'Où est le lapin ?', 'À relire dans le texte officiel : comprendre, mémoriser et réemployer les mots appris en classe.', 'nommerPs', '', 'Dans ta chambre, montre cinq choses et dis leur nom. Un grand en montre d’autres.'],
+      ['nommerps', 'À qui le chapeau ?', 'À relire dans le texte officiel : comprendre, mémoriser et réemployer les mots appris en classe.', 'nommerPs', '', 'Dans ta chambre, montre cinq choses et dis leur nom. Un grand en montre d’autres.'],
       ['famillesps', 'Chacun sa famille', 'À relire dans le texte officiel : organiser les mots en catégories.', 'famillePs', '', 'Aide à ranger les courses : les fruits d’un côté, le reste de l’autre.'],
       ['oups', 'Sur, sous, dans', 'À relire dans le texte officiel : comprendre et employer les mots qui disent où sont les choses : sur, sous, dans.', 'positionPs', '', 'Mets ton doudou sur la chaise, puis sous la chaise, puis dans un carton.'],
       ['emotionsps', 'Content, triste, en colère', 'À relire dans le texte officiel : comprendre et employer les mots des émotions.', 'emotionPs', 'jeu-emotions', 'Devant le miroir, fais une tête contente, puis triste, puis en colère. On devine !'] ] },
