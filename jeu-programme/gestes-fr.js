@@ -121,8 +121,8 @@
     var dit = document.getElementById('dit'), debut = Date.now(), temps = 0, mots = q.texte.split(/\s+/).filter(function (m) { return /[a-zà-ÿœ0-9]/i.test(m); }).length;
     z.innerHTML = '<div class="page1"><div class="texte"><p>' + monde.Exos.fr.insec(q.texte) + '</p></div><button type="button" class="btn" data-k="f">J’ai fini de lire</button></div><div class="page2"><p class="chrono"></p>' + reponses(q) + '<button type="button" class="reprendre" data-k="r">Relire le texte</button></div>'; z.classList.add('avant');
     g.toucher(z, function (k, b) {
-      if (k === 'f') { if (!temps) temps = Math.round((Date.now() - debut) / 1000); $('.chrono', z).textContent = temps > 4 ? 'Tu as lu ' + mots + ' mots en ' + temps + ' secondes.' : ''; z.classList.remove('avant'); dit.textContent = q.question.replace(/ \?/, '\u00a0?'); g.tic(); g.dire(q.question); }
-      else if (k === 'r') { z.classList.add('avant'); dit.textContent = q.dit; g.tic(); }
+      if (k === 'f') { if (!temps) temps = Math.round((Date.now() - debut) / 1000); $('.chrono', z).textContent = temps > 4 ? 'Tu as lu ' + mots + ' mots en ' + temps + ' secondes.' : ''; z.classList.remove('avant'); g.ecrire(dit, q.question); g.tic(); g.dire(q.question, 'question'); }
+      else if (k === 'r') { z.classList.add('avant'); g.ecrire(dit, q.dit); g.tic(); }
       else choisir(z, q, g, k, b);
     });
   };

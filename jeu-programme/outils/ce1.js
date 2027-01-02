@@ -47,7 +47,7 @@ Object.assign(JUSTE, {
   accorder: async (c, q) => { for (let i = 0; i < q.mots.length; i++) for (let j = q.depart[i]; j !== q.bon[i]; j = (j + 1) % q.mots[i].length) await c('.accords [data-k="' + i + '"]'); await c('#ok'); },
   relier: async (c, q) => { for (let i = 0; i < q.bon.length; i++) { await c('[data-k="' + (i % 2 ? 'g' + i : 'd' + q.bon[i]) + '"]'); await c('[data-k="' + (i % 2 ? 'd' + q.bon[i] : 'g' + i) + '"]'); } await c('#ok'); }, ranger: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + o.b + '"]'); await c('#ok'); },
   // le mot passe, se cache, puis on choisit ; le texte se lit, se cache, puis on répond
-  eclair: async (c, q, p) => { await montrer(c, p, q); await c('.choix [data-k="' + q.bon + '"]'); }, lecture: async (c, q, p) => { ok(!await p.isVisible('.choix'), 'lecture : la question attend la fin de la lecture'); await c('[data-k="f"]'); ok(!await p.isVisible('.texte') && (await p.textContent('#dit')).replace(/\u00a0/g, ' ') === q.question, 'lecture : le texte se cache, la question est écrite'); await c('.choix [data-k="' + q.bon + '"]'); }
+  eclair: async (c, q, p) => { await montrer(c, p, q); await c('.choix [data-k="' + q.bon + '"]'); }, lecture: async (c, q, p) => { ok(!await p.isVisible('.choix'), 'lecture : la question attend la fin de la lecture'); await c('[data-k="f"]'); ok(!await p.isVisible('.texte') && (await p.textContent('#dit')).replace(/\u00a0/g, ' ') === await p.evaluate(t => { const m = window.Langues && Langues.active && Langues.consigne(t, 'question'); return m ? m.map(x => x[0]).join(' ') : t; }, q.question), 'lecture : le texte se cache, la question est écrite'); await c('.choix [data-k="' + q.bon + '"]'); }
 });
 // les gestes du CE2 (gestes-fr-ce2.js) : ce qui est déjà posé juste après une erreur reste posé
 const reste = (p, x) => p.locator(x).count();
@@ -108,7 +108,7 @@ Object.assign(JUSTE, {
   partager2: async (c, q, p) => { await REP(c, '[data-k="d+"]', q.d - 1); await REP(c, '[data-k="n+"]', q.n); await c('#ok'); await ecrit2(c, q, p, q.bon); }, roue: async (c, q, p) => { await REP(c, '.cote [data-k="1"]', 8); await c('#ok'); await ecrit2(c, q, p, q.bon); }
 });
 // les gestes des sciences et de l'histoire-géographie (gestes-sci.js). La prévision n'est jamais jugée : on la fait exprès fausse une fois sur deux, sans rien perdre
-const prevu = async (c, q, p) => { if (!await p.isVisible('.idees')) return; await c('[data-k="i' + q.dit.length % q.idees.length + '"]'); await p.waitForSelector('.conclure .choix'); ok((await p.textContent('.constate')).includes(q.resultat) && await p.locator('.paillasse.vu').count() === 1 && await p.evaluate(() => Cahier.etat().essais) === 0, 'prévoir : on voit le résultat, et la prévision ne compte pas'); };
+const prevu = async (c, q, p) => { if (!await p.isVisible('.idees')) return; await c('[data-k="i' + q.dit.length % q.idees.length + '"]'); await p.waitForSelector('.conclure .choix'); ok((await p.textContent('.constate')).includes(await dit(p, q.resultat)) && await p.locator('.paillasse.vu').count() === 1 && await p.evaluate(() => Cahier.etat().essais) === 0, 'prévoir : on voit le résultat, et la prévision ne compte pas'); };
 const regle = async (c, q, v, d) => { let r = v - d; for (const g of [q.grand, q.pas]) if (g) for (; Math.abs(r) >= g; r -= Math.sign(r) * g) await c('.reglage [data-k="' + Math.sign(r) * g + '"]'); };
 Object.assign(JUSTE, {
   prevoir: async (c, q, p) => { await prevu(c, q, p); await c('.conclure [data-k="' + q.bon + '"]'); },
@@ -118,6 +118,8 @@ Object.assign(JUSTE, {
 });
 const montrer = async (c, p, q) => { ok(!await p.isVisible('.choix') && !await p.textContent('.ciel'), 'éclair : rien à lire avant de toucher'); await c('.volet'); await p.waitForSelector('.reponse:not(.avant)'); ok(!await p.textContent('.ciel'), 'éclair : le mot se cache'); };
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
+// la page peut être en anglais (langues.js jouer) : on compare avec ce qu'elle montre
+const dit = (p, t) => p.evaluate(t => window.Langues && Langues.active ? Langues.t(t) : t, t), trouver = async (p, L, t) => { for (const x of L) if (x.t === t || await dit(p, x.t) === t) return x; };
 // un geste faux
 // le français du CM1
 Object.assign(JUSTE, {
@@ -136,7 +138,7 @@ const FAUX = {
   points: async (c, q, e, p) => { const s = await p.evaluate(() => { const q = Cahier.question(), P = [...Array(q.l * q.h).keys()].filter(i => !q.sol.includes(i)); for (let d = 0; d + q.n <= P.length; d++) { const s = P.slice(d, d + q.n); if (!q.juste || !q.juste(s)) return s; } }); /* plusieurs points peuvent être justes : on en prend de vraiment faux */ for (const i of s) await c('.reponse [data-k="' + i + '"]'); await c('#ok'); }, tracer: async c => { await c('.reponse [data-k="0"]'); await c('.reponse [data-k="1"]'); await c('#ok'); }, multi: async (c, q, i) => { await c('.faces [data-k="' + i + '"]'); await c('#ok'); },
   robot: async c => { await c('.ordres [data-k="g"]'); await c('#ok'); }, barres: async c => { await c('[data-k="+0"]'); await c('#ok'); }, cubes: async c => { await c('.sol [data-k="0"]'); await c('#ok'); },
   mesure: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); }, aiguilles: async (c, q, i) => { const m = x => x[0] % 12 * 60 + x[1]; if (i) return c('#ok'); await c('[data-k="60"]'); if ((m(q.bon) - m(q.depart || [12, 0]) + 720) % 720 === 60) await c('[data-k="60"]'); await c('#ok'); }, report: async c => { await c('[data-k="n+"]'); await c('#ok'); }, jetons: async (c, q, i) => { const v = q.pieces.find(x => x !== q.bon), w = q.pieces.find(x => v + x !== q.bon); /* les pièces restent posées : la deuxième ne doit pas compléter la somme juste */ await c('.caisse [data-k="+' + (i ? w : v) + '"]'); await c('#ok'); },
-  tri: async (c, q, i, p) => { for (;;) { const t = await p.textContent('.etiquette'), o = q.items.find(x => x.t === t); if (!o) break; await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); } await c('#ok'); },
+  tri: async (c, q, i, p) => { for (;;) { const t = await p.textContent('.etiquette'), o = await trouver(p, q.items, t); if (!o) break; await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); } await c('#ok'); },
   rangees: async c => { await c('#ok'); }, partage: async c => { await c('#ok'); }, sauts: async (c, q) => { await c('[data-k="' + q.boutons[0] + '"]'); await c('[data-k="' + q.boutons[0] + '"]'); await c('#ok'); }
 };
 Object.assign(FAUX, {
@@ -166,8 +168,8 @@ Object.assign(FAUX, {
 Object.assign(FAUX, {
   prevoir: async (c, q, i, p) => { await prevu(c, q, p); await c('.conclure [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'); }, varier: async (c, q, i) => { if (!i && q.depart.join() === q.temoin.join()) await c('[data-k="' + (q.teste + 1) % 3 + '"]'); await c('#ok'); },
   // tout décaler d'une place ; à la deuxième fois, ce qui était juste est resté posé
-  legender: async (c, q, i, p) => { for (let j = 0; j < 9 && await reste(p, '.legende .ici'); j++) { const libres = await p.locator('.rond:not(.mis)').evaluateAll(e => e.map(x => +x.dataset.k)), m = q.mots.indexOf(await p.textContent('.legende .ici')); await c('.rond[data-k="' + (libres.find(x => x !== q.bon[m]) ?? libres[0]) + '"]'); } await c('#ok'); },
-  frise: async (c, q, i, p) => { for (let j = 0; j < 9; j++) { const t = await p.locator('.etiquette b').textContent().catch(() => ''), o = q.items.find(x => x.t === t); if (!o) break; await c('.frise [data-k="' + (o.b + 1) % q.zones.length + '"]'); if (await p.isEnabled('#ok')) break; } await c('#ok'); },
+  legender: async (c, q, i, p) => { for (let j = 0; j < 9 && await reste(p, '.legende .ici'); j++) { const libres = await p.locator('.rond:not(.mis)').evaluateAll(e => e.map(x => +x.dataset.k)), mots = []; for (const t of q.mots) mots.push(await dit(p, t)); const m = mots.indexOf(await p.textContent('.legende .ici')); await c('.rond[data-k="' + (libres.find(x => x !== q.bon[m]) ?? libres[0]) + '"]'); } await c('#ok'); },
+  frise: async (c, q, i, p) => { for (let j = 0; j < 9; j++) { const t = await p.locator('.etiquette b').textContent().catch(() => ''), o = await trouver(p, q.items, t); if (!o) break; await c('.frise [data-k="' + (o.b + 1) % q.zones.length + '"]'); if (await p.isEnabled('#ok')) break; } await c('#ok'); },
   regler: c => c('#ok'), brancher: async (c, q, i) => { if (!i) { await c('.borne[data-k="0"]'); await c('.borne[data-k="1"]'); await c('.borne[data-k="2"]'); await c('.borne[data-k="3"]'); } await c('#ok'); }
 });
 Object.assign(FAUX, {
@@ -205,15 +207,15 @@ async function erreurs(nav, base, L) {
     let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await auClavier(p); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
     await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await auClavier(p); await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
     if (q.type === 'pliage' && !q.places) continue; /* oui ou non : la deuxième réponse est forcément juste */
-    await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
+    await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse|Here is the answer/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
   } catch (e) { ok(false, 'erreur ' + id + ' ' + k + ' : ' + e.message.slice(0, 250)); }
   await p.close();
 }
 async function cahier(nav, base) {
-  const p = await ouvrir(nav, 390, 844, base); ok((await p.textContent('#classe')).includes(NIVEAU), 'le cahier du ' + NIVEAU); if (D) await p.screenshot({ path: path.join(D, 'cahier.png'), fullPage: true });
+  const p = await ouvrir(nav, 390, 844, base); ok((await p.textContent('#classe')).includes(await dit(p, NIVEAU)), 'le cahier du ' + NIVEAU); if (D) await p.screenshot({ path: path.join(D, 'cahier.png'), fullPage: true });
   for (const [l, h] of TAILLES) { await p.setViewportSize({ width: l, height: h }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), l + ' cahier déborde'); }
   const N = await p.evaluate(() => { Cahier.lignes().forEach(l => { Cahier.memo.faits[l.cle] = 3; }); localStorage.setItem('cahier-ecole', JSON.stringify(Cahier.memo)); return Cahier.lignes().length; });
-  await p.reload(); ok((await p.textContent('#classe')).includes(NIVEAU) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); if (FR) await p.click('[data-matiere="Mathématiques"]'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=' + UNE); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/' + UNE, 'adresse directe'); await p.close();
+  await p.reload(); ok((await p.textContent('#classe')).includes(await dit(p, NIVEAU)) && (await p.textContent('#combien')).startsWith(await dit(p, N + ' lignes réussies sur ' + N)), 'la classe et les étoiles sont gardées'); if (FR) await p.click('[data-matiere="Mathématiques"]'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=' + UNE); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/' + UNE, 'adresse directe'); await p.close();
 }
 srv.listen(0, async () => {
   if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/', p0 = await ouvrir(nav, 390, 844, b);
