@@ -5,7 +5,7 @@
 // Le jeu entier, joué dans un vrai navigateur : node outils/jouer.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const F = require('../donnees.js'), bac = { window: {} };
+const F = require('../annees.js'), GESTES = require('../gestes.js'), bac = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'dessins.js'), 'utf8'), bac);
 const L = bac.window.Dessins.listes, A = F.ANIMAUX, O = F.OBJETS;
 let erreurs = 0, total = 0;
@@ -28,15 +28,14 @@ dire(!phrases.length, 'chaque phrase dite finit par un point, un ! ou un ?', phr
   console.log('\n' + age + ' ans : ' + qs.length + ' enquêtes');
   dire(new Set(qs.map(q => q.id)).size === qs.length, 'chaque enquête a son propre nom (la progression gardée en dépend)');
   dire(F.SAISONS.every(s => qs.some(q => q.saison === s.id)) && qs.every(q => F.SAISONS.some(s => s.id === q.saison)), 'les quatre saisons ont des enquêtes');
-  let saisonsEnOrdre = true; qs.forEach((q, i) => { if (i && F.SAISONS.findIndex(s => s.id === q.saison) < F.SAISONS.findIndex(s => s.id === qs[i - 1].saison)) saisonsEnOrdre = false; });
-  dire(saisonsEnOrdre, 'les enquêtes suivent l’ordre des saisons');
   qs.forEach(q => {
     let pb = '';
     const faux = (cond, quoi) => { if (cond && !pb) pb = quoi; };
     faux(!a(q.animal), 'animal sans dessin : ' + q.animal);
     faux(!A[q.animal] || !(A[q.animal].faits || []).length, 'pas de notes de carnet pour ' + q.animal);
     faux(!q.bravo, 'pas de phrase de fin');
-    if (age === '4') {
+    if (q.type === 'geste') faux(!GESTES.gestes.includes(q.geste), 'geste inconnu : ' + q.geste);
+    else if (age === '4') {
       const dessin = q.genre === 'abri' ? abri : objet, autres = Object.keys(q.autres || {});
       faux(!['abri', 'repas'].includes(q.genre), 'genre inconnu');
       faux(!dessin(q.bon), 'bonne réponse sans dessin : ' + q.bon);
@@ -69,6 +68,24 @@ dire(!phrases.length, 'chaque phrase dite finit par un point, un ! ou un ?', phr
     dire(!pb, q.saison + ' · ' + q.id + (q.type ? ' [' + q.type + ']' : ' [' + q.genre + ']'), pb);
   });
 });
+
+// les six étapes : chaque enquête est dans une étape et une seule, les saisons se suivent, et chaque étape a une enquête où l'on agit
+console.log('\nLes six étapes');
+const rang = q => F.SAISONS.findIndex(s => s.id === q.saison), rangees = [];
+F.ETAPES.forEach((e, k) => {
+  const l = e.enquetes; l.forEach(q => q && rangees.push(e.serie + q.id));
+  dire(l.every(Boolean) && l.length >= 5 && l.every((q, i) => !i || rang(q) >= rang(l[i - 1])) && F.SAISONS.every(s => l.some(q => q.saison === s.id)), 'étape ' + (k || '★') + ' : ' + l.length + ' enquêtes, les quatre saisons, dans l’ordre');
+  dire(l.filter(q => q.type === 'geste').length === 1 && F.SAISONS.some(s => s.id === e.conseil), 'étape ' + (k || '★') + ' : une enquête où l’on agit, un conseil');
+});
+const toutes = ['4', '7', '9'].flatMap(s => F.ENQUETES[s].map(q => s + q.id));
+dire(rangees.length === toutes.length && new Set(rangees).size === toutes.length && toutes.length === 34, '34 enquêtes, chacune dans une seule étape', toutes.filter(x => !rangees.includes(x)).join(', '));
+const ANCIENNES = '4mesange 4grenouille 4lapin 4renard 4pic 4ecureuil 4herisson 4chouette 4chevreuil 4blaireau 7cerf 7chaine-mesange 7blaireau 7sanglier 7chaine-renard 7ecureuil 7hiver-arrive 7chaine-chouette 7lapin 7vrai-sommeil 9cle-arbres 9reseau-printemps 9cernes-ete 9mesure-ete 9reseau-automne 9cle-animaux 9cernes-hiver 9mesure-hiver'.split(' ');
+dire(ANCIENNES.every(x => toutes.includes(x)), 'les 28 enquêtes d’avant gardent leur nom : les anciennes parties restent valables');
+const PATTES = { fourmi: 6, carabe: 6, araignee: 8, cloporte: 14, ver: 0, escargot: 0 };
+Object.keys(GESTES.BETES).forEach(b => { const B = GESTES.BETES[b], d = B.n ? (B.s().match(/^<path d="([^"]+)"/)[1].match(/M/g) || []).length : 0; dire(B.n === PATTES[b] && d === B.n, B.nom + ' : ' + B.n + ' pattes annoncées, autant dessinées', d + ' dessinées'); });
+dire(GESTES.CAS.every(c => { let n = 0; while (n < c[0] || 2 * n < c[1]) n++; return n === c[2]; }), 'pelotes : le plus petit nombre de mulots est juste');
+dire(GESTES.OMBRES.every(o => o[0] === parseFloat(o[1].replace(',', '.')) && Math.abs(o[3] * o[0] - o[2]) < 1e-9), 'ombres : hauteur × ombre du bâton = ombre de l’arbre');
+dire(GESTES.PISTES.every(p => GESTES.TRACES[p.a] && L.empreintes.includes(p.a)) && Object.keys(GESTES.TRACES).every(x => L.empreintes.includes(x)), 'chaque piste a ses empreintes');
 
 // les faits ne se contredisent pas d'une enquête à l'autre
 console.log('\nCohérence');

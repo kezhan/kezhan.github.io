@@ -5064,6 +5064,23 @@ Search extracts only: no page was opened. canada.ca, vikidia.org and wikipedia.o
 
 Not found on a page, from general knowledge: force 3 stretches a light flag; the shadow is on the side opposite the Sun; prolonging the movement of the rain between two images. Invented for the game: the weeks of the calendar, the winds of the balloon, the radar maps. The height of the Sun in the drawing is a simplified summer path seen from France, facing south.
 
+## The forest detectives in six steps (K52, `jeu-foret`, 2 January 2027)
+
+Search extracts only: no page was opened. Sites are named, not pages.
+
+| What the game says | Result | Source |
+|---|---|---|
+| The hedgehog makes a nest of dead leaves, carried in its mouth, sleeps from about November, wakes for good in March or April | extract | jardiner-malin.fr, LPO Hérault, envt.fr |
+| It does wake now and then during the winter: the game does not say it never does | extract | same |
+| The squirrel buries food in small amounts in hundreds of places; forgotten seeds may grow | extract | futura-sciences.com, consoglobe.com, fr.ch (museum of Fribourg) |
+| Fox at a trot: the hind foot lands in the print of the front foot, a long line of steps | extract | wwf.ch, sciencenorth.ca |
+| Hare or rabbit: long hind feet side by side in front, two small prints behind; squirrel: a V, hind feet in front | extract | wwf.ch, alpes-isere.com |
+| Sorting soil creatures by 0, 6, 8 or 14 legs; insects 6, arachnids 8, crustaceans with 7 pairs | extract | bretagne-vivante.org, wwf.ch, ac-lyon.fr |
+| Owl pellets are taken apart with tweezers; skulls and jaws tell the prey | extract | shna-ofab.fr, LPO Franche-Comté |
+| Stick as long as the distance from eye to stick: height of the tree = distance to the tree; or compare shadows at the same time | extract | CAUE 77, ac-rennes.fr, irem |
+
+Not found on a page, from general knowledge: the woodlouse is the crustacean with 14 legs; a squirrel's trail stops at the foot of a tree; a mouse has one skull and two half-jaws; the snail glides on one foot. Simplified or invented for the game, and announced by "Imagine" where the child calculates: one pellet a day all alike (a barn owl makes about two; nothing found for the tawny owl), ten squares alike, a tree growing by the same length every year, the numbers of creatures and bones.
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
