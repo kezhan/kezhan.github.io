@@ -946,7 +946,7 @@ function carte() {
   $('#series').innerHTML = h;
   $('#titreCarte').textContent = 'Choisis une mission';
   derniere = marche > 2 ? 'Choisis une mission.' : prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.';
-  if (marche < 3) dire(derniere);
+  if (marche < 3) dire(ETAPES[marche][0] + '. ' + derniere);
 }
 function lancer(i) {
   arreter(); ecran('jeu');

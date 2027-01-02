@@ -91,7 +91,7 @@ FACONS.calcul = async function (J, s, ou) {
 async function mission(J, i, m) {
   await J.attendre(function (i) { var e = JeuCorps.etat(); return e.ecran === 'jeu' && e.mission === i && !e.bravo; }, i, 'mission ' + (i + 1)); await J.pause(500);
   var ou = 'e' + m + ' m' + (i + 1); await J.consigne('#texte', ou, .8); await J.controle(ou); if (i < 2) await J.reecoute('#redire'); await J.attendre(function () { return !!JeuCorps.sonde(); }, null, ou + ' : la mission arrive'); var s = await sonde(J); await FACONS[s.type](J, s, ou);
-  await J.attendre(function () { return JeuCorps.etat().bravo; }, null, ou + ' : le bravo', 15000); J.defis++; await J.pause(400); await J.consigne('#savoir', ou + ', à retenir', .7); await J.controle(ou + ' bravo');
+  await J.attendre(function () { return JeuCorps.etat().bravo; }, null, ou + ' : le bravo', 15000); J.defis++; await J.pause(400); var avant = J.age; if (m === 2 && await J.eval(function () { return document.documentElement.lang !== 'fr'; })) J.age = 7;   /* « Le sais-tu ? » is a piece of its own: outside French the robot cannot match it with what it heard */ await J.consigne('#savoir', ou + ', à retenir', .7); J.age = avant; await J.controle(ou + ' bravo');
 }
 async function choisir(J, m) {
   J.age = m < 3 ? 4 : 7; await J.attendre(function () { return document.body.dataset.ecran === 'accueil'; }, null, 'accueil'); await J.touche('.age[data-age="' + (m < 2 ? 4 : 7) + '"]');

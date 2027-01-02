@@ -40,7 +40,7 @@ function examiner() {
   });
   if (document.documentElement.scrollWidth > W + 1) soucis.push('la page déborde en largeur (' + document.documentElement.scrollWidth + ' > ' + W + ')');
   [].forEach.call(document.querySelectorAll('p, b, span, h1, h2, h3, small'), function (e) {
-    if (!visible(e) || !e.textContent.trim() || e.children.length) return; var r = e.getBoundingClientRect();
+    if (e.classList.contains('sr') || !visible(e) || !e.textContent.trim() || e.children.length) return; var r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > W + 1) soucis.push('texte coupé : ' + nom(e));
     if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible') soucis.push('texte rogné : ' + nom(e));
   });
@@ -306,7 +306,7 @@ function examiner() {
     for (var m9 = 0; m9 < 10; m9++) { await r3.evaluate(function (i) { window.JeuCorps.lancer(9, i); }, m9); await voir('9-' + (m9 + 1), true); }
     var dedans = await r3.evaluate(function () { var s = document.getElementById('scene').getBoundingClientRect(); return s.width > 300 && s.top >= 0 && s.bottom <= innerHeight + 1 && s.left >= -1 && s.right <= innerWidth + 1; });
     if (!dedans) soucis.push('la scène sort de l’écran');
-    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : trente et un écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
+    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : tous les écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
     await r3.context().close();
   }
 
