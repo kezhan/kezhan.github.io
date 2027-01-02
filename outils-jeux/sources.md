@@ -4932,6 +4932,17 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
 | The lantern, the ribbon, the disc | invented for the game |
 
+## The science lab and the body, school steps (`jeu-matiere/annees.js`, `jeu-corps/annees.js`, ticket K52, 2 January 2027)
+**No page was read in full.** The official programmes, the NHS, the WHO and Ameli are refused from this machine: nothing here is said to follow a programme.
+
+| What the game says | Where it comes from |
+|---|---|
+| Between 5 and 10, about 6 cm taller each year | search extracts only: KidsHealth (6 to 7 cm a year, ages 6 to 12, `https://kidshealth.org/en/parents/growth-6-12.html`), Cleveland Clinic (5 to 6 cm until puberty, `https://health.clevelandclinic.org/child-growth-and-development`). The MSD manual gives 7.6 cm as the average from 12 months to 10 years, the fast early years included |
+| 20 milk teeth; they start to fall at about 5 or 6 | search extracts only: MSD manual, « Biologie des dents », and `https://www.dentaly.org/dents-enfant/perte-dents-lait` |
+| The little waves on the edge of a new incisor; what each kind of tooth does; joints; the order of washing one's hands | common knowledge, no page read |
+| 110, 116 and 122 cm at 5, 6 and 7 | an invented example, chosen for easy sums |
+| The seven new experiments of the lab (absorbing, wet sand, wool, same amount in another glass, bath, bell jar, drying) | ordinary school physics, no page read |
+
 ## Curiopolis : Shanghai, the old hotel stacked beside the tower (`jeu-ville/faire2.js`, « empiler », ticket GR74, 2 January 2027)
 **No new page was read** (source sites refused from this machine). The mission uses only what « Curiopolis : Shanghai » above holds.
 
