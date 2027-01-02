@@ -59,7 +59,13 @@ def ecrire(ident, T, B):
     open(ICI + ident + '.bin.gz', 'wb').write(gzip.compress(struct.pack('<I', len(j)) + j + b''.join(blocs), 9, mtime=0))
 
 
-def passages(ident, dire):
+def a_moi(t):
+    """the faces of a bridge, and those this tool built (style 11 without picture coordinates: the red walls of Beijing are style 11 too, with theirs)"""
+    I = t['I']; s = t['S'][I[:, 0], 0]; return (s == PONT) | (s == PASSAGE) & ~t['U'][I].reshape(len(I), -1).any(1)
+
+
+def passages(ident, dire, portes=()):
+    """portes: gates on foot, asked by murs.py: [{'n': name, 'l': width, 'p': [[x, z], [x, z]], 'pied': 1}], each a line across a wall or a hall, cut like a street's passage but for the feet only."""
     T, B = lire(ident); W, H, pas, nx, nz = (T[k] for k in ('W', 'H', 'pas', 'nx', 'nz')); ht = B['sol'].reshape(nz, nx) / 50; gr = B['grille']
     def sol(x, z):
         a, b = (x + W) / pas, (z + H) / pas; i, j = min(max(int(a), 0), nx - 2), min(max(int(b), 0), nz - 2); u, v = min(max(a - i, 0), 1), min(max(b - j, 0), 1); A, Bq, C, E = ht[j, i], ht[j, i + 1], ht[j + 1, i], ht[j + 1, i + 1]
@@ -69,7 +75,7 @@ def passages(ident, dire):
     segs, qui = [], []
     for k, t in enumerate(T['tuiles']):
         if t.get('pont'): continue
-        P = t['P'] / 20; I = t['I']; a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; n = np.cross(b - a, c - a); droit = (abs(n[:, 1]) < .05 * np.linalg.norm(n, axis=1)) & (np.linalg.norm(n, axis=1) > .01) & ~np.isin(t['S'][I[:, 0], 0], [PONT, PASSAGE])      # not the flat slivers a roof leaves
+        P = t['P'] / 20; I = t['I']; a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; n = np.cross(b - a, c - a); droit = (abs(n[:, 1]) < .05 * np.linalg.norm(n, axis=1)) & (np.linalg.norm(n, axis=1) > .01) & ~a_moi(t)      # not the flat slivers a roof leaves
         for f in np.nonzero(droit)[0]:
             q = P[I[f]][:, [0, 2]]; d = [np.hypot(*(q[i] - q[j])) for i, j in ((0, 1), (1, 2), (2, 0))]; m = int(np.argmax(d))
             if d[m] > .2: i, j = ((0, 1), (1, 2), (2, 0))[m]; segs.append(LineString([q[i], q[j]])); qui.append((k, int(f)))
@@ -87,21 +93,24 @@ def passages(ident, dire):
     im = Image.new('L', (4 * W, 4 * H), 0); dr = ImageDraw.Draw(im)
     for t in T['tuiles']:
         if t.get('pont'): continue
-        P = t['P'] / 20; I = t['I']; a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; n = np.cross(b - a, c - a); toit = (abs(n[:, 1]) > .05 * (np.linalg.norm(n, axis=1) + 1e-9)) & ~np.isin(t['S'][I[:, 0], 0], [PONT, PASSAGE])
+        P = t['P'] / 20; I = t['I']; a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; n = np.cross(b - a, c - a); toit = (abs(n[:, 1]) > .05 * (np.linalg.norm(n, axis=1) + 1e-9)) & ~a_moi(t)
         for q in P[I[toit]]: dr.polygon([((x + W) * 2, (z + H) * 2) for x, _, z in q], fill=255)
     toits = np.asarray(im) > 0; sous_toit = lambda x, z: bool(toits[int((z + H) * 2), int((x + W) * 2)]) if abs(x) < W - 1 and abs(z) < H - 1 else False
     perces = {}; LT = lointain(ident, W, H); zz, xx = np.ogrid[:2 * H, :2 * W]; from scipy import ndimage as nd
     LT = LT | nd.binary_dilation(LT, iterations=30) & ((np.abs(xx - W) > W - 45) | (np.abs(zz - H) > H - 45))      # no lane is opened under a house of the landscape, nor among them at the very edge of the map: lisiere.py shuts what they cut off
-    for r in list(T['rues']):
+    for r in list(T['rues']) + list(portes):
         if len(r['p']) < 2: continue
+        pied = bool(r.get('pied'))
         L = LineString(r['p']); n = int(L.length * 2) + 2; D = np.linspace(0, L.length, n); X = [L.interpolate(d) for d in D]; c = np.array([case(p.x, p.y) for p in X]); sous = np.array([sous_toit(p.x, p.y) for p in X]); nom = str(r['n'])
         murs, tous = [], []      # where the line goes through a wall that stands on the ground
         for i in A.query(L):
             if not segs[i].intersects(L): continue
             p = segs[i].intersection(L); p = p if p.geom_type == 'Point' else p.centroid; k, f = qui[i]; t = T['tuiles'][k]; g = sol(p.x, p.y); bas, haut = ici(t['P'][t['I'][f]] / 20, p)
-            if t['S'][t['I'][f, 0], 0] in MURS: tous.append((L.project(p), float(haut)))
-            if abs(p.x) < W - 14 and abs(p.y) < H - 14 and bas < g + 1.5 and haut > g + 1.5 and t['S'][t['I'][f, 0], 0] in MURS: murs.append((L.project(p), i, float(haut)))
-        if murs and re.search(r'souterrain|tunnel|unterf|túnel|トンネル', nom, re.I): retires.append((r, round(sous.sum() / 2), round(sous.mean(), 2))); continue
+            if pied or t['S'][t['I'][f, 0], 0] in MURS: tous.append((L.project(p), float(haut)))
+            if abs(p.x) < W - 14 and abs(p.y) < H - 14 and bas < g + 1.5 and haut > g + 1.5 and (pied or t['S'][t['I'][f, 0], 0] in MURS): murs.append((L.project(p), i, float(haut)))
+        if pied:      # a gate is cut through a bare wall as through a hall
+            for d_, _, _ in murs: sous |= abs(D - d_) < .7
+        if murs and not pied and re.search(r'souterrain|tunnel|unterf|túnel|トンネル', nom, re.I): retires.append((r, round(sous.sum() / 2), round(sous.mean(), 2))); continue
         murs.sort(); murs = [(d, i_, max(h for e, h in tous if abs(e - d) < .4)) for d, i_, h in murs]; i = 0      # a wall is two triangles, one under the other along its diagonal: its top is the top of both
         while i < n and murs:      # the runs under a roof, each with its walls
             if not sous[i]: i += 1; continue
@@ -109,13 +118,14 @@ def passages(ident, dire):
             while j + 1 < n and (sous[j + 1] or j + 2 < n and sous[j + 2]): j += 1
             d0, d1 = D[i], D[j]; i = j + 1; m = [q for q in murs if d0 - 1.2 <= q[0] <= d1 + 1.2]
             if not m: continue
-            a, b = m[0][0], m[-1][0]; milieu = L.interpolate((a + b) / 2); u = L.interpolate(min(L.length, (a + b) / 2 + .5)); u = np.array([u.x - milieu.x, u.y - milieu.y]); u /= np.hypot(*u) + 1e-9; hw = max(r['l'], 5) / 2 + .6
-            if d0 < 1 or d1 > L.length - 1:      # the end of the street is inside the building
+            a, b = m[0][0], m[-1][0]; milieu = L.interpolate((a + b) / 2); u = L.interpolate(min(L.length, (a + b) / 2 + .5)); u = np.array([u.x - milieu.x, u.y - milieu.y]); u /= np.hypot(*u) + 1e-9; hw = r['l'] / 2 if pied else max(r['l'], 5) / 2 + .6
+            if (d0 < 1 or d1 > L.length - 1) and not pied:      # the end of the street is inside the building
                 coupes.append((r, a if d0 >= 1 else b, d0 < 1)); continue
             if b - a > LONG: dits.append((nom, round(milieu.x), round(milieu.y), 'under a building for %d m: neither a passage nor named a tunnel, left' % (b - a))); continue
             en_travers = np.mean([sous_toit(milieu.x - u[1] * e, milieu.y + u[0] * e) for e in np.linspace(-hw + .5, hw - .5, 9)]) if b - a > .8 else 1
-            if en_travers < .7 and len(m) > 1: dits.append((nom, round(milieu.x), round(milieu.y), 'the line clips a corner (%d %% of the width is under the roof), left' % (100 * en_travers))); continue
+            if en_travers < .7 and len(m) > 1 and not pied: dits.append((nom, round(milieu.x), round(milieu.y), 'the line clips a corner (%d %% of the width is under the roof), left' % (100 * en_travers))); continue
             ouverts.append(dict(r=r, L=L, a=a, b=b, hw=hw, murs=m, haut=min(q[2] for q in m)))
+        if pied: continue
         # a lane narrower than the squares of 1 m: closed to the feet though nothing is built on its line. It is opened, a metre each side of the line, where no roof stands
         e = max(.9, r['l'] / 2 - .5); k0 = len(perces); R = r['l'] / 2 + 6; miens = [(q['a'], q['b']) for q in ouverts if q['r'] is r]; i = 0
         ferme = (c == 0) & ~sous & np.array([abs(p.x) < W - 8 and abs(p.y) < H - 8 for p in X])
@@ -152,14 +162,17 @@ def passages(ident, dire):
     if not dire:
         for r, s, p in retires: T['rues'].remove(r)
         for r, d, debut in coupes:
+            if r.get('pied'): continue
             L = LineString(r['p']); g = substring(L, d + 1.5, L.length) if debut else substring(L, 0, d - 1.5)
             if g.length < 6: T['rues'].remove(r)
             else: r['p'] = [[round(x, 1), round(z, 1)] for x, z in g.coords]
-    peint, trous = [], {}
+    peint, trous, faits = [], {}, 0
     for q in ouverts:
-        r, L, a, b, hw = q['r'], q['L'], q['a'], q['b'], q['hw']; g = [sol(*L.interpolate(d).coords[0]) for d in np.linspace(a, b, 8)]; h = min(HAUT, q['haut'] - max(g) - .8); yc = max(g) + h
+        r, L, a, b, hw = q['r'], q['L'], q['a'], q['b'], q['hw']; g = [sol(*L.interpolate(d).coords[0]) + r.get('sur', 0) for d in np.linspace(a, b, 8)];      # (a gate through a hall on its terrace: the floor is the terrace)
+        h = min(HAUT, q['haut'] - max(g) - .8); yc = max(g) + h
         pa, pb = L.interpolate(a), L.interpolate(b)
-        if h < 2.6: print('   told only:', r['n'], round(pa.x), round(pa.y), 'the building over the street is %.1f m high: too low for a passage, left' % (q['haut'] - max(g))); continue
+        if h < 2.6 and r.get('pied'): h = 2.6; yc = q['haut'] + 1      # a low wall: the gate is a gap in it
+        elif h < 2.6: print('   told only:', r['n'], round(pa.x), round(pa.y), 'the building over the street is %.1f m high: too low for a passage, left' % (q['haut'] - max(g))); continue
         C = substring(L, max(0, a - .7), min(L.length, b + .7)).buffer(hw, cap_style='flat')
         # the walls in the way: each upright triangle loses what is inside the passage, below its ceiling
         touches = {}
@@ -170,7 +183,7 @@ def passages(ident, dire):
             t = T['tuiles'][k]; P, S, I = t['P'], t['S'], t['I']
             for f, i in l:
                 q3 = P[I[f]] / 20
-                if q3[:, 1].min() > yc - .05: continue
+                if q3[:, 1].min() > yc - .05 or r.get('sur') and q3[:, 1].max() < min(g) + .15: continue      # (the step of a terrace stays under its gate)
                 A0 = np.array(segs[i].coords[0]); w = np.array(segs[i].coords[1]) - A0; w /= np.hypot(*w); ic = segs[i].intersection(C); n_ = 0
                 for c in getattr(ic, 'geoms', [ic]):
                     if c.geom_type == 'LineString': s0, s1 = sorted([(np.array(c.coords[0]) - A0) @ w, (np.array(c.coords[-1]) - A0) @ w]); trous.setdefault((k, f), (A0, w, []))[2].append(box(s0, -1e4, s1, yc)); n_ = 1
@@ -198,8 +211,9 @@ def passages(ident, dire):
         for z in range(int(math.floor(z1)), int(math.ceil(z2)) + 1):
             for x in range(int(math.floor(x1)), int(math.ceil(x2)) + 1):
                 p = Point(x + .5, z + .5)
-                if case(x + .5, z + .5) == 0 and R2.contains(p): gr[z + H, x + W] = 2 if L.distance(p) < r['l'] / 2 else 1; m += 1
-        peint.append((L, a, b, r['l'], hw))
+                if case(x + .5, z + .5) == 0 and R2.contains(p): gr[z + H, x + W] = 2 if L.distance(p) < r['l'] / 2 and not r.get('pied') else 1; m += 1
+        if not r.get('pied'): peint.append((L, a, b, r['l'], hw))
+        faits += 1
         print('   passage:', r['n'], [round(pa.x), round(pa.y)], '%.1f m long, %.1f m wide, %.1f m high:' % (b - a, 2 * hw, h), nb, 'wall triangles cut,', m, 'squares opened')
     if peint:
         f = ICI + ident + '-sol.webp'; im = Image.open(f); px = np.asarray(im); e = im.size[0] / (2 * W); d = ImageDraw.Draw(im); xy = lambda p: ((p[0] + W) * e, (p[1] + H) * e)
@@ -231,7 +245,7 @@ def passages(ident, dire):
         if NP: t['P'] = np.concatenate([t['P'], np.round(np.array(NP)).astype('<i2').reshape(-1, 3)]); t['U'] = np.concatenate([t['U'], np.round(np.array(NU)).astype('<i2').reshape(-1, 2)]); t['S'] = np.concatenate([S, np.array(NS, 'u1').reshape(-1, 4)])
     for t in T['tuiles']:
         if 'plus' in t: garde = np.ones(len(t['I']), bool); garde[list(t.pop('ote', ()))] = False; t['I'] = np.concatenate([t['I'][garde], np.array(t.pop('plus'), np.int64).reshape(-1, 3)])
-    if not dire and (peint or retires or coupes or perces): ecrire(ident, T, B)
+    if not dire and (faits or retires or coupes or perces): ecrire(ident, T, B)
     return perces
 
 

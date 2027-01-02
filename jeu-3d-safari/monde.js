@@ -86,7 +86,7 @@ export const M = {
 };
 let soleil, hemi, halo;
 const airs = {};                                         // poussière, insectes, neige, pluie, rais : chacun dans son milieu
-const groupes = [0, 1, 2, 3].map(() => new THREE.Group()), herbes = [0, 1, 2, 3].map(() => new THREE.Group());      // les herbes à part : elles ne cachent personne, et la caméra ne les évite pas
+const ombreurs = [], groupes = [0, 1, 2, 3].map(() => new THREE.Group()), herbes = [0, 1, 2, 3].map(() => new THREE.Group());      // les herbes à part : elles ne cachent personne, et la caméra ne les évite pas
 const matDecor = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }));
 const B = creeBetes(THREE, N, { calme });                 // la peau, les yeux et les poils des animaux : voir betes.js
 const matSol = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true });
@@ -267,6 +267,11 @@ function seme(pieces) {
     im.castShadow = !!gros && !mer; im.receiveShadow = true; im.computeBoundingSphere(); groupes[m].add(im);
   }
   semeHerbes(al);
+  // qui peut porter une ombre dans la clairière : seulement les arbres et les blocs assez près de la jeep (voir « le soleil suit la jeep »). Chaque lot garde ses places d'origine ; ceux qui portent une ombre sont rangés en tête, et l'ombre ne dessine que ceux-là
+  { const mt = new THREE.Matrix4(); for (const g of groupes) for (const im of g.children) if (im.isInstancedMesh && im.castShadow) {
+    const pts = []; let e = 0; for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, mt); pts.push(mt.elements[12], mt.elements[14]); e = Math.max(e, Math.hypot(mt.elements[4], mt.elements[5], mt.elements[6])); } im.geometry.computeBoundingBox();
+    const o = { im, pts, h: im.geometry.boundingBox.max.y * e + 1, n: im.count, tous: im.count, M0: im.instanceMatrix.array.slice(), C0: im.instanceColor ? im.instanceColor.array.slice() : null, ordre: Array.from({ length: im.count }, (x, i) => i), porte: new Uint8Array(im.count) };
+    im.onBeforeShadow = () => { im.count = o.n; }; im.onAfterShadow = () => { im.count = o.tous; }; ombreurs.push(o); } }
   for (const g of [...groupes, ...herbes]) M.scene.add(g);
 }
 /** Les herbes, par milliers : hautes et dorées dans la savane, rases et vertes dans la jungle, rares et dures dans le désert. Plus basses là où vivent les animaux. */
@@ -594,6 +599,13 @@ function ambiance() {
   // le soleil suit la jeep : l'ombre couvre la clairière
   surPiste(M.theta, 8, 0, soleil.target.position);
   soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 74);
+  // l'ombre ne couvre qu'un carré de 29 m de côté autour de ce point, vu du soleil : un arbre qui, vu du soleil, reste hors de ce carré (son pied et sa cime, plus 7 m de branches) n'est pas redessiné pour elle
+  { const t = soleil.target.position, d = dirSoleil, c = Math.hypot(d.x, d.z) || 1, ax = d.z / c, az = -d.x / c, bx = -d.y * d.x / c, by = c, bz = -d.y * d.z / c, B = 36;
+    for (const o of ombreurs) { const { im, pts, h, porte, ordre } = o; let n = 0, range = true;
+      for (let i = 0; i < o.tous; i++) { const dx = pts[i * 2] - t.x, dz = pts[i * 2 + 1] - t.z, u = dx * ax + dz * az, v0 = dx * bx + dz * bz - 6 * by, v1 = v0 + (h + 6) * by; n += porte[i] = M.releve || Math.abs(u) < B && Math.min(v0, v1) < B && Math.max(v0, v1) > -B ? 1 : 0; }
+      for (let k = 0; k < o.tous; k++) if (porte[ordre[k]] !== (k < n ? 1 : 0)) { range = false; break; }
+      if (!range) { ordre.sort((a, b) => porte[b] - porte[a] || a - b); const A = im.instanceMatrix.array, C = im.instanceColor && im.instanceColor.array; ordre.forEach((a, k) => { A.set(o.M0.subarray(a * 16, a * 16 + 16), k * 16); if (C) C.set(o.C0.subarray(a * 3, a * 3 + 3), k * 3); }); im.instanceMatrix.needsUpdate = true; if (C) im.instanceColor.needsUpdate = true; }
+      o.n = n; im.castShadow = n > 0; } }
   if (M.releve) lumiereReleve(M.releve);
 }
 // Pendant un relevé : pas de brume (on voit de haut), pas d'herbes ni de bêtes vivantes, et au besoin une autre heure.

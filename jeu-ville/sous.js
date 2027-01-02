@@ -66,3 +66,27 @@ export function meilleur(J) { let b = null; for (let c = 0; c <= J.citrons; c++)
 export function regler(b, s, r, jourJ = jourDe()) { b.n += r.gain; b.e += r.recette; b.s += r.cout; s.rec += r.recette; s.cout += r.cout; s.fois++; if (s.j[0] !== jourJ) s.j = [jourJ, 0]; s.j[1]++; }
 export const exercice = (s, jourJ = jourDe()) => s.j[0] === jourJ && s.j[1] >= PAR_JOUR;
 export const peutMettre = (b, J) => min(J.citrons, max(0, floor((b.n - J.place) / CITRON)));
+
+/* Two other things to sell, each with its own lesson.
+ * Portraits: paper costs almost nothing, but the hour is short: three portraits and it is over. The price decides who sits down ; what the hour brought is the price of one's time.
+ * portraits(k, niv) gives the same kind of day as jour(): { temps, gens, place, prix, places: how many portraits fit in the hour, papier } */
+export const PORTRAITS = 3, PAPIER = 50, MINUTES = 20;
+export function portraits(k, niv) { const J = jour(k + 1, niv), haut = J.prix[J.prix.length - 1]; return { ...J, gens: J.gens.map((g, i) => Math.min(haut, g + ((i + k) % 3 === 1 ? 100 : 0))), citrons: 0, places: PORTRAITS, papier: PAPIER }; }
+export function bilanPortraits(J, prix) {
+  const v = vendre(J.gens, prix, J.places), frais = v.vendus * J.papier + J.place, plein = v.vendus >= J.places;
+  return { ...v, verres: J.places, restes: J.places - v.vendus, cout: frais, frais, gain: v.recette - frais, minutes: v.vendus * MINUTES, mot: plein && v.tard ? 'peu' : !plein && v.chers ? 'cher' : v.recette - frais < 0 ? 'perte' : 'bien' };
+}
+export function meilleurPortraits(J) { let b = null; J.prix.forEach(p => { const r = bilanPortraits(J, p); if (!b || r.gain > b.gain) b = { ...r, prix: p }; }); return b; }
+
+/* The cake: the recipe is written for a few, and more people have ordered a slice. Each thing is put in the bowl by the finger ; the cake tells whether the proportions were kept.
+ * gateau(k, niv) → { pour, recette: { oeuf, pomme, farine }, veut: slices ordered, prix: of a slice, chose: what one thing costs }. Never the same order two times running. */
+export const CHOSES = ['oeuf', 'pomme', 'farine'], PART = 200, CHOSE = 50;
+export function gateau(k, niv) { const pour = niv < 1 ? 2 : 4, recette = niv < 1 ? { oeuf: 1, pomme: 2, farine: 1 } : { oeuf: 2, pomme: 4, farine: 2 }, veut = (niv < 1 ? [4, 6, 4, 8, 6, 4, 8, 6] : niv < 2 ? [8, 6, 12, 6, 10, 8, 6, 12] : [6, 10, 14, 10, 6, 14, 6, 10])[k % 8]; return { pour, recette, veut, prix: PART, chose: CHOSE, place: 0 }; }
+export const faut = (G, c) => G.recette[c] * G.veut / G.pour;
+// what comes out of the oven: as many slices as the scarcest thing allows ; good only if the three things keep the proportions of the recipe
+export function cuire(G, mis) {
+  const p = CHOSES.map(c => (mis[c] || 0) * G.pour / G.recette[c]), parts = Math.floor(Math.min(...p)), bon = parts > 0 && p.every(x => x === p[0]); let ecart = null, d = 0;
+  CHOSES.forEach((c, i) => { const e = p[i] - G.veut; if (Math.abs(e) > Math.abs(d)) { d = e; ecart = c; } });
+  const cout = CHOSES.reduce((s, c) => s + (mis[c] || 0) * G.chose, 0), vendus = Math.min(parts, G.veut), prix = bon ? G.prix : G.prix / 2, recette = vendus * prix;
+  return { parts, bon, ecart, sens: d > 0 ? 'trop' : 'peu', faut: ecart ? faut(G, ecart) : 0, mis: ecart ? mis[ecart] || 0 : 0, vendus, recette, cout, frais: cout, gain: recette - cout, restes: Math.max(0, parts - G.veut), tard: G.veut - vendus, mot: !parts ? 'rien' : !bon ? 'rate' : parts > G.veut ? 'trop' : parts < G.veut ? 'peu' : 'bien' };
+}
