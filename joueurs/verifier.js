@@ -151,7 +151,7 @@ function seuil(a) { return function (x) { return x <= a ? 0.95 : x <= a + 0.7 ? 
 (function () {
   var w = page('/joueurs/', new Map()), P = w.P, vus = {}, jeux = {}, ile = {}; new Function('window', fs.readFileSync(path.join(R, 'ile-des-jeux/jeux.js'), 'utf8'))(ile);
   P.MATIERES.forEach(function (m) { (m.jeux || []).forEach(function (j) { jeux[j] = 1; }); m.notions.forEach(function (n) { n.savoirs.forEach(function (k) { ok(!vus[k], 'savoir rangé deux fois : ' + k); vus[k] = 1; }); n.jeux.forEach(function (j) { jeux[j] = 1; }); ok(m.mesure ? n.savoirs.length : n.jeux.length, m.id + ' : notion vide ' + n.id);
-    ['F', 'L', 'C'].forEach(function (p) { var x = n[p]; if (!x) return; ok(x.length === 4 && x[0] >= 3 && x[0] <= 18 && x[1] && x[3] && P.SOURCES[x[2]] && P.SOURCES[x[2]].pays === p, 'repère incomplet : ' + n.id + ' ' + p); }); }); });
+    Object.keys(P.PAYS).forEach(function (p) { var x = n[p]; if (!x) return; ok(x.length === 4 && x[0] >= 3 && x[0] <= 18 && x[1] && x[3] && P.SOURCES[x[2]] && P.SOURCES[x[2]].pays === p, 'repère incomplet : ' + n.id + ' ' + p); }); }); });
   [['calcul', w.C], ['francais', w.F]].forEach(function (x) {
     var ici = {}; P.MATIERES.forEach(function (m) { if (m.id === x[0]) m.notions.forEach(function (n) { n.savoirs.forEach(function (k) { ici[k] = 1; }); }); });
     x[1].SAVOIRS.forEach(function (s) { ok(ici[s.id], x[0] + ', savoir sans notion : ' + s.id); }); ok(Object.keys(ici).length === x[1].SAVOIRS.length, x[0] + ' : savoir inconnu dans programmes.js');

@@ -6,6 +6,7 @@ window.LANGUES = {
   },
   pages: {
     en: {
+      "academia/": ["academia","academia-lieux","academia-langues","questions-calculs","questions-ecrites","jeux"],
       "calendriers-avent/": ["calendriers","ailleurs"],
       "calendriers-avent/arbre.html": ["calendriers","ailleurs"],
       "calendriers-avent/atelier.html": ["calendriers","ailleurs"],
@@ -17,14 +18,14 @@ window.LANGUES = {
       "calendriers-avent/vaisseau.html": ["calendriers","ailleurs"],
       "calendriers-avent/village.html": ["calendriers","ailleurs"],
       "cartes/": ["cartes-album","cartes","cartes-textes","jeux"],
-      "cartes/defi.html": ["cartes-savoir","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","questions-ecrites","questions-calculs","phrases-celebres"],
-      "cartes/duel.html": ["cartes-combat","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","cartes-evolution","objets-donnees","questions-ecrites","questions-calculs","cartes-savoir","objets-liens","phrases-celebres"],
+      "cartes/defi.html": ["cartes-savoir","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","questions-ecrites","questions-calculs","phrases-celebres","citations"],
+      "cartes/duel.html": ["cartes-combat","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","cartes-evolution","objets-donnees","questions-ecrites","questions-calculs","cartes-savoir","objets-liens","phrases-celebres","citations"],
       "cartes/evolution.html": ["cartes-evolution","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes"],
       "cartes/imprimer.html": ["cartes-album","cartes","cartes-textes","jeux"],
       "cartes/index.html": ["cartes-album","cartes","cartes-textes","jeux"],
       "cartes/objets.html": ["cartes-objets","cartes","cartes-textes","cartes-album","objets-donnees","objets-liens","univers-gens"],
       "cartes/paires.html": ["cartes-album","cartes","cartes-textes","jeux"],
-      "cartes/progres.html": ["cartes-savoir","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","questions-ecrites","questions-calculs","phrases-celebres"],
+      "cartes/progres.html": ["cartes-savoir","cartes","cartes-textes","jeux","notions","cartes-album","cartes-etapes","questions-ecrites","questions-calculs","phrases-celebres","citations"],
       "ile-aux-mots/": ["ile-aux-mots","ailleurs"],
       "ile-des-jeux/": ["ile","accueil","jeux","defis","briques"],
       "jeu-3d-abeilles/": ["jeu-3d-abeilles"],
@@ -174,10 +175,10 @@ window.LANGUES = {
       "jeux/": ["accueil","jeux","defis","briques"],
       "jeux/hors-ligne.html": ["hors-ligne"],
       "jeux/programme.html": ["programme","jeux","lignes-cp"],
-      "joueurs/": ["page-joueurs","missions","defis","jeux","agenda"],
+      "joueurs/": ["page-joueurs","missions","defis","jeux","agenda","phrases-celebres","citations"],
       "joueurs/ensemble.html": ["ensemble","jeux"],
       "joueurs/missions.html": ["page-missions","missions","jouets","defis","jeux"],
-      "joueurs/parents.html": ["page-parents","envies","jouets","missions","jeux","agenda"],
+      "joueurs/parents.html": ["page-parents","jeu-programme","lignes-cp","calcul","programmes","envies","jouets","missions","jeux","agenda","phrases-celebres","citations"],
       "joueurs/pedagogies.html": ["pedagogies","jeux"],
       "joueurs/pourquoi.html": ["pourquoi"],
       "joueurs/questions.html": ["questions","jeux"],
@@ -252,11 +253,15 @@ window.LANGUES = {
       "univers/grandes-cartes.html": ["univers-cartes"],
       "univers/index.html": ["univers-chemin","noms-cartes","jeux","univers-gens","objets-liens","objets-donnees","notions","cartes","defis","univers-fils","univers-raisons","univers-jeux"],
       "univers/temps.html": ["univers-temps","univers-gens","objets-liens"],
+      "videos/": ["videos"],
       "village/": ["village","jeux"]
     }
   },
   fichiers: {
     en: [
+      "academia",
+      "academia-langues",
+      "academia-lieux",
       "accueil",
       "agenda",
       "ailleurs",
@@ -296,6 +301,7 @@ window.LANGUES = {
       "cartes-objets",
       "cartes-savoir",
       "cartes-textes",
+      "citations",
       "commun",
       "creuser",
       "defis",
@@ -469,6 +475,7 @@ window.LANGUES = {
       "plan",
       "pourquoi",
       "programme",
+      "programmes",
       "questions",
       "questions-calculs",
       "questions-ecrites",
@@ -484,6 +491,7 @@ window.LANGUES = {
       "univers-jeux",
       "univers-raisons",
       "univers-temps",
+      "videos",
       "village"
     ]
   }

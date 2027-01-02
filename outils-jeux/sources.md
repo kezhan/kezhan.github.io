@@ -4790,6 +4790,35 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - Invented: Galileo in Oslo, his clock and his notebook.
 
 
+## La comparaison des années d'école : l'Angleterre (joueurs/programmes.js, ticket B15)
+Consulté le 2 janvier 2027. **Aucune page de gov.uk n'a pu être ouverte** (réseau de la séance) : tout vient de réponses de recherche limitées à gov.uk, qui résument le texte officiel. Chaque case est donc marquée « extrait », comme celles des trois autres pays. Ce qu'une réponse ne disait pas, ou disait de façon contradictoire, reste « non vérifié ».
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Key stage 1 : 5 à 7 ans, Years 1 et 2 ; key stage 2 : 7 à 11, Years 3 à 6 ; key stage 3 : 11 à 14, Years 7 à 9 ; key stage 4 : 14 à 16, Years 10 et 11 | confirmé | [Programme d'ensemble, key stages 1 et 2](https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf) | extrait |
+| Mathématiques, année par année, et key stages 3 et 4 (26 cases) | confirmé | [Mathematics programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study) | extrait |
+| Laissés « non vérifié » : fractions de même dénominateur, ordre des opérations, multiplier et diviser des fractions, développer k(a + b), puissances | les réponses se contredisent ou ne disent rien | même page | à relire |
+| Year 1 plantes, Year 3 lumière, Year 4 circuits et états de la matière (le titre seulement), Year 5 la Terre et l'espace | confirmé | [Science programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) | extrait |
+| Year 1 : plus de quarante phonèmes ; key stage 1 : cartes du monde, atlas et globes ; une langue étrangère aux key stages 2 et 3 | confirmé | programme d'ensemble ; [géographie](https://www.gov.uk/government/publications/national-curriculum-in-england-geography-programmes-of-study/national-curriculum-in-england-geography-programmes-of-study) ; [langues](https://www.gov.uk/government/publications/national-curriculum-in-england-languages-progammes-of-study) | extrait |
+| Un nouveau programme est en consultation (CP 1711) | confirmé par le titre du document | [Consultation](https://consult.education.gov.uk/curriculum-strategy/education-for-all-a-national-curriculum/) | extrait |
+| « CP (like Year 2) » : la classe anglaise des enfants du même âge | déduit des âges, pas une équivalence officielle | — | — |
+
+## Paroles célèbres en anglais (ticket B15, janvier 2027)
+
+Aucune page n’a pu être ouverte : gutenberg, wikipedia, wikiquote, wikisource, poetryfoundation, mathshistory, poets.org, plato.stanford.edu et les autres sont refusés par le réseau. Sept paroles sont recopiées mot pour mot d’un extrait de recherche qui les montrait avec leur origine. Les dix autres n’ont pas été vues mot pour mot : elles restent fermées en anglais (`joueurs/textes/en/citations.js`).
+
+| Parole | Texte anglais | Source | Lu |
+|---|---|---|---|
+| Einstein, 1952 | I have no special talents. I am only passionately curious. | [conversational-leadership.net](https://conversational-leadership.net/quotation/passionately-curious/), lettre à Carl Seelig, 11 mars 1952 | extrait |
+| Newton | If I have seen further, it is by standing on the shoulders of giants (« ye » dans la lettre) | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/) | extrait |
+| Pasteur, 1854 | In the fields of observation chance favours only the prepared mind. | [Wikiquote](https://en.wikiquote.org/wiki/Louis_Pasteur) | extrait |
+| Térence | I am a man; I count nothing human alien to me. (Clyde Murley, 1951) | [Wikiquote](https://en.wikiquote.org/wiki/Heauton_Timorumenos) | extrait |
+| Archimède | Give me but one firm spot on which to stand, and I will move the earth. (Oxford Dictionary of Quotations, 1953) | [Wikipedia](https://en.wikipedia.org/wiki/File:Archimedes_lever.png) | extrait |
+| Gibran, 1923 | It is when you give of yourself that you truly give. | [poets.org](https://poets.org/poem/giving/print) | extrait |
+| Carroll, 1865 | it’s no use going back to yesterday, because I was a different person then. | [Wikisource, chapitre X](https://en.wikisource.org/wiki/Alice's_Adventures_in_Wonderland_(1866)/Chapter_10) | extrait |
+
+Fermées : Confucius (savoir), Juana Inés de la Cruz, Ada Lovelace, Galilée, Hampâté Bâ, Tagore, Montgomery, Keller, Gibran (la rosée), Al-Kindi.
+
 ## Curiopolis : Rome, the arch one closes (`jeu-ville/faire2.js`, `villes/rome.js`, ticket GR74, 2 January 2027)
 
 **No page was read in full**: en.wikipedia.org and www.britannica.com are refused from this machine (tried on 2 January 2027, directly and through the fetch tool). A web search gave **excerpts only**, quoted here as the search returned them, to be read at the source by whoever can:
@@ -4800,6 +4829,39 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: in the game every stone laid on the wood falls when one is missing, whichever it is (six stones at level 11). In a real arch the lowest stones, which lie almost flat, may stay where they are: **not read**, so the words say « les autres glissent », and the count told at level 11 is the count of the game. The fall itself is a toy (no stone pushes another).
 - Already in « Curiopolis : Rome » above: the Colosseum and its arches (eighty entrances).
 - Invented: Emmy Noether in Rome, her small arch, its seven stones and its block.
+
+## Curiopolis : La Défense, the stake one plants on the great line (`jeu-ville/faire2.js`, `villes/defense.js`, ticket GR74, 2 January 2027)
+
+**No new page was read** for this mission: every fact it says was already in this file.
+
+- From the Grande Arche to the Arc de Triomphe, 4 809 m, on one straight line that goes on to the Louvre: section « Paris autour de la tour, et La Défense » above (worked out on the coordinates of OpenStreetMap) ; the Arc de Triomphe is 45 m wide: same section (Wikipédia, within a metre from one source to another).
+- **Worked out, no page read**: the band of the game is 255 m from the middle of the Arche, so 4 554 m from the Arc (« 4 kilomètres et demi ») ; one's stake is 5 m from the red stake, and the Arc 4 555 m from it: 760 times farther ; a stake 10 cm beside the line sends the line of the two stakes 76 m beside the middle of the Arc (similar triangles), more than half its width (22,5 m): it misses. The end card of level 11 multiplies the child's own measured gap by the same 760.
+- **What one sees in the game, and what one does not**: the Grande Arche stands behind the stakes. The Arc de Triomphe is **not seen** from the esplanade of the game (the buildings of the game hide it): the words say so, and nobody is asked to look at it.
+- **The game's own, not a fact**: two stakes that hide each other are in line with the eye: this is geometry, seen in the game itself. Nothing is said about how the real line was traced.
+- Invented: Ahmès at La Défense, his stakes, the painted band, the string of light.
+
+## Curiopolis : Berlin, the wall on the cobbles (`jeu-ville/faire2.js`, « mur », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission uses only what « Curiopolis : Berlin » above already holds (from search excerpts, still to be read in full): the wall from 1961 to 1989, the Brandenburg Gate behind it and shut all that time, the line of cobbles that marks where it stood.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The wall rises in 1961 and opens in 1989 | the two dates of the table above |
+| 28 years counted along the wall ; a child of 10 is 38 when it opens | worked out: 1989 − 1961 = 28 ; 10 + 28 = 38 (the wall stood 28 years and about three months: the game counts whole years) |
+| The wall stood where the cobbles are | the table above ; the game's line is the one of `outils/villes.json` (« marques »), our own approximate drawing of it |
+| The mission is behind the Reichstag, not in front of the gate | a choice of the game: in front of the gate its line runs in the roadway |
+| Anna, Jonas, the grey slab 3,2 m high, the sign with the year, « two steps, one year » | invented for the game ; the real wall was about 3,6 m high at the end (not said in the game) |
+
+## Curiopolis : Tokyo, the two towers one shakes (`jeu-ville/faire2.js`, « secouer », ticket GR74, 2 January 2027)
+**No new page was read**: the source sites are refused from this machine. The mission says of the real world only what « Curiopolis : Tokyo » above already holds (from excerpts, still to be read in full).
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The pagoda has a great pillar in its middle ; the very tall tower across the river has one too | the table above (pagodas ; the tower's central column, « shinbashira ») |
+| A tower shaken at its own rhythm sways more and more ; too fast or too slowly, it hardly moves | worked out in the game: a weight on a spring, pushed by a table that follows the stick. It is what physics calls resonance ; no page read for it |
+| A weight hung in the tower, swinging more slowly than it, holds it back | worked out in the game: a second weight, three tenths of the first, at 0,78 of its rhythm. Engineers call it a tuned mass damper ; no page read for it |
+| The centimetres of the end card at 11 | measured in the game, on that very play |
+| A taller tower sways more slowly | true as a rule for buildings ; the two periods (1,6 s and 2,4 s) are invented |
+| Two towers of 5 then 7 storeys 65 cm high, a table that moves 12 cm, the golden tile, the blue weight | invented for the game. How a real pagoda's pillar works is still discussed (table above): the game does not say its model is the pagoda's |
 
 ## Open city: a home of one's own (GR50, jeu-ville/logis.js, habiter.js, rangement.js)
 
@@ -4823,3 +4885,14 @@ The texts, the errands and the notes were written here; none is taken from a tex
 - **Common knowledge, no page read**: 纟 is silk thread, 饣 is food, 马 gives its sound to 妈 and 吗, 块 in speech for one yuan, 条 for long things.
 - **Refused from this machine**: mdbg.net, zdic.net, Wikipedia (en, zh), Wiktionary.
 - Invented: the prices, the errands, the friends' note. The signs stand on the game's shops, not on the real ones of these streets.
+
+## Curiopolis : Pékin, the needle kept on north (`jeu-ville/faire2.js`, « cap », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). The mission says of the real palace only what « Curiopolis : Pékin » above holds: one line from south to north through the palace, with like sides.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| The palace is built on one straight line from south to north ; its great gates and halls stand on it ; left and right are alike | the table above (UNESCO excerpt on the central axis) ; in the game, what one sees: the middle door and the great stairs |
+| 44 m and 85 m | measured in the game, between the disc and the gate's line |
+| 10 degrees over 44 m: almost 8 m | worked out: 44 × tan 10° = 7,76 |
+| One's gap, and the angle it makes | measured on that very play ; the angle is the arc tangent of gap over 44 m |
+| The lantern, the ribbon, the disc | invented for the game |

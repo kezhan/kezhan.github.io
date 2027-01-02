@@ -30,4 +30,4 @@ Langues.textes('en', 'page-joueurs', {
   "Les joueurs ont été retrouvés avec leurs points.": "The players have been found again, with their points.", "Le joueur a été retrouvé avec ses points.": "The player has been found again, with their points.",
   "Parents": "Parents",
   "Ma journée": "My day", "{h}": "{h}"
-}, { sources: ['joueurs/index.html', 'joueurs/page.js'], pages: ['joueurs/'], pareil: ['Simple'], composes: ['à gagner pour', '^(Nœud|Casquette|Lunettes|Écharpe|Cape|Chapeau|Médaille|Ailes|Couronne)'], avec: ['missions', 'defis', 'jeux', 'agenda'] });
+}, { sources: ['joueurs/index.html', 'joueurs/page.js'], pages: ['joueurs/'], pareil: ['Simple'], composes: ['à gagner pour', '^(Nœud|Casquette|Lunettes|Écharpe|Cape|Chapeau|Médaille|Ailes|Couronne)'], avec: ['missions', 'defis', 'jeux', 'agenda', 'phrases-celebres', 'citations'] });

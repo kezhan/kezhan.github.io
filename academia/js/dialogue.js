@@ -55,6 +55,7 @@ function dialogue(nom, portrait, lignes, choix, opts = {}){
   const fusionner = a => a.reduce((f, x) => { if (typeof x === "string" && typeof f[f.length - 1] === "string") f[f.length - 1] += x; else f.push(x); return f; }, []);
   const ecrire = texte => {
     clearInterval(minuteur); minuteur = null;
+    if (window.Langues && Langues.active) texte = Langues.t(texte);      // dans une autre langue : traduit entier, avant d'être écrit lettre par lettre
     const l = [];
     morceauxIcones(texte).forEach(m => { if (typeof m === "string") l.push(...m); else l.push(iconeDom(m.icone)); });
     let n = calme() || opts.instantane ? l.length : 0;

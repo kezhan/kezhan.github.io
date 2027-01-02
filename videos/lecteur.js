@@ -54,8 +54,9 @@ var Cinema = (function () {
     function touche(k) { if (k.key === 'Escape') { k.stopPropagation(); sortir(); } }
     window.addEventListener('message', entendu); document.addEventListener('keydown', touche, true); o.q('button').onclick = sortir; e.appendChild(f); o.q('button').focus();
   }
+  function etranger() { return !!(window.Langues && Langues.active); }      // un enfant qui ne joue pas en français : la carte ne lui propose que nos films, dits dans sa langue
   function choisir(jeu, niveau, vues) {
-    var t = Date.now(), l = VIDEOS.filter(function (v) { return (' ' + v[6] + ' ').indexOf(' ' + jeu + ' ') >= 0 && v[4] <= niveau + 1 && v[2] < 400 && !(vues[v[0]] > t - 30 * JOUR); });
+    var t = Date.now(), l = VIDEOS.filter(function (v) { return (' ' + v[6] + ' ').indexOf(' ' + jeu + ' ') >= 0 && v[4] <= niveau + 1 && v[2] < 400 && (!etranger() || v[3] === 'm') && !(vues[v[0]] > t - 30 * JOUR); });
     l.sort(function (a, b) { return (b[3] === 'm') - (a[3] === 'm') || Math.abs(a[4] - niveau) - Math.abs(b[4] - niveau); }); return l[0] || null;
   }
   function proposer(jeu, j, niveau) {
