@@ -304,5 +304,10 @@
   function carteSansCouper(f) { var p = son.pause; son.pause = function () {}; try { carte(); } finally { son.pause = p; } fin = f; }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('feuille').hidden) $('feuille').hidden = true; });
   accueil();
+  // under 6 the entrance speaks: on arrival, or at the first touch beside a button when the browser wants one first
+  if (petit()) {
+    var dite = false, redit = function (e) { if (e && e.target.closest('button, a')) { dite = true; } if (dite || document.body.dataset.ecran !== 'accueil') return; consigneCarte(); if (e) dite = true; };
+    setTimeout(redit, 500); document.addEventListener('pointerdown', redit);
+  }
   window.EcoleLangues = { etat: function () { return etat; }, ecran: function () { return document.body.dataset.ecran; }, partie: function () { return S; }, niveau: niveau, evolue: evolue, langue: function (l) { lang = l; carte(); }, entre: function (ch, p) { lecon(L.chapitre(ch), p); } };
 })();
