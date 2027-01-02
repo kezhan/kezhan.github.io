@@ -25,7 +25,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 .etoile { position: absolute; right: 5px; top: 5px; width: 26px; height: 26px; background: #ffb629; clip-path: polygon(50% 2%, 63% 35%, 98% 37%, 71% 59%, 80% 94%, 50% 75%, 20% 94%, 29% 59%, 2% 37%, 37% 35%); }
 
 /* ---------- la table ---------- */
-#jeu { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; } #table { flex: 1 1 200px; min-height: 170px; position: relative; border: 2px solid var(--encre); border-radius: var(--r2); overflow: hidden; background: #ffe6cc; } #scene { position: absolute; inset: 0; touch-action: pan-y; } #scene > svg { width: 100%; height: 100%; overflow: visible; }
+#jeu { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; } #table { flex: 1 1 200px; min-height: 170px; position: relative; box-shadow: 0 0 0 2px var(--encre); border-radius: var(--r2); overflow: hidden; background: #ffe6cc; } #scene { position: absolute; inset: 0; touch-action: pan-y; } #scene > svg { width: 100%; height: 100%; overflow: visible; }
 .cahier :is(#defaire, #aide) { position: absolute; top: 7px; } #defaire { left: 7px; } .cahier #aide { right: 7px; background: var(--jaune); }
 #scene [data-tire] { cursor: grab; touch-action: none; } .zone { fill: transparent; } #scene [data-tire]:hover .zone { fill: rgba(31, 90, 168, .1); } #scene [data-g]:focus { outline: none; } #scene [data-g]:focus-visible .zone { stroke: var(--encre); stroke-width: 2.5; stroke-dasharray: 5 4; }
 .flotte { animation: flotte 2.6s ease-in-out infinite; } @keyframes flotte { 50% { transform: translateY(-3px); } } .gagne .bal, .gagne [class^="bal-"] { animation: saute .5s ease-out; } @keyframes saute { 40% { transform: translateY(-5px); } }
