@@ -554,6 +554,7 @@ function dire(txt, suite) {      // suite : attendre la fin de la phrase d'avant
 var T = 610, decal = 0, pTraineau = null, sale = false;
 /* Le niveau suit l'enfant (voir « le niveau » dans joueurs/joueurs.js) : il choisit la marche où l'on commence (marches.js). Tout reste ouvert, dans le plan. */
 var JR = window.Joueurs;
+window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'maths');      // the common style: letters, sizes and paper follow the age
 function cran() { try { return JR && JR.difficulte && JR.difficulte() || 0; } catch (e) { return 0; } }
 function juge(ok) { try { if (JR && JR.resultat && cran()) JR.resultat(ok); } catch (e) { /* le jeu marche sans */ } }
 var etape = 6, missions = M4, idx = 0, essais = 0, rang = 0, phase = 'titre', occupe = false, minuteries = [];

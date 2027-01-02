@@ -7,12 +7,11 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un jeu de Noël pour apprendre à lire l’heure : tourne les aiguilles de la grande horloge et le village des lutins change en direct.">
 <meta name="theme-color" content="#0b1038">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
-<body data-ecran="titre">
+<body class="cahier" data-ecran="titre">
 
 <svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax meet" aria-label="Le village des lutins et sa grande horloge"></svg>
 <div id="neige" aria-hidden="true"></div>
@@ -84,10 +83,11 @@
   </button>
 </nav>
 
+<script src="../cahier/cahier.js"></script>
 <script src="../joueurs/creuser.js?v=3"></script>
 <script src="../joueurs/plan.js?v=2"></script>
 <script src="grands.js?v=2"></script>
 <script src="marches.js"></script>
-<script src="jeu.js?v=5"></script>
+<script src="jeu.js?v=6"></script>
 </body>
 </html>
