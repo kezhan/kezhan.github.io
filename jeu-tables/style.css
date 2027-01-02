@@ -37,7 +37,7 @@ body[data-ecran="jeu"] #ciel i { animation: none; }
 #son .croix { display: none; } #son[aria-pressed="true"] .croix { display: inline; } #son[aria-pressed="true"] .ondes { display: none; }
 #son[aria-pressed="true"] { background: #cfc4e6; }
 #etoiles { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: clamp(2px, .800vw, 10px); list-style: none; padding: 0 4px; }
-#etoiles li { flex: none; width: clamp(22px, 3.600vw, 40px); aspect-ratio: 1; }
+#etoiles li { flex: 0 1 auto; min-width: 9px; width: clamp(22px, 3.600vw, 40px); aspect-ratio: 1; }      /* huit étoiles sur un téléphone : elles rapetissent, sans passer sur les boutons */
 #etoiles li svg { width: 100%; height: 100%; fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .5); stroke-width: 1.500; stroke-linejoin: round; transition: fill .4s; }
 #etoiles li.gagne svg { fill: var(--or); stroke: var(--encre); }
 #etoiles li.pop { animation: pop .7s cubic-bezier(.3, 1.8, .5, 1); }
@@ -354,6 +354,49 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
 .aire { display: flex; gap: 6px; width: min(94%, 620px); } .aire span { display: grid; place-items: center; align-content: center; gap: 2px; min-height: clamp(54px, 15vmin, 130px); padding: 6px 8px; border-radius: 16px; background: var(--menthe); color: var(--encre); text-align: center; }
 .aire span + span { background: var(--or); } .aire b { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; white-space: nowrap; } .aire i { font: 800 clamp(18px, 4.200vmin, 34px)/1.1 "Baloo 2", sans-serif; } .aire i::before { content: "= "; }
 
+/* ───────────── une marche par année d'école (K52) ───────────── */
+#marches { display: flex; gap: clamp(3px, .9vw, 9px); padding: 4px 4px 0; }
+.marche { flex: none; width: 48px; height: 48px; border: 3px solid var(--encre); border-radius: 50%; background: var(--creme); color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 22px/1 "Baloo 2", sans-serif; padding: 0; }
+.marche.faite { background: var(--menthe); } .marche.ici { background: var(--or); box-shadow: 0 4px 0 var(--encre), 0 0 0 3px #fff; } .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+body[data-age="7"] #potions[data-n="7"], body[data-age="7"] #potions[data-n="8"] { --cols: 4; }
+/* le clavier avec la virgule */
+#reponse.clavier.virg { grid-template-columns: repeat(4, calc(var(--t) * .86)); } .clavier.virg .ok { grid-column: 1 / -1; }
+/* CP */
+.jumeaux { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 3vmin, 30px); } .jumeau { display: grid; gap: 6px; }
+.cadre10 { --k: clamp(20px, 5.600vmin, 50px); display: grid; grid-template-columns: repeat(5, var(--k)); gap: 3px; padding: 5px; border: 3px solid var(--lilas); border-radius: 12px; }
+.cadre10 i { height: var(--k); border-radius: 50%; background: rgba(255, 255, 255, .1); } .cadre10 i.plein { background: var(--menthe); } .jumeau + .jumeau .plein { background: var(--rose); } .cadre10 i.plein.reste, .jumeau + .jumeau .plein.reste { background: var(--or); }
+.s-donne, .s-bocaux { gap: clamp(4px, 1.200vmin, 12px) !important; } .s-donne .tas, .s-bocaux .tas { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; max-width: min(98%, 620px); min-height: calc(var(--g) + 4px); }
+.s-donne, .s-bocaux { --g: clamp(20px, 4.600vmin, 42px); } .s-donne .part, .s-bocaux .part { width: var(--g); height: var(--g); }
+.gens, .rayon { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(4px, 1.400vmin, 14px); max-width: 100%; }
+.gen { display: grid; justify-items: center; border-radius: 16px; padding: 2px; } .gen > svg { height: clamp(36px, 10vmin, 96px); width: auto; } .gen.montre { outline: 4px solid var(--or); }
+.gen .assiette { --g: clamp(16px, 3vmin, 28px); width: clamp(56px, 15vmin, 128px); max-width: none; min-height: clamp(34px, 8vmin, 72px); border-radius: 22px; }
+.rayon { min-height: clamp(44px, 10vmin, 90px); } .paquet { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1px; width: calc(var(--g) * 2.700); max-width: 30vw; padding: 6px 4px; border: 3px solid var(--ciel); border-top-width: 7px; border-radius: 10px 10px 18px 18px; background: rgba(111, 214, 255, .16); } .paquet .part { --g: clamp(15px, 3.400vmin, 30px); }
+.tour { background: var(--or) !important; color: var(--encre) !important; border-color: var(--encre) !important; font-weight: 800 !important; } .tour:disabled { opacity: .35; }
+.dalles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(8px, 2vmin, 20px); font: 800 clamp(30px, 7vmin, 62px)/1.1 "Baloo 2", sans-serif; } .dalle { background: var(--creme); color: var(--encre); border: 3px solid var(--encre); border-radius: 18px; padding: .1em .35em; }
+/* CE1 : choisir une écriture */
+#reponse.ecritures { flex-wrap: wrap; gap: clamp(8px, 2vw, 22px); padding-bottom: 6px; } .ecriture { min-height: 60px; padding: 4px clamp(16px, 3vw, 34px); border: 4px solid var(--encre); border-radius: 20px; background: var(--creme); color: var(--encre); box-shadow: 0 6px 0 var(--encre); font: 800 clamp(26px, 5.400vmin, 46px)/1 "Baloo 2", sans-serif; white-space: nowrap; }
+.ecriture:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); } .ecriture.non { opacity: .3; box-shadow: none; } .ecriture.oui { background: var(--menthe); }
+/* les chiffres qui changent de colonne ; les doubles en chaîne */
+.glisse { display: grid; grid-template-columns: repeat(var(--n), clamp(50px, 13vmin, 96px)); gap: 4px; } .glisse em { align-self: end; font: 600 clamp(11px, 1.900vmin, 15px)/1.05 "Baloo 2", sans-serif; font-style: normal; color: var(--lilas); text-align: center; }
+.glisse b { display: grid; place-items: center; min-height: clamp(34px, 7vmin, 60px); border-radius: 10px; background: rgba(255, 255, 255, .1); font: 800 clamp(22px, 5vmin, 42px)/1 "Baloo 2", sans-serif; color: #fff; } .glisse .arrive { background: rgba(122, 240, 200, .25); color: var(--menthe); animation: apparait .5s both; } .glisse .zero { color: var(--or); border: 2px dashed var(--or); }
+.chaine { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.400vmin, 14px); } .chaine b { min-width: 2em; text-align: center; padding: .18em .25em; border-radius: 14px; background: var(--menthe); color: var(--encre); font: 800 clamp(20px, 5vmin, 40px)/1.1 "Baloo 2", sans-serif; } .chaine b:last-child { background: var(--or); } .chaine i { font: 700 clamp(13px, 2.800vmin, 22px)/1 "Baloo 2", sans-serif; color: var(--lilas); white-space: nowrap; }
+/* les multiples */
+.jetons { display: grid; grid-template-columns: repeat(3, clamp(76px, 20vmin, 150px)); gap: clamp(8px, 2vmin, 18px); } .jeton { min-height: clamp(56px, 13vmin, 104px); border: 4px solid var(--encre); border-radius: 20px; background: var(--creme); color: var(--encre); box-shadow: 0 5px 0 var(--encre); font: 800 clamp(26px, 6vmin, 50px)/1 "Baloo 2", sans-serif; padding: 0; } .jeton.pris { background: var(--or); transform: translateY(3px); box-shadow: 0 2px 0 var(--encre), 0 0 0 4px #fff; }
+/* les petites histoires : des barres de cases pareilles */
+.barres { width: 100%; gap: clamp(6px, 1.600vmin, 14px); align-items: center; } .barre { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; } .barre em { font: 600 clamp(13px, 2.200vmin, 18px)/1 "Baloo 2", sans-serif; font-style: normal; color: var(--lilas); min-width: 4.200em; text-align: right; }
+.cases { display: flex; gap: 2px; min-width: 0; } .cases i { display: grid; place-items: center; width: clamp(22px, 6.400vmin, 54px); min-width: 0; flex: 0 1 auto; height: clamp(34px, 8vmin, 62px); border-radius: 8px; background: var(--menthe); color: var(--encre); font: 800 clamp(15px, 3.400vmin, 27px)/1 "Baloo 2", sans-serif; } .cases i.plus { background: var(--or); } .barre > b { font: 800 clamp(20px, 4.400vmin, 36px)/1 "Baloo 2", sans-serif; color: var(--or); white-space: nowrap; }
+
+/* deux barres à comparer : elles partent du même bord */
+.barres.nommees { width: auto; align-items: stretch; } .nommees .barre { justify-content: flex-start; }
+.acteurs { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 4vmin, 40px); } .acteurs svg { height: clamp(54px, 17vmin, 170px); width: auto; }
+/* sur une tablette, il y a la place de dessiner grand */
+@media (min-width: 700px) and (min-height: 700px) {
+  .cadre10 { --k: clamp(40px, 6.600vmin, 60px); } .s-donne, .s-bocaux { --g: 6.400vmin; gap: 2vmin !important; } .gen > svg { height: 14vmin; max-height: 130px; } .gen .assiette { --g: 4.400vmin; width: 19vmin; max-width: 11vw; min-height: 11vmin; }
+  .rayon { min-height: 16vmin; } .paquet { width: 17vmin; } .paquet .part { --g: 5vmin; } .tour { min-height: 58px; padding: 0 28px; font-size: 22px; }
+  .dalles { font-size: 10vmin; } .s-pb .cases i { width: 9vmin; height: 12vmin; font-size: 4.600vmin; } .barre > b { font-size: 5.600vmin; } .barre em { font-size: 2.800vmin; }
+  .glisse b { min-height: 9vmin; font-size: 6.400vmin; } .glisse em { font-size: 17px; } .chaine b { font-size: 6vmin; } .chaine i { font-size: 3.200vmin; } .s-grande, .s-pb { gap: 4vmin !important; }
+}
+
 @media (orientation: landscape) {
   #jeu[data-rep="clavier"] { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton" "scene reponse" "aide reponse"; }
   #jeu[data-mode="tableau"] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "carton carton carton" "scene reponse cote" "aide reponse cote"; }
@@ -364,7 +407,7 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
   #accueil { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: end; text-align: center; }
   #decor { display: grid; place-items: center; height: 100%; } .atelier { max-height: 100%; width: auto; max-width: 100%; }
   .histoire { margin: 0 auto; } .ages { justify-content: center; margin-bottom: 4vh; }
-  #potions { --cols: 2; --rangs: 5; } body[data-age="7"] #potions { --cols: 3; --rangs: 4; }
+  #potions { --cols: 2; --rangs: 5; } body[data-age="7"] #potions { --cols: 3; --rangs: 4; } body[data-age="7"] #potions[data-n="7"], body[data-age="7"] #potions[data-n="8"] { --cols: 3; --rangs: 3; }
   .s-mettre { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4px !important; }
   .marmite { width: min(74%, 30vh); } .etagere { min-height: calc(var(--u) + 12px); width: 98%; }
   #jeu[data-mode="tableau"] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "carton carton" "scene scene" "aide aide" "cote reponse"; }
@@ -373,6 +416,7 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
   #jeu[data-mode="tableau"] #reponse.clavier { --t: clamp(48px, 13.500vw, 80px); }
   .rectangle.compte { margin: 0 2.400em; }
 }
+@media (max-width: 620px) and (orientation: portrait) { .entete { flex-wrap: wrap; } #marches { order: 3; flex: 1 0 100%; justify-content: space-between; } #potions { --h: clamp(88px, calc((100vh - 212px - var(--tb)) / var(--rangs) - 14px), 250px); } .entete h2 { font-size: 24px; } }
 @media (max-width: 520px) {
   #retour { padding: 0 12px; font-size: 15px; }
   #carton { padding: 5px 12px 5px 8px; border-radius: 18px; }
@@ -392,7 +436,8 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
   #scene { padding: 6px; border-radius: 18px; overflow-y: auto; }
   #reponse { align-self: end; }
   .nombre { width: 56px; border-width: 3px; } .nombre b { font-size: 30px; } #reponse.nombres { gap: 8px; padding-bottom: 4px; }
-  #reponse.clavier { --t: 50px; grid-template-columns: repeat(6, var(--t)); gap: 5px; } #reponse.clavier .touche { height: 44px; font-size: 22px; border-radius: 12px; }
+  #reponse.clavier { --t: 50px; grid-template-columns: repeat(6, var(--t)); gap: 5px; } #reponse.clavier.virg { --t: 45px; grid-template-columns: repeat(7, var(--t)); } .clavier.virg .ok { grid-column: auto / span 2; }
+  .marche { width: 44px; height: 44px; } .ecriture { min-height: 48px; padding: 2px 12px; font-size: 24px; } .entete h2 { font-size: 20px; } #reponse.clavier .touche { height: 44px; font-size: 22px; border-radius: 12px; }
   .gros { min-height: 48px; margin-bottom: 4px; font-size: 20px; }
   .equation { font-size: clamp(26px, 9vmin, 40px); } .equation.petit { font-size: 22px; }
   .marmite { width: min(96%, 50vh); } .dedans { min-height: 44px; } .etagere { min-height: 100px; }
@@ -408,7 +453,7 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
   #bravoDessin { height: 70px; } .panneau { padding: 10px 14px; gap: 2px; } .choix { margin-top: 4px; } .choix button, .choix a { min-height: 46px; }
 }
 /* petits téléphones : le clavier tient dans sa colonne (couché), et laisse sa hauteur à la scène (debout) */
-@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { #reponse.clavier { --t: min(56px, 9vw); grid-template-columns: repeat(4, var(--t)); } }
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { #reponse.clavier { --t: min(56px, 9vw); grid-template-columns: repeat(4, var(--t)); } #reponse.clavier.virg { --t: 44px; grid-template-columns: repeat(5, var(--t)); } }
 @media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #reponse.clavier { gap: 6px; } #reponse.clavier .touche { height: 44px; } #scene { padding: 6px; } #vue { gap: 6px; } .marmite { width: min(74%, 21vh); } .s-groupes .pots { padding-bottom: .4em; gap: 4px; } .s-groupes .pots .pot { width: clamp(44px, calc(96% / var(--n, 5) - 8px), 72px); } .equation { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

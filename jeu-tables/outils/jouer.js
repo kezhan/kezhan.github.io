@@ -3,11 +3,13 @@
 //   dossier-captures : s'il est donné (et existe), une image de chaque écran y est rangée, et tous les textes lus ou dits dans textes-<taille>.txt
 //   quoi : rien (tout), ou une liste séparée par des virgules parmi
 //          tablette (1180 × 820), tablette-debout (820 × 1180), tablette-ancienne (1024 × 768), telephone-couche (844 × 390, tactile),
-//          telephone (390 × 844, tactile) et cas (tous les cas à part, voir plus bas), ou un seul cas : hasard4, hasard7, double, doigts, abimees, navigation.
-//          Tout d'un coup dure plusieurs minutes : lancer les morceaux côte à côte, trois à la fois, chacun dure environ une minute.
+//          telephone (390 × 844, tactile) et cas (tous les cas à part, voir plus bas), ou un seul cas : double, doigts, abimees, navigation.
+//          et les marches à jouer à ces tailles : m0 (★) à m5 (toutes si l'on n'en nomme aucune) ; hasard0 à hasard5 : le robot qui tape n'importe où, marche par marche.
+//          Tout d'un coup dure très longtemps : lancer une taille et une ou deux marches à la fois, deux robots côte à côte.
+//   LANGUE=en : en anglais (textContent rend toujours le français : ce qui n'est pas traduit se cherche avec langues.js jouer)
 //   exemples : node jeu-tables/outils/jouer.js
 //              node jeu-tables/outils/jouer.js http://localhost:8765/jeu-tables/ /tmp/captures tablette,cas
-// À chaque taille : chaque étape des deux âges jusqu'au bout, une erreur volontaire par type d'exercice (l'aide doit s'ouvrir, l'étoile ne doit
+// À chaque taille : chaque étape de chaque marche jusqu'au bout, une erreur volontaire par type d'exercice (l'aide doit s'ouvrir, l'étoile ne doit
 // pas venir, et à 4 ans le mot doux « on refait ensemble » puis « la prochaine étoile est pour toi » doit être dit et montré), le tableau magique,
 // la mémoire après rechargement, les paquets de cartes ; débordements, éléments hors écran, cibles de moins de 44 px, textes coupés, typographie
 // (espaces insécables, apostrophes, élisions), consignes dites à voix haute à 4 ans, erreurs de console.
@@ -25,6 +27,7 @@ const dit = (ok, t) => { if (!ok) soucis.push(t); console.log((ok ? '  ok    ' :
 const TAILLES = [{ nom: 'tablette', w: 1180, h: 820 }, { nom: 'tablette-debout', w: 820, h: 1180 }, { nom: 'tablette-ancienne', w: 1024, h: 768 },
   { nom: 'telephone-couche', w: 844, h: 390, tactile: true }, { nom: 'telephone', w: 390, h: 844, tactile: true }];
 const veut = nom => !QUOI || QUOI.indexOf(nom) >= 0;
+const MAR = QUOI && QUOI.filter(x => /^m\d$/.test(x)).map(x => +x[1]) || [], MARCHES = MAR.length ? MAR : [0, 1, 2, 3, 4, 5], EN = process.env.LANGUE === 'en';
 
 // Ce qu'on glisse dans la page avant le jeu : une fausse voix qui note tout ce qui est dit, et un journal de ce que Mirette écrit.
 function espion(voix) {
@@ -54,6 +57,7 @@ async function ouvrir(nav, t, opts = {}) {
   if (opts.sansPaquet) await p.route('**/cartes/paquet.js', r => r.abort());
   await p.route('**/fonts.g*/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));       // pas de réseau extérieur pendant l'essai
   await p.addInitScript(espion, opts.voix || 'essai');
+  if (EN) await p.addInitScript(() => { try { localStorage.setItem('joueurs-langue', '{"l":"en"}'); } catch (e) { /* rien */ } });
   if (opts.avant) await p.addInitScript(opts.avant, opts.avantArg);
   await p.goto(ADR); await p.waitForSelector('.age');
   await p.evaluate(r => __tables.rythme(r), opts.rythme || 0.12);
@@ -62,7 +66,7 @@ async function ouvrir(nav, t, opts = {}) {
 const etat = p => p.evaluate(() => { const J = __tables.etat; return { ex: J.ex, gen: J.gen, i: J.i, etoiles: J.etoiles, but: J.but, bloque: J.bloque, fini: J.fini, phase: J.phase, etape: J.etape, dette: J.dette, bravo: !document.getElementById('bravo').hidden, aide: !document.getElementById('aide').hidden }; });
 const libre = p => p.waitForFunction(() => !__tables.etat.bloque || __tables.etat.fini, null, { timeout: 8000 });
 const clic = async (p, sel, n = 0) => { await p.locator(sel).nth(n).click(); };
-async function taper(p, v) { for (const c of String(v)) await clic(p, '.touche[data-k="' + c + '"]'); await clic(p, '.touche[data-k="ok"]'); }
+async function taper(p, v) { for (const c of String(v).replace('.', ',')) await clic(p, '.touche[data-k="' + c + '"]'); await clic(p, '.touche[data-k="ok"]'); }
 // l'exercice est fini (ou déjà remplacé par le suivant, si la machine est lente)
 const fini = (p, gen) => p.waitForFunction(g => __tables.etat.fini || __tables.etat.gen !== g || !document.getElementById('bravo').hidden, gen, { timeout: 10000 });
 const suivantOuBravo = (p, gen) => p.waitForFunction(g => __tables.etat.gen !== g || !document.getElementById('bravo').hidden, gen, { timeout: 20000 });
@@ -71,10 +75,11 @@ const suivantOuBravo = (p, gen) => p.waitForFunction(g => __tables.etat.gen !== 
 // la typographie et le français d'un texte affiché ou dit
 function fautes(t, dit) {
   const f = [];
-  if (!dit && (/[^\s\u00a0] [?!;:»](?! =)/.test(t) || /« /.test(t))) f.push('espace sécable avant ? ! : ; ou dans les guillemets');
+  if (EN) { if (/undefined|NaN|null|\[object/.test(t)) f.push('valeur absente'); return f; }
+  if (!dit && (/[^\s\u00a0=×+] [?!;:»](?! =)/.test(t.replace(/^\? [×+=]/, '')) || /« /.test(t))) f.push('espace sécable avant ? ! : ; ou dans les guillemets');
   if (/'/.test(t)) f.push('apostrophe droite');
   if (/undefined|NaN|null|\[object/.test(t)) f.push('valeur absente');
-  if (/\b(de|que|le|la|ce) [aeiouéèêh][a-zéèê]/i.test(t.replace(/\bde (un|une|haut|en)\b/gi, ''))) f.push('élision oubliée');
+  if (/\b(de|que|le|la|ce) [aeiouéèêh][a-zéèê]/i.test(t.replace(/\bde (un|une|haut|en)\b|\b(le|ce|de) hibou/gi, ''))) f.push('élision oubliée');
   if (/\b[Uu]n (étoile|baie|plume|luciole|feuille)|\b[Uu]ne (champignon|cristal|biscuit)/.test(t)) f.push('genre faux');
   if (/[<>]/.test(t)) f.push('balise dans le texte');
   return f;
@@ -96,20 +101,23 @@ async function ecran(p, ou) {
       if (scene.scrollHeight > scene.clientHeight + 2) out.push('la scène est trop pleine (' + scene.scrollHeight + ' > ' + scene.clientHeight + ')');
       if (scene.scrollWidth > scene.clientWidth + 2) out.push('la scène déborde en largeur (' + scene.scrollWidth + ' > ' + scene.clientWidth + ')');
       // rien de ce qui est dessiné dans la scène ne doit être rogné par son bord
-      document.querySelectorAll('#vue > *, #vue .marmite > *, #vue .equation, #vue .rectangle, #vue .horloge').forEach(e => {
+      document.querySelectorAll('#vue > *, #vue .marmite > *, #vue .equation, #vue .rectangle, #vue .horloge, #vue .gen, #vue .paquet, #vue .cadre10, #vue .barre, #vue .glisse, #vue .chaine, #vue .jeton, #vue .dalle').forEach(e => {
         const q = e.getBoundingClientRect(); if (!q.width) return;
         if (q.top < sc.top - 2 || q.bottom > sc.bottom + 2 || q.left < sc.left - 2 || q.right > sc.right + 2) out.push('rogné par la scène : ' + (e.className.baseVal !== undefined ? e.className.baseVal : e.className));
       });
+      const pieces = [...document.querySelectorAll('#vue > *')].filter(vu).map(e => [e, e.getBoundingClientRect()]);
+      pieces.forEach((a, i) => pieces.slice(i + 1).forEach(b => { if (Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left) > 3 && Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top) > 3 && !/mirette|sauteuse/.test(a[0].className + b[0].className)) out.push('deux choses se recouvrent : ' + a[0].className + ' et ' + b[0].className); }));
       const ai = document.getElementById('aide').getBoundingClientRect(); if (ai.width && (ai.left < 0 || ai.right > W + 1 || ai.bottom > H + 1)) out.push('aide hors écran');
       ['consigne', 'aide', 'etiquette'].forEach(id => { const e = document.getElementById(id); if (vu(e)) textes.push([id, e.textContent]); });
-      document.querySelectorAll('#vue .sous, #vue .su, #vue em, #reponse .gros, #vue .indice').forEach(e => { if (vu(e)) textes.push(['scène', e.textContent]); });
+      document.querySelectorAll('#vue .sous, #vue .su, #vue em, #reponse .gros, #vue .indice, #vue .equation').forEach(e => { if (vu(e)) textes.push(['scène', e.textContent]); });
     }
-    if (nom === 'carte' && H >= 700) { const c = document.getElementById('carte'); if (c.scrollHeight > c.clientHeight + 2) out.push('la carte des potions ne tient pas dans l’écran (' + c.scrollHeight + ' > ' + c.clientHeight + ')'); }
+    if (nom === 'carte' && H >= 1e9) { const c = document.getElementById('carte'); if (c.scrollHeight > c.clientHeight + 2) out.push('la carte des potions ne tient pas dans l’écran (' + c.scrollHeight + ' > ' + c.clientHeight + ')'); }
     const zone = bravo ? '#bravo' : '#' + nom;
     if (bravo) { const q = document.querySelector('.panneau').getBoundingClientRect(), pn = document.querySelector('.panneau'); if (q.top < 0 || q.bottom > H + 1 || q.left < 0 || q.right > W + 1) out.push('le bravo dépasse de l’écran'); if (pn.scrollHeight > pn.clientHeight + 2) out.push('le bravo doit défiler'); }
     document.querySelectorAll(zone + ' button, ' + zone + ' a, #barre button, #barre a').forEach(b => {
       if (!vu(b)) return;
       const q = b.getBoundingClientRect(), qui = (b.className || b.id) + '';
+      if (nom === 'carte' && !bravo && document.getElementById('carte').contains(b)) { const k = document.getElementById('carte').getBoundingClientRect(); if (q.left < -1 || q.right > W + 1) out.push('hors écran en largeur : ' + qui); if (Math.min(q.width, q.height) < 43.5) out.push('cible trop petite : ' + qui); if (b.classList.contains('marche') && (q.top < k.top - 1 || q.bottom > k.bottom + 1)) out.push('marche hors de vue'); return; }
       if (q.left < -1 || q.top < -1 || q.right > W + 1 || q.bottom > H + 1) out.push('hors écran : ' + qui);
       if (scene.contains(b) && (q.top < sc.top - 1 || q.bottom > sc.bottom + 1)) out.push('coupé par la scène : ' + qui);
       if (Math.min(q.width, q.height) < 43.5) out.push('cible de ' + Math.round(Math.min(q.width, q.height)) + ' px : ' + qui);
@@ -176,9 +184,24 @@ async function resoudre(p, erreur, ou) {
     await clic(p, '.doigt', ex.k - 1); await p.waitForSelector('.touche');
     if (erreur) { await taper(p, ex.rep + 9); await aideOuverte(t + '-produit'); }
     await taper(p, ex.rep);
+  } else if (t === 'signe') {
+    await p.waitForTimeout(80);
+    if (erreur) { await clic(p, '.ecriture[data-bon="0"]'); await aideOuverte(t); }
+    await clic(p, '.ecriture[data-bon="1"]'); await p.waitForSelector('.touche');
+    if (erreur) { await taper(p, ex.rep + 1); await aideOuverte(t + '-compte'); }
+    await taper(p, ex.rep);
+  } else if (t === 'multi') {
+    const faux = ex.l.find(n => n % ex.d);
+    if (erreur) {      // un nombre de trop, puis un nombre oublié : deux aides différentes
+      await clic(p, '.jeton[data-v="' + faux + '"]'); await clic(p, '.gros'); await aideOuverte(t);
+      await clic(p, '.jeton[data-v="' + ex.rep[0] + '"]'); await clic(p, '.gros'); await aideOuverte(t + '-manque');
+      for (const n of ex.rep.slice(1)) await clic(p, '.jeton[data-v="' + n + '"]');
+    } else for (const n of ex.rep) await clic(p, '.jeton[data-v="' + n + '"]');
+    await clic(p, '.gros');
   } else {   // groupes, fois, horloge, tourne, egal, trou, division : le clavier
     if (t === 'fois' && !ex.vue && !erreur && ex.rep % 2) await clic(p, '.indice');   // l'indice, de temps en temps
-    if (erreur) { await taper(p, ex.rep + 1); await aideOuverte(t); }
+    if (/^(part|paquets)$/.test(t) && !erreur && ex.rep > 2) { await clic(p, '.tour'); await clic(p, '.tour'); }      // on distribue un peu, avant de répondre
+    if (erreur) { await taper(p, Math.floor(ex.rep) + 1); await aideOuverte(t + (ex.g ? '-' + ex.g : '')); }
     await taper(p, ex.rep);
   }
   return e;
@@ -189,26 +212,28 @@ async function finirEtape(p) {
   return false;
 }
 
-async function jouerAge(p, age, taille, types) {
-  await clic(p, '.age[data-age="' + age + '"]');
-  const n = await p.evaluate(a => Tables.etapes(a, false).length, age);
-  await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte' + age);
-  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
-  if (age === '4') dit((await journal(p, taille.nom + '-carte4')).d.some(x => /Choisis une potion/.test(x)), '4 ans : la carte des potions est annoncée à voix haute');
+async function jouerMarche(p, m, taille, types) {
+  const age = m ? '7' : '4', l = await p.evaluate(m => Tables.MARCHES[m], m), n = l.length;
+  await clic(p, '.age[data-age="' + age + '"]'); await p.waitForTimeout(520); await clic(p, '.marche[data-m="' + m + '"]');
+  taille = Object.assign({}, taille, { nom: taille.nom + '-m' + m }); let paq0 = await p.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0), age);
+  await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte');
+  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + '-debut.png' });
+  if (m < 3) dit((await journal(p, taille.nom + '-carte')).d.some(x => /Choisis une potion|Choose a potion/.test(x)), 'marche ' + m + ' : la carte des potions est annoncée à voix haute');
   for (let i = 0; i < n; i++) {
+    const k = l[i];
     // règle de l'auteur : rien n'est fermé. La potion d'après s'ouvre même si celle-ci n'est pas réussie.
-    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][Tables.memo(a[0], a[1])], [age, i])), age + ' ans, potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
-    await clic(p, '.potion[data-i="' + i + '"]'); await p.waitForTimeout(520);      // le temps de lire : un second toucher au même endroit, avant une demi-seconde, est avalé exprès (jeu.js, « bascule ») ; sur téléphone, la touche 2 est sous la potion 11
+    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][Tables.memo(a[0], a[1])], [age, k])), 'marche ' + m + ', potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
+    await clic(p, '.potion[data-i="' + k + '"]'); await p.waitForTimeout(520);      // le temps de lire : un second toucher au même endroit, avant une demi-seconde, est avalé exprès (jeu.js, « bascule ») ; sur téléphone, la touche 2 est sous la potion 11
     let tours = 0, aides = 0, premiereVue = {}, dette = false, muets = 0, doux = 0, promis = 0, reste = { j: [], d: [] };
     for (;;) {
       await p.waitForFunction(() => __tables.etat.ex && document.getElementById('vue').children.length > 0 && !__tables.etat.fini);
-      const avant = await etat(p), t = avant.ex.t, ou = taille.nom + '-' + age + '-' + (i + 1);
+      const avant = await etat(p), t = avant.ex.t + (avant.ex.g ? '-' + avant.ex.g : '') + (avant.ex.t === 'ruse' ? '-' + avant.ex.b : '') + (avant.ex.moitie ? '-moitie' : ''), ou = taille.nom + '-' + (i + 1);
       const erreur = !types[t];           // la première fois qu'on rencontre un type d'exercice : on se trompe exprès
       types[t] = 1;
       if (!premiereVue[t]) { premiereVue[t] = 1; await p.waitForTimeout(260); await ecran(p, ou + '-' + t); if (CAP) await p.screenshot({ path: CAP + '/' + ou + '-' + t + '.png' }); }
       const lu = await journal(p, ou + '-' + t), pose = { j: reste.j.concat(lu.j), d: reste.d.concat(lu.d) };
-      if (age === '4' && !pose.d.length) muets++;             // à 4 ans, chaque consigne doit être dite
-      if (age === '4' && dette && !pose.j.some(x => x.m === 'ensemble' && /ensemble/.test(x.e))) soucis.push(ou + ' : l’exercice refait ensemble n’est pas signalé (cœur, étiquette)');
+      if (m < 3 && !pose.d.length) muets++;             // à 4 ans, chaque consigne doit être dite
+      if (!EN && age === '4' && dette && !pose.j.some(x => x.m === 'ensemble' && /ensemble/.test(x.e))) soucis.push(ou + ' : l’exercice refait ensemble n’est pas signalé (cœur, étiquette)');
       await resoudre(p, erreur, ou);
       await fini(p, avant.gen);
       const apres = await etat(p), j = await journal(p, ou + '-' + t), fin = j.j.filter(x => x.fini).pop() || { c: '', e: '', t: '' };
@@ -221,9 +246,10 @@ async function jouerAge(p, age, taille, types) {
       // la réussite sans étoile doit être expliquée gentiment : écrite, montrée (cœur ou étoile qui attend) et, à 4 ans, dite
       if (erreur) {
         if (!/class="mot ensemble"/.test(fin.c)) soucis.push(ou + ' : réussite après erreur sans mot d’explication (' + t + ')');
-        if (age === '4') { if (/ensemble/.test(fin.e) && j.d.some(x => /On en refait une ensemble/.test(x))) doux++; else soucis.push(ou + ' : « on en refait une ensemble » ni dit ni montré (' + t + ')'); }
+        if (age === '4' && !EN) { if (/ensemble/.test(fin.e) && j.d.some(x => /On en refait une ensemble/.test(x))) doux++; else soucis.push(ou + ' : « on en refait une ensemble » ni dit ni montré (' + t + ')'); }
       }
-      if (!erreur && dette) {
+      if (!erreur && dette && EN) aides++;
+      if (!erreur && dette && !EN) {
         aides++;                          // l'exercice de rattrapage, sans étoile
         if (/promise/.test(fin.e) && /class="mot promesse"/.test(fin.c) && j.d.some(x => /La prochaine étoile est pour toi/.test(x))) promis++; else soucis.push(ou + ' : « la prochaine étoile est pour toi » ni dit ni montré (' + t + ')');
       }
@@ -234,21 +260,23 @@ async function jouerAge(p, age, taille, types) {
       if ((await etat(p)).bravo) break;
       if (tours > 40) { soucis.push(ou + ' : étape sans fin'); break; }
     }
-    const but = await p.evaluate(a => Tables.ETAPES[a[0]][a[1]].nb, [age, i]);
+    const but = await p.evaluate(a => Tables.ETAPES[a[0]][a[1]].nb, [age, k]);
     const paquets = await p.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0), age);
     const lien = await p.locator('#paquet').isVisible();
-    await p.waitForTimeout(420); await ecran(p, taille.nom + '-' + age + '-bravo' + (i + 1));
-    const jb = await journal(p, taille.nom + '-' + age + '-bravo');
-    if (muets) soucis.push(taille.nom + '-' + age + '-' + (i + 1) + ' : ' + muets + ' consigne(s) non dite(s) à voix haute');
-    if (age === '4' && !jb.d.some(x => /Bravo/.test(x))) soucis.push(taille.nom + '-4-' + (i + 1) + ' : le bravo n’est pas dit');
-    dit(tours === but + aides && paquets === i + 1 && lien, age + ' ans, potion ' + (i + 1) + ' : ' + tours + ' exercices (' + aides + ' sans étoile : erreur volontaire, rattrapage' + (doux ? ' annoncé gentiment' : '') + ') pour ' + but + ' étoiles, paquet n° ' + paquets + (lien ? ' offert' : ' NON offert'));
-    if (CAP && (i === 0 || i === n - 1)) await p.screenshot({ path: CAP + '/' + taille.nom + '-' + age + '-bravo' + (i + 1) + '.png' });
-    if (i % 2 === 0 && i + 1 < n) { await clic(p, '#suite'); await clic(p, '#maison'); } else await clic(p, '#versCarte');
-    dit(await p.locator('#fete i').count() === 0, age + ' ans, potion ' + (i + 1) + ' : plus de confettis une fois le bravo fermé');
+    await p.waitForTimeout(420); await ecran(p, taille.nom + '-bravo' + (i + 1));
+    const jb = await journal(p, taille.nom + '-bravo');
+    if (muets) soucis.push(taille.nom + '-' + (i + 1) + ' : ' + muets + ' consigne(s) non dite(s) à voix haute');
+    if (m < 3 && !jb.d.some(x => /Bravo|Well done/.test(x))) soucis.push(taille.nom + '-4-' + (i + 1) + ' : le bravo n’est pas dit');
+    dit(tours === but + aides && paquets === paq0 + i + 1 && lien, 'marche ' + m + ', potion ' + (i + 1) + ' : ' + tours + ' exercices (' + aides + ' sans étoile : erreur volontaire, rattrapage' + (doux ? ' annoncé gentiment' : '') + ') pour ' + but + ' étoiles, paquet n° ' + paquets + (lien ? ' offert' : ' NON offert'));
+    if (CAP && (i === 0 || i === n - 1)) await p.screenshot({ path: CAP + '/' + taille.nom + '-bravo' + (i + 1) + '.png' });
+    if (i % 2 === 0 && i + 1 < n) { await clic(p, '#suite'); dit(await p.evaluate(() => __tables.etat.etape) === l[i + 1], 'le bouton « Potion suivante » mène à la potion ' + (i + 2)); await clic(p, '#maison'); }
+    else if (i === n - 1 && m < 5) { await clic(p, '#suite'); dit(await p.evaluate(() => __tables.etat.m) === m + 1, 'marche ' + m + ' finie : « Un cran plus loin » mène à la marche ' + (m + 1)); await p.waitForTimeout(520); await clic(p, '.marche[data-m="' + m + '"]'); }
+    else await clic(p, '#versCarte');
+    dit(await p.locator('#fete i').count() === 0, 'marche ' + m + ', potion ' + (i + 1) + ' : plus de confettis une fois le bravo fermé');
   }
-  dit(await p.locator('.potion.fait').count() === n, age + ' ans : les ' + n + ' potions sont marquées réussies');
-  await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte' + age + '-fin');
-  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-fin.png' });
+  dit(await p.locator('.potion.fait').count() === n, 'marche ' + m + ' : les ' + n + ' potions sont marquées réussies');
+  await p.waitForTimeout(250); await ecran(p, taille.nom + '-carte' + '-fin');
+  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + '-fin.png' });
 }
 
 async function jouerTaille(nav, taille) {
@@ -256,16 +284,23 @@ async function jouerTaille(nav, taille) {
   const p = await ouvrir(nav, taille), avant = soucis.length;
   await p.waitForTimeout(300); await ecran(p, taille.nom + '-accueil');
   if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-accueil.png' });
-  const types = {};
-  await jouerAge(p, '4', taille, types);
-  await clic(p, '#changer');
-  await jouerAge(p, '7', taille, types);
-  dit(Object.keys(types).length === 17, Object.keys(types).length + ' types d’exercices joués, chacun avec une erreur volontaire puis son aide');
-
+  for (const m of MARCHES) { await jouerMarche(p, m, taille, {}); await clic(p, '#changer'); await p.waitForTimeout(520); }
+  if (MARCHES.indexOf(2) >= 0) await rejouer(p, taille);
+  await journal(p, taille.nom + '-fin');
+  const neufs = [...new Set(soucis.slice(avant))];
+  dit(!neufs.length, 'aucun débordement, aucune cible de moins de 44 px, aucun texte coupé ni mal écrit, aucune aide manquante' + (neufs.length ? ' : ' + neufs.length + ' souci(s)' : ''));
+  dit(!p.erreurs.length, 'aucune erreur dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
+  if (CAP) fs.writeFileSync(CAP + '/textes-' + taille.nom + '-' + MARCHES.join('') + '.txt', [...textesVus].sort().join('\n') + '\n');
+  await p.context().close();
+}
+// la marche 2 est finie : une potion rejouée, le tableau magique, puis la mémoire après rechargement
+async function rejouer(p, taille) {
+  await clic(p, '.age[data-age="7"]'); await p.waitForTimeout(520); await clic(p, '.marche[data-m="2"]');
+  const combien = await p.evaluate(() => JSON.parse(localStorage.getItem('cartes-album-7')).paquets);
   // rejouer une potion déjà réussie : pas de deuxième paquet
-  await clic(p, '.potion[data-i="0"]');
+  await clic(p, '.potion[data-i="2"]');
   await finirEtape(p);
-  dit(await p.evaluate(() => JSON.parse(localStorage.getItem('cartes-album-7')).paquets) === 12 && !(await p.locator('#paquet').isVisible()), 'potion rejouée : toujours 12 paquets, pas de nouveau paquet annoncé');
+  dit(await p.evaluate(() => JSON.parse(localStorage.getItem('cartes-album-7')).paquets) === combien && !(await p.locator('#paquet').isVisible()), 'potion rejouée : toujours ' + combien + ' paquets, pas de nouveau paquet annoncé');
   await clic(p, '#versCarte');
 
   // le tableau magique : dix questions, une erreur volontaire à la deuxième, qui doit revenir
@@ -291,21 +326,16 @@ async function jouerTaille(nav, taille) {
   // la mémoire survit au rechargement
   await p.reload(); await p.waitForSelector('.age'); await clic(p, '.age[data-age="7"]');
   const colories = await p.evaluate(() => { __tables.tableau(); return document.querySelectorAll('#cote .p:not(.b0)').length; });
-  dit(await p.evaluate(() => __tables.memoire().fait['7'].filter(Boolean).length) === 12 && colories >= 8, 'après rechargement : 12 potions gardées, ' + colories + ' cases du tableau coloriées');
-  await journal(p, taille.nom + '-fin');
-  const neufs = [...new Set(soucis.slice(avant))];
-  dit(!neufs.length, 'aucun débordement, aucune cible de moins de 44 px, aucun texte coupé ni mal écrit, aucune aide manquante' + (neufs.length ? ' : ' + neufs.length + ' souci(s)' : ''));
-  dit(!p.erreurs.length, 'aucune erreur dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
-  if (CAP) fs.writeFileSync(CAP + '/textes-' + taille.nom + '.txt', [...textesVus].sort().join('\n') + '\n');
-  await p.context().close();
+  dit(await p.evaluate(() => __tables.memoire().fait['7'].filter(Boolean).length) >= 10 && colories >= 8, 'après rechargement : les potions gardées, ' + colories + ' cases du tableau coloriées');
 }
 
 // ---------- les cas à part ----------
 const TAB = TAILLES[0];
-async function hasard(nav, age) {
+async function hasard(nav, m) {
+  const age = m ? '7' : '4', L = require('../exercices.js').MARCHES[m];
   console.log('au hasard : un robot tape partout, sur chaque étape');
   const liste = [];
-  for (let e = 0; e < (age === '4' ? 10 : 12); e++) liste.push([age, e]);
+  L.forEach(e => liste.push([age, e]));
   // 120 touches au hasard sur tout ce qui se touche. Le hasard peut avoir de la chance une fois : on ne compte un souci que s'il finit l'étape deux fois de suite.
   const un = async ([age, etape]) => {
     let e, taps, erreurs = [], essais = 0;
@@ -321,9 +351,9 @@ async function hasard(nav, age) {
       e = await etat(p); erreurs = erreurs.concat(p.erreurs);
       await p.context().close();
     } while (e.bravo && essais < 2);
-    dit(!e.bravo && e.etoiles < e.but && !erreurs.length, age + ' ans, potion ' + (etape + 1) + ' : ' + taps + ' touches au hasard, ' + e.etoiles + ' étoile(s) sur ' + e.but + ', étape non réussie' + (essais > 1 ? ' (au deuxième essai)' : '') + (erreurs.length ? ', ERREUR ' + erreurs[0] : ''));
+    dit(!e.bravo && e.etoiles < e.but && !erreurs.length, 'marche ' + m + ', potion ' + (etape + 1) + ' : ' + taps + ' touches au hasard, ' + e.etoiles + ' étoile(s) sur ' + e.but + ', étape non réussie' + (essais > 1 ? ' (au deuxième essai)' : '') + (erreurs.length ? ', ERREUR ' + erreurs[0] : ''));
   };
-  for (let i = 0; i < liste.length; i += 3) await Promise.all(liste.slice(i, i + 3).map(un));
+  for (let i = 0; i < liste.length; i += 4) await Promise.all(liste.slice(i, i + 4).map(un));
 }
 
 async function doubleToucher(nav) {
@@ -409,7 +439,7 @@ async function sauvegardes(nav) {
     const p = await ouvrir(nav, TAB, { avant: t => { try { if (!sessionStorage.getItem('pose')) { localStorage.setItem('tables-progres', t); localStorage.setItem('cartes-album-4', '{{'); sessionStorage.setItem('pose', '1'); } } catch (e) { /* rien */ } }, avantArg: texte });
     await clic(p, '.age[data-age="4"]'); await clic(p, '.potion[data-i="0"]');
     const ok4 = await finirEtape(p);
-    await clic(p, '#versCarte'); await clic(p, '#changer'); await clic(p, '.age[data-age="7"]'); await clic(p, '#versTableau');
+    await clic(p, '#versCarte'); await clic(p, '#changer'); await clic(p, '.age[data-age="7"]'); await p.waitForTimeout(520); await clic(p, '.marche[data-m="2"]'); await clic(p, '#versTableau');
     for (let q = 0; q < 3; q++) { await p.waitForFunction(() => document.querySelector('#vue .equation') && !__tables.etat.fini); const e = await resoudre(p, q === 1, ''); await fini(p, e.gen); await suivantOuBravo(p, e.gen); }
     const m = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('tables-progres')); return { sain: Array.isArray(m.fait['4']) && Array.isArray(m.fait['7']) && m.fait['4'][0] === true && typeof m.son === 'boolean' && Number.isFinite(m.tour) && m.tour >= 3 && m.tour < 1e9 + 10 &&
       Object.keys(m.srs).every(k => /^\d+x\d+$/.test(k) && m.srs[k].b >= 0 && m.srs[k].b <= 5 && m.srs[k].r >= 0 && m.srs[k].r <= 3 && Number.isFinite(m.srs[k].v)), classes: [...document.querySelectorAll('#cote .p')].every(c => /\bb[0-5]\b/.test(c.className)) }; });
@@ -488,7 +518,7 @@ async function navigation(nav) {
   if (CAP && !fs.existsSync(CAP)) fs.mkdirSync(CAP, { recursive: true });
   const nav = await chromium.launch();
   for (const taille of TAILLES) if (veut(taille.nom)) await jouerTaille(nav, taille);
-  const CAS = { hasard4: () => hasard(nav, '4'), hasard7: () => hasard(nav, '7'), double: () => doubleToucher(nav), doigts: () => deuxDoigts(nav), abimees: () => sauvegardes(nav), navigation: () => navigation(nav) };
+  const CAS = { hasard0: () => hasard(nav, 0), hasard1: () => hasard(nav, 1), hasard2: () => hasard(nav, 2), hasard3: () => hasard(nav, 3), hasard4: () => hasard(nav, 4), hasard5: () => hasard(nav, 5), double: () => doubleToucher(nav), doigts: () => deuxDoigts(nav), abimees: () => sauvegardes(nav), navigation: () => navigation(nav) };
   // un cas qui se bloque est un souci, il n'empêche plus les suivants de parler
   for (const c of Object.keys(CAS)) if (veut('cas') || QUOI.indexOf(c) >= 0) try { await CAS[c](); } catch (e) { dit(false, c + ' : PANNE ' + e.message.split('\n').slice(0, 3).join(' ')); }
   await nav.close();

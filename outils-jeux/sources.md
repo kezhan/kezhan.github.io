@@ -4619,3 +4619,52 @@ La place des îles d'avant (soustraire en avançant au CE1, les pourcentages au 
 - **New, confirmed by extract**: in a pinhole box, light from the top lands at the bottom, the picture is inverted ; its height over the object's equals the distances' ratio (so a closer candle gives a bigger picture: our deduction from that formula): [Wikipedia, Camera obscura](https://en.wikipedia.org/wiki/Camera_obscura), [Alloprof, the pinhole camera](https://www.alloprof.qc.ca/en/students/vl/physics/the-pinhole-camera-p1068).
 - **Computed by us**: the string sounds 196 times a second open and 392 stopped at its middle (196 is chosen by us ; the frequency goes as one over the length, which is what the seller says: half the string, twice as fast) ; the balance, the sizes on the ruler (1.5 × the centimetres), the gears.
 - **Made up, and only a drawing**: the speeds (a night in five seconds, a month in one second, the dough in five seconds), the weights of the bags of apples (1 to 3 kg), the lengths of the feet (16 to 24 cm), the temperature curve of the bucket between 0 and −10 °C, how fast the child cools without a coat, how high the toddler reaches. The colours of the mixed paint are drawn, not measured.
+
+## `jeu-train`, six étapes (K52, 1er janvier 2027)
+Ce que chaque étape demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel ».
+- 1 (CP) : compléments à 7, 8 et 10, dizaines et unités, suite des nombres jusqu’à 100, sommes et différences jusqu’à 20, paquets égaux. 2 (CE1) : centaines, sommes de deux chiffres, tables de 2, 3, 4, 5 et 10. 3 (CE2) : tables de 6 à 9, partages justes, sommes jusqu’à 500, minutes qui passent l’heure. 4 (CM1) : fois un nombre de deux chiffres, dixièmes, problèmes à deux calculs, restes, même vitesse pendant plusieurs heures. 5 (CM2) : centièmes, décimal fois entier, fraction d’un nombre, prix par l’unité, longues durées.
+- À relire : « Pour cent » et « À toute vitesse » (étape 5, une demi-heure) sont peut-être un peu plus loin que le CM2, selon les lignes du dépôt.
+- Inventé pour le jeu : les poids des wagons, les vitesses, les prix des billets, le nombre des voyageurs.
+
+## `jeu-monnaie`, six étapes (K52, 1er janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| 1, CP | reconnaître les euros, comparer deux bourses, compter, payer juste, deux achats, ce qui reste ou manque | `cp/lexmonnaie`, `deuxbourses`, `bourse`, `payer`, `rendre` |
+| 2, CE1 | les centimes, plusieurs façons, sommes et différences, rendre la monnaie, comparer des prix | `ce1/centimes`, `payer`, `achats`, `rendre`, `virgule` |
+| 3, CE2 | prix à virgule, additions et soustractions de prix, tables, deux calculs | `ce2/addeuro`, `souseuro`, `tablesx`, `pb3`, `pb5` |
+| 4, CM1 | jusqu’à l’euro juste, ordre de grandeur, ticket de caisse, plusieurs articles, budget, deux ou trois fois plus | `cm1/compun`, `arrondi`, `deciadd`, `decisous`, `prix`, `proportion`, à relire |
+| 5, CM2 | prix au kilo, meilleur lot, passer par un seul, partager une somme, soldes, comptes d’un marchand | `cm2/prix`, `prop`, `divdeci`, `pb1`, `reduction`, à relire |
+
+- Notre choix, à relire : multiplier un prix par un petit nombre est dès la marche 4, en séparant euros et centimes ; la multiplication posée d’un décimal est au CM2 (`cm2/decientier`). Les soldes sont « sans doute plus loin que le CM2 », dit la ligne du dépôt ; ils sont à la fin de la marche 5.
+- Inventé : tous les prix (tirés au hasard dans une gamme vraisemblable par article) et Marcel.
+
+## `jeu-tables`, six étapes (K52, 2 janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2, et celle du CE2 sur 34 × 6, disent elles-mêmes « À relire dans le texte officiel ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| 1, CP | doubles, moitiés, de 5 en 5, paquets égaux, partages jusqu’à 30 ; on dit « fois », sans le signe × | `cp/doubles`, `moitie`, `suite`, `fois`, `pb3` |
+| 2, CE1 | le signe ×, tables de 2, 3, 4, 5 et 10, le rectangle tourné, 25, fois 10, 13 × 7, petites histoires | `ce1/fois`, `commut`, `tablesx`, `doubles`, `fois10`, `moitie`, `produit`, `pb3` |
+| 3, CE2 | le signe ÷, toutes les tables, fois 100, fois 4 et 8, 6 × 40, 34 × 6, fois plus et fois moins, deux calculs | `ce2/division`, `tablesx`, `fois10`, `fois48`, `foisdiz`, `produit`, `pb4`, `pb5` |
+| 4, CM1 | tables en tous sens, par 10, 100 et 1 000, multiples, sens du reste, 96 ÷ 4, ruses de calcul, 2,5 × 10 | `cm1/tables`, `fois10`, `multiples`, `divreste`, `division`, `foistete`, `decifois`, à relire |
+| 5, CM2 | divisible par 3 et 9, 24 × 13, ordre des calculs, fois 0,5 et 0,1, 2,4 × 3, 7 ÷ 2, proportionnalité | `cm2/multiples`, `foisposee`, `priorites`, `foistete`, `decientier`, `divdeci`, `prop`, à relire |
+
+- Notre choix, à relire : les tables de 6 à 9 sont à la marche 3, alors que le programme les commence au CE1 ; les tables de 11 et de 12 (marche 3) ne sont dans aucune ligne, elles servent à couper un nombre en deux ; les multiplications et les divisions se font en coupant le nombre, jamais posées en colonnes.
+- Inventé pour le jeu : les histoires de Mirette et du hibou.
+
+## `jeu-fractions`, six étapes (K52, 2 janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2 disent elles-mêmes « À relire dans le texte officiel », celles des fractions au CE1 et au CE2 sont marquées « extrait ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| ★, maternelle | partager un par un, couper en deux, entier ou moitié, juste ou pas juste | les six activités de toujours |
+| 1, CP | moitié d’un bol, partager à trois et à quatre, le double, paquets et partages jusqu’à 30 ; aucune fraction écrite | `cp/doubles`, `moitie`, `pb3` |
+| 2, CE1 | lire et écrire une fraction plus petite que 1, numérateur et dénominateur, comparer un tiers et un sixième, ajouter et enlever des parts pareilles, ce qui manque pour faire 1 | `ce1/fracun`, `frac`, `motsfrac`, `compfrac`, `compun`, `addfrac` |
+| 3, CE2 | fractions égales, mesurer avec une unité, la bande graduée, ranger, un demi et un quart | `ce2/egalfrac`, `mesfrac`, `compfrac`, `addfrac` |
+| 4, CM1 | au-delà de 1, droite graduée, fractions égales, ranger autour de 1, sommes plus grandes que 1, dixièmes, centièmes, la virgule | `cm1/fracplus`, `fracent`, `compfrac`, `egalfrac`, `fracdroite`, `addfrac`, `dixiemes`, à relire |
+| 5, CM2 | fraction d’une quantité, simplifier, comparer et additionner quand un dénominateur est multiple de l’autre, fraction × entier, millièmes, pour cent | `cm2/fracde`, `egalfrac`, `compfrac`, `addfrac`, `foisfrac`, `milliemes`, `pourcent`, à relire |
+
+- Peut-être au-delà du CM2, gardé parce que le jeu l’avait déjà : « Un morceau de morceau » (une fraction d’une fraction), et peut-être « Pour cent ». Ce sont les deux dernières activités de la marche 5.
+- Calculé : un litre vaut 1 000 millilitres, donc 250 mL font 250/1000 de litre. Inventé pour le jeu : les commandes de la pizzeria, les prix, les quantités de sauce.

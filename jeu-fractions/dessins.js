@@ -226,9 +226,31 @@
     compagrand: frac(22, 48, 5, 8, 26, C.bleu2) + frac(78, 48, 3, 4, 26, C.rouge2) + '<text x="50" y="58" text-anchor="middle" font-size="32" font-weight="800" fill="' + C.encre + '">?</text>',
     simple: frac(24, 48, 6, 8, 28, C.bleu2) + '<path d="M42 42h16M42 52h16" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/>' + frac(78, 48, 3, 4, 28, C.rouge2),
     partsdiff: part('pizza', 40, 52, 36, 1, 2, 0) + part('pizza', 58, 58, 36, 0, 6, 0) + '<path d="M42 24h16M50 16v16" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
-    virgule: frac(24, 48, 1, 2, 28, C.rouge2) + '<path d="M42 42h12M42 52h12" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><text x="76" y="58" text-anchor="middle" font-size="28" font-weight="800" fill="' + C.bleu2 + '">0,5</text>',
+    virgule: frac(24, 48, 1, 2, 28, C.rouge2) + '<path d="M42 42h12M42 52h12" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><text x="79" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="' + C.bleu2 + '">0,5</text>',
     pourcent: rond('pizza', 50, 50, 38, 4, function (i) { return i !== 0; }, 1.5) + '<text x="74" y="36" text-anchor="middle" font-size="30" font-weight="800" fill="' + C.rouge2 + '">%</text>',
-    morceau: aire(16, 20, 68, 60, [2, 3], [1, 2])
+    morceau: aire(16, 20, 68, 60, [2, 3], [1, 2]),
+    // une marche par année d'école : du CP au CM2
+    moitiedes: bol(6, 30, 88, 42) + [0, 1, 2].map(function (i) { return mini('tomate', 18 + i * 13, 51, 13) + mini('tomate', 57 + i * 13, 51, 13); }).join('') + '<path d="M50 20V84" stroke="' + C.rouge + '" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>',
+    amis4: [[26, 26], [74, 26], [26, 74], [74, 74]].map(function (p) { return assiette(p[0], p[1], 22) + mini('olive', p[0] - 7, p[1], 13) + mini('olive', p[0] + 7, p[1], 13); }).join(''),
+    double: rond('nature', 27, 52, 24, 1) + rond('nature', 73, 52, 24, 1) + mini('champi', 27, 52, 17) + mini('champi', 64, 52, 17) + mini('champi', 82, 52, 17) + '<text x="50" y="98" text-anchor="middle" font-size="24" font-weight="800" fill="' + C.vert2 + '">×2</text>',
+    combien: [24, 50, 76].map(function (x) { return assiette(x, 74, 13); }).join('') + bol(14, 8, 72, 30) + [0, 1, 2, 3, 4, 5].map(function (i) { return mini('tomate', 22 + i * 11, 23, 11); }).join('') + '<path d="M50 42v12M44 49l6 6 6-6" fill="none" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    paquets: [[26, 30], [74, 30], [50, 72]].map(function (p) { return rond('nature', p[0], p[1], 22, 1) + [-9, 0, 9].map(function (d) { return mini('olive', p[0] + d, p[1] + (d ? 4 : -7), 10); }).join(''); }).join(''),
+    moitienb: '<text x="28" y="44" text-anchor="middle" font-size="38" font-weight="800" fill="' + C.rouge2 + '">6</text><text x="72" y="92" text-anchor="middle" font-size="38" font-weight="800" fill="' + C.bleu2 + '">12</text><path d="M44 24q28 0 28 34M64 50l8 9 8-9" fill="none" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    motsfrac: '<rect x="30" y="8" width="40" height="36" rx="9" fill="#fff" stroke="' + C.bleu2 + '" stroke-width="4"/><rect x="30" y="56" width="40" height="36" rx="9" fill="#fff" stroke="' + C.rouge2 + '" stroke-width="4"/><path d="M24 50h52" stroke="' + C.encre + '" stroke-width="6" stroke-linecap="round"/><path d="M88 26h-9M88 74h-9" stroke="' + C.encre + '" stroke-width="4" stroke-linecap="round"/>',
+    compun: part('pizza', 30, 72, 46, 0, 3, 0) + part('tarte', 66, 66, 30, 0, 8, 0),
+    mange: assiette(50, 54, 42) + traits(50, 54, 34, 6) + rond('tarte', 50, 54, 34, 6, function (i) { return i > 1; }, 1.5) + '<path d="M58 14h22" stroke="' + C.rouge + '" stroke-width="7" stroke-linecap="round"/>',
+    complete: assiette(50, 50, 42) + traits(50, 50, 34, 4) + rond('gateau', 50, 50, 34, 4, function (i) { return i !== 0; }, 1) + '<text x="64" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="' + C.rouge2 + '">?</text>',
+    mesure: '<rect x="8" y="22" width="56" height="16" fill="#bfe5a8" stroke="' + C.vert2 + '" stroke-width="3"/>' + objet('baguette', 8, 46, 84, 20) + '<path d="M8 82h84M8 76v12M36 78v8M64 76v12M92 78v8" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/>',
+    ranger: barre(10, 16, 80, 18, 4, function (i) { return i < 1; }, 'pizza') + barre(10, 42, 80, 18, 4, function (i) { return i < 2; }, 'pizza') + barre(10, 68, 80, 18, 4, function (i) { return i < 3; }, 'pizza'),
+    addquart: part('gateau', 42, 50, 36, 1, 2, 0) + part('gateau', 58, 50, 36, 0, 4, 0) + '<path d="M70 72h16M78 64v16" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>',
+    droite: barre(6, 36, 42, 18, 2, function () { return true; }, 'pizza') + barre(50, 36, 42, 18, 2, function (i) { return i < 1; }, 'pizza') + '<path d="M6 68h88M6 62v12M49 62v12M92 62v12" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/><text x="49" y="94" text-anchor="middle" font-size="20" font-weight="800" fill="' + C.encre + '">1</text>' + roulette(71, 36, 30),
+    egales: barre(8, 20, 84, 24, 2, function (i) { return i < 1; }, 'pizza') + barre(8, 56, 84, 24, 6, function (i) { return i < 3; }, 'pizza'),
+    rangerun: frac(18, 48, 1, 2, 24, C.bleu2) + '<text x="50" y="60" text-anchor="middle" font-size="40" font-weight="800" fill="' + C.encre + '">1</text>' + frac(82, 48, 3, 2, 24, C.rouge2),
+    sommegrande: frac(18, 48, 3, 4, 26, C.bleu2) + '<path d="M38 50h22M49 39v22" stroke="' + C.vert2 + '" stroke-width="6" stroke-linecap="round"/>' + frac(80, 48, 2, 4, 26, C.rouge2),
+    dixiemes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<rect x="' + (10 + i * 8) + '" y="12" width="8" height="76" fill="' + (i < 3 ? C.rouge : '#fff4dc') + '" stroke="' + C.bois2 + '" stroke-width="2"/>'; }).join(''),
+    decimale: frac(24, 48, 3, 10, 27, C.rouge2) + '<path d="M44 42h12M44 52h12" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round"/><text x="80" y="58" text-anchor="middle" font-size="23" font-weight="800" fill="' + C.bleu2 + '">0,3</text>',
+    fois: [14, 42, 70].map(function (y) { return barre(8, y, 84, 20, 4, function (i) { return i < 3; }, 'pizza'); }).join(''),
+    milliemes: '<path d="M28 14v74h44V14" fill="rgba(120,190,230,.2)" stroke="' + C.bleu2 + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="31" y="58" width="38" height="27" fill="#fff" stroke="#c9dbe6"/><path d="M69 30H56M69 44H60M69 58H56M69 72H60" stroke="' + C.bleu2 + '" stroke-width="3" stroke-linecap="round"/>'
   };
   // les dessins des deux portes de l'accueil
   var porte = {

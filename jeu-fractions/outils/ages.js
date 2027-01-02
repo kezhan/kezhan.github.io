@@ -1,4 +1,4 @@
-// Les cinq âges d'essai pour outils-jeux/ages.js : ce que montre la carte, l'activité de départ en entier, puis (dès 9 ans) chaque défi des grandes recettes, avec une erreur.
+// Les âges d'essai pour outils-jeux/ages.js : la marche proposée, l'activité de départ en entier, une marche plus haut et une plus bas, puis (dès 6 ans) deux activités de la marche, avec une erreur.
 'use strict';
 var F = require('../donnees.js');
 async function zone(J, id) {      // touche le milieu d'une zone du dessin
@@ -17,6 +17,11 @@ async function reussir(J, d) {
   else if (d.type === 'quantite') { for (i = 0; i < d.total * d.num / d.den; i++) await zone(J, 'o' + i); await bouton(J, 'ok'); }
   else if (d.type === 'qcm') await bouton(J, 'q' + d.bon);
   else if (d.type === 'comparer') await zone(J, s.rep);
+  else if (d.type === 'garnir') { for (var g in d.modele) for (i = 0; i < d.modele[g]; i++) await zone(J, 'b' + g); await bouton(J, 'ok'); }
+  else if (d.type === 'ranger') { for (i = 0; i < s.ordre.length; i++) await zone(J, 'c' + s.ordre[i]); }
+  else if (d.type === 'reste') { for (i = 0; i < d.b; i++) await zone(J, 'A'); await ecrire(J, d.a - d.b, d.den); }
+  else if (d.type === 'bande') { var z = await J.eval(function () { var z = document.querySelector('#sv [data-id="piste"] > .zone').getBoundingClientRect(); return { x: z.left + 10, w: z.width - 20, y: z.top + z.height / 2 }; }); await J.page.touchscreen.tap(z.x + s.pos * z.w / (d.max * d.grad), z.y); await bouton(J, 'ok'); }
+  else if (d.type === 'addition') { for (i = 0; i < d.a; i++) await zone(J, 'A'); for (i = 0; i < d.b; i++) await zone(J, 'B'); await ecrire(J, d.a + d.b, d.den); }
   else if (d.type === 'nombre') await ecrire(J, d.rep);
   else await ecrire(J, d.num, d.den);
   await J.attendre(function () { return document.querySelector('#texte').className === 'oui' || document.body.dataset.ecran === 'fete'; }, null, 'bonne réponse acceptée (' + d.act + ' ' + (d.k + 1) + ')');
@@ -31,18 +36,19 @@ module.exports = {
   pret: function () { return !!window.__fractions && !!document.querySelector('.porte .dessin svg'); },
   partie: async function (J, age) {
     await J.controle('accueil'); await J.clic(age <= 5 ? '#age4' : '#age7'); await J.pause(600); await J.controle('carte');
-    var c = await J.eval(function () { var p = document.querySelector('.plat.prochain'); return { i: +p.dataset.i, n: __fractions.acts().length, vus: document.querySelectorAll('.plat').length, libres: document.querySelectorAll('.plat.libre').length, bouton: !document.getElementById('versGrandes').hidden }; }), k, n, d, i;
-    J.note('départ à l’activité ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.i === { 3: 0, 5: 2, 7: 0, 9: 5, 12: 14 }[age] && c.n === (age <= 5 ? 6 : age < 9 ? 8 : 16) && c.vus === (age <= 5 ? 6 : 8) && c.bouton === age >= 9, age + ' ans : carte ' + JSON.stringify(c));
-    if (c.bouton) { await J.clic('#versGrandes'); await J.pause(500); await J.controle('autre page'); await J.clic('#versGrandes'); await J.pause(300); }
+    var m = { 3: 0, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4, 12: 5 }[age], ici = function () { var p = document.querySelector('.plat.prochain'); return { m: +document.querySelector('.marche.ici').dataset.m, i: +p.dataset.i, n: __fractions.acts().length, marches: document.querySelectorAll('.marche').length, vus: document.querySelectorAll('.plat').length }; }, c = await J.eval(ici), k, n, d, i;
+    J.note('marche ' + c.m + ', départ à l’activité ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.m === m && c.i === (age === 5 ? 2 : 0) && c.n === F.MARCHES[m].length && c.vus === c.n && c.marches === 6, age + ' ans : carte ' + JSON.stringify(c));
+    for (i of [Math.min(5, m + 1), Math.max(0, m - 1), m]) { await J.clic('#marches [data-m="' + i + '"]'); await J.pause(300); await J.controle('marche ' + i); }
+    J.verifie((await J.eval(ici)).m === m, 'on revient à sa marche');
     await J.page.locator('.plat.prochain').tap({ force: true }); n = age === 3 ? 3 : 5;
     J.verifie(await J.eval(function () { return __fractions.jeu.defis.length; }) === n, n + ' défis');
     for (k = 0; k < n; k++) { await pret(J, k); d = (await etat(J)).d; await J.controle(d.act + (k + 1)); if (age === 3 && d.cartes) J.verifie(d.cartes.length === 2, 'à 3 ans, deux cartes'); await reussir(J, d); }
     await J.attendre(function () { return document.body.dataset.ecran === 'fete'; }, null, 'la fête', 20000); await J.pause(900); await J.controle('fete');
     J.verifie(await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-fractions'); }) > age, 'le cran monte avec les réussites'); await J.clic('#versCarte'); await J.pause(300);
-    if (age < 9) return;
-    for (i = age === 9 ? 8 : 12; i < (age === 9 ? 12 : 16); i++) {
+    if (age < 6) return;
+    for (i of { 6: [2, 5], 7: [2, 6], 8: [2, 4], 9: [1, 5], 12: [5, 6] }[age]) {
       await J.eval(function (i) { __fractions.lancer(i); }, i);
-      for (k = 0; k < 5; k++) { await pret(J, k); d = (await etat(J)).d; await J.controle(d.act + (k + 1)); if (k % 2 === 0) { await rater(J, d); await J.controle(d.act + (k + 1) + ' aide'); } await reussir(J, d); await J.pause(300); await J.controle(d.act + (k + 1) + ' juste'); }
+      for (k = 0; k < 5; k++) { await pret(J, k); d = (await etat(J)).d; await J.controle(d.act + (k + 1)); if (k % 2 === 0 && /^(qcm|comparer|nombre|calcul)$/.test(d.type)) { await rater(J, d); await J.controle(d.act + (k + 1) + ' aide'); } await reussir(J, d); await J.pause(300); await J.controle(d.act + (k + 1) + ' juste'); }
     }
   }
 };

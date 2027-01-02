@@ -7,7 +7,7 @@
 //   --seulement voyages|ecrans|accidents   une seule partie des essais ; --captures <dossier>   garde une image de chaque écran mesuré
 // Le script lance son propre petit serveur sur un port libre, puis :
 //   1. revérifie tous les calculs de calculs.js, sans rien reprendre du générateur ;
-//   2. fait les deux voyages en entier (4 ans et 7 ans) au doigt, avec des erreurs, en comparant ce qui est affiché et dit à ce qu'il faut ;
+//   2. fait les six voyages en entier (★ 1 2 3 4 5, ou --etapes 03) au doigt, avec des erreurs, en comparant ce qui est affiché et dit à ce qu'il faut ;
 //   3. mesure chaque question à cinq tailles d'écran : cibles d'au moins 44 px, rien qui déborde, rien hors de l'écran, rien de recouvert ;
 //   4. rejoue les accidents : touches très rapides, glisser, deux doigts, retour à l'accueil, rechargement, mémoire pleine ou interdite,
 //      pas de paquet de cartes, pas de voix.
@@ -19,7 +19,10 @@ const { chromium } = require('playwright');
 const ARGS = process.argv.slice(2), option = n => { const i = ARGS.indexOf(n); return i < 0 ? null : (ARGS[i + 1] || ''); };
 const RACINE = path.resolve(option('--racine') || path.join(__dirname, '..', '..')), POLICE = option('--police'), PERF = ARGS.includes('--perf');
 const TAILLES = option('--tailles') ? option('--tailles').split(',').map(t => t.split('x').map(Number)) : [[1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
+const ETAPES = (option('--etapes') || '012345').split('').map(Number);      // les étapes à jouer et à mesurer
 const fautes = [], notes = [];
+// les dix gares de chaque étape, lues dans calculs.js : ★ sans joueur commence à sa quatrième année
+function gares() { const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(RACINE, 'jeu-train', 'calculs.js'), 'utf8'), b); const w = b.window, t = w.TRAIN_CALCULS['7'].concat(w.TRAIN_PLUS.grands, w.TRAIN_PLUS.ecole), L = [w.TRAIN_CALCULS['4']]; for (const m of [1, 2, 3, 4, 5]) L[m] = w.TRAIN_VOYAGES[m].map(r => t[r]); return L; }
 function faute(ou, quoi) { const f = ou + ' : ' + quoi; if (fautes.indexOf(f) < 0) { fautes.push(f); if (fautes.length <= 80) console.log('  ✗ ' + f); } }
 function exige(vrai, ou, quoi) { if (!vrai) faute(ou, quoi); return !!vrai; }
 const suite = (a, b) => { const t = []; for (let i = a; i <= b; i++) t.push(i); return t; };
@@ -105,6 +108,8 @@ function servir() {
 }
 let ADRESSE = '', NAV = null;
 // une page neuve ; « init » : script posé avant ceux de la page ; « sans » : routes à couper
+// les pauses du jeu passent « k » fois plus vite (pas le voyage entre deux gares) : tout est joué et mesuré, en moins de temps
+const vite = k => { const st = window.setTimeout; window.setTimeout = (f, d, ...x) => st(f, document.body && document.body.dataset.ecran === 'jeu' && !document.body.classList.contains('voyage') ? d / k : d, ...x); };
 async function ouvrir(taille, opt) {
   opt = opt || {};
   const ctx = await NAV.newContext({ viewport: { width: taille[0], height: taille[1] }, hasTouch: true, deviceScaleFactor: 1 });
@@ -123,7 +128,7 @@ async function ouvrir(taille, opt) {
     if (window.speechSynthesis) { try { window.speechSynthesis.speak = function (u) { window.__dit.push(u.text); }; } catch (e) { /* tant pis */ } }
   });
   await page.addInitScript(() => { window.PLAN_DIRECT = true; });      // le plan du voyage a son robot : joueurs/outils/plan.js
-  if (opt.init) await page.addInitScript(opt.init);
+  if (opt.init) await page.addInitScript(opt.init, opt.vif);
   await page.goto(ADRESSE + (opt.chemin || ''));
   await page.waitForFunction(() => window.__train && document.querySelector('#rame .veh'));
   await page.evaluate(() => document.fonts && document.fonts.ready);
@@ -144,6 +149,7 @@ async function centre(page, sel) {
 async function toucher(page, sel) { const c = await centre(page, sel); await page.touchscreen.tap(c.x, c.y); }
 const selPiece = v => '#pieces .piece[data-v="' + v + '"]:not(.partie):not([disabled])';
 const toucherPiece = (page, v) => toucher(page, selPiece(v));
+async function choisirEtape(page, m) { await choisirAge(page, m ? '7' : '4'); if (m > 1) { await page.evaluate(m => window.__train.demarrer(window.__train.voyage(m)), m); await libre(page); } }
 async function choisirAge(page, age) { await toucher(page, '.age[data-age="' + age + '"]'); await libre(page); }
 // ce que l'enfant voit : le train, les pièces, la carte
 const vue = page => page.evaluate(() => {
@@ -191,7 +197,7 @@ async function repondre(page, q, erreurs, ou, compteur) {
       await toucherPiece(page, n); await page.waitForFunction(n => document.querySelectorAll('#rame .veh.num').length >= n, n, { timeout: 8000 }); if (n < q.a) await libre(page);
     }
   } else if (q.t === 'manque') {
-    exige(v0.wagons.filter(w => /\bnum\b/.test(w.c)).map(w => w.n).join() === suite(1, q.a).filter(n => q.trous.indexOf(n) < 0).join(), ou, 'wagons présents');
+    const de = q.de || 1; exige(v0.wagons.filter(w => /\bnum\b/.test(w.c)).map(w => w.n).join() === suite(de, de + q.a - 1).filter(n => q.trous.indexOf(n) < 0).join(), ou, 'wagons présents');
     exige(v0.wagons.filter(w => /fantome/.test(w.c)).map(w => w.n).join() === q.trous.join(), ou, 'trous');
     exige(q.trous.every(k => unSeul(valeurs, k)) && valeurs.length > q.trous.length, ou, 'pièces : chaque wagon manquant une seule fois, sans doublon');
     const ordreTrous = erreurs ? q.trous : q.trous.slice().reverse(), errAvant = (await etat(page)).err;      // sans erreur : on commence par le dernier wagon manquant, c'est juste aussi
@@ -227,7 +233,7 @@ async function repondre(page, q, erreurs, ou, compteur) {
       exige(v1.phrase === q.a + ' wagons de ' + q.b + ' caisses\u00a0: combien en tout\u00a0?', ou, 'phrase « ' + v1.phrase + ' »');
       erreurs = Math.max(0, erreurs - 1);
     } else {
-      exige(plats.length === q.a && plats.every(w => w.caisses === q.b), ou, 'le train doit montrer ' + q.a + ' wagons de ' + q.b + ' caisses');
+      exige(plats.length === q.a && (q.b > 10 || plats.every(w => w.caisses === q.b)), ou, 'le train doit montrer ' + q.a + ' wagons de ' + q.b + ' caisses');
       exige(plats.every(w => /ferme/.test(w.c) === !!q.ferme), ou, 'wagons fermés ou ouverts');
       exige(v0.phrase === q.a + ' wagons de ' + q.b + ' caisses', ou, 'phrase « ' + v0.phrase + ' »');
     }
@@ -285,15 +291,28 @@ async function repondre(page, q, erreurs, ou, compteur) {
     }
     await toucherPiece(page, nombre); await dort(page, 150);
     const vf = await vue(page); exige(vf.eq.replace(/\D+/g, ' ').trim() === q.d + ' ' + q.u + ' ' + nombre, ou, 'égalité finale « ' + vf.eq + ' »');
+  } else if (QUATRE.includes(q.t)) {      // quatre réponses : on relit ce qui est écrit, on se trompe, l'aide parle, puis on répond
+    const mot = x => q.r > 1 || q.t === 'tonnes' ? String(x / (q.r || 10)).replace('.', ',') : String(x), nombres = v0.pieces.map(p => p.v);
+    exige(nombres.length === 4 && unSeul(nombres, q.rep) && v0.pieces.every(p => p.texte === mot(p.v)), ou, 'quatre réponses différentes, la bonne (' + q.rep + ') une seule fois : ' + v0.pieces.map(p => p.texte));
+    exige(/\?/.test(v0.eq + v0.phrase), ou, 'il faut une question : « ' + v0.phrase + ' / ' + v0.eq + ' »'); compteur.places.push(nombres.indexOf(q.rep));
+    const mauvais = nombres.filter(x => x !== q.rep);
+    for (let k = 0; k < Math.min(erreurs, 3); k++) {
+      await toucherPiece(page, mauvais[k]); compteur.erreurs++; await libre(page); const v = await vue(page);
+      exige(v.pourquoi.length > 8, ou, 'une erreur doit amener une aide : « ' + v.pourquoi + ' »'); if (!k) exige(!v.bulles.includes(mot(q.rep)), ou, 'la première aide donne la réponse dans une bulle : ' + v.bulles);
+      exige(v.pieces.find(p => p.v === mauvais[k]).off, ou, 'une réponse fausse ne se rejoue pas'); exige(v.indices.join() === (k ? String(q.rep) : ''), ou, 'la bonne réponse ne s’allume qu’après deux erreurs');
+    }
+    await toucherPiece(page, q.rep); await dort(page, 150); const vf = await vue(page);
+    exige(!/\?/.test(vf.eq) && /\d/.test(vf.eq), ou, 'égalité finale « ' + vf.eq + ' »'); await page.waitForFunction(() => document.querySelectorAll('#rame .bulle').length > 0, null, { timeout: 8000 });
   } else faute(ou, 'sorte de question inconnue : ' + q.t);
 }
+const QUATRE = ['combien', 'deux', 'part', 'duree', 'tonnes', 'vitesse', 'ajoute', 'cent', 'partage', 'poids', 'heures', 'etapes', 'billets'];
 
-async function voyage(age, D) {
-  const ou0 = 'voyage ' + age + ' ans', page = await ouvrir(TAILLES[0], { nom: ou0 }), compteur = { erreurs: 0, questions: 0, revenues: 0, pauses: 0, places: [], sortes: {} };
+async function voyage(m, L) {
+  const age = m ? '7' : '4', ou0 = 'voyage, étape ' + (m || '★'), page = await ouvrir(TAILLES[0], m ? { nom: ou0, init: vite, vif: 2.5 } : { nom: ou0 }), compteur = { erreurs: 0, questions: 0, revenues: 0, pauses: 0, places: [], sortes: {} };
   const debut = Date.now();
   exige(await page.locator('#retour').getAttribute('href') === '../jeux/', ou0, 'le lien retour doit mener à ../jeux/');
   ponctuation(ou0 + ', accueil', await textesEcran(page));
-  await choisirAge(page, age);
+  await choisirEtape(page, m); exige(await page.evaluate(() => window.__train.etat.v.m) === m, ou0, 'étape ouverte');
   let gares = 0, garde = 0, dernier = -1;
   for (;;) {
     await page.waitForFunction(() => document.body.dataset.ecran === 'fin' || (!window.__train.etat.occupe && !document.body.classList.contains('voyage') && !(window.__faites = window.__faites || new WeakSet()).has(window.__train.etat.q)), null, { timeout: 40000 });
@@ -301,13 +320,13 @@ async function voyage(age, D) {
     if (++garde > 90) { faute(ou0, 'le voyage ne finit pas'); break; }
     await page.evaluate(() => window.__faites.add(window.__train.etat.q));
     const q = e.q, ou = ou0 + ', gare ' + (e.etape + 1) + ', ' + q.t + ' ' + JSON.stringify(q).slice(0, 90);
-    if (e.etape !== dernier) { dernier = e.etape; gares++; exige(e.n >= D[age][e.etape].nb, ou, 'nombre de questions de la gare'); }
-    exige(D[age][e.etape].pool.some(p => p.t === q.t) || q.revient, ou, 'question hors de sa gare');
+    if (e.etape !== dernier) { dernier = e.etape; gares++; exige(e.n >= L[m][e.etape].nb, ou, 'nombre de questions de la gare'); }
+    exige(L[m][e.etape].pool.some(p => p.t === q.t) || q.revient, ou, 'question hors de sa gare');
     const v = await vue(page); exige(v.pips === e.n, ou, 'pastilles de progression');
-    if (age === '7') exige(v.etiq === (q.revient ? 'On y revient · ' : '') + D['7'][e.etape].titre, ou, 'étiquette « ' + v.etiq + ' »');
-    // à 4 ans la consigne est dite, et le bouton la redit
+    if (m) exige(v.etiq === (q.revient ? 'On y revient · ' : '') + L[m][e.etape].titre, ou, 'étiquette « ' + v.etiq + ' »');
+    // jusqu'à la deuxième étape la consigne est dite, et le bouton la redit
     const dit = await page.evaluate(() => window.__dit.slice());
-    if (age === '4') { exige(dit[dit.length - 1] === e.consigne && e.consigne.length > 10, ou, 'la consigne doit être dite : « ' + dit[dit.length - 1] + ' »'); }
+    if (m <= 2) { exige(dit[dit.length - 1] === e.consigne && e.consigne.length > 10, ou, 'la consigne doit être dite : « ' + dit[dit.length - 1] + ' »'); }
     if (compteur.questions % 4 === 0) { await page.evaluate(() => { window.__dit.length = 0; }); await toucher(page, '#redire'); await dort(page, 50); exige((await page.evaluate(() => window.__dit[0])) === e.consigne, ou, 'le bouton doit redire la consigne'); }
     ponctuation(ou, (await textesEcran(page)).concat([e.consigne]));
     if (q.revient) compteur.revenues++;
@@ -331,6 +350,7 @@ async function voyage(age, D) {
   exige(/^Terminus.*Touche le bouton jaune/.test(await page.evaluate(() => window.__dit[0] || '')), ou0, 'le terminus doit se réécouter et nommer le bouton du paquet');
   ponctuation(ou0 + ', terminus', await textesEcran(page));
   await dort(page, 900); (await page.evaluate(mesurer)).forEach(d => faute(ou0 + ', écran final', d));      // le panneau a fini d'arriver
+  exige(await page.locator('#suivant').isVisible() === m < 5, ou0, '« Un voyage plus loin » jusqu’à la quatrième étape');
   // refaire le voyage le même jour : pas de deuxième paquet
   await toucher(page, '#rejouer'); await libre(page);
   const e2 = await etat(page); exige(e2.etape === 0 && e2.ecran === 'jeu', ou0, '« Refaire le voyage » repart de la première gare');
@@ -381,8 +401,8 @@ function mesurer() {
 // un texte français, tel que la page doit l'écrire dans sa langue
 const dans = (page, t) => page.evaluate(t => window.Langues && Langues.active ? Langues.t(t) : t, t);
 
-async function ecrans(taille, D, captures) {
-  const nom = taille.join('x'), page = await ouvrir(taille, { nom }); let vues = 0;
+async function ecrans(taille, L, captures, etapes) {        // « etapes » : celles de cette page ; plusieurs pages travaillent ensemble
+  const nom = taille.join('x'), page = await ouvrir(taille, { nom, init: vite, vif: 6 }); let vues = 0;      // les pauses du jeu passent six fois plus vite : on mesure, on ne joue pas
   // le « non » secoue une case de 7 px pendant une demi-seconde : on mesure quand elle a fini de bouger
   const pose = () => page.waitForFunction(() => { const e = document.getElementById('eq'); return !e || !e.getAnimations({ subtree: true }).some(a => a.playState === 'running'); }, null, { timeout: 3000 });
   const voir = async (quoi) => { vues++; await pose(); (await page.evaluate(mesurer)).forEach(d => faute(nom + ', ' + quoi, d)); if (captures) await page.screenshot({ path: path.join(captures, nom + '-' + quoi.replace(/[^a-z0-9]+/gi, '-') + '.png') }); };
@@ -392,10 +412,10 @@ async function ecrans(taille, D, captures) {
   exige(await page.locator('#reprendre').isVisible(), nom, 'bouton « Continuer le voyage »'); await voir('accueil-reprendre');
   // pour mesurer sans attendre : les animations d'entrée sont coupées (la mise en page finale est la même)
   await page.addStyleTag({ content: '.veh, .piece, .caisse, .bulle, .panneau { animation-duration: .001s !important; animation-delay: 0s !important; } #rame, #quai { transition-duration: .001s !important; }' });
-  for (const age of ['4', '7']) {
-    await page.evaluate(() => document.getElementById('maison').click()); await toucher(page, '.age[data-age="' + age + '"]'); await libre(page);
-    for (let e = 0; e < 10; e++) for (let k = 0; k < D[age][e].pool.length; k++) {
-      const q = D[age][e].pool[k], quoi = age + ' ans gare ' + (e + 1) + ' question ' + (k + 1) + ' (' + q.t + ')';
+  for (const m of etapes) {
+    await page.evaluate(() => document.getElementById('maison').click()); await choisirEtape(page, m);
+    for (let e = 0; e < 10; e++) for (let k = 0; k < L[m][e].pool.length; k++) {
+      const q = L[m][e].pool[k], quoi = 'étape ' + (m || 'petits') + ' gare ' + (e + 1) + ' question ' + (k + 1) + ' (' + q.t + ')';
       try {
       await page.evaluate(([e, k]) => window.__train.aller(e, k), [e, k]); await libre(page); await dort(page, 60); await voir(quoi);
       if (k > 0 && !(q.t === 'fois' && q.a >= 9) && !(q.t === 'lis' && (q.d >= 8 || !q.u)) && !(q.t === 'compose' && q.n > 60)) continue;
@@ -406,18 +426,18 @@ async function ecrans(taille, D, captures) {
       for (let f = 0; f < Math.min(2, faux.length); f++) {
         await page.evaluate(v => { const p = [].find.call(document.querySelectorAll('#pieces .piece'), p => +p.dataset.v === v && !p.disabled); if (p) p.click(); }, faux[f]);
         await dort(page, q.t === 'charge' ? 350 : q.t === 'complete' ? 900 : q.t === 'compose' ? 550 : 150);
-        if (q.t === 'fois' || q.t === 'lis' || q.t === 'manque') await libre(page);
+        if (q.t === 'fois' || q.t === 'lis' || q.t === 'manque' || QUATRE.includes(q.t)) await libre(page);
         await voir(quoi + ' erreur ' + (f + 1)); await libre(page);
       }
       // la bonne réponse : les bulles du comptage final
-      if (q.t === 'fois' || q.t === 'lis') { await page.evaluate(v => [].find.call(document.querySelectorAll('#pieces .piece'), p => +p.dataset.v === v).click(), q.rep);
-        await page.waitForFunction(n => document.querySelectorAll('#rame .bulle').length >= n, q.t === 'fois' ? q.a : q.d + (q.u ? 1 : 0), { timeout: 8000 }); await voir(quoi + ' réussie'); }
+      if (q.t === 'fois' || q.t === 'lis' || QUATRE.includes(q.t)) { await page.evaluate(v => [].find.call(document.querySelectorAll('#pieces .piece'), p => +p.dataset.v === v).click(), q.rep);
+        await page.waitForFunction(n => document.querySelectorAll('#rame .bulle').length >= n, q.t === 'fois' ? q.a : q.t === 'lis' ? q.d + (q.u ? 1 : 0) : 1, { timeout: 8000 }); await voir(quoi + ' réussie'); }
       } catch (x) { faute(nom + ', ' + quoi, 'blocage : ' + String(x).split('\n')[0]); }
     }
   }
   // l'arrivée en gare et le terminus (4 ans, dernière gare : une seule question à réussir)
   await page.evaluate(() => { document.getElementById('maison').click(); document.querySelector('.age[data-age="4"]').click(); window.__train.aller(9, 0); });
-  await libre(page); const q = D['4'][9].pool[0]; await page.evaluate(v => [].find.call(document.querySelectorAll('#pieces .piece'), p => +p.dataset.v === v).click(), q.total - q.la);
+  await libre(page); const q = L[0][9].pool[0]; await page.evaluate(v => [].find.call(document.querySelectorAll('#pieces .piece'), p => +p.dataset.v === v).click(), q.total - q.la);
   await page.waitForFunction(() => document.body.classList.contains('voyage'), null, { timeout: 15000 }); await dort(page, 2500); await voir('en route');
   await page.waitForFunction(() => !document.getElementById('timbre').hidden, null, { timeout: 15000 }); await dort(page, 1200); await voir('arrivée en gare');
   await page.waitForFunction(() => document.body.dataset.ecran === 'fin', null, { timeout: 15000 }); await dort(page, 1500); await voir('terminus');
@@ -431,7 +451,7 @@ async function accidents(D) {
   const T = TAILLES[0];
   // a) touches très rapides sur la bonne réponse, puis partout : une seule réponse comptée, pas d'erreur
   {
-    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(3)); await libre(page);      // la table de 2
+    const ou = 'touches rapides', page = await ouvrir(T, { nom: ou }); await choisirEtape(page, 2); await page.evaluate(() => window.__train.aller(3)); await libre(page);      // la table de 2
     const q = (await etat(page)).q, c = await centre(page, selPiece(q.a * q.b));
     for (let i = 0; i < 12; i++) await page.touchscreen.tap(c.x, c.y);
     await dort(page, 2800); const e = await etat(page); exige(e.qi === 1 && e.err === 0, ou, 'douze touches sur la bonne réponse = une seule réussite (qi = ' + e.qi + ', erreurs = ' + e.err + ')');
@@ -488,7 +508,7 @@ async function accidents(D) {
     await page.waitForFunction(() => document.body.classList.contains('voyage'), null, { timeout: 15000 }); await dort(page, 1800);
     await toucher(page, '#maison'); await dort(page, 300);
     let e = await etat(page); exige(e.ecran === 'titre' && await page.locator('#accueil').isVisible() && !(await page.locator('#carte').isVisible()), ou, 'retour à l’accueil');
-    exige((await page.locator('#reprendre').evaluate(e => e.textContent)).includes(await dans(page, '4 ans · Gare du Lac')), ou, 'on peut reprendre à la dernière gare atteinte, pas à la suivante');
+    exige((await page.locator('#reprendre').evaluate(e => e.textContent)).includes(await dans(page, '★ · Gare du Lac')), ou, 'on peut reprendre à la dernière gare atteinte, pas à la suivante');
     await choisirAge(page, '7'); await dort(page, 7000); e = await etat(page);
     exige(e.age === '7' && e.etape === 0 && e.ecran === 'jeu' && !e.voyage && await page.locator('#timbre').isHidden(), ou, 'le voyage abandonné ne revient pas (gare ' + (e.etape + 1) + ')');
     exige(await page.locator('#ligne li.vu').count() === 0, ou, 'la ligne des gares repart de zéro');
@@ -501,13 +521,18 @@ async function accidents(D) {
     await page.reload(); await page.waitForFunction(() => window.__train);
     exige(await page.locator('#son').getAttribute('aria-pressed') === 'true', ou, 'le son coupé (clé « train-muet » d’avant) est retrouvé');
     exige(await page.locator('#reprendre').isHidden(), ou, 'sans voyage commencé, pas de bouton « Continuer »');
-    await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(4, 0)); await libre(page);      // arrivé à la gare 5
+    await choisirEtape(page, 2); await page.evaluate(() => window.__train.aller(4, 0)); await libre(page);      // arrivé à la gare 5
     exige((await page.evaluate(() => window.__dit.length)) === 0, ou, 'son coupé : rien n’est dit');
     await page.reload(); await page.waitForFunction(() => window.__train); await dort(page, 300);
-    exige(await page.locator('#reprendre').isVisible() && (await page.locator('#reprendre').evaluate(e => e.textContent)).includes(await dans(page, '7 ans · Gare de la Forêt')), ou, 'bouton « Continuer le voyage » : « ' + await page.locator('#reprendre').evaluate(e => e.textContent) + ' »');
+    exige(await page.locator('#reprendre').isVisible() && (await page.locator('#reprendre').evaluate(e => e.textContent)).includes(await dans(page, 'Étape 2 · Gare de la Forêt')), ou, 'bouton « Continuer le voyage » : « ' + await page.locator('#reprendre').evaluate(e => e.textContent) + ' »');
     await toucher(page, '#reprendre'); await libre(page); const e = await etat(page);
     exige(e.age === '7' && e.etape === 4 && e.ecran === 'jeu' && await page.locator('#ligne li.vu').count() === 4, ou, 'le voyage reprend à la gare 5 avec ses quatre trésors');
     exige(JSON.parse(await page.evaluate(() => localStorage.getItem('cartes-album-7'))).cartes.join() === '3,4', ou, 'l’album de cartes n’est pas touché');
+    // un voyage gardé avant les six étapes (un départ dans l'ancienne suite, sans les rangs) se reprend à la même gare, avec les mêmes questions
+    for (const [d, titre] of [[0, 'Table de 5'], [10, 'Combien de wagons\u00a0?'], [18, 'Pour cent']]) {
+      await page.evaluate(d => localStorage.setItem('train-voyage', JSON.stringify({ age: '7', etape: d > 9 ? d > 17 ? 7 : 5 : 5, debut: d, vus: 1 })), d); await page.reload(); await page.waitForFunction(() => window.__train); await dort(page, 300);
+      await toucher(page, '#reprendre'); await libre(page); const v = await vue(page); exige(v.etiq === titre, ou, 'ancien voyage (départ ' + d + ') : « ' + v.etiq + ' » au lieu de « ' + titre + ' »');
+    }
     for (const mauvais of ['{', '{"age":"9","etape":3}', '{"age":"4","etape":42}', '"zut"', '{"age":"4","etape":2.5}']) {
       await page.evaluate(v => localStorage.setItem('train-voyage', v), mauvais); await page.reload(); await page.waitForFunction(() => window.__train);
       exige(await page.locator('#reprendre').isHidden() && await page.locator('.age').first().isVisible(), ou, 'sauvegarde illisible « ' + mauvais + ' » : ignorée sans casse');
@@ -541,7 +566,7 @@ async function accidents(D) {
   }));
   // g) la place de la bonne réponse change d'une partie à l'autre, et les questions aussi
   {
-    const ou = 'variété', page = await ouvrir(T, { nom: ou }); await choisirAge(page, '7');
+    const ou = 'variété', page = await ouvrir(T, { nom: ou }); await choisirEtape(page, 2);
     const r = await page.evaluate(() => { const T = window.__train, J = T.etat, places = [0, 0, 0, 0], tirages = {}, parQuestion = {};
       for (let i = 0; i < 400; i++) { T.aller(3 + i % 3); J.file.forEach(q => { const p = q.choix.indexOf(q.a * q.b); places[p]++; (parQuestion[q.a + 'x' + q.b] = parQuestion[q.a + 'x' + q.b] || {})[p] = 1; }); tirages[J.file.map(q => q.a + 'x' + q.b).join()] = 1; }
       return { places, tirages: Object.keys(tirages).length, figees: Object.keys(parQuestion).filter(k => Object.keys(parQuestion[k]).length < 3).length }; });
@@ -621,7 +646,7 @@ async function fluidite(taux) {
 (async () => {
   const t0 = Date.now(), captures = option('--captures');
   console.log('Le petit train des nombres : essais sur ' + RACINE + (POLICE ? ' (vraie police)' : ' (police de secours, sans réseau)'));
-  const { D, n } = verifierDonnees();
+  const { D, n } = verifierDonnees(), L = gares();
   console.log('1. calculs.js : ' + n + ' questions revérifiées' + (fautes.length ? '' : ', aucune faute'));
   const serveur = await servir(); ADRESSE = 'http://127.0.0.1:' + serveur.address().port + '/jeu-train/';
   NAV = await chromium.launch();
@@ -631,8 +656,11 @@ async function fluidite(taux) {
     // les deux voyages et les mesures d'écran en même temps (chacun dans sa page), puis les accidents
     let vues = 0;
     const SEUL = option('--seulement'), fait = n => !SEUL || SEUL === n;
-    await Promise.all([fait('voyages') && voyage('4', D), fait('voyages') && voyage('7', D), fait('ecrans') && (async () => { for (const lot of [TAILLES.slice(0, 3), TAILLES.slice(3)]) vues += (await Promise.all(lot.map(t => ecrans(t, D, captures).catch(x => { faute(t.join('x'), 'blocage : ' + String(x && x.stack || x).split('\n').slice(0, 3).join(' | ')); return 0; })))).reduce((a, b) => a + b, 0); })()]);
-    console.log('2. deux voyages entiers au doigt : ' + combien(/^voyage/) + ' faute(s)'); notes.splice(0).forEach(x => console.log('     ' + x));
+    await Promise.all([fait('voyages') && (async () => { const f = ETAPES.slice(), un = async () => { while (f.length) await voyage(f.shift(), L); }; await Promise.all([un(), un(), un()]); })(), fait('ecrans') && (async () => {
+      const f = []; TAILLES.forEach(t => ETAPES.forEach(m => f.push([t, m])));
+      const un = async () => { while (f.length) { const [t, m] = f.shift(); const n = await ecrans(t, L, captures, [m]).catch(x => { faute(t.join('x'), 'blocage : ' + String(x && x.stack || x).split('\n').slice(0, 3).join(' | ')); return 0; }); vues += n; } };
+      await Promise.all([un(), un(), un(), un()]); })()]);
+    console.log('2. ' + ETAPES.length + ' voyages entiers au doigt : ' + combien(/^voyage/) + ' faute(s)'); notes.splice(0).forEach(x => console.log('     ' + x));
     console.log('3. ' + vues + ' écrans mesurés à ' + TAILLES.map(t => t.join('×')).join(', ') + ' : ' + combien(/^\d+x\d+/) + ' faute(s)');
     const avant = fautes.length; if (fait('accidents')) await accidents(D);
     console.log('4. accidents (touches rapides, hasard, glisser, deux doigts, accueil, rechargement, mémoire, paquet, voix) : ' + (fautes.length - avant) + ' faute(s)'); notes.splice(0).forEach(x => console.log('     ' + x));

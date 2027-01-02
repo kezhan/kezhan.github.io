@@ -166,17 +166,18 @@
   /* ───────────── les exercices des 7 ans ───────────── */
   var TOUT = PIECES.concat(BILLETS);
   function jumeau(v) { return v < 100 ? (TOUT.indexOf(v * 100) >= 0 ? v * 100 : 0) : (TOUT.indexOf(v / 100) >= 0 ? v / 100 : 0); }
-  function exTouche() {
-    var v = choisir(TOUT), ch = [v], j = jumeau(v);
+  var EUROS = [100, 200, 500, 1000, 2000];
+  function exTouche(parmi) {      // parmi : seulement celles-là (les euros entiers, à l'étape 1)
+    var v = choisir(parmi || TOUT), ch = [v], j = parmi ? 0 : jumeau(v);
     if (j) ch.push(j);
-    melange(TOUT).forEach(function (x) { if (ch.length < 4 && ch.indexOf(x) < 0) ch.push(x); });
+    melange(parmi || TOUT).forEach(function (x) { if (ch.length < 4 && ch.indexOf(x) < 0) ch.push(x); });
     ch = melange(ch);
     return { t: 'touche', mode: 'choix', valeurs: ch, v: v, solution: ch.indexOf(v), cle: 'touche' + v,
       consigne: 'Touche ' + nomLe(v) + '.', succes: 'Oui, c’est ' + nomLe(v) + '.' };
   }
-  function exVaut(sens) {
+  function exVaut(sens, parmi) {
     var ch, garde = 0;
-    do { ch = melange(TOUT).slice(0, 4); } while (++garde < 200 && !(ch.some(function (x) { return x < 100; }) && ch.some(function (x) { return x >= 100; }) && ch.some(function (x) { return jumeau(x) && ch.indexOf(jumeau(x)) >= 0; })));
+    do { ch = melange(parmi || TOUT).slice(0, 4); } while (!parmi && ++garde < 200 && !(ch.some(function (x) { return x < 100; }) && ch.some(function (x) { return x >= 100; }) && ch.some(function (x) { return jumeau(x) && ch.indexOf(jumeau(x)) >= 0; })));
     sens = sens || choisir(['plus', 'moins']);
     var but = sens === 'plus' ? Math.max.apply(null, ch) : Math.min.apply(null, ch);
     return { t: 'vaut', mode: 'choix', valeurs: ch, sens: sens, solution: ch.indexOf(but), cle: 'vaut' + ch.join('-') + sens,
@@ -261,7 +262,7 @@
     return { t: 'moitie', mode: 'clavier', n: n, unite: '€', solution: n / 2, cle: 'moitie' + n, operation: 'la moitié de ' + n, etals: [{ objet: id, prix: n * 100, promo: true }],
       consigne: cap(o.le) + ' coûte ' + n + ' €. Aujourd’hui, c’est moitié prix ! Combien coûte-t-' + (/^une/.test(o.un) ? 'elle' : 'il') + ' ?', succes: 'La moitié de ' + n + ', c’est ' + n / 2 + '.' };
   }
-  function exProbleme(genre) {
+  function exProbleme(genre, petit) {      // petit : les plus petits nombres de ce genre
     var o, g, a, b, c, n, B, ex;
     if (genre === 'reste') {
       B = choisir([10, 20]); a = ent(2, B / 2 - 1); b = ent(1, B / 2 - 1); o = [article(a * 100)]; o.push(article(b * 100, o));
@@ -275,8 +276,32 @@
       n = ent(3, 5); a = ent(2, 9); o = [article(a * 100)]; var t = []; for (var i = 0; i < n; i++) t.push(a);
       ex = { solution: n * a, etals: [{ objet: o[0], prix: a * 100, fois: n }], calcul: [t.join(' + ') + ' = ' + n * a],
         consigne: 'Tu achètes ' + n + ' ' + OBJETS[o[0]].des + ' à ' + a + ' € pièce. Combien paies-tu ?' };
+    } else if (genre === 'deux' || genre === 'trois') {      // petit : jusqu'à dix, puis jusqu'à vingt
+      a = petit ? ent(2, 5) : ent(3, 9); b = petit ? ent(1, 9 - a) : ent(2, 9); c = genre === 'trois' ? ent(1, 20 - a - b < 6 ? 20 - a - b : 6) : 0; if (a === b) b = a > 2 ? a - 1 : 3;
+      o = [article(a * 100)]; o.push(article(b * 100, o)); if (c) o.push(article(c * 100, o));
+      ex = { solution: a + b + c, etals: [a, b, c].filter(Boolean).map(function (x, k) { return { objet: o[k], prix: x * 100 }; }), calcul: c ? [a + ' + ' + b + ' = ' + (a + b), a + b + ' + ' + c + ' = ' + (a + b + c)] : [a + ' + ' + b + ' = ' + (a + b)],
+        consigne: c ? 'Tu achètes trois articles à ' + a + ' €, ' + b + ' € et ' + c + ' €. Combien paies-tu ?' : 'Tu achètes ' + OBJETS[o[0]].un + ' à ' + a + ' € et ' + OBJETS[o[1]].un + ' à ' + b + ' €. Combien paies-tu ?' };
+    } else if (genre === 'reste1') {
+      B = petit ? 10 : 20; a = petit ? ent(3, 9) : ent(6, 15); g = article(a * 100);
+      ex = { solution: B - a, porte: B * 100, etals: [{ objet: g, prix: a * 100 }], calcul: [B + ' − ' + a + ' = ' + (B - a), 'Vérifie : ' + a + ' + ' + (B - a) + ' = ' + B],
+        consigne: 'Tu as ' + B + ' €. Tu achètes ' + OBJETS[g].un + ' à ' + a + ' €. Combien te reste-t-il ?' };
+    } else if (genre === 'fois') {
+      n = ent(3, 9); a = ent(6, 9); g = article(a * 100);
+      ex = { solution: n * a, etals: [{ objet: g, prix: a * 100, fois: n }], calcul: [n + ' × ' + a + ' = ' + n * a], consigne: 'Tu achètes ' + n + ' ' + OBJETS[g].des + ' à ' + a + ' € pièce. Combien paies-tu ?' };
+    } else if (genre === 'parts') {
+      n = ent(3, 9); a = ent(5, 9); g = article(a * 100);
+      ex = { solution: a, etals: [{ objet: g, prix: n * a * 100, fois: n, tout: true }], calcul: ['Cherche dans la table de ' + n + ' : ' + n + ' × ' + a + ' = ' + n * a, n * a + ' ÷ ' + n + ' = ' + a],
+        consigne: n + ' ' + OBJETS[g].des + ' coûtent ' + fmt(n * a * 100) + ' en tout. Combien coûte ' + OBJETS[g].un + ' ?' };
+    } else if (genre === 'foisreste') {
+      B = petit ? 50 : 100; n = petit ? ent(3, 5) : ent(6, 9); a = ent(4, 9); g = article(a * 100);
+      ex = { solution: B - n * a, porte: B * 100, etals: [{ objet: g, prix: a * 100, fois: n }], calcul: [n + ' × ' + a + ' = ' + n * a, B + ' − ' + n * a + ' = ' + (B - n * a)],
+        consigne: 'Tu as ' + B + ' €. Tu achètes ' + n + ' ' + OBJETS[g].des + ' à ' + a + ' € pièce. Combien te reste-t-il ?' };
+    } else if (genre === 'foisautre') {
+      n = petit ? ent(3, 5) : ent(6, 8); a = ent(3, 8); b = ent(11, 30); o = [article(a * 100)]; o.push(article(b * 100, o));
+      ex = { solution: n * a + b, etals: [{ objet: o[0], prix: a * 100, fois: n }, { objet: o[1], prix: b * 100 }], calcul: [n + ' × ' + a + ' = ' + n * a, n * a + ' + ' + b + ' = ' + (n * a + b)],
+        consigne: 'Tu achètes ' + n + ' ' + OBJETS[o[0]].des + ' à ' + a + ' € pièce et ' + OBJETS[o[1]].un + ' à ' + b + ' €. Combien paies-tu ?' };
     } else if (genre === 'manque') {
-      a = ent(5, 30); b = a + ent(3, 20); g = article(b * 100);
+      a = petit ? ent(3, 9) : ent(5, 30); b = a + (petit ? ent(2, 9) : ent(3, 20)); g = article(b * 100);
       ex = { solution: b - a, porte: a * 100, etals: [{ objet: g, prix: b * 100 }], calcul: [b + ' − ' + a + ' = ' + (b - a), 'Vérifie : ' + a + ' + ' + (b - a) + ' = ' + b],
         consigne: 'Tu as ' + a + ' €. ' + cap(OBJETS[g].le) + ' coûte ' + b + ' €. Combien te manque-t-il ?' };
     } else if (genre === 'rendu') {
@@ -421,6 +446,62 @@
       consigne: 'Pour le goûter, ' + n + ' amis achètent 2 ' + OBJETS[l[0]].des + ' à ' + fmt(a) + ' ' + lun(l[0]) + ' et ' + OBJETS[l[1]].un + ' à ' + fmt(y) + '. Ils partagent le prix. Combien paie chacun ?' });
   }
 
+  /* ───────────── les missions venues avec les six marches (ticket K52) ───────────── */
+  // deux ou trois bourses : laquelle vaut le plus ? La plus riche n'a pas plus de pièces que les autres, à partir de la deuxième question.
+  function exBourses(i) {
+    var nb = i < 2 ? 2 : 3, valeurs = [[100, 200], [100, 200, 500], [100, 200, 500], [100, 200, 500, 1000]][i], b, s, but, garde = 0, sens = i === 2 ? 'moins' : 'plus';
+    do {
+      b = []; for (var k = 0; k < nb; k++) { var t = []; for (var j = ent(2, 5); j > 0; j--) t.push(choisir(valeurs)); b.push(t.sort(function (x, y) { return y - x; })); }
+      s = b.map(function (t) { return t.reduce(function (x, y) { return x + y; }, 0); }); but = s.indexOf((sens === 'plus' ? Math.max : Math.min).apply(null, s));
+    } while (++garde < 3000 && (new Set(s).size < nb || Math.max.apply(null, s) > 2000 || i && sens === 'plus' && b.some(function (t, k) { return k !== but && t.length < b[but].length; })));
+    return { t: 'bourses', mode: 'choix', bourses: b, prix: s, sens: sens, solution: but, cle: 'bourses' + b.map(function (t) { return t.join('-'); }).join('/'),
+      consigne: sens === 'plus' ? 'Quelle bourse vaut le plus ?' : 'Quelle bourse vaut le moins ?', succes: fmt(s[but]) + (sens === 'plus' ? ', c’est le plus.' : ', c’est le moins.') };
+  }
+  // ce qu'il faut ajouter à un prix pour tomber sur un euro juste, puis sur un billet
+  function exComplement(i) {
+    var id = choisir(COURSES.slice(1)), a = prixVirgule(id, i % 2 ? 5 : 10, i < 2 ? 900 : 480), B = i < 2 ? a + 100 - a % 100 : a < 500 && i === 2 ? 500 : 1000, e = a + 100 - a % 100, c = [fmt(a) + ' + ' + fmt(e - a) + ' = ' + fmt(e)];
+    if (B > e) c.push(fmt(e) + ' + ' + fmt(B - e) + ' = ' + fmt(B), fmt(e - a) + ' + ' + fmt(B - e) + ' = ' + fmt(B - a));
+    return grand('complement', { unite: i < 2 ? 'c' : 'v', solution: B - a, etals: [{ objet: id, prix: a }], calcul: c,
+      consigne: cap(OBJETS[id].le) + ' coûte ' + fmt(a) + '. Combien faut-il ajouter pour arriver à ' + fmt(B) + ' ?' });
+  }
+  // un ordre de grandeur : chaque prix est tout près d'un euro juste, trois totaux bien séparés
+  function exApeupres(i) {
+    var n = i < 2 ? 2 : 3, o = melange(COURSES.slice(1)).slice(0, n), e = [], p = [], garde = 0, s, d;
+    do {
+      e = []; p = []; o.forEach(function (id) { var g = GAMME[id], x = ent(Math.ceil(g[0] / 100), Math.floor(Math.min(g[1], 900) / 100)), pr = 100 * x + choisir([-10, -5, 5, 10]); if (pr < g[0] || pr > g[1]) pr = 100 * x + (pr < g[0] ? 5 : -5); e.push(x); p.push(pr); });
+      s = e.reduce(function (a, b) { return a + b; }, 0); d = p.reduce(function (a, b) { return a + b; }, 0) - 100 * s;
+    } while (++garde < 200 && (s < 5 || d === 0));
+    var ch = melange([s, s + ent(2, 4), Math.max(1, s - ent(2, 3))]);
+    return { t: 'apeupres', mode: 'choix', prix: ch.map(function (x) { return 100 * x; }), vrai: 100 * s + d, arrondis: e, solution: ch.indexOf(s), cle: 'apeupres' + p.join('-'),
+      etals: o.map(function (id, k) { return { objet: id, prix: p[k] }; }),
+      consigne: (n === 3 ? 'Tu achètes trois articles à ' + fmt(p[0]) + ', ' + fmt(p[1]) + ' et ' + fmt(p[2]) : cap(OBJETS[o[0]].le) + ' coûte ' + fmt(p[0]) + ' et ' + OBJETS[o[1]].le + ' ' + fmt(p[1])) + '. Cela fait à peu près combien ?', succes: 'À peu près ' + fmt(100 * s) + '.' };
+  }
+  // plusieurs achats, un billet : combien rend-on ?
+  function exTicket(i) {
+    if (!i) return exCaisse(2);
+    var n = i === 3 ? 3 : 2, o = melange(COURSES).slice(0, n), p = o.map(function (id) { return prixVirgule(id, i === 1 ? 10 : 5, 690); }), s = p.reduce(function (a, b) { return a + b; }, 0), B = s < 950 ? 1000 : s < 1950 ? 2000 : 5000;
+    return grand('rendu', { solution: B - s, etals: o.map(function (id, k) { return { objet: id, prix: p[k] }; }), calcul: [p.map(fmt).join(' + ') + ' = ' + fmt(s), fmt(B) + ' − ' + fmt(s) + ' = ' + fmt(B - s)],
+      consigne: 'Tu achètes ' + o.map(function (id, k) { return OBJETS[id].le + ' à ' + fmt(p[k]); }).join(', ').replace(/, (?!.*, )/, ' et ') + '. Tu donnes un billet de ' + fmt(B) + '. Combien te rend-on ?' });
+  }
+  // le même prix pour chacun : d'abord deux, trois, quatre fois plus (étape 4), puis en passant par un seul (étape 5)
+  function exProportion(i, parUn) {
+    var id = choisir(COURSES.slice(0, 5)), u = prixVirgule(id, i < 2 ? 50 : 10, 480), a, b, T, c, garde = 0;
+    if (parUn) do { a = ent(2, i < 2 ? 4 : 6); b = ent(3, i < 2 ? 7 : 9); } while (++garde < 200 && (b % a === 0 || a % b === 0));
+    else if (i === 3) { b = ent(2, 4); a = 2 * b; } else { a = ent(2, 4); b = a * (i ? ent(2, 3) : 2); }
+    T = a * u;
+    c = parUn ? [fmt(T) + ' ÷ ' + a + ' = ' + fmt(u) + ' pour ' + OBJETS[id].un, b + ' × ' + fmt(u) + ' = ' + fmt(b * u)] : a > b ? [b + ', c’est la moitié de ' + a + '.', fmt(T) + ' ÷ 2 = ' + fmt(b * u)] : [b + ', c’est ' + b / a + ' fois ' + a + '.', b / a + ' × ' + fmt(T) + ' = ' + fmt(b * u)];
+    return grand(parUn ? 'parun' : 'plusfois', { solution: b * u, etals: [{ objet: id, prix: T, fois: a, tout: true }], calcul: c,
+      consigne: a + ' ' + OBJETS[id].des + ' coûtent ' + fmt(T) + '. Combien coûtent ' + b + ' ' + OBJETS[id].des + ' ?' });
+  }
+  // une division qui ne tombe pas sur des euros justes
+  function exPart(i) {
+    var id = choisir(['gateau', 'panier', 'cagette']), g = GAMME[id], n, u, T, e, r, garde = 0;
+    do { n = choisir([[2, 4], [4, 5], [3, 4, 5, 6], [5, 6, 8]][i]); u = pas(i < 2 ? (n === 5 ? 20 : n === 4 ? 25 : 50) : 5, 150, 890); T = n * u; } while (++garde < 3000 && (u % 100 === 0 || T < g[0] || T > Math.min(g[1], 4000) || (T % 100 === 0) !== (i < 2)));
+    e = Math.floor(u / 100); r = T - 100 * e * n;
+    return grand('part', { solution: u, etals: [{ objet: id, prix: T }], succes: fmt(T) + ' ÷ ' + n + ' = ' + fmt(u), calcul: ['Les euros : ' + n + ' × ' + fmt(100 * e) + ' = ' + fmt(100 * e * n), 'Il reste ' + fmt(r) + (r >= 100 ? ' à partager, c’est ' + r + ' centimes.' : ' à partager.'), r + ' centimes ÷ ' + n + ' = ' + r / n + ' centimes', fmt(100 * e) + ' + ' + r / n + ' centimes = ' + fmt(u)],
+      consigne: n + ' amis achètent ensemble ' + OBJETS[id].un + ' à ' + fmt(T) + '. Chacun paie pareil. Combien paie chacun ?' });
+  }
+
   /* ───────────── dix étapes par âge ───────────── */
   // memo : la case de l'étape dans la mémoire (mem.fait), pour les étapes qui ont changé de place ; sinon c'est son rang.
   var ETAPES = {
@@ -459,11 +540,32 @@
     { titre: 'Tenir son budget', retiens: 'Calcule d’abord le total des achats, puis compare avec ce que tu as.', icone: 'tirelire', tire: exBudget },
     { titre: 'La meilleure affaire', retiens: 'Pour comparer deux lots, cherche le prix d’un seul article.', icone: 'oeuf', tire: exLots },
     { titre: 'Les soldes', retiens: '10 %, c’est un dixième. 25 %, c’est un quart. 50 %, c’est la moitié.', icone: 'gateau', tire: exSoldes },
-    { titre: 'Les comptes de Marcel', retiens: 'Ce que gagne un marchand, c’est ce qu’il vend moins ce qu’il a payé.', icone: 'cagette', tire: exMarcel }
+    { titre: 'Les comptes de Marcel', retiens: 'Ce que gagne un marchand, c’est ce qu’il vend moins ce qu’il a payé.', icone: 'cagette', tire: exMarcel },
+    // les missions venues avec les six marches ; leur rang est leur case dans la sauvegarde : n'ajouter qu'à la fin
+    { titre: 'Les euros', retiens: 'Un billet de 5 euros vaut autant que 5 pièces de 1 euro.', icone: 'b5', tire: function (i) { return i % 2 ? exVaut(i === 1 ? 'plus' : 'moins', EUROS) : exTouche(EUROS); } },
+    { titre: 'Quelle bourse ?', retiens: 'Beaucoup de pièces, ce n’est pas toujours beaucoup d’argent : on compte les euros.', icone: 'p100', tire: exBourses },
+    { titre: 'Deux achats', retiens: 'Pour payer deux achats, on ajoute les deux prix.', icone: 'pomme', tire: function (i) { return exProbleme(i === 3 ? 'trois' : 'deux', i < 2); } },
+    { titre: 'Assez d’argent ?', retiens: 'Pour savoir ce qui manque, compte en avançant, de ton argent jusqu’au prix.', icone: 'p200', tire: function (i) { return exProbleme(i % 2 ? 'manque' : 'reste1', i < 2 || i === 3); } },
+    { titre: 'Fois et partage', retiens: '6 fois 7 €, c’est 42 €. Et 42 € pour 6 articles, c’est 7 € chacun.', icone: 'fromage', tire: function (i) { return exProbleme(i % 2 ? 'parts' : 'fois'); } },
+    { titre: 'En deux calculs', retiens: 'Cherche d’abord le prix des articles pareils. Ensuite, le reste.', icone: 'confiture', tire: function (i) { return exProbleme(i % 2 ? 'foisreste' : 'foisautre', i < 2); } },
+    { titre: 'Jusqu’à l’euro juste', retiens: 'De 3,40 € à 4 €, il y a 60 centimes : 40 et 60 font 100.', icone: 'p100', tire: exComplement },
+    { titre: 'À peu près combien ?', retiens: '4,95 €, c’est presque 5 €. Un calcul rapide dit si le total est possible.', icone: 'miel', tire: exApeupres },
+    { titre: 'Le ticket de caisse', retiens: 'D’abord le total des achats, puis ce qu’on te rend.', icone: 'b20', tire: exTicket },
+    { titre: 'Deux fois, trois fois plus', retiens: 'Deux fois plus d’articles pareils, c’est deux fois plus cher.', icone: 'biscuit', tire: function (i) { return exProportion(i, false); } },
+    { titre: 'Passer par un seul', retiens: 'Cherche le prix d’un seul article, puis multiplie.', icone: 'citron', tire: function (i) { return exProportion(i, true); } },
+    { titre: 'Partager l’addition', retiens: '10 € pour 4 amis : 2 € chacun, et les 2 € qui restent font 4 fois 50 centimes.', icone: 'b20', tire: exPart }
   ];
+  // les six marches : ★ sans lecture, puis une par année d'école ; chaque mission y est désignée par son rang dans la liste des 4 ans (★) ou des 7 ans
+  var MARCHES = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [20, 21, 1, 2, 22, 23], [0, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 24, 25], [14, 26, 27, 28, 16, 29], [15, 17, 30, 31, 18, 19]];
+  function ageDe(m) { return m ? 7 : 4; }
+  // la première marche proposée : d'après le niveau du joueur (0 sans joueur), puis la suivante quand elle est finie
+  function marche0(age, cran, finie) {
+    var m; if (+age === 4 && (!cran && !finie(0) || cran > 0 && (cran < 5 || cran < 6 && !finie(0)))) return 0;
+    m = cran >= 10.5 ? 5 : cran >= 9 ? 4 : cran >= 8 ? 3 : cran >= 7 ? 2 : 1; while (m < 5 && finie(m)) m++; return m;
+  }
   GRANDS.forEach(function (e) { e.nb = 4; });
-  // l'âge où chaque étape se joue d'habitude (Joueurs.avance s'en sert pour le départ d'un joueur), et le savoir de calcul.js qui va avec
-  var DES = { 4: [3.2, 3.6, 3.9, 4.2, 4.4, 4.7, 4.9, 5.1, 5.3, 5.5], 7: [6.1, 6.4, 6.7, 7, 7.2, 7.4, 7.6, 7.8, 7.9, 8.1, 8.5, 8.8, 9.2, 9.5, 9.8, 10.2, 10.6, 11.1, 11.4, 11.7] };
+  // l'âge où chaque étape de ★ se joue d'habitude (Joueurs.avance s'en sert pour le départ d'un joueur)
+  var DES = { 4: [3.2, 3.6, 3.9, 4.2, 4.4, 4.7, 4.9, 5.1, 5.3, 5.5] };
   // à trois ans (cran sous 4) : trois exercices, jamais plus de trois objets au début, deux paniers au lieu de trois
   var PETIT = [function (i) { return exCompte(1, 2 + (i > 0), 3); }, function (i) { return exDonne(1 + (i > 1), 2 + (i > 0)); }, function (i) { return exPlus(1, 5, 2, 2, i % 2 ? 'moins' : 'plus'); }, function () { return exTri('couleur', 4); }];
   function petite(age, k, cran) { return +age === 4 && cran > 0 && cran < 4 && k < PETIT.length; }
@@ -570,6 +672,12 @@
       case 'compare':
         d = ex.prix.slice().sort(function (x, y) { return x - y; });
         l = [enCentimes(d), 'En centimes : ' + d.map(mille).join(' &lt; '), '<b>' + cap(OBJETS[ex.objets[ex.solution]].le) + '</b> est le ' + ex.sens + ' cher.']; break;
+      case 'bourses':
+        l = ex.bourses.map(function (t, k) { return 'Bourse ' + (k + 1) + ' : ' + t.map(function (v) { return v / 100; }).join(' + ') + ' = ' + (k === ex.solution ? '<b>' + ex.prix[k] / 100 + ' €</b>' : ex.prix[k] / 100 + ' €'); });
+        l.push('On compte les euros, pas les pièces.'); break;
+      case 'apeupres':
+        l = ex.etals.map(function (e, k) { return fmt(e.prix) + ', c’est à peu près ' + ex.arrondis[k] + ' €.'; });
+        l.push(ex.arrondis.join(' + ') + ' = <b>' + ex.prix[ex.solution] / 100 + '</b>', 'Le vrai total : ' + fmt(ex.vrai)); break;
       case 'addition':
         a = ex.a; b = ex.b; d = a - a % 10 + b - b % 10; u = a % 10 + b % 10;
         l = ['Les dizaines : ' + (a - a % 10) + ' + ' + (b - b % 10) + ' = ' + d, 'Les unités : ' + a % 10 + ' + ' + b % 10 + ' = ' + u, d + ' + ' + u + ' = <b>' + (a + b) + '</b>']; break;
@@ -588,14 +696,14 @@
         l = ex.tailles.map(function (n, k) { return fmt(ex.prix[k]) + ' ÷ ' + n + ' = ' + (k === ex.solution ? '<b>' + fmt(ex.unitaires[k]) + '</b>' : fmt(ex.unitaires[k])) + ' pour ' + OBJETS[ex.objet].un; });
         l.unshift('Cherche le prix d’un seul article :'); break;
       case 'prix':
-        l = ex.calcul.concat(['Réponse : <b>' + (ex.unite === 'v' ? fmt(ex.solution) : ex.solution + (ex.unite === '%' ? ' %' : '')) + '</b>']); break;
+        l = ex.calcul.concat(['Réponse : <b>' + (ex.unite === 'v' || ex.unite === 'c' ? fmt(ex.solution) : ex.solution + (ex.unite === '%' ? ' %' : '')) + '</b>']); break;
       case 'probleme':
         l = ex.calcul.concat(['Réponse : <b>' + ex.solution + ' €</b>']); break;
     }
     return { lignes: l.map(typo), dit: typo(dit) };
   }
 
-  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, GRANDS: GRANDS, DES: DES, KILO: KILO, etape: etape, nombre: nombre, eu: eu, memo: memo, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
+  return { PIECES: PIECES, BILLETS: BILLETS, OBJETS: OBJETS, GAMME: GAMME, ETAPES: ETAPES, GRANDS: GRANDS, MARCHES: MARCHES, ageDe: ageDe, marche0: marche0, DES: DES, KILO: KILO, etape: etape, nombre: nombre, eu: eu, memo: memo, typo: typo, metal: metal, fmt: fmt, ecrit: ecrit, parle: parle, nomDe: nomDe, nomLe: nomLe,
     somme: somme, combien: combien, contient: contient, pareil: pareil, ajoute: ajoute, liste: liste, toutes: toutes, faire: faire,
     tirer: tirer, verifie: verifie, explique: explique, graine: graine };
 });

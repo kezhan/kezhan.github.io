@@ -8,7 +8,6 @@
   var $ = function (s, d) { return (d || document).querySelector(s); };
   var $$ = function (s, d) { return Array.prototype.slice.call((d || document).querySelectorAll(s)); };
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var TOUT = /[?&]tout\b/.test(location.search);                      // ?tout : toutes les activités ouvertes
   var GRAINE = (/[?&]graine=(\d+)/.exec(location.search) || [])[1];   // ?graine=3 : toujours les mêmes défis (pour les essais)
   var PRESSE = /[?&]presse\b/.test(location.search);                  // ?presse : pas d'attente entre deux défis (pour les essais)
   var CLE = 'fractions-v1', NB = '\u00a0', TAU = Math.PI * 2;
@@ -153,12 +152,14 @@
   function cloche_(txt) { return '<button type="button" class="btn or" data-b="ok">' + D.CLOCHE + '<span>' + txt + '</span></button>'; }
 
   /* ───────── écrans ───────── */
-  var age = 4, acts = F.ACT[4], avance = 0, grandeCarte = false;   // avance : activités ouvertes d’avance ; grandeCarte : on regarde les grandes recettes
-  function finies(a) { return F.ACT[a].every(function (x) { return memo.fait[a].indexOf(x.id) >= 0; }); }
-  function grandes(a) { return a === 7 && !!joueur() && (cran() >= 8.8 || memo.fait[7].some(function (id) { return F.GRANDS.some(function (g) { return g.id === id; }); }) || finies(7)); }
-  function reprendre(a) {                               // les activités de cet âge, et où commencer
-    age = a; acts = grandes(a) ? F.liste(a) : F.ACT[a];
-    avance = joueur() ? JR.avance(F.DES[a].slice(0, acts.length)) : 0;
+  // les six marches (F.MARCHES) : ★ sans lecture, puis une par année d'école. Tout est ouvert : on commence où le joueur en est, et il va plus haut ou plus bas quand il veut.
+  var age = 4, m0 = 0, voulue = -1, acts = F.etape(0), avance = 0;       // m0 : la marche en cours ; voulue : celle que l'enfant a choisie ; avance : où commencer dans la première marche
+  function faite(m, id) { return memo.fait[F.ageDe(m)].indexOf(id) >= 0; }
+  function finie(m) { return F.MARCHES[m].every(function (id) { return faite(m, id); }); }
+  function nomMarche(m) { return m ? 'Étape ' + m : 'Première marche'; }
+  function reprendre(m) {
+    m0 = m; age = F.ageDe(m); acts = F.etape(m); document.body.dataset.age = age;
+    avance = !m && joueur() ? JR.avance(F.DES[4]) : 0;
   }
   function prochaine() { var i, p = -1; for (i = 0; i < acts.length; i++) if (!estFait(acts[i]) && (p < 0 || p < avance && i >= avance)) p = i; return p; }
   var sv = $('#sv'), toile = $('#toile'), bas = $('#bas'), texte = $('#texte');
@@ -166,42 +167,40 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && (m0 > 2 || nom === 'accueil');   // jusqu'à la marche 2, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + (grandes(a) ? F.liste(a) : F.ACT[a]).length; });
+    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + F.liste(a).length; });
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
-  function choisirAge(a) {
-    reprendre(a); document.body.dataset.age = a;
+  function choisirAge(a) {      // en entrant par une porte : la marche choisie tout à l'heure, sinon celle du joueur
+    reprendre(voulue >= 0 && F.ageDe(voulue) === a && !finie(voulue) ? voulue : F.marche0(a, cran(), finie));
     carte(null, true);
-    direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une activité.') : 'Bienvenue dans ma pizzeria\u00a0! ' + (avance ? 'Touche l’image qui bouge.' : 'Touche la première image.'));
+    direHors(memo.fait[age].length ? (m0 < 3 ? hors : 'Choisis une activité.') : 'Bienvenue dans ma pizzeria\u00a0! ' + (avance ? 'Touche l’image qui bouge.' : 'Touche la première image.'));
   }
-  function carte(nouveau, muet, page) {
-    toutArreter(); jeu.d = null; reprendre(age);
-    var prochain = prochaine(), deux = acts.length > F.ACT[age].length, milieu = F.ACT[age].length;
-    grandeCarte = deux && (page != null ? page : prochain >= milieu);
-    $('#versGrandes').hidden = !deux; $('#versGrandes').textContent = grandeCarte ? 'Premières recettes' : 'Grandes recettes';
-    $('#plats').innerHTML = acts.map(function (a, i) {
-      if (deux && grandeCarte !== i >= milieu) return '';
-      var fait = estFait(a), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
-      return '<button type="button" class="plat ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
-        ' aria-label="' + (i + 1) + '. ' + a.nom + (fait ? ' (réussi)' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
-        '<span class="num">' + (i + 1) + '</span>' + D.svg(D.icone[a.id], '0 0 100 100', 'image') + '<span class="nom">' + a.nom + '</span>' +
-        (fait ? '<span class="etoile" aria-hidden="true">★</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
+  function choisirMarche(m) { voulue = m; reprendre(m); carte(); }
+  function carte(nouveau, muet) {
+    toutArreter(); jeu.d = null; reprendre(m0);
+    var prochain = prochaine(), nb = acts.filter(estFait).length;
+    $('#marches').innerHTML = F.MARCHES.map(function (_, m) {
+      var f = finie(m); return '<button type="button" class="marche' + (f ? ' faite' : '') + (m === m0 ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + (m === m0) + '" aria-label="' + nomMarche(m) + (f ? ', réussie' : '') + '">' + (m || '★') + '</button>';
     }).join('');
-    $('#plats').dataset.n = grandeCarte ? F.GRANDS.length : milieu;
-    $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
-    $('#carte .chef').innerHTML = D.svg(D.pipo(memo.fait[age].length === acts.length ? 'joie' : ''));
+    $('#plats').innerHTML = acts.map(function (a, i) {
+      var fait = estFait(a), etat = fait ? 'fait' : i === prochain ? 'prochain' : 'libre';
+      return '<button type="button" class="plat ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + '. ' + a.nom + (fait ? ' (réussi)' : '') + '">' +
+        '<span class="num">' + (i + 1) + '</span>' + D.svg(D.icone[a.id], '0 0 100 100', 'image') + '<span class="nom">' + a.nom + '</span>' + (fait ? '<span class="etoile" aria-hidden="true">★</span>' : '') + '</button>';
+    }).join('');
+    $('#plats').dataset.n = acts.length;
+    $('#compte').textContent = nb + ' / ' + acts.length;
+    $('#carte .chef').innerHTML = D.svg(D.pipo(nb === acts.length ? 'joie' : ''));
     montrer('carte');
-    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une image pour rejouer.' : 'Touche l’image qui bouge.'; if (age === 4 && !muet) dire(hors);
+    hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une image pour rejouer.' : 'Touche l’image qui bouge.'; if (m0 < 3 && !muet) dire(hors);
   }
 
   /* ───────── une activité : cinq défis ───────── */
@@ -558,7 +557,7 @@
       geo = { x: zt.cx, y: zt.cy, r: Rt };
       // la pizza de Pipo
       s += D.planche(zm.cx, zm.cy, Rm) + D.rond('nature', zm.cx, zm.cy, Rm * 0.86, 1);
-      d.bols.forEach(function (k) { for (var i = 0; i < (d.modele[k] || 0); i++) liste.push(k); });
+      d.bols.forEach(function (k) { for (var i = 0; i < ((d.vu || d.modele)[k] || 0); i++) liste.push(k); });
       liste.forEach(function (k, i) { var p = creneau(zm.cx, zm.cy, Rm * 0.86, ORDRE[i]); s += D.garn(k, p.x, p.y, Math.max(18, Rm * 0.3)); });
       s += pipoSvg(zm.cx - Rm * 1.05, zm.cy - Rm * 1.05, Math.max(34, Rm * 0.62));
       // la mienne
@@ -668,7 +667,13 @@
     return D.barre(r.cx - W / 2, r.cy - H / 2, W, H, v.den, function (i) { return i < v.num; }, 'choco');
   }
   // les dessins des grandes recettes
-  function barreEn(r, k, num, haut) { var W = Math.min(r.w * 0.94, 560), H = Math.min(r.h * (haut || 0.4), 90); return D.barre(r.cx - W / 2, r.cy - H / 2, W, H, k, function (i) { return i < num; }, 'pizza'); }
+  function barreEn(r, k, num, haut, unites) {      // au-delà de 1, une barre par unité ; unites : la même échelle pour deux barres à comparer
+    var V = Math.max(1, Math.ceil(num / k)), U = Math.max(V, unites || 1), W = Math.min(r.w * 0.94, 560), H = Math.min(r.h * (haut || 0.4), 90), e = U > 1 ? Math.min(20, W * 0.05) : 0, w = (W - e * (U - 1)) / U, s = '', u;
+    function un(u) { return D.barre(r.cx - W / 2 + u * (w + e), r.cy - H / 2, w, H, k, function (i) { return u * k + i < num; }, 'pizza'); }
+    for (u = 0; u < V; u++) s += un(u);
+    return s;
+  }
+  function aider() { return jeu.essais > 0 || jeu.bloque === 'fin'; }      // après une erreur, le dessin en montre plus
   var EXTRA = {
     tas: function (v, r) {      // tout le tas, coupé en paquets
       var t = Math.max(20, Math.min(34, r.h * 0.13)), W = Math.min(r.w * 0.94, 560), y = r.cy - r.h * 0.18, x = r.cx - W / 2;
@@ -684,16 +689,64 @@
       for (i = 0; i < k; i++) (function (i) { var q = c[i], Rr = Math.min(q.w, q.h) * 0.45; s += D.assiette(q.cx, q.cy, Rr) + D.traits(q.cx, q.cy, Rr * 0.84, v.den) + D.rond(v.sorte, q.cx, q.cy, Rr * 0.84, v.den, function (j) { return i * v.den + j < v.num; }, 1.5); })(i);
       return s;
     },
-    egale: function (v, r) { var tf = Math.min(44, r.h * 0.16); return D.frac(r.cx, r.y + r.h * 0.26, v.num, v.den, tf, C.rouge2) + barreEn(R(r.x, r.y + r.h * 0.45, r.w, r.h * 0.5), v.den, v.num, 0.6); },
+    egale: function (v, r) {
+      var tf = Math.min(44, r.h * 0.16), z = R(r.x, r.y + r.h * 0.45, r.w, r.h * 0.5);
+      if (v.m && aider()) return D.frac(r.cx, r.y + r.h * 0.2, v.num, v.den, tf, C.rouge2) + barreEn(R(z.x, r.y + r.h * 0.4, z.w, r.h * 0.28), v.den, v.num, 0.8) + barreEn(R(z.x, r.y + r.h * 0.7, z.w, r.h * 0.28), v.m, v.num * v.m / v.den, 0.8);
+      return D.frac(r.cx, r.y + r.h * 0.26, v.num, v.den, tf, C.rouge2) + barreEn(z, v.den, v.num, 0.6);
+    },
     deux: function (v, r) {
-      var lf = Math.min(90, r.w * 0.2), tf = Math.min(36, r.h * 0.13), s = '';
+      var lf = Math.min(90, r.w * 0.2), tf = Math.min(36, r.h * 0.13), s = '', U = Math.ceil(Math.max(v.a[0] / v.a[1], v.b[0] / v.b[1]));
       [[v.a, 0, C.bleu2], [v.b, 1, C.rouge2]].forEach(function (q) {
         var z = R(r.x + lf, r.y + q[1] * r.h / 2, r.w - lf, r.h / 2), f = q[0];
-        s += (q[1] ? texteSvg(r.x + lf * 0.12, z.cy + tf * 0.35, v.op ? '\u2212' : '+', tf * 1.2, C.vert2) : '') + D.frac(r.x + lf * 0.62, z.cy, f[0], f[1], tf, q[2]) + barreEn(z, f[1], f[0], 0.55);
+        s += (q[1] ? texteSvg(r.x + lf * 0.12, z.cy + tf * 0.35, v.op ? '\u2212' : '+', tf * 1.2, C.vert2) : '') + D.frac(r.x + lf * 0.62, z.cy, f[0], f[1], tf, q[2]) + (v.m && aider() ? barreEn(z, v.m, f[0] * v.m / f[1], 0.55, U) : barreEn(z, f[1], f[0], 0.55, U));
       });
       return s;
     },
     mot: function (v, r) { var t = Math.min(80, r.h * 0.3, r.w * 0.24); return texteSvg(r.cx, r.cy + t * 0.35, v.t, t, C.rouge2, ' class="chiffre"'); },
+    // des olives dans des assiettes : d'abord le tas, puis, après une erreur, le partage tout fait
+    plats: function (v, r) {
+      var s = '', par = v.t / v.n, pas = Math.min(72, Math.max(30, Math.min(r.w, r.h) * 0.2));
+      function tas(z, k) { var p = places(k, dedans(z, 8), pas); return p.map(function (q) { return D.garn(v.sorte, q.x, q.y, p.pas * 0.82); }).join(''); }
+      if (v.servi || aider()) {
+        grille(r, v.n).forEach(function (c) { var q = Math.min(c.w, c.h) * 0.47, k = q * 0.72; s += (v.secret ? D.rond('nature', c.cx, c.cy, q, 1) : D.assiette(c.cx, c.cy, q)) + tas(R(c.cx - k, c.cy - k, 2 * k, 2 * k), par); });
+        return s;
+      }
+      var z = v.secret ? dedans(r, 6) : R(r.x + 6, r.y + 6, r.w - 12, r.h * 0.6 - 10);
+      s = D.bol(z.x, z.y, z.w, z.h) + tas(z, v.t);
+      if (!v.secret) grille(R(r.x, r.y + r.h * 0.62, r.w, r.h * 0.38), v.n, v.n).forEach(function (c) { s += D.assiette(c.cx, c.cy, Math.min(c.w, c.h) * 0.46); });
+      return s;
+    },
+    texte: function (v, r) { return texteSvg(r.cx, r.cy + 14, v.t, Math.min(64, r.h * 0.3, r.w / v.t.length * 1.7), C.rouge2); },
+    noms: function (v, r) {      // deux cases vides, et leurs noms
+      var b = Math.min(r.h * 0.34, r.w * 0.2, 110), dit = !v.cache || aider(), x = dit ? r.x + Math.max(r.w * 0.06, r.cx - r.x - b * 2.4) : r.cx - b / 2, t = Math.min(34, (r.x + r.w - x - b * 1.5) / 7), s = '';
+      [[r.cy - b * 1.1, 'numérateur', C.bleu2], [r.cy + b * 0.1, 'dénominateur', C.rouge2]].forEach(function (q) {
+        s += '<rect x="' + n(x) + '" y="' + n(q[0]) + '" width="' + n(b) + '" height="' + n(b) + '" rx="' + n(b * 0.2) + '" fill="#fff" stroke="' + q[2] + '" stroke-width="4"/>';
+        if (dit) s += '<path d="M' + n(x + b * 1.36) + ' ' + n(q[0] + b / 2) + 'H' + n(x + b * 1.12) + 'm8-7l-8 7 8 7" fill="none" stroke="' + q[2] + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' + texteSvg(x + b * 1.48, q[0] + b / 2 + t * 0.34, q[1], t, q[2], ' style="text-anchor:start"');
+      });
+      return s + '<rect x="' + n(x - b * 0.12) + '" y="' + n(r.cy - b * 0.04) + '" width="' + n(b * 1.24) + '" height="' + n(b * 0.08) + '" rx="3" fill="' + C.encre + '"/>';
+    },
+    mesure: function (v, r) {      // la bande-unité, la baguette, et la règle coupée comme l'unité
+      var U = Math.ceil(v.num / v.den), W = Math.min(r.w - 30, 760), u = W / U, x = r.cx - W / 2, h = Math.min(r.h * 0.17, 64), y = r.cy - h * 2, s = '', i, yr = y + h * 2.95, t = Math.max(18, Math.min(30, h * 0.6));
+      for (i = 0; i < v.den; i++) s += '<rect x="' + n(x + i * u / v.den) + '" y="' + n(y) + '" width="' + n(u / v.den) + '" height="' + n(h) + '" fill="#bfe5a8" stroke="' + C.vert2 + '" stroke-width="2.500"/>';
+      s += D.objet('baguette', x, y + h * 1.5, u * v.num / v.den, h * 1.15) + '<path d="M' + n(x) + ' ' + n(yr) + 'H' + n(x + W) + '" stroke="' + C.encre + '" stroke-width="3.500" stroke-linecap="round"/>';
+      for (i = 0; i <= U * v.den; i++) { var g = i % v.den === 0, q = x + i * u / v.den; s += '<path d="M' + n(q) + ' ' + n(yr - (g ? 11 : 6)) + 'V' + n(yr + (g ? 11 : 6)) + '" stroke="' + C.encre + '" stroke-width="' + (g ? 3.5 : 2.4) + '" stroke-linecap="round"/>' + (g ? texteSvg(q, yr + 14 + t * 0.85, i / v.den, t, C.encre, ' class="chiffre"') : ''); }
+      return s;
+    },
+    cent: function (v, r) {      // un gâteau carré en dix bandes, ou en cent petits carrés
+      var c = Math.min(r.w * 0.92, r.h * 0.92, 460), x = r.cx - c / 2, y = r.cy - c / 2, u = c / 10, fin = v.den === 100 || v.m && aider(), k = v.den === 100 ? v.num : 10 * v.num, s = '', i, j;
+      if (!fin) { for (i = 0; i < 10; i++) s += '<rect x="' + n(x + i * u) + '" y="' + n(y) + '" width="' + n(u) + '" height="' + n(c) + '" fill="' + (i < v.num ? C.rouge : '#fff4dc') + '" stroke="' + C.bois2 + '" stroke-width="2"/>'; return s; }
+      for (i = 0; i < 10; i++) for (j = 0; j < 10; j++) s += '<rect x="' + n(x + i * u) + '" y="' + n(y + j * u) + '" width="' + n(u) + '" height="' + n(u) + '" fill="' + (i * 10 + j < k ? C.rouge : '#fff4dc') + '" stroke="' + C.bois2 + '" stroke-width="1"/>';
+      for (i = 0; i <= 10; i++) s += '<path d="M' + n(x + i * u) + ' ' + n(y) + 'v' + n(c) + '" stroke="' + C.bois2 + '" stroke-width="2.500"/>';
+      return s;
+    },
+    fois: function (v, r) { return grille(r, v.n).map(function (c) { return barreEn(dedans(c, 4), v.den, v.num, 0.6); }).join(''); },
+    frac: function (v, r) { return D.frac(r.cx, r.cy, v.num, v.den, Math.min(80, r.h * 0.26, r.w * 0.2), C.rouge2); },
+    litre: function (v, r) {      // le verre doseur : 1 litre, une marque tous les 100 millilitres
+      var H = Math.min(r.h * 0.84, 380), W = Math.min(H * 0.7, r.w * 0.5), x = r.cx - W * 0.7, y = r.cy - H / 2, f = v.num / v.den, s, i, t = Math.max(15, Math.min(26, H * 0.08));
+      s = '<rect x="' + n(x) + '" y="' + n(y + H * (1 - f)) + '" width="' + n(W) + '" height="' + n(H * f) + '" rx="4" fill="#f3e2c0" stroke="#d9b877" stroke-width="3"/><path d="M' + n(x) + ' ' + n(y - 6) + 'V' + n(y + H) + 'h' + n(W) + 'V' + n(y - 6) + '" fill="rgba(120,190,230,.16)" stroke="' + C.bleu2 + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+      for (i = 1; i <= 10; i++) s += '<path d="M' + n(x + W) + ' ' + n(y + H * (1 - i / 10)) + 'h' + (i % 5 ? -16 : -30) + '" stroke="' + C.bleu2 + '" stroke-width="3" stroke-linecap="round"/>' + (i % 5 ? '' : texteSvg(x + W + t * 0.6, y + H * (1 - i / 10) + t * 0.34, i === 5 ? '500\u00a0mL' : '1\u00a0L', t, C.bleu2, ' style="text-anchor:start"'));
+      return s;
+    },
     aire: function (v, r) { var W = Math.min(r.w * 0.9, r.h * 1.15, 420), H = Math.min(r.h * 0.84, W * 0.8); return D.aire(r.cx - W / 2, r.cy - H / 2, W, H, v.a, v.b); }
   };
   function fracHtml(a, b) { return '<span class="fr"><b>' + a + '</b><b>' + b + '</b></span>'; }
@@ -714,7 +767,7 @@
     [['haut', y1, 'En haut'], ['bas', y2, 'En bas']].forEach(function (c) {
       var ici = actif && S.actif === c[0];
       s += Z(c[0], c[2] + ' : ' + (S[c[0]] || 'vide'), x, c[1], b, b, '<rect class="case' + (ici ? ' ici' : '') + (actif ? '' : ' attend') + '" x="' + n(x) + '" y="' + n(c[1]) + '" width="' + n(b) + '" height="' + n(b) + '" rx="' + n(b * 0.2) + '"/>' +
-        texteSvg(r.cx, c[1] + b * 0.74, S[c[0]], b * 0.68, C.encre, ' class="chiffre"'), 'champ');
+        texteSvg(r.cx, c[1] + b * (S[c[0]].length > 2 ? 0.64 : 0.74), S[c[0]], b * (S[c[0]].length > 3 ? 0.38 : S[c[0]].length > 2 ? 0.48 : 0.68), C.encre, ' class="chiffre"'), 'champ');
     });
     return s + '<rect x="' + n(r.cx - b * 0.62) + '" y="' + n(r.cy - b * 0.04) + '" width="' + n(b * 1.24) + '" height="' + n(b * 0.08) + '" rx="' + n(b * 0.04) + '" fill="' + C.encre + '"/>';
   }
@@ -728,8 +781,8 @@
     if (b === 'eff') { if (S[f] === '' && f === 'bas') S.actif = 'haut'; else S[f] = S[f].slice(0, -1); sons.reprend(); return true; }
     if (b.charAt(0) === 'n') {
       var c = b.slice(1);
-      S[f] = S[f].length >= (S.seul ? 3 : 2) || S[f] === '0' ? c : S[f] + c; sons.tic();
-      if (f === 'haut' && !S.seul && S.haut.length === (jeu.d.type === 'calcul' && jeu.d.num > 9 ? 2 : 1) && S.bas === '') S.actif = 'bas';
+      S[f] = S[f].length >= (S.seul ? 3 : jeu.d.den > 99 ? String(jeu.d.den).length : 2) || S[f] === '0' ? c : S[f] + c; sons.tic();
+      if (f === 'haut' && !S.seul && S.haut.length === (jeu.d.type === 'calcul' ? jeu.d.den > 99 ? 3 : jeu.d.num > 9 ? 2 : 1 : 1) && S.bas === '') S.actif = 'bas';
       return true;
     }
     return false;
@@ -881,6 +934,64 @@
     }
   };
 
+  // ── enlever des parts : l'ami mange les siennes, on écrit ce qui reste ──
+  T.reste = {
+    dessin: function (S, d, w, h) {
+      var m = marge(w, h), L = large(w, h), za, zb, zc, s = '', pret = S.k >= d.b, tA = tenu('A') !== null, susp = '', reste = d.a - S.k;
+      if (L) { var u = (w - 2 * m) / 3; za = R(m, m, u * 1.1, h - 2 * m); zb = R(m + 1.1 * u, m, u, h - 2 * m); zc = R(m + 2.1 * u, m, u * 0.9, h - 2 * m); }
+      else { var h1 = (h - 2 * m) * 0.54; za = R(m, m, (w - 2 * m) / 2, h1); zb = R(w / 2, m, (w - 2 * m) / 2, h1); zc = R(m + (w - 2 * m) * 0.2, m + h1, (w - 2 * m) * 0.6, h - 2 * m - h1); }
+      var Ra = Math.min(za.w * 0.46, za.h * 0.42, zb.w * 0.46), Rp = Ra * 0.84, hs = Math.max(36, Ra * 0.6), yb = zb.cy + hs * 0.2;
+      geo = { x: zb.cx, y: yb, r: Ra };
+      s += Z('A', 'Le plat : ' + reste + ' part' + (reste > 1 ? 's' : ''), za.cx - Ra, yb - Ra, 2 * Ra, 2 * Ra, D.planche(za.cx, yb, Ra) + D.traits(za.cx, yb, Rp, d.den, C.bois2) + D.rond(d.sorte, za.cx, yb, Rp, d.den, function (i) { return i < reste - (tA ? 1 : 0); }, 1), pret ? 'fond' : 'objet', !pret);
+      if (tA && reste > 0) { var a = D.angles(reste - 1, d.den), mi = (a[0] + a[1]) / 2; susp = D.part(d.sorte, prise.x - Rp * 0.55 * Math.cos(mi), prise.y - Rp * 0.55 * Math.sin(mi), Rp, reste - 1, d.den, 0); }
+      s += Z('B', 'L’assiette ' + F.AMIS[d.ami].du + ' : ' + S.k + ' part' + (S.k > 1 ? 's' : ''), zb.cx - Ra, yb - Ra, 2 * Ra, 2 * Ra, D.assiette(zb.cx, yb, Ra) + D.rond(d.sorte, zb.cx, yb, Rp, d.den, function (i) { return i < S.k; }, 1), 'fond');
+      s += D.tete(d.ami, zb.cx - Ra * 0.72, yb - Ra * 0.86, hs, jeu.bloque === 'fin' ? 'joie' : '');
+      s += casesFraction(S, zc, pret);
+      return s + fantome(susp);
+    },
+    pave: function (S, d) { return S.k >= d.b; },
+    donne: function (S, d) {
+      if (S.k >= d.b) return;
+      S.k++; sons.pose();
+      if (S.k >= d.b) { var t = F.AMIS[d.ami].le + ' a toutes ses parts. Écris la fraction qui reste dans le plat.'; t = cap1(t); ecrire(t, ''); dire(t); }
+    },
+    touche: function (id, S, d) {
+      if (id === 'A') T.reste.donne(S, d);
+      else if (id === 'haut' || id === 'bas') { if (S.k >= d.b) { S.actif = id; sons.tic(); } else oups(F.juge(d, S).aide, true); }
+    },
+    lache: function (id, x, y, S, d) { if (id === 'A' && loin(x, y, geo.x, geo.y) < geo.r * 1.25) T.reste.donne(S, d); },
+    bas: function (S, d) { return S.k >= d.b ? pave() : ''; },
+    bouton: function (b, S, d) {
+      if (tape(b, S)) return;
+      var r = F.juge(d, S);
+      if (r.ok) gagne(r.mot);
+      else if (S.haut !== '' && S.bas !== '' && jeu.essais >= 3) { jeu.essais++; sons.oups(); donner(d.a - d.b, d.den); }
+      else oups(r.aide, S.haut === '' || S.bas === '');
+    }
+  };
+
+  // ── ranger des fractions : on touche la plus petite, puis celle d'après ──
+  T.ranger = {
+    dessin: function (S, d, w, h) {
+      var m = marge(w, h), k = d.cartes.length, L = large(w, h), cells = grille(R(m / 2, m / 2, w - m, h - m), k, L ? k > 3 && h > w * 0.5 ? 2 : k : k > 3 ? 2 : 1), U = Math.max.apply(null, d.cartes.map(function (c) { return Math.ceil(c[0] / c[1]); })), bandes = d.vue || aider(), ordre = F.resoudre(d).ordre;
+      return cells.map(function (c, i) {
+        var r = dedans(c, m / 2), f = d.cartes[i], rang = S.ordre.indexOf(i), cote = r.w > r.h * 1.5, tf = Math.min(50, r.h * (cote ? 0.3 : 0.17), r.w * 0.2), g, z, e = U > 1 ? 14 : 0, bw, bh, u;
+        g = '<rect class="carte" x="' + n(r.x) + '" y="' + n(r.y) + '" width="' + n(r.w) + '" height="' + n(r.h) + '" rx="18"/>';
+        z = cote ? R(r.x + r.w * 0.3, r.y, r.w * 0.66, r.h) : R(r.x + 10, r.y + r.h * 0.5, r.w - 20, r.h * 0.42);
+        g += cote && bandes ? D.frac(r.x + r.w * 0.17, r.cy, f[0], f[1], tf, C.rouge2) : D.frac(r.cx, bandes ? r.y + r.h * 0.3 : r.cy, f[0], f[1], bandes ? tf : tf * 1.3, C.rouge2);
+        if (bandes) { bw = (z.w - e * (U - 1)) / U; bh = Math.min(z.h * 0.5, 54); for (u = 0; u < Math.ceil(f[0] / f[1]); u++) (function (u) { g += D.barre(z.x + u * (bw + e), z.cy - bh / 2, bw, bh, f[1], function (j) { return u * f[1] + j < f[0]; }, 'pizza'); })(u); }
+        if (rang >= 0) g += '<circle cx="' + n(r.x + 26) + '" cy="' + n(r.y + 26) + '" r="19" fill="' + C.vert + '"/>' + texteSvg(r.x + 26, r.y + 34, rang + 1, 24, '#fff', ' class="chiffre"');
+        return Z('c' + i, F.mots(f[0], f[1]), r.x, r.y, r.w, r.h, g, 'choix' + (rang >= 0 ? ' bon' : jeu.essais >= 3 && ordre[S.ordre.length] === i ? ' appel' : ''));
+      }).join('');
+    },
+    touche: function (id, S, d) {
+      var i = +id.slice(1); if (S.ordre.indexOf(i) >= 0) return;
+      if (F.resoudre(d).ordre[S.ordre.length] !== i) { oups(d.aide); return; }
+      S.ordre.push(i); sons.pose();
+      var r = F.juge(d, S); if (r.ok) gagne(r.mot);
+    }
+  };
+
   // ── 7 ans : la bande graduée ──
   T.bande = {
     dessin: function (S, d, w, h) {
@@ -913,7 +1024,7 @@
   /* ───────── la fête à la fin d'une activité ───────── */
   function feter() {
     toutArreter();
-    var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = acts.length, raison, suivant = -1;
+    var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, raison, suivant = -1;
     if (!deja) { memo.fait[age].push(a.id); }
     nb = memo.fait[age].length;
     // toutes les trois activités terminées : un paquet de cartes, une seule fois par palier et par âge
@@ -924,21 +1035,22 @@
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
-    reprendre(age); total = acts.length; suivant = prochaine();
-    var tout = nb === total;
+    reprendre(m0); suivant = prochaine();
+    var tout = finie(m0), monter1 = tout && m0 < 5;
     $('#fete').innerHTML = '<div class="carton"><div class="chef">' + D.svg(D.pipoGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true"><i>★</i><i>★</i><i>★</i></div>' +
       '<h2>' + (tout && !deja ? 'Toute la carte est réussie\u00a0!' : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? 'Tu partages et tu coupes comme un vrai pizzaïolo.' : 'Activité réussie\u00a0: ' + a.nom.replace(/\u00a0\?$/, '') + '.') + '</p>' +
       (offert ? '<div class="cadeau"><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><p><b>' + nb + ' activités réussies\u00a0!</b>' +
         (paquet ? ' Tu gagnes un paquet de cartes.</p><a class="btn or" href="' + paquet + '">Ouvrir mon paquet</a>' : ' Quel beau travail\u00a0!</p>') + '</div>' : '') +
-      '<div class="suite">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivant">Activité suivante</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versCarte">La pizzeria</button></div></div>';
+      '<div class="suite">' + (suivant >= 0 ? '<button type="button" class="btn" id="suivant">Activité suivante</button>' : monter1 ? '<button type="button" class="btn" id="plusHaut">Étape suivante</button>' : '') + '<button type="button" class="btn clair" id="encore">Rejouer</button><button type="button" class="btn clair" id="versCarte">La pizzeria</button></div></div>';
     montrer('fete');
     sons.bravo();
     var r = $('#fete .carton').getBoundingClientRect(); eclats(r.left + r.width / 2, r.top + 40, 26);
-    direHors('Bravo\u00a0! ' + (tout && !deja ? 'Toute la carte est réussie\u00a0!' : 'Activité réussie\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (age === 4 && suivant >= 0 ? ' Touche le bouton rouge pour continuer.' : ''));
+    direHors('Bravo\u00a0! ' + (tout && !deja ? 'Toute la carte est réussie\u00a0!' : 'Activité réussie\u00a0!') + (offert && paquet ? ' Et tu gagnes un paquet de cartes\u00a0!' : '') + (!m0 && (suivant >= 0 || monter1) ? ' Touche le bouton rouge pour continuer.' : ''));
     if ($('#suivant')) $('#suivant').addEventListener('click', function () { audio(); lancer(suivant); });
+    if ($('#plusHaut')) $('#plusHaut').addEventListener('click', function () { audio(); choisirMarche(m0 + 1); });
     $('#encore').addEventListener('click', function () { audio(); lancer(jeu.i); });
     $('#versCarte').addEventListener('click', function () { audio(); carte(a.id); });
-    var b = $('#suivant') || $('#versCarte'); if (b) b.focus({ preventScroll: true });
+    var b = $('#suivant') || $('#plusHaut') || $('#versCarte'); if (b) b.focus({ preventScroll: true });
   }
 
   /* ───────── les boutons de toujours ───────── */
@@ -948,7 +1060,7 @@
     var b = ev.target.closest && ev.target.closest('.plat'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));
   });
-  $('#versGrandes').addEventListener('click', function () { audio(); carte(null, true, !grandeCarte); });
+  $('#marches').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.marche'); if (b) { audio(); choisirMarche(+b.getAttribute('data-m')); $('.marche.ici').focus({ preventScroll: true }); } });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'carte') accueil(); else carte(); });
   function redire() {
     if (document.body.dataset.ecran !== 'jeu') { audio(); dire(hors); return; }
@@ -971,5 +1083,5 @@
   if (cran() >= 8.8) $('#age7 .quoi').textContent = 'Comparer, calculer, simplifier, pour cent';
   majSon();
   accueil();
-  window.__fractions = { jeu: jeu, lancer: lancer, acts: function () { return acts; } };      // pour les essais automatiques
+  window.__fractions = { jeu: jeu, lancer: lancer, acts: function () { return acts; }, marche: choisirMarche };      // pour les essais automatiques
 })();

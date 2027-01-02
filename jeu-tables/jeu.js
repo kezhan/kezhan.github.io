@@ -72,24 +72,31 @@
     if (!mem.son || !window.speechSynthesis || !txt) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/=/g, ' égale '));
+      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/’ /g, '’').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/=/g, ' égale '));
       u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.1; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : la consigne reste écrite */ }
   }
 
   // ---------- l'état ----------
-  var J = { age: '4', mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: 0, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
+  var J = { age: '4', m: 0, voulue: -1, mode: 'etape', etape: 0, ex: null, i: 0, etoiles: 0, but: 0, erreur: false, dette: 0, promesse: false, fini: false, phase: 0, saisie: '', bloque: false, gen: 0,
     surValider: null, surTaille: null, voix: '', rythme: 1, frais: 0, session: null };
   function apres(ms, f) { var g = J.gen; setTimeout(function () { if (g === J.gen) f(); }, ms * J.rythme); }
   function humeur(h) { $('mascotte').dataset.humeur = h || ''; }
   function pause(ms) { J.bloque = true; zone.classList.add('attend'); apres(ms, function () { J.bloque = false; zone.classList.remove('attend'); }); }
-  // le joueur choisi (joueurs.js) : son cran de difficulté, les étapes ouvertes d'avance, et les grandes potions dès 9 ans ou quand les autres sont faites. Sans joueur, rien ne change.
+  // le joueur choisi (joueurs.js) : son cran de difficulté, et la marche où il commence.
   var JR = window.Joueurs || {}, joueur = JR.actif ? JR.actif() : null;
   function cran() { return joueur && JR.difficulte ? JR.difficulte() : null; }
-  function grands() { return !!joueur && J.age === '7' && (+joueur.age >= 9 || mem.fait['7'].some(function (x, i) { return x && i >= T.memo('7', 11); })); }
-  function etapes(age) { return T.etapes(age, grands()); }
-  function depart() { var l = etapes(J.age); return joueur && JR.avance ? JR.avance(l.map(function (e) { return e.des; }), l.map(function (e) { return e.savoir; })) : 0; }
+  // les six marches (T.MARCHES) : ★ sans lecture, puis une par année d'école. Toutes sont ouvertes : on commence où le joueur en est, et il va plus haut ou plus bas quand il veut.
+  function etapes() { return T.MARCHES[J.m]; }      // les étapes de la marche, dans l'ordre de la carte
+  function rang() { return etapes().indexOf(J.etape); }
+  function dite() { return J.m < 3; }      // jusqu'à la marche 2, tout est dit à voix haute
+  function faite(m, k) { return !!mem.fait[T.ageDe(m)][T.memo(T.ageDe(m), k)]; }
+  function finie(m) { return T.MARCHES[m].every(function (k) { return faite(m, k); }); }
+  function depart() { var l = T.ETAPES['4']; return !J.m && joueur && JR.avance ? JR.avance(l.map(function (e) { return e.des; }), l.map(function (e) { return e.savoir; })) : 0; }
+  function nomMarche(m) { return m ? 'Étape ' + m : 'Première marche'; }
+  // en entrant par une porte : la marche choisie tout à l'heure, sinon celle du joueur
+  function versMarche(age) { var v = J.voulue; J.m = v >= 0 && T.ageDe(v) === age && !finie(v) ? v : T.marche0(age, cran(), finie); J.age = T.ageDe(J.m); ouvrirCarte(); }
   function secouer(e) { e.classList.remove('secoue'); void e.offsetWidth; e.classList.add('secoue'); }
 
   var NOMS = { champignon: ['champignon', 'champignons', 'un'], etoile: ['étoile', 'étoiles', 'une'], cristal: ['cristal', 'cristaux', 'un'], baie: ['baie', 'baies', 'une'], plume: ['plume', 'plumes', 'une'],
@@ -107,12 +114,12 @@
   function consigne(html, parle) {
     $('consigne').innerHTML = typo(html);
     J.voix = parle || html;
-    if (J.age === '4') dire(J.voix);
+    if (dite()) dire(J.voix);
   }
   function aide(html, parle) {
     aideEl.innerHTML = typo(html); aideEl.hidden = false;
     aideEl.classList.remove('entre'); void aideEl.offsetWidth; aideEl.classList.add('entre');
-    if (J.age === '4') dire(parle || html);
+    if (dite()) dire(parle || html);
   }
   function rate() { J.erreur = true; son.doute(); humeur('pense'); }
   // Déplacer un élément dans un autre parent en le faisant glisser depuis sa place (transform seulement).
@@ -162,17 +169,18 @@
   function touche(k) {
     if (J.bloque || J.fini || !J.surValider) return;
     if (k === 'eff') J.saisie = J.saisie.slice(0, -1);
-    else if (k === 'ok') { if (J.saisie) J.surValider(parseInt(J.saisie, 10)); return; }
-    else if (J.saisie.length < 3) J.saisie += k;
+    else if (k === 'ok') { if (/\d/.test(J.saisie)) J.surValider(parseFloat(J.saisie.replace(',', '.'))); return; }
+    else if (k === ',') { if (!J.ex.virg || J.saisie.indexOf(',') >= 0) return; J.saisie = (J.saisie || '0') + ','; }
+    else if (J.saisie.length < 5) J.saisie = (J.saisie === '0' ? '' : J.saisie) + k;
     son.clic(); majTrou();
   }
   function clavier(surValider) {
-    forme('clavier');
-    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'eff', '0', 'ok'].forEach(function (k) {
+    forme('clavier'); zone.classList.toggle('virg', !!J.ex.virg);
+    (J.ex.virg ? ['1', '2', '3', 'eff', '4', '5', '6', '0', '7', '8', '9', ',', 'ok'] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'eff', '0', 'ok']).forEach(function (k) {
       var b = cree('button', 'touche' + (k.length > 1 ? ' ' + k : ''), k === 'eff' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6" fill="none"/></svg>' : k === 'ok' ? 'OK' : k);
       b.dataset.k = k;
       if (k === 'eff') b.setAttribute('aria-label', 'Effacer');
-      if (k === 'ok') b.setAttribute('aria-label', 'Valider');
+      if (k === 'ok') b.setAttribute('aria-label', 'Valider'); if (k === ',') b.setAttribute('aria-label', 'virgule');
       b.addEventListener('click', function () { touche(k); });
       zone.appendChild(b);
     });
@@ -187,7 +195,7 @@
       rate(); J.saisie = ''; majTrou();
       var t = document.querySelector('#vue .trou'); if (t) secouer(t);
       var d = montrer(v) || 0;
-      if (ratees > 1) aideEl.insertAdjacentHTML('beforeend', typo(' <span>La réponse est <b>' + rep + '</b> : écris-la.</span>'));   // après deux erreurs, on ne laisse plus chercher seul
+      if (ratees > 1) aideEl.insertAdjacentHTML('beforeend', typo(' <span>La réponse est <b>' + fmt(rep) + '</b> : écris-la.</span>'));   // après deux erreurs, on ne laisse plus chercher seul
       pause(Math.max(1100, d));
     });
   }
@@ -443,7 +451,7 @@
     vue.className = 's-groupes';
     var s = '<div class="pots" style="--n:' + ex.a + '">', somme = [];
     for (var i = 0; i < ex.a; i++) { s += '<span class="pot" style="--b:' + POTIONS[(i + J.etape) % 12] + '">' + D.fiole() + grille3(ex.b, D.ic('bulle')) + '<b class="cumul" style="animation-delay:' + (CALME.matches ? 0 : i * 260) + 'ms">' + (i === ex.a - 1 ? '?' : (i + 1) * ex.b) + '</b></span>'; somme.push('<b>' + ex.b + '</b>'); }
-    vue.innerHTML = s + '</div>' + equation(somme.join(' + ') + ' = ' + TROU) + '<p class="sous">' + ex.a + ' fois ' + ex.b + ', c’est <b>' + ex.a + ' × ' + ex.b + '</b></p>';
+    vue.innerHTML = s + '</div>' + equation(somme.join(' + ') + ' = ' + TROU) + '<p class="sous">C’est <b>' + ex.a + ' fois ' + ex.b + '</b></p>';
     consigne('<b>' + ex.a + '</b> fioles de <b>' + ex.b + '</b> bulles. Combien de bulles en tout ?');
     attendre(ex.rep, function () {
       vue.classList.add('compte');
@@ -490,7 +498,7 @@
     });
     function compter() {
       J.phase = 1; g.classList.add('fige'); aideEl.hidden = true; son.ok();
-      vue.appendChild(cree('div', 'equation', '<b>' + ex.a + '</b> × <b>' + ex.b + '</b> = ' + TROU));
+      vue.appendChild(cree('div', 'equation', '<b>' + ex.a + '</b> fois <b>' + ex.b + '</b> = ' + TROU));
       consigne('<b>' + ex.a + '</b> rangées de <b>' + ex.b + '</b> : combien de cases en tout ?');
       attendre(ex.rep, function () {
         g.querySelectorAll('.cumul').forEach(function (e, i) { if (i < ex.a) { e.textContent = i === ex.a - 1 ? '?' : (i + 1) * ex.b; e.style.animationDelay = (CALME.matches ? 0 : i * 200) + 'ms'; e.classList.add('vu'); } });
@@ -676,6 +684,237 @@
     });
   };
 
+  // ---------- une marche par année d'école (K52) : du CP au CM2 ----------
+  // Un nombre comme on l'écrit : 4 700 (espace insécable), 2,5
+  function fmt(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (p[1] ? ',' + p[1] : ''); }
+  // CP : le double, dans des boîtes de dix
+  SCENES.dbl = function (ex) {
+    vue.className = 's-dbl';
+    var cadre = '';
+    for (var k = 0; k < ex.n; k += 10) { cadre += '<span class="cadre10">'; for (var i = 0; i < 10; i++) cadre += '<i' + (k + i < ex.n ? ' class="plein"' : '') + '></i>'; cadre += '</span>'; }
+    vue.innerHTML = '<div class="jumeaux"><span class="jumeau">' + cadre + '</span><span class="jumeau">' + cadre + '</span></div>' + equation('<b>' + ex.n + '</b> + <b>' + ex.n + '</b> = ' + TROU);
+    consigne('<b>' + ex.n + '</b> et encore <b>' + ex.n + '</b> : ça fait combien ?', ex.n + ' et encore ' + ex.n + '. Ça fait combien ?');
+    attendre(ex.rep, function () {
+      var n = ex.n, d = n >= 10 ? 10 : 5, u = n % d;
+      if (n < 5) aide('Compte <b>toutes</b> les cases pleines, des deux côtés.');
+      else if (!u || n === 20) aide(n === 5 ? 'Cinq et cinq : une main, et encore une main. Compte tes doigts.' : 'Une boîte pleine, c’est <b>10</b>. Compte les boîtes pleines, de 10 en 10.');
+      else aide('<b>' + d + '</b> et <b>' + d + '</b>, ça fait <b>' + 2 * d + '</b>. Il reste <b>' + u + '</b> et <b>' + u + '</b> : ajoute-les.');
+      vue.querySelectorAll('.jumeau').forEach(function (j) { [].forEach.call(j.querySelectorAll('.plein'), function (c, i) { c.classList.toggle('reste', n > 5 && n < 20 && i >= d); }); });
+      return 1400;
+    });
+  };
+  // CP : donner un à chacun, et recommencer ; la moitié, c'est partager entre deux
+  SCENES.part = function (ex) {
+    vue.className = 's-donne';
+    var tas = cree('div', 'tas', fois('<span class="part">' + D.ic(ex.ing) + '</span>', ex.total)), gens = cree('div', 'gens'), plats = [], b = cree('button', 'indice tour', 'Un pour chacun');
+    for (var i = 0; i < ex.parts; i++) { var g = cree('div', 'gen', D.hibou(i) + '<span class="assiette"></span>'); gens.appendChild(g); plats.push(g.querySelector('.assiette')); }
+    function tour() { if (!tas.children.length) return false; plats.forEach(function (a) { voler(tas.lastElementChild, a); }); if (!tas.children.length) b.disabled = true; return true; }
+    b.addEventListener('click', function () { if (J.bloque || J.fini) return; if (tour()) son.pose(plats[0].children.length); });
+    vue.appendChild(tas); vue.appendChild(b); vue.appendChild(gens); vue.appendChild(cree('div', 'equation petit', TROU));
+    var x = '<b>' + ex.total + '</b> ' + nom(ex.ing, ex.total);
+    if (ex.moitie) consigne('La <b>moitié</b> de ' + ex.total + ' : deux hiboux partagent ' + x + '. Combien pour chacun ?');
+    else consigne('<b>' + ex.parts + '</b> hiboux partagent ' + x + '. Combien pour chacun ?');
+    attendre(ex.rep, function () { while (tour()); aide('Tout est partagé. Compte ce qu’a <b>un seul</b> hibou.'); plats[0].parentNode.classList.add('montre'); return 900; });
+  };
+  // CP : remplir des bocaux pareils, et compter les bocaux
+  SCENES.paquets = function (ex) {
+    vue.className = 's-bocaux';
+    var tas = cree('div', 'tas', fois('<span class="part">' + D.ic(ex.ing) + '</span>', ex.total)), rang = cree('div', 'rayon'), b = cree('button', 'indice tour', 'Remplir un bocal');
+    function remplir() { if (!tas.children.length) return false; var p = cree('div', 'paquet'); rang.appendChild(p); for (var i = 0; i < ex.parts; i++) voler(tas.lastElementChild, p); if (!tas.children.length) b.disabled = true; return true; }
+    b.addEventListener('click', function () { if (J.bloque || J.fini) return; if (remplir()) son.pose(rang.children.length); });
+    vue.appendChild(tas); vue.appendChild(b); vue.appendChild(rang); vue.appendChild(cree('div', 'equation petit', TROU));
+    consigne('<b>' + ex.total + '</b> ' + nom(ex.ing, ex.total) + '. Mets-en <b>' + ex.parts + '</b> dans chaque bocal. Combien de bocaux ?');
+    attendre(ex.rep, function () { while (remplir()); aide('Tout est rangé. Compte les <b>bocaux</b>.'); return numeroter(rang.children); });
+  };
+  // CP : continuer la suite
+  SCENES.suite = function (ex) {
+    vue.className = 's-suite';
+    var s = ''; for (var k = 2; k >= 0; k--) s += '<b class="dalle">' + ex.pas * (ex.n - k) + '</b>';
+    vue.innerHTML = '<div class="dalles">' + s + TROU + '</div>';
+    consigne('On compte de <b>' + ex.pas + ' en ' + ex.pas + '</b>. Quel nombre vient après <b>' + ex.pas * ex.n + '</b> ?');
+    attendre(ex.rep, function () { aide('De <b>' + ex.pas * (ex.n - 1) + '</b> à <b>' + ex.pas * ex.n + '</b>, on a ajouté <b>' + ex.pas + '</b>. Ajoute encore <b>' + ex.pas + '</b>.'); return 900; });
+  };
+  // CE1 : quelle écriture dit le dessin ?
+  SCENES.signe = function (ex) {
+    vue.className = 's-groupes s-signe';
+    var s = '<div class="pots" style="--n:' + ex.a + '">';
+    for (var i = 0; i < ex.a; i++) s += '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + grille3(ex.b, D.ic('bulle')) + '</span>';
+    vue.innerHTML = s + '</div>' + equation('<b>' + ex.a + '</b> × <b>' + ex.b + '</b> = ' + TROU);
+    var ligne = vue.querySelector('.equation'); ligne.hidden = true;
+    consigne('Quelle écriture dit combien il y a de bulles <b>en tout</b> ?');
+    forme('ecritures');
+    ex.ecrits.forEach(function (e) {
+      var b = cree('button', 'ecriture', e.join(' ')), bon = e[1] === '×' && e[0] === ex.a; b.dataset.bon = bon ? 1 : 0;
+      b.addEventListener('click', function () {
+        if (J.bloque || J.fini || Date.now() - J.frais < 450 * J.rythme) return;
+        if (bon) {      // la bonne écriture, puis le compte : choisir au hasard ne suffit pas
+          aideEl.hidden = true; ligne.hidden = false; son.pose(2);
+          consigne('Oui, <b>' + ex.a + ' × ' + ex.b + '</b> : ' + ex.a + ' fioles de ' + ex.b + '. Combien de bulles en tout ?');
+          attendre(ex.rep, function () { aide('Compte de <b>' + ex.b + '</b> en <b>' + ex.b + '</b>, une fiole après l’autre.'); return 0; });
+          return;
+        }
+        b.disabled = true; b.classList.add('non'); rate();
+        if (e[1] === '+') aide('<b>' + ex.a + ' + ' + ex.b + '</b>, c’est seulement ' + ex.a + ' bulles et ' + ex.b + ' bulles. Ici, chaque fiole en a <b>' + ex.b + '</b>.');
+        else aide('<b>' + e.join(' ') + '</b>, c’est ' + e[0] + ' fioles de ' + ex.b + '. Compte les fioles.');
+        pause(1700);
+      });
+      zone.appendChild(b);
+    });
+    J.frais = Date.now();
+  };
+  // CE1 : les doubles et les moitiés qui servent souvent, et 25
+  SCENES.usuel = function (ex) {
+    var d = Math.floor(ex.b / 10) * 10, u = ex.b - d, dix = ex.b / 10;
+    grande(ex, '<b>' + ex.a + '</b> × <b>' + ex.b + '</b>', 'Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ?', null,
+      ex.a === 3 ? '<b>2 × 25 = 50</b>. Ajoute encore <b>25</b>.' : ex.a === 4 ? '<b>2 × 25 = 50</b>. Quatre fois 25, c’est le double de <b>50</b>.'
+      : u ? '<b>2 × ' + d + ' = ' + 2 * d + '</b> et <b>2 × ' + u + ' = ' + 2 * u + '</b>. Ajoute les deux morceaux.' : '<b>2 × ' + dix + ' = ' + 2 * dix + '</b>, et ce sont des dizaines : écris un zéro à droite.');
+  };
+  SCENES.demi = function (ex) {
+    var d = ex.n / 10;
+    grande(ex, 'La moitié de <b>' + ex.n + '</b>', 'Quelle est la moitié de <b>' + ex.n + '</b> ?', null,
+      d % 2 ? 'Coupe <b>' + ex.n + '</b> en deux morceaux : la moitié de <b>' + (ex.n - 10) + '</b> est <b>' + (ex.n - 10) / 2 + '</b>, la moitié de <b>10</b> est <b>5</b>. Ajoute.' : '<b>' + ex.n + '</b>, c’est <b>' + d + '</b> dizaines. Combien de dizaines dans la moitié ?');
+  };
+  // fois ou divisé par 10, 100, 1 000 : chaque chiffre change de colonne. glisse : le nombre, puis le même décalé ; une case vide attend son zéro.
+  var COLONNES = ['dizaines de mille', 'milliers', 'centaines', 'dizaines', 'unités'];
+  function glisse(haut, bas, pas) {
+    var n = Math.max(String(haut).length, String(bas).length), a = String(haut), s = '<div class="glisse" style="--n:' + n + '">', c, x, garde = String(Math.min(haut, bas)).length;
+    for (c = 5 - n; c < 5; c++) s += '<em>' + COLONNES[c] + '</em>';
+    for (c = 0; c < n; c++) { x = a.charAt(c - n + a.length); s += '<b>' + x + '</b>'; }
+    for (c = 0; c < n; c++) { x = bas > haut ? (c < garde ? a.charAt(c) : '?') : c >= n - garde ? a.charAt(c - pas) : ''; s += '<b class="arrive' + (x === '?' ? ' zero' : '') + '">' + x + '</b>'; }
+    return s + '</div>';
+  }
+  SCENES.f10 = SCENES.d10 = function (ex) {
+    var f = ex.t === 'f10', z = String(ex.b).length - 1;
+    vue.className = 's-grande';
+    vue.innerHTML = equation('<b>' + fmt(ex.a) + '</b> ' + (f ? '×' : '÷') + ' <b>' + fmt(ex.b) + '</b> = ' + TROU) + '<div class="appui"></div>';
+    consigne('Combien font <b>' + fmt(ex.a) + (f ? ' × ' : ' ÷ ') + fmt(ex.b) + '</b> ?');
+    attendre(ex.rep, function () {
+      vue.querySelector('.appui').innerHTML = glisse(ex.a, ex.rep, z);
+      var n = fmt(ex.b), G = ' vers la gauche. On met un zéro dans chaque case vide.', D = ' vers la droite. Les zéros de la fin s’en vont.';
+      aide(f ? z === 1 ? 'Fois ' + n + ' : chaque chiffre avance d’<b>une colonne</b>' + G : z === 2 ? 'Fois ' + n + ' : chaque chiffre avance de <b>deux colonnes</b>' + G : 'Fois ' + n + ' : chaque chiffre avance de <b>trois colonnes</b>' + G
+        : z === 1 ? 'Divisé par ' + n + ' : chaque chiffre avance d’<b>une colonne</b>' + D : z === 2 ? 'Divisé par ' + n + ' : chaque chiffre avance de <b>deux colonnes</b>' + D : 'Divisé par ' + n + ' : chaque chiffre avance de <b>trois colonnes</b>' + D);
+      return 1400;
+    });
+  };
+  // CE2 : fois 4, fois 8, en doublant
+  SCENES.x48 = function (ex) {
+    var tours = ex.b === 4 ? 2 : 3, v = ex.a, l = [v];
+    for (var i = 0; i < tours; i++) l.push(v *= 2);
+    function chaine(montre) { return '<div class="chaine">' + l.map(function (n, i) { return (i ? '<i>× 2</i>' : '') + '<b>' + (!i || montre && i < tours ? n : '?') + '</b>'; }).join('') + '</div>'; }
+    vue.className = 's-grande';
+    vue.innerHTML = equation('<b>' + ex.a + '</b> × <b>' + ex.b + '</b> = ' + TROU) + '<div class="appui">' + chaine(false) + '</div>';
+    consigne('Combien font <b>' + ex.a + ' × ' + ex.b + '</b> ? ' + (tours === 2 ? 'Fois 4, c’est doubler <b>deux fois</b>.' : 'Fois 8, c’est doubler <b>trois fois</b>.'));
+    attendre(ex.rep, function () { vue.querySelector('.appui').innerHTML = chaine(true); aide('Le double de <b>' + l[tours - 1] + '</b>, c’est la réponse : double les dizaines, puis les unités.'); return 1200; });
+  };
+  // CM1, CM2 : toucher tous les multiples
+  SCENES.multi = function (ex) {
+    vue.className = 's-multi';
+    var g = cree('div', 'jetons'), chiffres = ex.d === 3 && J.m === 5 || ex.d === 9 && J.m === 5;
+    ex.l.forEach(function (n) { var b = cree('button', 'jeton', String(n)); b.dataset.v = n; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { if (J.bloque || J.fini) return; var on = b.classList.toggle('pris'); b.setAttribute('aria-pressed', String(on)); son.clic(); }); g.appendChild(b); });
+    vue.appendChild(g);
+    if (chiffres) consigne('Touche tous les nombres <b>divisibles par ' + ex.d + '</b>. Une aide : ajoute les chiffres de chacun.');
+    else consigne('Touche tous les <b>multiples de ' + ex.d + '</b>.');
+    bouton('Ça y est !', function () {
+      var pris = [].filter.call(g.children, function (b) { return b.classList.contains('pris'); }), faux = pris.filter(function (b) { return +b.dataset.v % ex.d; }), manque = ex.rep.length - (pris.length - faux.length), n, q, l;
+      if (!pris.length) { secouer(g); return; }
+      if (!faux.length && !manque) { reussi(); return; }
+      rate();
+      if (faux.length) {
+        n = +faux[0].dataset.v; q = Math.floor(n / ex.d); l = String(n).split(''); faux.forEach(function (b) { secouer(b); b.classList.remove('pris'); b.setAttribute('aria-pressed', 'false'); });
+        if (chiffres) aide('<b>' + l.join(' + ') + ' = ' + l.reduce(function (a, c) { return a + +c; }, 0) + '</b>, et ce n’est pas dans la table de <b>' + ex.d + '</b> : ' + n + ' n’est pas divisible par ' + ex.d + '.');
+        else if (/^(2|5|10)$/.test(ex.d)) aide('<b>' + n + '</b> n’est pas un multiple de <b>' + ex.d + '</b> : ' + (ex.d === 2 ? 'il faut finir par 0, 2, 4, 6 ou 8.' : ex.d === 5 ? 'il faut finir par 0 ou 5.' : 'il faut finir par 0.'));
+        else aide('<b>' + ex.d + ' × ' + q + ' = ' + ex.d * q + '</b>, et il reste <b>' + (n - ex.d * q) + '</b> pour aller à ' + n + ' : ce n’est pas un multiple de ' + ex.d + '.');
+      } else aide(manque > 1 ? 'Ceux-là sont justes. Il en manque <b>' + manque + '</b> : cherche encore.' : 'Ceux-là sont justes. Il en manque <b>un</b> : cherche encore.');
+      pause(1500);
+    });
+  };
+  // CM1 : un grand nombre coupé en deux morceaux qui se partagent bien
+  SCENES.grandiv = function (ex) {
+    var d = Math.floor(ex.rep / 10) * 10, a = d * ex.parts, b = ex.total - a;
+    grande(ex, '<b>' + ex.total + '</b> ÷ <b>' + ex.parts + '</b>', 'Combien font <b>' + ex.total + ' ÷ ' + ex.parts + '</b> ? Coupe le ' + ex.total + ' : <b>' + a + '</b> et <b>' + b + '</b>.', [[a + ' ÷ ' + ex.parts, d, 5], [b + ' ÷ ' + ex.parts, ex.rep - d, 3]],
+      '<b>' + a + ' ÷ ' + ex.parts + ' = ' + d + '</b> et <b>' + b + ' ÷ ' + ex.parts + ' = ' + (ex.rep - d) + '</b>. Ajoute les deux morceaux.');
+  };
+  // CM1, CM2 : une multiplication qu'une ruse rend facile
+  SCENES.ruse = function (ex) {
+    var a = ex.a, d = Math.floor(a / 10), u = a % 10, c = '<b>' + a + '</b> × <b>' + fmt(ex.b) + '</b>', q = 'Combien font <b>' + a + ' × ' + fmt(ex.b) + '</b> ? ', dix = '<b>' + a + ' × 10 = ' + a * 10 + '</b>. ', t;
+    if (ex.b === 5) { q += 'Fois 5, c’est <b>la moitié</b> de fois 10.'; t = dix + 'Prends la moitié.'; }
+    else if (ex.b === 9) { q += 'Fois 9, c’est fois 10, <b>moins une fois</b>.'; t = dix + 'Enlève une fois <b>' + a + '</b>.'; }
+    else if (ex.b === 11) { q += 'Fois 11, c’est fois 10, <b>et encore une fois</b>.'; t = dix + 'Ajoute encore une fois <b>' + a + '</b>.'; }
+    else if (ex.b === 25) { q += 'Fois 25, c’est fois 100, <b>divisé par 4</b>.'; t = '<b>' + a + ' ÷ 4 = ' + a / 4 + '</b>. Et maintenant, fois <b>100</b>.'; }
+    else if (ex.b === 50) { q += 'Fois 50, c’est <b>la moitié</b> de fois 100.'; t = '<b>' + a + ' ÷ 2 = ' + a / 2 + '</b>. Et maintenant, fois <b>100</b>.'; }
+    else if (ex.b === 0.5) { q += 'Fois 0,5, c’est prendre <b>la moitié</b>.'; t = 'Coupe le ' + a + ' : la moitié de <b>' + d * 10 + '</b> est <b>' + d * 5 + '</b>, la moitié de <b>' + u + '</b> est <b>' + u / 2 + '</b>. Ajoute.'; }
+    else { q += 'Fois 0,1, c’est prendre <b>un dixième</b>.'; t = 'Partage ' + a + ' en dix : les <b>' + d + '</b> dizaines deviennent des unités, les <b>' + u + '</b> unités deviennent des <b>dixièmes</b>.'; }
+    grande(ex, c, q, null, t);
+  };
+  // CM2 : un nombre à virgule fois un entier, et la division qui continue après la virgule
+  SCENES.dfois = function (ex) {
+    var e = Math.floor(ex.d / 10), x = ex.d % 10, b = ex.b;
+    grande(ex, '<b>' + dec(ex.d) + '</b> × <b>' + b + '</b>', 'Combien font <b>' + dec(ex.d) + ' × ' + b + '</b> ?', [[e + ' × ' + b, e * b, 5], ['0,' + x + ' × ' + b, fmt(x * b / 10), 4]],
+      '<b>' + e + ' × ' + b + ' = ' + e * b + '</b> et <b>0,' + x + ' × ' + b + ' = ' + fmt(x * b / 10) + '</b>. Ajoute les deux morceaux.');
+  };
+  SCENES.ddiv = function (ex) {
+    var q = Math.floor(ex.total / ex.parts), s = ex.total - q * ex.parts, cent = s * 10 % ex.parts;
+    grande(ex, '<b>' + ex.total + '</b> ÷ <b>' + ex.parts + '</b>', 'Combien font <b>' + ex.total + ' ÷ ' + ex.parts + '</b> ? La réponse a une <b>virgule</b>.', null,
+      '<b>' + ex.parts + ' × ' + q + ' = ' + q * ex.parts + '</b>. Il reste <b>' + s + '</b>, c’est ' + (cent ? '<b>' + s * 100 + ' centièmes</b>' : '<b>' + s * 10 + ' dixièmes</b>') + '. Partage-les aussi en <b>' + ex.parts + '</b>.');
+  };
+  // les petites histoires. barre : des cases pareilles, avec le total au bout ; c'est le dessin qui aide à choisir l'opération
+  function barre(nomB, cases, total, plus) {
+    return '<div class="barre">' + (nomB ? '<em>' + nomB + '</em>' : '') + '<span class="cases">' + cases.map(function (c) { return '<i>' + c + '</i>'; }).join('') + (plus ? '<i class="plus">' + plus + '</i>' : '') + '</span>' + (total ? '<b>' + total + '</b>' : '') + '</div>';
+  }
+  function repete(x, n) { var l = []; while (n-- > 0) l.push(x); return l; }
+  function dessinPb(x) {
+    switch (x.g) {
+      case 'fois': return barre('', repete(x.b, x.a), '= ?');
+      case 'parts': return barre('', repete('?', x.parts), '= ' + x.total);
+      case 'groupe': return barre('', repete(x.parts, x.rep), '= ' + x.total);
+      case 'plus': return barre('Mirette', [x.a], '') + barre('Le hibou', repete(x.a, x.b), '= ?');
+      case 'moins': return barre('Mirette', repete('?', x.parts), '= ' + x.total) + barre('Le hibou', ['?'], '');
+      case 'deux': return barre('', repete(x.b, x.a), x.h ? '= ' + x.a * x.b : '= ?', x.h ? '' : x.c);
+      case 'prop': return barre('', repete('?', x.n), '= ' + x.total) + barre('', repete('?', x.a), '= ?');
+    }
+    return barre('', repete(x.parts, x.q), '', x.s);
+  }
+  var HISTOIRES = {
+    fois: [function (x) { return 'Il y a <b>' + x.a + '</b> étagères, et <b>' + x.b + '</b> fioles sur chacune. Combien de fioles en tout ?'; },
+      function (x) { return 'Mirette fait <b>' + x.a + '</b> sauts. À chaque saut, elle avance de <b>' + x.b + '</b> cases. De combien de cases avance-t-elle en tout ?'; },
+      function (x) { return '<b>' + x.a + '</b> hiboux mangent chacun <b>' + x.b + '</b> biscuits. Combien de biscuits sont mangés ?'; }],
+    parts: [function (x) { return '<b>' + x.parts + '</b> hiboux partagent <b>' + x.total + '</b> baies, pareil pour chacun. Combien de baies pour un hibou ?'; },
+      function (x) { return 'On range <b>' + x.total + '</b> fioles sur <b>' + x.parts + '</b> étagères, autant sur chacune. Combien de fioles sur une étagère ?'; }],
+    groupe: [function (x) { return 'On met <b>' + x.total + '</b> baies en bocaux, <b>' + x.parts + '</b> dans chaque bocal. Combien de bocaux ?'; },
+      function (x) { return 'Il faut <b>' + x.parts + '</b> plumes pour une potion. Mirette a <b>' + x.total + '</b> plumes. Combien de potions peut-elle faire ?'; }],
+    plus: [function (x) { return 'Mirette a <b>' + x.a + '</b> cristaux. Le hibou en a <b>' + x.b + ' fois plus</b>. Combien de cristaux a le hibou ?'; }],
+    moins: [function (x) { return 'Mirette a <b>' + x.total + '</b> cristaux. Le hibou en a <b>' + x.parts + ' fois moins</b>. Combien de cristaux a le hibou ?'; }],
+    deux: [function (x) { return 'Mirette a <b>' + x.a + '</b> bocaux de <b>' + x.b + '</b> baies, et encore <b>' + x.c + '</b> baies dans sa main. Combien de baies en tout ?'; },
+      function (x) { return 'Mirette a <b>' + x.a + '</b> bocaux de <b>' + x.b + '</b> baies. Elle en utilise <b>' + x.c + '</b>. Combien de baies lui reste-t-il ?'; }],
+    tous: [function (x) { return '<b>' + x.total + '</b> enfants traversent la mare. Une barque porte <b>' + x.parts + '</b> enfants. Combien de barques faut-il pour que tout le monde traverse en même temps ?'; }],
+    pleins: [function (x) { return 'Il faut <b>' + x.parts + '</b> baies pour une potion. Mirette a <b>' + x.total + '</b> baies. Combien de potions peut-elle finir ?'; }],
+    dehors: [function (x) { return 'On range <b>' + x.total + '</b> fioles dans des boîtes de <b>' + x.parts + '</b>. On remplit le plus de boîtes possible. Combien de fioles ne sont pas dans une boîte pleine ?'; }],
+    prop: [function (x) { return 'Pour <b>' + x.n + '</b> potions pareilles, il faut <b>' + x.total + '</b> baies. Combien de baies pour <b>' + x.a + '</b> potions ?'; }]
+  };
+  function aidePb(x) {
+    var t = x.parts * x.q;
+    switch (x.g) {
+      case 'fois': return 'C’est <b>' + x.a + ' fois ' + x.b + '</b> : calcule <b>' + x.a + ' × ' + x.b + '</b>.';
+      case 'parts': return 'On coupe <b>' + x.total + '</b> en <b>' + x.parts + '</b> parts pareilles. Cherche <b>' + x.parts + ' × ? = ' + x.total + '</b>.';
+      case 'groupe': return 'Compte de <b>' + x.parts + '</b> en <b>' + x.parts + '</b> jusqu’à <b>' + x.total + '</b> : combien de paquets ?';
+      case 'plus': return 'Le hibou a <b>' + x.b + '</b> fois les cristaux de Mirette : calcule <b>' + x.b + ' × ' + x.a + '</b>.';
+      case 'moins': return 'Coupe les cristaux de Mirette en <b>' + x.parts + '</b> parts pareilles. Le hibou en a une seule : calcule <b>' + x.total + ' ÷ ' + x.parts + '</b>.';
+      case 'deux': return 'D’abord <b>' + x.a + ' × ' + x.b + ' = ' + x.a * x.b + '</b>. Ensuite <b>' + x.a * x.b + (x.h ? ' − ' : ' + ') + x.c + '</b>.';
+      case 'tous': return 'Les barques pleines portent <b>' + t + '</b> enfants. Ceux qui restent doivent traverser aussi.';
+      case 'pleins': return 'Compte les groupes de <b>' + x.parts + '</b>. Ce qui reste ne suffit pas pour faire une potion de plus.';
+      case 'dehors': return 'Dans les boîtes pleines, il y a <b>' + t + '</b> fioles. Combien de <b>' + t + '</b> à <b>' + x.total + '</b> ?';
+    }
+    return 'Pour une seule potion : <b>' + x.total + ' ÷ ' + x.n + ' = ' + x.u + '</b>. Et pour <b>' + x.a + '</b> potions : <b>' + x.a + ' × ' + x.u + '</b>.';
+  }
+  SCENES.pb = function (ex) {
+    vue.className = 's-pb';
+    var tot = /^(fois|parts|plus|moins|deux|prop)$/.test(ex.g) && J.etoiles < 2;      // le dessin est là au début, puis seulement après une erreur
+    var nommees = /^(plus|moins|prop)$/.test(ex.g) ? ' nommees' : '';
+    vue.innerHTML = '<div class="appui barres' + nommees + '">' + (tot ? dessinPb(ex) : '<span class="acteurs">' + D.mirette() + D.hibou(1) + '</span>') + '</div>' + equation(TROU);
+    consigne(HISTOIRES[ex.g][ex.h](ex));
+    attendre(ex.rep, function () { vue.querySelector('.appui').innerHTML = dessinPb(ex); aide(aidePb(ex)); return 1600; });
+  };
+
   // ---------- le déroulement ----------
   // Ce qu'on retient de l'exercice réussi : Mirette le dit à la place de la consigne (à voix haute à 4 ans). [écrit, dit]
   function bilan(ex) {
@@ -689,8 +928,8 @@
       case 'double': return ['Oui ! <b>' + ex.n + '</b> et <b>' + ex.n + '</b>, ça fait <b>' + r + '</b>.'];
       case 'sauts': return ['Oui ! De 2 en 2 : <b>' + r.join(', ') + '</b>.'];
       case 'partage': return ['Oui ! <b>' + ex.total + '</b> biscuits pour <b>' + ex.parts + '</b> hiboux : <b>' + r + '</b> chacun.'];
-      case 'groupes': return [a + ' fois ' + b + ' : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
-      case 'rect': return [a + ' rangées de ' + b + ' : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
+      case 'groupes': return [a + ' fois ' + b + ', ça fait <b>' + r + '</b>.'];
+      case 'rect': return [a + ' rangées de ' + b + ', ça fait <b>' + r + '</b> cases.'];
       case 'fois': return ['À retenir : <b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
       case 'horloge': return ['La grande aiguille sur le ' + ex.k + ' : <b>' + ex.k + ' × 5 = ' + r + '</b> minutes.'];
       case 'tourne': return ['<b>' + b + ' × ' + a + ' = ' + a + ' × ' + b + ' = ' + r + '</b> : on peut échanger les deux nombres.'];
@@ -698,12 +937,34 @@
       case 'trou': return [(ex.pos === 2 ? '<b>' + a + ' × ' + r + ' = ' + ex.p + '</b>, comme <b>' + r + ' × ' + a + '</b>' : '<b>' + r + ' × ' + a + ' = ' + ex.p + '</b>') + ' : ' + r + ' paquets de ' + a + '.'];
       case 'doigts': return ['<b>9 × ' + ex.k + ' = ' + r + '</b> : ' + pl(ex.dizaines, 'dizaine') + ' et ' + pl(ex.unites, 'unité') + '.'];
       case 'division': return ['<b>' + ex.total + ' ÷ ' + ex.parts + ' = ' + r + '</b>, car <b>' + ex.parts + ' × ' + r + ' = ' + ex.total + '</b>.'];
+      case 'dbl': return ['Le double de ' + ex.n + ', c’est <b>' + r + '</b>.'];
+      case 'demi': return ['La moitié de ' + ex.n + ', c’est <b>' + r + '</b>.'];
+      case 'part': return ex.moitie ? ['La moitié de ' + ex.total + ', c’est <b>' + r + '</b>.'] : [ex.total + ' partagé en ' + ex.parts + ' : <b>' + r + '</b> pour chacun.'];
+      case 'paquets': return [ex.total + ', c’est <b>' + r + ' fois ' + ex.parts + '</b>.'];
+      case 'suite': return ['De ' + ex.pas + ' en ' + ex.pas + ' : ' + ex.pas * (ex.n - 1) + ', ' + ex.pas * ex.n + ', <b>' + r + '</b>.'];
+      case 'signe': return [a + ' fioles de ' + b + ', c’est <b>' + a + ' × ' + b + '</b>.'];
+      case 'd10': return ['<b>' + fmt(a) + ' ÷ ' + fmt(b) + ' = ' + fmt(r) + '</b>.'];
+      case 'dfois': return ['<b>' + dec(ex.d) + ' × ' + b + ' = ' + fmt(r) + '</b>.'];
+      case 'multi': return ['Les multiples de ' + ex.d + ' : <b>' + r.join(', ') + '</b>.'];
+      case 'grandiv': case 'ddiv': return ['<b>' + ex.total + ' ÷ ' + ex.parts + ' = ' + fmt(r) + '</b>.'];
+      case 'pb': return ['Oui ! <b>' + calculPb(ex) + '</b>.'];
+      case 'usuel': case 'f10': case 'x48': case 'ruse': return ['<b>' + fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(r) + '</b>.'];
       case 'dizaines': case 'coupe': case 'deux': return ['<b>' + a + ' × ' + b + ' = ' + r + '</b>.'];
       case 'virgule': return ['<b>' + dec(ex.d) + ' × ' + b + ' = ' + r + '</b>.'];
       case 'priorite': return ['<b>' + (ex.par ? '(' + a + ' + ' + b + ') × ' + ex.c : a + ' + ' + b + ' × ' + ex.c) + ' = ' + r + '</b>.'];
       case 'reste': return ['<b>' + ex.total + ' = ' + ex.parts + ' × ' + ex.q + ' + ' + ex.s + '</b> : ' + pl(ex.q, 'fiole') + ' et ' + pl(ex.s, 'cristal').replace('cristals', 'cristaux') + ' de reste.'];
     }
     return ['Oui !'];
+  }
+  function calculPb(x) {
+    switch (x.g) {
+      case 'fois': return x.a + ' × ' + x.b + ' = ' + x.rep;
+      case 'plus': return x.b + ' × ' + x.a + ' = ' + x.rep;
+      case 'parts': case 'groupe': case 'moins': return x.total + ' ÷ ' + x.parts + ' = ' + x.rep;
+      case 'deux': return x.a + ' × ' + x.b + (x.h ? ' − ' : ' + ') + x.c + ' = ' + x.rep;
+      case 'prop': return x.a + ' × ' + x.u + ' = ' + x.rep;
+    }
+    return x.total + ' = ' + x.parts + ' × ' + x.q + ' + ' + x.s;
   }
   var ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.900 6.300 6.900.800-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800L2.200 9.100l6.900-.800z"/></svg>';
   var COEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.200 2 5.300 4.300 3 7.100 3c1.900 0 3.700 1 4.900 2.700C13.200 4 15 3 16.900 3 19.700 3 22 5.300 22 8.200c0 3.800-3 7.300-10 12.800z"/></svg>';
@@ -734,7 +995,7 @@
     humeur(''); vue.className = ''; vue.innerHTML = ''; aideEl.hidden = true; aideEl.innerHTML = ''; sansReponse(); zone.classList.remove('attend');
     $('scene').classList.remove('gagne');
     var e = T.ETAPES[J.age][J.etape];
-    $('etiquette').textContent = J.mode === 'tableau' ? (J.ex.revient ? 'On y revient' : 'Le tableau magique') : J.age === '7' ? typo('Potion ' + (J.etape + 1) + ' · ' + e.titre) : J.dette ? 'On refait ensemble' : J.promesse ? 'La prochaine étoile est pour toi' : '';
+    $('etiquette').textContent = J.mode === 'tableau' ? (J.ex.revient ? 'On y revient' : 'Le tableau magique') : J.age === '7' ? typo('Potion ' + (rang() + 1) + ' · ' + e.titre) : J.dette ? 'On refait ensemble' : J.promesse ? 'La prochaine étoile est pour toi' : '';
     $('etiquette').classList.toggle('revient', !!J.ex.revient);
     $('etiquette').dataset.mot = J.mode === 'tableau' || J.age === '7' ? '' : J.dette ? 'ensemble' : J.promesse ? 'promesse' : '';
     $('scene').style.setProperty('--potion', POTIONS[J.etape % 12]);
@@ -751,8 +1012,8 @@
     if (J.fini) return;
     J.fini = true; J.bloque = true; J.surValider = null;
     var premier = !J.erreur, t = document.querySelector('#vue .trou');
-    if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
-    var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou|dizaines|coupe|deux)$/.test(x.t) ? [x.a, '×', x.b] : null;
+    if (t) { t.textContent = typeof J.ex.rep === 'number' ? fmt(J.ex.rep) : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
+    var x = J.ex, su = x.t === 'double' || x.t === 'dbl' ? [x.n, '+', x.n] : x.t === 'division' || x.t === 'grandiv' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou|dizaines|coupe|deux|usuel|f10|x48)$/.test(x.t) ? [x.a, '×', x.b] : null;
     if (x.t === 'virgule') su = [x.d / 10, '×', x.b]; if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
     if (su && !premier && window.Ruses) J.ruse = Ruses.lien(su[0], su[1], su[2], 'jeu-tables', cran() || +J.age) || J.ruse;      // un calcul raté : à la fin, la ruse qui va bien pour lui (« Calculer malin »)
     if (JR.resultat) JR.resultat(premier && !J.indice);
@@ -777,31 +1038,33 @@
     quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
+    if (T.ageDe(J.m) !== J.age || etapes().indexOf(i) < 0) J.m = T.marcheDe(J.age, i);
     J.mode = 'etape'; J.ruse = null; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.but(J.age, i, cran());
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
   function poserRuse() { var a = $('ruse'); a.hidden = !J.ruse; if (J.ruse) { a.href = J.ruse.href; a.querySelector('span').textContent = J.ruse.texte; } }
   function finEtape() {
-    var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], avant = depart(), n, adresse = '';
-    mem.fait[J.age][ici] = true; garder(); n = etapes(J.age).length;
+    var ici = T.memo(J.age, J.etape), l = etapes(), rg = rang(), avant = finie(J.m), adresse = '';
+    mem.fait[J.age][ici] = true; garder();
     // un paquet de cartes par étape réussie, une seule fois (la raison le garantit)
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(J.age, 'tables-' + J.age + '-etape-' + (ici + 1)) || ''; } catch (e) { adresse = ''; }
-    var dernier = J.etape === n - 1, tout = mem.fait[J.age].filter(Boolean).length >= n;
+    // la suite : la potion d'après ; au bout de la marche, celle qui manque ; tout est fait : un cran plus loin
+    var fini = finie(J.m), reste = l.filter(function (k) { return !faite(J.m, k); }), suite = rg < l.length - 1 ? l[rg + 1] : reste.length ? reste[0] : -1, monte = suite < 0 && J.m < 5, tout = fini && !avant;
     $('bravoDessin').innerHTML = '<span class="pot" style="--b:' + POTIONS[J.etape % 12] + '">' + D.fiole() + '</span>' + D.mirette();
     $('bravoDessin').dataset.humeur = 'joie';
-    $('bravoSur').textContent = typo('Potion ' + (J.etape + 1) + ' réussie !');
-    $('bravoTitre').textContent = typo(dernier && tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre);
-    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois && !dernier && J.etape >= avant ? 'La potion suivante t’attend.' : '';
+    $('bravoSur').textContent = typo('Potion ' + (rg + 1) + ' réussie !');
+    $('bravoTitre').textContent = typo(tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre);
+    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : tout ? 'Toutes les potions sont prêtes.' : '';
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
-    $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
-    $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
+    $('suite').hidden = suite < 0 && !monte; $('suiteTexte').textContent = monte ? 'Un cran plus loin' : 'Potion suivante';
+    $('suite').onclick = function () { fermerBravo(); if (monte) choisirMarche(J.m + 1); else lancerEtape(suite); };
     poserRuse(); $('bravo').hidden = false; son.fanfare(); fete();
-    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dernier ? '' : ' Touche la flèche pour continuer.') + (J.ruse ? ' ' + J.ruse.dit : ''));
+    if (dite()) dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + ($('suite').hidden ? '' : ' Touche la flèche pour continuer.') + (J.ruse ? ' ' + J.ruse.dit : ''));
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
-  function tablesOuvertes() { return T.tablesOuvertes(mem.fait['7'], J.age === '7' ? depart() : 0); }
+  function tablesOuvertes() { return T.tablesOuvertes(mem.fait['7'], J.m); }
   function dessinerTableau(ou, mini) {
     var ouvertes = tablesOuvertes(), s = '<div class="pythagore' + (mini ? ' mini' : '') + '"><span class="coin">×</span>', a, b;
     for (b = 2; b <= 10; b++) s += '<span class="tete">' + (mini ? '' : b) + '</span>';
@@ -872,26 +1135,30 @@
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom !== 'jeu'; $('etoiles').hidden = nom !== 'jeu';
-    $('redire').hidden = nom !== 'jeu' && !(nom === 'carte' && J.age === '4') || !window.speechSynthesis;
+    $('redire').hidden = nom !== 'jeu' && !(nom === 'carte' && dite()) || !window.speechSynthesis;
   }
+  function choisirMarche(m) { J.voulue = J.m = m; J.age = T.ageDe(m); ouvrirCarte(); }
   function ouvrirCarte() {
-    arreter(); ecran('carte'); corps.dataset.age = J.age;
-    var l = etapes(J.age), avant = depart(), fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
-    $('carteTitre').innerHTML = joueur ? 'Tes potions' : J.age === '4' ? 'Les petites potions' : 'Les grandes potions';
+    arreter(); J.age = T.ageDe(J.m); ecran('carte'); corps.dataset.age = J.age;
+    var l = etapes(), avant = depart(), o = $('potions'), prochaine = -1; o.innerHTML = ''; o.dataset.n = l.length;
+    $('carteTitre').textContent = joueur ? 'Tes potions' : 'Les potions';
+    $('marches').innerHTML = T.MARCHES.map(function (_, m) {
+      var f = finie(m); return '<button type="button" class="marche' + (f ? ' faite' : '') + (m === J.m ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + (m === J.m) + '" aria-label="' + nomMarche(m) + (f ? ', réussie' : '') + '">' + (m || '★') + '</button>';
+    }).join('');
     // tout est ouvert ; celle qui brille : la première à faire, à partir de celle qui convient au joueur
-    var reste = l.map(function (e, i) { return i; }).filter(function (i) { return !fait[T.memo(J.age, i)]; }), prochaine = reste.filter(function (i) { return i >= avant; }).concat(reste)[0];
-    l.forEach(function (e, i) {
-      var ici = T.memo(J.age, i), reussie = fait[ici], li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : i === prochaine ? ' ouvert' : ' libre'),
-        '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
-      b.dataset.i = i;
+    l.forEach(function (k, i) { if (!faite(J.m, k) && (prochaine < 0 || prochaine < avant && i >= avant)) prochaine = i; });
+    l.forEach(function (k, i) {
+      var e = T.ETAPES[J.age][k], reussie = faite(J.m, k), li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : i === prochaine ? ' ouvert' : ' libre'),
+        '<span class="pot" style="--b:' + POTIONS[k % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
+      b.dataset.i = k;
       b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ''));
-      b.addEventListener('click', function () { son.clic(); lancerEtape(i); });
+      b.addEventListener('click', function () { son.clic(); lancerEtape(k); });
       li.appendChild(b); o.appendChild(li);
     });
-    $('versTableau').hidden = J.age !== '7';
-    var ici = l.length > 12 && o.querySelector('.ouvert'); if (ici) requestAnimationFrame(function () { ici.scrollIntoView({ block: 'center' }); }); else $('carte').scrollTop = 0;      // un grand commence plus loin : sa potion se voit tout de suite
-    if (J.age === '7') dessinerTableau($('miniTableau'), true);
-    if (J.age === '4') dire(J.voix = 'Choisis une potion.');
+    $('versTableau').hidden = J.m < 2;      // le tableau des tables : à partir du CE1
+    $('carte').scrollTop = 0; var la = o.querySelector('.ouvert'); if (la) requestAnimationFrame(function () { la.scrollIntoView({ block: 'nearest' }); });
+    if (J.m > 1) dessinerTableau($('miniTableau'), true);
+    if (dite()) dire(J.voix = 'Choisis une potion.');
   }
   function fete() {
     if (CALME.matches) return;
@@ -945,9 +1212,10 @@
     for (var i = 0; i < 28; i++) ciel += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (-Math.random() * 6).toFixed(1) + 's;--t:' + (2 + Math.random() * 3).toFixed(1) + 'px"></i>';
     $('ciel').innerHTML = ciel;
     [].forEach.call(document.querySelectorAll('.age'), function (b) {
-      b.addEventListener('click', function () { J.age = b.dataset.age; audio(); son.clic(); ouvrirCarte(); });
+      b.addEventListener('click', function () { audio(); son.clic(); versMarche(b.dataset.age); });
     });
     $('changer').addEventListener('click', function () { arreter(); ecran('accueil'); });
+    $('marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (b) { son.clic(); choisirMarche(+b.dataset.m); } });
     $('maison').addEventListener('click', function () { son.clic(); ouvrirCarte(); });
     $('versCarte').addEventListener('click', function () { ouvrirCarte(); });
     $('versTableau').addEventListener('click', function () { son.clic(); ouvrirTableau(); });
@@ -955,7 +1223,7 @@
     $('son').addEventListener('click', function () { mem.son = !mem.son; garder(); majSon(); if (!mem.son) taire(); else son.clic(); });
     document.addEventListener('keydown', function (e) {
       if (corps.dataset.ecran !== 'jeu' || !$('bravo').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') { touche('eff'); e.preventDefault(); } else if (e.key === 'Enter' && J.surValider) { touche('ok'); e.preventDefault(); }
+      if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === ',' || e.key === '.') touche(','); else if (e.key === 'Backspace') { touche('eff'); e.preventDefault(); } else if (e.key === 'Enter' && J.surValider) { touche('ok'); e.preventDefault(); }
     });
     window.addEventListener('resize', function () { if (J.surTaille) J.surTaille(); });
     window.addEventListener('pagehide', taire);
@@ -969,5 +1237,5 @@
   demarrer();
 
   // pour les essais automatiques (verifier-jeu) : l'état, la mémoire et le rythme des attentes
-  window.__tables = { etat: J, memoire: function () { return mem; }, rythme: function (x) { J.rythme = x; }, etape: lancerEtape, tableau: ouvrirTableau, carte: ouvrirCarte };
+  window.__tables = { etat: J, memoire: function () { return mem; }, rythme: function (x) { J.rythme = x; }, etape: lancerEtape, marche: choisirMarche, tableau: ouvrirTableau, carte: ouvrirCarte };
 })();

@@ -2,8 +2,8 @@
 // par de vrais clics (souris) ou touchers (écrans tactiles), aux cinq tailles : tablette 1180 × 820, tablette-debout 820 × 1180,
 // tablette-4-3 1024 × 768, telephone-couche 844 × 390 et telephone 390 × 844 (les deux dernières au doigt),
 // ou une autre taille : 320x568.
-//   – les dix étapes des deux âges jusqu'au bout, une erreur volontaire par type d'exercice : l'aide doit s'ouvrir et expliquer,
-//     l'étoile ne doit pas venir ; à 4 ans la consigne et l'aide doivent être dites à voix haute ;
+//   – les six marches (★ puis 1 à 5) et toutes leurs étapes jusqu'au bout, une erreur volontaire par type d'exercice : l'aide doit s'ouvrir et expliquer,
+//     l'étoile ne doit pas venir ; jusqu'à la marche 2 la consigne et l'aide doivent être dites à voix haute ;
 //   – débordements, éléments hors écran, cibles de moins de 44 px, texte coupé, typographie française, erreurs de console ;
 //   – paquets de cartes, mémoire après rechargement, bouton retour, double toucher, deux doigts à la fois,
 //     sauvegarde abîmée, localStorage interdit, son coupé, pas de voix, mouvement réduit, paquet.js absent ;
@@ -11,19 +11,23 @@
 // Code de sortie 1 au moindre souci. Le site doit être servi depuis sa racine :
 //   python3 -m http.server 8765      puis      node jeu-monnaie/outils/jouer.js
 //   node jeu-monnaie/outils/jouer.js http://localhost:8765/jeu-monnaie/ /tmp/captures tablette,telephone
-// Le troisième argument peut aussi contenir « divers » (les essais hors parcours) ; sans lui, tout est joué.
+// Le troisième argument peut aussi contenir « divers » (les essais hors parcours, ou l'un d'eux : hasard, doigts, pannes) et des marches (m0 à m5) : tablette,m1,m2 ; sans lui, tout est joué.
+// LANGUE=en dans l'environnement : le même parcours en anglais.
 'use strict';
 const { chromium } = require('playwright');
 const ADR = process.argv[2] || 'http://localhost:8765/jeu-monnaie/';
 const CAP = process.argv[3] || '';
-const CHOIX = process.argv[4] ? process.argv[4].split(',') : null;
+const MOTS = process.argv[4] ? process.argv[4].split(',') : [];
+const MARCHES = MOTS.filter(c => /^m[0-5]$/.test(c)).map(c => +c[1]);
+const CHOIX = MOTS.some(c => !/^m[0-5]$/.test(c)) ? MOTS : null;
 const soucis = [];
 const journal = [];
 const TAILLES = [
   { nom: 'tablette', w: 1180, h: 820 }, { nom: 'tablette-debout', w: 820, h: 1180 }, { nom: 'tablette-4-3', w: 1024, h: 768 },
   { nom: 'telephone-couche', w: 844, h: 390, tactile: true }, { nom: 'telephone', w: 390, h: 844, tactile: true }
 ];
-const TYPES = ['compte', 'donne', 'plus', 'tri', 'un', 'partage', 'touche', 'vaut', 'total', 'paye', 'facons', 'compare', 'addition', 'soustraction', 'rends', 'double', 'moitie', 'probleme'];
+const TYPES = ['compte', 'donne', 'plus', 'tri', 'un', 'partage', 'touche', 'vaut', 'total', 'paye', 'facons', 'compare', 'addition', 'soustraction', 'rends', 'double', 'moitie', 'probleme', 'prix', 'lots', 'bourses', 'apeupres'];
+const sorte = ex => ex.t + (ex.genre ? '-' + ex.genre : '');
 
 function Rapport(nom) {
   const lignes = [];
@@ -39,7 +43,9 @@ async function ouvrir(nav, t, opts = {}) {
   if (opts.sansPaquet) await p.route('**/cartes/paquet.js', r => r.abort());
   await p.route(/fonts\.g/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));       // pas de réseau extérieur pendant l'essai
   // la voix et les sons sont écoutés : ce qui est dit, combien de notes sont jouées
+  if (process.env.LANGUE) await p.addInitScript(l => { try { localStorage.setItem('joueurs-langue', JSON.stringify({ l })); } catch (e) { } }, process.env.LANGUE);
   await p.addInitScript(o => {
+    if (o.vite) { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms > 600 ? ms / 4 : ms, ...a); }      // le parcours : les attentes du jeu sont raccourcies
     window.__dit = []; window.__notes = 0;
     if (o.sansVoix === 'absente') { try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch (e) { } try { delete window.SpeechSynthesisUtterance; } catch (e) { } }
     else if (window.speechSynthesis) {
@@ -56,7 +62,7 @@ async function ouvrir(nav, t, opts = {}) {
       if (o.sansStockage === 'total') Object.defineProperty(window, 'localStorage', { get: non, configurable: true });
     }
     if (o.stockage && !sessionStorage.getItem('__pose')) { sessionStorage.setItem('__pose', '1'); for (const k in o.stockage) localStorage.setItem(k, o.stockage[k]); }
-  }, { sansVoix: opts.sansVoix || '', sansStockage: opts.sansStockage || '', stockage: opts.stockage || null });
+  }, { sansVoix: opts.sansVoix || '', sansStockage: opts.sansStockage || '', stockage: opts.stockage || null, vite: !!opts.vite });
   await p.goto(ADR + (opts.requete || '')); await p.waitForSelector('.age');
   return p;
 }
@@ -65,6 +71,13 @@ const etat = p => p.evaluate(() => {
   return Object.assign(e, { ex: x, dette: e.dette === undefined ? (e.repare ? 1 : 0) : e.dette, bravo: !document.getElementById('bravo').hidden, aide: !document.getElementById('aide').hidden, mot: !document.getElementById('mot').hidden });
 });
 async function clic(p, sel, n = 0) { const l = p.locator(sel).nth(n); if (p.tactile) await l.tap(); else await l.click(); if (sel.startsWith('.age')) await p.waitForTimeout(400); }   // la carte des étapes ignore les touchers pendant 0,35 s
+// aller à une étape : la porte, puis la marche où elle se trouve
+async function vers(p, age, k) {
+  await clic(p, '.age[data-age="' + age + '"]');
+  const m = await p.evaluate(a => a[0] === 4 ? 0 : Monnaie.MARCHES.findIndex((l, i) => i && l.indexOf(a[1]) >= 0), [age, k]);
+  if ((await p.evaluate(() => JeuMonnaie.etat().marche)) !== m) { await p.waitForTimeout(400); await clic(p, '.marche[data-m="' + m + '"]'); }
+  if (k !== undefined) await clic(p, '.etape[data-k="' + k + '"]');
+}
 const marquer = p => p.evaluate(() => { window.__vu = JeuMonnaie.exercice(); });
 const suivant = p => p.waitForFunction(() => (JeuMonnaie.exercice() !== window.__vu && !JeuMonnaie.etat().occupe) || !document.getElementById('bravo').hidden, null, { timeout: 12000 });
 const issue = p => p.waitForFunction(() => !document.getElementById('aide').hidden || !document.getElementById('mot').hidden || !document.getElementById('bravo').hidden, null, { timeout: 6000 });
@@ -84,14 +97,14 @@ async function mesurer(p, R, ou) {
       if (Math.min(q.width, q.height) < 43.5) out.push('cible de ' + Math.round(q.width) + ' × ' + Math.round(q.height) + ' px : ' + nom(b));
     });
     // dessins et textes du jeu : entièrement à l'écran
-    document.querySelectorAll('#consigne, #mot, #aide, #scene .sou, #scene .objet, #scene .etiq, #scene .marchand, #scene .tirelire, #scene .operation, #scene .bourse-vue, #reponse .sou, #reponse .objet, #reponse .etiq, #reponse .compteur, .carton, .carton *, #accueil h1, #accueil .histoire, #heros, #etapes .nom, #carteTitre').forEach(el => {
+    document.querySelectorAll('#consigne, #mot, #aide, #scene .sou, #scene .objet, #scene .etiq, #scene .marchand, #scene .tirelire, #scene .operation, #scene .bourse-vue, #marches, #reponse .sou, #reponse .objet, #reponse .etiq, #reponse .compteur, .carton, .carton *, #accueil h1, #accueil .histoire, #heros, #etapes .nom, #carteTitre').forEach(el => {
       const q = vu(el); if (!q) return;
       if (el.closest('.carton') && el.closest('#bravoDessin')) return;
       if (el.closest('#etapes')) { const li = document.getElementById('etapes').getBoundingClientRect(); if (q.bottom > li.bottom + 1 || q.top < li.top - 1) return; }   // la liste des étapes peut défiler sur un téléphone
       if (q.left < -1.5 || q.top < -1.5 || q.right > W + 1.5 || q.bottom > H + 1.5) out.push('dépasse de l’écran : ' + nom(el) + ' (' + [q.left, q.top, q.right, q.bottom].map(Math.round) + ')');
     });
     // texte coupé
-    document.querySelectorAll('#consigne, #ardoise, #mot, #aideTexte, #aide, .etape .nom, .etiq b, .age span, #bravoTitre, .operation, .compteur, .bourse-vue b, .num, .ecran').forEach(el => {
+    document.querySelectorAll('#consigne, #ardoise, #mot, #aideTexte, #aide, .etape .nom, .mots .carte, .etiq b, .age span, #bravoTitre, .operation, .compteur, .bourse-vue b, .num, .ecran').forEach(el => {
       if (!vu(el)) return;
       if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) out.push('texte coupé : ' + nom(el) + ' « ' + el.textContent.slice(0, 30) + ' »');
     });
@@ -111,6 +124,8 @@ async function mesurer(p, R, ou) {
       const ai = document.getElementById('aide');
       if (!ai.hidden) { const q = ai.getBoundingClientRect(), c = document.getElementById('compris').getBoundingClientRect(); if (q.left < 0 || q.right > W + 1 || q.bottom > H + 1 || c.bottom > H) out.push('aide hors écran'); }
     }
+    // une bourse reste dans sa carte
+    document.querySelectorAll('.bourses .sou').forEach(el => { const q = vu(el), c = el.closest('.carte').getBoundingClientRect(); if (q && (q.left < c.left || q.right > c.right || q.top < c.top || q.bottom > c.bottom + 2)) out.push('une pièce sort de sa bourse'); });
     // typographie française dans tout ce qui est écrit à l'écran
     const texte = [...document.querySelectorAll('#barre, main > section:not([hidden]), #bravo:not([hidden])')].map(e => e.innerText).join('\n') + '\n' + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join('\n');
     let m; const fr = !window.Langues || Langues.langue === 'fr';      // dans une autre langue, sa typographie à elle
@@ -128,14 +143,14 @@ async function mesurer(p, R, ou) {
 }
 
 /* ───────────── résoudre l'exercice affiché, par des clics ───────────── */
-const TAPE = async (p, n) => { for (const c of String(n)) await clic(p, '.touches [data-n="' + c + '"]'); await clic(p, '.touches [data-n="ok"]'); };
+const TAPE = async (p, n, v) => { for (const c of v ? Math.floor(n / 100) + (n % 100 ? ',' + ('0' + n % 100).slice(-2) : '') : String(n)) await clic(p, '.clavier [data-n="' + c + '"]'); await clic(p, '.clavier [data-n="ok"]'); };
 async function poseTas(p, m, z) { for (const v of Object.keys(m)) for (let i = 0; i < m[v]; i++) await clic(p, '.bourse .tas[data-v="' + v + '"]:not(.pris)'); }
 // rend true si l'exercice est fini (réussi), false s'il a été remplacé après une erreur
 async function repondre(p, ex, faux) {
   const t = ex.t;
   if (ex.mode === 'bande') { await clic(p, '.num[data-n="' + (faux ? (ex.solution % ex.bande) + 1 : ex.solution) + '"]'); return !faux; }
   if (ex.mode === 'choix') { await clic(p, '.carte[data-i="' + (faux ? (ex.solution + 1) % (ex.paniers || ex.valeurs || ex.prix).length : ex.solution) + '"]'); return !faux; }
-  if (ex.mode === 'clavier') { await TAPE(p, faux ? ex.solution + 1 : ex.solution); return !faux; }
+  if (ex.mode === 'clavier') { await TAPE(p, faux ? ex.solution + 1 : ex.solution, ex.unite === 'v'); return !faux; }
   if (ex.mode === 'tri') {
     if (faux) { const f = (await etat(p)).file[0]; await clic(p, '.boite:not(.' + f.cat + ')'); return false; }
     for (let i = 0; i < 12; i++) { const f = (await etat(p)).file; if (!f.length) break; await clic(p, '.boite.' + f[0].cat); await p.waitForTimeout(60); }
@@ -169,10 +184,10 @@ async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
   await p.waitForTimeout(450);      // le jeu ignore les touchers pendant 0,4 s à l'ouverture d'une étape (double toucher)
   for (;;) {
     await p.waitForFunction(() => JeuMonnaie.exercice() && document.getElementById('reponse').children.length > 0 && !JeuMonnaie.etat().occupe);
-    const avant = await etat(p), ex = avant.ex, t = ex.t, ou = ou0 + '-' + t;
+    const avant = await etat(p), ex = avant.ex, t = sorte(ex), ou = ou0 + '-' + t;
     const erreur = !opts.sansErreur && !types[t];        // la première fois qu'on rencontre un type d'exercice : on se trompe exprès
     types[t] = (types[t] || 0) + 1;
-    if (age === 4 && !opts.muet) { const d = await p.evaluate(() => window.__dit.slice(-1)[0] || ''); if (!d || /[€<>]/.test(d) || d.length < 8) R.souci(ou + ' : consigne non dite à voix haute à 4 ans (« ' + d + ' »)'); }
+    if (avant.marche < 3 && !opts.muet) { const d = await p.evaluate(() => window.__dit.slice(-1)[0] || ''); if (!d || /[€<>]/.test(d) || d.length < 8) R.souci(ou + ' : consigne non dite à voix haute (« ' + d + ' »)'); }
     if (!vus[t] && !opts.sansMesure) { vus[t] = 1; await p.waitForTimeout(520); await mesurer(p, R, ou); if (CAP) await p.screenshot({ path: CAP + '/' + ou + '.png' }); }
     await marquer(p);
     let etoileAttendue = !erreur && !avant.dette;
@@ -185,7 +200,7 @@ async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
       else {
         const txt = await p.evaluate(() => document.getElementById('aideTexte').textContent);
         if (txt.replace(/\s/g, '').length < 12 || !/\d|orange|jaune|rouge|petite|grande/.test(txt)) R.souci(ou + ' : l’aide n’explique rien (« ' + txt + ' »)');
-        if (age === 4) { const d = await p.evaluate(n => window.__dit.slice(n).join(' | '), nDit); if (d.length < 10) R.souci(ou + ' : aide non dite à voix haute à 4 ans'); }
+        if (avant.marche < 3) { const d = await p.evaluate(n => window.__dit.slice(n).join(' | '), nDit); if (d.length < 10) R.souci(ou + ' : aide non dite à voix haute'); }
         await p.waitForTimeout(650); await mesurer(p, R, ou + ' (aide)');
         if (CAP) await p.screenshot({ path: CAP + '/' + ou + '-aide.png' });
       }
@@ -206,56 +221,59 @@ async function jouerEtape(p, R, age, k, taille, types, opts = {}) {
     if ((await etat(p)).bravo) break;
     if (tours > 40) { R.souci(ou0 + ' : étape sans fin'); break; }
   }
-  return { tours, sansEtoile };
+  return { tours, sansEtoile, vus };
 }
 
-async function jouerAge(p, R, age, taille, types) {
-  await clic(p, '.age[data-age="' + age + '"]');
-  await p.waitForTimeout(700); await mesurer(p, R, taille.nom + '-carte' + age);
-  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
-  for (let k = 0; k < 10; k++) {
-    if (k + 1 < 10) {
-      R.dit(!(await p.locator('.etape').nth(k + 1).getAttribute('aria-disabled')), age + ' ans, étape ' + (k + 2) + ' ouverte dès le début');
-    }
+async function jouerMarche(p, R, m, taille, types) {
+  const age = m ? 7 : 4, nom = m ? 'marche ' + m : 'marche ★';
+  await clic(p, '.age[data-age="' + age + '"]'); await p.waitForTimeout(400); await clic(p, '.marche[data-m="' + m + '"]');
+  await p.waitForTimeout(700); await mesurer(p, R, taille.nom + '-carte' + m);
+  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + m + '-debut.png' });
+  const liste = await p.evaluate(m => Monnaie.MARCHES[m], m), lot = a => JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0;
+  R.dit(await p.locator('.etape').count() === liste.length && await p.locator('.marche').count() === 6 && await p.locator('.marche.ici').getAttribute('data-m') === String(m), nom + ' : ' + liste.length + ' étapes, toutes ouvertes, et les six marches au-dessus');
+  for (let i = 0; i < liste.length; i++) {
+    const k = liste[i], avant = await p.evaluate(lot, age);
     await clic(p, '.etape[data-k="' + k + '"]');
-    const r = await jouerEtape(p, R, age, k, taille, types, { captureMot: k === 0 });
-    const nb = await p.evaluate(a => Monnaie.ETAPES[a[0]][a[1]].nb, [age, k]);
-    const paquets = await p.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0), age);
+    const r = await jouerEtape(p, R, age, k, taille, types, { captureMot: i === 0 });
+    const nb = await p.evaluate(a => Monnaie.etape(a[0], a[1]).nb, [age, k]), paquets = await p.evaluate(lot, age);
     const lien = await p.locator('#paquet').isVisible(), href = await p.locator('#paquet').getAttribute('href');
-    R.dit(r.tours === nb + r.sansEtoile && paquets === k + 1 && lien && /cartes\/index\.html\?age=/.test(href), age + ' ans, étape ' + (k + 1) + ' : ' + r.tours + ' exercices (' + r.sansEtoile + ' sans étoile) pour ' + nb + ' étoiles, paquet n° ' + paquets + (lien ? ' offert' : ' NON offert'));
-    await p.waitForTimeout(500); await mesurer(p, R, taille.nom + '-' + age + '-bravo' + (k + 1));
-    if (CAP && (k === 0 || k === 9)) await p.screenshot({ path: CAP + '/' + taille.nom + '-' + age + '-bravo' + (k + 1) + '.png' });
-    if (k % 2 === 0 && k + 1 < 10) { await clic(p, '#suite'); await p.waitForFunction(() => JeuMonnaie.etat().ecran === 'jeu'); await clic(p, '#maison'); } else await clic(p, '#versCarte');
+    R.dit(r.tours === nb + r.sansEtoile && paquets === avant + 1 && lien && /cartes\/index\.html\?age=/.test(href), nom + ', étape ' + (i + 1) + ' (' + Object.keys(r.vus).join(', ') + ') : ' + r.tours + ' exercices (' + r.sansEtoile + ' sans étoile) pour ' + nb + ' étoiles, un paquet' + (lien ? ' offert' : ' NON offert'));
+    await p.waitForTimeout(500); await mesurer(p, R, taille.nom + '-' + m + '-bravo' + (i + 1));
+    if (CAP && (i === 0 || i === liste.length - 1)) await p.screenshot({ path: CAP + '/' + taille.nom + '-' + m + '-bravo' + (i + 1) + '.png' });
+    if (i === liste.length - 1 && m < 5) {
+      await clic(p, '#suite'); await p.waitForTimeout(450); let e = await etat(p); R.dit(e.ecran === 'carte' && e.marche === m + 1, nom + ' finie : le bouton mène à la marche ' + (m + 1));
+      await clic(p, '.marche[data-m="' + m + '"]'); e = await etat(p); R.dit(e.marche === m, 'et l’on redescend d’un toucher');
+    } else if (i % 2 === 0 && i + 1 < liste.length) { await clic(p, '#suite'); await p.waitForFunction(k => JeuMonnaie.etat().ecran === 'jeu' && JeuMonnaie.etat().etape === k, liste[i + 1]); await clic(p, '#maison'); } else await clic(p, '#versCarte');
     await p.waitForFunction(() => JeuMonnaie.etat().ecran === 'carte');
   }
-  R.dit(await p.locator('.etape.fait').count() === 10, age + ' ans : les 10 étapes sont marquées réussies');
+  R.dit(await p.locator('.etape.fait').count() === liste.length && await p.locator('.marche.ici.faite').count() === 1, nom + ' : toutes les étapes et la marche sont marquées réussies');
   await p.waitForTimeout(600);
-  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-fin.png' });
+  if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + m + '-fin.png' });
 }
 
-async function parcours(nav, taille) {
-  const R = Rapport(taille.nom + ' ' + taille.w + ' × ' + taille.h + (taille.tactile ? ' (au doigt)' : ''));
-  const p = await ouvrir(nav, taille);
+const joues = {};
+async function parcours(nav, taille, marches) {
+  const R = Rapport(taille.nom + ' ' + taille.w + ' × ' + taille.h + (taille.tactile ? ' (au doigt)' : '') + ', marches ' + marches.map(m => m || '★').join(' '));
+  const p = await ouvrir(nav, taille, { vite: true });
   try {
     await p.waitForTimeout(400); await mesurer(p, R, taille.nom + '-accueil');
     if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-accueil.png' });
     const types = {};
-    await jouerAge(p, R, 4, taille, types);
-    await clic(p, '#maison'); await p.waitForFunction(() => JeuMonnaie.etat().ecran === 'accueil');
-    await jouerAge(p, R, 7, taille, types);
-    R.dit(TYPES.every(t => types[t]), Object.keys(types).length + ' types d’exercices joués sur ' + TYPES.length + ', chacun avec une erreur volontaire puis son aide');
+    for (const m of marches) { await jouerMarche(p, R, m, taille, types); await clic(p, '#maison'); await p.waitForFunction(() => JeuMonnaie.etat().ecran === 'accueil'); }
+    for (const t in types) joues[t] = 1;
     // rejouer une étape déjà réussie : pas de deuxième paquet
-    await clic(p, '.etape[data-k="0"]');
-    await jouerEtape(p, R, 7, 0, taille, types, { sansErreur: true, sansMesure: true });
-    R.dit(await p.evaluate(() => JSON.parse(localStorage.getItem('cartes-album-7')).paquets) === 10 && !(await p.locator('#paquet').isVisible()), 'étape rejouée : toujours 10 paquets, pas de nouveau paquet annoncé');
-    // la mémoire survit au rechargement, en pleine partie
+    const d = marches[marches.length - 1], age = d ? 7 : 4, k = await p.evaluate(m => Monnaie.MARCHES[m][0], d), lot = a => JSON.parse(localStorage.getItem('cartes-album-' + a)).paquets, n = await p.evaluate(lot, age);
+    await vers(p, age, k);
+    await jouerEtape(p, R, age, k, taille, types, { sansErreur: true, sansMesure: true });
+    R.dit(await p.evaluate(lot, age) === n && !(await p.locator('#paquet').isVisible()), 'étape rejouée : toujours ' + n + ' paquets, pas de nouveau paquet annoncé');
+    // la mémoire survit au rechargement, en pleine partie ; et la porte propose alors une marche qui n'est pas finie
     await clic(p, '#suite'); await p.waitForFunction(() => JeuMonnaie.etat().ecran === 'jeu');
     await p.reload(); await p.waitForSelector('.age');
     R.dit((await etat(p)).ecran === 'accueil', 'rechargement en pleine partie : retour à l’accueil');
-    await clic(p, '.age[data-age="4"]');
-    const f4 = await p.locator('.etape.fait').count();
-    await clic(p, '#maison'); await clic(p, '.age[data-age="7"]');
-    R.dit(f4 === 10 && await p.locator('.etape.fait').count() === 10, 'après rechargement : les 20 étapes réussies sont gardées');
+    await clic(p, '.age[data-age="7"]'); await p.waitForTimeout(400);
+    const ici = (await etat(p)).marche, attendue = [1, 2, 3, 4, 5].find(m => marches.indexOf(m) < 0) || 5;
+    R.dit(ici === attendue, 'la porte 7 propose la marche ' + ici);
+    for (const m of marches) { await clic(p, '.marche[data-m="' + m + '"]'); R.dit(await p.locator('.etape:not(.fait)').count() === 0, 'après rechargement : les étapes réussies de la marche ' + (m || '★') + ' sont gardées'); }
     R.dit(!p.erreurs.length, 'aucune erreur dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
   } catch (e) { R.souci('le parcours s’est arrêté : ' + String(e.message).split('\n')[0] + ' — ' + JSON.stringify(await etat(p).catch(() => ({}))).slice(0, 300)); if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-ARRET.png' }).catch(() => {}); }
   await p.context().close();
@@ -264,21 +282,22 @@ async function parcours(nav, taille) {
 
 /* ───────────── les essais hors parcours ───────────── */
 async function finirEtape(p, R, age, k, opts) {
-  await clic(p, '.age[data-age="' + age + '"]'); await clic(p, '.etape[data-k="' + k + '"]');
+  await vers(p, age, k);
   return jouerEtape(p, R, age, k, { nom: 'divers' }, {}, Object.assign({ sansErreur: true, sansMesure: true }, opts || {}));
 }
-async function divers(nav) {
-  const T = TAILLES[0], TEL = TAILLES[4];
-  let R, p;
+// les essais hors parcours, en trois morceaux joués de front (divers) ou à part (hasard, doigts, pannes)
+async function hasard(nav) {
+  const T = TAILLES[0], R = Rapport('un robot qui tape au hasard');
 
   // Tomber juste trois ou quatre fois de suite par pure chance reste possible (1 fois sur 81 quand il y a trois cartes et quatre étoiles) :
   // une étape n'est en échec que si le robot la finit deux fois sur deux.
-  R = Rapport('un robot qui tape au hasard');
-  for (const [age, k] of [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 7], [4, 8], [7, 0], [7, 2], [7, 5], [7, 6]]) {
+  const LISTE = [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 7], [4, 8], [7, 0], [7, 2], [7, 5], [7, 6], [7, 21], [7, 27]];
+  const essayer = async ([age, k]) => {
+    let p;
     const essais = [];
     for (let essai = 0; essai < 2; essai++) {
       p = await ouvrir(nav, T, { requete: '?tout' });
-      await clic(p, '.age[data-age="' + age + '"]'); await clic(p, '.etape[data-k="' + k + '"]');
+      await vers(p, age, k);
       let taps = 0;
       for (let i = 0; i < 200 && !(await etat(p)).bravo; i++) {
         await p.waitForFunction(() => !JeuMonnaie.etat().occupe || !document.getElementById('aide').hidden || !document.getElementById('bravo').hidden, null, { timeout: 5000 }).catch(() => {});
@@ -291,10 +310,15 @@ async function divers(nav) {
       await p.context().close();
       if (!e.bravo) break;
     }
-    const nb = await (async () => { const q = await ouvrir(nav, T); const n = await q.evaluate(a => Monnaie.ETAPES[a[0]][a[1]].nb, [age, k]); await q.context().close(); return n; })();
+    const nb = await (async () => { const q = await ouvrir(nav, T); const n = await q.evaluate(a => Monnaie.etape(a[0], a[1]).nb, [age, k]); await q.context().close(); return n; })();
     R.dit(!essais.every(x => x.fini), age + ' ans, étape ' + (k + 1) + ' (' + nb + ' étoiles à gagner), au hasard : ' + essais.map(x => x.texte).join(' ; puis ') + ' → étape non réussie');
-  }
+  };
+  for (let i = 0; i < LISTE.length; i += 4) await Promise.all(LISTE.slice(i, i + 4).map(essayer));
   R.fin();
+}
+async function doigts(nav) {
+  const T = TAILLES[0], TEL = TAILLES[4];
+  let R, p;
 
   R = Rapport('double toucher, deux doigts');
   for (const taille of [T, TEL]) {
@@ -353,20 +377,24 @@ async function divers(nav) {
   await p.context().close();
   R.fin();
 
+}
+async function pannes(nav) {
+  const T = TAILLES[0], TEL = TAILLES[4];
+  let R, p;
   R = Rapport('sauvegarde abîmée, localStorage interdit');
   const ABIMES = ['{oups', 'null', '42', '"texte"', '[]', '{"fait":"x","son":3}', '{"fait":{"4":"oui","7":12}}', '{"fait":{"4":[1,"a",null,{},-5,9e99,true,1,1,1,1,1,1,1,1,1,1,1,1,1],"7":{"length":4}},"son":"non"}', '{"fait":{"4":[true,true],"7":[false,false,true]},"son":false}', '{"son":false}'];
   for (const s of ABIMES) {
     p = await ouvrir(nav, T, { stockage: { 'jeu-monnaie': s, 'cartes-album-4': '{pas du json' } });
     await clic(p, '.age[data-age="4"]'); const n4 = await p.locator('.etape').count(), o4 = await p.locator('.etape:not(.ferme)').count();
     await clic(p, '#maison'); await clic(p, '.age[data-age="7"]'); const n7 = await p.locator('.etape').count();
-    await clic(p, '.etape[data-k="0"]'); await p.waitForTimeout(200);
-    const ok = n4 === 10 && n7 === 10 && o4 >= 1 && (await etat(p)).ecran === 'jeu' && !p.erreurs.length;
-    R.dit(ok, 'sauvegarde ' + s.slice(0, 44) + (s.length > 44 ? '…' : '') + ' → le jeu s’ouvre, 10 étapes par âge, ' + o4 + ' ouverte(s) à 4 ans' + (p.erreurs.length ? ', ERREUR ' + p.erreurs[0] : ''));
+    await clic(p, '.etape'); await p.waitForTimeout(200);
+    const ok = n4 === 10 && n7 === 6 && o4 >= 1 && (await etat(p)).ecran === 'jeu' && !p.erreurs.length;
+    R.dit(ok, 'sauvegarde ' + s.slice(0, 44) + (s.length > 44 ? '…' : '') + ' → le jeu s’ouvre, dix étapes à ★ et six à la marche 1, ' + o4 + ' ouverte(s) à 4 ans' + (p.erreurs.length ? ', ERREUR ' + p.erreurs[0] : ''));
     await p.context().close();
   }
   p = await ouvrir(nav, T, { stockage: { 'jeu-monnaie': '{"fait":{"4":[true,true],"7":[false,false,true]},"son":false}' } });
   await clic(p, '.age[data-age="7"]');
-  R.dit(await p.locator('.etape.fait').count() === 1 && await p.locator('.etape.ferme').count() === 0 && await p.locator('#son').getAttribute('aria-pressed') === 'true', 'sauvegarde à trous : étape 3 réussie gardée, tout est ouvert, son coupé gardé');
+  R.dit(await p.locator('.etape.fait').count() === 1 && await p.locator('.etape').count() === 6 && await p.locator('#son').getAttribute('aria-pressed') === 'true', 'sauvegarde à trous : étape 3 réussie gardée, tout est ouvert, son coupé gardé');
   await p.context().close();
   for (const mode of ['methodes', 'total']) {
     p = await ouvrir(nav, T, { sansStockage: mode });
@@ -425,18 +453,18 @@ async function divers(nav) {
   p = await ouvrir(nav, T);
   R.dit(await p.locator('#retour').getAttribute('href') === '../jeux/', 'le lien « ← Jeux » mène à ../jeux/');
   await p.goto(ADR.replace(/jeu-monnaie\/.*$/, 'jeux/')).catch(() => {}); await p.goto(ADR); await p.waitForSelector('.age');
-  await clic(p, '.age[data-age="7"]'); await clic(p, '.etape[data-k="0"]'); await p.waitForTimeout(300);
+  await vers(p, 7, 0); await p.waitForTimeout(300);
   await p.goBack(); await p.waitForTimeout(300);
   const parti = !/jeu-monnaie/.test(p.url());
   await p.goForward(); await p.waitForSelector('.age', { state: 'attached' }); await p.waitForTimeout(300);
   let eb = await etat(p);
-  if (eb.ecran === 'accueil') { await clic(p, '.age[data-age="7"]'); await clic(p, '.etape[data-k="0"]'); await p.waitForTimeout(500); eb = await etat(p); }
+  if (eb.ecran === 'accueil') { await vers(p, 7, 0); await p.waitForTimeout(500); eb = await etat(p); }
   await marquer(p); await repondre(p, eb.ex, false); await issue(p);
   R.dit(parti && (await etat(p)).etoiles === eb.etoiles + 1 && !p.erreurs.length, 'bouton retour en pleine partie puis « suivant » : on quitte le jeu, on y revient, il répond toujours');
   // variété : deux parties ne posent pas les mêmes exercices
   const varie = await p.evaluate(() => {
     const out = [];
-    [4, 7].forEach(a => Monnaie.ETAPES[a].forEach((e, k) => {
+    [4, 7].forEach(a => Monnaie.ETAPES[a].concat(a === 7 ? Monnaie.GRANDS : []).forEach((e, k) => {
       const vus = {}, suites = {};
       for (let n = 0; n < 40; n++) { let s = []; for (let i = 0; i < e.nb; i++) { const x = Monnaie.tirer(a, k, i); vus[x.cle + (x.objet || '')] = 1; s.push(x.cle); } suites[s.join('|')] = 1; }
       if (Object.keys(suites).length < 8 || Object.keys(vus).length < 6) out.push(a + ' ans, étape ' + (k + 1) + ' : ' + Object.keys(suites).length + ' parties différentes sur 40, ' + Object.keys(vus).length + ' exercices différents');
@@ -452,10 +480,12 @@ async function divers(nav) {
   const nav = await chromium.launch();
   const autres = (CHOIX || []).filter(c => /^\d+x\d+$/.test(c)).map(c => { const d = c.split('x').map(Number); return { nom: c, w: d[0], h: d[1], tactile: true }; });
   const tailles = TAILLES.filter(x => !CHOIX || CHOIX.indexOf(x.nom) >= 0).concat(autres);
-  const taches = tailles.map(t => parcours(nav, t));
-  if (!CHOIX || CHOIX.indexOf('divers') >= 0) taches.push(divers(nav).catch(e => { soucis.push('les essais divers se sont arrêtés : ' + String(e.message).split('\n')[0]); console.error(e); }));
+  const taches = [];
+  tailles.forEach(t => (MARCHES.length ? [MARCHES] : [[0], [1, 2], [3], [4, 5]]).forEach(l => taches.push(parcours(nav, t, l))));
+  [hasard, doigts, pannes].forEach(f => { if (!CHOIX || CHOIX.indexOf('divers') >= 0 || CHOIX.indexOf(f.name) >= 0) taches.push(f(nav).catch(e => { soucis.push('les essais divers se sont arrêtés : ' + String(e.message).split('\n')[0]); console.error(e); })); });
   await Promise.all(taches);
   await nav.close();
+  if (!CHOIX && !MARCHES.length) TYPES.forEach(t => { if (!Object.keys(joues).some(x => x.split('-')[0] === t)) soucis.push('type jamais joué : ' + t); });
   console.log('\n' + (soucis.length ? soucis.length + ' souci(s) :\n  ' + [...new Set(soucis)].join('\n  ') : 'Tout est bon.'));
   process.exit(soucis.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
