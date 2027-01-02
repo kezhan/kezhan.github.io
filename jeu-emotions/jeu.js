@@ -25,6 +25,7 @@ function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catc
 
 // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
 var JR = window.Joueurs;
+window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'vivre');      // the common style: letters, sizes and inks follow the age
 function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
 function cran() { return joueur() ? JR.difficulte() : 0; }
 function finie(a) { return memo.fait[a].length >= DATA.M[a].length; }
