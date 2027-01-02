@@ -1,8 +1,9 @@
-/* The school notebook (jeu-programme): the page, the names of its lines, the buttons and the bridges. The notebook follows the French curriculum: the official lines stay in French, marked lang="fr" on the page, and so do the questions of the exercises for now (ticket B13). French words being taught stay French, between “ ”. Petite section = Nursery, CP = Year 2, CM2 = Year 6. */
+/* The school notebook (jeu-programme): the page, the names of its lines, the buttons and the bridges. The notebook follows the French curriculum: the official lines stay in French, marked lang="fr" on the page, and so do the questions of the pages that have no cahier-fr-….js file yet (ticket B17). French words being taught stay French, between “ ”. Petite section = Nursery, CP = Year 2, CM2 = Year 6. */
 var PROGRAMME = {
   /* La page du cahier */
   "Le cahier de l’école": "The school notebook",
   "Commandes": "Controls",
+  "Ici, on apprend le français : les consignes sont traduites, les mots et les histoires restent en français.": "This is where you learn French: the instructions are in English, the words and the stories stay in French.", "Les questions de cette page sont en français.": "The questions on this page are in French.",
   "Revenir au cahier": "Back to the notebook",
   "Choisir la matière": "Choose the subject",
   "Choisir le pays": "Choose the country",
@@ -126,6 +127,8 @@ var PROGRAMME = {
   "S’entraîner dans un autre jeu": "Practise in another game",
   "Essaie en vrai": "Try it for real",
   "Essaie en vrai.": "Try it for real.",
+  /* the link under a true story */
+  "D’autres histoires de mots": "More stories about words", "Écrire les lettres": "Writing letters", "D’où viennent les décimaux ?": "Where do decimals come from?", "L’histoire du soixante": "The story of sixty", "Mesurer": "Measuring", "Le film de la retenue": "The film about carrying", "Jouer avec le hasard": "Play with chance", "Les fractions, plus loin": "Fractions, further on", "D’où viennent les idées ?": "Where do ideas come from?", "Jouer avec les égalités": "Play with equations", "Jouer avec les tables": "Play with times tables", "D’autres énigmes": "More puzzles", "Jouer avec les formes": "Play with shapes", "La Terre et les planètes": "The Earth and the planets", "Construire en cubes": "Build with cubes", "Prendre soin de sa santé": "Look after your health", "Programmer un robot": "Program a robot", "Suivre l’histoire de l’écriture": "Follow the story of writing", "Entrer dans d’autres récits": "Step into other tales", "Raconter à ta façon": "Tell it your way", "Ouvrir la malle aux petites histoires": "Open the trunk of little stories", "Jouer au cirque des mots": "Play at the word circus", "Partir à la chasse aux mots": "Go on a word hunt", "Réfléchir à une grande question": "Think about a big question", "Lire d’autres histoires": "Read more stories", "Fabriquer des mots au moulin": "Make words at the mill", "Des expériences à faire": "Experiments to try",
   "Regarde encore, et essaie une autre réponse.": "Look again, and try another answer.",
   "Reprends doucement, tu as un autre essai.": "Take your time, you have another go.",
   "Voici la réponse.": "Here is the answer.",
@@ -223,6 +226,7 @@ var PROGRAMME = {
   "Ta construction": "Your building",
   "case {n}, hauteur {n2}": "square {n}, height {n2}",
   "Le nombre de faces est bon. Mais elles ne se ferment pas : regarde leur forme.": "You have the right number of faces. But they don’t close up: look at their shape.",
+  "Poser": "Put down",
   "Poser la règle": "Place the ruler",
   "Il en faut plus.": "You need more.",
   "Il en faut moins.": "You need fewer.",
@@ -1460,7 +1464,7 @@ var PROGRAMME = {
   "Fais trois rangées de cinq pâtes. Regarde-les de côté : combien de rangées vois-tu ?": "Make three rows of five pieces of pasta. Look from the side: how many rows do you see?",
   "Tire deux cartes et dis la somme. Puis cache une carte : quelqu’un la retrouve-t-il ?": "Draw two cards and say the total. Then hide one card: can someone work out what it is?",
   "Monte l’escalier en disant la table de 3, une marche par nombre. Redescends sans regarder.": "Climb the stairs saying the 3 times table, one step per number. Come back down without looking.",
-  "Double une recette : écris deux fois chaque quantité. Un grand vérifie avec toi.": "Double a recipe: write twice each amount. A grown-up checks with you.",
+  "Double une recette : écris deux fois chaque quantité. Un grand vérifie avec toi.": "Double a recipe: write each amount twice. A grown-up checks with you.",
   "Prends un nombre de pages. Ajoute 30, puis 200, puis enlève 30, sans rien écrire.": "Take a page number. Add 30, then 200, then take away 30, without writing anything.",
   "Combien de doigts ont toutes les personnes de ta classe ? Trouve sans compter un par un.": "How many fingers do all the people in your class have? Find out without counting one by one.",
   "Un jouet à 19 euros, un autre à 34 euros. Trouve le total de tête, et explique ta ruse.": "One toy costs 19 euros, another 34 euros. Find the total in your head, and explain your trick.",

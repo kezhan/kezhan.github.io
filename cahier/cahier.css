@@ -1,7 +1,7 @@
 /* « Le cahier »: the design system of the games, from nursery school to grown-ups. Guide with every piece: cahier/index.html. Check: node cahier/verifier.js.
  * Use: <link rel="stylesheet" href="../cahier/cahier.css"> then <body class="cahier" data-niveau="primaire" data-matiere="maths">. cahier/cahier.js gives the level for an age and a country.
  * The pieces and their names never change. What changes with data-niveau: the paper, the letters, the sizes, the corners. No data-niveau = primaire. */
-@font-face { font-family: Titre; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Titre; src: url(../ile-des-jeux/lib/baloo2-latin.woff2) format('woff2'); font-weight: 400 800; font-display: swap; /* without the long vowels and tone marks (ō, ā, ǎ), which this font draws badly: the next font takes them */ unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
 @font-face { font-family: Lecture; src: url(polices/andika-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: Lecture; src: url(polices/andika-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: Ecriture; src: url(polices/playwrite-fr-moderne-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }

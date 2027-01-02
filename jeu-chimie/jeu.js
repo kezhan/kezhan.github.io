@@ -10,6 +10,7 @@
   var memo = { faits: {} }, lu = lire(CLE).faits; X.liste.forEach(function (x) { if (lu && lu[x.id] === 1) memo.faits[x.id] = 1; }); V.muet = lire(JOURNAL).muet === true;
   function insec(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})/g, '$1\u202f$2'); }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and paper follow the age
 
   /* ---------- Fiole parle ---------- */
   var dernier = '', humeur = '';
@@ -55,7 +56,7 @@
   var roue = 0; zone.addEventListener('wheel', function (ev) { ev.preventDefault(); tourZoom++; var s = ev.deltaY < 0 ? 1 : -1; zoom.poser(zoom.z() + s * Math.min(0.16, Math.abs(ev.deltaY) / 700)); clearTimeout(roue); roue = setTimeout(function () { if (!x) poserEtage(s); }, 260); }, { passive: false });
 
   function accueil(ou) {
-    quitter(); var n = suivante(), fait = Object.keys(memo.faits).length, vers = typeof ou === 'string' ? rangEtage(ou) : n ? rangEtage(n.etage) : 0; document.body.className = 'e-zoom'; document.body.dataset.ecran = 'accueil'; $('#labo').hidden = true; $('#voyage').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = NOM; $('#points').innerHTML = '';
+    quitter(); var n = suivante(), fait = Object.keys(memo.faits).length, vers = typeof ou === 'string' ? rangEtage(ou) : n ? rangEtage(n.etage) : 0; document.body.className = 'cahier e-zoom'; document.body.dataset.ecran = 'accueil'; $('#labo').hidden = true; $('#voyage').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = NOM; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search); etage = -1; petit = zoom.cadre(); zoom.poser(vers); scrollTo(0, 0);
     dit(!n ? 'Tu as fait toutes les expériences ! Promène-toi dans le grand zoom, et refais celle que tu veux.' : fait ? 'Te revoilà ! Tire l’image vers le haut pour entrer dans la matière, ou choisis une expérience.' : 'Bonjour, je suis Fiole ! Tire l’image vers le haut : on entre dans le verre, jusqu’aux atomes. Ou touche la carte qui brille !');
   }
@@ -71,7 +72,7 @@
   var rangs = {}; function ordre(i) { var q = x.etapes[i]; if (!q || !q.choix) return null; if (!rangs[i]) { rangs[i] = q.choix.map(function (_, n) { return n; }); if (!q.libre) rangs[i] = M.melanger(rangs[i], Math.random); } return rangs[i]; }
   function lues(i) { var o = ordre(i); return o && o.map(function (n) { return x.etapes[i].choix[n]; }); }
   function ouvrir(id) {
-    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); x = y; graine = VITE ? 7 : Math.floor(Math.random() * 1e9); e = x.init(M.alea(graine)); k = 0; rangs = {}; verrou = false; document.body.className = 'e-labo'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[rangEtage(x.etage)]);
+    var y = X.liste.filter(function (q) { return q.id === id; })[0]; if (!y) return accueil(); quitter(); x = y; graine = VITE ? 7 : Math.floor(Math.random() * 1e9); e = x.init(M.alea(graine)); k = 0; rangs = {}; verrou = false; document.body.className = 'cahier e-labo'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', D.TONS[rangEtage(x.etage)]);
     $('#voyage').hidden = true; $('#labo').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); if (etape().debut) etape().debut(e); tout(); scrollTo(0, 0); dit(texte(etape().dit), etape().choix ? 'ecoute' : 'content', lues(0));
   }
   function points() { var z = $('#points'); z.setAttribute('aria-label', 'Étape ' + Math.min(k + 1, x.etapes.length) + ' sur ' + x.etapes.length); z.innerHTML = x.etapes.map(function (_, i) { return '<i class="' + (i < k ? 'fait' : i === k ? 'ici' : '') + '"></i>'; }).join(''); }

@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var H = window.Petites, G = window.Gestes, X = window.Objets, V = window.Vraies, Q = window.Portes, I = window.PortesImages, GP = window.PortesGestes, D = window.Dessins, S = window.Son, J = window.Joueurs, CLE = 'origines-v1', JOURNAL = 'origines-v1-journal', graine = /[?&]graine=(\d+)/.exec(location.search);
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'monde');      // the common style: letters, sizes and paper follow the age
   var alea = graine ? D.alea(+graine[1]) : Math.random, $ = function (s) { return document.querySelector(s); };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sans mémoire */ } }
@@ -33,7 +34,7 @@
   function objet(id) { return '<svg viewBox="-50 -50 100 100" aria-hidden="true">' + propre(X.un(id)) + '</svg>'; }
   function adresse(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* sans adresse */ } }
   function ferme() { var F = $('#feuille'); F.hidden = true; F.innerHTML = ''; }
-  function ecran(nom, titre, ton) { S.taire(); ferme(); document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#histoire').hidden = nom !== 'histoire'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); document.body.style.setProperty('--ton', ton || '#7a4a2a'); }
+  function ecran(nom, titre, ton) { S.taire(); ferme(); document.body.className = 'cahier e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#histoire').hidden = nom !== 'histoire'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); document.body.style.setProperty('--ton', ton || '#7a4a2a'); }
 
   /* ---------- les étagères ---------- */
   var x = null, m = null, pari = -1, place = 0, porte = null, apres = null;      // porte : la porte où l'on est, ou 'salle', ou 'recul' ; apres : ce qui suit le geste d'une porte

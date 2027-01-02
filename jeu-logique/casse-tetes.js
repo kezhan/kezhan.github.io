@@ -381,7 +381,14 @@ window.CasseTetes = function (ctx) {
       for (h = 0; h < n; h++) { var b = bouton('marque', '<span class="non">' + CROIX + '</span><span class="oui">' + COCHE + '</span>'); b.dataset.a = a; b.dataset.h = h; m[a].push(0); cases[a].push(b); rang.appendChild(b); }
       table.appendChild(rang);
     }
-    racine.appendChild(liste); racine.appendChild(table); ctx.zone.appendChild(racine);
+    // petit écran : les cases doivent rester assez grandes pour un doigt. Les indices se rangent alors en onglets numérotés,
+    // un à la fois, à côté du bouton d'aide ; le tableau garde toute la place.
+    var onglets = el('div', 'onglets'), fiche = el('p', 'ficheIndice'), fiches = false, taille = '', ongs = [], ouverte = 0;
+    onglets.setAttribute('role', 'group'); fiche.setAttribute('aria-live', 'polite');
+    p.indices.forEach(function (cl, i) { var b = bouton('onglet', String(i + 1), 'Indice ' + (i + 1)); ongs.push(b); onglets.appendChild(b); b.addEventListener('click', function () { son.reveil(); son.clic(); ouvrir(i); }); });
+    racine.appendChild(liste); racine.appendChild(table); racine.appendChild(onglets); ctx.zone.appendChild(racine);
+    function ouvrir(i) { ouverte = i; ongs.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); fiche.textContent = 'Indice ' + (i + 1) + ' : ' + lis[i].textContent; }
+    function surligne(i) { ctx.montre(lis[i], 'montre'); ctx.montre(ongs[i], 'montre'); }
     function auto(a, h) { if (m[a][h]) return false; for (var k = 0; k < n; k++) if (m[a][k] === 1 || m[k][h] === 1) return true; return false; }
     function dessine() {
       for (var a = 0; a < n; a++) for (var h = 0; h < n; h++) {
@@ -391,13 +398,27 @@ window.CasseTetes = function (ctx) {
       }
     }
     dessine();
+    ouvrir(0);
     ctx.mesure(function (W, H) {
-      var large = W > H * 1.2 && W > 420; racine.classList.toggle('large', large);
+      var large = W > H * 1.2 && W > 420, t = window.innerWidth + 'x' + window.innerHeight, m = enListe(W, H, large);
+      // on ne passe d'une présentation à l'autre qu'une fois par énigme : rien ne bouge sous le doigt quand Lili explique
+      if (t !== taille) { taille = t; range(false); H = ctx.zone.clientHeight; m = enListe(W, H, large); }
+      if (!fiches && Math.min((W - m.mx) / m.cols, (H - 24 - m.my) / m.rows) < 44) { range(true); H = ctx.zone.clientHeight; }
+      if (!fiches) return m;
+      var couche = window.innerHeight <= 520 && window.innerWidth > window.innerHeight; racine.classList.toggle('couche', couche);
+      return couche ? { cols: n + 1, rows: n + 0.95, mx: 72 + n * 3, my: 17 + n * 3, max: 66 } : { cols: n + 1, rows: n + 0.95, mx: 20 + n * 4, my: (document.body.classList.contains('attente') ? 26 : 78) + n * 4, max: 72 };      // raté : les onglets s'effacent devant l'explication
+    });
+    function range(oui) {
+      fiches = oui; racine.classList.toggle('fiches', oui); document.body.classList.toggle('fiches', oui); racine.classList.toggle('large', false);
+      if (oui) ctx.outil.appendChild(fiche); else fiche.remove();
+    }
+    function enListe(W, H, large) {
+      racine.classList.toggle('large', large && !fiches);
       var part = W < 560 ? 0.36 : 0.42;   // téléphone couché : un peu moins de place pour la liste, les cases restent assez grandes pour le doigt
       liste.style.maxHeight = ''; liste.style.width = large ? Math.round(Math.min(460, W * part)) + 'px' : '';
       var hl = large ? 0 : Math.min(H * 0.62, liste.offsetHeight);   // la liste des indices prend la place qu'il lui faut, sans défiler
       return large ? { cols: n + 1, rows: n + 1.35, mx: Math.min(460, W * part) + (W < 700 ? 30 : 56) + n * 5, my: 24 + n * 5, max: 104 } : { cols: n + 1, rows: n + 1.35, mx: 22 + n * 5, my: hl + 40 + n * 5, max: 96 };
-    });
+    }
     table.addEventListener('click', function (ev) {
       var b = ev.target.closest('.marque'); if (!b || enCours) return;
       var a = +b.dataset.a, h = +b.dataset.h, v = m[a][h], k;
@@ -414,7 +435,7 @@ window.CasseTetes = function (ctx) {
       var s = m.map(function (l) { return l.indexOf(1); }), faux = p.indices.filter(function (cl) { return !L.qui.vrai(cl, s); });
       if (!faux.length) { s.forEach(function (h, a) { tetes[h].querySelector('.fenetre').appendChild(jeton(animaux[a])); tetes[h].classList.add('habitee'); tetes[h].style.setProperty('--i', h); }); ctx.gagne(); return; }
       var cl = faux[0], k = p.indices.indexOf(cl);
-      ctx.montre(lis[k], 'montre'); ctx.montre(cases[cl.a][s[cl.a]], 'montre-b');
+      surligne(k); ouvrir(k); ctx.montre(cases[cl.a][s[cl.a]], 'montre-b');
       ctx.faute('L’indice ' + (k + 1) + ' n’est pas respecté : « ' + maj(phraseIndice(cl, animaux, couleurs)) + '. » Regarde où tu as placé ' + D.info(animaux[cl.a]).le + '. Avant de mettre un ✓, vérifie chaque indice un par un.');
     }
     function indice() {
@@ -428,7 +449,8 @@ window.CasseTetes = function (ctx) {
       var s = L.qui.pas(p.indices, n, connu); if (!s) { ctx.note(prefixe + 'Tout est trouvé : vérifie tes ✓.'); return; }
       var le = D.info(animaux[s.d.a]).le, maison = 'la maison ' + D.COULEURS[couleurs[s.d.h]].f, texte;
       var nums = s.indices.map(function (i) { return i + 1; });
-      s.indices.forEach(function (i) { if (s.indices.length < p.indices.length) ctx.montre(lis[i], 'montre'); });
+      s.indices.forEach(function (i) { if (s.indices.length < p.indices.length) surligne(i); });
+      if (s.indices.length && s.indices.length < p.indices.length && s.indices.indexOf(ouverte) < 0) ouvrir(s.indices[0]);
       if (!s.indices.length) texte = s.d.par === 'ligne' ? 'Sur la ligne ' + D.info(animaux[s.d.a]).du + ', il ne reste qu’une case sans croix : ' + maison + '. Mets-y un ✓.'
         : 'Dans la colonne de ' + maison + ', il ne reste qu’une case sans croix : c’est ' + le + '. Mets-y un ✓.';
       else {
@@ -445,7 +467,7 @@ window.CasseTetes = function (ctx) {
       }
       ctx.montre(cases[s.d.a][s.d.h], 'montre-c'); ctx.note(prefixe + texte);
     }
-    return { p: p, animaux: animaux, couleurs: couleurs, indice: indice,
+    return { p: p, animaux: animaux, couleurs: couleurs, indice: indice, detruire: function () { document.body.classList.remove('fiches'); },
       consigne: 'Lis les indices et trouve la maison de chaque animal. Touche une case une fois pour dire non (✗), deux fois pour dire oui (✓).' };
   };
 

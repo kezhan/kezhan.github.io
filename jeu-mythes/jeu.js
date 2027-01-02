@@ -12,6 +12,7 @@
   var LISTE = { 4: 'e4', 6: 'e6', 7: 'e7', 8: 'e8', 9: '7', 11: 'e11' }, memo = { 4: {}, 7: {}, e4: {}, e6: {}, e7: {}, e8: {}, e11: {} }, lu = lire(CLE); R.liste.forEach(function (r) { Object.keys(memo).forEach(function (s) { if (lu[s] && lu[s][r.id] === 1) memo[s][r.id] = 1; }); }); S.muet = lire(JOURNAL).muet === true;
   function insec(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'monde');      // the common style: letters, sizes and paper follow the age
 
   function niveau() { try { var n = J && J.difficulte ? J.difficulte() : null; return n > 0 ? n : 5; } catch (e) { return 5; } }
   function faits(m) { return R.liste.filter(function (x) { return memo[LISTE[m]][x.id]; }).length; }
@@ -31,7 +32,7 @@
 
   /* ---------- changer d'écran ---------- */
   var r = null, k = 0, ecran = '', tour = 0;
-  function va(nom, classe) { tour++; ecran = nom; T.vider(); S.taire(); document.body.className = classe; document.body.dataset.ecran = nom; document.body.style.setProperty('--ton', r ? D.COULEURS[r.id].ton : '#a8412a'); if (r) document.body.style.setProperty('--frise', V.frise(r.id)); $('#cadre').hidden = classe !== 'e-scene'; $('#page').hidden = classe === 'e-scene'; $('#page').innerHTML = ''; $('#suite').hidden = true; $('#maison').hidden = !r; $('#retour').hidden = !!r; $('#titre').textContent = r ? insec(r.nom) : 'Le théâtre des mythes'; scrollTo(0, 0); }
+  function va(nom, classe) { tour++; ecran = nom; T.vider(); S.taire(); document.body.className = 'cahier ' + classe; document.body.dataset.ecran = nom; document.body.style.setProperty('--ton', r ? D.COULEURS[r.id].ton : '#a8412a'); if (r) document.body.style.setProperty('--frise', V.frise(r.id)); $('#cadre').hidden = classe !== 'e-scene'; $('#page').hidden = classe === 'e-scene'; $('#page').innerHTML = ''; $('#suite').hidden = true; $('#maison').hidden = !r; $('#retour').hidden = !!r; $('#titre').textContent = r ? insec(r.nom) : 'Le théâtre des mythes'; scrollTo(0, 0); }
   function plusTard(ms, f) { var ici = tour; setTimeout(function () { if (ici === tour) f(); }, T.VITE ? 10 : ms); }
   function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
   function rang(z, l) { var d = document.createElement('div'); d.className = 'rang'; l.forEach(function (b) { if (b) d.appendChild(b); }); z.appendChild(d); return d; }
