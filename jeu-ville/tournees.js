@@ -1,6 +1,6 @@
 /* Being driven: the sightseeing tour, and a day in somebody's job (texts in journees.js). The car follows the lanes of the true streets, stops at the lights, and at each stop there is something to look at and a question.
  * conduits(o) → { menu(), partir(id), pas(dt), proche(), finir(), actif, comptes(fin) } ; o: the words of jeu.js, and { R(): the streets, itineraire, feu(v): the speed the light allows, mettre(genre, couleur, id), retirer(), pose(dt), place(x, z) } */
-import { JOURNEES } from './journees.js?v=6'; import { doigt } from './doigts.js?v=2'; import { traces } from './traces.js?v=1';
+import { JOURNEES } from './journees.js?v=7'; import { doigt } from './doigts.js?v=3'; import { traces } from './traces.js?v=1';
 const { hypot, atan2, sin, cos, min, max, sqrt, floor, random, round, sign } = Math, T = (t, v) => { for (const k in v) t = t.split('{' + k + '}').join(v[k]); return t; };
 export function conduits(o) {
   const { $, Son, carte, bouton, pos } = o, restes = traces(o); let A = null; const melange = l => l.sort(() => random() - .5), nombre = n => String(round(n * 100) / 100).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
