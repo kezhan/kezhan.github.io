@@ -125,6 +125,7 @@
    * Trois programmes, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands, dès qu'il est à la portée du joueur ou que le programme 7 est fini ;
    * les numéros faciles pour lui sont ouverts d'avance. Sans joueur, le bouton « Plus difficile » apparaît une fois le programme 7 fini. */
   var JR = window.Joueurs, SERIES = [4, 7, 9];
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function jeune() { var j = joueur(); return !!j && +j.age < 6; }       // un bon niveau, mais pas encore l'âge de lire : tout est dit
