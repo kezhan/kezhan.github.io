@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   var E = window.Escales, V = window.Ville, D = window.Dessins, S = window.Son, J = window.Joueurs, CLE = 'riviere-v1', JOURNAL = 'riviere-v1-journal', PAGES = 'riviere-v1-pages', CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, graine = /[?&]graine=(\d+)/.exec(location.search);
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and paper follow the age
   var alea = graine ? D.alea(+graine[1]) : Math.random, $ = function (s) { return document.querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); };
   function brut(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } } function lire(k) { var v = brut(k); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -32,7 +33,7 @@
   var guetteur = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (q) { if (q.isIntersecting) { guetteur.unobserve(q.target); peindre(q.target); } }); }, { rootMargin: '200px' }) : null;
   function peindre(z) { if (z.isConnected && !z.firstChild) z.innerHTML = image(z.dataset.image); } function accrocher(z) { qsa('[data-image]', z).forEach(function (q) { if (guetteur) guetteur.observe(q); else peindre(q); }); }
 
-  function ecran(nom, titre) { tour++; S.taire(); clearTimeout(attente); x = m = null; ferme(); document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; ['accueil', 'escale', 'qui', 'mapage'].forEach(function (k) { $('#' + k).hidden = k !== nom; if (k !== nom && k !== 'escale') $('#' + k).innerHTML = ''; }); $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); document.body.style.setProperty('--ton', '#2f7f9a'); window.scrollTo(0, 0); }
+  function ecran(nom, titre) { tour++; S.taire(); clearTimeout(attente); x = m = null; ferme(); document.body.className = 'cahier e-' + nom; document.body.dataset.ecran = nom; ['accueil', 'escale', 'qui', 'mapage'].forEach(function (k) { $('#' + k).hidden = k !== nom; if (k !== nom && k !== 'escale') $('#' + k).innerHTML = ''; }); $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); document.body.style.setProperty('--ton', '#2f7f9a'); window.scrollTo(0, 0); }
   function adresse(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* sans adresse */ } }
   function ferme() { var F = $('#feuille'); F.hidden = true; F.innerHTML = ''; }
 

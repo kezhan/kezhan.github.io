@@ -12,6 +12,7 @@
   function faite(m) { return !!memo[m.serie][m.id]; }
   function insec(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   document.body.insertAdjacentHTML('afterbegin', D.defs());
+  window.Cahier.habiller(document.body, (J && J.possible && J.actif() || {}).age || 8, 'F', 'maths');      // the common style: letters, sizes and paper follow the age
 
   /* ---------- le niveau ---------- */
   function niveau() { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return n === null || n === undefined ? carnet.n : n; }
@@ -27,7 +28,7 @@
 
   /* ---------- l'accueil ---------- */
   function accueil() {
-    quitter(); var ici = conseil(), fait = M.liste.filter(faite).length; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#jeu').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La balance mystère'; $('#points').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quitter(); var ici = conseil(), fait = M.liste.filter(faite).length; document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#jeu').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'La balance mystère'; $('#points').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('#accueil').innerHTML = M.ateliers.map(function (a) { return '<div class="partie" style="--ton:' + a.ton + '"><h2>' + a.nom + '</h2><div class="cartes">' + a.missions.map(function (m) { return '<button type="button" class="carte' + (m === ici ? ' ici' : '') + (faite(m) ? ' faite' : '') + '" data-va="' + m.id + '">' + D.icone(m.id) + '<b>' + insec(m.nom) + '</b>' + (faite(m) ? '<span class="etoile" role="img" aria-label="Réussie"></span>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
     qsa('[data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; }); scrollTo(0, 0);
     dit(!ici ? 'Tu as fait tous les ateliers ! Choisis celui que tu veux refaire : les énigmes changent à chaque fois.' : fait ? 'Te revoilà ! La carte qui brille est pour toi, mais tu peux choisir celle que tu veux.' : 'Bonjour, je suis Gramme, l’éléphanteau ! J’ai des balances, des boîtes mystère et une drôle de machine. Touche la carte qui brille, ou celle que tu veux.');
@@ -39,7 +40,7 @@
   function quitter() { tour++; clearTimeout(minuteur); S.taire(); m = at = null; bals = []; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; }
   function ouvrir(id) {
     var y = M.une(id); if (!y) return accueil(); quitter(); m = y; k = 0; vues = []; etats = []; d = faite(m) && carnet.d[id] !== undefined ? carnet.d[id] : Math.max(0, Math.min(0.7, (niveau() - m.niv + 0.4) / 3));
-    document.body.className = 'e-jeu a-' + m.atelier.id; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', m.atelier.ton); $('#accueil').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(m.nom); history.replaceState(null, '', '#' + id); enigme(); scrollTo(0, 0);
+    document.body.className = 'cahier e-jeu a-' + m.atelier.id; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', m.atelier.ton); $('#accueil').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(m.nom); history.replaceState(null, '', '#' + id); enigme(); scrollTo(0, 0);
   }
   function points() { var z = $('#points'); z.setAttribute('aria-label', 'Énigme ' + Math.min(k + 1, M.N) + ' sur ' + M.N); z.innerHTML = [0, 1, 2, 3].slice(0, M.N).map(function (i) { return '<i class="' + (i < etats.length ? 'fait' : i === k ? 'ici' : '') + '"></i>'; }).join(''); }
   function enigme() {
