@@ -1,8 +1,9 @@
-/* The school notebook (jeu-programme): the page, the names of its lines, the buttons and the bridges. The notebook follows the French curriculum: the official lines stay in French, marked lang="fr" on the page, and so do the questions of the exercises for now (ticket B13). French words being taught stay French, between “ ”. Petite section = Nursery, CP = Year 2, CM2 = Year 6. */
+/* The school notebook (jeu-programme): the page, the names of its lines, the buttons and the bridges. The notebook follows the French curriculum: the official lines stay in French, marked lang="fr" on the page, and so do the questions of the pages that have no cahier-fr-….js file yet (ticket B17). French words being taught stay French, between “ ”. Petite section = Nursery, CP = Year 2, CM2 = Year 6. */
 var PROGRAMME = {
   /* La page du cahier */
   "Le cahier de l’école": "The school notebook",
   "Commandes": "Controls",
+  "Les questions de cette page sont en français.": "The questions on this page are in French.",
   "Revenir au cahier": "Back to the notebook",
   "Choisir la matière": "Choose the subject",
   "Choisir le pays": "Choose the country",
@@ -223,6 +224,7 @@ var PROGRAMME = {
   "Ta construction": "Your building",
   "case {n}, hauteur {n2}": "square {n}, height {n2}",
   "Le nombre de faces est bon. Mais elles ne se ferment pas : regarde leur forme.": "You have the right number of faces. But they don’t close up: look at their shape.",
+  "Poser": "Put down",
   "Poser la règle": "Place the ruler",
   "Il en faut plus.": "You need more.",
   "Il en faut moins.": "You need fewer.",

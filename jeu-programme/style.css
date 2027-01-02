@@ -27,6 +27,7 @@ svg text { font-family: "Baloo 2", system-ui, sans-serif; }
 #cahier header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); }
 #classe { color: var(--bleu); } h1 { font-size: clamp(calc(30 * var(--u)), 6vw, calc(46 * var(--u))); font-weight: 800; line-height: 1.05; } .dit { font-weight: 500; max-width: 34em; }
 .jauge { width: min(calc(420 * var(--u)), 90%); height: calc(16 * var(--u)); border-radius: calc(9 * var(--u)); background: #fff; box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--bord); overflow: hidden; } .jauge i { display: block; height: 100%; background: var(--or); transition: width .6s; }
+#enFrancais { margin: calc(12 * var(--u)) 0 0; text-align: center; font-weight: 500; }
 #aVenir { margin-top: calc(26 * var(--u)); text-align: center; font-weight: 500; }
 #combien { font-size: calc(15 * var(--u)); color: var(--doux); }
 #sommaire { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8 * var(--u)); margin-top: calc(10 * var(--u)); }
