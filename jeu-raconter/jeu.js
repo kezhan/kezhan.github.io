@@ -6,6 +6,7 @@
   'use strict';
   var T = window.Theatre, S = window.Son, N = window.Numeros, J = window.Joueurs, M = window.Missions, CLE = 'raconter-v1', JOURNAL = 'raconter-v1-journal', VITE = /[?&]presse/.test(location.search), MIENS_MAX = 12;
   var graine = /[?&]graine=(\d+)/.exec(location.search), alea = Math.random; if (graine) (function (a) { alea = function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; })(+graine[1] + 1);      // pour les essais : mêmes tirages à chaque fois
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   var $ = function (s) { return document.querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); }, insec = T.insec, echap = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
@@ -56,7 +57,7 @@
   /* ---------- changer d'écran ---------- */
   var x = null, etapes = [], k = 0, fait = false, etat = {};      // x : le numéro en cours ; etat : l'étape en cours
   function quitter() { tour++; S.taire(); x = null; etapes = []; etat = {}; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; }
-  function ecran(nom, titre, stand) { document.body.className = stand ? 'e-stand' : 'e-accueil'; document.body.dataset.ecran = nom; $('#stand').hidden = !stand; $('#accueil').hidden = stand; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); $('#points').innerHTML = ''; $('#points').removeAttribute('aria-label'); scrollTo(0, 0); }
+  function ecran(nom, titre, stand) { document.body.className = stand ? 'cahier e-stand' : 'cahier e-accueil'; document.body.dataset.ecran = nom; $('#stand').hidden = !stand; $('#accueil').hidden = stand; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); $('#points').innerHTML = ''; $('#points').removeAttribute('aria-label'); scrollTo(0, 0); }
   function adresse(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* rien */ } }
   $('#maison').onclick = function () { accueil(); };
 

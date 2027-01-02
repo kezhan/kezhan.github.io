@@ -3,6 +3,7 @@
  * Tout est ouvert. La carte qui brille suit le niveau (Joueurs.difficulte), jamais affiché. Ce que dit Rivet est toujours écrit dans sa bulle. */
 (function () {
   'use strict';
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'sciences');      // the common style: letters, sizes and inks follow the age
   var S = window.Sim, P = window.Py, X = window.Defis, D = window.Dessins, V = window.Vue, E = window.Editeur, N = window.Son, J = window.Joueurs, CLE = 'atelier-robot-v1', JOURNAL = CLE + '-journal';
   var $ = function (s, z) { return (z || document).querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -26,7 +27,7 @@
 
   /* ---------- l'accueil ---------- */
   function accueil() {
-    quitter(); robot = null; var ici = conseil(), fait = X.liste.filter(faite).length; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#jeu').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'L’atelier du robot'; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quitter(); robot = null; var ici = conseil(), fait = X.liste.filter(faite).length; document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#jeu').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'L’atelier du robot'; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('#accueil').innerHTML = X.ateliers.map(function (a) { return '<div class="partie" style="--ton:' + a.ton + '"><h2>' + a.nom + '</h2><div class="cartes">' + a.defis.map(function (d) { return '<button type="button" class="carte' + (d === ici ? ' ici' : '') + '" data-va="' + d.id + '">' + D.vignette(d) + '<b>' + insec(d.nom) + '</b>' + (faite(d) ? '<span class="etoile" role="img" aria-label="Réussi"></span>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="partie large" style="--ton:#1c8f8a"><h2>À toi !</h2><div class="cartes"><button type="button" class="carte" data-va="libre"><span class="grandami">' + D.ami({ d: 8, e: 16, couleur: true, distance: true, contact: true }, 'bravo') + '</span><b>Mon robot, mon programme</b></button><a class="carte" id="versfiches" href="fiches.html"><span class="grandami">' + feuilles() + '</span><b>Des défis pour ton vrai robot</b></a></div></div>';
     qsa('[data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; }); scrollTo(0, 0);
@@ -42,7 +43,7 @@
   function mots(t) { return sens ? X.miroirMots(t) : t; }
   function tapis() { if (d.libre) return SOLS[libre.sol].t; var t = X.tapisDe(d, d.genre === 'prevoir' ? essai : monde); return sens ? X.miroirTapis(t) : t; }
   function oriente(p) { return P.numeroter(sens ? P.miroir(p) : p); }
-  function ecran(id, nom, ton) { document.body.className = 'e-jeu'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', ton); $('#accueil').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(nom); $('#question').hidden = true; $('#prog').hidden = false; history.replaceState(null, '', '#' + id); scrollTo(0, 0); }
+  function ecran(id, nom, ton) { document.body.className = 'cahier e-jeu'; document.body.dataset.ecran = id; document.body.style.setProperty('--ton', ton); $('#accueil').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(nom); $('#question').hidden = true; $('#prog').hidden = false; history.replaceState(null, '', '#' + id); scrollTo(0, 0); }
   function ouvrir(id) {
     if (id === 'libre') return essaiLibre(); var y = X.une(id); if (!y) return accueil(); quitter(); d = y; sens = faite(d) && d.genre !== 'prevoir' ? Math.random() < 0.5 ? 1 : 0 : 0; monde = tours = rates = indices = 0; essai = faite(d) && d.essais ? Math.floor(Math.random() * d.essais.length) : 0; demande = repondu = false; touche = null; robot = Object.assign({}, d.robot); V.vitesse = 1;
     ecran(id, d.nom, d.atelier.ton); poser(); dit(mots(d.dit)); if (d.genre === 'prevoir') V.inviter();
