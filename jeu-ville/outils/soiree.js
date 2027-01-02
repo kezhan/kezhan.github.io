@@ -14,13 +14,15 @@ const fr = (p, s = '#texte') => p.evaluate(s => (document.querySelector(s) || {}
 const suite = (p, n = 1) => p.click(`#suite button:nth-child(${n})`), attendre = (p, ms = 350) => p.waitForTimeout(ms);
 // pays a sum to the cent with the coins offered
 async function poser(p, du) { let r = du; for (const v of [2000, 1000, 500, 200, 100, 50, 20, 10]) { const q = await p.$(`#choix.pieces button[aria-label="${v < 100 ? v + ' c' : v / 100}"]`); while (q && r >= v) { await q.click(); r -= v; } } await p.click('#suite button'); await attendre(p); return r; }
-const siege = (p, r, k) => p.click(`.siege[data-r="${r}"][data-k="${k}"]`);
+// touches a seat as a finger does: in its cell of the plan, or, on a small screen, its row on the plan and then the seat in the enlarged row ; what is touched must be 44 px at least
+const large = async (p, s) => { const q = await (await p.$(s)).boundingBox(); if (q.width < 43.5 || q.height < 43.5) throw new Error('trop petit pour un doigt : ' + s + ' ' + Math.round(q.width) + 'x' + Math.round(q.height)); };
+const siege = async (p, r, k) => { if (await p.$('.rangee')) { const a = `.planSalle .rang[data-r="${r}"]`, b = `.rangee button[data-k="${k}"]`; await large(p, a); await p.click(a); await large(p, b); await p.click(b); } else { const a = `.siege[data-r="${r}"][data-k="${k}"] .doigt`; await large(p, a); await p.click(a); } };
 // how much of the picture of a seat is not one flat colour, and a number that changes when the picture changes
 const image = p => p.evaluate(() => { const c = document.querySelector('.vueSalle canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0, v = new Set(); for (let i = 0; i < d.length; i += 4 * 97) { s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1000003; v.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); } return [s, v.size]; });
 
 async function soiree(o, age, genre, retard) {
   const { p, cap, ok } = await o(age), n = age < 7 ? 0 : age < 11 ? 1 : 2, N = [1, 2, 3][n], i = retard ? 0 : 1;
-  const R = await p.evaluate(async ([genre, n, i]) => { const m = await import('./soiree.js?v=1'), P = [...m.prises(i + (genre === 'cinema' ? 3 : 0))]; return { h: m.HEURES[n][i], d: m.duree(m.dureeDe(genre, n, i)), prix: [0, 1, 2, 3, 4, 5].map(r => [0, 1, 2, 3, 4, 5, 6, 7].map(k => m.prixDe(n, r, k))), prises: P, titre: m.SPECTACLES[genre][i].titre, jeu: m.SPECTACLES[genre][i].jeu }; }, [genre, n, i]);
+  const R = await p.evaluate(async ([genre, n, i]) => { const m = await import('./soiree.js?v=2'), P = [...m.prises(i + (genre === 'cinema' ? 3 : 0))]; return { h: m.HEURES[n][i], d: m.duree(m.dureeDe(genre, n, i)), prix: [0, 1, 2, 3, 4, 5].map(r => [0, 1, 2, 3, 4, 5, 6, 7].map(k => m.prixDe(n, r, k))), prises: P, titre: m.SPECTACLES[genre][i].titre, jeu: m.SPECTACLES[genre][i].jeu }; }, [genre, n, i]);
   const id = await p.evaluate(g => (VILLE.boutiques.find(x => x.g === g) || {}).id, genre); if (!ok(id, 'pas de ' + genre + ' dans cette ville')) return;
   const guide = async () => { await p.evaluate(() => { VILLE.fermer(); VILLE.tousLesJeux(); }); await attendre(p, 500); };
   await p.evaluate(id => VILLE.entrer(id), id); await p.waitForFunction(() => VILLE.dedans && !document.querySelector('#voile:not(.parti)'), null, { timeout: 30000 }); await attendre(p, 1200); const solde0 = await p.evaluate(() => VILLE.garde.solde()); await guide();

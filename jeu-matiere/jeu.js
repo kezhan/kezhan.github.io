@@ -66,7 +66,7 @@ function dire(txt) {
   if (!mem.son || !window.speechSynthesis || sansVoixFr) return;
   try {
     speechSynthesis.cancel(); if (!voix) choisirVoix();
-    var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/°C/g, 'degrés').replace(/−/g, 'moins '));
+    txt = String(txt).replace(/<[^>]+>/g, ''); var lu = txt.replace(/ ?\(°C\)/g, '').replace(/°C/g, 'degrés').replace(/−/g, 'moins '), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(txt, lu) : lu); // Langues.dit : l'autre langue retrouve la phrase écrite
     u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
@@ -86,7 +86,7 @@ function pipo() {
 }
 
 /* ───────────── les écrans ───────────── */
-var age = 4, exps = EXP[4], iExp = 0, exp = null, essais = [], dernierTirage = {}, iE = 0, es = null, sim = null, simNom = '', phase = '', prevu = null, minuteries = [], texteBulle = '';
+var age = 4, exps = window.MARCHES_MATIERE[0], iExp = 0, exp = null, essais = [], dernierTirage = {}, iE = 0, es = null, sim = null, simNom = '', phase = '', prevu = null, minuteries = [], texteBulle = '';
 var gele = 0; // juste après un changement d'écran ou d'étape, on ignore les touchers : le deuxième coup d'un double toucher ne choisit rien
 function geler(ms) { // garde anti double-toucher ; sur un appareil lent, elle tient encore 250 ms après l'affichage du nouvel écran
   gele = performance.now() + (ms || 380);
@@ -99,28 +99,24 @@ function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; tair
 function montrer(ecran) {
   document.body.dataset.ecran = ecran;
   ['accueil', 'menu', 'jeu'].forEach(function (k) { $('#' + k).hidden = k !== ecran; });
-  $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'menu' && age === 4); $('#carnetB').hidden = ecran === 'accueil';
+  $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'menu' && aVoix()); $('#carnetB').hidden = ecran === 'accueil';
   if (ecran !== 'jeu') { sim = null; simNom = ''; phase = ''; doigt = null; tenu = false; }
 }
-/* ───────────── trois séries, et le niveau qui suit l'enfant ───────────── */
-var SERIES = [4, 7, 9], JR = window.Joueurs, ouvertes = {}, fautes = 0;
-var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.1, 4.4, 4.7, 4.9, 5.2, 5.5, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.1, 7.4, 7.7, 7.9, 8.2, 8.5, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+/* ───────────── six étapes, une par année d'école (annees.js) ; l'enfant arrive à la sienne, et toutes restent ouvertes ───────────── */
+var MARCHES = window.MARCHES_MATIERE, JR = window.Joueurs, marche = 0, fautes = 0;
 function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
-function cran() { return joueur() ? JR.difficulte() : 0; }
-function combien(a) { return EXP[a].filter(function (e) { return mem.faits[a][e.id]; }).length; }
-function finie(a) { return combien(a) === EXP[a].length; }
-function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && combien(9) > 0) ? 9 : p; }
-function dAvance(a) { // les expériences déjà ouvertes à un enfant qui les sait sans doute
-  if (!joueur()) return 0; var porte = a === 4 ? '4' : '7';
-  if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
-  var n = ouvertes[porte] || 0; return a === 9 ? Math.max(0, n - NIVEAUX[7].length) : Math.min(n, NIVEAUX[a].length - 1);
+function choisirMarche(porte) { // la première étape : le niveau du joueur ; sans joueur, la porte touchée
+  if (!joueur()) return porte === 4 ? 0 : 2; var c = JR.difficulte();
+  return c < 5 || c < 6 && !toutFait(0) ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5;
 }
-function majSeries() {
-  var i = SERIES.indexOf(age); $('#plusFacile').hidden = i < 1;
-  $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || combien(9) > 0 || cran() >= 8.8);
+function toutFait(m) { return MARCHES[m].every(fait); }
+function aVoix() { return marche < 3; } // jusqu'à la deuxième année, tout est lu à voix haute
+function nomMarche(m) { return m ? 'Étape ' + m : 'Étape étoile, pour la maternelle'; }
+function majMarches() {
+  $('#marches').innerHTML = MARCHES.map(function (l, m) { var ici = m === marche; return '<button type="button" class="marche' + (toutFait(m) ? ' faite' : '') + (ici ? ' ici' : '') + '" data-m="' + m + '" aria-pressed="' + ici + '" aria-label="' + nomMarche(m) + '">' + (m || '★') + '</button>'; }).join('');
 }
-function entrer(a) { age = a; exps = EXP[a]; document.body.dataset.age = a === 4 ? 4 : 7; allerMenu(); }
-function fait(e) { return !!mem.faits[age][e.id]; }
+function entrer(m) { marche = m; age = m < 2 ? 4 : 7; exps = MARCHES[m]; document.body.dataset.age = age; allerMenu(); }
+function fait(e) { return !!mem.faits[e.serie][e.id]; }
 function nbFaits() { return exps.filter(fait).length; }
 function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
@@ -133,20 +129,20 @@ var modeles = {};
 function allerMenu() {
   toutArreter(); montrer('menu'); geler();
   $('#menuTitre').textContent = age === 4 ? 'Choisis une expérience' : 'Tes expériences';
-  $('#compte').textContent = nbFaits() + ' / ' + exps.length; majSeries();
-  var ul = $('#liste'); ul.innerHTML = '';
+  $('#compte').textContent = nbFaits() + ' / ' + exps.length; majMarches();
+  var ul = $('#liste'), grand = window.innerWidth >= 960 && window.innerHeight >= 660 && window.innerWidth > window.innerHeight; ul.innerHTML = ''; ul.dataset.n = exps.length;
   var prochaine = -1; exps.forEach(function (e, i) { if (prochaine < 0 && !fait(e)) prochaine = i; });
   exps.forEach(function (e, i) {
     var li = document.createElement('li'), b = document.createElement('button'), ok = ouverte(i);
     b.type = 'button'; b.className = 'exp' + (fait(e) ? ' fait' : '') + (ok ? '' : ' verrou') + (i === prochaine ? ' ici' : ''); b.dataset.i = i; b.disabled = !ok;
     b.setAttribute('aria-label', 'Expérience ' + (i + 1) + '\u00a0: ' + e.titre + (fait(e) ? ' (réussie)' : ok ? '' : ' (pas encore ouverte)'));
-    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, Math.min(window.innerWidth, window.innerHeight) >= 700 ? (age !== 4 && window.innerWidth > window.innerHeight ? 104 : 120) : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
+    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, grand ? (window.innerHeight >= 760 ? 180 : 140) : Math.min(window.innerWidth, window.innerHeight) >= 700 ? 120 : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
     var s = document.createElement('span'); s.textContent = e.titre; b.appendChild(s);
     if (fait(e)) b.insertAdjacentHTML('beforeend', '<svg class="tampon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M11 21l6 6 12-13"/></svg>');
     else if (!ok) b.insertAdjacentHTML('beforeend', '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19v-5a7 7 0 0 1 14 0v5"/><rect x="9" y="19" width="22" height="16" rx="4"/></svg>');
     li.appendChild(b); ul.appendChild(li);
   });
-  if (age === 4) { texteBulle = prochaine < 0 ? 'Tu as tout essayé ! Choisis une expérience pour recommencer.' : 'Touche l’expérience entourée de jaune.'; dire(texteBulle); }
+  if (aVoix()) { texteBulle = prochaine < 0 ? 'Tu as tout essayé ! Choisis une expérience pour recommencer.' : 'Touche l’expérience entourée de jaune.'; dire(texteBulle); }
 }
 function ouvrirCarnet() {
   var ul = $('#pages'); ul.innerHTML = ''; $('#carnetAge').textContent = 'Carnet de laboratoire · ' + nbFaits() + ' / ' + exps.length;
@@ -156,7 +152,7 @@ function ouvrirCarnet() {
     li.appendChild(d); ul.appendChild(li);
   });
   $('#carnet').hidden = false; ul.scrollTop = 0; $('#fermer').focus({ preventScroll: true }); geler();
-  if (age === 4) direVoile((nbFaits() ? 'Voici ton carnet. Tu as réussi ' + nbFaits() + (nbFaits() > 1 ? ' expériences.' : ' expérience.') : 'Ton carnet est encore vide. Fais une expérience pour le remplir.') + ' Pour fermer, touche le bouton vert.');
+  if (aVoix()) direVoile((nbFaits() ? 'Voici ton carnet. Tu as réussi ' + nbFaits() + (nbFaits() > 1 ? ' expériences.' : ' expérience.') : 'Ton carnet est encore vide. Fais une expérience pour le remplir.') + ' Pour fermer, touche le bouton vert.');
 }
 var ditVoile = '';                                     // ce que disent le carnet et la fête : le bouton « réécouter » le redit
 function direVoile(t) { ditVoile = t; dire(t); }
@@ -245,7 +241,7 @@ window.addEventListener('blur', function () { if (doigt !== null) lache({ pointe
 
 /* ───────────── le déroulé d'une expérience : je prévois, j'essaie, je conclus ───────────── */
 function bulle(txt, voixAussi) { texteBulle = txt; var b = $('#bulle'); b.textContent = txt.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); cale(); b.classList.remove('neuf'); void b.offsetWidth; b.classList.add('neuf'); if (voixAussi) dire(txt); }
-L.dit = function (txt) { bulle(txt, age === 4); };
+L.dit = function (txt) { bulle(txt, aVoix()); };
 function etape(n) { var c = $('#etapes').children; for (var i = 0; i < c.length; i++) { c[i].classList.toggle('ici', i === n); c[i].classList.toggle('vu', i < n); } }
 function majProgres() {
   var ol = $('#progres'); ol.innerHTML = ''; var n = essais.length + (exp.conclusion ? 1 : 0);
@@ -255,7 +251,7 @@ function majProgres() {
 function vider(el) { el.innerHTML = ''; el.hidden = true; }
 // les essais de cette partie : ordre tiré au sort quand il est libre, variantes, cachette de l'aimant… et jamais deux fois de suite le même tirage
 function tirer(e) {
-  var n = e.libre === 1 ? e.essais.length : e.libre || 0, cle = age + e.id, l, sig, k = 0, c1 = Math.random() < 0.5 ? 0 : 2, c2 = (c1 + 1 + Math.floor(Math.random() * 2)) % 3, nb = 0;
+  var n = e.libre === 1 ? e.essais.length : e.libre || 0, cle = e.serie + e.id, l, sig, k = 0, c1 = Math.random() < 0.5 ? 0 : 2, c2 = (c1 + 1 + Math.floor(Math.random() * 2)) % 3, nb = 0;
   do {
     l = e.essais.map(function (x) { return x.ou ? x.ou[Math.floor(Math.random() * x.ou.length)] : x; }); l = melanger(l.slice(0, n)).concat(l.slice(n));
     sig = l.map(function (x) { return JSON.stringify(x.o); }).join('|') + c1 + c2;
@@ -274,13 +270,13 @@ function lancerEssai() {
   if (nom !== simNom) { sim = S[nom](); simNom = nom; }
   sim.essai(es.o); prevu = null; vider($('#choix')); vider($('#actions')); $('#suite').hidden = true; $('#panneau').dataset.humeur = '';
   if (es.choix) {
-    phase = 'prevoir'; etape(0); bulle(es.q, age === 4);
+    phase = 'prevoir'; etape(0); bulle(es.q, aVoix());
     var c = $('#choix'); c.hidden = false; c.className = es.choix.length > 2 ? 'trois' : '';
     es.choix.forEach(function (ch) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'choix' + (ch[2] ? '' : ' mots'); b.dataset.r = ch[0];
       if (ch[2]) b.appendChild(icone(ch[2], tailleImage())); var s = document.createElement('span'); s.textContent = ch[1]; b.appendChild(s); c.appendChild(b);
     });
-  } else { phase = 'essayer'; etape(1); bulle(es.q + ' ' + es.faire, age === 4); boutonsSim(); armerAide(); }
+  } else { phase = 'essayer'; etape(1); bulle(es.q + ' ' + es.faire, aVoix()); boutonsSim(); armerAide(); }
   majProgres(); cale(); reveille();
 }
 function tailleImage() { var c = document.body.classList, grand = c.contains('portrait') && window.innerWidth >= 600; return age === 4 ? (grand ? 136 : c.contains('bulleHaut') ? 104 : 92) : (grand ? 84 : c.contains('bulleHaut') ? 70 : 60); }
@@ -291,16 +287,16 @@ function boutonsSim() {
 function prevoir(r) {
   if (phase !== 'prevoir') return; prevu = r; phase = 'essayer'; etape(1); L.son('clic');
   [].forEach.call($('#choix').children, function (b) { b.disabled = true; b.classList.toggle('pris', b.dataset.r === r); });
-  bulle((age === 4 ? '' : 'Vérifions ! ') + es.faire, age === 4); boutonsSim(); cale(); reveille(); armerAide();
+  bulle((age === 4 ? '' : 'Vérifions ! ') + es.faire, aVoix()); boutonsSim(); cale(); reveille(); armerAide();
 }
 function expliquer() {
   if (phase !== 'attente') return; phase = 'expliquer';
   var juste = prevu === null ? null : prevu === sim.resultat;
-  if (juste === false && age === 9) fautes++; // dans la troisième série, on peut calculer avant de répondre
+  if (juste === false && exp.serie === 9) fautes++; // dans ces expériences, on peut calculer avant de répondre
   var debut = juste === null ? 'Bravo ! ' : juste ? (age === 4 ? 'Bien vu ! ' : 'Bien prévu ! ') : (age === 4 ? 'Surprise ! ' : 'Surprise ! C’est l’expérience qui décide. ');
   [].forEach.call($('#choix').children, function (b) { b.classList.toggle('vrai', b.dataset.r === sim.resultat); });
   $('#panneau').dataset.humeur = juste === false ? 'surprise' : 'joie'; L.son(juste === false ? 'ding' : 'bravo');
-  bulle(debut + es.pourquoi, age === 4); vider($('#actions'));
+  bulle(debut + es.pourquoi, aVoix()); vider($('#actions'));
   iE++; majProgres(); iE--;
   var s = $('#suite'); s.hidden = false; s.setAttribute('aria-label', 'Continuer'); cale(); if (!tenu) s.focus({ preventScroll: true });
 }
@@ -312,7 +308,7 @@ function suite() {
 }
 function conclure() {
   phase = 'conclure'; etape(2); majProgres(); vider($('#actions')); $('#panneau').dataset.humeur = ''; geler();
-  var cc = exp.conclusion, c = $('#choix'); bulle('Je conclus. ' + cc.q, false); c.innerHTML = ''; c.hidden = false; c.className = 'phrases';
+  var cc = exp.conclusion, c = $('#choix'); bulle('Je conclus. ' + cc.q, false); if (aVoix()) apres(0, function () { texteBulle = 'Je conclus. ' + cc.q + ' ' + [].map.call(c.children, function (b) { return cc.choix[+b.dataset.c][0]; }).join(' '); dire(texteBulle); }); c.innerHTML = ''; c.hidden = false; c.className = 'phrases';
   var ordre = melanger(cc.choix.map(function (x, i) { return i; })); // la bonne phrase n'est jamais deux parties de suite à la même place
   if (ordre.indexOf(0) === dernierTirage['c' + exp.id]) ordre.push(ordre.shift()); dernierTirage['c' + exp.id] = ordre.indexOf(0);
   ordre.forEach(function (i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'choix mots'; b.dataset.c = i; var s = document.createElement('span'); s.textContent = cc.choix[i][0]; b.appendChild(s); c.appendChild(b); });
@@ -320,13 +316,13 @@ function conclure() {
 }
 function conclureAvec(b) {
   if (phase !== 'conclure') return; var ch = exp.conclusion.choix[+b.dataset.c];
-  if (ch[1]) { phase = 'conclu'; b.classList.add('vrai'); [].forEach.call($('#choix').children, function (x) { x.disabled = true; }); $('#panneau').dataset.humeur = 'joie'; L.son('bravo'); bulle('Exactement ! ' + exp.carnet, false); iE++; majProgres(); $('#suite').hidden = false; cale(); $('#suite').focus({ preventScroll: true }); }
-  else { fautes++; b.disabled = true; b.classList.add('ecarte'); $('#panneau').dataset.humeur = 'surprise'; L.son('ding'); bulle('Pas tout à fait. ' + ch[2] + ' Relis les autres phrases.', false); }
+  if (ch[1]) { phase = 'conclu'; b.classList.add('vrai'); [].forEach.call($('#choix').children, function (x) { x.disabled = true; }); $('#panneau').dataset.humeur = 'joie'; L.son('bravo'); bulle('Exactement ! ' + exp.carnet, aVoix()); iE++; majProgres(); $('#suite').hidden = false; cale(); $('#suite').focus({ preventScroll: true }); }
+  else { fautes++; b.disabled = true; b.classList.add('ecarte'); $('#panneau').dataset.humeur = 'surprise'; L.son('ding'); bulle('Pas tout à fait. ' + ch[2] + ' Relis les autres phrases.', aVoix()); }
   geler(250);
 }
 function terminer() {
   phase = 'fin'; desarmerAide(); geler(650); var neuf = !fait(exp), adresse = '';
-  if (neuf) { if (joueur()) JR.resultat(fautes < 2); mem.faits[age][exp.id] = 1; noter(); try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'matiere-' + age + '-' + exp.id) || ''; } catch (e) { adresse = ''; } }
+  if (neuf) { if (joueur()) JR.resultat(fautes < 2); mem.faits[exp.serie][exp.id] = 1; noter(); try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(exp.serie === 4 ? '4' : '7', 'matiere-' + exp.serie + '-' + exp.id) || ''; } catch (e) { adresse = ''; } }
   var tout = nbFaits() === exps.length, suivante = -1;
   for (var k = 1; k <= exps.length && suivante < 0; k++) { var j = (iExp + k) % exps.length; if (!fait(exps[j]) && ouverte(j)) suivante = j; }
   $('#bravoSur').textContent = tout ? 'Carnet complet\u00a0!' : 'Expérience réussie\u00a0!';
@@ -336,7 +332,7 @@ function terminer() {
   var sv = $('#suivante'); sv.hidden = suivante < 0; sv.dataset.i = suivante;
   $('#bravo').hidden = false; (suivante < 0 ? $('#versMenu') : sv).focus({ preventScroll: true });
   L.son(tout ? 'fanfare' : 'bravo'); feter();
-  if (age === 4) direVoile((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet + (suivante < 0 ? '' : ' Touche le bouton vert pour continuer.'));
+  if (aVoix()) direVoile((tout ? 'Bravo ! Ton carnet est complet ! ' : 'Bravo ! Une page de plus dans ton carnet. ') + exp.carnet + (suivante < 0 ? '' : ' Touche le bouton vert pour continuer.'));
 }
 
 /* ───────────── la fête : des bulles de toutes les couleurs ───────────── */
@@ -368,8 +364,8 @@ function heros() {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 function demarrer() {
   $('#pipoA').innerHTML = pipo(); $('#pipo').innerHTML = pipo(); $('#pipoB').innerHTML = pipo(); majSon(); heros();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); entrer(choisirPorte(+b.dataset.age)); }); });
-  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (!s || !pret()) return; audio(); L.son('clic'); entrer(s); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); entrer(choisirMarche(+b.dataset.age)); }); });
+  $('#marches').addEventListener('click', function (e) { var b = e.target.closest('.marche'); if (!b || !pret()) return; audio(); L.son('clic'); entrer(+b.dataset.m); });
   $('#liste').addEventListener('click', function (e) { var b = e.target.closest('button.exp'); if (b && !b.disabled && pret()) { audio(); L.son('clic'); ouvrir(+b.dataset.i); } });
   $('#choix').addEventListener('click', function (e) { var b = e.target.closest('button.choix'); if (!b || b.disabled || !pret()) return; audio(); if (b.dataset.c !== undefined) conclureAvec(b); else prevoir(b.dataset.r); });
   $('#suite').addEventListener('click', suite);
@@ -390,7 +386,7 @@ function demarrer() {
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { modeles = {}; fondCle = ''; if (!$('#accueil').hidden) heros(); tailler(); reveille(); });
   // pour les essais automatiques : où en est le jeu, et où poser le doigt
-  window.__labo = { pret: pret, etat: function () { return { phase: phase, age: age, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
+  window.__labo = { pret: pret, etat: function () { return { phase: phase, age: age, marche: marche, exp: exp && exp.id, essai: iE, fini: !!(sim && sim.fini), resultat: sim && sim.resultat, boucle: boucle }; },
     geste: function () { return sim ? sim.geste() : []; }, ecran: function (p) { var r = toile.getBoundingClientRect(); return [r.left + p[0] / D.W * r.width, r.top + (p[1] + decal()) / D.H * r.height]; } };
 }
 demarrer();

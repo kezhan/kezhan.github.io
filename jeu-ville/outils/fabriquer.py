@@ -292,6 +292,7 @@ def fabriquer(ident):
             empreintes.append(Polygon(rond(r))); noms.setdefault(n, []).append((Polygon(rond(r)), ref, haut)); ronds.append([round(c.x, 1), round(c.y, 1), round(r, 1), round(haut * .58, 1), round(ref + .35 - base, 2), int(raye) + (n in V.get('chaises', ()))])
         aire_ = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))
         formes = __import__(V['formes']).formes(dict(V=V, base=base, sol=sol, tuile=tuile, face=face, tri=tri, bloc=bloc, empreintes=empreintes, noms=noms, hasard=hasard)) if V.get('formes') else {}      # famous buildings drawn one by one, in a module of their city (outils/tours.py for Shanghai)
+        gazons = [Polygon(t_['p']).buffer(6) for t_ in D['terrains'] if t_.get('n') in V.get('gazons', ()) and len(t_['p']) > 2]
         seuls = set(creux) | set(V.get('teintes', {})); vides = [P.buffer(1) for P, b in entiers if b.get('n') in seuls]
         for P, b in entiers:
             if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve) and b.get('n') not in V.get('roues', {}): continue      # the boats (a wheel hangs over the river: it stays)
@@ -329,6 +330,7 @@ def fabriquer(ident):
             brique = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('briques', ()))      # a quarter of low houses of grey brick (the temple island of Wenzhou): the wall drawn for the lanes of Beijing
             ancien = any(r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3] for r_ in V.get('anciens', ()))      # an old quarter inside a modern city (the Bund of Shanghai): stone, not glass
             if not haut and not ancien and V.get('tours_sans') and P.area > 700 and (c in ('commercial', 'office') or n and any(m_ in n for m_ in V['tours_sans'][2:])): haut = hasard.uniform(*V['tours_sans'][:2])      # a tower whose height nobody wrote: a common one, a landscape and never a fact
+            if not haut and any(g_.contains(E.centroid) for g_ in gazons): haut = hasard.uniform(3, 4) if P.area < 900 else 6      # « gazons »: in these parks, a building whose height nobody wrote is a kiosk or a shelter, not a house of six floors
             if not haut and not b.get('e'): haut = next((hasard.uniform(r_[4], r_[5]) for r_ in V.get('bas', ()) if r_[0] <= E.centroid.x <= r_[2] and r_[1] <= E.centroid.y <= r_[3]), 0)      # a quarter of low houses (the temple of Asakusa and its street of shops): a height chosen by us, between two bounds
             if not haut: haut = hasard.uniform(13, 19) if P.area > 90 else hasard.uniform(4, 9)
             parts = [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]; total = sum(p.area for p, _ in parts)
