@@ -4981,3 +4981,7 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | The silkworm grows only on mulberry leaves ; the garden once raised silkworms | the table above (the « magnanerie ») |
 | To acclimatise: to accustom to a new climate | the table above (the word, 1854) ; « to give each one what it had at home » is the game's way of saying it |
 | The snowy rock, the glasshouse, the mulberry tree on the lawn ; the alpaca panting, the lory shivering, the worms not eating | invented for the game, to show the above |
+
+## jeu-ville — Paris « Mesure le fleuve » and Luxembourg « Monte la poussette » (GR74)
+
+No new page was read: the source hosts are refused from this machine. Paris: the only fact said (Paris began on the island; two small bridges rather than one big) is already in the game's panel « lutece » (`jeu-ville/histoire.js`); « a short bridge is easier to build » is common sense, not a quoted source; the two widths (90 and 31) are measured on the game's own map, between its own banks, and told as steps. Luxembourg: « built on a rock » is already in the game's panels (« bock »); the rule « 10 metres of length for 1 metre of height » is the game's own round rule and is said as such in GR74.md; it is not a quoted accessibility regulation. Slope = height over length is calculated.
