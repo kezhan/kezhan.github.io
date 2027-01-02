@@ -14,6 +14,7 @@
   V.toutes().forEach(function (x) { for (var i = 0; i < x.pas.length; i++) if (lu && lu[x.id + '-' + i] === 1) memo.faits[x.id + '-' + i] = 1; });
   function journal() { ecrire(JOURNAL, { muet: S.muet, paris: paris }); }
   function tranche() { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return n === null || n === undefined ? 1 : n < 6.5 ? 0 : n < 9.5 ? 1 : 2; }
+  window.Cahier.habiller(document.body, (window.Joueurs && Joueurs.possible && Joueurs.actif() || {}).age || 8, 'F', 'monde');      // the common style: letters, sizes and inks follow the age
   document.body.insertAdjacentHTML('afterbegin', D.defs());
 
   /* ---------- Zita parle ---------- */
@@ -33,7 +34,7 @@
   function fini(x) { for (var i = debut(x); i < x.pas.length; i++) if (!memo.faits[x.id + '-' + i]) return false; return true; }
   function conseil() { var l = V.toutes(); return l.filter(function (x) { return !fini(x) && Object.keys(memo.faits).some(function (k) { return k.indexOf(x.id + '-') === 0; }); })[0] || l.filter(function (x) { return !fini(x); })[0] || null; }
   function accueil() {
-    quitter(); document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Drapeaux jumeaux'; $('#pas').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quitter(); document.body.className = 'cahier e-accueil'; document.body.dataset.ecran = 'accueil'; $('#stand').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Drapeaux jumeaux'; $('#pas').innerHTML = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     var ici = conseil(), K = V.carte, l = window.innerWidth > 900 ? 560 : 340, h = Math.round(l / 1.72); $('#accueil').innerHTML = '<button type="button" class="planete' + (K === ici ? ' ici' : '') + '" data-va="' + K.id + '"><svg viewBox="0 0 ' + l + ' ' + h + '" aria-hidden="true">' + V.monde(l, h) + '</svg><span class="dire"><b>' + insec(K.titre) + '</b><span class="rang" aria-hidden="true">' + K.familles.map(function (f) { return '<i style="background:' + f.f + '">' + D.vignette(f.k) + '</i>'; }).join('') + '</span>' + points(K) + '</span></button><div class="enigmes">' + V.liste.map(function (x) {
       return '<button type="button" class="enigme' + (x === ici ? ' ici' : '') + '" data-va="' + x.id + '"><span class="duo">' + D.vignette(x.a) + D.vignette(x.b) + '</span><b>' + insec(x.titre) + '</b>' + points(x) + '</button>';
     }).join('') + '</div>'; qsa('[data-va]').forEach(function (b) { b.onclick = function () { var x = V.un(b.dataset.va), i = 0; if (x !== K) while (i < x.pas.length - 1 && memo.faits[x.id + '-' + i]) i++; ouvrir(x.id, fini(x) ? 0 : i); }; });
@@ -50,7 +51,7 @@
   var DESSINE = { scene: 1, poignee: 1, vers: 1, outil: 1 };
   function preparer(o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(preparer); var r = {}, c; for (c in o) r[c] = DESSINE[c] ? o[c] : /^(dit|oui|non|mot|indice|encore|trouve|suite|q|qSerre|ouiSerre|indiceSerre|pose|question)$/.test(c) && (typeof o[c] === 'function' || Array.isArray(o[c]) && typeof o[c][0] === 'string' && c !== 'non') ? mots(o[c]) : preparer(o[c]); return r; }
   function ouvrir(id, pas) {
-    var y = V.un(id); if (!y) return accueil(); quitter(); x = y; niv = tranche(); document.body.className = 'e-stand n' + niv + (x === V.carte ? ' e-carte' : ''); document.body.dataset.ecran = id;
+    var y = V.un(id); if (!y) return accueil(); quitter(); x = y; niv = tranche(); document.body.className = 'cahier e-stand n' + niv + (x === V.carte ? ' e-carte' : ''); document.body.dataset.ecran = id;
     $('#accueil').hidden = true; $('#accueil').innerHTML = '';      /* vidé : un drapeau caché garderait ses découpes, et l'Union Jack perdrait ses diagonales rouges */ $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); entrerPas(pas || 0);
   }
   function entrerPas(i) { tour++; S.taire(); ch = i; k = 0; etapes = x.pas[i].etapes.filter(function (z) { return (z.min || 0) <= niv && niv <= (z.max === undefined ? 9 : z.max); }); history.replaceState(null, '', '#' + x.id + '/' + (i + 1)); entrer(); scrollTo(0, 0); }
