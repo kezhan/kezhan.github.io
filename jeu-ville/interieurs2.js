@@ -1,8 +1,8 @@
 /* Twelve more shops, each furnished for what it is. Same contract as interieurs.js: INTERIEURS2[genre](o) returns { bloque, table, temps } ; also lampes: false when the room has its own lights.
  * True: how each trade shows its goods (flowers in buckets, pralines under glass, cheeses on marble, paintings far apart on white walls). Ours: the furniture, the people. The paintings of the gallery are real works, said to be copies. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { enfant } from './enfant.js?v=2';
-import { verre, affiche, ecrit, damier, lames, SOIE } from './interieurs.js?v=3';
+import { enfant } from './enfant.js?v=3';
+import { verre, affiche, ecrit, damier, lames, SOIE } from './interieurs.js?v=4';
 const { PI, sin, cos, floor, abs } = Math;
 export const SOLS2 = { fleurs: damier('#eef1e4', '#cfdcc0'), chocolat: lames(['#6e4428', '#7a4d2f', '#623b22', '#855636']), glace: damier('#fff4f7', '#bfe6df'), jouets: damier('#ffe9b0', '#bfe0f5'), pharmacie: damier('#ffffff', '#e0efe6'), chaussures: lames(['#c99b6a', '#d2a676', '#bf905e', '#dab184']), sport: lames(['#e0b070', '#e8bc80', '#d6a463', '#edc58e']), lunettes: damier('#f6f8f9', '#dfe8ec'), bijoux: lames(['#3b3350', '#443b5c', '#332c46', '#4c4366']), musique: lames(['#a5683c', '#b37646', '#965c33', '#bd8352']), galerie: lames(['#d9cdbb', '#e0d5c4', '#d2c5b1', '#e6dccd']), fromage: damier('#f7f2e4', '#e6c77a') };
 export const MURS2 = { fleurs: ['#e9f2dd', '#7fae78'], chocolat: ['#f0dcc0', '#5b3320'], glace: ['#fdeef3', '#8fd0c4'], jouets: ['#dff0fb', '#f0b429'], pharmacie: ['#f4faf6', '#bfe3cc'], chaussures: ['#f4e6d4', '#c98f62'], sport: ['#e4eef6', '#3f78cf'], lunettes: ['#eef4f6', '#a9cbd4'], bijoux: ['#4a4270', '#2f2a4c'], musique: ['#f0e6f5', '#8a6bb8'], galerie: ['#fbfaf7', '#efece5'], fromage: ['#fbf3dc', '#d9a95a'] };

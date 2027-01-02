@@ -7,7 +7,7 @@ import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote } from './code.js?v=1';
 import { VOITURES, LECONS, VELO, FAUTES, DITS, RUE, ZONE, MOTIFS, VRAI, JEU, COPILOTE, serie } from './lecons.js?v=3';
 import { carrefours, gendarme, arret, compte as enZone , passages } from './regles.js?v=3';
-import { decor as rueVivante } from './decor.js?v=5';
+import { decor as rueVivante } from './decor.js?v=6';
 const { sin, cos, abs, min, max, round, floor, hypot, atan2, PI, random } = Math, $ = i => document.getElementById(i), hasard = l => l[floor(random() * l.length)];
 const script = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = s.onerror = () => r(); document.head.appendChild(s); });
 const adresse = (s, w = 256, h = 256) => 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));

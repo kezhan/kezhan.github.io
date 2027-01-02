@@ -1,7 +1,7 @@
 /* Notre-Dame en vrai : ce que l'on fait dans chacun des huit secrets, les dix petites surprises, l'escalier, le plan. Le lieu en 3D : monde.js ; les lois et les textes : secrets.js ; le déroulé commun : joueurs/secrets3d.js.
  * Gardé : notredame-v1 { faits: { zero1: 1 } } ; notredame-v1-journal { muet, trouvailles: { denis: 1 } }. ?essai et ?presse : pour les robots. */
 import { ouvrir, V, LIEUX } from './monde.js?v=1';
-import { jouer } from '../joueurs/secrets3d.js?v=10';
+import { jouer } from '../joueurs/secrets3d.js?v=11';
 const S = window.Secrets, P = window.Mesures, CLE = 'notredame-v1', $ = id => document.getElementById(id), N = '#1d2340', OR = '#ffd23f'; let M = null, E = null, voyage = false;
 const T = (d, w = 5) => `<path d="${d}" fill="none" stroke="${N}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const DESSINS = { zero: `<path d="M24 4l5 13 14-3-9 10 9 10-14-3-5 13-5-13-14 3 9-10-9-10 14 3z" fill="${N}"/>`, rois: T('M9 38V16l8 9 7-14 7 14 8-9v22z') + T('M9 44h30', 4), arcs: T('M8 44V20M8 22C24 20 36 28 38 44', 6) + T('M38 44V24', 6), rose: T('M24 24m-19 0a19 19 0 1 0 38 0a19 19 0 1 0-38 0', 4) + T('M24 5v38M5 24h38M10.500 10.500l27 27M37.500 10.500l-27 27', 3) + `<circle cx="24" cy="24" r="6" fill="${N}"/>`, feu: `<path d="M25 4c3 9 13 13 13 25a14 14 0 0 1-28 0c0-7 5-9 6-15 4 2 6 5 6 9 3-5 4-11 3-19z" fill="${N}"/>`, gargouille: T('M6 14h16c8 0 10 5 18 6M6 26h14c8 0 12-2 20-1') + T('M38 28v4M38 38v4', 4) + `<circle cx="33" cy="17" r="2.500" fill="${N}"/>`, foret: T('M5 40L24 8l19 32z') + T('M24 8v32M14 25h20', 3.5), cloches: T('M8 36c6-4 5-22 16-22s10 18 16 22z') + `<circle cx="24" cy="41" r="4" fill="${N}"/>` + T('M24 14V7', 4) };

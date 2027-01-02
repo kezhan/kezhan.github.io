@@ -4227,6 +4227,20 @@ Wikipedia could not be opened from this session: everything comes from **extract
 - Karl Peglau, East Berlin, 1961, a man with a hat meant to be friendly: germanhistorydocs.org, ddr-museum.de. First in the streets in 1969. Our drawing is our own, not his.
 - Which crossroads have lights comes from the map. Where each pedestrian post stands, and how long each colour lasts, are ours. Crossings that ended in a wall of our city are no longer painted.
 
+## Safe in the street (`jeu-ville/gestes.js`, `joueurs/rencontres.js`), 2 January 2027
+Read as extracts shown by the search engine, not as full pages.
+
+- At night a driver sees somebody in dark clothes at about 30 metres; reflective bands are seen from much further, the usual figure being 150 metres: Prévention routière and Sécurité routière ([Être vu la nuit](https://www.preventionroutiere.asso.fr/wp-content/uploads/2016/01/Être-vu-la-nuit.pdf)), [police.be](https://www.police.be/5337/node/19631). A newer test found less (44 against 28 metres in dipped headlights), so the game gives no figure for the vest. 30 metres at 50 km/h: 2.2 seconds.
+- Get off the scooter to cross, and hold it: [TCS](https://www.tcs.ch/mam/Verkehrssicherheit/PDF/Booklets/minitrottinette.pdf), [Pornic](https://www.pornicagglo.fr/wp-content/uploads/2022/08/flyer-secu-routiere-enfants2022.pdf). Advice, not a law we found.
+- Blind spots in front of, beside and behind buses and lorries, catch the driver's eye: [police.be](https://www.police.be/5998/fr/node/23113).
+- A grown-up watches without a break, a child can drown within seconds: [Santé publique France](https://www.santepubliquefrance.fr/presse/2025/noyades-la-prevention-et-la-vigilance-restent-essentielles).
+- Lost: know one's name and a phone number of the family: [HealthLinkBC](https://www.healthlinkbc.ca/sites/default/files/documents/tfs-safety-in-the-community-fr.pdf). Stay there, ask somebody who works in a shop, let the bus leave before crossing: common advice, no official page found.
+
+## The Fontaine du Palmier and the pools (`jeu-ville/bassins.js`), 2 January 2027
+
+- Built 1806 to 1808, drinking water for the neighbourhood, victories of Bonaparte, sphinxes of 1858, raised from about 18 to 22 metres: extracts of [Wikipedia](https://en.wikipedia.org/wiki/Fontaine_du_Palmier) and [napoleon.org](https://www.napoleon.org/histoire-des-2-empires/tableaux/la-fontaine-et-la-place-du-chatelet-en-1810). The four figures, the palm leaves and the gilded Victory: general knowledge, drawn by eye, not measured.
+- Where the pools are comes from the map; their rims are ours.
+
 ## My body is mine (`jeu-emotions/corps.html`), 2 January 2027
 The official pages on education.gouv.fr and eduscol refuse automatic reading: for France, only the extracts shown by the search engine were read, not the full text. In the English guidance, the whole "Being safe" section was read.
 

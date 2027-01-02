@@ -4,7 +4,7 @@
 import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 import { HEROS } from '../joueurs/heros3d.js';
-import * as I1 from './interieurs.js?v=3'; import * as I2 from './interieurs2.js?v=1';
+import * as I1 from './interieurs.js?v=4'; import * as I2 from './interieurs2.js?v=2';
 export const INTERIEURS = { ...I1.INTERIEURS, ...I2.INTERIEURS2 }; const SOLS = { ...I1.SOLS, ...I2.SOLS2 }, MURS = { ...I1.MURS, ...I2.MURS2 };
 import { COMMERCES } from './commerces.js?v=2'; import { LIEUX } from './lieux.js?v=1';
 const { PI, sin, cos, abs, max, floor, hypot } = Math, C0 = new THREE.Color(), TOUT = { ...COMMERCES, ...LIEUX }; export const G = {

@@ -2,9 +2,9 @@
  * milieu(genre, { s, met, W, L, K, tr, CHOSES }) → { bloque: [[x, z, half width, half depth]…], temps(dt) } ; nothing stands in the lane of the middle (|x| < .9) unless one can walk round it.
  * True: how each place is laid out (a reading table with its lamps, a queue and its ropes, boots standing ready inside the trousers). Ours: the furniture and the people. */
 import { THREE } from '../joueurs/promenade3d.js';
-import { G, VIF, place } from './boutiques.js?v=4';
-import { enfant } from './enfant.js?v=2';
-import { verre, affiche, ecrit, damier, lames } from './interieurs.js?v=3';
+import { G, VIF, place } from './boutiques.js?v=5';
+import { enfant } from './enfant.js?v=3';
+import { verre, affiche, ecrit, damier, lames } from './interieurs.js?v=4';
 const { PI, sin, cos, floor, abs, hypot } = Math, BOIS = '#a8743f', BOIS2 = '#8a5c33', BLANC = '#fffaf0', ACIER = '#aab2bb', NOIR = '#2b2f3c', N = (n, f) => Array.from({ length: n }, (_, i) => f(i)), DEUX = f => [-1, 1].forEach(f);
 // the floor of each place
 export const SOLS = {

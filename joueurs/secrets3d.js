@@ -4,7 +4,7 @@
  * E donne aux gestes : niv, etape, rates, jeton, suivre, et demander, reponse, reussir, aider, minute, etiquette, noter, son, note, ajuster, nb, calme, VITE.
  * Un secret peut avoir une première marche pour qui ne lit pas encore : petit: { q, choix: [[dessin de petits-dessins.js, nom], …], bon, aide, histoire, vrai } ; c'est l'étape -1, son bouton est une étoile, montrée à l'école maternelle ou si elle est déjà faite.
  * Gardé : cle { faits: { ombre1: 1, ombre0: 1 (la première marche) } } (joueurs.js en fait des points) ; cle-journal { muet, et ce que le jeu y ajoute }. Tout est ouvert. */
-import { choisir as quiParle } from './rencontres.js?v=1'; import { DESSINS } from './rencontres-dessins.js?v=1'; import { PETITS } from './petits-dessins.js?v=1';
+import { choisir as quiParle } from './rencontres.js?v=2'; import { DESSINS } from './rencontres-dessins.js?v=1'; import { PETITS } from './petits-dessins.js?v=1';
 const $ = id => document.getElementById(id), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, VITE = /[?&]presse/.test(location.search);
 export function jouer(D) {
   const S = D.S, T = D.mots, J = window.Joueurs, CLE = D.cle;

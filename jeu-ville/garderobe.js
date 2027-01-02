@@ -1,9 +1,9 @@
 /* What the hero wears and rides, and the purse. The purse holds curios (monnaie.js), in cents: earned by finding things out and by days of work, or taken out of the player's account, where one point is one curio. They are never bought.
  * garderobe(o) → { ouvrir(), sac(), bourse(), laver(), gagne(n), engin: the thing one rides or null, bascule(), tenue } ; o: { $, M, carte, bouton, fermer, garder, dire, Son, niveau, age, gagner, change(): the hero is dressed again, tr } */
-import { dessin } from './icones.js?v=2';
+import { dessin } from './icones.js?v=3';
 import { dit, chiffre, vrai, MONNAIES, VIVRES, CREUX } from './monnaie.js?v=1';
 import { GENRES, MOTS, VOYAGES, noter as noterAchat, portrait } from './envies.js?v=1';
-import { PEAUX, POILS, COUPES, nu } from './enfant.js?v=2';
+import { PEAUX, POILS, COUPES, nu } from './enfant.js?v=3';
 const { random, round } = Math;
 export const HABITS = {      // [id, part, name, price in cents, colours, its story]
   tshirt: ['haut', 'Le t-shirt', 0, ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#f4f2ea'], 'Pose-le à plat, les bras ouverts : c’est un T. Voilà, son nom, c’est son portrait.'],
@@ -11,6 +11,7 @@ export const HABITS = {      // [id, part, name, price in cents, colours, its st
   pull: ['haut', 'Le pull', 2200, ['#58a65c', '#b8475f', '#7a5cc4', '#f28a3c'], 'De l’anglais « pull over » : tirer par-dessus. Il ne chauffe pas : il garde ta chaleur, grâce à l’air coincé dans la laine.'],
   chemise: ['haut', 'La chemise', 2000, ['#8fb8d8', '#e98bab', '#f4efe4'], 'Un bouton, une boutonnière. Il a fallu des siècles pour penser à mettre les deux ensemble.'],
   impermeable: ['haut', 'L’imperméable', 3500, ['#f0b429', '#2e4a78'], '« Im-perméable » : qui ne laisse pas passer. Le canard, lui, graisse ses plumes. Essaie plutôt le ciré.'],
+  gilet: ['haut', 'Le gilet réfléchissant', 0, ['#e3ef3a', '#ff8a2b'], 'De minuscules billes de verre renvoient la lumière droit vers les phares. Les yeux du chat font presque pareil !'],
   cape: ['haut', 'La cape', 2500, ['#7a5cc4', '#b8232f'], 'Au Moyen Âge, c’était un manteau. Aujourd’hui, on se retourne sur toi. L’inverse serait arrivé avec un t-shirt.'],
   pantalon: ['bas', 'Le jean', 0, ['#33456e', '#4a4f5e', '#7a6248'], 'Son tissu s’appelle denim : « de Nîmes », une ville de France. Il est devenu célèbre en Amérique.'],
   short: ['bas', 'Le short', 1300, ['#7a6248', '#3f78cf', '#58a65c'], 'De l’anglais « short » : court. Un pantalon qui s’est arrêté en route.'],
