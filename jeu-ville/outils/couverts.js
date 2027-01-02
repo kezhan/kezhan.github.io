@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* At the restaurant, knife, fork and spoon by gesture (ticket GR76, point 1): the cards of jeu-ville/couverts.js played with a real finger in the game.
- *   node jeu-ville/outils/couverts.js [--captures folder] [--ages 4,7] [--taille 1180x820] [--langue en]
+ *   node jeu-ville/outils/couverts.js [--captures folder] [--ages 4,7] [--taille 1180x820] [--langue en] [--resto 1: another restaurant of the city]
  * What it checks. The youngest: a wrong tool is explained and nothing is blocked, the right one goes on to the next dish, then to the carrot.
  * Cutting: without the fork the piece slides and is not cut ; pressing without moving does not cut ; to and fro cuts ; a piece too big is refused by the mouth and said ; small bites are eaten.
  * From 7: the knife arriving blade first is refused and said, handle first it is taken ; laid with its edge outwards it is refused, inwards it stays. Swapping hands swaps the sides.
@@ -29,7 +29,7 @@ const INTERDIT = /mal élevé|tu dois|il faut que|interdit|pas bien|vilain|malpo
       await p.click('#villes .gros:not(.pale)'); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 40000 }); await p.waitForTimeout(1500);
       ok(await p.evaluate(() => VILLE.aTable.proposer('resto').length === 1 && !VILLE.aTable.proposer('pain').length), nom + ' : le restaurant ne propose pas les couverts, ou une autre boutique les propose');
       // inside the restaurant, at the counter: the button is there, and it opens the card
-      await p.evaluate(() => { const b = VILLE.boutiques.find(q => q.g === 'resto'); return VILLE.entrer(b.id); }); await p.waitForFunction(() => VILLE.etat.ecran === 'salle', null, { timeout: 60000 }); await p.waitForTimeout(800); await p.evaluate(() => VILLE.vendre()); await p.waitForTimeout(400); await photo('comptoir');
+      await p.evaluate(n => { const l = VILLE.boutiques.filter(q => q.g === 'resto'), b = l[n % l.length]; return VILLE.entrer(b.id); }, +arg('resto', 0)); await p.waitForFunction(() => VILLE.etat.ecran === 'salle', null, { timeout: 60000 }); await p.waitForTimeout(800); await p.evaluate(() => VILLE.vendre()); await p.waitForTimeout(400); await photo('comptoir');
       const ici = await p.evaluate(() => { const q = [...document.querySelectorAll('#suite button')].find(x => /ourchette|fork/i.test(x.textContent)); if (q) q.click(); return !!q; }); ok(ici, nom + ' : au comptoir du restaurant, le bouton des couverts manque'); if (!ici) await p.evaluate(() => { VILLE.aTable.ouvrir(); }); await p.waitForTimeout(400); const petit = age < 7;
       if (petit) {
         // soup: knife, fork, then spoon ; peas: knife, then fork ; carrot: spoon, then knife
