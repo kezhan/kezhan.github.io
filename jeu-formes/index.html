@@ -7,10 +7,8 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Un atelier de puzzles en bois : encastrer le rond, le carré, le triangle et le rectangle, construire des figures, puis résoudre de vrais tangrams, paver, mesurer, plier des patrons et calculer des aires et des volumes.">
 <meta name="theme-color" content="#f1dfbf">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../cahier/cahier.css?v=2">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil">
 
@@ -65,7 +63,7 @@
   <section id="carte" class="panneau" hidden>
     <div class="tete"><h2>Les défis de l’atelier</h2><button type="button" id="plusFacile" hidden>Plus facile</button><button type="button" id="plusDifficile" hidden>Plus difficile</button></div>
     <div id="etapes"></div>
-    <div class="choix"><button type="button" id="changer">Accueil</button></div>
+    <div class="choix"><button type="button" id="changer" class="c-bouton second">Accueil</button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -89,8 +87,8 @@
     <p id="retiens" hidden></p>
     <a id="paquet" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Étape terminée : un paquet de cartes !<b>Ouvrir mon paquet</b></span></a>
     <div class="choix">
-      <button type="button" id="refaire" aria-label="Refaire ce défi"><span class="pic">↺</span><span class="mot">Refaire</span></button>
-      <button type="button" id="suivant" class="grand" aria-label="Défi suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
+      <button type="button" id="refaire" class="c-bouton second" aria-label="Refaire ce défi"><span class="pic">↺</span><span class="mot">Refaire</span></button>
+      <button type="button" id="suivant" class="c-bouton grand" aria-label="Défi suivant"><span class="mot">Suivant</span><span class="pic">➜</span></button>
     </div>
   </section>
 
@@ -99,8 +97,8 @@
     <h2>Tout l’atelier est rangé !</h2>
     <p class="histoire" id="finTexte"></p>
     <div class="choix">
-      <button type="button" id="finCarte" class="grand">Rejouer un défi</button>
-      <a href="../jeux/">Retour aux jeux</a>
+      <button type="button" id="finCarte" class="c-bouton grand">Rejouer un défi</button>
+      <a class="c-bouton second" href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
 </main>
@@ -113,6 +111,7 @@
 </div>
 <div id="fete" aria-hidden="true"></div>
 
+<script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
 <script src="geo.js"></script>
 <script src="figures.js"></script>
@@ -120,6 +119,6 @@
 <script src="mesures.js"></script>
 <script src="defis.js"></script>
 <script src="grands.js"></script>
-<script src="jeu.js?v=5"></script>
+<script src="jeu.js?v=6"></script>
 </body>
 </html>

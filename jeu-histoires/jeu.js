@@ -25,6 +25,7 @@
   const porte = () => age === '4' ? '4' : '7';      // l'atelier et la bibliothèque ont deux écritures ; les livres, trois séries
   /* Le niveau suit l'enfant (joueurs.js) */
   const JR = window.Joueurs, joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }, cran = () => joueur() ? JR.difficulte() : 0;
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'francais');      // the common style: letters, sizes and inks follow the age
   const nbLus = a => H.LIVRES[a].filter(h => memo.fait[a][h.id]).length, finie = a => nbLus(a) >= H.LIVRES[a].length;
   const serieDe = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbLus('9') > 0) ? '9' : p;
   const livres = () => H.LIVRES[age] || [];
@@ -38,10 +39,10 @@
   const ICONES = {
     droite: trait('M9 5l7 7-7 7'), gauche: trait('M15 5l-7 7 7 7'), coche: trait('M5 12.500l4.500 4.500L19 7', 3.6), croix: trait('M6 6l12 12M18 6 6 18', 3.6),
     son: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500-4.800-4.600 6.600-.9Z" fill="currentColor" stroke="#2b2540" stroke-width="1.500" stroke-linejoin="round"/></svg>',
-    de: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="9" fill="#fff" stroke="#2b2540" stroke-width="3" transform="rotate(-8 24 24)"/><g fill="#7b4bb8"><circle cx="16" cy="17" r="3.400"/><circle cx="31" cy="15" r="3.400"/><circle cx="24" cy="24" r="3.400"/><circle cx="17" cy="33" r="3.400"/><circle cx="32" cy="31" r="3.400"/></g></svg>',
+    etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500-4.800-4.600 6.600-.9Z" fill="currentColor" stroke="#1d2b4f" stroke-width="1.500" stroke-linejoin="round"/></svg>',
+    de: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="9" fill="#fff" stroke="#1d2b4f" stroke-width="3" transform="rotate(-8 24 24)"/><g fill="#7b4bb8"><circle cx="16" cy="17" r="3.400"/><circle cx="31" cy="15" r="3.400"/><circle cx="24" cy="24" r="3.400"/><circle cx="17" cy="33" r="3.400"/><circle cx="32" cy="31" r="3.400"/></g></svg>',
     corbeille: trait('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6', 2.2),
-    paquet: '<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e8743b" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3f78c4" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fbf3e0" stroke="#2b2540" stroke-width="3"/><path d="M40 28l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2c14e" stroke="#2b2540" stroke-width="2.400" stroke-linejoin="round"/><path d="M24 78h32" stroke="#2b2540" stroke-width="3" stroke-linecap="round"/></svg>',
+    paquet: '<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e8743b" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3f78c4" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fbf3e0" stroke="#1d2b4f" stroke-width="3"/><path d="M40 28l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2c14e" stroke="#1d2b4f" stroke-width="2.400" stroke-linejoin="round"/><path d="M24 78h32" stroke="#1d2b4f" stroke-width="3" stroke-linecap="round"/></svg>',
     debut: '<svg viewBox="0 0 54 24" aria-hidden="true"><rect x="2" y="3" width="14" height="18" rx="4" fill="currentColor"/><rect x="20" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="38" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/></svg>',
     milieu: '<svg viewBox="0 0 54 24" aria-hidden="true"><rect x="2" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="20" y="3" width="14" height="18" rx="4" fill="currentColor"/><rect x="38" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/></svg>',
     fin: '<svg viewBox="0 0 54 24" aria-hidden="true"><rect x="2" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="20" y="3" width="14" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="38" y="3" width="14" height="18" rx="4" fill="currentColor"/></svg>'
@@ -56,7 +57,7 @@
     while (x < 1200) {
       const l = 22 + r() * 26, h = 70 + r() * 62, c = teintes[Math.floor(r() * teintes.length)], penche = r() < .1;
       s += '<g' + (penche ? ' transform="rotate(-9 ' + x + ' 146)"' : '') + '><rect x="' + x.toFixed(1) + '" y="' + (146 - h).toFixed(1) + '" width="' + l.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + c + '"/>' +
-        '<rect x="' + (x + 3).toFixed(1) + '" y="' + (146 - h + 10).toFixed(1) + '" width="' + (l - 6).toFixed(1) + '" height="5" rx="2" fill="#fff" opacity=".55"/><rect x="' + (x + 3).toFixed(1) + '" y="' + (146 - 18).toFixed(1) + '" width="' + (l - 6).toFixed(1) + '" height="4" rx="2" fill="#2b2540" opacity=".25"/></g>';
+        '<rect x="' + (x + 3).toFixed(1) + '" y="' + (146 - h + 10).toFixed(1) + '" width="' + (l - 6).toFixed(1) + '" height="5" rx="2" fill="#fff" opacity=".55"/><rect x="' + (x + 3).toFixed(1) + '" y="' + (146 - 18).toFixed(1) + '" width="' + (l - 6).toFixed(1) + '" height="4" rx="2" fill="#1d2b4f" opacity=".25"/></g>';
       x += l + (penche ? 14 : 1.5);
     }
     $('#etagere').innerHTML = s;

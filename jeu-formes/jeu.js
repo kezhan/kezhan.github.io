@@ -38,6 +38,7 @@
   // le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) : trois établis, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands,
   // dès qu'il est à la portée du joueur ou que l'établi 7 est fini ; les défis faciles pour lui sont ouverts d'avance.
   var JR = window.Joueurs, ouvertes = {};
+  window.Cahier.habiller(document.body, (JR && JR.possible && JR.actif() || {}).age || 8, 'F', 'maths');      // the common style: letters, sizes and inks follow the age
   var NIVEAUX = { 4: [3, 3.2, 3.4, 3.6, 3.9, 4.1, 4.3, 4.6, 4.9, 5.1, 5.4, 5.7], 7: [6, 6.1, 6.2, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.7], 9: [8.8, 9.1, 9.3, 9.6, 9.9, 10.2, 10.5, 10.8, 11.1, 11.4, 11.7, 12, 12.4, 12.8, 13.3] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
