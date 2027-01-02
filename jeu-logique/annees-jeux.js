@@ -406,7 +406,7 @@ window.CasseTetesAnnees = function (ctx, types) {
     function compte(nb) { return nb === 0 ? 'aucune étiquette ne dit vrai' : nb === 1 ? 'une seule étiquette dit vrai' : nb + ' étiquettes disent vrai'; }
     function ouvrir() {
       if (ctx.fini() || suppose < 0) return; ctx.calme(); if (suppose === p.sol) { cols[suppose].classList.add('ouvert'); ctx.gagne(); return; }
-      var nb = A.nbVraies(p, suppose); cols[p.sol].classList.add('ouvert'); cols[suppose].classList.add('rate');
+      var nb = A.nbVraies(p, suppose); cols[p.sol].classList.add('ouvert'); cols[suppose].classList.add('rate'); ouvre.disabled = true;
       ctx.faute('Vide ! Avec le trésor dans le coffre ' + coul(suppose) + ', ' + compte(nb) + ', et il en faut ' + p.vraies + '. Il était dans le coffre ' + coul(p.sol) + '.', { fin: true });
     }
     ctx.poseur({ sansChoixCase: true, poser: function () {}, toucher: function (c) { suppose = +c.dataset.i; marques = marques.map(function () { return null; }); son.prend(); dessine(); ctx.note('On suppose que le trésor est dans le coffre ' + coul(suppose) + '. Lis chaque étiquette : dirait-elle vrai, ou faux ?'); return true; } });
