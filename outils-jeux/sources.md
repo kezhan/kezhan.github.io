@@ -4926,6 +4926,16 @@ The texts, the errands and the notes were written here; none is taken from a tex
 | Five hotels and a bit for Jin Mao | counted in the game: its roof stands at 396 m there (385 = 5 × 77) ; with the real « a little over 420 m » of the table above it is five too ; the text gives no number |
 | The copies, the bar, the number | invented for the game |
 
+## Curiopolis : Wenzhou, the boat loaded with the crane (`jeu-ville/faire2.js`, « charger », ticket GR74, 2 January 2027)
+**No new page was read** (source sites refused from this machine). As « Curiopolis : Wenzhou » above already says of the old mission: the boat and its numbers are imagined ; the physics is that of Archimedes (a loaded boat pushes more water aside) and of the lever.
+
+| What the game says or shows | Where it comes from |
+|---|---|
+| A loaded boat sinks ; the heavier it is, the more water it pushes aside | Archimedes' principle, as in the table above |
+| Loaded on one side it leans ; a big crate at 1 step weighs like a small one at 2 steps: 2 × 1 = 1 × 2 | the law of the lever (weight times distance), worked out |
+| How much it sinks and leans, the red line, six crates | invented for the game: it sinks 10 cm per crate ; it leans 0,08 radian per unit of weight and metre ; the edge goes under when half the width times the sine of the lean passes what is left of the side |
+| The lean told at the end | measured on that very play |
+
 ## Open city: an evening at the theatre or the cinema (`jeu-ville/soiree.js`, `salle-spectacle.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027** (paragraphs of the pages):
   - Somebody gives the signal to the crew and sometimes to the actors during a performance: « The DSM prompts actors and will usually cue technical crew members and sometimes cast », `https://en.wikipedia.org/wiki/Stage_management`. The game only says « somebody does this job in the shadows ».

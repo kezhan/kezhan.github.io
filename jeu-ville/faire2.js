@@ -445,4 +445,163 @@ function sorteEmpiler(o) {
   };
 }
 
-export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o), cap: sorteCap(o), empiler: sorteEmpiler(o) });
+/* « charger » (Wenzhou): a boat to load at the quay of the island. A loaded boat sinks ; loaded on one side it leans, and the water comes in over the edge. One holds the crane: the stick carries the crate over the deck,
+ * left or right of the mast, and pulled down it sets the crate. The boat (seen from behind, from the quay) sinks a little with each crate, towards the red line on its hull, and its mast leans to the heavier side:
+ * weight times distance from the middle, on each side. The edge under water: the crate slides off and comes back. Past the red line: the crane takes the crate back. Full and upright: the stick pushed up, and the boat leaves.
+ *   m: { sorte: 'charger', qui, nom, fait, ici: [x, z] the disc, vers: [x, z] from the disc to the water (any length), loin: disc to stern (m), eau: height of the water's surface (the terrain only knows the river bed), pres: how far towards the water one is carried to look (m, the bank may not be walkable), chez: [x, z], textes }
+ * 5: four crates, left or right only ; it leaves by itself when full and upright. 8: twice: like crates and one too many, then big crates that weigh two. 11: a bet on where a small crate balances a big one, then the lean measured.
+ * The boat and its numbers are imagined (see sources.md). */
+const LB = 11, DEMI = 2.5, FRANC = 1, TRAIT = .6, KP = .08, RECULB = 8.5, COTE5 = 1.3, MAT = .55;      // boat length, half width, deck above the water when empty, how far it may sink (m) ; lean per unit of weight times metre (rad) ; disc to stern ; where crates go at 5 ; half width kept by the mast
+const ECH = 1.12;      // the boat is drawn this much larger than its own metres, to be read from the bank
+const TAS = [[[1, 1, 1, 1]], [[1, 1, 1, 1, 1, 1, 1], [2, 1, 1, 2]], [[1, 2, 1]]], CAP = [4, 6, 6], TOLP = [.09, .07, .045];      // the heap by level and round ; how much the boat holds ; how upright it must be to leave (rad)
+function sorteCharger(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, man = [0, 0];
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 9000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, mat = c => new T.MeshLambertMaterial({ color: c });
+  const boite = (w, h, d, c) => new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)), taille = w => w > 1 ? 1.25 : .85;
+  function caisse(w) { const c = boite(taille(w), taille(w), taille(w), w > 1 ? '#b5651d' : '#e8b45a'), b = boite(taille(w) + .04, .12, taille(w) + .04, '#7a4a1a'); c.add(b); c.poids = w; return c; }
+  function dessiner() { const S = o.S(), l = hypot(M.vers[0], M.vers[1]), f = [M.vers[0] / l, M.vers[1] / l], ici = M.ici; G.f = f; G.lacet = atan2(f[0], -f[1]); G.sol = S.haut(ici[0], ici[1]);
+    const loin = M.loin || RECULB, pres = M.pres || 0; G.vue = [ici[0] + f[0] * pres, ici[1] + f[1] * pres]; const cx = ici[0] + f[0] * (loin + LB * ECH / 2), cz = ici[1] + f[1] * (loin + LB * ECH / 2); G.eau = isFinite(M.eau) ? M.eau : S.haut(cx, cz); G.c = [cx, cz];
+    const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(ici[0], G.sol + .04, ici[1]); g.add(d); G.disque = d;
+    const st = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; st[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(st, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); G.etoile.position.set(ici[0], G.sol + 2.6, ici[1]); g.add(G.etoile);
+    // the boat: local z towards the bow, local x to the left of who looks from the quay ; « roulis » leans it
+    G.bateau = new T.Group(); G.bateau.position.set(cx, G.eau, cz); G.bateau.rotation.y = atan2(f[0], f[1]); G.bateau.scale.setScalar(ECH); g.add(G.bateau); G.roulis = new T.Group(); G.bateau.add(G.roulis);
+    const coque = boite(DEMI * 2, 1.7, LB, '#8a5a2b'); coque.position.y = FRANC - .85; G.roulis.add(coque); const proue = boite(DEMI * 1.42, 1.7, DEMI * 1.42, '#8a5a2b'); proue.rotation.y = PI / 4; proue.position.set(0, FRANC - .85, LB / 2); G.roulis.add(proue);
+    const pont = boite(DEMI * 2 - .3, .06, LB - .3, '#d9b77a'); pont.position.y = FRANC + .01; G.roulis.add(pont);
+    for (const x of [-2, -1, 1, 2]) { const m = boite(.07, .02, LB - 1.4, '#ffffff'); m.position.set(x, FRANC + .05, -.3); G.roulis.add(m); }
+    const bande = boite(DEMI * 2 + .06, .14, LB + .06, '#e5484d'); bande.position.y = FRANC - TRAIT; G.roulis.add(bande);      // the red line, all round the hull
+    const mt = new T.Mesh(new T.CylinderGeometry(.13, .16, 7, 10), mat('#5a3a1a')); mt.position.set(0, FRANC + 3.5, 1.2); G.roulis.add(mt); const drapeau = boite(1.3, .7, .05, '#e5484d'); drapeau.position.set(.7, FRANC + 6.5, 1.2); G.roulis.add(drapeau);
+    const trappe = boite(MAT * 2, .3, LB - 2.4, '#6b4a2a'); trappe.position.set(0, FRANC + .15, -.2); G.roulis.add(trappe);
+    G.pont = new T.Group(); G.roulis.add(G.pont);
+    // the crane stands on the quay: a post, an arm over the boat, a rope down to the crate
+    const r = [-f[1], f[0]], px = G.vue[0] - r[0] * 3.6 + f[0] * 2, pz = G.vue[1] - r[1] * 3.6 + f[1] * 2, poteau = new T.Mesh(new T.CylinderGeometry(.2, .26, 9, 10), mat('#3f6b8a')); poteau.position.set(px, G.sol + 4.5, pz); g.add(poteau); G.haut = G.sol + 8.6;
+    const bras = new T.Mesh(new T.CylinderGeometry(.14, .14, 1, 8), mat('#3f6b8a')), a0 = new T.Vector3(px, G.haut, pz), a1 = new T.Vector3(cx, G.haut, cz), v = a1.clone().sub(a0); bras.scale.y = v.length() + 2; bras.position.copy(a0).addScaledVector(v, .5); bras.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); g.add(bras);
+    const travers = new T.Mesh(new T.CylinderGeometry(.12, .12, 5.4, 8), mat('#3f6b8a')); travers.rotation.z = PI / 2; travers.rotation.y = -atan2(r[1], r[0]); travers.position.set(cx, G.haut, cz); g.add(travers);
+    G.corde = new T.Mesh(new T.CylinderGeometry(.03, .03, 1, 6), mat('#2b2b2b')); g.add(G.corde); G.pendue = new T.Group(); g.add(G.pendue); G.tas = new T.Group(); g.add(G.tas); G.r = r; }
+  // where a point of the deck is in the world (sx metres to the right of who looks, lz along the boat), the boat as it leans and sinks now
+  function lieu(sx, lz, h) { const v = new T.Vector3(-sx, FRANC + h, lz); G.roulis.updateWorldMatrix(true, false); return v.applyMatrix4(G.roulis.matrixWorld); }
+  const somme = () => e.pose.reduce((a, c) => a + c[0], 0), couple = () => e.pose.reduce((a, c) => a + c[0] * c[1], 0), pente = () => KP * couple(), marge = () => FRANC - TRAIT * somme() / CAP[niv()];
+  function tas() { while (G.tas.children.length) G.tas.remove(G.tas.children[0]); if (!e) return; const r = G.r, f = G.f; e.tas.forEach((w, i) => { const c = caisse(w); const x = G.vue[0] + r[0] * (5 + (i % 2) * 1.5) + f[0] * (3.4 + floor(i / 2) * 1.5), z = G.vue[1] + r[1] * (5 + (i % 2) * 1.5) + f[1] * (3.4 + floor(i / 2) * 1.5); c.scale.setScalar(ECH); c.position.set(x, o.S().haut(x, z) + taille(w) * ECH / 2, z); G.tas.add(c); }); }
+  function pont() { while (G.pont.children.length) G.pont.remove(G.pont.children[0]); if (!e) return; const rang = [0, 0]; for (const [w, x] of e.pose) { const k = x < 0 ? 0 : 1, c = caisse(w); c.position.set(-x, FRANC + .06 + taille(w) / 2, -LB / 2 + 1.1 + rang[k]); rang[k] += taille(w) + .25; G.pont.add(c); } }
+  function pendre() { while (G.pendue.children.length) G.pendue.remove(G.pendue.children[0]); e.w = e.tas.length ? e.tas.shift() : 0; if (e.w) G.pendue.add(caisse(e.w)); e.bas = 0; tas(); }
+  function montrer() { if (!G) return; const su = o.su(M.fait); G.disque.visible = !su && !e; G.etoile.visible = !su && !e; G.bateau.visible = !su || !!G.part; G.corde.visible = G.pendue.visible = !!e && e.ph === 'grue'; }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  function partir(i) { const n = niv(); e.i = i; e.ph = 'grue'; e.tas = TAS[n][i].slice(); e.pose = n === 2 ? [[2, -1]] : []; e.x = n === 0 ? COTE5 : 1.5; e.vers = e.x; e.haut = 0; e.glisse = null; e.plein = false; e.echecs = 0; e.premier = n === 2; G.dz = 0; G.part = 0; G.bateau.visible = true; G.bateau.position.set(G.c[0], G.eau, G.c[1]); pont(); pendre(); barre(); montrer(); dit(n === 0 ? 'grue0' : i ? 'grue2' : n === 2 ? 'grue11' : 'grue', 11000); }
+  function commencer() { const n = niv(), X = M.textes; e = { i: 0, ph: 'grue', pari: null, essais: 0, trop: 0, pose: [], tas: [] }; o.son('juste'); o.arret();
+    if (n === 2) { e.ph = 'pari'; e.pose = [[2, -1]]; pont(); barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); partir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else partir(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); partir(e.i + 1); }
+  function arrive() { const n = niv(), X = M.textes, deg = round(abs(pente()) * 180 / PI);
+    if (e.i + 1 < TAS[n].length) { e.ph = 'carte'; o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + deg + '. ' + X.loi + ' ' + (p === 1 ? X.pariJuste : X.pariFaux); G.mesure = deg; G.pari = p; G.essais = e.essais; G.premier = e.mesure1 === undefined ? null : e.mesure1; e = null; o.pos.x = M.ici[0]; o.pos.z = M.ici[1]; G.quitte = true; o.tete.set(o.tete.get(), -.16); o.barre('', null); o.gagner(M.fait); tas(); montrer();
+    if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  // the crate is set on the deck: the boat answers
+  function poser() { const n = niv(), w = e.w, x = e.x; e.pose.push([w, x]); while (G.pendue.children.length) G.pendue.remove(G.pendue.children[0]); e.w = 0; pont(); o.son('pas');
+    if (somme() > CAP[n]) { e.trop++; e.retour = { t: 1.6, mot: 'trop' }; return; }
+    if (DEMI * sin(abs(pente())) >= marge()) { e.essais++; e.retour = { t: 1.6, mot: 'penche', glisse: true }; o.son('non'); return; }
+    if (e.premier) { e.premier = false; e.mesure1 = round(abs(pente()) * 180 / PI); dit(abs(pente()) < .03 ? 'droit' : 'penche11', 9000); }
+    if (somme() === CAP[n] && abs(pente()) > TOLP[n]) { e.essais++; e.retour = { t: 2.2, mot: 'travers' }; o.son('non'); return; }
+    if (n === 0 && somme() === CAP[n]) { e.ph = 'part'; e.t = 0; o.son('fete'); montrer(); return; }
+    e.echecs = 0; e.attend = .7; }
+  function reprendre() { const [w] = e.pose.pop(), mot = e.retour.mot; e.retour = null; e.tas.unshift(w); let aussi = false; if (mot !== 'trop' && ++e.echecs >= 2 && e.pose.length > (niv() === 2 ? 1 : 0)) { const [w2] = e.pose.pop(); e.tas.splice(1, 0, w2); aussi = true; }      /* the same crate fails again: the crane also takes back the one before, so that no load is a dead end */
+    pont(); dit(aussi ? 'defait' : mot, 9000); if (mot === 'trop') { e.plein = true; e.w = 0; tas(); montrer(); } else pendre(); }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); tas(); pont(); } montrer(); }
+    // the boat goes to where its load puts it
+    const charge = e ? somme() : 0, ang = e ? pente() : 0, k = min(1, dt * 2.4); G.enf = (G.enf || 0) + (TRAIT * charge / CAP[n] - (G.enf || 0)) * k; G.ang = (G.ang || 0) + (ang - (G.ang || 0)) * k; G.roulis.rotation.z = G.ang + sin(t * 1.3) * .006; G.roulis.position.y = -G.enf + sin(t * .9) * .03;
+    if (!e) { if (G.part > 0) { G.part = max(0, G.part - dt); G.dz += dt * 2.5; G.bateau.position.set(G.c[0] + G.f[0] * G.dz, G.eau, G.c[1] + G.f[1] * G.dz); if (!G.part) montrer(); } if (occupe) return; const la = hypot(p.x - M.ici[0], p.z - M.ici[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    o.arret(); p.x = G.vue[0]; p.z = G.vue[1]; o.tete.set(G.lacet, -.13);
+    if (e.ph === 'carte') { if (!occupe) suite(); return; }
+    if (e.ph === 'pari') { if (!occupe) partir(0); return; }
+    if (e.ph === 'part') { e.t += dt; G.dz += dt * 2.5; G.bateau.position.set(G.c[0] + G.f[0] * G.dz, G.eau, G.c[1] + G.f[1] * G.dz); if (e.t > 2.6 && !occupe) { G.part = 6; arrive(); } return; }
+    if (occupe) return;
+    if (e.retour) { e.retour.t -= dt; if (e.retour.glisse && G.pont.children.length) { const c = G.pont.children[G.pont.children.length - 1], [, x] = e.pose[e.pose.length - 1], q = max(0, 1.6 - e.retour.t - .5); c.position.x += (x > 0 ? -1 : 1) * q * dt * 6; if (abs(c.position.x) > DEMI) c.position.y -= dt * 4; } if (e.retour.t <= 0) reprendre(); return; }
+    if (e.attend > 0) { e.attend -= dt; if (e.attend <= 0) { if (e.tas.length) pendre(); else { e.w = 0; e.plein = true; } montrer(); } return; }
+    const [az, ax] = man;
+    if (e.w) {      // a crate hangs: the stick carries it, and pulled down it goes down
+      if (n === 0) { if (ax > .3) e.vers = COTE5; else if (ax < -.3) e.vers = -COTE5; e.x += max(-dt * 4, min(dt * 4, e.vers - e.x)); } else e.x = max(-2, min(2, e.x + ax * 1.5 * dt));
+      const pret = n === 0 ? abs(e.x - e.vers) < .05 : true;
+      if (az < -.5 && pret) { if (abs(e.x) < MAT + taille(e.w) / 2 - .3) { if (!e.ditMat || t - e.ditMat > 4) { e.ditMat = t; dit('mat', 5000); } } else e.bas = min(1, e.bas + dt * 1.8); } else e.bas = max(0, e.bas - dt * 2);
+      if (e.bas >= 1) return poser(); }
+    if (az > .6) { e.haut += dt; if (e.haut > .45) { e.haut = -1; if (somme() < CAP[n]) { dit('place', 8000); o.son('non'); } else if (abs(pente()) > TOLP[n]) { dit('travers2', 8000); o.son('non'); } else { e.ph = 'part'; e.t = 0; o.son('fete'); montrer(); } } } else e.haut = 0;
+    // the crate and its rope
+    if (e.w && G.pendue.children.length) { const bas = lieu(e.x, -LB / 2 + 1.1 + e.pose.filter(c => (c[1] < 0) === (e.x < 0)).reduce((a, c) => a + taille(c[0]) + .25, 0), .06 + taille(e.w) / 2), y0 = G.eau + (FRANC + 2.3) * ECH, y = y0 + (bas.y - y0) * e.bas, c = G.pendue.children[0]; c.position.set(bas.x, y, bas.z); c.rotation.y = G.bateau.rotation.y; c.scale.setScalar(ECH); const l = G.haut + 4 - y; G.corde.scale.y = l; G.corde.position.set(bas.x, y + l / 2, bas.z); G.corde.visible = true; } else G.corde.visible = false; }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e; }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 13 : 0; }, videTenu: 13,
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; man = [0, 0]; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, ax) { man = [az || 0, ax || 0]; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || e) return null; return { x: M.ici[0], z: M.ici[1], id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(); return { sorte: 'charger', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, tours: TAS[n].length, cap: CAP[n], charge: e ? somme() : 0, pente: e ? pente() * 180 / PI : 0, montre: (G.ang || 0) * 180 / PI, enfonce: G.enf || 0, marge: e ? marge() : FRANC, x: e ? e.x : 0, poids: e ? e.w : 0, tas: e ? e.tas.slice() : [], pose: e ? e.pose.map(c => c.slice()) : [], retour: !!(e && e.retour), plein: !!(e && e.plein),
+      tol: TOLP[n] * 180 / PI, essais: e ? e.essais : G.essais || 0, trop: e ? e.trop : 0, pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: G.mesure === undefined ? null : G.mesure, premier: e ? (e.mesure1 === undefined ? null : e.mesure1) : G.premier, ici: M.ici, chez: M.chez, auto: 99 }; },
+    fin() { if (e) { o.tete.set(o.tete.get(), -.16); e = null; o.pos.x = M.ici[0]; o.pos.z = M.ici[1]; o.barre('', null); tas(); pont(); G.quitte = true; montrer(); } }
+  };
+}
+
+/* « mener » (the Jardin d’Acclimatation): to acclimatise is to give each one, here, what it had at home. A boarder from far away follows the child ; one walks it to the place where it will thrive:
+ * the snowy rock (cold height), the glasshouse with flowers (warmth, nectar), the mulberry tree (its leaves). At the wrong place it sulks and a word says why ; it follows again. At the right one it eats.
+ *   m: { sorte: 'mener', qui, nom, fait, ici: [x, z] the disc where they wait, chez: [x, z], lieux: { froid: [x, z], chaud: [x, z], murier: [x, z] }, textes }
+ * 5: the alpaca, two places. 8: the alpaca, then the lori ; three places. 11: a bet on the silkworms first, then the three ; the end says how many places were tried for the worms.
+ * The three places and the animals are drawn here, by us ; the rock and the glasshouse are invented for the game (sources.md). */
+const AM = [['alpaga'], ['alpaga', 'lori'], ['vers', 'alpaga', 'lori']], LM = [['froid', 'chaud'], ['froid', 'chaud', 'murier'], ['froid', 'chaud', 'murier']], CHEZ = { alpaga: 'froid', lori: 'chaud', vers: 'murier' }, RL = 3, SUIT = 1.8;      // who comes, by level ; which places stand ; whose home is where ; radius of a place ; how far behind it follows (m)
+function sorteMener(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0;
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 9000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, mat = (c, op) => new T.MeshLambertMaterial(op ? { color: c, transparent: true, opacity: op } : { color: c });
+  const boite = (w, h, d, c) => new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)), boule = (r, c) => new T.Mesh(new T.SphereGeometry(r, 12, 9), mat(c));
+  // the three boarders: each a small group, its head apart (it goes down to eat), its front towards +z
+  function animal(k) { const a = new T.Group(), tete = new T.Group(); a.add(tete); a.tete = tete;
+    if (k === 'alpaga') { const c = '#f3ead8'; const corps = boite(.55, .6, 1.1, c); corps.position.y = .95; a.add(corps); for (const [x, z] of [[-.18, -.4], [.18, -.4], [-.18, .4], [.18, .4]]) { const p = boite(.13, .66, .13, '#e6dcc6'); p.position.set(x, .33, z); a.add(p); } tete.position.set(0, 1.15, .5); const cou = boite(.24, .75, .24, c); cou.position.set(0, .35, .05); const t2 = boite(.3, .28, .42, c); t2.position.set(0, .8, .16); const nez = boite(.16, .12, .1, '#6b5a4a'); nez.position.set(0, .76, .4); tete.add(cou, t2, nez); for (const x of [-.1, .1]) { const o2 = boite(.07, .16, .05, c); o2.position.set(x, 1, .05); tete.add(o2); } }
+    else if (k === 'lori') { const corps = boule(.16, '#2fa84f'); corps.scale.set(1, 1.1, 1.5); corps.position.y = 1.25; const ventre = boule(.12, '#e5484d'); ventre.position.set(0, 1.2, .12); a.add(corps, ventre); tete.position.set(0, 1.36, .2); const t2 = boule(.11, '#2f5fd8'); const bec = new T.Mesh(new T.ConeGeometry(.045, .12, 8), mat('#f08a24')); bec.rotation.x = PI / 2; bec.position.set(0, -.02, .13); tete.add(t2, bec); a.ailes = [-1, 1].map(x => { const w = boite(.34, .03, .2, '#2fa84f'); w.position.set(x * .2, 1.3, 0); a.add(w); return w; }); const queue = boite(.08, .03, .3, '#2fa84f'); queue.position.set(0, 1.2, -.3); a.add(queue); }
+    else { const bac = boite(.75, .16, .55, '#a9743a'); bac.position.y = .34; a.add(bac); for (const [x, z] of [[-.3, -.2], [.3, -.2], [-.3, .2], [.3, .2]]) { const r = new T.Mesh(new T.CylinderGeometry(.13, .13, .06, 12), mat('#4a3420')); r.rotation.z = PI / 2; r.position.set(x * 1.25, .13, z); a.add(r); } const lit = boite(.66, .04, .46, '#5fae4a'); lit.position.y = .44; a.add(lit); tete.position.y = .48; a.vers = []; for (let i = 0; i < 7; i++) { const v = boule(.045, '#fbf7ea'); v.scale.set(1, .8, 2.6); v.position.set(-.24 + (i % 4) * .16, 0, -.1 + floor(i / 4) * .22); v.rotation.y = i; tete.add(v); a.vers.push(v); } }
+    a.sorte = k; return a; }
+  function lieu(k, x, z) { const S = o.S(), y = S.haut(x, z), L = new T.Group(); L.position.set(x, y, z); const rond = new T.Mesh(new T.CylinderGeometry(RL, RL, .04, 28), mat(k === 'froid' ? '#dff1ff' : k === 'chaud' ? '#ffd9a8' : '#cfeaa8')); rond.position.y = .03; L.add(rond);
+    if (k === 'froid') { const r = new T.Mesh(new T.ConeGeometry(1.5, 2.2, 7), mat('#8d949c')); r.position.set(-1.1, 1.1, -1.2); const n = new T.Mesh(new T.ConeGeometry(.75, 1.05, 7), mat('#ffffff')); n.position.set(-1.1, 1.75, -1.2); const r2 = new T.Mesh(new T.ConeGeometry(1, 1.3, 6), mat('#9aa1a8')); r2.position.set(1.2, .65, -1.5); const n2 = new T.Mesh(new T.ConeGeometry(.5, .6, 6), mat('#ffffff')); n2.position.set(1.2, 1.02, -1.5); L.add(r, n, r2, n2); for (let i = 0; i < 9; i++) { const h = boite(.05, .22, .05, '#7fb86a'); h.position.set(cos(i * 2.1) * (1 + (i % 3) * .5), .12, sin(i * 2.1) * (1 + (i % 3) * .5) + .6); L.add(h); } for (let i = 0; i < 5; i++) { const f = new T.Mesh(new T.CylinderGeometry(.5, .5, .03, 10), mat('#ffffff')); f.position.set(cos(i * 1.3) * 1.9, .06, sin(i * 1.3) * 1.9); L.add(f); } }
+    else if (k === 'chaud') { for (const [px, pz] of [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]]) { const p = boite(.1, 2.5, .1, '#f4f6f8'); p.position.set(px, 1.25, pz); L.add(p); } const toit = new T.Mesh(new T.ConeGeometry(2.6, 1, 4), mat('#bfe6ff', .35)); toit.rotation.y = PI / 4; toit.position.y = 3; L.add(toit); for (const [px, pz, w, d] of [[0, -1.7, 3.4, .04], [-1.7, 0, .04, 3.4], [1.7, 0, .04, 3.4]]) { const v = new T.Mesh(new T.BoxGeometry(w, 2.4, d), mat('#bfe6ff', .28)); v.position.set(px, 1.25, pz); L.add(v); }
+      const soleil = boule(.3, '#ffc93c'); soleil.material.emissive = new T.Color('#b07a00'); soleil.position.set(0, 2.2, -1.2); L.add(soleil); ['#e5484d', '#f2b632', '#ef7fb0', '#8e5bd0', '#e5484d', '#f2b632', '#ef7fb0'].forEach((c, i) => { const a = i * .9, r = 1 + (i % 2) * .45, tige = boite(.05, .6, .05, '#3f9d4a'); tige.position.set(cos(a) * r, .3, sin(a) * r - .2); const fl = boule(.17, c); fl.position.set(cos(a) * r, .66, sin(a) * r - .2); L.add(tige, fl); }); }
+    else { const tronc = new T.Mesh(new T.CylinderGeometry(.2, .28, 2, 10), mat('#6b4a2a')); tronc.position.set(0, 1, -1.3); L.add(tronc); for (const [px, py, pz, r] of [[0, 2.6, -1.3, 1.3], [-.9, 2.2, -1, .9], [.9, 2.3, -1.1, 1], [0, 2.1, -.3, .85]]) { const f = boule(r, '#3f8f3a'); f.position.set(px, py, pz); L.add(f); } for (let i = 0; i < 8; i++) { const b = boule(.08, '#6a2c91'); b.position.set(cos(i * 1.7) * 1.1, 1.75 + (i % 3) * .3, -1 + sin(i * 1.7) * .9); L.add(b); } for (let i = 0; i < 6; i++) { const f = boite(.3, .02, .2, '#4fa545'); f.position.set(cos(i * 1.1) * 1.2, .06, sin(i * 1.1) * 1.2 + .3); f.rotation.y = i; L.add(f); } }
+    g.add(L); return L; }
+  function dessiner() { const S = o.S(), ici = M.ici; const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(ici[0], S.haut(ici[0], ici[1]) + .04, ici[1]); g.add(d); G.disque = d;
+    const st = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; st[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(st, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile);
+    G.lieux = {}; for (const k in M.lieux) G.lieux[k] = lieu(k, M.lieux[k][0], M.lieux[k][1]); G.btes = {}; for (const k of ['alpaga', 'lori', 'vers']) { const a = animal(k); a.visible = false; g.add(a); G.btes[k] = a; } }
+  function montrer() { if (!G) return; const su = o.su(M.fait), n = niv(); G.disque.visible = !su && !e; for (const k in G.lieux) G.lieux[k].visible = LM[n].includes(k) || su; G.etoile.visible = !su && !e; const S = o.S(); if (G.etoile.visible) G.etoile.position.set(M.ici[0], S.haut(M.ici[0], M.ici[1]) + 2.6, M.ici[1]); }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  // boarder number i comes out at the disc and follows
+  function venir(i) { const n = niv(), k = AM[n][i], a = G.btes[k], S = o.S(); e.i = i; e.k = k; e.ph = 'mene'; e.t = 0; e.la = null; e.vus = []; a.visible = true; a.position.set(M.ici[0] + 1.2, S.haut(M.ici[0] + 1.2, M.ici[1]), M.ici[1] + .6); a.mange = false; barre(); montrer(); dit(k + (n === 0 ? '0' : ''), 11000); }
+  function commencer() { const n = niv(), X = M.textes; e = { i: 0, ph: 'mene', pari: null, essais: 0, essaisVers: 0 }; for (const k in G.btes) { G.btes[k].visible = false; G.btes[k].mange = false; } o.son('juste');
+    if (n === 2) { e.ph = 'pari'; o.arret(); barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); venir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else venir(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); venir(e.i + 1); }
+  function content() { const n = niv(), X = M.textes;
+    if (e.i + 1 < AM[n].length) { if (n === 1) { e.ph = 'carte'; o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); } else venir(e.i + 1); return; }
+    const p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + e.essaisVers + '. ' + X.seul + ' ' + (p === 2 ? X.pariJuste : X.pariFaux); G.pari = p; G.essais = e.essais; G.essaisVers = e.essaisVers; e = null; o.barre('', null); o.gagner(M.fait); montrer();
+    if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function bouger(a, dt) { const S = o.S(), ph = a.etatA || 'suit'; a.position.y = S.haut(a.position.x, a.position.z) + (a.sorte === 'lori' ? sin(t * 5) * .05 : 0); if (a.ailes) a.ailes.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * sin(t * (ph === 'suit' ? 22 : 6)) * .7; });
+    a.tete.rotation.x = ph === 'mange' ? .75 + sin(t * 7) * .2 : 0; a.rotation.z = ph === 'boude' ? sin(t * 38) * .035 : 0; a.scale.y = ph === 'boude' && a.sorte === 'alpaga' ? .72 : 1; if (a.vers) a.vers.forEach((v, i) => { v.rotation.y = i + (ph === 'mange' ? sin(t * 9 + i) * .6 : ph === 'boude' ? 0 : sin(t * 2 + i) * .2); v.scale.z = ph === 'boude' ? 1.4 : 2.6; }); }
+  function vers(a, x, z, v, dt) { const dx = x - a.position.x, dz = z - a.position.z, d = hypot(dx, dz); if (d < .05) return 0; const pas = min(d, v * dt); a.position.x += dx / d * pas; a.position.z += dz / d * pas; const c = atan2(dx, dz); a.rotation.y += atan2(sin(c - a.rotation.y), cos(c - a.rotation.y)) * min(1, dt * 8); return d; }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
+    for (const k in G.btes) if (G.btes[k].visible) bouger(G.btes[k], dt);
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); for (const k in G.btes) G.btes[k].visible = false; } montrer(); }
+    if (!e) { if (occupe) return; const la = hypot(p.x - M.ici[0], p.z - M.ici[1]) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    if (hypot(p.x - M.ici[0], p.z - M.ici[1]) > 120) { e = null; o.barre('', null); for (const k in G.btes) G.btes[k].visible = false; montrer(); return; }
+    if (e.ph === 'carte') { if (!occupe) suite(); return; }
+    if (e.ph === 'pari') { if (!occupe) venir(0); return; }
+    if (occupe) return;
+    const a = G.btes[e.k]; e.t += dt;
+    if (e.ph === 'mange') { a.etatA = 'mange'; const q = M.lieux[CHEZ[e.k]]; vers(a, q[0], q[1] + .5, 2, dt); if (e.t > 3) { a.mange = true; content(); } return; }
+    if (e.ph === 'boude') { a.etatA = 'boude'; if (e.t > 2.4) { e.ph = 'mene'; e.t = 0; } return; }
+    // it follows: a little behind the child, never on top of them
+    a.etatA = 'suit'; const d = hypot(p.x - a.position.x, p.z - a.position.z); if (d > SUIT) vers(a, p.x, p.z, min(6, 1.5 + (d - SUIT) * 3), dt);
+    let dans = null; for (const k of LM[n]) { const q = M.lieux[k]; if (hypot(a.position.x - q[0], a.position.z - q[1]) < RL && hypot(p.x - q[0], p.z - q[1]) < RL + 2.5) dans = k; }
+    if (!dans) { if (e.la) { const q = M.lieux[e.la]; if (hypot(a.position.x - q[0], a.position.z - q[1]) > RL + 1.5) e.la = null; } return; }
+    if (dans === e.la) return; e.la = dans; e.t = 0; if (!e.vus.includes(dans)) { e.vus.push(dans); if (e.k === 'vers') e.essaisVers++; }
+    if (dans === CHEZ[e.k]) { e.ph = 'mange'; o.son('fete'); dit(e.k + '_bon', 9000); } else { e.ph = 'boude'; e.essais++; o.son('non'); dit(e.k + '_' + dans, 9000); } }
+  return {
+    get actif() { return !!e; }, tient: false, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 4 : 0; },
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche: () => false, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait)) return null; if (!e) return { x: M.ici[0], z: M.ici[1], id: M.fait }; return null; },
+    etat() { if (!M || !G) return null; const n = niv(), a = e && e.k ? G.btes[e.k] : null; return { sorte: 'mener', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, i: e ? e.i : 0, betes: AM[n], bete: e ? e.k || null : null, chezElle: e && e.k ? CHEZ[e.k] : null, lieux: LM[n].map(k => [k, M.lieux[k][0], M.lieux[k][1]]), ou: a ? [a.position.x, a.position.z] : null, la: e ? e.la : null, essais: e ? e.essais : G.essais || 0, essaisVers: e ? e.essaisVers : G.essaisVers || 0,
+      contentes: Object.keys(G.btes).filter(k => G.btes[k].mange), pari: e ? e.pari : G.pari === undefined ? null : G.pari, ici: M.ici, chez: M.chez, auto: 99 }; },
+    fin() { if (e) { e = null; o.barre('', null); for (const k in G.btes) G.btes[k].visible = false; G.quitte = true; montrer(); } }
+  };
+}
+
+export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o), cap: sorteCap(o), empiler: sorteEmpiler(o), charger: sorteCharger(o), mener: sorteMener(o) });
