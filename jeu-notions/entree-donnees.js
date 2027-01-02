@@ -57,7 +57,7 @@
       { id: 'rebus', terre: 'Les signes', decor: 'signes', image: { i: 0 }, vie: ['t', 0, 1], pas: [
         { c: 'rebus', q: 'Un dé, une main. Quel mot se cache là ?', fais: 'Dis les deux dessins ensemble, très vite.', outils: [[], [0]], but: t, oh: 'Dé, main… demain ! Le dessin ne montre plus la chose : il donne son bruit.' },
         { c: 'sonsmain', q: 'Et deux lettres, que font-elles main dans la main ?', avis: ['Deux bruits', 'Un seul bruit nouveau', 1], fais: 'Rapproche le c et le h.', outils: [[], [0]], but: t, oh: 'Elles font « ch », comme dans chat. Deux lettres, un seul son !' },
-        { c: 'blancs', q: 'Tous les mots sont collés ! Sais-tu lire quand même ?', fais: 'Glisse les ciseaux entre deux mots, puis coupe.', outils: [[], [0, 1]], but: function (e) { return String(e.k) === '2,6'; }, oh: 'Le chat dort ! Un blanc ne dit rien, et pourtant il aide à lire.' },
+        { c: 'blancs', q: 'Tous les mots sont collés ! Sais-tu lire quand même ?', fais: 'Glisse les ciseaux entre deux mots, puis coupe.', outils: [[], [0, 1]], but: function (e) { return String(e.k) === (window.Langues && window.Langues.langue === 'en' ? '3,6' : '2,6'); }, oh: 'Le chat dort ! Un blanc ne dit rien, et pourtant il aide à lire.' },
         { c: 'noir', q: 'Et dans le noir complet, verrait-on encore le chat ?', avis: ['Oui, en s’habituant', 'Non, plus rien', 1], fais: 'Éteins la lampe.', fin: { l: 1 }, but: function (e) { return e.l === 0; }, oh: 'Plus rien ! Pour voir ou pour lire, il faut de la lumière qui entre dans l’œil.' }],
         lien: 'Un son, des lettres, des blancs, un peu de lumière : lire, c’est tout cela ensemble.' }
     ],
