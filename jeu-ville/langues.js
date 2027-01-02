@@ -64,3 +64,22 @@ export const AIRS = [
   { t: 'Frère Jacques', n: [0,1,2,0,0,1,2,0] },
   { t: 'Ah ! vous dirai-je, maman', n: [0,0,4,4] }
 ];
+/* The Chinese streets, to be read (GR68). ENSEIGNES: a kind of shop or place: [the sign, its pinyin, the errand, its pinyin, the word that tells, its meaning].
+ * 一 and 不 are written as they are said. Checked against a dictionary: node jeu-lire-chinois/outils/pinyin.js */
+export const ENSEIGNES = {
+  pain: ['面包店', 'miànbāo diàn', '我想买面包。', 'wǒ xiǎng mǎi miànbāo', '面包', 'le pain'], epicerie: ['食品店', 'shípǐn diàn', '我想买鸡蛋和青菜。', 'wǒ xiǎng mǎi jīdàn hé qīngcài', '鸡蛋', 'les œufs'],
+  fromage: ['奶酪店', 'nǎilào diàn'], chocolat: ['巧克力店', 'qiǎokèlì diàn', '我想吃巧克力。', 'wǒ xiǎng chī qiǎokèlì', '巧克力', 'le chocolat'], cafe: ['咖啡馆', 'kāfēi guǎn', '我想喝咖啡。', 'wǒ xiǎng hē kāfēi', '咖啡', 'le café'], resto: ['饭馆', 'fànguǎn', '我饿了，我想吃饭。', 'wǒ è le, wǒ xiǎng chī fàn', '饭', 'le repas'],
+  livres: ['书店', 'shūdiàn', '我想买一本书。', 'wǒ xiǎng mǎi yì běn shū', '书', 'le livre'], fleurs: ['花店', 'huādiàn', '我想给妈妈买花。', 'wǒ xiǎng gěi māma mǎi huā', '花', 'la fleur'], jouets: ['玩具店', 'wánjù diàn', '我想给妹妹买玩具。', 'wǒ xiǎng gěi mèimei mǎi wánjù', '玩具', 'le jouet'],
+  habits: ['服装店', 'fúzhuāng diàn', '天冷了，我要买衣服。', 'tiān lěng le, wǒ yào mǎi yīfu', '衣服', 'les vêtements'], chaussures: ['鞋店', 'xiédiàn', '我要买一双鞋。', 'wǒ yào mǎi yì shuāng xié', '鞋', 'les chaussures'], lunettes: ['眼镜店', 'yǎnjìng diàn', '爷爷要买眼镜。', 'yéye yào mǎi yǎnjìng', '眼镜', 'les lunettes'], bijoux: ['首饰店', 'shǒushì diàn'],
+  pharmacie: ['药店', 'yàodiàn', '奶奶要买药。', 'nǎinai yào mǎi yào', '药', 'le médicament'], coiffeur: ['理发店', 'lǐfà diàn', '我要理发。', 'wǒ yào lǐfà', '理发', 'se faire couper les cheveux'], musique: ['乐器店', 'yuèqì diàn'], galerie: ['画廊', 'huàláng', '我想看画。', 'wǒ xiǎng kàn huà', '画', 'la peinture'], sport: ['体育用品店', 'tǐyù yòngpǐn diàn'], glace: ['冰淇淋店', 'bīngqílín diàn', '天热了，我想吃冰淇淋。', 'tiān rè le, wǒ xiǎng chī bīngqílín', '冰淇淋', 'la glace'],
+  station: ['车站', 'chēzhàn', '我要坐车。', 'wǒ yào zuò chē', '坐车', 'prendre le car ou le train'], chezmoi: ['我的家', 'wǒ de jiā'], ecolemusique: ['音乐学校', 'yīnyuè xuéxiào'], danse: ['舞蹈教室', 'wǔdǎo jiàoshì'], gym: ['健身房', 'jiànshēn fáng'], echecs: ['棋社', 'qí shè'], musee: ['博物馆', 'bówùguǎn'], decouvertes: ['科技馆', 'kējì guǎn'], labo: ['实验室', 'shíyàn shì'],
+  biblio: ['图书馆', 'túshūguǎn', '我想看书，不想买书。', 'wǒ xiǎng kàn shū, bù xiǎng mǎi shū', '看书', 'lire un livre'], banque: ['银行', 'yínháng', '妈妈要去取钱。', 'māma yào qù qǔ qián', '钱', 'l’argent'], poste: ['邮局', 'yóujú', '我要寄一封信。', 'wǒ yào jì yì fēng xìn', '信', 'la lettre'], docteur: ['诊所', 'zhěnsuǒ', '我的耳朵疼，我要看医生。', 'wǒ de ěrduo téng, wǒ yào kàn yīshēng', '医生', 'le docteur'],
+  planetarium: ['天文馆', 'tiānwénguǎn', '我想看星星。', 'wǒ xiǎng kàn xīngxing', '星星', 'les étoiles'], mairie: ['市政府', 'shì zhèngfǔ'], ecole: ['学校', 'xuéxiào', '八点了，我要上学。', 'bā diǎn le, wǒ yào shàngxué', '上学', 'aller à l’école'], cafelangues: ['语言咖啡馆', 'yǔyán kāfēi guǎn'], theatre: ['剧院', 'jùyuàn'], cinema: ['电影院', 'diànyǐngyuàn', '我们一起去看电影。', 'wǒmen yìqǐ qù kàn diànyǐng', '电影', 'le film'], atelier: ['画室', 'huàshì'],
+  chantier: ['工地', 'gōngdì'], caserne: ['消防站', 'xiāofáng zhàn'], marche: ['菜市场', 'càishìchǎng', '妈妈要买菜和鱼。', 'māma yào mǎi cài hé yú', '菜', 'les légumes'], piscine: ['游泳馆', 'yóuyǒng guǎn', '天热了，我想游泳。', 'tiān rè le, wǒ xiǎng yóuyǒng', '游泳', 'nager'], voyages: ['旅行社', 'lǚxíngshè']
+};
+// a friend's note at the restaurant: [dish] → one, two, three of it, each with its own measure word
+export const MESURES = {
+  raviolis: [['一盘饺子', 'yì pán jiǎozi'], ['两盘饺子', 'liǎng pán jiǎozi'], ['三盘饺子', 'sān pán jiǎozi']], nouilles: [['一碗面条', 'yì wǎn miàntiáo'], ['两碗面条', 'liǎng wǎn miàntiáo'], ['三碗面条', 'sān wǎn miàntiáo']],
+  riz: [['一碗米饭', 'yì wǎn mǐfàn'], ['两碗米饭', 'liǎng wǎn mǐfàn'], ['三碗米饭', 'sān wǎn mǐfàn']], the: [['一杯茶', 'yì bēi chá'], ['两杯茶', 'liǎng bēi chá'], ['三杯茶', 'sān bēi chá']]
+};
+export const PLATEAU = [['请给我们', 'qǐng gěi wǒmen'], ['和', 'hé']];
