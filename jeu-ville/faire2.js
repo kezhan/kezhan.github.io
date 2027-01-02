@@ -281,7 +281,7 @@ function sorteSecouer(o) {
   function arrive() { const n = niv(), X = M.textes, [a, b] = e.mesures[e.mesures.length - 1];
     if (e.tour + 1 < TSEC[n]) { e.ph = 'carte'; o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
     const v = classe(a, b), p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.sans + ' ' + round(a * 100) + '. ' + X.avec + ' ' + round(b * 100) + '. ' + X['v' + v] + ' ' + (p === null ? '' : p === v ? X.pariJuste : X.pariFaux);
-    G.mesure = [a, b]; G.pari = p; G.essais = e.essais; e = null; o.barre('', null); o.gagner(M.fait); montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+    G.mesure = [a, b]; G.pari = p; G.essais = e.essais; e = null; o.tete.set(o.tete.get(), -.16); o.barre('', null); o.gagner(M.fait); montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
   function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(); t += dt; G.etoile.rotation.y = t * 1.5;
     if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); poser(0); } montrer(); }
     const joue = !!e && (e.ph === 'secoue' || e.ph === 'tombe') && !occupe, vers = joue && e.ph === 'secoue' ? max(-1, min(1, ax)) * COURSE : 0;
@@ -314,4 +314,63 @@ function sorteSecouer(o) {
   };
 }
 
-export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o) });
+/* « cap » (Beijing): the palace is built on one line from south to north: whoever keeps the needle of the compass on N walks into the middle of each gate without looking for it.
+ * One steps on a disc on that line, far from a gate. At 8 and 11 the eyes are on the ground (one sees the paving and the compass, not the gate): the stick turns and walks. A ribbon is laid behind one's steps.
+ * At the gate's line the eyes lift: a lantern stands on the middle line, and one sees how far beside it one has come. Too far: a word says which way the needle had turned, and one starts again from the disc.
+ *   m: { sorte: 'cap', qui, nom, fait, axe: x of the middle line (the city's metres), legs: [{ de: z of the disc, a: z of the line where the eyes lift, porte: [x, z] where one walks next }…], chez: [x, z], textes }
+ * 5: one leg, eyes free: keep N on top and walk ; one ends in the middle door. 8: two legs, eyes down ; the second twice as long, starting turned the other way. 11: a bet first (10 degrees off, how far beside ?), one leg, then the gap measured and the angle it makes. */
+const TOLC = [5, 4, 3], TC = [1, 2, 1], VITC = 3.4, BAS = -.62;      // how far beside the middle still counts, by level (m) ; how many legs ; walking speed with the eyes down (m/s) ; how far down one looks
+function sorteCap(o) {
+  const T = o.THREE; let M = null, g = null, G = null, e = null, D = null, t = 0, man = [0, 0];
+  const niv = () => min(2, o.niveau()), dit = (k, ms = 8000) => { const x = M.textes[k]; if (x) o.dire(x, ms); }, leg = () => M.legs[e ? e.leg : 0], sens = L => L.a < L.de ? -1 : 1;
+  function dessiner() { const S = o.S(), mat = c => new T.MeshLambertMaterial({ color: c }); G.disques = M.legs.map(L => { const d = new T.Mesh(new T.CylinderGeometry(.9, .9, .05, 24), mat('#ffc93c')); d.position.set(M.axe, S.haut(M.axe, L.de) + .04, L.de); g.add(d); return d; });
+    G.lanterne = new T.Group(); const pied = new T.Mesh(new T.CylinderGeometry(.09, .09, 2.2, 8), mat('#7a1f1f')); pied.position.y = 1.1; const feu = new T.Mesh(new T.SphereGeometry(.42, 14, 10), new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#a86a00' })); feu.position.y = 2.5; G.lanterne.add(pied, feu); G.lanterne.visible = false; g.add(G.lanterne);
+    G.ruban = new T.Group(); g.add(G.ruban); G.matRuban = mat('#d7263d');
+    const f = new T.Shape(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? .24 : .58, a = i * PI / 5; f[i ? 'lineTo' : 'moveTo'](sin(a) * r2, cos(a) * r2); } const q = new T.ExtrudeGeometry(f, { depth: .14, bevelEnabled: false }); q.translate(0, 0, -.07); G.etoile = new T.Mesh(q, new T.MeshLambertMaterial({ color: '#ffc93c', emissive: '#7a5600' })); g.add(G.etoile); }
+  const vider = () => { while (G.ruban.children.length) { const m = G.ruban.children.pop(); m.geometry.dispose(); } };
+  function montrer() { if (!G) return; const su = o.su(M.fait), S = o.S(), i = e ? e.leg : 0, L = M.legs[i]; G.disques.forEach((d, k) => { d.visible = !su && k === i && (!e || e.ph === 'va'); });
+    let q = null; if (!su) { if (!e || e.ph === 'va') q = [M.axe, L.de]; else if (e.ph === 'passe') q = L.porte; } G.etoile.visible = !!q; if (q) G.etoile.position.set(q[0], S.haut(q[0], q[1]) + 2.6, q[1]); }
+  const barre = () => o.barre(e ? M.textes.barre : '', null);
+  // one leg begins: one stands on the disc, turned away from the north
+  function partir(i) { const L = M.legs[i], S = o.S(); e.leg = i; e.ph = 'marche'; e.cap = i ? -2.3 : 1.4; e.tt = 0; e.t = 0; e.pose = [M.axe, L.de]; e.ecart = null; vider(); G.lanterne.visible = false; o.arret(); o.pos.x = M.axe; o.pos.z = L.de; barre(); montrer(); dit(niv() === 0 ? 'marche0' : i ? 'marche2' : 'marche', 11000); }
+  function commencer() { const n = niv(), X = M.textes; e = { leg: 0, ph: 'marche', pari: null, essais: 0, mesures: [] }; o.son('juste');
+    if (n === 2) { e.ph = 'pari'; o.arret(); barre(); montrer(); const choix = k => () => { if (!e) return; e.pari = k; o.fermer(); partir(0); }; o.carte({ nom: M.nom, portrait: M.qui, texte: X.pari, suite: [[X.p0, choix(0)], [X.p1, choix(1)], [X.p2, choix(2)]] }); } else partir(0); }
+  function suite() { if (!e || e.ph !== 'carte') return; o.fermer(); partir(1); }
+  // the line of the gate is reached: the eyes lift, the lantern shows the middle, and the gap is said
+  function juger() { const L = leg(), n = niv(), p = o.pos, S = o.S(), ec = p.x - M.axe, bon = abs(ec) <= TOLC[n]; e.ecart = ec; e.long = abs(L.a - L.de); e.t = 0; e.mesures.push([abs(ec), e.long]); G.lanterne.position.set(M.axe, S.haut(M.axe, L.a), L.a); G.lanterne.visible = true;
+    if (bon) { e.ph = 'passe'; o.son('fete'); if (n > 0) o.tete.set(sens(L) < 0 ? 0 : PI, -.16); dit(n === 0 ? 'bon0' : 'bon', 9000); } else { e.ph = 'rate'; e.essais++; o.son('non'); dit((ec * sens(L) < 0 ? 'est' : 'ouest') + (n === 0 ? '0' : ''), 9000); } montrer(); }
+  function arrive() { const n = niv(), X = M.textes, [ec, long] = e.mesures[e.mesures.length - 1];
+    if (e.leg + 1 < TC[n]) { e.ph = 'carte'; o.barre('', null); montrer(); o.son('fete'); o.carte({ nom: M.nom, portrait: M.qui, texte: X.merci1, suite: [[X.oui1, suite]] }); return; }
+    const deg = round(atan2(ec, long) * 180 / PI), p = e.pari, texte = n === 0 ? X.fin0 : n === 1 ? X.fin1 + ' ' + X.chezToi : X.mesure + ' ' + round(ec) + '. ' + X.angle + ' ' + deg + '. ' + X.dix + ' ' + (p === null ? '' : p === 1 ? X.pariJuste : X.pariFaux);
+    G.mesure = [ec, long]; G.pari = p; G.essais = e.essais; e = null; o.barre('', null); o.gagner(M.fait); G.lanterne.visible = false; montrer(); if (n === 2) o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', () => o.carte({ nom: M.nom, portrait: M.qui, texte: X.sens + ' ' + X.chezToi, suite: [['Continuer', o.fermer]] })]] }); else o.carte({ nom: M.nom, portrait: M.qui, texte, suite: [['Continuer', o.fermer]] }); }
+  function ruban(p) { const a = e.pose, l = hypot(p.x - a[0], p.z - a[1]); if (l < 1.2 || G.ruban.children.length > 160) return; const S = o.S(), m = new T.Mesh(new T.BoxGeometry(.22, .04, l), G.matRuban); m.position.set((a[0] + p.x) / 2, S.haut(p.x, p.z) + .05, (a[1] + p.z) / 2); m.rotation.y = atan2(p.x - a[0], p.z - a[1]); G.ruban.add(m); e.pose = [p.x, p.z]; }
+  function temps(dt, occupe) { if (!M || !G) return; const p = o.pos, n = niv(), S = o.S(); t += dt; G.etoile.rotation.y = t * 1.5;
+    if (G.niv !== n) { G.niv = n; if (e) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; } montrer(); }
+    if (e && hypot(p.x - M.axe, p.z - leg().de) > 260) { e = null; o.barre('', null); vider(); G.lanterne.visible = false; montrer(); return; }
+    const tenu = !!e && n > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari');
+    if (tenu && !occupe && e.ph === 'marche') {      // eyes on the ground: the stick turns (slowly at first, so that a short push turns a little) and walks
+      const [az, ax] = man; e.tt = abs(ax) > .2 ? e.tt + dt : 0; e.cap += ax * min(1, .08 + e.tt * 1.6) * 1.5 * dt; if (az > .2) { const X = p.x + sin(e.cap) * VITC * az * dt, Z = p.z - cos(e.cap) * VITC * az * dt; if (S.passe(p.x, p.z, p.y, X, Z, .35)) { p.x = X; p.z = Z; } } o.arret(); o.tete.set(e.cap, BAS); }
+    else if (tenu) { o.arret(); e.t += occupe ? 0 : dt; if (e.ph === 'rate' && e.t >= 0) { const L2 = leg(), vers = atan2(M.axe - p.x, -(L2.a - sens(L2) * 6 - p.z)); let d = vers - e.cap; d = atan2(sin(d), cos(d)); e.cap += d * min(1, dt * 2.2); }      /* missed: the eyes lift, and the head turns to the lantern: one sees how far it is */
+      o.tete.set(e.cap === undefined ? 0 : e.cap, e.ph === 'rate' ? max(BAS, -.05 - max(0, .57 - e.t)) : BAS); }
+    if (occupe) return;
+    if (!e) { const la = hypot(p.x - M.axe, p.z - M.legs[0].de) < .9; if (!la) G.quitte = false; else if (!o.su(M.fait) && !G.quitte) commencer(); return; }
+    if (e.ph === 'pari') return partir(0);
+    if (e.ph === 'carte') return suite();
+    const L = leg();
+    if (e.ph === 'va') { if (hypot(p.x - M.axe, p.z - L.de) < .9) partir(e.leg); return; }
+    if (e.ph === 'marche') { ruban(p); if ((p.z - L.a) * sens(L) >= 0) juger(); else if (n === 0 && abs(p.x - M.axe) > 40) { e.ph = 'va'; vider(); montrer(); dit('loin', 8000); } return; }
+    if (e.ph === 'rate') { if (n === 0) { e.ph = 'passe'; montrer(); return; } if (e.t > 5.5) o.voile(M.textes.encore, () => { if (!e) return; partir(e.leg); }); if (e.t > 5.5) e.t = -99; return; }
+    if (e.ph === 'passe') { if (hypot(p.x - L.porte[0], p.z - L.porte[1]) < 2.6) arrive(); } }
+  return {
+    get actif() { return !!e; }, get tient() { return !!e && niv() > 0 && (e.ph === 'marche' || e.ph === 'rate' || e.ph === 'pari'); }, allure: 0, fige: false, get seul() { return !!e; }, get vide() { return e ? 3.2 : 0; },
+    ouvrir(m, metres) { if (g) g.removeFromParent(); M = m ? { ...m, textes: { ...m.textes } } : null; e = null; D = null; G = null; g = null; man = [0, 0]; if (!M) return null; g = new T.Group(); o.scene().add(g); G = {}; dessiner(); montrer(); return D = { nom: M.qui, x: M.chez[0], z: M.chez[1], sorte: 'faire' }; },
+    qui(d) { D = d; }, manche(az, ax) { man = [az || 0, ax || 0]; return !!e; }, bouton: () => null,
+    parler() { if (!M) return; o.carte({ nom: M.nom, portrait: M.qui, texte: M.textes[o.su(M.fait) ? 'deja' : 'demande'], suite: [['Continuer', o.fermer]] }); },
+    temps, mission() { if (!M || !G || o.su(M.fait) || !G.etoile.visible) return null; return { x: G.etoile.position.x, z: G.etoile.position.z, id: M.fait }; },
+    etat() { if (!M || !G) return null; const n = niv(), L = M.legs[e ? e.leg : 0]; return { sorte: 'cap', ph: e ? e.ph : o.su(M.fait) ? 'fini' : 'attente', niveau: n, leg: e ? e.leg : 0, legs: TC[n], tol: TOLC[n], axe: M.axe, de: L.de, a: L.a, porte: L.porte, cap: e && e.cap !== undefined ? e.cap : null, ecart: e ? e.ecart : null, yeux: !!e && n > 0 && e.ph === 'marche', ruban: G.ruban.children.length, lanterne: G.lanterne.visible, essais: e ? e.essais : G.essais || 0,
+      pari: e ? e.pari : G.pari === undefined ? null : G.pari, mesure: e && e.mesures.length ? e.mesures[e.mesures.length - 1] : G.mesure || null, chez: M.chez, auto: 99 }; },
+    fin() { if (e) { if (niv() > 0) o.tete.set(o.tete.get(), -.16); e = null; o.barre('', null); vider(); G.lanterne.visible = false; G.quitte = true; montrer(); } }
+  };
+}
+
+export const sortes2 = (o, aide) => ({ arche: sorteArche(o, aide), viser: sorteViser(o), mur: sorteMur(o), secouer: sorteSecouer(o), cap: sorteCap(o) });
