@@ -6,6 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), opt = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
 const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), MAT = { francais: 'Français', sciences: 'Sciences', histgeo: 'Histoire-géographie' }[CE.split('-')[2]], FR = !!MAT; // ce2.js, gs.js, francais.js et sciences.js s'en servent aussi
+// --erreurs=1180x820 : l'écran où l'on se trompe (360x640 sinon)
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
 const UNE = { 'fr-cp-sciences': 'glaceS', 'fr-ce1-sciences': 'circuitS', 'fr-ce2-sciences': 'muesS', 'fr-cm1-sciences': 'cleS', 'fr-cm2-sciences': 'luneS', 'fr-cp-histgeo': 'ventsH', 'fr-ce1-histgeo': 'periodesH', 'fr-ce2-histgeo': 'fleuvesH', 'fr-cm1-histgeo': 'explorerH', 'fr-cm2-histgeo': 'europeH' }[CE] || (CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : CE === 'fr-cm1-francais' ? 'laboF' : CE === 'fr-cm2-francais' ? 'labo5F' : FR ? 'sujetF' : 'relation');
@@ -204,7 +205,7 @@ async function lignes(nav, l, h, base, L) {
   await p.close();
 }
 async function erreurs(nav, base, L) {
-  const p = await ouvrir(nav, 360, 640, base), c = s => p.locator(s).first().click({ timeout: 1500 });
+  const p = await ouvrir(nav, ...(opt('erreurs') || '360x640').split('x').map(Number), base), c = s => p.locator(s).first().click({ timeout: 1500 });
   for (const { id, cle } of L) for (const k of [0, 3]) try {
     let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await auClavier(p); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
     await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await auClavier(p); await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
