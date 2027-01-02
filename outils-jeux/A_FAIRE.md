@@ -75,7 +75,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR53](tickets/GR53.md) Open city: an accident, the ambulance, the hospital, and what insurance is for
 - [GR54](tickets/GR54.md) Open city: say how much faster than life the game goes
 - [GR43](tickets/GR43.md) Open city: more great cities of the world
-- [GR44](tickets/GR44.md) Open city: theatres, shows and booking a ticket
 - [GR46](tickets/GR46.md) Open city: travel through time (Paris, Luxembourg)
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
