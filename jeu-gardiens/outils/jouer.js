@@ -1,7 +1,7 @@
-/* Rejoue « Les gardiens de la planète » en entier, aux deux âges et à plusieurs tailles d'écran, comme un enfant au doigt.
+/* Rejoue « Les gardiens de la planète » en entier, aux six étapes et à plusieurs tailles d'écran, comme un enfant au doigt.
  * Usage (depuis la racine du site, servie en local) :
  *   python3 -m http.server 8123 &
- *   node jeu-gardiens/outils/jouer.js [--captures dossier] [--tailles 1180x820,390x844] [--ages 4,7] [--erreurs]
+ *   node jeu-gardiens/outils/jouer.js [--captures dossier] [--tailles 1180x820,390x844] [--etapes 0,1,5] [--erreurs] [--url adresse]
  * --erreurs : se trompe exprès une fois par étape pour vérifier que chaque erreur déclenche une aide.
  * Le script s'arrête avec un code 1 s'il trouve un blocage, une erreur console, un débordement ou une cible trop petite. */
 const { chromium } = require('playwright');
@@ -9,7 +9,7 @@ const fs = require('fs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] || true); };
 const URL0 = arg('url', 'http://localhost:8123/jeu-gardiens/');
 const TAILLES = String(arg('tailles', '1180x820,820x1180,1024x768,844x390,390x844')).split(',').map(t => t.split('x').map(Number));
-const AGES = String(arg('ages', '4,7,9')).split(',');
+const ETAPES = String(arg('etapes', '0,1,2,3,4,5')).split(',').map(Number);
 const CAPT = arg('captures', ''), FAUTES = process.argv.includes('--erreurs');
 const soucis = [];
 const note = (ou, quoi) => { soucis.push(ou + ' : ' + quoi); console.log('  ! ' + ou + ' : ' + quoi); };
@@ -30,6 +30,7 @@ const AUDIT = () => {
     }
     if (b.width < 43.5 || b.height < 43.5) r.push('cible ' + Math.round(b.width) + '×' + Math.round(b.height) + ' ' + nom(el));
   });
+  document.querySelectorAll('.geste text').forEach(el => { const b = el.getBoundingClientRect(), c = el.ownerSVGElement.getBoundingClientRect(); if (!b.width) return; if (el.textContent.trim() && (b.left < c.left - 1 || b.right > c.right + 1 || b.bottom > c.bottom + 2)) r.push('texte du dessin coupé « ' + el.textContent.trim() + ' »'); if (el.textContent.trim().length > 2 && b.height && b.height < 12) r.push('texte du dessin trop petit (' + Math.round(b.height) + ' px) « ' + el.textContent.trim() + ' »'); });
   document.querySelectorAll('#app p, #app b, #app span, #app small, #fin p, #fin h2, #fin b, h1').forEach(el => {
     if (!vu(el) || el.closest('[hidden]') || !el.textContent.trim()) return;
     const s = getComputedStyle(el);
@@ -60,16 +61,14 @@ async function jouerTaille(nav, [w, h]) {
   await page.waitForSelector('html.pret');
   await audit('accueil');
 
-  for (const age of AGES) {
-    if (age === '9') await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('gardiens-planete') || '{}'); m.fait = m.fait || {}; m.fait[7] = {}; MISSIONS[7].forEach(x => { m.fait[7][x.id] = 3; }); localStorage.setItem('gardiens-planete', JSON.stringify(m)); location.reload(); });
-    if (age === '9') { await page.waitForTimeout(1200); await page.waitForSelector('html.pret'); }
-    await tap('.age[data-age="' + (age === '9' ? '7' : age) + '"]');
-    if (age === '9') { await page.waitForSelector('#plusDifficile:not([hidden])'); await audit('7-carte-finie'); await tap('#plusDifficile'); }
-    await page.waitForSelector('#carte:not([hidden])');
-    await audit(age + '-carte-grise');
-    const ids = await page.evaluate(a => MISSIONS[a].map(m => m.id), age);
+  for (const marche of ETAPES) {
+    const age = ['4', '4', '7', '7', '9', '9'][marche], ecrans = 'e' + marche;
+    await tap('.age[data-age="' + (age === '9' ? '7' : age) + '"]'); await page.waitForSelector('#carte:not([hidden])'); await page.waitForTimeout(300);
+    await tap('.marche[data-e="' + marche + '"]'); if (!await page.locator('.marche.ici[data-e="' + marche + '"]').count()) note(ou(), 'l’étape ' + marche + ' ne s’ouvre pas');
+    await audit(ecrans + '-carte-grise');
+    const ids = await page.evaluate(m => MISSIONS.ETAPES[m].missions.map(x => x.id), marche);
     for (const id of ids) {
-      const lieu = age + '-' + id;
+      const lieu = ecrans + '-' + id;
       // une mission fermée ne s'ouvre pas, et le dit
       await page.waitForFunction(i => { const b = document.querySelector('.mission[data-id="' + i + '"]'); return b && !b.classList.contains('fermee'); }, id, { timeout: 5000 }).catch(() => note(ou() + ' ' + lieu, 'la mission ne s’ouvre pas'));
       await tap('.mission[data-id="' + id + '"]');
@@ -86,16 +85,76 @@ async function jouerTaille(nav, [w, h]) {
       await tap('#fin-suite');
       await page.waitForSelector('#carte:not([hidden])');
     }
-    await audit(age + '-carte-verte');
-    const fait = await page.evaluate(a => Object.keys(JSON.parse(localStorage.getItem('gardiens-planete')).fait[a]).length, age);
-    if (fait !== ids.length) note(ou(), 'sauvegarde incomplète à ' + age + ' ans : ' + fait + '/' + ids.length);
+    if (await page.evaluate(() => MISSIONS.ORDRE.some(k => !document.body.classList.contains('f-' + k)))) note(ou(), 'étape ' + marche + ' finie, la ville n’est pas toute verte');
+    await audit(ecrans + '-carte-verte');
+    const fait = await page.evaluate(([a, l]) => l.filter(i => JSON.parse(localStorage.getItem('gardiens-planete')).fait[a][i] >= 1).length, [age, ids]);
+    if (fait !== ids.length) note(ou(), 'sauvegarde incomplète, étape ' + marche + ' : ' + fait + '/' + ids.length);
     await tap('#btn-retour'); await page.waitForSelector('#accueil:not([hidden])');
   }
   await ctx.close();
 }
 
 // Comment un enfant résout chaque mécanique (la bonne réponse est lue dans la page, comme le ferait un adulte qui sait).
+// un doigt qui glisse, en points de l'écran ; il s'arrête un peu avant de se lever, comme un vrai
+const DOIGT = async (page, pts, o) => {
+  o = o || {}; const cdp = page.__cdp = page.__cdp || await page.context().newCDPSession(page), t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
+  await t('touchStart', pts[0]); for (let k = 1; k < pts.length; k++) for (let i = 1; i <= 8; i++) { await t('touchMove', { x: pts[k - 1].x + (pts[k].x - pts[k - 1].x) * i / 8, y: pts[k - 1].y + (pts[k].y - pts[k - 1].y) * i / 8 }); if (o.pas) await page.waitForTimeout(o.pas); }
+  await page.waitForTimeout(o.tenir || 90); await t('touchEnd');
+};
+const LIRE = page => page.evaluate(() => Gardiens.lire()), PT = (page, x, y) => page.evaluate(p => Gardiens.ecran(p[0], p[1]), [x, y]);
+const TIRE = async (page, a, b, o) => DOIGT(page, [await PT(page, a[0], a[1]), await PT(page, b[0], b[1])], o);
+const SUITE = async (page, o, nom) => { await page.waitForSelector('.gros.suite'); await o.audit(o.lieu.split(' ')[1] + '-' + nom); await page.waitForTimeout(500); await o.tap('.gros.suite'); };
+const SANS_AIDE = async (page, o, quoi) => { if (await page.evaluate(() => { const a = document.querySelector('#aide'); return !a.hidden && a.className.startsWith('astuce'); })) note(o.lieu, 'un bon geste donne une aide : ' + quoi); };
+
 const JOUE = {
+  async arroser(page, o) {
+    const l = await LIRE(page), y = l.ici[1]; let ici = l.ici;
+    for (const [i, f] of l.fleurs.entries()) {      // la dernière fleur : on la touche, l'arrosoir y va tout seul
+      if (i === l.fleurs.length - 1) { for (let k = 0; k < 4 && (await LIRE(page)).fleurs[i].bu < 1; k++) { const p = await page.locator('.fleur').nth(i).boundingBox(); await page.touchscreen.tap(p.x + p.width / 2, p.y + p.height * 0.9); await page.waitForTimeout(1100); } break; }
+      await TIRE(page, ici, [f.x - l.bec, y], { tenir: 1100 }); ici = [f.x - l.bec, y]; if ((await LIRE(page)).fleurs[i].bu < 1) note(o.lieu, 'la fleur ' + (i + 1) + ' n’a pas bu'); if (!i) await o.audit(o.lieu.split(' ')[1] + '-une-fleur');
+    }
+    if ((await LIRE(page)).fleurs.some(f => f.bu < 1)) note(o.lieu, 'une fleur a encore soif');
+  },
+  async poser(page, o) {
+    const n = (await LIRE(page)).choses.length;
+    for (let i = 0; i < n; i++) {
+      let c = (await LIRE(page)).choses[i];
+      if (FAUTES && c.faux && i < 2) { await TIRE(page, [c.x, c.y], c.faux); await o.attendreAide(o.lieu + ' poser'); const d = (await LIRE(page)).choses[i]; if (d.fait || Math.hypot(d.x - c.x, d.y - c.y) > 1) note(o.lieu, 'une chose mal posée ne revient pas'); if (!i) await o.audit(o.lieu.split(' ')[1] + '-mal-pose'); }
+      if (i === 1) { const a = await PT(page, c.x, c.y), b = await PT(page, c.va[0], c.va[1]); await page.touchscreen.tap(a.x, a.y); await page.waitForTimeout(150); if (!i) await o.audit('touche'); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(150); }      // toucher l'une, puis l'autre
+      else await TIRE(page, [c.x, c.y], c.va);
+      if (!(await LIRE(page)).choses[i].fait) note(o.lieu, 'la chose ' + (i + 1) + ' n’est pas posée'); if (i === 1) await o.audit(o.lieu.split(' ')[1] + '-a-moitie');
+    }
+    if (o.age !== '4') await SUITE(page, o, 'pose');
+  },
+  async compter(page, o) {
+    let l = await LIRE(page); const p = await PT(page, l.papillon[0], l.papillon[1]); await page.touchscreen.tap(p.x, p.y); if (!await page.locator('.papillon.coche').count()) note(o.lieu, 'on ne peut pas marquer un papillon');
+    for (let k = 0; k < 3; k++) await TIRE(page, [l.cols[k].x, l.cols[k].y], [l.cols[k].x, FAUTES && k === 1 ? l.cols[k].faux : l.cols[k].va]);
+    if (FAUTES) { await o.tap('.gros.valider'); await o.attendreAide(o.lieu + ' compter'); await o.audit(o.lieu.split(' ')[1] + '-mal-compte'); l = await LIRE(page); await TIRE(page, [l.cols[1].x, l.cols[1].y], [l.cols[1].x, l.cols[1].va]); }
+    l = await LIRE(page); if (l.val.join() !== l.bons.join()) note(o.lieu, 'les colonnes ne suivent pas le doigt : ' + l.val + ' au lieu de ' + l.bons); await o.tap('.gros.valider');
+  },
+  async compost(page, o) {
+    let l = await LIRE(page); const tas = id => l.tas.find(t => t.id === id), met = async (id, touche) => { const t = tas(id); if (touche) { const p = await PT(page, t.x, t.y); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(120); } else await TIRE(page, [t.x, t.y], l.bac); };
+    if (FAUTES) { await met('vert'); await o.attendreAide(o.lieu + ' compost : vert au fond'); }
+    for (let k = 0; k < 6; k++) { await met(k % 2 ? 'vert' : 'brun', k > 2); const m = await LIRE(page); if (m.pile.length !== k + 1) note(o.lieu, 'la couche ' + (k + 1) + ' n’est pas posée'); if (k < 5) await SANS_AIDE(page, o, 'couche'); if (FAUTES && k === 1) { await met('vert'); await o.attendreAide(o.lieu + ' compost : trop vert'); } if (FAUTES && k === 2) { await met('brun'); await o.attendreAide(o.lieu + ' compost : trop brun'); } if (k === 2) await o.audit(o.lieu.split(' ')[1] + '-trois-couches'); }
+    l = await LIRE(page); if (l.phase !== 1) { note(o.lieu, 'la fourche n’arrive pas'); return; } await o.audit(o.lieu.split(' ')[1] + '-fourche');
+    const pts = []; for (let a = 0; a <= 26; a++) { const w = -Math.PI / 2 + a * 0.8; pts.push(await PT(page, l.bac[0] + Math.cos(w) * l.ray, l.bac[1] + Math.sin(w) * l.ray)); } await DOIGT(page, pts); await SUITE(page, o, 'terre');
+  },
+  async filtrer(page, o) {
+    const range = async ordre => { for (const [k, id] of ordre.entries()) { const l = await LIRE(page), dans = l.lieu.indexOf(id), b = l.bac.find(x => x.id === id); if (dans === k) continue; await TIRE(page, dans >= 0 ? l.fentes[dans] : [b.x, b.y], l.fentes[k]); } const l = await LIRE(page); if (l.lieu.join() !== ordre.join()) note(o.lieu, 'les couches ne se rangent pas : ' + l.lieu + ' au lieu de ' + ordre); };
+    const verse = async () => { const l = await LIRE(page), p = await PT(page, l.cruche[0], l.cruche[1]); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(1000); };
+    if (FAUTES) { await verse(); await o.attendreAide(o.lieu + ' bouteille vide'); await range(['gravier', 'coton', 'sable']); await verse(); await o.audit(o.lieu.split(' ')[1] + '-verse'); await page.waitForTimeout(700); await o.attendreAide(o.lieu + ' sable sans coton'); await range(['sable', 'coton', 'gravier']); await verse(); await page.waitForTimeout(900); await o.attendreAide(o.lieu + ' sable en haut'); await o.audit(o.lieu.split(' ')[1] + '-bouche'); }
+    await range(['gravier', 'sable', 'coton']); await verse(); await SUITE(page, o, 'claire');
+  },
+  async panneau(page, o) {
+    const va = async but => { const l = await LIRE(page), P = a => [l.pivot[0] + Math.cos(a * Math.PI / 180) * l.L, l.pivot[1] + Math.sin(a * Math.PI / 180) * l.L], pts = []; for (let k = 0; k <= 6; k++) { const q = P(l.face + (but - l.face) * k / 6); pts.push(await PT(page, q[0], q[1])); } await DOIGT(page, pts); await page.waitForTimeout(120); };
+    if (FAUTES) { const f = (await LIRE(page)).but > 0 ? -70 : 70; for (const d of [0, 14, 0]) await va(f - d); await o.attendreAide(o.lieu + ' panneau'); await o.audit(o.lieu.split(' ')[1] + '-de-travers'); }
+    await va((await LIRE(page)).but); await SUITE(page, o, 'face');
+  },
+  async reserve(page, o) {
+    const met = async q => { const l = await LIRE(page); await TIRE(page, [l.x, l.y], [l.x, l[q]]); };
+    if (FAUTES) { await met('peu'); await o.tap('.gros.valider'); await o.attendreAide(o.lieu + ' pas assez'); await o.audit(o.lieu.split(' ')[1] + '-pas-assez'); const l = await LIRE(page); if (l.bon < 12) { await met('faux'); await o.tap('.gros.valider'); await o.attendreAide(o.lieu + ' trop'); } }
+    await met('va'); const l = await LIRE(page); if (l.mis !== l.bon) note(o.lieu, 'la réserve ne suit pas le doigt : ' + l.mis + ' au lieu de ' + l.bon); await o.tap('.gros.valider'); await SUITE(page, o, 'soir');
+  },
   async classer(page, o) {
     const seul = o.age === '4'; let premier = true;
     for (;;) {
@@ -200,7 +259,8 @@ async function voix(nav) {
   await page.goto(URL0); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('html.pret');
   await tape('.age[data-age="4"]'); await page.waitForTimeout(600); veut(await lu(), /Touche la case jaune.*numéro 1/, 'la carte ne dit pas où toucher');
   await tape('#jauge .ecoute'); veut(await lu(), /Touche la case jaune/, 'la carte ne se réécoute pas');
-  await tape('.mission.suivante'); await page.waitForTimeout(700); veut(await lu(), /Touche la bonne poubelle.*Où va /, 'la consigne ne nomme pas le premier objet');
+  await page.waitForTimeout(500); await tape('.mission.suivante'); await page.waitForTimeout(700); veut(await lu(), /Promène l.arrosoir/, 'la première consigne n’est pas dite'); await tape('#btn-retour'); await page.waitForTimeout(700); await lu();
+  await tape('.mission[data-id="tri1"]'); await page.waitForTimeout(700); veut(await lu(), /Touche la bonne poubelle.*Où va /, 'la consigne ne nomme pas le premier objet');
   for (let k = 0; ; k++) {
     const o = page.locator('.plateau .objet'); if (!await o.count()) break;
     const bac = await o.first().getAttribute('data-bac');
@@ -216,7 +276,7 @@ async function voix(nav) {
   await page.waitForSelector('#fin:not([hidden])'); await page.waitForTimeout(800);
   const t = await lu(); veut(t, /bac du verre.*Touche le cadre jaune.*bouton vert/, 'la fin ne nomme pas les boutons'); if (t.includes('STOP')) note('voix', 'le dernier bravo est coupé');
   await tape('#fin .ecoute'); veut(await lu(), /Mission réussie/, 'la fin ne se réécoute pas');
-  await tape('#fin-suite'); await page.waitForTimeout(600); veut(await lu(), /numéro 2/, 'la mission suivante n’est pas annoncée');
+  await tape('#fin-suite'); await page.waitForTimeout(600); veut(await lu(), /numéro 1/, 'la mission suivante n’est pas annoncée');
   await tape('#btn-son'); if (!(await lu()).includes('STOP')) note('voix', 'couper le son ne fait pas taire la voix');
   await tape('#jauge .ecoute'); if ((await lu()).some(x => x !== 'STOP')) note('voix', 'son coupé, la voix parle encore');
   await ctx.close();
@@ -224,7 +284,7 @@ async function voix(nav) {
 
 (async () => {
   const nav = await chromium.launch();
-  if (AGES.includes('4')) { console.log('— la voix à 4 ans'); try { await voix(nav); } catch (e) { note('voix', 'ARRÊT : ' + e.message.split('\n')[0]); } }
+  if (ETAPES.includes(0)) { console.log('— la voix à 4 ans'); try { await voix(nav); } catch (e) { note('voix', 'ARRÊT : ' + e.message.split('\n')[0]); } }
   if (process.argv.includes('--voix')) TAILLES.length = 0;
   for (const t of TAILLES) {
     console.log('— ' + t.join('x') + (FAUTES ? ' (avec erreurs)' : ''));

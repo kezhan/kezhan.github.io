@@ -17,8 +17,7 @@ async function ouvrir(nav, nom, opt, avant) {
 // la mission « Les lumières » (4 ans) : six lampes à toucher
 async function lumieres(page, tap) {
   await tap('.age[data-age="4"]'); await page.waitForSelector('#carte:not([hidden])');
-  if (await page.locator('.mission[data-id="maison1"].fermee').count()) await page.evaluate(() => { });
-  await tap('.mission:not(.fermee)'); await page.waitForSelector('#jeu:not([hidden])');
+  await tap('.mission[data-id="tri1"]'); await page.waitForSelector('#jeu:not([hidden])');
 }
 async function finirPremiere(page, tap) {   // tri1 : poser chaque objet dans son bac
   for (;;) { const o = page.locator('.plateau .objet'); if (!await o.count()) break; await tap('.bac[data-bac="' + await o.first().getAttribute('data-bac') + '"]'); await page.waitForTimeout(520); }
@@ -78,7 +77,7 @@ async function finirPremiere(page, tap) {   // tri1 : poser chaque objet dans so
     await deux('#fin-suite'); await page.waitForSelector('#carte:not([hidden])');
     // ordonner : double toucher sur une carte = une seule carte posée ; double toucher sur Vérifier ne saute pas le bravo
     await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('gardiens-planete')); m.fait[7].recycle = 3; localStorage.setItem('gardiens-planete', JSON.stringify(m)); }); await page.reload(); await page.waitForSelector('html.pret');
-    await tap('.age[data-age="7"]'); await tap('.mission[data-id="temps"]'); await page.waitForSelector('.reserve .carte');
+    await tap('.age[data-age="7"]'); await tap('.marche[data-e="3"]'); await tap('.mission[data-id="temps"]'); await page.waitForSelector('.reserve .carte');
     await deux('.reserve .carte'); await page.waitForTimeout(200);
     if (await page.locator('.rang .carte').count() !== 1) note('double toucher', 'ordonner : ' + await page.locator('.rang .carte').count() + ' cartes posées d’un double toucher');
     await tap('.rang .carte'); for (let i = 0; i < 3; i++) { await tap('.reserve .carte[data-rang="' + i + '"]'); await page.waitForTimeout(320); }
