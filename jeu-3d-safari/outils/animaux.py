@@ -199,6 +199,7 @@ def elephant(bebe=False):
     def volumes(P, C):
         P.deux(lambda F: boule_f(F, X(1.62 + dx, .2, 3.36 + dz), X(.34, .24, .3), gris, TETE))                              # les deux bosses du front
         P.deux(lambda F: boule_f(F, X(1.72 + dx, .3, 2.72 + dz), X(.36, .2, .34), gris, TETE)); boule_f(P.fondre(), X(1.82 + dx, 0, 2.28 + dz), X(.3, .14, .16), clair, TETE)      # les joues, la lèvre du bas
+        if bebe: boule_f(P.fondre(), X(1.99 + dx, 0, 2.275 + dz), X(.15, .085, .075), mel(clair, rose, .5), TETE)      # chez le petit, la lèvre du bas en pointe, sous la trompe : la bouche est là
         if not bebe: P.deux(lambda F: tube(F, [X(1.9, .24, 2.62), X(2.12, .27, 2.42), X(2.26, .285, 2.32)], [.16, .125, .095], n=20, coul=lambda i, cy, p: gris, poids=lambda i, p: TETE))      # le fourreau des défenses
         P.deux(lambda F: boule_f(F, X(-1.55, .5, 2.2), X(.62, .32, .7), gris, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, X(.72, .48, 2.3), X(.42, .28, .66), gris, {'poitrine': 1.0}))
         t = np.array(S['corps'][-1][:2]); d = {'trompe4': 1.0}      # les deux « doigts » du bout de la trompe
@@ -230,7 +231,7 @@ def elephant(bebe=False):
                 tube(F, V, [.074 * (1 - (i / 8) ** 2.2) + .004 for i in range(9)], n=9, coul=lambda i, cy, p: nu(mel(iv[0], iv[2], i / 5)), poids=lambda i, p: TETE)
             paire(F, defense)
         else: paire(F, lambda: None)
-        paire(F, lambda: trait(F, fine, [sur_peau(fine, (x + dx) * k, (z + dz) * k)[0] for x, z in ((1.98, 2.36), (1.86, 2.39), (1.74, 2.43), (1.62, 2.52))], .013 * k, lin('#4a403c'), enfonce=.8 if bebe else .3))      # la commissure, entre la joue et la lèvre
+        paire(F, lambda: trait(F, fine, [sur_peau(fine, (x + dx) * k, (z + dz) * k)[0] for x, z in (((1.99, 2.345), (1.91, 2.365), (1.83, 2.395), (1.76, 2.435)) if bebe else ((1.98, 2.36), (1.86, 2.39), (1.74, 2.43), (1.62, 2.52)))], (.008 if bebe else .013) * k, lin('#5e534d' if bebe else '#4a403c'), enfonce=.3))      # la commissure, entre la joue et la lèvre
     S['extras'] = extras
     S['os_plus'] = [(f'oreille.{s}', ob * (1, sy, 1), (ob + X(-.8, .4, -.1)) * (1, sy, 1), 'tete') for s, sy in (('G', 1), ('D', -1))]
     def pied(r, devant):
@@ -530,13 +531,13 @@ def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None
     if peau: S['peau'] = peau
     X = lambda x, y, z: np.array([x, y, z]) * k
     def volumes(P, C):
-        cl = pal['ventre']; P.deux(lambda F: boule_f(F, X(.482, .031 * joue, .398), X(.05, .028, .040) * joue, mel(pal['flanc'], cl, .6), TETE)); P.deux(lambda F: boule_f(F, X(.54 + .085 * museau, .009, .376), X(.024, .0125, .0125), cl, TETE)); boule_f(P.fondre(), X(.54 + .06 * museau, 0, .363), X(.035, .013, .009), cl, TETE)
+        cl = pal['ventre']; P.deux(lambda F: boule_f(F, X(.482, .031 * joue, .398), X(.05, .028, .040) * joue, mel(pal['flanc'], cl, .6), TETE)); P.deux(lambda F: boule_f(F, X(.54 + .085 * museau, .009, .376), X(.024, .0125, .0125), cl, TETE)); boule_f(P.fondre(), X(.54 + .052 * museau, 0, .3605), X(.033, .0115, .0085), cl, TETE)      # la mâchoire du bas, un peu en retrait sous la lèvre du haut
         boule_f(P.fondre(), X(.3, 0, .27), X(.07, .06, .07) * m, cl, {'poitrine': 1.0})
     S['volumes'] = volumes; ho = .458
     def extras(F, C, fine):
         paire(F, lambda: pavillon(F, X(.482, .034, ho), (-.12, .42, 1), (1, .45, .1), oreil[0] * k, oreil[1] * k, profil, oreil[1] * .55 * k, pal['dos'], pal.get('oreille', lin('#f2ddc6')), {'oreille.G': 1.0}, bord=pal.get('bord', pal['ventre']), n=8, m=10, rond=1.6), True)
         truffe(F, fine, .3850 * k, X(.0085, .0105, .0085), nu(lin('#2b2523')), 11, 7, narines=nu(lin('#040303')))
-        paire(F, lambda: bouche(F, fine, [X(.54 + .115 * museau, 0, .371)[[0, 2]], X(.54 + .085 * museau, 0, .3655)[[0, 2]], X(.565, 0, .368)[[0, 2]], X(.54, 0, .376)[[0, 2]]], .0011 * k, nu(lin('#3a2c26')), n=15))
+        paire(F, lambda: bouche(F, fine, [X(.54 + .113 * museau, 0, .3715)[[0, 2]], X(.54 + .085 * museau, 0, .3665)[[0, 2]], X(.54 + .05 * museau, 0, .3665)[[0, 2]], X(.54 + .018 * museau, 0, .3705)[[0, 2]]], .0007 * k, nu(lin('#3a2c26')), enfonce=.15, n=13))      # la lèvre : un trait fin, qui s'arrête avant la fourrure des joues
     S['extras'] = extras
     S['os_plus'] = [(f'oreille.{s}', X(.482, sy * .034, ho - .008), X(.475, sy * .06, ho + oreil[0]), 'tete') for s, sy in (('G', 1), ('D', -1))]
     H = .3 * k; b = dict(bout=COUSSIN(.052 * k * patte, .04 * k * patte, .024 * k, None, 4, .006 * k))
@@ -553,7 +554,7 @@ def fennec_peau(c, u, cy, p):
     return c
 
 FENNEC = renard('fennec', .68, dict(dos=lin('#dcb478'), flanc=lin('#ecd0a0'), ventre=lin('#fdf6e6'), patte_sombre=0, oreille=lin('#f0d0b8'), bord=lin('#fbf2de')),
-                (.165, .052), 1.05, corps=1.02, museau=.74, joue=1.1, peau=fennec_peau, profil=lambda s: (.62 + .55 * math.sin(math.pi * min(1, s * 1.05)) - .12 * s) * (1 - s ** 4) ** .7, patte=1.05, oeil=lambda k: (.0138 * k, .82, .5, .0315 * k))
+                (.165, .052), 1.05, corps=1.02, museau=.74, joue=1.1, peau=fennec_peau, profil=lambda s: (.62 + .55 * math.sin(math.pi * min(1, s * 1.05)) - .12 * s) * (1 - s ** 4) ** .7 * (1 - .42 * (1 - min(1, s / .16)) ** 2), patte=1.05, oeil=lambda k: (.0138 * k, .82, .5, .0315 * k))
 
 
 # ------------------------------------------------------------------ dromadaire : 1,9 m au garrot, une seule bosse (une réserve de graisse), deux larges doigts sur un coussin
