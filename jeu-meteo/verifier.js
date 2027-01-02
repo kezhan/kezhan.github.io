@@ -1,7 +1,7 @@
 // node verifier.js : relit missions.js et vérifie que chaque manche est jouable, dans TOUTES ses variantes (une bonne réponse parmi
 // les choix, une aide qui explique pour chaque mauvaise réponse, quelque chose à retenir à la fin). Sort avec un code d'erreur au moindre écart.
 'use strict';
-var M = require('./grands.js'), erreurs = 0, formes = 0;
+var M = require('./annees.js'), erreurs = 0, formes = 0;
 function dire(ok, texte) { if (!ok) { erreurs++; console.log(' RATÉ ' + texte); } }
 function sansDouble(t) { return t.every(function (x, i) { return t.indexOf(x) === i; }); }
 // tous les textes : apostrophes courbes, pas de points de suspension tapés, pas d'espace double, une majuscule et une ponctuation finale
@@ -14,7 +14,7 @@ function texte(s, ou) {
 }
 function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; for (c in m) if (c !== 'var') x[c] = m[c]; for (c in v) x[c] = v[c]; return x; }) : [m]; }
 [4, 7, 9].forEach(function (age) {
-  dire(M[age].length === 8, age + ' ans : 8 missions (la sauvegarde et les paquets de cartes en dépendent)');
+  dire(M[age].length === 10, age + ' : 8 missions, puis les 2 ajoutées avec les étapes (la sauvegarde dépend de leur place)');
   M[age].forEach(function (mi, i) {
     dire(mi.id && mi.titre && mi.icone && mi.manches.length >= 3, age + ' ans, mission ' + (i + 1) + ' : identifiant, titre, icône et au moins 3 manches');
     (mi.permute || []).forEach(function (g) { dire(g.every(function (k) { return k >= 0 && k < mi.manches.length && mi.manches[k].type !== 'info' && mi.manches[k].type !== 'cycle' && !mi.manches[k].suit; }), age + ' ans, mission ' + (i + 1) + ' : groupe à permuter ' + g.join()); });
@@ -58,6 +58,23 @@ function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; fo
           dire(m.options.filter(function (o) { return o === attendu; }).length === 1, ou + ' : une seule réponse juste');
         }
         if (m.type === 'ordre') dire(m.ordre.slice().sort().join() === m.options.slice().sort().join() && m.ordre.every(function (o) { return m.aides && m.aides[o]; }), ou + ' : mêmes étiquettes, une aide pour chaque étape');
+        if (m.type === 'linge') dire(['etendre', 'secher', 'rentrer', 'flaque'].indexOf(m.acte) >= 0 && (!m.options || m.options.indexOf('pluie') >= 0 && m.options.indexOf('soleil') >= 0 && !!m.aide), ou + ' : un acte connu, et la pluie expliquée');
+        if (m.type === 'calendrier') dire(m.jours.length === 5 && m.jours[0] === m.sc.t && m.jours.every(function (j) { return m.options.indexOf(j) >= 0; }), ou + ' : cinq jours, le premier dans le paysage');
+        if (m.type === 'tours') {
+          var nj = function (o) { return m.jours.filter(function (j) { return j === o; }).length; }, maxi = Math.max.apply(null, m.tours.map(nj)), haute = m.tours.filter(function (o) { return nj(o) === maxi; });
+          dire(m.jours.every(function (j) { return m.tours.indexOf(j) >= 0; }) && m.tours.every(nj) && haute.length === 1, ou + ' : une tour par temps vu, et une seule plus haute');
+          dire(m.savoir.indexOf({ soleil: 'Le soleil a', pluie: 'La pluie a', neige: 'La neige a', vent: 'Le vent a' }[haute[0]]) === 0 && m.savoir.indexOf(maxi + ' jours') > 0, ou + ' : la conclusion ne dit pas la tour la plus haute');
+        }
+        if (m.type === 'ombre') dire(m.v >= 1 && m.v <= 11 && m.cible >= 1 && m.cible <= 11 && Math.abs(m.v - m.cible) > m.tol, ou + ' : le Soleil part loin de la réponse');
+        if (m.type === 'souffle') dire(M.FORCES.length === 7 && m.cible >= 0 && m.cible <= 6 && m.v !== m.cible, ou + ' : une force de 0 à 6, pas celle du départ');
+        if (m.type === 'ballon') { var ch = M.cheminBallon(m); dire(!!ch && ch.length >= 4 && m.but !== m.depart && (!m.mont || m.mont[0] !== m.but && m.mont[0] !== m.depart), ou + ' : aucun chemin vers le terrain, ou trop court'); }
+        if (m.type === 'radar') {
+          var pas = (m.tb - 840) / 60, dx = m.b[0] - m.a[0], dy = m.b[1] - m.a[1], dans = function (p) { return p[0] >= 0 && p[0] <= 9 && p[1] >= 0 && p[1] <= 5 && p[0] % 1 === 0 && p[1] % 1 === 0; }, nb = (m.cible - m.tb) / (m.tb - 840);
+          dire(dans(m.a) && dans(m.b) && (pas === 1 || pas === 0.5), ou + ' : images hors de la carte');
+          if (m.quoi === 'lieu') dire(dans(m.cible) && m.cible[0] === m.b[0] + dx * (m.t - m.tb) / (m.tb - 840) && m.q.indexOf(M.heure(m.t)) > 0, ou + ' : la pluie n’arrive pas là');
+          if (m.quoi === 'heure') dire(m.b[0] + dx * nb === m.ville[0] && m.b[1] + dy * nb === m.ville[1] && nb % 1 === 0, ou + ' : la pluie n’arrive pas sur la ville à cette heure');
+          if (m.quoi === 'vitesse') dire(!dy && dx * 10 / pas === m.cible, ou + ' : la vitesse est ' + dx * 10 / pas);
+        }
         if (m.type === 'orbite') dire(['printemps', 'ete', 'automne', 'hiver'].indexOf(m.bon) >= 0 && !!m.aide, ou + ' : une saison à trouver');
         if (m.type === 'carte' && m.libre) { dire(m.palette.length >= 4 && m.palette.every(function (o) { return M.DU[o]; }), ou + ' : chaque pictogramme doit pouvoir être annoncé'); ['nord', 'sud', 'est', 'ouest'].forEach(function (z) { dire(M.LA[z] && m.q.indexOf(M.LA[z]) >= 0, ou + ' : la consigne ne parle pas de « ' + z + ' »'); }); }
         if (m.type === 'carte' && !m.libre) { dire(Object.keys(m.bulletin).length >= 2, ou + ' : au moins deux régions'); Object.keys(m.bulletin).forEach(function (z) { dire(['nord', 'sud', 'est', 'ouest', 'centre'].indexOf(z) >= 0 && m.palette.indexOf(m.bulletin[z]) >= 0, ou + ' : ' + z + ' = ' + m.bulletin[z]); dire(m.q.indexOf(z) >= 0, ou + ' : la consigne ne parle pas de « ' + z + ' »'); }); }
@@ -80,6 +97,8 @@ dire(M.CYCLE.length === 5 && M.CYCLE4.length === 3, 'le cycle de l’eau a cinq 
     dire(c[0] === 'CYCLE' ? !!e.nom : !!e.ic && !e.nom && !e.etiq, ou + ' : un nom à 7 ans, un dessin à 4 ans');
   });
 });
+var rangees = []; M.ETAPES.forEach(function (e, k) { texte(e.fin, 'étape ' + k); dire(e.l.length === 5 && e.l.some(function (x) { return x[1] > 7; }), 'étape ' + k + ' : cinq missions, dont une où l’on agit'); e.l.forEach(function (x) { dire(!!(M[x[0]] && M[x[0]][x[1]]), 'étape ' + k + ' : mission inconnue ' + x); dire(rangees.indexOf(String(x)) < 0, 'mission rangée deux fois : ' + x); rangees.push(String(x)); }); });
+dire(M.ETAPES.length === 6 && rangees.length === M[4].length + M[7].length + M[9].length, 'six étapes, et chaque mission dans une étape');
 Object.keys(M.DU).forEach(function (o) { dire(/^(du |de la |de l’)/.test(M.DU[o]), 'bulletin : « ' + M.DU[o] + ' »'); });
 Object.keys(M.LA).forEach(function (z) { dire(/^(au |à l’)/.test(M.LA[z]), 'bulletin : « ' + M.LA[z] + ' »'); });
 Object.keys(M.OPT).forEach(function (o) { dire(!/'/.test(M.OPT[o]), 'étiquette « ' + o + ' »'); });

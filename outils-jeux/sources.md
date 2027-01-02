@@ -5046,6 +5046,24 @@ Search extracts only: no page was opened. Sites are named, not pages, where the 
 Not found: the height of a bean plant or a sunflower week by week. Those heights, and the number of drops on each label, are examples made up for the game.
 
 
+## The weather station in six steps (K52, `jeu-meteo`, 2 January 2027)
+
+Search extracts only: no page was opened. canada.ca, vikidia.org and wikipedia.org are refused by this network.
+
+| What the game says | Result | Source |
+|---|---|---|
+| Washing and puddles dry because water goes into the air; sun and wind help, damp air slows it | extract | jechange.fr, consoglobe.com, selectra.info |
+| The weather calendar filled in every day, then the days compared, early in primary school | extract | pass-education.fr, prim27.ac-normandie.fr, eduscol.education.fr |
+| The shadow is shortest at solar noon; it changes direction and length during the day | extract | fondation-lamap.org (gnomons, midi solaire), schoolmouv.fr |
+| Force 0 smoke straight up; force 1 smoke drifts, 1 to 5 km/h | extract | MeteoSwiss, wind force table |
+| Force 2 wind felt on the face, leaves rustle, 6 to 11 or 7 to 12 km/h | extract | Hong Kong Observatory, UVic |
+| Force 4 raises dust and loose paper, 20 to 28 km/h | extract | Royal Meteorological Society, UVic |
+| Force 5 small trees in leaf begin to sway, 29 to 38 km/h; force 6 umbrellas used with difficulty | extract | UVic, seabreeze.com.au |
+| A hot-air balloon has no steering: the pilot changes altitude to find another wind; hot air rises | extract | sport-decouverte.com |
+| Rain radar images every 5 or 15 minutes, used for forecasts over the next hours | extract | meteociel.fr |
+
+Not found on a page, from general knowledge: force 3 stretches a light flag; the shadow is on the side opposite the Sun; prolonging the movement of the rain between two images. Invented for the game: the weeks of the calendar, the winds of the balloon, the radar maps. The height of the Sun in the drawing is a simplified summer path seen from France, facing south.
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 
