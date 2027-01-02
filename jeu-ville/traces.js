@@ -13,5 +13,5 @@ export function traces(o) {
     else if (sorte === 'semer') { boite(1.8, .06, 1.2, '#6b452c', 0, 0, 0); for (let i = 0; i < 24; i++) boite(.05, .5, .05, '#f0b429', -.75 + (i % 6) * .3, .06, -.45 + (i / 6 | 0) * .3); }
     else return null; g.traverse(m => { if (m.isMesh) m.castShadow = true; }); return g;
   }
-  return { liste: L, poser(sorte, d, x, z, tour) { try { const { THREE, scene, S } = o.monde(), g = faire(THREE, sorte, d || {}); if (!g) return null; if (L[sorte]) L[sorte].removeFromParent(); g.position.set(x, S.haut(x, z), z); g.rotation.y = tour || 0; g.name = 'trace-' + sorte; scene.add(g); L[sorte] = g; return g; } catch (e) { return null; } } };      // a trace is a plus: it never stops the day
+  return { liste: L, poser(sorte, d, x, z, tour) { try { const { THREE, scene, S } = o.monde(), g = faire(THREE, sorte, d || {}); if (!g) return null; if (L[sorte]) L[sorte].removeFromParent(); g.position.set(x, S.haut(x, z), z); g.rotation.y = tour || 0; g.scale.setScalar(1.25); g.name = 'trace-' + sorte; scene.add(g); L[sorte] = g; return g; } catch (e) { return null; } } };      // a trace is a plus: it never stops the day
 }
