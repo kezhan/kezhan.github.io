@@ -149,7 +149,7 @@
       if (e.grille) { s += r(-60, 164, 480, 56, 3, 'none', S3); for (var X = -60; X < 420; X += 16) s += t('M' + X + ' 164l56 56M' + (X + 56) + ' 164l-56 56', 1.300, '#6a6890', ' opacity=".55"'); return s; }
       for (X = -60; X < 416; X += 20) s += r(X, 164, 20, 56, 2, X % 40 ? '#d9a566' : '#cf9856', S2);
       s += [0, 1, 2].map(function (i) { return D.zone('p' + i, 'Sous ' + D.nom(VOIENT[i][0]), VOIENT[i][1] - 56, 160, 112, 128, a(VOIENT[i][1] + 40, 148, D.coche(0, 0, V.voit(i, nb[i]), 11))); }).join('');
-      return s + e.ou.map(function (i, k) { var Y = 284 - 13.500 - 27 * pile[i]++, d = r(-34, -13.500, 68, 27, 3, 'url(#vBois)', S2) + t('M-34 0H34M-20-13V13M20-13V13', 2, '#8a5a30'); return e.o.bouger ? D.piece('c' + k, 'Une caisse', VOIENT[i][1], Y, d, 68, 46) : a(VOIENT[i][1], Y, d); }).join('');
+      return s + e.ou.map(function (i, k) { var Y = 284 - 13.500 - 27 * pile[i]++, d = r(-34, -13.500, 68, 27, 3, 'url(#vBois)', S2) + t('M-34 0H34M-20-13V13M20-13V13', 2, '#8a5a30'); return e.o.bouger ? D.piece('c' + k, 'Une caisse', VOIENT[i][1], Y, d, 68, 48) : a(VOIENT[i][1], Y, d); }).join('');
     },
     poser: function (e, q, z, Z) { e.ou[+q.slice(1)] = +z.slice(1); Z.bruit('pose'); },
     outils: function (e) { return e.o.mur && !e.grille ? [{ nom: 'Changer la palissade', cl: 'un', f: function (e, Z) { e.grille = 1; Z.bruit('droit'); } }] : []; },
