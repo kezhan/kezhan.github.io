@@ -250,6 +250,7 @@ window.LANGUES = {
       "univers/grandes-cartes.html": ["univers-cartes"],
       "univers/index.html": ["univers-chemin","noms-cartes","jeux","univers-gens","objets-liens","objets-donnees","notions","cartes","defis","univers-fils","univers-raisons","univers-jeux"],
       "univers/temps.html": ["univers-temps","univers-gens","objets-liens"],
+      "videos/": ["videos"],
       "village/": ["village","jeux"]
     }
   },
@@ -482,6 +483,7 @@ window.LANGUES = {
       "univers-jeux",
       "univers-raisons",
       "univers-temps",
+      "videos",
       "village"
     ]
   }

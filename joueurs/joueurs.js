@@ -544,7 +544,7 @@
     var a = null, j; try { a = JSON.parse(sessionStorage.getItem(CINEMA)); if (!a || S.getItem('joueurs-videos') === 'non') return; } catch (e) { return; }
     if (typeof ecranCourant === 'string' && ecranCourant !== 'monde') { setTimeout(proposerVideo, 3000); return; }      // Académia : seulement au village
     sessionStorage.removeItem(CINEMA); if (!traduit('videos')) return; j = actif(); if (!j || j.id !== a.j || Date.now() - a.t > 36e5) return;
-    ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = function () { if (window.Cinema && window.VIDEOS) Cinema.proposer(a.jeu, j, force(j, a.jeu)); }; document.head.appendChild(s); });
+    ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = function () { function suite() { if (window.Cinema && window.VIDEOS) Cinema.proposer(a.jeu, j, force(j, a.jeu)); } if (window.Langues) window.Langues.avec('videos', suite); else suite(); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
 
