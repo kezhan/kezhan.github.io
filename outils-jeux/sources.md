@@ -5200,6 +5200,10 @@ La leçon est celle du jeu « Les ponts » (`jeu-ponts`), vécue avec le corps. 
 | Trois barres au moins pour six côtés, cinq pour huit : toujours trois de moins que de côtés | calculé : n coins ont 2n − 3 distances à fixer, les côtés en donnent n. Vérifié pour les 64 choix de barres du jeu : aucun ne tient avec deux, 18 tiennent avec trois |
 | Il y a des triangles partout dans le fer de la tour | se voit sur la tour dessinée, barres en croix entre les montants |
 
+2027-01-02, branche claude/ticket-gr74-2 : the sun of the open city (`jeu-ville/soleil.js`) and the noon-shadow step of the story « chat ».
+
+No page read (the usual hosts are refused from this machine). Calculated, and checked by `jeu-ville/outils/soleil.js`: noon height = 90 − latitude + declination ; declination = −23.44° × cos(2π (day + 10) / 365) (a common approximation, within about a degree) ; direction from the hour angle. Latitudes are those of each city's `centre` in the game. « At noon the shadow points north » holds in all our cities (all north of the tropic) ; the game's noon is 12 h on its own clock, not the watch's noon of a real city (summer time, longitude), and the card does not claim otherwise.
+
 ## Open city: other ways to spend (GR64)
 Nothing here comes from a source. The price of sewing a strap, of a new bag, how long each holds, the price of a music lesson and of the instrument, and the little tunes of the lessons are invented for the game; the cards say so.
 

@@ -24,6 +24,7 @@ export default {
   // The mission of Seville is one that one DOES (faire.js, GR74): carry an ice cream from the seller's cart to Archimedes, along Calle Mateos Gago. Nothing is asked: in the sun it melts, in the shade it holds.
   // glacier: the cart, on the north side of the lane ; chez: where Archimedes waits, on the south side, in the shade at 9 h and at 13 h. At 5 one carries once, at 13 h ; at 8 and 11 twice, at 9 h then at 13 h:
   // measured in the game (outils/histoires.js, ticket GR74): at 9 h the houses shade the north side of the lane, at 13 h the south side. The ice cream, the seller and the second order are invented.
+  jourAn: 172,      // in Seville it is always the 21st of June: the ice-cream mission is a summer's day, and its ways through the shade were laid out under that sun (in winter the shade falls elsewhere and the mission cannot be done)
   faire: { sorte: 'ombre', qui: 'archimede', nom: 'Archimède', fait: 'seville-ombre', glacier: [37.386121, -5.991064], chez: [37.386065, -5.991522], heures: [[13], [9, 13], [9, 13]],
     textes: {
       demande: 'Quelle chaleur ! Je rêve d’une glace. Le glacier est là-bas, sous son parasol rouge et blanc. Tu m’en apportes une ? Je t’attends ici, à l’ombre.',

@@ -3,7 +3,7 @@
  *   const F = missions(THREE, o) ; F.ville(id) once the city is there ; F.temps(dt) in the street ; F.proche() → { t, f } or null ; F.touche(pres) → { x, z, f } ; F.mini(pt) ; F.liste() for the phone ; F.fin()
  * o: { M, pos, S(), scene(), place(x, z, r0, r1, r), enfant, carte, bouton, fermer, garder, dire, Son, $, gagner, niveau, piece(n), guider(p), finGuide(), bus(p), enAuto(), perso(), enFace(f), lacet(), regarder(x, z), photo(), portes(), libre(), tel } */
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
-import { GENS, HISTOIRES, FETES, ROSE } from './histoires.js?v=2'; import { duJour } from './surprises.js?v=1';
+import { GENS, HISTOIRES, FETES, ROSE } from './histoires.js?v=3'; import { duJour } from './surprises.js?v=1';
 const { sin, cos, abs, min, max, hypot, atan2, PI, round, floor } = Math;
 
 // small drawings for the answers of those who cannot read yet (the word is said aloud, the drawing is touched)
@@ -93,12 +93,20 @@ export function missions(THREE, o) {
     carteDe(E, E.q); let n = 0; const b = o.bouton($('choix'), E.mot, () => { n++; k.textContent = n; o.Son.bruit('saut'); if (M.age < 9) o.Son.dire(String(n)); if (n >= E.n) { b.disabled = true; setTimeout(() => juste(E), 500); } }), k = document.createElement('em'); k.textContent = '0'; b.prepend(image('pompe')); b.append(k); $('choix').classList.add('images', 'ordre');
   }
 
-  // ---------- a question answered by doing (GR74): « tourner », turn oneself towards a direction (vers: N, E, S or O) ; « arpenter », walk m metres (± tol) from the one who asks, the way of sens, counted as steps in the line at the top.
+  // ---------- a question answered by doing (GR74): « tourner », turn oneself towards a direction (vers: N, E, S or O, or 'ombre': the way one's own shadow points, at noon if midi is set: the sun is then due south, soleil.js, so the shadow shows the north ; it is the shadow itself that judges) ; « arpenter », walk m metres (± tol) from the one who asks, the way of sens, counted as steps in the line at the top.
   // One button says « here » ; a wrong « here » costs nothing and is told why (non: what one is facing ; court, long, envers: where one stands).
   const CAPS = { N: 0, E: PI / 2, S: PI, O: -PI / 2 }, ecart = (a, b) => atan2(sin(a - b), cos(a - b));
-  function geste(E) { const g = parle(E), de = [g.x, g.z]; carteDe(E, E.q, [[E.va, () => { o.fermer(); if (!actif) return; actif.geste = { de, faux: 0 }; if (E.porte) porter(E.porte); }]]); }
+  function geste(E) { const g = parle(E), de = [g.x, g.z]; carteDe(E, E.q, [[E.va, () => { o.fermer(); if (!actif) return; actif.geste = { de, faux: 0 }; if (E.midi && o.heure) o.heure(12); if (E.porte) porter(E.porte); }]]); }
+  const rc = new THREE.Raycaster(), P0 = new THREE.Vector3();      // in the sun or in the shade: one ray from the child towards the light, against everything that casts a shadow (as in faire.js, « ombre »)
+  function auSoleil(x, z) { const d = o.soleil(), p = o.perso(), L = []; o.scene().traverse(m => { if (!m.isMesh || !m.castShadow || m.isSkinnedMesh) return; for (let q = m; q; q = q.parent) if ((p && q === p.objet) || !q.visible) return; L.push(m); }); P0.set(x, o.S().haut(x, z) + 1.2, z); rc.set(P0, d); rc.far = 400; return rc.intersectObjects(L, false).length === 0; }
+  // The child's own shadow, while the shadow gesture runs: people here have a round patch under their feet, not a cast shadow, so this one is drawn on the ground, by geometry: away from the light, as long as the child's height / tan(height of the light). Only in the sun: in a house's shade there is none.
+  let trait = null, tTrait = 0, soleilIci = false;
+  function monOmbre(dt) { const oui = !!(actif && actif.geste && actif.E.vers === 'ombre'); if (!oui) { if (trait) trait.visible = false; return; }
+    if (!trait) { trait = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#10131c', transparent: true, opacity: .42, depthWrite: false })); trait.renderOrder = 3; } if (trait.parent !== o.scene()) o.scene().add(trait);
+    if ((tTrait -= dt) <= 0) { tTrait = .25; soleilIci = auSoleil(pos.x, pos.z); } const l = o.soleil(), p = o.perso(), n = hypot(l.x, l.z) || 1, L = min(9, ((p && p.haut) || 1.3) * n / max(.05, l.y)); trait.visible = soleilIci;
+    trait.scale.set(.3, 1, L / 2); trait.position.set(pos.x - l.x / n * L / 2, o.S().haut(pos.x, pos.z, pos.y) + .07, pos.z - l.z / n * L / 2); trait.rotation.y = atan2(-l.x, -l.z); }
   function ici() { const E = actif.E, G = actif.geste; let bon, mot;
-    if (E.t === 'tourner') { const a = o.lacet(), k = Object.keys(CAPS).reduce((m, c) => abs(ecart(a, CAPS[c])) < abs(ecart(a, CAPS[m])) ? c : m, 'N'); bon = abs(ecart(a, CAPS[E.vers])) < .5; mot = E.non[k]; }
+    if (E.t === 'tourner') { const a = o.lacet(), k = Object.keys(CAPS).reduce((m, c) => abs(ecart(a, CAPS[c])) < abs(ecart(a, CAPS[m])) ? c : m, 'N'); if (E.vers === 'ombre') { const l = o.soleil(), e = ecart(a, atan2(-l.x, l.z)), s = auSoleil(pos.x, pos.z); bon = s && abs(e) < .5; mot = E.non[!s ? 'A' : abs(e) > 2.2 ? 'S' : e > 0 ? 'E' : 'O']; }      /* in the shade of a house one has no shadow of one's own: « A », go into the sun first */ else { bon = abs(ecart(a, CAPS[E.vers])) < .5; mot = E.non[k]; } }
     else { const dx = pos.x - G.de[0], dz = pos.z - G.de[1], d = hypot(dx, dz), sens = dx * E.sens[0] + dz * E.sens[1] > d * .8; bon = sens && abs(d - E.m) <= E.tol; mot = E.compte + ' ' + round(d) + '. ' + (!sens && d > 30 ? E.envers : d < E.m ? E.court : E.long); }
     if (!bon) { G.faux++; o.Son.bruit('non'); return o.dire(mot, 9000); }
     actif.geste = null; o.Son.bruit('juste'); const g = parle(E); if (g && g.p && loin(g) < 12) g.p.fete(); o.carte({ nom: GENS[E.par || E.qui || actif.h.qui].nom, texte: E.r, suite: [['Continuer', suivant]] }); }
@@ -177,7 +185,7 @@ export function missions(THREE, o) {
       const f = M.fil; if (f && HISTOIRES[f.id] && HISTOIRES[f.id].v === v) { actif = { id: f.id, h: HISTOIRES[f.id], e: f.e, bien: 0, hors: 0 }; const E = actif.h.etapes[f.e] || {}; if (E.porte) porter(E.porte); etape(); }
     },
     temps(dt) {
-      if (!id) return; for (const k in gens) vivre(gens[k], dt); if (attend > 0 && (attend -= dt) <= 0) { if (actif) attend = 10; else reunir(); }
+      if (!id) return; monOmbre(dt); for (const k in gens) vivre(gens[k], dt); if (attend > 0 && (attend -= dt) <= 0) { if (actif) attend = 10; else reunir(); }
       for (const c of choses) { if (c.saut > 0) { c.saut -= dt; c.m.position.y = c.y + abs(sin(c.saut * 12)) * .18; } if (c.k === 'chat' && !(suit && suit.c === c)) c.m.rotation.y = (c.a || 0) + sin(performance.now() / 900 + c.x) * .5; }
       if (suit && suit.c) { const c = suit.c; suivre(c, dt, 1.1); c.m.position.set(c.x, c.y, c.z); c.m.rotation.y = c.a || 0; }
       const p = o.perso(); if (portee && p) { if (portee.parent !== p.objet) p.objet.add(portee); portee.position.set(0, p.haut * (portee.userData.k === 'pompe' ? .3 : .52), .3); portee.visible = !o.enAuto(); }
@@ -201,9 +209,10 @@ export function missions(THREE, o) {
     surprise: () => surprise && { sorte: surprise.sorte, lieu: surprise.lieu, titre: surprise.titre, fait: !!fait('jour'), x: gens.jour && gens.jour.x, z: gens.jour && gens.jour.z },
     carnet: () => carnet().filter(c => c.v === id || !id),
     demain(n = 1) { const v = id; arreter(); for (const k in gens) if (gens[k].p) gens[k].p.objet.removeFromParent(); oter(() => true); decale += n; this.ville(v); },
-    fin() { id = ''; barre.hidden = true; porter(null); gens = {}; choses = []; suit = null; actif = null; fete = null; },
+    fin() { id = ''; if (trait) trait.removeFromParent(); barre.hidden = true; porter(null); gens = {}; choses = []; suit = null; actif = null; fete = null; },
     // for the robots
-    get etat() { return { id, actif: actif && { id: actif.id, e: actif.e, t: actif.E && actif.E.t, cible: actif.cible, bien: actif.bien, hors: actif.hors, geste: actif.geste ? { faux: actif.geste.faux, de: actif.geste.de } : null }, gens: Object.keys(gens).map(k => ({ k, x: gens[k].x, z: gens[k].z, h: gens[k].h, la: !!gens[k].p })), choses: choses.map(c => ({ k: c.k, x: c.x, z: c.z, ok: !!c.ok, etape: c.etape })), porte: portee && portee.userData.k, suit: !!suit, fete: !!fete, faites: H(), jour: J(), surprise: surprise && surprise.sorte }; },
+    auSoleil,
+    get etat() { return { id, actif: actif && { id: actif.id, e: actif.e, t: actif.E && actif.E.t, cible: actif.cible, bien: actif.bien, hors: actif.hors, geste: actif.geste ? { faux: actif.geste.faux, de: actif.geste.de, ombre: trait && trait.visible ? { x: trait.position.x, z: trait.position.z, long: trait.scale.z * 2 } : null } : null }, gens: Object.keys(gens).map(k => ({ k, x: gens[k].x, z: gens[k].z, h: gens[k].h, la: !!gens[k].p })), choses: choses.map(c => ({ k: c.k, x: c.x, z: c.z, ok: !!c.ok, etape: c.etape })), porte: portee && portee.userData.k, suit: !!suit, fete: !!fete, faites: H(), jour: J(), surprise: surprise && surprise.sorte }; },
     lancer, parler: k => parler(gens[k]), reunir, arreter, HISTOIRES, GENS
   };
 }
