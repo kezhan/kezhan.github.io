@@ -66,7 +66,7 @@ export function auditorium(o) {
     fermer() { s.traverse(q => { if (q.material && q.material.map && !garde.includes(q.material.map)) q.material.map.dispose(); }); garde.forEach(q => q.dispose()); [assise, dossier, pied].forEach(q => q.dispose()); },
     // the nearest seat, when one stands just in front of it or in the aisle beside it
     prise: (r, k) => prises.has(r * PAR_RANG + k),
-    proche(pos) { if (mien) return la.suite ? la.suite() : null; let d0 = 1.15, b = null; for (let r = 0; r < RANGS.length; r++) for (let k = 0; k < PAR_RANG; k++) { const p = place(r, k), d = hypot(p.x - pos.x, p.z - .55 - pos.z); if (d < d0) { d0 = d; b = [r, k]; } } return b && la.choisir ? { t: 'M’asseoir ici', f: () => la.choisir(b[0], b[1]) } : null; },
+    proche(pos) { if (mien) return la.suite ? la.suite() : null; let d0 = 1.15, b = null; for (let r = 0; r < RANGS.length; r++) for (let k = 0; k < PAR_RANG; k++) { const p = place(r, k), d = hypot(p.x - pos.x, p.z - .55 - pos.z); if (d < d0) { d0 = d; b = [r, k]; } } return !la.choisir ? null : b ? { t: 'M’asseoir ici', f: () => la.choisir(b[0], b[1]) } : la.ailleurs ? la.ailleurs() : null; },
     vue(cam, r, k) { const p = place(r, k); cam.position.set(p.x, p.y + eyeY, p.z - .02); cam.lookAt(p.x * .25, HS + 1.5, -L + 1.5); },
     asseoir(r, k) { mien = [r, k]; }, lever() { mien = null; }, get assis() { return mien; },
     // seated, the eye is in the seat ; the card of the show takes the right of a wide screen or the bottom of an upright one, so the picture is pushed to what is left

@@ -31,7 +31,7 @@ async function soiree(o, age, genre, retard) {
   if (n) { const affiche = () => p.evaluate(() => document.querySelector('.horaire .regle b').textContent), fin = R.h * 60 + R.d, min = async () => { const t = /(\d+) h ?(\d*)/.exec(await affiche()); return +t[1] * 60 + (+t[2] || 0); };
     ok(/commence à/.test(await fr(p)), 'on ne demande pas l’heure de la fin : ' + await fr(p)); await cap('fin'); await suite(p); await attendre(p); ok(/Pas encore/.test(await fr(p)) && !await p.$('.planSalle'), 'une heure trop tôt n’est pas expliquée : ' + await fr(p));
     if (age === 9 && !retard) { await suite(p); await attendre(p); ok(/Comptons ensemble/.test(await fr(p)) && await min() === fin, 'à la deuxième erreur, le ruban ne montre pas la fin'); await cap('fin-aide'); }
-    else { const pas = n > 1 ? 5 : 15; for (let k = 0; k < 60 && await min() !== fin; k++) await p.click(`.horaire .regle button[aria-label="${await min() < fin ? 'Plus tard' : 'Plus tôt'}"]`); ok((await min() - fin) % pas === 0, 'le pas du réglage est faux'); }
+    else { const pas = n > 1 ? 5 : 15; for (let k = 0; k < 60 && await min() !== fin; k++) await p.click(`.horaire .regle button[data-pas="${await min() < fin ? 'plus' : 'moins'}"]`); ok((await min() - fin) % pas === 0, 'le pas du réglage est faux'); }
     await suite(p); await attendre(p, 500); }
   // the plan: what one sees from a seat
   ok(await p.$('.planSalle svg') && await p.$('.vueSalle canvas'), 'pas de plan de la salle'); const im0 = await image(p); ok(im0[1] > 12, 'la première vue est vide : ' + im0); ok(await p.evaluate(P => P.every(c => document.querySelector(`.siege[data-r="${Math.floor(c / 8)}"][data-k="${c % 8}"]`).classList.contains('pris')), R.prises), 'les places prises ne sont pas grisées');
