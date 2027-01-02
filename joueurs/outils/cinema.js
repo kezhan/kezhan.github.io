@@ -21,7 +21,7 @@ let ko = 0; const ok = (v, t) => { console.log((v ? '✓ ' : '✗ ') + t); if (!
   await p.evaluate(() => { localStorage.removeItem('joueurs-videos'); const a = Joueurs.creer({ nom: 'Léo', perso: 'renard', couleur: Joueurs.COULEURS[0], age: '8' }); Joueurs.choisir(a.id); });
   for (const jeu of ['jeu-calcul', 'jeu-3d-volcan']) {
     await p.goto(U + '/videos/'); const id = await p.evaluate(jeu => { const j = Joueurs.actif(); if (!j) return ''; sessionStorage.setItem('joueurs-video-attente', JSON.stringify({ jeu, j: j.id, t: Date.now() })); return j.id; }, jeu); if (!id) { ok(false, 'pas de joueur'); break; }
-    await p.goto(U + '/jeux/'); await p.waitForTimeout(3500); const carte = await p.evaluate(() => { const c = document.querySelector('#cinema-carte'); return c ? c.shadowRoot.querySelector('b').textContent : ''; }); await p.screenshot({ path: S + '/cinema-' + nom + '-carte-' + jeu + '.png' });
+    await p.goto(U + '/jeux/'); await p.waitForTimeout(3500); if (jeu === 'jeu-calcul' || !anglais) await p.waitForSelector('#cinema-carte', { state: 'attached', timeout: 9000 }).catch(() => 0); const carte = await p.evaluate(() => { const c = document.querySelector('#cinema-carte'); return c ? c.shadowRoot.querySelector('b').textContent : ''; }); await p.screenshot({ path: S + '/cinema-' + nom + '-carte-' + jeu + '.png' });
     if (jeu === 'jeu-calcul' || !anglais) ok(carte.length > 4, 'après ' + jeu + ', la carte propose : ' + carte); else ok(!carte, 'après ' + jeu + ', rien : ses vidéos sont en français');
   }
   ok(!erreurs.length, 'aucune erreur' + (erreurs.length ? ' : ' + erreurs.join(' | ') : '')); console.log(w + 'x' + h + ' : ' + ko + ' échec(s).'); await b.close(); s.close(); process.exit(ko ? 1 : 0);
