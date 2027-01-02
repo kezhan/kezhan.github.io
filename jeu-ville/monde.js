@@ -2,7 +2,7 @@
  * const m = await monde('luxembourg', { calme, leger }) ; m.scene ; m.sol (sol.js) ; m.temps(t, dt, camera, pos). Metres everywhere. */
 import { fete } from './fete.js?v=2'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
 import { lire, Sol } from './sol.js?v=6';
-import { voiture, refleter } from './autos.js?v=1'; import { cote as COTE_RUE } from './cote.js?v=1';
+import { voiture, refleter } from './autos.js?v=2'; import { cote as COTE_RUE } from './cote.js?v=1';
 import { parapets } from './ponts.js?v=1'; import { bassins } from './bassins.js?v=1';
 import { loin } from './loin.js?v=3';
 import { cielVivant, heures } from './heure.js?v=2'; import { ORIENT } from './orient.js?v=1';

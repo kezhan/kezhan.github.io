@@ -2,7 +2,7 @@
  *   const auto = conduite(h)      h: what jeu.js lends (its place, its car, its card, its voice)
  * mode: '' not driving here ; 'libre' ; 'lecon' ; 'frein' (the braking trial) ; 'copilote' (Agathe drives, the child tells her what it sees) */
 import { VILLES } from './villes/liste.js?v=7'; import { THREE, V, borne } from '../joueurs/promenade3d.js';
-import { voiture } from './autos.js?v=1';
+import { voiture } from './autos.js?v=2';
 import { passant } from './gens.js?v=1';
 import { VEHICULES, KMH, ecart, tarif, carnet, reseau, sites, stations, itineraire, balade, scene, essaiFrein, VITESSES, copilote, COTE as CODE_COTE } from './code.js?v=2';
 import { VOITURES, LECONS as LECONS0, VELO, FAUTES as FAUTES0, DITS as DITS0, RUE, ZONE, MOTIFS as MOTIFS0, VRAI, JEU, COPILOTE, serie, mots } from './lecons.js?v=4';
