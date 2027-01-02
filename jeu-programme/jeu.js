@@ -33,9 +33,14 @@
       .replace(/(\d+) (km|m|dm|cm)([²³])/g, function (x, n, u, e) { return n + ' ' + UNITES[u] + (+n > 1 ? 's' : '') + AU[e] + (+n > 1 ? 's' : ''); }).replace(/(^| )(km|m|dm|cm)([²³])/g, function (x, d, u, e) { return d + UNITES[u] + 's' + AU[e] + 's'; }).replace(/(\d+) ?°(?! ?C)/g, function (x, n) { return n + (+n > 1 ? ' degrés' : ' degré'); }).replace(/^°$/, 'degrés').replace(/ %/g, ' pour cent').replace(/\[([A-Z])([A-Z])\]/g, '$1 $2')
       .replace(/(\d+) (km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min|s)(?![\wà-ÿ’])/g, function (x, n, u) { return n + ' ' + UNITES[u] + (+n > 1 ? 's' : ''); }).replace(/^(km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min|s)$/, function (u) { return UNITES[u]; });
   }
-  function dire(t) {
+  /* Dans une autre langue, les pages de français gardent leurs mots et leurs textes en français, et disent leurs consignes dans la langue de l'enfant (joueurs/textes/LANGUE/cahier-francais.js, la table « question » ; cahier-francais-gestes.js, la table « gestes »). */
+  var exercice = false;
+  function deFrancais() { return etrangere() && prog.matiere === 'Français' && traduit(prog); }
+  function ecrire(e, t) { t = propre(t); e.brut = t; if (!deFrancais()) { e.textContent = t; return; } e.innerHTML = (LANG.consigne(t, 'question') || [[t, true]]).map(function (m) { return '<span lang="' + (m[1] ? 'fr' : LANG.langue) + '">' + esc(m[0]) + '</span>'; }).join(' '); }
+  function enDeuxLangues(t, table) { var l = LANG.consigne(t, table); return l ? l.map(function (m) { return m[1] ? '\u201c' + parle(m[0]).replace(/[\u201c\u201d]/g, '') + '\u201d' : m[0]; }).join(' ') : ''; }
+  function dire(t, table) {
     if (memo.muet || !window.speechSynthesis || !window.SpeechSynthesisUtterance || document.hidden) return; taire(); var moi = parole;
-    try { (Array.isArray(t) ? t : [[t, '']]).forEach(function (m) { var v = parle(m[0]); if (LANG) LANG.dit(m[0], v); var u = new SpeechSynthesisUtterance(v); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1]) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(''); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
+    try { (Array.isArray(t) ? t : [[t, '']]).forEach(function (m) { var v = parle(m[0]); if (LANG) LANG.dit(m[0], v); var u = new SpeechSynthesisUtterance(v); if (exercice && deFrancais()) u.consigne = enDeuxLangues(m[0], table || 'question'); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1]) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(''); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
   }
   choisirVoix(); try { speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* vieux navigateur */ }
 
@@ -62,10 +67,10 @@
   /* Une autre langue : les questions d'une page sont dans joueurs/textes/LANGUE/cahier-fr-gs-maths.js (et les mots de toutes dans cahier-mots.js), demandées quand on ouvre la page. Sans ce fichier, elles restent en français, marquées comme telles, et la page le dit. */
   var LANG = window.Langues, traduits = {};
   function etrangere() { return !!(LANG && LANG.active); }
-  function traduit(p) { return !etrangere() || LANG.a('cahier-' + p.id); }
-  function enFrancais() { return traduit(prog) ? '' : ' lang="fr"'; }
+  function traduit(p) { return !etrangere() || LANG.a(p.matiere === 'Français' ? 'cahier-francais' : 'cahier-' + p.id); }
+  function enFrancais() { return traduit(prog) && !deFrancais() ? '' : ' lang="fr"'; }
   // les maths d'une classe relisent les phrases des classes d'avant, du CP au CM2 (la même règle est dans outils/phrases.js)
-  function textesDe(id) { var c = ['fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cm1-maths', 'fr-cm2-maths'], i = c.indexOf(id); return ['cahier-mots', 'cahier-gestes'].concat((i < 0 ? [id] : c.slice(0, i + 1)).map(function (x) { return 'cahier-' + x; })); }
+  function textesDe(id) { var c = ['fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cm1-maths', 'fr-cm2-maths'], i = c.indexOf(id); if (/-francais$/.test(id)) return ['cahier-francais', 'cahier-francais-gestes']; return ['cahier-mots', 'cahier-gestes'].concat((i < 0 ? [id] : c.slice(0, i + 1)).map(function (x) { return 'cahier-' + x; })); }
   function avecTextes(p, suite) {      // tout de suite en français, ou si ces textes sont déjà là
     var t = traduits[p.id]; if (!etrangere() || t === true || !traduit(p)) { suite(); return; } if (t) { t.push(suite); return; } t = traduits[p.id] = [suite];
     LANG.avec(textesDe(p.id), function () { traduits[p.id] = true; t.forEach(function (f) { f(); }); });
@@ -123,7 +128,7 @@
     arreter(); C = null; var n = lignes.filter(function (l) { return memo.faits[l.cle]; }).length, p = prochaine(), haut = document.documentElement.scrollTop;
     document.body.dataset.ecran = 'cahier'; tourner(); $('#jeu').hidden = true; $('#cahier').hidden = false; $('#maison').hidden = true; $('#redire').hidden = false;
     $('#classe').textContent = prog.matiere + ' · ' + prog.classe + ' · ' + prog.pays; $('#fait').style.width = 100 * n / lignes.length + '%'; $('#combien').textContent = n + ' ligne' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + lignes.length;
-    document.body.classList.toggle('oral', !!prog.oral); document.body.classList.toggle('petits', !!prog.petits); document.body.classList.toggle('dessins', !!prog.dessins); peindreChoix(); $('#grand').hidden = !!prog.oral; $('#enFrancais').hidden = traduit(prog); $('#aVenir').hidden = !prog.suite; $('#aVenir').textContent = prog.suite || '';
+    document.body.classList.toggle('oral', !!prog.oral); document.body.classList.toggle('petits', !!prog.petits); document.body.classList.toggle('dessins', !!prog.dessins); peindreChoix(); $('#grand').hidden = !!prog.oral; $('#enFrancais').hidden = traduit(prog) && !deFrancais(); $('#enFrancais').textContent = deFrancais() ? 'Ici, on apprend le français : les consignes sont traduites, les mots et les histoires restent en français.' : 'Les questions de cette page sont en français.'; $('#aVenir').hidden = !prog.suite; $('#aVenir').textContent = prog.suite || '';
     $('#suite b').textContent = p.nom; $('#suite small').textContent = !n ? 'Commence ici' : n < lignes.length ? 'Continue' : 'Refais-la'; $('#suite i').outerHTML = astre(p); $('#suite').dataset.cle = p.cle; $('#lestextes').open = false; $('#textes').innerHTML = '';
     var parts = prog.parties.map(function (pa, i) { var t = lignes.filter(function (l) { return l.partie === i; }); return { nom: pa.nom, i: i, lignes: t, faites: t.filter(function (l) { return memo.faits[l.cle]; }).length }; });
     // la carte : les grandes familles d'un mot, leurs parties, et autour de chacune un arc par ligne, doré quand elle est réussie
@@ -153,11 +158,11 @@
   var SANS_EMBLEME = {}; 'ombreS face faces sommets nomformes solides quadri triangles angles para verifregle egalfrac compfrac compun durees'.split(' ').forEach(function (x) { SANS_EMBLEME[x] = 1; });
   function empreinte(x) { return x.dit + (x.vue || '') + (x.options ? '' : JSON.stringify(x.bon || '')) + JSON.stringify(x.sol || x.modele || ''); }
   // l'énoncé d'un exercice pas encore traduit est en français, dans toutes les langues du site ; les messages du cahier, eux, se traduisent
-  function question(oui) { if (oui && !traduit(prog)) $('#dit').lang = 'fr'; else $('#dit').removeAttribute('lang'); }
+  function question(oui) { exercice = oui; $('#dit').brut = ''; if (oui && !traduit(prog)) $('#dit').lang = 'fr'; else $('#dit').removeAttribute('lang'); }
   function poser() {
     arreter(); if (parMain) parMain.finir(); parMain = ecrite = null; if (C) L = C.lignes[k]; var rang = C ? 2 + k % 2 : memo.faits[L.cle] === 3 ? Math.min(4, k + 1) : k, i = 0; do { q = X.X[L.exo](rang); } while (empreinte(q) === dernier && ++i < 20); dernier = empreinte(q); essais = 0; pret = false;
     $('#pts').innerHTML = C ? '' : [0, 1, 2, 3, 4].map(function (j) { return '<i class="' + (j < k ? 'ok' : j === k ? 'ici' : '') + '"></i>'; }).join(''); if (C) $('#titre').textContent = 'Question ' + (k + 1) + ' sur ' + C.lignes.length;
-    question(true); $('#dit').textContent = propre(q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : '') + (q.classe ? ' ' + q.classe : '') + (q.large ? ' large' : '') + (prog.max > 1000 ? ' grands' : ''); s.innerHTML = '<div class="vue"' + enFrancais() + '>' + (q.vue || '') + '</div><div class="reponse"></div>'; $('#bas').innerHTML = '';
+    question(true); ecrire($('#dit'), q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : '') + (q.classe ? ' ' + q.classe : '') + (q.large ? ' large' : '') + (prog.max > 1000 ? ' grands' : ''); s.innerHTML = '<div class="vue"' + enFrancais() + '>' + (q.vue || '') + '</div><div class="reponse"' + (deFrancais() ? ' lang="fr" data-consignes="gestes"' : '') + '></div>'; $('#bas').innerHTML = '';
     if (!q.vue) { if (!C && !SANS_EMBLEME[L.id] && q.type === 'choix' && !oral() && q.options.every(function (o) { return !o.v; }) && !/<text/.test(astre(L))) { $('.vue', s).innerHTML = '<div class="embleme" aria-hidden="true">' + astre(L) + '</div>'; } else $('.vue', s).hidden = true; } T[q.type]($('.reponse', s), $('.vue', s)); coller(s); if (q.regle) { var b = bouton(q.geste || 'Poser ' + (q.outil || 'la règle'), 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
     consigne(); aRedire = q.voix || null; if (!proposerMain()) dire(q.voix || q.dit); plusTard(function () { pret = true; }, 250); window.scrollTo(0, 0); Taille.neuve();
   }
@@ -169,12 +174,12 @@
     parMain = Gestes.ecrireALaMain(z, function (t, r) { ecrite = r; z.ecrit(t); ecrite = null; }, {
       bons: bons, consigne: propre(memo.muet || !voix ? q.secours || texte : texte), voix: parle(voixMain), image: q.type === 'poser' && (q.vue || '').split('<svg').length === 2 ? q.vue.slice(q.vue.indexOf('<svg'), q.vue.indexOf('</svg>') + 6) : '', petit: oral() || undefined,
       autre: q.type === 'poser' ? 'Avec les étiquettes' : q.type === 'choix' ? 'Avec les cartes' : 'Au clavier', clavier: clavierDabord, oral: oral(), bas: $('#bas'), dire: dire, tic: SON.tic, actif: function () { return !!q && !$('#scene').classList.contains('finie'); },
-      choisi: function (clavier) { memo.main = clavier ? 'clavier' : 'main'; garder(); }, change: function (main) { aRedire = main ? voixMain : q.voix || null; if (main && !essais) { if (texte !== q.dit) $('#dit').textContent = propre(texte); consigne(); } else if (!main) { $('#dit').textContent = propre(q.dit); consigne(); } }
+      choisi: function (clavier) { memo.main = clavier ? 'clavier' : 'main'; garder(); }, change: function (main) { aRedire = main ? voixMain : q.voix || null; if (main && !essais) { if (texte !== q.dit) ecrire($('#dit'), texte); consigne(); } else if (!main) { ecrire($('#dit'), q.dit); consigne(); } }
     }); dire(clavierDabord ? q.voix || q.dit : voixMain + (oral() ? ' Touche le crayon.' : '')); return true;
   }
   // quand on n'entend rien (son coupé, ou pas de voix française), la consigne écrite dit ce que la voix aurait dit
   var aRedire = null;
-  function consigne() { if (q && q.secours && !C && document.body.dataset.ecran === 'jeu') $('#dit').textContent = propre(memo.muet || !voix ? q.secours : q.dit); }
+  function consigne() { if (q && q.secours && !C && document.body.dataset.ecran === 'jeu') ecrire($('#dit'), memo.muet || !voix ? q.secours : q.dit); }
   // la maternelle ne lit pas : chaque bouton porte aussi un dessin (style.css, « oral »)
   function oral() { return document.body.classList.contains('oral'); }
   function bouton(t, c, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.addEventListener('click', f); return b; }
@@ -232,7 +237,7 @@
   }
   // au CM1, ces questions portent leur propre piste (exos-cm1.js) : elle dit où regarder
   function piste(x) { return prog.petits ? x.aide : x.piste && (x.sh || /^(choix|touche|nombre|ordre|points|virgule)$/.test(x.type)) ? x.piste : /^(choix|touche|eclair|lecture)$/.test(x.type) ? 'Regarde encore, et essaie une autre réponse.' : 'Reprends doucement, tu as un autre essai.'; }
-  function aide(t, v) { var a = $('#aide'); a.hidden = false; a.textContent = propre(t); if (q && q.voix) aRedire = v || q.voix; dire(v || t); }
+  function aide(t, v) { var a = $('#aide'); a.hidden = false; ecrire(a, t); if (q && q.voix) aRedire = v || q.voix; dire(v || t); }
   function fin(bien) {
     pret = false; $('#scene').classList.add('finie'); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); $('#bas').innerHTML = ''; $('#aide').className = bien ? 'bien' : ''; var mot = bien ? ['Bravo ! ', 'Oui ! ', 'C’est ça ! ', 'Bien vu ! '][Math.floor(Math.random() * 4)] : 'Voici la réponse. '; aide(mot + q.aide, mot + (q.aideVoix || q.aide) + (bien && ecrite ? ' ' + Gestes.motForme(ecrite) : '')); if (!bien && q.aideVue) { var im = document.createElement('div'); im.className = 'enimage'; im.innerHTML = q.aideVue; $('#aide').appendChild(im); }
     var s = bouton(k < NB - 1 ? 'Continuer' : 'Terminer', 'or', function () { if (!pret) return; $('#aide').className = ''; if (++k < NB) poser(); else fete(); }); s.id = 'continuer'; $('#bas').appendChild(s); if (bien && ecrite) { Gestes.montrerLettre($('#aide'), ecrite, dire); Gestes.garderMot(ecrite); } plusTard(function () { pret = true; }, 350);
@@ -336,13 +341,13 @@
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
   Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage' && n !== 'outils' && (Gestes.outils || []).indexOf(n) < 0; }).forEach(function (n) {
-    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, dire: dire, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, dire: function (t) { dire(t, 'gestes'); }, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
   /* ---------- la barre du haut ---------- */
   function muet() { $('#son').setAttribute('aria-pressed', memo.muet); $('#son').setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; if (memo.muet) taire(); garder(); muet(); consigne(); }); muet();
-  $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire(document.body.dataset.ecran === 'cahier' ? presentation() : aRedire || ($('#aide').hidden ? $('#dit').textContent : $('#aide').textContent)); });
+  $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire(document.body.dataset.ecran === 'cahier' ? presentation() : aRedire || ($('#aide').hidden ? $('#dit').brut || $('#dit').textContent : $('#aide').brut || $('#aide').textContent)); });
   $('#suite').addEventListener('click', function () { commencer(this.dataset.cle); }); $('#parties').addEventListener('click', function (ev) { var c = ev.target.closest('.controler'), b = ev.target.closest('.ligne'); if (c) annoncer(+c.dataset.partie); if (b) commencer(b.dataset.cle); });
   $('#parties').addEventListener('click', franchir); $('#scene').addEventListener('click', function (ev) { if (ev.target.closest('.pont')) franchir(ev); });
   $('#sommaire').addEventListener('click', function (ev) { var a = ev.target.closest('[data-partie]'), t; if (!a) return; t = lignes.filter(function (l) { return l.partie === +a.dataset.partie; }); dire(prog.parties[+a.dataset.partie].nom + '. ' + t.filter(function (l) { return memo.faits[l.cle]; }).length + ' sur ' + t.length + '.'); });

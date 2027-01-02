@@ -168,7 +168,7 @@ Object.assign(FAUX, {
 Object.assign(FAUX, {
   prevoir: async (c, q, i, p) => { await prevu(c, q, p); await c('.conclure [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'); }, varier: async (c, q, i) => { if (!i && q.depart.join() === q.temoin.join()) await c('[data-k="' + (q.teste + 1) % 3 + '"]'); await c('#ok'); },
   // tout décaler d'une place ; à la deuxième fois, ce qui était juste est resté posé
-  legender: async (c, q, i, p) => { for (let j = 0; j < 9 && await reste(p, '.legende .ici'); j++) { const libres = await p.locator('.rond:not(.mis)').evaluateAll(e => e.map(x => +x.dataset.k)), m = q.mots.indexOf(await p.textContent('.legende .ici')); await c('.rond[data-k="' + (libres.find(x => x !== q.bon[m]) ?? libres[0]) + '"]'); } await c('#ok'); },
+  legender: async (c, q, i, p) => { for (let j = 0; j < 9 && await reste(p, '.legende .ici'); j++) { const libres = await p.locator('.rond:not(.mis)').evaluateAll(e => e.map(x => +x.dataset.k)), mots = []; for (const t of q.mots) mots.push(await dit(p, t)); const m = mots.indexOf(await p.textContent('.legende .ici')); await c('.rond[data-k="' + (libres.find(x => x !== q.bon[m]) ?? libres[0]) + '"]'); } await c('#ok'); },
   frise: async (c, q, i, p) => { for (let j = 0; j < 9; j++) { const t = await p.locator('.etiquette b').textContent().catch(() => ''), o = await trouver(p, q.items, t); if (!o) break; await c('.frise [data-k="' + (o.b + 1) % q.zones.length + '"]'); if (await p.isEnabled('#ok')) break; } await c('#ok'); },
   regler: c => c('#ok'), brancher: async (c, q, i) => { if (!i) { await c('.borne[data-k="0"]'); await c('.borne[data-k="1"]'); await c('.borne[data-k="2"]'); await c('.borne[data-k="3"]'); } await c('#ok'); }
 });

@@ -278,6 +278,8 @@ window.LANGUES = {
       "cahier-fr-gs-maths",
       "cahier-fr-ms-maths",
       "cahier-fr-ps-maths",
+      "cahier-francais",
+      "cahier-francais-gestes",
       "cahier-gestes",
       "cahier-mots",
       "calcul",

@@ -3,7 +3,7 @@ var PROGRAMME = {
   /* La page du cahier */
   "Le cahier de l’école": "The school notebook",
   "Commandes": "Controls",
-  "Les questions de cette page sont en français.": "The questions on this page are in French.",
+  "Ici, on apprend le français : les consignes sont traduites, les mots et les histoires restent en français.": "This is where you learn French: the instructions are in English, the words and the stories stay in French.", "Les questions de cette page sont en français.": "The questions on this page are in French.",
   "Revenir au cahier": "Back to the notebook",
   "Choisir la matière": "Choose the subject",
   "Choisir le pays": "Choose the country",

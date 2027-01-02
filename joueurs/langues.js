@@ -79,7 +79,7 @@
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
-    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = mots[k]; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
+    if (l !== langue) return; if (plus && plus.consignes) { apprendre(plus.consignes, mots); return; } Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = mots[k]; if (c === '{n} €') prix = mots[k]; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k], nom !== 'commun')); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); }); if (typeof plus.lire === 'function') lecteurs.push(plus.lire);      // « lire » : une fonction, pour ce qu'un simple remplacement ne sait pas mettre en mots (3/4, x²)
     if (plus.citations) citations = true; if (plus.listes) sages = true;      // « listes » : « {x}, {x2} » et « {x} et {x2} » ne traduisent qu'une liste, jamais plusieurs phrases d'un coup
@@ -138,7 +138,7 @@
   function dernier(n) { for (; n && n !== D.body && n !== D.documentElement; n = n.parentNode) if (n.nextSibling) return false; return !!n; }      // la page arrive encore : ce texte n'est peut-être pas fini
   function traiter(e) {
     if (e.nodeType === 3) { if (e.parentNode && !(e.parentNode.nodeType === 1 && etranger(e.parentNode))) texte(e); return; }
-    if (e.nodeType === 1) { if (etranger(e)) { if (e.nodeName === 'TEXTAREA' && !e.hasAttribute('lang') && nLire.call(e, 'translate') !== 'no') attributs(e); return; } attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
+    if (e.nodeType === 1) { if (etranger(e)) { if (e.hasAttribute('data-consignes')) { instruire(e, nLire.call(e, 'data-consignes')); return; } if (e.nodeName === 'TEXTAREA' && !e.hasAttribute('lang') && nLire.call(e, 'translate') !== 'no') attributs(e); return; } attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
       els = []; cle = serie(l, els); r = chercher(cle); if (r !== null && balises(r) === balises(cle)) { poser(e, r, l, els); els.forEach(attributs); return; }
       if (l.some(function (x) { var t = typeof x === 'string' ? x : phrase(x) ? 'aa' : francais(x); return /\S/.test(t) && chercher(t) === null; })) { noter('phrase', cle); revenir(e, l); els.forEach(attributs); return; }
     } }
@@ -153,9 +153,9 @@
   }
   function racine(e) { for (var p = e.nodeType === 1 ? e.parentNode : null, k = 0; p && p.nodeType === 1 && k < 3 && DANS.test(e.nodeName); p = p.parentNode, k++) { if (phrase(p)) e = p; else if (!DANS.test(p.nodeName)) break; } return e; }
   function dehors(e) { for (; e; e = e.parentNode || e.host) if (e.nodeType === 1 && etranger(e)) return true; return false; }
-  function passer(n) { var e = n.nodeType === 3 ? n.parentNode : n; if (!e || dehors(e)) return; if (n.nodeType === 3 && e.nodeType === 1 && !phrase(e) && !phrase(racine(e))) { texte(n); return; } traiter(e.nodeType === 1 ? racine(e) : e); }
+  function passer(n) { var e = n.nodeType === 3 ? n.parentNode : n, c; if (!e) return; if (dehors(e)) { if ((c = enClasse(e))) instruire(n, c); return; } if (n.nodeType === 3 && e.nodeType === 1 && !phrase(e) && !phrase(racine(e))) { texte(n); return; } traiter(e.nodeType === 1 ? racine(e) : e); }
   function voir(l) {
-    var s = new Set(); l.forEach(function (m) { if (m.type === 'attributes') { if (!dehors(m.target)) attribut(m.target, m.attributeName); } else if (m.type === 'characterData') s.add(m.target); else { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 || n.nodeType === 3) s.add(n); }); if (m.removedNodes.length && !m.addedNodes.length && m.target.nodeType === 1 && phrase(m.target)) s.add(m.target); } });
+    var s = new Set(); l.forEach(function (m) { if (m.type === 'attributes') { if (m.attributeName === 'aria-label' && enClasse(m.target)) instruire(m.target, enClasse(m.target)); else if (!dehors(m.target)) attribut(m.target, m.attributeName); } else if (m.type === 'characterData') s.add(m.target); else { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 || n.nodeType === 3) s.add(n); }); if (m.removedNodes.length && !m.addedNodes.length && m.target.nodeType === 1 && phrase(m.target)) s.add(m.target); } });
     s.forEach(function (n) { if (n.isConnected) passer(n); });
   }
   var guet = null, REGARDER = { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: NOMS.slice(0, 7) };
@@ -180,6 +180,29 @@
     var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t) && !entiers.some(function (x) { return x.indexOf(' ' + t + ' ') >= 0; })) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
   }
 
+  /* ---------- un jeu qui apprend le français : les consignes se traduisent, les mots et les textes que l'on apprend restent en français ----------
+   * L'option « consignes: 'question' » (ou un autre nom) d'un fichier de textes en fait une table à part, jamais mêlée aux autres : « {x} » y est toujours du français gardé tel quel.
+   * Langues.consigne(texte, 'question') : les morceaux [texte, est-ce du français ?], phrase par phrase ; null si rien n'est connu. Dans la page, sous data-consignes="gestes", seuls les textes connus de cette table changent. */
+  var tables = {};
+  function apprendre(nom, mots) { var t = tables[nom] = tables[nom] || { exact: Object.create(null), modeles: [] }; Object.keys(mots).forEach(function (k) { var c = propre(k); if (!/\{[a-z]\d*\}/.test(c)) { t.exact[c] = mots[k]; return; } var m = modele(c.replace(/\{([a-mo-z]\d*)\}/g, '{=$1}'), mots[k], true); m.cites = (c.match(/(« )?\{[a-z]\d*\}/g) || []).map(function (x) { return x[0] === '«'; }); t.modeles.push(m); }); t.modeles.sort(function (a, b) { return b.poids - a.poids; }); }
+  function connue(t, nom) {
+    var T = tables[nom], i, m, r; t = propre(t); if (!T || !t) return null; if (t in T.exact) return T.exact[t];
+    for (i = 0; i < T.modeles.length; i++) { m = T.modeles[i]; if (t.lastIndexOf(m.debut, 0) === 0 && (r = m.re.exec(t)) && m.cites.every(function (c, k) { return !(c ? /[«»]/ : /[«»]|[.!?\u2026:;] \S/).test(r[k + 1]); })) return remplir(m, r); }
+    return null;
+  }
+  function decouper(t) {      // en phrases, sans jamais couper dans « … »
+    var l = [], a = 0, i, dans = 0; for (i = 0; i < t.length; i++) { if (t[i] === '«') dans++; else if (t[i] === '»') dans = 0; else if (t[i] === ' ' && !dans && /[.!?\u2026:;](?: ?»)?$/.test(t.slice(a, i)) && !/^[:;!?»]/.test(t.slice(i + 1))) { l.push(t.slice(a, i)); a = i + 1; } } l.push(t.slice(a)); return l.filter(Boolean);
+  }
+  function consigne(t, nom) {
+    var p = decouper(propre(t)), dit = [], i, k, r, su = false; for (i = 0; i < p.length; i = k) { for (k = Math.min(p.length, i + 6); k > i; k--) if ((r = connue(p.slice(i, k).join(' '), nom)) !== null) break; if (k > i) { su = true; dit.push([r, false]); } else { k = i + 1; if (dit.length && dit[dit.length - 1][1]) dit[dit.length - 1][0] += ' ' + p[i]; else dit.push([p[i], true]); } }
+    return su ? dit : null;
+  }
+  function enClasse(e) { for (; e; e = e.parentNode) if (e.nodeType === 1 && e.hasAttribute('data-consignes')) return nLire.call(e, 'data-consignes'); return ''; }
+  function instruire(e, nom) {      // e : un texte ou un élément, sous data-consignes
+    var s, r, n; if (e.nodeType === 3) { s = source(e); r = connue(s, nom); if (r !== null && r !== data(e)) { TEXTE.set(e, [s, r]); nData.set.call(e, r); if (e.parentNode.childNodes.length === 1 && !e.parentNode.hasAttribute('data-consignes')) nPoser.call(e.parentNode, 'lang', langue); } return; } if (e.nodeType !== 1) return;
+    s = nLire.call(e, 'aria-label'); if (s && (r = connue(s, nom)) !== null) { n = ATTR.get(e); if (!n) ATTR.set(e, n = {}); n['aria-label'] = [s, r]; nPoser.call(e, 'aria-label', r); nPoser.call(e, 'data-fr', s); } for (n = e.firstChild; n; n = n.nextSibling) instruire(n, nom);
+  }
+
   /* ---------- la voix ---------- */
   function voixDe(l, s) { var v = s.getVoices().filter(function (x) { return x.lang.replace('_', '-').toLowerCase().indexOf(l.slice(0, 2)) === 0; }); return v.filter(function (x) { return x.lang.replace('_', '-') === l; })[0] || v[0] || null; }
   function mets(t, l) { l.forEach(function (x) { t = t.split(x[0]).join(x[1]); }); return t; }
@@ -193,7 +216,7 @@
   function parler() {
     var s = W.speechSynthesis, o; if (!s || !s.speak) return; o = s.speak;
     s.speak = function (u) {
-      if (!/^(fr|$)/i.test(u.lang || '')) return o.call(s, u); var r = parole(u.text); if (r === null) { noter('voix', u.text); return o.call(s, u); } if (W.LANGUE_JOURNAL || propre(u.text) in gardes && LETTRES.test(u.text)) return o.call(s, u);      // un robot compare ce qu'il entend avec le français des boutons ; un mot français gardé se dit en français
+      if (!/^(fr|$)/i.test(u.lang || '')) return o.call(s, u); if (u.consigne !== undefined) { if (!u.consigne || W.LANGUE_JOURNAL || !fiche.voix) return o.call(s, u); if (/\u201c/.test(u.consigne) && voixDe('fr-FR', s)) return enDeuxVoix(u, u.consigne, s, o); habiller(u, u.consigne, s); return o.call(s, u); } var r = parole(u.text); if (r === null) { noter('voix', u.text); return o.call(s, u); } if (W.LANGUE_JOURNAL || propre(u.text) in gardes && LETTRES.test(u.text)) return o.call(s, u);      // un robot compare ce qu'il entend avec le français des boutons ; un mot français gardé se dit en français
       if (!fiche.voix) { setTimeout(function () { try { u.dispatchEvent(new Event('end')); } catch (e) { if (u.onend) u.onend({}); } }, 0); return; }      // une langue sans bonne voix : jamais celle de l'appareil
       if (citations && /\u201c/.test(r) && voixDe('fr-FR', s)) return enDeuxVoix(u, r, s, o);
       habiller(u, r, s); return o.call(s, u);
@@ -237,7 +260,7 @@
     r.querySelector('.x').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); }; D.addEventListener('keydown', touche, true); D.body.appendChild(v); r.querySelector('[aria-pressed=true]').focus();
   }
 
-  W.Langues = { langue: langue, textes: textes, dit: dit, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
+  W.Langues = { langue: langue, textes: textes, dit: dit, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; }, consigne: function (t, nom) { return actif ? consigne(t, nom) : null; } };
   var noms = langue !== 'fr' && fiche && page(); if (!noms) return;
   noms = ['commun'].concat(noms); attendus = noms.length; noms.forEach(function (n) { D.write('<script src="' + demander(n) + '"><\/script>'); });
 })(window);
