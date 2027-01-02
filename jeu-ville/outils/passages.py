@@ -30,6 +30,20 @@ def lire(ident):
     return T, B
 
 
+def lointain(ident, W, H):
+    """Where the houses of the landscape (villes/ID-loin.bin.gz) stand inside the map, and half a metre around them: one square of 1 m each (see lisiere.py)."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage as nd
+    f = ICI + ident + '-loin.bin.gz'; im = Image.new('L', (4 * W, 4 * H), 0); dr = ImageDraw.Draw(im)
+    if not os.path.exists(f): return np.zeros((2 * H, 2 * W), bool)
+    b = gzip.open(f).read(); n = struct.unpack_from('<I', b)[0]; L = json.loads(b[4:4 + n]); o = 4 + n
+    for q in L['q']:
+        P = np.frombuffer(b, '<i2', q['n'] * 3, o + q['p']).reshape(-1, 3) / L['ech']; t = P[np.frombuffer(b, '<u4', q['i'], o + q['x']).reshape(-1, 3)]
+        t = t[(np.abs(t[..., 0]).min(1) < W) & (np.abs(t[..., 2]).min(1) < H)]; nn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); t = t[np.abs(nn[:, 1]) > .05 * (np.linalg.norm(nn, axis=1) + 1e-9)]      # the roofs
+        for a in t: dr.polygon([((x + W) * 2, (z + H) * 2) for x, _, z in a], fill=255)
+    return nd.binary_dilation(np.asarray(im) > 0).reshape(2 * H, 2, 2 * W, 2).any((1, 3))
+
+
 def ecrire(ident, T, B):
     blocs, o = [], 0
     def mets(b):
@@ -76,7 +90,8 @@ def passages(ident, dire):
         P = t['P'] / 20; I = t['I']; a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; n = np.cross(b - a, c - a); toit = (abs(n[:, 1]) > .05 * (np.linalg.norm(n, axis=1) + 1e-9)) & ~np.isin(t['S'][I[:, 0], 0], [PONT, PASSAGE])
         for q in P[I[toit]]: dr.polygon([((x + W) * 2, (z + H) * 2) for x, _, z in q], fill=255)
     toits = np.asarray(im) > 0; sous_toit = lambda x, z: bool(toits[int((z + H) * 2), int((x + W) * 2)]) if abs(x) < W - 1 and abs(z) < H - 1 else False
-    perces = {}
+    perces = {}; LT = lointain(ident, W, H); zz, xx = np.ogrid[:2 * H, :2 * W]; from scipy import ndimage as nd
+    LT = LT | nd.binary_dilation(LT, iterations=30) & ((np.abs(xx - W) > W - 45) | (np.abs(zz - H) > H - 45))      # no lane is opened under a house of the landscape, nor among them at the very edge of the map: lisiere.py shuts what they cut off
     for r in list(T['rues']):
         if len(r['p']) < 2: continue
         L = LineString(r['p']); n = int(L.length * 2) + 2; D = np.linspace(0, L.length, n); X = [L.interpolate(d) for d in D]; c = np.array([case(p.x, p.y) for p in X]); sous = np.array([sous_toit(p.x, p.y) for p in X]); nom = str(r['n'])
@@ -115,7 +130,7 @@ def passages(ident, dire):
                 for dx in range(-int(e) - 1, int(e) + 2):
                     for dz in range(-int(e) - 1, int(e) + 2):
                         x, z = math.floor(p.x) + dx, math.floor(p.y) + dz
-                        if (x, z) not in perces and case(x + .5, z + .5) == 0 and not sous_toit(x + .5, z + .5) and not sous_toit(x + .2, z + .2) and not sous_toit(x + .8, z + .8) and L.distance(Point(x + .5, z + .5)) < e: perces[(x, z)] = 1
+                        if (x, z) not in perces and not LT[z + H, x + W] and case(x + .5, z + .5) == 0 and not sous_toit(x + .5, z + .5) and not sous_toit(x + .2, z + .2) and not sous_toit(x + .8, z + .8) and L.distance(Point(x + .5, z + .5)) < e: perces[(x, z)] = 1
             i = j + 1
         for k in range(n):      # and a lane where one square only stayed open between two rows of houses: the feet need two, a metre each side of the line, where no roof stands
             p = X[k]
@@ -125,7 +140,7 @@ def passages(ident, dire):
             for dx in (-2, -1, 0, 1, 2):
                 for dz in (-2, -1, 0, 1, 2):
                     x, z = math.floor(p.x) + dx, math.floor(p.y) + dz
-                    if (x, z) not in perces and case(x + .5, z + .5) == 0 and not sous_toit(x + .5, z + .5) and L.distance(Point(x + .5, z + .5)) < 1.25: perces[(x, z)] = 1
+                    if (x, z) not in perces and not LT[z + H, x + W] and case(x + .5, z + .5) == 0 and not sous_toit(x + .5, z + .5) and L.distance(Point(x + .5, z + .5)) < 1.25: perces[(x, z)] = 1
         if len(perces) - k0 > 25: print('   closed though nothing is built, opened:', r['n'], len(perces) - k0, 'squares, near', [round(v) for v in list(perces)[k0]])
     if not dire:
         for x, z in perces: gr[z + H, x + W] = 2
