@@ -56,7 +56,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 - [D26](tickets/D26.md) The island, after the village: the other places in 3D, and the three other stories
 - [K52](tickets/K52.md) School years in every game: nursery, then each primary year
-- [GR48](tickets/GR48.md) Open city: put every true place on the real map of the world
 - [GR49](tickets/GR49.md) Open city: the big project, from the whole world down to one game
 - [K48](tickets/K48.md) The collection of real visits: our photos of places, plants, animals and monuments, on the map
 - [K50](tickets/K50.md) Investing for real: a play portfolio that follows the true stock market
