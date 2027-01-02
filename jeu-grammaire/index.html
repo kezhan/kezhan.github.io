@@ -9,7 +9,7 @@
 <meta name="description" content="La grammaire et la conjugaison en jouant, sous le chapiteau de Capucine la renarde. Un jeu : un ou une, les rimes, les contraires, le verbe, le sujet, les accords, le présent.">
 <meta name="theme-color" content="#232863">
 <link rel="stylesheet" href="../cahier/cahier.css?v=2">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body data-ecran="accueil">
 
@@ -49,12 +49,11 @@
       <div class="capucine" id="capucineProgramme"></div>
       <div class="passages">
         <button type="button" id="changer">Changer de programme</button>
-        <button type="button" id="plusFacile" hidden>Plus facile</button>
-        <button type="button" id="plusDifficile" hidden>Plus difficile</button>
+        <button type="button" id="cours" hidden>La grammaire du français</button>
       </div>
     </div>
     <div id="affichage">
-      <h2 id="titreProgramme">Le programme</h2>
+      <div class="tete"><h2 id="titreProgramme">Le programme</h2><div id="marches" role="group" aria-label="Les six étapes"></div></div>
       <ol id="affiches"></ol>
     </div>
   </section>
@@ -94,9 +93,12 @@
 
 <script src="../cahier/cahier.js"></script>
 <script src="../cartes/paquet.js"></script>
-<script src="donnees.js"></script>
+<script src="donnees.js?v=2"></script>
 <script src="grands.js"></script>
-<script src="dessins.js"></script>
-<script src="jeu.js?v=8"></script>
+<script src="formes.js?v=1"></script>
+<script src="annees.js?v=1"></script>
+<script src="dessins.js?v=2"></script>
+<script src="gestes.js?v=1"></script>
+<script src="jeu.js?v=9"></script>
 </body>
 </html>

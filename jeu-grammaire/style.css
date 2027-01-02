@@ -123,9 +123,8 @@ h1 { font: 700 clamp(40px, 9vh, 88px)/.92 var(--f-titre); letter-spacing: -.01em
 /* ───────── le programme ───────── */
 #programme, #piste { position: absolute; inset: 66px calc(14px + var(--droite)) calc(12px + var(--bas)) calc(14px + var(--gauche)); display: grid; grid-template-columns: clamp(200px, 27vw, 330px) minmax(0, 1fr); gap: 18px; }
 .passages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-#changer, #plusFacile, #plusDifficile { min-height: 46px; padding: 4px 18px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font: 700 17px/1 var(--f-titre); }
-#plusDifficile { background: var(--jaune); }
-#changer:active, #plusFacile:active, #plusDifficile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#changer, #cours { min-height: 46px; padding: 4px 18px; border: 2px solid var(--encre); border-radius: 999px; background: var(--papier); box-shadow: 0 4px 0 var(--encre); font: 700 17px/1 var(--f-titre); }
+#changer:active, #cours:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
 #affichage { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 #affichage h2 { flex: none; color: var(--papier); font: 700 clamp(26px, 5vh, 42px)/1 var(--f-titre); text-shadow: 0 4px 0 var(--encre); }
 #affiches { flex: 1; min-height: 0; margin: 0; padding: 2px 2px 8px; list-style: none; display: grid; gap: 12px; grid-auto-rows: minmax(0, 1fr); }
@@ -255,7 +254,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   .bulle::after { left: -13px; bottom: auto; top: 50%; margin: -11px 0 0; border-width: 0 0 2px 2px; }
   #aide { font-size: clamp(14px, 1.9vw + 7px, 22px); padding: 8px 10px; }
   #continuer { margin-top: 8px; min-height: 48px; font-size: 19px; }
-  #programme .loge { flex-wrap: wrap; } .passages { order: 3; flex: 1 1 100%; justify-content: flex-start; } #changer, #plusFacile, #plusDifficile { min-height: 44px; font-size: 15px; padding: 2px 14px; }
+  #programme .loge { flex-wrap: wrap; } .passages { order: 3; flex: 1 1 100%; justify-content: flex-start; } #changer, #cours { min-height: 44px; font-size: 15px; padding: 2px 14px; }
   #programme .capucine { width: clamp(62px, 12vw, 104px); }
   #affichage { overflow: auto; } #affichage h2 { display: none; }
   #affiches { flex: none; grid-auto-rows: auto; } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -285,7 +284,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   #affichage { overflow: visible; } #affiches { flex: 1; grid-auto-rows: minmax(0, 1fr); } #affiches.a4, #affiches.a7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cahier .affiche { min-height: 0; } .affiche .vignette { height: clamp(64px, 9vh, 120px); } .a7 .affiche .vignette { height: clamp(56px, 6.4vh, 96px); } .a7 .affiche .nom { font-size: clamp(18px, 2vh, 26px); }
   .affiche .nom, .a4 .affiche .nom { font-size: clamp(20px, 2.4vh, 30px); } .affiche .sous { font-size: clamp(14px, 1.5vh, 18px); } .affiche .etoiles, .ferme { height: 28px; }
-  #changer, #plusFacile, #plusDifficile { min-height: 48px; font-size: 18px; padding: 4px 18px; } .cahier .age { min-height: 150px; } .age b { font-size: 76px; } .age span { font-size: 18px; } .ages { gap: 20px; }
+  #changer, #cours { min-height: 48px; font-size: 18px; padding: 4px 18px; } .cahier .age { min-height: 150px; } .age b { font-size: 76px; } .age span { font-size: 18px; } .ages { gap: 20px; }
   #continuer { min-height: 56px; font-size: 22px; }
 }
 /* tablette couchée : des cartes d'âge à la taille des doigts */
@@ -298,7 +297,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
   #programme, #piste { top: 60px; grid-template-columns: clamp(150px, 22vw, 220px) minmax(0, 1fr); gap: 12px; }
   .loge { gap: 10px; } .capucine { width: min(100%, 30vh); }
   .bulle { padding: 8px 10px; font-size: 17px; border-width: 2px; } #aide { font-size: 14px; padding: 6px 8px; margin-top: 6px; } #continuer { min-height: 44px; font-size: 17px; margin-top: 6px; } .bulle.longue { padding: 4px 8px; font-size: 15px; } .bulle.longue #aide { padding: 4px 8px; margin-top: 3px; } .bulle.longue #continuer { margin-top: 3px; }
-  #changer, #plusFacile, #plusDifficile { min-height: 44px; font-size: 14px; } #programme .capucine { width: min(100%, 24vh); }
+  #changer, #cours { min-height: 44px; font-size: 14px; } #programme .capucine { width: min(100%, 24vh); }
   #affichage h2 { display: none; } #affiches { gap: 8px; } .cahier .affiche { border-width: 2px; border-radius: 16px; } .affiche .num { width: 26px; height: 26px; font-size: 14px; top: 15px; left: 5px; }
   .affiche .sous { display: none; }
   #numero, #reponses { gap: 10px; } #support { padding: 10px 14px 6px; border-radius: 20px; }
@@ -328,3 +327,87 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 .phrase .ensemble { white-space: nowrap; } /* la virgule reste collée au mot à trouver */
 /* small phone: the eight stars stay inside their ribbon */
 @media (max-width: 400px) { #progres { padding: 5px 6px; gap: 1px; } #progres li { min-width: 0; flex-basis: 14px; display: grid; place-items: center; } #progres .et { width: 12px; height: 12px; } }
+
+/* ───────── les six étapes ───────── */
+.tete { flex: none; display: flex; align-items: center; gap: 12px; } .tete h2 { min-width: 0; }
+#marches { margin-left: auto; display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.cahier .marche { flex: none; width: 48px; height: 48px; padding: 0; border: 2px solid var(--encre); border-radius: 50%; background: #fff; box-shadow: 0 4px 0 var(--encre); font: 700 22px/1 var(--f-titre); color: var(--encre); }
+.cahier .marche.faite { background: #cdeebb; } .cahier .marche.ici { background: var(--jaune); transform: translateY(3px); box-shadow: 0 1px 0 var(--encre), 0 0 0 4px #fff; }
+#affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7 { grid-template-columns: repeat(3, minmax(0, 1fr)); } #affiches.a4.n10 { grid-template-columns: repeat(4, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: span 2; }
+#affiches.a7 li:last-child:not(:has(.finale)) { grid-column: auto; } #affiches.n14 { gap: 9px; } #affiches.n14 .vignette { height: clamp(30px, 5.4vh, 56px); } #affiches.n14 .glyphe { font-size: clamp(22px, 4vh, 36px); }
+
+/* ───────── les quatre gestes : ranger, étiqueter, tourner les roues, remettre en ordre ───────── */
+.gestes #reponses { flex: 1; min-height: 0; display: block; position: relative; }
+.geste { height: 100%; padding: 26px 18px 18px; border: 2px solid var(--encre); border-radius: 28px; background: var(--papier); box-shadow: 0 7px 0 rgba(0, 0, 0, .4); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: clamp(8px, 2vh, 20px); animation: arrive .35s ease-out; }
+.geste::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(90deg, var(--rouge) 0 22px, var(--jaune) 22px 44px); border-bottom: 2px solid var(--encre); }
+.geste .medaillon { width: calc(clamp(56px, 25vh, 210px) * var(--z, 1) * var(--z, 1)); padding: 2.4vh; } .geste .medaillon .lot .img { width: 46%; height: 46%; }
+.cahier .carte { touch-action: none; position: relative; flex: none; min-width: 56px; min-height: 56px; padding: 6px 16px; border: 2px solid var(--encre); border-radius: 14px; background: #fff; box-shadow: 0 5px 0 var(--encre); color: var(--encre); font: 700 calc(clamp(19px, min(4.4vh, 3vw), 36px) * var(--z, 1))/1.1 var(--f-texte); cursor: grab; transition: transform .12s; }
+.cahier .carte:hover { transform: translateY(-2px); } .cahier .carte.ici { background: var(--jaune-clair); box-shadow: 0 5px 0 var(--encre), 0 0 0 5px var(--jaune); transform: translateY(-4px); }
+.cahier .carte mark, .jeton mark { padding: 0 .18em; border-radius: .25em; background: var(--jaune); color: inherit; }
+.ombre { position: fixed !important; z-index: 50; margin: 0 !important; pointer-events: none; transform: rotate(-3deg) scale(1.05) !important; transition: none !important; } .partie { opacity: .3; }
+.non { animation: secoue .45s ease-in-out; } @keyframes secoue { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.pile { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: 62px; }
+.en-images .pile { gap: 14px; } .c6.en-images .carte { width: calc(clamp(56px, min(18vh, 9.2vw), 150px) * var(--z, 1)) !important; } .en-images .carte { width: calc(clamp(76px, min(22vh, 13vw), 180px) * var(--z, 1)); padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.en-images .carte > .img, .en-images .carte > .lot { width: 100%; height: auto; aspect-ratio: 1; } .en-images .carte span:not(.lot) { font-size: calc(clamp(14px, 2.4vh, 20px) * var(--z, 1)); line-height: 1; }
+.boites { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--nb, 3), minmax(0, 1fr)); gap: 14px; }
+.b2 .boites { --nb: 2; } .b4 .boites { --nb: 4; }
+/* la malle : un couvercle et sa plaque, les cartes rangées se voient dedans */
+.cahier .boite { position: relative; min-width: 0; min-height: 0; padding: 0; display: flex; flex-direction: column; border: 2px solid var(--encre); border-radius: 34px 34px 14px 14px; background: repeating-linear-gradient(90deg, transparent 0 62px, rgba(38, 30, 60, .16) 62px 65px) var(--m); box-shadow: 0 6px 0 rgba(0, 0, 0, .35); overflow: hidden; color: var(--encre); font: 700 calc(clamp(18px, min(3.6vh, 2.4vw), 30px) * var(--z, 1))/1.1 var(--f-titre); }
+.boite.m0 { --m: #f3b27c; } .boite.m1 { --m: #8fd3b0; } .boite.m2 { --m: #93c9ee; } .boite.m3 { --m: #f4a9c0; } .boite.m4 { --m: #ffe08a; }
+.boite .nom { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; padding: 10px 10px 8px; background: rgba(255, 255, 255, .55); border-bottom: 2px solid var(--encre); } .boite .nom small { flex-basis: 100%; font: 400 calc(clamp(14px, 2vh, 17px) * var(--z, 1))/1.15 var(--f-texte); }
+.boite .nom .malle { width: auto; height: clamp(40px, 9vh, 76px); aspect-ratio: 160 / 124; } .boite .repere { width: clamp(40px, 9vh, 76px); aspect-ratio: 1; } .boite .signe { display: grid; place-items: center; width: 1.7em; height: 1.7em; border: 2px solid var(--encre); border-radius: 50%; background: #fff; font-style: normal; font-size: 1.1em; }
+.petits .boite b { font-size: 1.2em; }
+.boite .dedans { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 6px; padding: 8px; }
+.boite.survol, .boite:hover { filter: brightness(1.06); } .boite.survol { box-shadow: 0 0 0 5px var(--jaune); } .boite.recu { animation: avale .35s ease-out; } @keyframes avale { 40% { transform: scale(1.03, .97); } }
+.jeton { padding: 3px 10px; border: 1.5px solid var(--encre); border-radius: 10px; background: #fff; font: 700 calc(clamp(15px, min(3.2vh, 2vw), 26px) * var(--z, 1))/1.15 var(--f-texte); animation: pose .35s cubic-bezier(.3, 1.7, .5, 1); }
+.en-images .jeton { width: calc(clamp(42px, 12vh, 104px) * var(--z, 1)); aspect-ratio: 1; padding: 4px; } .en-images .jeton .lot { height: 100%; }
+.en-phrases .pile { flex: none; flex-direction: row; gap: 9px 12px; } .en-phrases .carte { font-size: calc(clamp(18px, min(3vh, 2.1vw), 26px) * var(--z, 1)); min-height: 50px; padding: 5px 14px; } .en-phrases .jeton { font-size: calc(clamp(14px, min(2.1vh, 1.5vw), 18px) * var(--z, 1)); }
+/* la scène : la table et le panier */
+.en-scene .boites { display: block; position: relative; flex: 1 1 0; width: auto; max-width: 100%; aspect-ratio: 900 / 420; } .en-scene .scene { position: absolute; inset: 0; stroke-width: 4; }
+.cahier .en-scene .boite { position: absolute; border: 3px dashed rgba(38, 30, 60, .35); border-radius: 18px; background: rgba(255, 255, 255, .25); box-shadow: none; } .en-scene .dedans { padding: 2px; } .en-scene .jeton { width: auto; height: min(100%, 15vh); border: 0; background: none; }
+.cahier .en-scene .boite.survol { background: var(--jaune-clair); border-color: var(--encre); }
+.z-sur { left: 4%; top: 2%; width: 36.500%; height: 41%; } .z-sous { left: 11%; top: 52%; width: 22%; height: 40%; } .z-entre { left: 41.500%; top: 46%; width: 18%; height: 46%; } .z-dans { left: 61.500%; top: 22%; width: 21%; height: 66%; } .z-cote { left: 84%; top: 46%; width: 15.500%; height: 46%; }
+
+/* la phrase à étiqueter, à tourner */
+.fil { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px .32em; max-width: 24em; font: 700 calc(clamp(24px, min(7.4vh, 4.9vw), 60px) * var(--z, 1))/1.2 var(--f-texte); text-align: center; }
+.texte.colle, .ecrit.colle { margin-left: -.3em; } .texte.ouvre, .ecrit.ouvre { margin-right: -.3em; } .grandie { color: var(--rouge); }
+.cahier .creux { flex: none; width: 46px; min-height: 1.5em; padding: 0; border: 2px dashed rgba(38, 30, 60, .28); border-radius: 12px; background: rgba(255, 201, 60, .25); font: inherit; position: relative; }
+.creux.fini { visibility: hidden; width: 0 !important; margin: 0 -.16em; }
+.par-creux:not(.gros) .creux { width: 54px; } .serre .creux { margin-left: -.28em; }
+.cahier .creux.ici, .cahier .seg.ici { border: 2px solid var(--encre); background: var(--jaune-clair); box-shadow: 0 0 0 5px var(--jaune); } .creux:hover, .creux.survol { background: var(--jaune-clair); border-color: var(--encre); }
+.ecrit { padding: 0 .12em; border-radius: .2em; background: var(--v, var(--vert-clair)); animation: pose .4s cubic-bezier(.3, 1.7, .5, 1); } .gros .ecrit { font-size: 1.35em; line-height: .8; color: var(--rouge); background: none; }
+.groupe { display: inline-flex; align-items: flex-start; gap: 4px; } .groupe .ponct { padding-top: .25em; }
+.cahier .seg { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 52px; padding: 8px 12px; border: 2px solid var(--encre); border-radius: 14px; background: #fff; box-shadow: 0 4px 0 var(--encre); font: inherit; color: var(--encre); font-size: .84em; } .seg:disabled { opacity: 1; }
+.seg .pose { display: grid; place-items: center; min-width: 100%; min-height: 1.7em; padding: 0 8px; border: 2px dashed rgba(38, 30, 60, .35); border-radius: 9px; font: 700 calc(clamp(15px, 2.4vh, 20px) * var(--z, 1))/1.1 var(--f-titre); } .seg.pose-faite .pose { border: 2px solid var(--encre); background: var(--v); animation: pose .4s cubic-bezier(.3, 1.7, .5, 1); } .seg.survol { background: var(--jaune-clair); }
+.etiquettes { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.cahier .etiquette { touch-action: none; min-width: 64px; min-height: 60px; padding: 6px 18px 6px 30px; border: 2px solid var(--encre); border-radius: 10px 999px 999px 10px; border-radius: 12px; background: var(--v); box-shadow: 0 5px 0 var(--encre); color: var(--encre); font: 700 calc(clamp(20px, min(4vh, 2.8vw), 32px) * var(--z, 1))/1.05 var(--f-titre); position: relative; cursor: grab; }
+.etiquette::before { content: ""; position: absolute; left: 10px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border: 2px solid var(--encre); border-radius: 50%; background: var(--papier); }
+.e0 { --v: #ffd9a8; } .e1 { --v: #bfe8d0; } .e2 { --v: #c3e0f7; } .e3 { --v: #f9c9d8; } .e4 { --v: #ece0a0; }
+.cahier .etiquette.prise { box-shadow: 0 5px 0 var(--encre), 0 0 0 5px var(--jaune); transform: translateY(-4px); } .reste { font: 700 clamp(16px, 2.6vh, 21px)/1 var(--f-texte); opacity: .8; }
+/* les roues */
+.modele { padding: 6px 18px; border: 2px dashed var(--encre); border-radius: 14px; background: var(--jaune-clair); font: 700 calc(clamp(19px, min(4vh, 2.8vw), 32px) * var(--z, 1))/1.2 var(--f-texte); text-align: center; }
+.roues .fil { gap: 10px .3em; } .cahier .roue { flex: none; display: grid; grid-template-rows: auto auto auto; justify-items: center; align-items: center; min-width: max(64px, calc(var(--l) * .6em + 30px)); padding: 0 12px; border: 2px solid var(--encre); border-radius: 16px; background: linear-gradient(#cfc3a8, #fff 32%, #fff 68%, #cfc3a8); box-shadow: 0 5px 0 var(--encre); color: var(--encre); font: inherit; overflow: hidden; }
+.roue i { font: 400 .5em/1.5 var(--f-texte); min-height: 1.5em; opacity: .55; white-space: nowrap; } .roue b { font-weight: 700; line-height: 1.25; white-space: nowrap; border-block: 2px solid rgba(38, 30, 60, .2); width: 100%; text-align: center; }
+.roue.tourne b { animation: roule .22s ease-out; } @keyframes roule { from { transform: translateY(60%); opacity: .2; } } .cahier .roue.faux { border-color: var(--rouge); box-shadow: 0 5px 0 var(--rouge), 0 0 0 4px #ffc9c4; } .cahier .roue.juste { border-color: var(--vert); background: var(--vert-clair); } .roue.juste i { visibility: hidden; }
+.cahier .verifier { flex: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 28px; border: 2px solid var(--encre); border-radius: var(--r2); background: var(--matiere); color: #fff; box-shadow: 0 5px 0 var(--encre); font: 700 clamp(20px, 3.6vh, 27px)/1 var(--f-titre); } .verifier svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .fait .verifier { visibility: hidden; }
+/* la phrase en ordre */
+.rail { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px 12px; border-block: 4px solid var(--encre); background: repeating-linear-gradient(90deg, #e9dcbf 0 26px, #dfd0ae 26px 52px); }
+.rail.survol { background: var(--jaune-clair); } .ordre .carte, .vide { min-height: clamp(58px, 10vh, 84px); font-size: calc(clamp(22px, min(5.4vh, 3.6vw), 44px) * var(--z, 1)); } .vide { min-width: 84px; border: 3px dashed rgba(38, 30, 60, .4); border-radius: 14px; } .vide.ici { background: var(--jaune-clair); border-color: var(--encre); } .fait .posee { background: var(--vert-clair) !important; border-color: var(--vert) !important; } .ordre .pile { min-height: clamp(70px, 24vh, 190px); align-content: center; }
+.fait .boite .dedans, .fait .fil { animation: youpi .5s cubic-bezier(.3, 1.7, .5, 1); }
+
+@media (max-width: 760px) and (min-height: 521px), (orientation: portrait) and (max-width: 1100px) {
+  #affichage .tete { display: flex; } .tete { justify-content: center; } #marches { margin: 0 auto; }
+  #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(2, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: auto; }
+  .geste { padding: 22px 10px 12px; border-radius: 22px; } .fil { font-size: calc(clamp(22px, 5vw + 3px, 48px) * var(--z, 1)); } .geste .medaillon { width: calc(clamp(54px, 13vh, 190px) * var(--z, 1) * var(--z, 1)); padding: 1.4vh; }
+  .cahier .carte { font-size: calc(clamp(18px, 3vw + 6px, 30px) * var(--z, 1)); min-height: 50px; padding: 5px 12px; } .pile { gap: 9px; } .en-images .carte { width: clamp(70px, 20vw, 150px); padding: 6px; } .cahier .boite { font-size: calc(clamp(16px, 2.6vw + 6px, 30px) * var(--z, 1)); border-radius: 24px 24px 12px 12px; } .boite .nom { padding: 7px 4px 6px; }
+  .b4 .boites { --nb: 2; } .boites { gap: 9px; } .jeton { font-size: calc(clamp(14px, 1.9vw + 5px, 21px) * var(--z, 1)); padding: 2px 7px; } .en-phrases .carte { font-size: calc(clamp(17px, 2.4vw + 7px, 27px) * var(--z, 1)); min-height: 46px; } .en-phrases .jeton { font-size: calc(clamp(13px, 1.4vw + 7px, 19px) * var(--z, 1)); } .en-phrases.b3 .boites { --nb: 1; } .en-phrases.b3 .boite { flex-direction: row; border-radius: 16px; } .en-phrases.b3 .boite .nom { width: 38%; border: 0; border-right: 2px solid var(--encre); align-content: center; }
+  .cahier .etiquette { font-size: calc(clamp(18px, 2.6vw + 8px, 32px) * var(--z, 1)); min-height: 52px; padding: 5px 13px 5px 27px; } .etiquettes { gap: 9px; } .ordre .carte, .vide { font-size: calc(clamp(21px, 3.6vw + 8px, 42px) * var(--z, 1)); min-height: 56px; } .vide { min-width: 62px; } .modele { font-size: calc(clamp(18px, 2.8vw + 7px, 32px) * var(--z, 1)); }
+}
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1100px) and (min-height: 900px) { #affiches.a7.n12, #affiches.a7.n14, #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(3, minmax(0, 1fr)); } #affiches.n14 .vignette { height: clamp(44px, 5.2vh, 76px); } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .tete h2 { display: none; } #affichage .tete { margin-top: -4px; } .cahier .marche { width: 44px; height: 44px; } #affiches.n7.a7, #affiches.n8.a7, #affiches.n9.a7, #affiches.a4.n10 { grid-template-columns: repeat(5, minmax(0, 1fr)); } #affiches.a4.n10 li:last-child { grid-column: auto; } #affiches.n12, #affiches.n14 { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; } #affiches.a7 li:last-child { grid-column: auto; }
+  .a7 .affiche.finale { display: flex; padding-inline: 4px; }
+  .geste { padding: 17px 10px 8px; gap: 7px; border-radius: 18px; } .geste .medaillon { position: absolute; left: 8px; top: 20px; width: calc(50px * var(--z, 1) * var(--z, 1)); padding: 6px; } .cahier .carte { min-height: 44px; font-size: calc(17px * var(--z, 1)); padding: 3px 10px; box-shadow: 0 3px 0 var(--encre); } .pile { gap: 7px; min-height: 46px; } .en-images .carte { width: 62px; padding: 4px; } .en-images .carte span:not(.lot) { font-size: calc(12px * var(--z, 1)); } .en-phrases .carte { font-size: calc(15px * var(--z, 1)); min-height: 44px; } .boites { gap: 8px; }
+  .cahier .boite { font-size: calc(16px * var(--z, 1)); border-radius: 16px 16px 10px 10px; } .boite .nom { padding: 3px 4px; } .boite .nom small { display: none; } .boite .nom .malle, .boite .repere { height: 26px; width: auto; } .boite .dedans { padding: 3px; gap: 3px; } .jeton, .en-phrases .jeton { font-size: calc(12px * var(--z, 1)); padding: 1px 5px; } .en-images .jeton { width: 32px; padding: 2px; }
+  .fil { font-size: calc(22px * var(--z, 1)); gap: 6px .3em; } .cahier .etiquette { min-height: 44px; font-size: calc(18px * var(--z, 1)); } .seg { padding: 4px 8px; } .seg .pose { min-height: 1.3em; font-size: calc(14px * var(--z, 1)); } .cahier .verifier { min-height: 44px; } .rail { padding: 7px; } .ordre .carte, .vide { min-height: 44px; font-size: calc(20px * var(--z, 1)); } .ordre .pile { min-height: 54px; } .modele { font-size: calc(17px * var(--z, 1)); padding: 2px 12px; }
+}
