@@ -4620,3 +4620,17 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 
 - Notre choix, à relire : multiplier un prix par un petit nombre est dès la marche 4, en séparant euros et centimes ; la multiplication posée d’un décimal est au CM2 (`cm2/decientier`). Les soldes sont « sans doute plus loin que le CM2 », dit la ligne du dépôt ; ils sont à la fin de la marche 5.
 - Inventé : tous les prix (tirés au hasard dans une gamme vraisemblable par article) et Marcel.
+
+## `jeu-tables`, six étapes (K52, 2 janvier 2027)
+Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{cp,ce1,ce2,cm1,cm2}-maths.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici) ; les lignes de CM1 et de CM2, et celle du CE2 sur 34 × 6, disent elles-mêmes « À relire dans le texte officiel ».
+
+| Marche | Ce qu’on y fait | Lignes suivies |
+|---|---|---|
+| 1, CP | doubles, moitiés, de 5 en 5, paquets égaux, partages jusqu’à 30 ; on dit « fois », sans le signe × | `cp/doubles`, `moitie`, `suite`, `fois`, `pb3` |
+| 2, CE1 | le signe ×, tables de 2, 3, 4, 5 et 10, le rectangle tourné, 25, fois 10, 13 × 7, petites histoires | `ce1/fois`, `commut`, `tablesx`, `doubles`, `fois10`, `moitie`, `produit`, `pb3` |
+| 3, CE2 | le signe ÷, toutes les tables, fois 100, fois 4 et 8, 6 × 40, 34 × 6, fois plus et fois moins, deux calculs | `ce2/division`, `tablesx`, `fois10`, `fois48`, `foisdiz`, `produit`, `pb4`, `pb5` |
+| 4, CM1 | tables en tous sens, par 10, 100 et 1 000, multiples, sens du reste, 96 ÷ 4, ruses de calcul, 2,5 × 10 | `cm1/tables`, `fois10`, `multiples`, `divreste`, `division`, `foistete`, `decifois`, à relire |
+| 5, CM2 | divisible par 3 et 9, 24 × 13, ordre des calculs, fois 0,5 et 0,1, 2,4 × 3, 7 ÷ 2, proportionnalité | `cm2/multiples`, `foisposee`, `priorites`, `foistete`, `decientier`, `divdeci`, `prop`, à relire |
+
+- Notre choix, à relire : les tables de 6 à 9 sont à la marche 3, alors que le programme les commence au CE1 ; les tables de 11 et de 12 (marche 3) ne sont dans aucune ligne, elles servent à couper un nombre en deux ; les multiplications et les divisions se font en coupant le nombre, jamais posées en colonnes.
+- Inventé pour le jeu : les histoires de Mirette et du hibou.
