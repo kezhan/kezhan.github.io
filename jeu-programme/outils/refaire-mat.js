@@ -42,7 +42,11 @@ R.motifPs = R.criMs = function (k, q) { var n = q.touches.map(function (t) { ret
 var FAMILLE = { 'des animaux': 'chat lapin canard vache mouton poisson éléphant tortue grenouille lion', 'des fruits': 'pomme banane fraise cerise poire citron', 'de ce qui nous transporte': 'voiture train bus vélo avion bateau', 'des habits': 'chapeau botte manteau pantalon robe pull gant' };
 var REPOND = { 'vole dans le ciel': 'avion', 'nage dans l’eau': 'poisson', 'sert à dormir': 'lit', 'se met sur la tête': 'chapeau', 'se met au pied': 'botte', 'protège de la pluie': 'parapluie', 'ouvre la porte': 'clé' };
 function unDessin(m) { return function (o) { return objets(o.v)[0] === m; }; }
-R.nommerPs = function (k, q) { var m = k < 3 ? /^Où est (?:l’|la |le )(\S+) \?$/.exec(q.dit)[1] : REPOND[Object.keys(REPOND).filter(function (x) { return q.dit.indexOf(x) > 0; })[0]]; return seule(q, unDessin(m)); };
+R.nommerPs = function (k, q) {
+  var n = function (t) { return dessinDe(t.replace(/^(au |à la |à l’|la |le |l’)/, '')); }, O = q.objets.map(function (x) { return objets(x.v)[0]; }), B = q.betes.map(function (x) { return objets(x.v)[0]; }), m, t = [];
+  if (k === 4) { m = /^Donne (au \S+) (?:ce qui )(.+)\.$/.exec(q.dit); t = [[REPOND[m[2]], n(m[1])]]; } else q.dit.slice(6, -1).split(', et ').forEach(function (x) { m = /^((?:la |le |l’)\S+) ((?:au |à la |à l’)\S+)$/.exec(x); t.push([n(m[1]), n(m[2])]); });
+  return [[t, O.length, B.length], [q.ordres.map(function (o) { return [O[o[0]], B[o[1]]]; }), O.filter(function (x, i) { return O.indexOf(x) === i; }).length, B.filter(function (x, i) { return B.indexOf(x) === i; }).length]];
+};
 R.famillePs = function (k, q) { var F = q.boites.map(function (b) { return FAMILLE[b.n.replace('la boite ', '')].split(' '); }); return [[q.items.map(function (o) { return F.map(function (f, j) { return f.indexOf(objets(o.v)[0]) >= 0 ? j : ''; }).join(''); }).join(), true], [q.items.map(function (o) { return o.b; }).join(), q.boites.every(function (b, j) { return objets(b.v).every(function (m) { return F[j].indexOf(m) >= 0; }); })]]; };
 var CRI = { meuh: 'vache', bêê: 'mouton', miaou: 'chat', coin: 'canard', cot: 'poule', croa: 'grenouille', hou: 'hibou' }, SON = { cloche: 'cloche', tambour: 'tambour', horloge: 'horloge', pluie: 'parapluie', trompette: 'trompette' };
 R.sonsPs = function (k, q) { var m = q.cri ? CRI[q.cri.toLowerCase().split(/[ ,!]/)[0]] : SON[q.son]; return (q.voix || q.dit).toLowerCase().indexOf(m) >= 0 ? ['dit', 'la réponse'] : seule(q, unDessin(m)); };
@@ -78,11 +82,9 @@ R.decomposerMs = function (k, q) { var v = objets(q.vue).filter(function (m) { r
 var RANG = { premier: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5 };
 R.rangMs = function (k, q) { var g = +/<g transform="translate\((\d+) 34\)"><g class="o" data-m="glace"/.exec(q.vue)[1], c = (q.vue.match(/translate\((\d+) 10\)"><g class="cible" data-k="(\d)"/g) || []).map(function (x) { var m = /\((\d+) 10.*"(\d)"/.exec(x); return [Math.abs(m[1] - g), +m[2]]; }).sort(function (a, b) { return a[0] - b[0]; }), w = /le (\S+) animal/.exec(q.dit)[1]; return [c[w === 'dernier' ? c.length - 1 : RANG[w] - 1][1], q.bon]; };
 R.problemeMs = function (k, q) {
-  var x = objets(morceau(q.vue, 'p1')), y = objets(morceau(q.vue, 'p2')), n = q.dit.toLowerCase().match(/\b(une?|deux|trois|quatre|cinq|six)\b/g).map(function (z) { return NB[z]; });
-  if (k === 0 || k === 4) return x.length === n[0] && y.length === n[1] && /arrive/.test(q.dit) ? carte(q, n[0] + n[1], x[0]) : [n, [x.length, y.length]];
-  if (k === 1) return x.length + y.length === n[0] && y.length === n[1] && /va|vont/.test(q.dit) ? carte(q, n[0] - n[1], x[0]) : [n, [x.length, y.length]];
-  if (k === 2) return x.length === n[0] && y.length === n[2] ? carte(q, n[0] + n[2], x[0]) : [n, [x.length, y.length]];
-  return x.length === n[0] && y.length === n[1] ? carte(q, n[1] / n[0], y[0]) : [n, [x.length, y.length]];
+  var n = q.dit.toLowerCase().match(/\b(une?|deux|trois|quatre|cinq|six)\b/g).map(function (z) { return NB[z]; }), b = objets(q.bete)[0], f;
+  if (k === 3) return [[n[1], n[1] / n[0], dessinDe(/Deux (\S+) partagent/.exec(q.dit)[1]), dessinDe(/ (\S+)\. Donne/.exec(q.dit)[1])], [q.total, q.bon, b, objets(q.part)[0]]];
+  f = /^Donne une (\S+) à chacun dans la maison\.$/.exec(q.suite)[1]; return [[n[0], n[1], /sortir/.test(q.dit) ? n[0] - n[1] : n[0] + n[1], dessinDe(/^\S+ (\S+) sont/.exec(q.dit)[1]), f], [q.dedans, q.bougent, q.bon, b, objets(q.part)[0]]];
 };
 R.rangerMs = function (k, q) { var h = q.items.map(function (o) { return 114 - +/L22 (\d+)/.exec(o.v)[1]; }), s = h.slice().sort(function (a, b) { return a - b; }); if (/grand, |grand au/.test(q.dit)) s.reverse(); return [[s, true], [q.bon.map(function (i) { return h[i]; }), s.every(function (x, i) { return !i || Math.abs(x - s[i - 1]) >= 12; })]]; };
 var KILOS = { éléphant: 5000, vache: 700, ours: 200, mouton: 60, poule: 2, 'o:caillou': 1, livre: 0.5, marteau: 0.6, ballon: 0.003, pomme: 0.15, fraise: 0.02, souris: 0.03, papillon: 0.001, gant: 0.05 };
@@ -102,9 +104,9 @@ var OPPOSE = { 'un verre plein': 'verrevide', 'un verre vide': 'verreplein', 'un
 R.contraireMs = function (k, q) { var x = /^Voici (.+)\. Touche/.exec(q.dit)[1], y = objets(q.vue)[0]; return OPPOSE[Object.keys(OPPOSE).filter(function (z) { return OPPOSE[z] === OPPOSE[x]; })[0]] !== OPPOSE[x] || y === OPPOSE[x] ? [x, y] : seule(q, unDessin(OPPOSE[x])); };
 var SUITES = ['o:bebe o:enfant o:adulte', 'o:oeuf o:poussinS poule', 'pomme pommecroquee trognon', 'o:graines o:germe o:plantepot', 'o:chenille o:chrysalide papillon', 'bonhomme bonhommefond flaqueneige', 'bougielongue bougiemoyenne bougiecourte'];
 R.histoireMs = function (k, q) { var t = q.bon.map(function (i) { return objets(q.items[i].v)[0]; }).join(' '); return [[true, false], [SUITES.indexOf(t) >= 0, q.bon.join() === '0,1,2']]; };
-// [un mot de l'histoire, la question] → qui
-var QUI = [['faim', { 'Qui a très faim': 'lapin', 'Qui aide': 'tortue' }], ['chapeau', { 'Qui a perdu': 'souris', 'Qui a le chapeau': 'mouton' }], ['dormir', { 'Qui veut dormir': 'ours', 'Qui fait trop': 'abeille' }], ['nage', { 'Qui a peur': 'éléphant', 'Qui lui tient': 'grenouille' }], ['hibou', { 'Qui ne trouve plus': 'chat', 'Qui montre': 'hibou' }]];
-R.personnageMs = function (k, q) { var h = QUI.filter(function (x) { return q.voix.indexOf(x[0]) > 0; }), c = Object.keys(h[0][1]).filter(function (x) { return q.dit.indexOf(x) === 0; }); return h.length !== 1 || c.length !== 1 || q.voix.slice(-q.dit.length) !== q.dit ? [h, c] : seule(q, unDessin(h[0][1][c[0]])); };
+// [un mot de l'histoire, un mot de la demande] → [quoi, à qui]
+var QUI = [['faim', 'qui a faim', 'carotte', 'lapin'], ['perdu', 'l’a perdu', 'chapeau', 'souris'], ['dormir', 'fait du bruit', 'fleur', 'abeille'], ['nage', 'l’a aidé', 'étoile', 'grenouille'], ['hibou', 'rentre chez lui', 'clé', 'chat']];
+R.personnageMs = function (k, q) { var h = QUI.filter(function (x) { return q.voix.indexOf(x[0]) > 0 && q.dit.indexOf(x[1]) > 0; }); return h.length !== 1 || q.voix.slice(-q.dit.length) !== q.dit ? [h, 'une histoire'] : [[h[0][2], h[0][3], 1, true], [objets(q.objets[q.ordres[0][0]].v)[0], objets(q.betes[q.ordres[0][1]].v)[0], q.ordres.length, q.dit.indexOf(h[0][2]) > 0]]; };
 R.lettreMs = function (k, q) {
   if (k < 3) { var m = /lettre ([A-Z]), comme (\S+)\.$/.exec(q.dit); return commence(m[1], m[2]) ? seule(q, function (o) { return ecrite(o) === m[1]; }) : m.slice(1); }
   m = /mot (\S+)\. Touche la lettre ([A-Z])\./.exec(q.dit); var t = cibles(q.vue).map(function (x) { return />([A-Z])<\/text>/.exec(x)[1]; }); return objets(q.vue)[0] !== m[1] || t.join('') !== m[1].toUpperCase() ? [t, m[1]] : touche(q, function (c, i) { return t[i === undefined ? 0 : i] === m[2]; });
