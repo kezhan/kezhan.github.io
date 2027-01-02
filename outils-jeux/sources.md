@@ -4236,6 +4236,15 @@ Read as extracts shown by the search engine, not as full pages.
 - A grown-up watches without a break, a child can drown within seconds: [Santé publique France](https://www.santepubliquefrance.fr/presse/2025/noyades-la-prevention-et-la-vigilance-restent-essentielles).
 - Lost: know one's name and a phone number of the family: [HealthLinkBC](https://www.healthlinkbc.ca/sites/default/files/documents/tfs-safety-in-the-community-fr.pdf). Stay there, ask somebody who works in a shop, let the bus leave before crossing: common advice, no official page found.
 
+## On the spot (`jeu-ville/surplace.js`), 2 January 2027
+General knowledge and arithmetic, no page read for it.
+
+- Xylophone: the note of a plain bar goes as one over its length squared, so an octave needs 1/√2 ≈ 0.71 of the length (real bars are also thinned underneath, hence "about"). The tune is the first line of "Au clair de la lune", anonymous, 18th century.
+- Vote: eleven ballots, ten drawn at random and said to be made up; never a tie. Absolute majority: more than half, so six.
+- Scales: 1, 2, 4, 8 give each weight from 1 to 15 in exactly one way (binary writing).
+- Pulse: 15 seconds × 4. The child counts for real; the game gives no "normal" figure and judges nothing.
+- Address: person, number and street, postcode and town, country; Madame Lune and her street are made up.
+
 ## The Fontaine du Palmier and the pools (`jeu-ville/bassins.js`), 2 January 2027
 
 - Built 1806 to 1808, drinking water for the neighbourhood, victories of Bonaparte, sphinxes of 1858, raised from about 18 to 22 metres: extracts of [Wikipedia](https://en.wikipedia.org/wiki/Fontaine_du_Palmier) and [napoleon.org](https://www.napoleon.org/histoire-des-2-empires/tableaux/la-fontaine-et-la-place-du-chatelet-en-1810). The four figures, the palm leaves and the gilded Victory: general knowledge, drawn by eye, not measured.

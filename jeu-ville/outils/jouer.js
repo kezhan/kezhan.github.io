@@ -120,6 +120,25 @@ const PARTIES = {
     const b = await p.evaluate(() => ['vue', 'musique', 'dire'].map(i => { const e = document.getElementById(i), q = e && !e.hidden && e.getBoundingClientRect(); return q && [q.left, q.top, q.right, q.bottom]; })); ok(b[0] && b[1], 'pas de bouton de vue dans une salle'); if (b[2]) [0, 1].forEach(i => ok(b[i][0] >= b[2][2] || b[i][1] >= b[2][3] || b[i][3] <= b[2][1], 'un bouton sous le mot')); await cap('salle' + moitie);
     await p.evaluate(() => VILLE.sortir()); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 9000 }); ok(await p.evaluate(() => { VILLE.film(.05); return VILLE.perso.objet.visible; }), 'plus personne dans la rue');
   },
+  async surplace(o) {      // un geste à faire dans chaque lieu qui en a un : on marche jusqu'à la chose, on appuie, on va au bout ; petit, puis grand
+    for (const [W, H, age] of [[1180, 820, 5], [360, 640, 11]]) {
+      const { p, cap, ok } = await o(W, H, true, 'paris', age), M = await p.evaluate(() => import(new URL('surplace.js?v=1', location.href).href).then(m => ({ P: m.POINTS, L: m.LETTRE })));
+      for (const [g, q] of Object.entries(M.P)) {
+        const id = await p.evaluate(g => (VILLE.boutiques.find(b => b.g === g) || {}).id, g); if (!id) { ok(false, g + ' : ce lieu n’existe pas à Paris'); continue; }
+        await p.evaluate(id => { VILLE.vue(1); return VILLE.entrer(id); }, id); await p.waitForFunction(() => VILLE.etat.ecran === 'salle', null, { timeout: 15000 });
+        const r = await p.evaluate(q => { VILLE.fermer(); const S = VILLE.S(), libre = S.passe(q.x, q.z, 0, q.x, q.z, .35); VILLE.poser(q.x, q.z, Math.PI); for (let i = 0; i < 12; i++) VILLE.film(.05); const b = document.getElementById('agir'); return { libre, t: b.hidden ? '' : b.innerText, i: !!b.querySelector('svg, img') }; }, q); ok(r.libre && r.t && r.i, g + ' : rien à faire devant ' + q.id + ' ' + JSON.stringify(r)); if (!r.t) continue;
+        if (W > 800) await cap(q.id + '-lieu'); await p.click('#agir'); await p.waitForSelector('.surplace', { state: 'attached' }); await p.waitForTimeout(250); await cap(q.id + '-' + W); const serre = await p.evaluate(() => { const c = document.getElementById('carte'); return [c.scrollWidth > c.clientWidth + 1, [...c.querySelectorAll('button')].filter(b => b.offsetParent && (b.offsetWidth < (b.parentNode.classList.contains('xylo') ? 30 : 44) || b.offsetHeight < 44)).map(b => b.innerText || b.ariaLabel)]; }); ok(!serre[0] && !serre[1].length, q.id + ' : trop serré ' + JSON.stringify(serre));
+        if (q.id === 'xylophone') { await p.click('.xylo button >> nth=5'); for (let i = 0; i < 11; i++) await p.click('.xylo .brille'); }
+        if (q.id === 'vote') { await p.click('#choix button >> nth=1'); }
+        if (q.id === 'peser') { for (let v = 1; v < 16 && await p.evaluate(() => !document.querySelector('.surplace button:disabled')); v++) for (const k of age > 9 ? [8, 4, 2, 1] : [4, 2, 1]) { const b = p.locator('.surplace button', { hasText: new RegExp('^' + k + '00 g$') }); if (await b.isDisabled()) break; if ((await b.getAttribute('aria-pressed') === 'true') !== !!(v & k)) await b.click(); } }
+        if (q.id === 'pouls') { await p.click('#suite button'); await p.waitForSelector('.pouls .rang', { timeout: 20000 }); await cap('pouls-compte-' + W); await p.click('.pouls .rang button >> nth=1'); await p.click('#suite button'); ok(/84/.test(await p.innerText('#texte')), 'le compte du cœur est faux : ' + await p.innerText('#texte')); }
+        if (q.id === 'adresse') { await p.locator('#choix button', { hasText: M.L[3] }).click(); ok(await p.locator('#choix button').count() === 4, 'une ligne fausse est acceptée'); for (const t of M.L) await p.locator('#choix button', { hasText: t }).click(); }
+        await p.waitForSelector('#suite button', { timeout: 15000 }); await p.waitForTimeout(600); await cap(q.id + '-fin-' + W); const f = await p.evaluate(id => ({ dit: document.getElementById('texte').innerText, gagne: !!VILLE.journal.faits['place-' + id], haut: document.getElementById('carte').getBoundingClientRect().top }), q.id); ok(f.dit.length > 60 && f.gagne && f.haut >= 0, q.id + ' : pas de fin ' + JSON.stringify(f)); await p.click('#suite button');
+        await p.evaluate(() => VILLE.sortir()); await p.waitForFunction(() => VILLE.etat.ecran === 'rue', null, { timeout: 9000 });
+      }
+      await p.context().close();
+    }
+  },
   async salles2(o) { await PARTIES.salles(o, 1); },
   async fete2(o) { await PARTIES.fete(o, 'luxembourg'); },
   async fete(o, ville = 'paris') {      // la ville en fête : des guirlandes partout, au-dessus des têtes et des toits de bus, qui bougent ; elles brillent la nuit

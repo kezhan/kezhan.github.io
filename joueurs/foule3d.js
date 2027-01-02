@@ -117,7 +117,7 @@ export function foule(lieu, scene, opt = {}) {
   function traverse(b, T, dt, moi) { T.t += dt; const fin = () => { b.trav = null; b.but = 0; b.apres = 20 + alea() * 30; return 0; }, q = T.e === 'traverse' ? T.a : T.de, dx = q[0] - b.x, dz = q[1] - b.z, e = hypot(dx, dz);
     if (T.e === 'va') { if (T.t > 14) return fin(); if (e < .3) { T.e = 'attend'; T.t = 0; return 0; } b.a = tourne(b.a, atan2(dx, dz), dt * 8); if (e > 1 && !pas(b, b.allure, dt)) return fin(); if (e <= 1) { b.a = atan2(dx, dz); avancer(b, min(b.allure, e * 4 + .2), dt); } return b.allure; }
     if (T.e === 'attend') { b.a = tourne(b.a, atan2(T.a[0] - b.x, T.a[1] - b.z), dt * 6); if (T.t > 45) return fin(); if (T.t > .6 && O.peut(T.p, T.t)) { T.e = 'traverse'; T.t = 0; } return 0; }
-    if (moi) { ecart1(b, moi, dt); if (libre(b.x, b.z)) return fin(); } if (e < .3) { b.a = atan2(dx, dz); return fin(); } b.a = tourne(b.a, atan2(dx, dz), dt * 10); const v = max(1.5, b.allure); b.x += dx / e * v * dt; b.z += dz / e * v * dt; b.y = hauteur(b.x, b.z); return v; }
+    if (moi) { ecart1(b, moi, dt); if (libre(b.x, b.z)) return fin(); } if (e < .3 || e < 1.3 && T.t > 2 && libre(b.x, b.z)) { b.a = atan2(dx, dz); return fin(); } b.a = tourne(b.a, atan2(dx, dz), dt * 10); const v = max(1.5, b.allure); b.x += dx / e * v * dt; b.z += dz / e * v * dt; b.y = hauteur(b.x, b.z); return v; }
   function personneVit(b, dt, pos, cam, t) {
     const dx = pos.x - b.x, dz = pos.z - b.z, d = hypot(dx, dz); let v = 0; b.repos -= dt; b.t += dt; const fuit = O.chasse && O.chasse() && d < 11 && ecoute !== b.i; const chef = b.avec && b.avec.la ? b.avec : null;
     // a car of the street is about to touch: one step aside, away from it
