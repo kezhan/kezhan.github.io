@@ -132,7 +132,7 @@ ZEBRE = dict(
 def girafe_peau(c, u, cy, p):
     creme = lin('#f0dcae')
     if u < 0.9: return NOIR
-    return mel(creme, lin('#8a6a54'), .75 * doux((p[0] - 2.16) / .1)) if p[2] > 4.6 else creme
+    return mel(creme, lin('#8a6a54'), .75 * doux((p[0] - 2.12) / .09)) if p[2] > 4.6 else creme
 
 def girafe_phase(v):
     x, y, z = v; m = doux((z - .95) / .25) * (1 - doux((x - 1.86) / .13) * (z > 4.5)) * (1 - doux((z - 5.375) / .02)) * (0 if x < -1.1 else 1)
@@ -142,11 +142,11 @@ def girafe_phase(v):
 def girafe_teinte(c, p):
     x, y, z = p; y = abs(y)
     if z < 5.0 or x < 1.72: return c
-    h = 5.31 - (x - 1.86) * .53 if x > 1.86 else 5.31; f = doux((z - h - .015) / .05) * (1 - doux((x - 2.16) / .1)) * (1 - doux((z - 5.44) / .05)); r = mel(tuple(c[:3]), lin('#b5804a'), .7 * f)      # le front et le dessus du nez, fauves
+    h = 5.31 - (x - 1.86) * .43 if x > 1.86 else 5.31; f = doux((z - h - .015) / .05) * (1 - doux((x - 2.12) / .09)) * (1 - doux((z - 5.44) / .05)); r = mel(tuple(c[:3]), lin('#b5804a'), .7 * f)      # le front et le dessus du nez, fauves
     o = math.exp(-(((x - 1.862) / .055) ** 2 + ((z - 5.330) / .036) ** 2) ** 2) * (y > .03); return np.append(mel(r, lin('#5a3a26'), .8 * o), c[3])
 
 def girafe_volumes(P, C):
-    c = lin('#f0dcae'); m = lin('#9a7a62'); P.deux(lambda F: boule_f(F, (1.83, .056, 5.275), (.115, .042, .10), c, TETE)); P.deux(lambda F: boule_f(F, (2.262, .034, 5.108), (.052, .030, .040), m, TETE)); boule_f(P.fondre(), (2.305, 0, 5.062), (.040, .046, .034), m, TETE); boule_f(P.fondre(), (2.215, 0, 5.032), (.070, .042, .030), m, TETE)      # la ganache, les naseaux, la lèvre du haut, longue et souple, celle du bas
+    c = lin('#f0dcae'); m = lin('#9a7a62'); P.deux(lambda F: boule_f(F, (1.83, .056, 5.275), (.115, .042, .10), c, TETE)); P.deux(lambda F: boule_f(F, (2.210, .034, 5.171), (.050, .030, .040), m, TETE)); boule_f(P.fondre(), (2.247, 0, 5.132), (.040, .047, .036), m, TETE); boule_f(P.fondre(), (2.172, 0, 5.084), (.070, .047, .036), m, TETE)      # la ganache, les naseaux, la lèvre du haut, longue et souple, celle du bas
     P.deux(lambda F: boule_f(F, (1.835, .066, 5.378), (.060, .028, .022), c, TETE)); boule_f(P.fondre(), (1.86, 0, 5.385), (.085, .040, .034), c, TETE)      # l'arcade, la bosse du front
     P.deux(lambda F: boule_f(F, (-.68, .17, 2.4), (.36, .16, .42), c, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.52, .17, 2.75), (.26, .13, .42), c, {'poitrine': 1.0}))
     P.deux(lambda F: tube(F, [(1.71, .050, 5.35), (1.672, .058, 5.45), (1.640, .063, 5.530)], [.042, .031, .029], n=16, coul=lambda i, cy, p: mel(c, lin('#7a5230'), .5 * i), poids=lambda i, p: TETE))        # deux cornes couvertes de peau : les ossicônes
@@ -158,14 +158,15 @@ def girafe_extras(F, C, fine):
         a = np.array((1.640, .063, 5.525)); n_ = lin('#2a1c14'); boule(F, a + (-.002, 0, .010), (.032, .031, .030), n_, TETE, n=10, m=6)
         for i in range(9): t = i * 2.4; r = .027 * math.sqrt((i + .5) / 9); b = a + (math.cos(t) * r, math.sin(t) * r, .018 - r * .3); pointe(F, b, b + (math.cos(t) * r * .35 - .010, math.sin(t) * r * .35, .034 - r * .5), .0135, n_, TETE, n=3)
     paire(F, touffe)
-    paire(F, lambda: naseau(F, fine, 2.268, 5.122, .023, .0075, -34, nu(lin('#1c100e')), lin('#8a6a54'), (.35, 1, .30))); paire(F, lambda: bouche(F, fine, [(2.34, 5.040), (2.28, 5.036), (2.20, 5.058), (2.11, 5.104)], .0045, nu(lin('#3a2420')), n=14))
+    paire(F, lambda: naseau(F, fine, 2.215, 5.186, .023, .0075, -30, nu(lin('#1c100e')), lin('#8a6a54'), (.35, 1, .30))); paire(F, lambda: bouche(F, fine, [(2.278, 5.115), (2.225, 5.102), (2.156, 5.111), (2.078, 5.143)], .0045, nu(lin('#3a2420')), n=14))
+    lg = nu(lin('#33283c')); tube(F, [(2.215, 0, 5.104), (2.266, .008, 5.094), (2.290, .022, 5.072), (2.288, .034, 5.050)], [.016, .016, .013, .007], n=8, coul=lambda i, cy, p: lg, poids=lambda i, p: TETE)      # la langue, sombre (presque noire au bout) : elle sort, elle attrape les feuilles
 
 GIRAFE = dict(
     nom='girafe', cible=2700, finesse=260, rayon=.022,
     corps=[(-1.42, 1.5, .04, .06, .06), (-1.36, 1.72, .035, .05, .05), (-1.25, 2.1, .022, .022, .022), (-1.12, 2.45, .032, .032, .032),
            (-1.02, 2.56, .14, .1, .16), (-.75, 2.68, .28, .2, .34), (-.3, 2.84, .34, .24, .44), (.2, 3.02, .35, .26, .54), (.55, 3.2, .29, .3, .58),
            (.8, 3.5, .2, .26, .44), (1.02, 3.92, .15, .2, .26), (1.22, 4.34, .125, .16, .2), (1.4, 4.74, .11, .135, .155), (1.56, 5.08, .098, .115, .125),
-           (1.7, 5.29, .092, .1, .11, 2.1), (1.86, 5.31, .083, .088, .108, 2.2), (2.06, 5.205, .064, .064, .082, 2.3), (2.22, 5.118, .062, .054, .064, 2.5), (2.305, 5.080, .054, .044, .048, 2.4)],
+           (1.7, 5.29, .092, .1, .11, 2.1), (1.86, 5.31, .083, .088, .108, 2.2), (2.034, 5.236, .067, .066, .090, 2.3), (2.173, 5.175, .066, .058, .082, 2.5), (2.247, 5.150, .060, .050, .066, 2.4)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'cou2', 'cou3', 'cou4', 'tete'], [5, 7, 8, 9, 10, 12, 13, 14, 18], None)
        + chaine(['queue1', 'queue2', 'queue3'], [4, 3, 2, 0], 'bassin'),
     yeux=[(1.862, 5.332, .036, .60, .3)], phase=girafe_phase, teinte=girafe_teinte,
