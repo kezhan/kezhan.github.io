@@ -40,4 +40,4 @@ Langues.textes('en', 'poste-ville', {
   "« Merci pour ta lettre : {n} feuilles, j’ai tout lu ! », écrit Mei.": "“Thank you for your letter: {n} sheets, I read it all!”, writes Mei.", "« Merci pour ta lettre ! », écrit Mei.": "“Thank you for your letter!”, writes Mei.",
   "« Ta photo est sur mon mur. »": "“Your photo is on my wall.”", "« La prochaine fois, glisse une photo ! »": "“Next time, slip a photo in!”",
   "Sa carte a fait le même chemin que ta lettre, dans l’autre sens.": "Her card went the same way as your letter, the other way round."
-}, { sources: ['jeu-ville/courrier.js'], pages: [], avec: ['jeu-ville'] });
+}, { sources: ['jeu-ville/courrier.js'], pages: [], avec: ['jeu-ville'], pareil: ['8 rue du Cerf-Volant'], garde: ['{n} feuilles, j’ai tout lu !'] });
