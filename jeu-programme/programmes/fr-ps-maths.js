@@ -20,6 +20,7 @@
       ['puzzleps', 'Les morceaux du dessin', 'À relire dans le texte officiel : manipuler des formes planes, pour les superposer à un modèle ou les assembler.', 'puzzlePs', 'jeu-formes', 'Pose des assiettes, des livres et des boites sur une feuille. Un grand fait le tour, puis tu les remets.'] ] },
     { nom: 'Long et court', dessin: 'mesures', extrait: true, lignes: [
       ['longps', 'Le plus long', 'À relire dans le texte officiel : comparer des objets selon leur longueur.', 'longPs', 'jeu-mesures', 'Prends deux bâtons. Pose-les debout, côte à côte. Lequel est le plus long ?'],
+      ['tourps', 'Une tour aussi haute', 'À relire dans le texte officiel : construire un objet de même hauteur qu’un objet donné.', 'tourPs', 'jeu-mesures', 'Un grand fait une tour de cubes. Fais la même hauteur à côté. Pose un livre dessus : est-il droit ?'],
       ['pareilps', 'Aussi long que', 'Reconnaitre un objet de même longueur qu’un objet donné.', 'pareilPs', 'jeu-mesures', 'Cherche un objet aussi long que ta main. Pose ta main dessus pour vérifier.'] ] },
     { nom: 'Encore, et encore', dessin: 'motifs', extrait: true, lignes: [
       ['refaireps', 'Regarde, puis refais', 'À relire dans le texte officiel : mémoriser et reproduire un motif répétitif très simple.', 'motifPs', 'jeu-rythmes', 'Un grand tape dans ses mains, puis sur ses genoux. Refais pareil. Et on recommence !'] ] }

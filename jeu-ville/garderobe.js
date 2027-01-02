@@ -2,7 +2,7 @@
  * garderobe(o) → { ouvrir(), sac(), bourse(), laver(), gagne(n), engin: the thing one rides or null, bascule(), tenue } ; o: { $, M, carte, bouton, fermer, garder, dire, Son, niveau, age, gagner, change(): the hero is dressed again, tr } */
 import { dessin } from './icones.js?v=2';
 import { dit, chiffre, vrai, MONNAIES, VIVRES, CREUX } from './monnaie.js?v=1';
-import { GENRES, MOTS, VOYAGES, noter as noterAchat, portrait } from './envies.js?v=1';
+import { GENRES, MOTS, VOYAGES, noter as noterAchat, portrait } from './envies.js?v=2';
 import { PEAUX, POILS, COUPES, nu } from './enfant.js?v=3'; import { doigt } from './doigts.js?v=4'; import { POURQUOI, ciel, ressenti } from './frileux.js?v=2';
 const { random, round } = Math;
 export const HABITS = {      // [id, part, name, price in cents, colours, its story]
@@ -63,7 +63,7 @@ export function garderobe(o) {
   }
   const court = n => { Son.bruit('non'); $('texte').textContent = 'Il te manque {x}. On en gagne en découvrant la ville, ou en travaillant une journée.'.replace('{x}', o.tr(pieces(n - B().n))); $('carte').scrollTop = 0; };
   function bourse(mot) {
-    const b = B(), n = o.niveau(), c = compte(); carte({ nom: 'Mon porte-monnaie', texte: typeof mot === 'string' ? mot : n ? 'Ce qui entre, moins ce qui sort, c’est ce qui reste. Un magasin et un pays comptent pareil.' : 'Tu as des curios ! Quand on en dépense, il en reste moins.', suite: [...(c ? [['Retirer à la banque', retirer]] : []), ...(o.sous ? [['D’où vient mon argent ?', o.sous, true]] : []), ['Voyager', voyager, true], ['Ce que j’aime', envies, true], ['Mes habits', ouvrir, true], ['Continuer', o.fermer, true]] });
+    const b = B(), n = o.niveau(), c = compte(); carte({ nom: 'Mon porte-monnaie', texte: typeof mot === 'string' ? mot : n ? 'Ce qui entre, moins ce qui sort, c’est ce qui reste. Un magasin et un pays comptent pareil.' : 'Tu as des curios ! Quand on en dépense, il en reste moins.', suite: [...(c ? [['Retirer à la banque', retirer]] : []), ...(o.sous ? [['D’où vient mon argent ?', o.sous, true]] : []), ['Voyager', voyager, true], ...(o.autrement ? [['Dépenser autrement', o.autrement, true]] : []), ['Ce que j’aime', envies, true], ['Mes habits', ouvrir, true], ['Continuer', o.fermer, true]] });
     const d = document.createElement('div'); d.className = 'note comptes'; [['Gagné', b.e, ''], ['Dépensé', -b.s, 'moins'], ['Il reste', b.n, 'total'], ...(c ? [['À la banque : mes points', c.solde * 100, 'banque']] : [])].forEach(([t, v, k]) => { const p = document.createElement('p'), s = document.createElement('span'), e = document.createElement('em'); p.className = k; s.textContent = t; e.textContent = chiffre(v).replace('-', '−'); p.append(s, e); d.appendChild(p); }); $('texte').after(d);
     if (M.but && VOYAGES[M.but] && !(M.voyages || {})[M.but]) { const V = VOYAGES[M.but], g = document.createElement('div'); g.className = 'note envies'; const l = document.createElement('p'), t = document.createElement('span'), u = document.createElement('u'), i = document.createElement('i'), e = document.createElement('em'), k = Math.min(100, Math.floor(b.n / V[1] * 100)); t.textContent = V[0]; i.style.width = Math.max(3, k) + '%'; i.style.background = GENRES.voyager[1]; e.textContent = k + ' %'; u.appendChild(i); l.append(t, u, e); g.appendChild(l); d.after(g); }
     note('Une découverte : 1 curio. Une journée de travail : 10 curios. Un point gagné dans les jeux : 1 curio à la banque. Les curios ne s’achètent pas, et ne s’échangent pas contre du vrai argent.');
@@ -77,13 +77,13 @@ export function garderobe(o) {
   // what the purchases tell: bars, one to three sentences with their numbers, a question ; and the player may disagree
   function envies() {
     const n = o.niveau(), P = portrait(M, B().n, n), dire = (t, v) => { for (const k in v) t = t.replace('{' + k + '}', k === 'n' ? v[k] : GENRES[v[k]][0]); return t; };
-    if (P.manque) { carte({ nom: 'Ce que j’aime', texte: n ? 'Il me faut au moins {n} achats de plus pour dire quelque chose. Avec trop peu de chiffres, on se trompe.'.replace('{n}', P.manque) : 'Achète encore quelques choses, et je te dirai ce que tu aimes.', suite: [['Continuer', bourse]] }); return; }
+    if (P.manque) { carte({ nom: 'Ce que j’aime', texte: n ? 'Il me faut au moins {n} achats de plus pour dire quelque chose. Avec trop peu de chiffres, on se trompe.'.replace('{n}', P.manque) : 'Achète encore quelques choses, et je te dirai ce que tu aimes.', suite: [...(o.sans ? [['Sans rien acheter', o.sans, true]] : []), ['Continuer', bourse]] }); return; }
     carte({ nom: 'Ce que j’aime', texte: dire(MOTS[P.mots[0][0]][n ? 1 : 0], P.mots[0][1]) }); const d = document.createElement('div'); d.className = 'note envies'; const max = P.parts[0][2] || 1;
     P.parts.forEach(([k, , c]) => { const l = document.createElement('p'), t = document.createElement('span'), i = document.createElement('i'), e = document.createElement('em'); t.textContent = GENRES[k][0]; i.style.width = Math.max(4, c / max * 100) + '%'; i.style.background = GENRES[k][1]; e.textContent = n ? c + ' %' : ''; const r = document.createElement('u'); r.appendChild(i); l.append(t, r, e); d.appendChild(l); });
     P.mots.slice(1).forEach(([id, v]) => { const q = document.createElement('b'); q.textContent = dire(MOTS[id][n ? 1 : 0], v); d.appendChild(q); }); $('texte').after(d);
     if (o.age() < 9) Son.dire($('texte').textContent);
     const repondre = oui => { (M.avis || (M.avis = {}))[P.mots[0][0]] = oui ? 1 : -1; o.garder(); carte({ nom: 'Ce que j’aime', texte: oui ? MOTS[P.mots[0][0]][2] : 'Tu as raison de le dire : je ne vois que tes achats, pas toi. On ne tient pas dans une liste de courses.', suite: [['Continuer', o.fermer]] }); };
-    bouton($('suite'), 'C’est bien vu', () => repondre(true)); bouton($('suite'), 'Pas du tout', () => repondre(false), true); note(n ? 'C’est le portrait de tes achats récents, pas de toi, et il change avec eux. Il reste sur cet appareil.' : 'Demain, ce sera peut-être autre chose !');
+    bouton($('suite'), 'C’est bien vu', () => repondre(true)); bouton($('suite'), 'Pas du tout', () => repondre(false), true); if (o.sans) bouton($('suite'), 'Sans rien acheter', o.sans, true); note(n ? 'C’est le portrait de tes achats récents, pas de toi, et il change avec eux. Il reste sur cet appareil.' : 'Demain, ce sera peut-être autre chose !');
   }
   // journeys: dear, as in life ; so one can choose a goal and put money aside for it
   function voyager() {
