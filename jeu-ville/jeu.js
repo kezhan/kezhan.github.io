@@ -1,7 +1,7 @@
 /* The open city: walk, run, jump, drive, go into the houses, take up the challenges of the passers-by, cross the portal to another city.
  * One loop, three places to be: 'accueil' (the city seen from the sky), 'rue' (on foot or driving), 'salle' (inside a house). */
 import { voyage } from './voyage.js?v=1'; import { parc } from './parc.js?v=1'; let leParc = null; import { VILLES, autre as suivante, metres as enMetres } from './villes/liste.js?v=7'; import { carteDuMonde, ouvrirMonde, credit as creditDe } from './choix.js?v=7'; import { radio } from './radio.js?v=1'; import { affine } from './affine.js?v=1'; import { axe } from './axe.js?v=2'; import { bac } from './bac.js?v=1'; import { pluie } from './pluie.js?v=1'; import { missions } from './missions.js?v=2'; import { telephone } from './telephone.js?v=3';
-import { police } from './police.js?v=1'; import { cockpit } from './volant.js?v=1'; import { cote } from './cote.js?v=1'; import { horizon } from './horizon.js?v=2'; import { seine } from './seine.js?v=1';
+import { police } from './police.js?v=1'; import { cockpit } from './volant.js?v=1'; import { cote } from './cote.js?v=1'; import { horizon } from './horizon.js?v=2'; import { seine } from './seine.js?v=2';
 import { THREE, V, borne, toile } from '../joueurs/promenade3d.js';
 import { nouveauRendu } from '../joueurs/perso3d.js';
 import { monde, voiture } from './monde.js?v=17';
