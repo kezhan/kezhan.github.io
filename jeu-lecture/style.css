@@ -119,7 +119,13 @@ main > section { position: absolute; inset: 0; padding: 64px calc(14px + var(--d
 #plan header { display: flex; align-items: center; gap: 12px; }
 #pRivette { width: clamp(50px, 7vw, 84px); aspect-ratio: 120 / 150; flex: none; }
 #plan h2 { font: 800 clamp(24px, 4vw, 44px)/1 var(--f-titre); }
-.series { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; } .cahier .autre { min-height: 48px; padding: 0 16px; border: 2px solid var(--encre); border-radius: var(--r2); background: #fff; box-shadow: 0 4px 0 var(--encre); font: 700 clamp(15px, 1.6vw, 17px)/1.1 var(--f-titre); }
+/* une marche par année d'école (K52) */
+#marches { margin-left: auto; display: flex; gap: clamp(3px, .9vw, 9px); padding: 3px; }
+.cahier .marche { flex: none; width: 48px; height: 48px; padding: 0; border: 3px solid var(--encre); border-radius: 50%; background: #fff; color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 22px/1 var(--f-titre); }
+.cahier .marche.faite { background: #cdeebb; } .cahier .marche.ici { background: #ffc93c; box-shadow: 0 4px 0 var(--encre), 0 0 0 3px #fff, 0 0 0 5px var(--encre); } .cahier .marche:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+#cours { margin-top: 14px; } #cours[hidden] { display: none; }
+#caisses.sansnoms em { display: none !important; }
+.cahier .autre { min-height: 48px; padding: 0 16px; border: 2px solid var(--encre); border-radius: var(--r2); background: #fff; box-shadow: 0 4px 0 var(--encre); font: 700 clamp(15px, 1.6vw, 17px)/1.1 var(--f-titre); }
 #machines { list-style: none; padding: 4px 4px 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(96px, 19vh, 170px), 1fr); gap: clamp(8px, 1.4vw, 18px); overflow-y: auto; overscroll-behavior: contain; }
 .cahier .machine { width: 100%; height: 100%; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 2px; padding: 12px 8px 8px;
   background: var(--papier); border: 3px solid var(--encre); border-radius: 22px; box-shadow: 0 6px 0 var(--encre); text-align: center; transition: transform .12s; }
@@ -346,6 +352,6 @@ body[data-voix="oui"] .caisse.k-image em { display: none; }
 /* ───────── le troisième atelier : de petits textes, des réponses écrites ───────── */
 .v-recit { font: 700 clamp(19px, 5.4vh, 46px)/1.35 var(--f-texte); max-width: 26em; text-align: center; text-wrap: balance; } .v-recit .fort { color: var(--matiere); }
 .v-recit .trou { display: inline-block; width: 3.4em; height: 1.05em; margin: 0 .15em; vertical-align: -.2em; border: 3px dashed var(--matiere); border-radius: .3em; background: #fff3d0; }
-.cahier .caisse.k-idee { width: auto; height: auto; max-width: 100%; min-height: 52px; padding: clamp(9px, 1.6vh, 16px) clamp(14px, 2vw, 26px) clamp(6px, 1.2vh, 12px); font: 800 clamp(18px, 3.4vh, 30px)/1.15 var(--f-texte); border-radius: 14px; background: var(--papier); box-shadow: inset 0 0 0 4px #ffe9bf, 0 5px 0 var(--encre); }
+.cahier .caisse.k-idee { width: auto; height: auto; min-width: 56px; max-width: 100%; min-height: 52px; padding: clamp(9px, 1.6vh, 16px) clamp(14px, 2vw, 26px) clamp(6px, 1.2vh, 12px); font: 800 clamp(18px, 3.4vh, 30px)/1.15 var(--f-texte); border-radius: 14px; background: var(--papier); box-shadow: inset 0 0 0 4px #ffe9bf, 0 5px 0 var(--encre); }
 @media (max-width: 600px) { .v-recit { font-size: clamp(18px, 5.4vw, 26px); } .cahier .caisse.k-idee { width: 100%; font-size: 18px; } }
 @media (max-height: 480px) { .v-recit { font-size: clamp(16px, 5.4vh, 24px); line-height: 1.25; } .cahier .caisse.k-idee { width: auto; font-size: 17px; min-height: 44px; padding: 8px 12px 4px; } .v-textes:has(.v-recit) { gap: 0; } .v-textes:has(.v-recit) .v-phrase { font-size: 20px; } }

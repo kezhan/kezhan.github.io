@@ -4668,3 +4668,22 @@ Ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{c
 
 - Peut-être au-delà du CM2, gardé parce que le jeu l’avait déjà : « Un morceau de morceau » (une fraction d’une fraction), et peut-être « Pour cent ». Ce sont les deux dernières activités de la marche 5.
 - Calculé : un litre vaut 1 000 millilitres, donc 250 mL font 250/1000 de litre. Inventé pour le jeu : les commandes de la pizzeria, les prix, les quantités de sauce.
+
+## `jeu-lecture`, six étapes (K52, 2 janvier 2027)
+**En français**, ce que chaque marche demande vient des lignes de `jeu-programme/programmes/fr-{gs,cp,ce1,ce2,cm1,cm2}-francais.js`, lues dans le dépôt. **Le texte officiel n’a pas été ouvert** (sites du ministère fermés d’ici).
+
+| Marche | Ce qu’on y fait |
+|---|---|
+| ★, maternelle | syllabes, rimes, premier son, premières lettres |
+| 1, CP | souder les lettres, sons de deux lettres, premières phrases |
+| 2, CE1 | c, g, s qui changent de son, ail eil euil ouille, lettres muettes, phrase en ordre |
+| 3, CE2 | liaisons, familles de mots, préfixes et suffixes, pronoms, mots qui relient, cause, mot inconnu, expressions |
+| 4, CM1 | écritures venues du grec, preuve, lire entre les lignes, sentiments, qui raconte, racines, titre |
+| 5, CM2 | comparaison, métaphore, personnification, mots presque jumeaux, reprises (en, y, dont), deux points de vue, ordre des évènements, vérifier, résumer |
+
+- Notre choix, à relire : la répartition exacte des machines entre CE2, CM1 et CM2.
+
+**En anglais**, c’est un autre cours, fait pour les sons et l’orthographe de l’anglais. Lus le 2 janvier 2027, **en extraits seulement** :
+- *Letters and Sounds: Principles and Practice of High Quality Phonics*, DfES 00281-2007, Crown copyright 2007 : https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf (ordre des lettres et des phases 1 à 5 ; la liste des sons de deux lettres de la phase 3 vient d’un résumé vu dans une recherche).
+- *English Appendix 1: Spelling* : https://assets.publishing.service.gov.uk/media/5a7ccc06ed915d63cc65ce61/English_Appendix_1_-_Spelling.pdf, et la page *National curriculum in England: English programmes of study* (gov.uk), années 1 à 6.
+- Notre choix : les six marches suivent à peu près Reception, Year 1, Year 2, Years 3-4, puis Years 5-6 sur deux marches. Les phrases et les petits textes sont inventés.
