@@ -4,7 +4,7 @@
  * A young child is driven by the baker; an older one drives, the baker only makes the U-turns and parks.
  *   const T = creer(m, { U, Son, age, foule, libre, change, paye, memoire }) ; T.monter() ; T.descendre() ; T.dedans() ; T.pres() ; T.ou() ; T.etat() */
 import { voiture } from '../../jeu-ville/autos.js?v=1';
-import { cockpit } from '../../jeu-ville/volant.js?v=1';
+import { cockpit } from '../../jeu-ville/volant.js?v=2';
 const { PI, sin, cos, atan2, hypot, min, max, abs } = Math, P = window.VILLAGE, CH = window.Chemin, angle = a => atan2(sin(a), cos(a)), borne = (x, a, b) => max(a, min(b, x));
 
 /* ---------- the roads: their middle line, their width, how fast one may go ---------- */

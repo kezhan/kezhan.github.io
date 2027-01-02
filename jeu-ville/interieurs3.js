@@ -2,7 +2,7 @@
  * the jeweller (crystals, all tidy inside), the music shop (five bells, a string cut in two), the gallery (the same cathedral at four hours), the sports shop (a bicycle whose wheel turns twice for one turn of the pedals).
  * Same contract as interieurs2.js. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { enfant } from './enfant.js?v=3';
+import { enfant } from './enfant.js?v=4';
 const { PI, sin, cos, floor, sqrt, abs } = Math, GAI = ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#7a5cc4', '#f28a3c', '#e98bab', '#58a65c'];
 const damier = (a, b) => (g, n) => { for (let i = 0; i < 16; i++) { g.fillStyle = (i + floor(i / 4)) % 2 ? a : b; g.fillRect(i % 4 * n / 2, floor(i / 4) * n / 2, n / 2, n / 2); } g.strokeStyle = 'rgba(40,25,10,.14)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.strokeRect(i * n / 2, -4, n / 2, 9 * n); g.strokeRect(-4, i * n / 2, 9 * n, n / 2); } };
 const lames = l => (g, n) => { const h = n / 4; for (let r = 0; r < 8; r++) for (let k = -1; k < 2; k++) { g.fillStyle = l[(r * 3 + k * 5 + 7) % l.length]; const x = k * n * 1.3 + r % 3 * n * .43; g.fillRect(x, r * h, n * 1.3, h); g.strokeStyle = 'rgba(60,30,10,.25)'; g.lineWidth = 1.5; g.strokeRect(x, r * h, n * 1.3, h); } };

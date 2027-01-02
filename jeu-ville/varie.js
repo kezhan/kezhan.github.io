@@ -1,5 +1,5 @@
 /* No two shops alike. varie(id) draws a personality from the name of the shop on the map: the same shop always looks the same, two bakeries never do.
- *   const D = varie('b12')          D.murs([wall, foot]) ; D.sol(draw) the floor ; D.decor({ met, G, s, W, L, H, couleur }) lamps, rug, plant, garland or frieze, pictures ; D.table round or square ; D.k a number to shift the goods ; D.miroir: the furniture stands the other way round, left for right (boutiques.js)
+ *   const D = varie('b12')          D.murs([wall, foot]) ; D.sol(draw) the floor ; D.decor({ met, G, s, W, L, H, couleur }) lamps (not with sansLampes: the room has its own), rug, plant, garland or frieze, pictures ; D.table round or square ; D.k a number to shift the goods ; D.miroir: the furniture stands the other way round, left for right (boutiques.js)
  * Nothing here stands where one walks: what it adds is flat on the floor, high on the walls, on the ceiling, or in the place of the old plant. Without an id: the plain room, as before. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
 const { PI, sin, cos, floor } = Math, GAI = ['#e2543b', '#f0b429', '#3f78cf', '#2f8f83', '#7a5cc4', '#f28a3c', '#e98bab', '#58a65c'];
@@ -26,10 +26,10 @@ export function varie(id) {
   return { k, miroir, table: carree ? 'carree' : 'ronde', signe: [dh.toFixed(3), sol, lampe, tapis, plante, haut, vif.join(''), scenes.join(''), miroir ? 'm' : ''].join('|'),
     murs: m => [teinter(m[0], dh, dl), teinter(m[1], dh, dl)],
     sol: (dessin, a, b) => sol === 0 ? dessin : (g, q) => SOLS2[sol - 1](g, q, a, b),
-    decor({ met, G, s, W, L, H, couleur }) {
+    decor({ met, G, s, W, L, H, couleur, sansLampes }) {
       // the lamps: cones, paper balls, a rail of small ones, wide bells
-      const lampes = lampe === 2 ? [-1.5, -2.6, -3.7, -4.8, -5.9].map(z => [0, z]) : [[-1.9, -2.8], [1.9, -2.8], [-2.3, -5.6]]; if (lampe === 2) met(G.b(.05, .05, 5), '#33384a', 0, H - .25, -3.7);
-      lampes.forEach(([x, z], i) => { const fil = lampe === 2 ? .45 : 1; met(G.c(.012, .012, fil, 5), '#33384a', x, H - fil / 2, z); const y = H - fil;
+      const lampes = lampe === 2 ? [-1.5, -2.6, -3.7, -4.8, -5.9].map(z => [0, z]) : [[-1.9, -2.8], [1.9, -2.8], [-2.3, -5.6]]; if (lampe === 2 && !sansLampes) met(G.b(.05, .05, 5), '#33384a', 0, H - .25, -3.7);
+      if (!sansLampes) lampes.forEach(([x, z], i) => { const fil = lampe === 2 ? .45 : 1; met(G.c(.012, .012, fil, 5), '#33384a', x, H - fil / 2, z); const y = H - fil;
         if (lampe === 0) { met(G.k(.34, .26, 20), couleur, x, y - .05, z); met(G.s(.11), '#fff3c4', x, y - .2, z); } else if (lampe === 1) { met(G.s(.3), ['#fff6dc', C[0], '#fff6dc'][i % 3], x, y - .28, z); [-.12, 0, .12].forEach(d => met(G.t(.29, .008, 20), '#e6d6b0', x, y - .28 + d, z, PI / 2)); } else if (lampe === 2) { met(G.c(.05, .13, .2, 14), C[i % 3], x, y - .1, z); met(G.s(.075), '#fff3c4', x, y - .2, z); } else { met(G.c(.1, .46, .2, 24), C[1], x, y - .1, z); met(G.s(.12), '#fff3c4', x, y - .2, z); } });
       // a rug at the door
       if (tapis) { const t = new THREE.Mesh(tapis === 1 ? new THREE.CircleGeometry(.85, 32) : new THREE.PlaneGeometry(2.1, 1.25), new THREE.MeshLambertMaterial({ map: toile(256, 256, (g, w, h) => { g.fillStyle = C[0]; g.fillRect(0, 0, w, h); if (tapis === 1) [110, 80, 48, 20].forEach((r, i) => { g.fillStyle = [C[1], '#fff6e4', C[2], C[0]][i]; g.beginPath(); g.arc(w / 2, h / 2, r, 0, 7); g.fill(); }); else if (tapis === 2) for (let i = 0; i < 8; i++) { g.fillStyle = [C[0], '#fff6e4', C[1], C[2]][i % 4]; g.fillRect(i * w / 8, 0, w / 8, h); } else { g.strokeStyle = '#fff6e4'; g.lineWidth = 12; g.strokeRect(18, 18, w - 36, h - 36); g.fillStyle = C[1]; for (let i = 0; i < 3; i++) { const x = w * (.27 + i * .23); g.beginPath(); g.moveTo(x - 24, h / 2); g.lineTo(x, h / 2 - 50); g.lineTo(x + 24, h / 2); g.lineTo(x, h / 2 + 50); g.fill(); } } }) })); t.rotation.x = -PI / 2; t.position.set(-.2, .012, -1.75); s.add(t); }

@@ -1,6 +1,6 @@
 /* Notre-Dame seen from outside: the west front and its two towers, the nave, the transept, the choir, the flying buttresses, the roof, the spire. True: the plan, the heights, the number of kings, of buttresses, of statues round the spire. Simplified: the carving. */
-import { THREE, V, toile } from '../joueurs/promenade3d.js?v=12';
-import { tas, pan, ogive, cercle, rect, anneau, pareils, poteau } from './tas.js?v=1';
+import { THREE, V, toile } from '../joueurs/promenade3d.js?v=13';
+import { tas, pan, ogive, cercle, rect, anneau, pareils, poteau } from './tas.js?v=2';
 const P = window.Mesures, { sin, cos, PI, abs, hypot, atan2, max, min } = Math;
 /* the pale limestone of Paris: courses of blocks, each a little different, a little darker where the rain runs */
 const PIERRE = `{ vec3 q = vQ, w = abs(vW); if (w.y > .8) q.y = q.z + .013; float s = w.x > w.z && w.y < .8 ? q.z : q.x, h = w.y > .8 ? .8 : .46, r = floor(q.y / h), pr = exp(-length(fwidth(q)) * 5.), f = fract(q.y / h), g = fract(s / 1.05 + r * .5), bl = floor(s / 1.05 + r * .5); float haz = fract(sin(dot(vec2(r, bl), vec2(12.99, 78.23))) * 43758.5);

@@ -1,8 +1,8 @@
 /* What is round Notre-Dame: the island, the Seine, the bridges, the streets and houses of Paris (modeles/ile.bin.gz, made by outils/ile.py), and the small things one finds.
  * True: the outlines of the ground, the river, the houses, the bridges, most heights, where the trees stand. Arranged: the house fronts, the arches of the bridges, the missing heights. Imagined: the small finds that say so. */
-import { THREE, toile, peindre, alea } from '../joueurs/promenade3d.js?v=12';
-import { immeubles } from '../jeu-3d-tour/ville.js?v=3';
-import { tas, pan, rect, pareils } from './tas.js?v=1';
+import { THREE, toile, peindre, alea } from '../joueurs/promenade3d.js?v=13';
+import { immeubles } from '../jeu-3d-tour/ville.js?v=4';
+import { tas, pan, rect, pareils } from './tas.js?v=2';
 const { sin, cos, PI, hypot, min, max, atan2, floor } = Math, TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
 export const BAS = -6.8;
 export async function lire() { const r = await fetch(new URL('modeles/ile.bin.gz?v=1', import.meta.url).href); if (!r.ok) throw new Error('ile : ' + r.status); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), T = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); for (const k in T.tableaux) { const [t, o, l] = T.tableaux[k]; T.tableaux[k] = new TYPES[t](b.slice(4 + n + o), 0, l); } return T; }
