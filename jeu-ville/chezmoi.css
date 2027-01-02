@@ -14,3 +14,4 @@
 #choix.compare { overflow-x: auto; } #choix.compare table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 16px; } #choix.compare th, #choix.compare td { padding: 6px 4px; border-radius: 10px; background: #fff; text-align: center; } #choix.compare th:first-child { text-align: left; background: none; } #choix.compare td.mieux { background: #ffe066; font-weight: 800; } #choix.compare th button { min-height: 48px; width: 100%; padding: 2px 4px; font-size: 14px; line-height: 1.1; border-radius: 12px; }
 #carte:has(#choix.compare), #carte:has(.planLogis:not(.petit)) { width: min(720px, calc(100% - 24px)); }
 @media (max-width: 520px) { #choix.compare table { font-size: 13px; } #choix.compare th button { font-size: 12px; } }
+#choix.logis button.chez, #choix.compare th button.chez { background: #ffe066; }

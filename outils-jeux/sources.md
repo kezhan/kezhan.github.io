@@ -4721,3 +4721,14 @@ No new fact was looked up: the source hosts are refused from this machine. What 
 - **The game's own, not a fact**: street lamps that light exactly at sunset (real ones light by a sensor or a timer, a little before or after) ; the colours of the sky ; the June night left blue.
 - Invented: Galileo in Oslo, his clock and his notebook.
 
+
+## Open city: a home of one's own (GR50, jeu-ville/logis.js, habiter.js, rangement.js)
+
+Looked at on 2 January 2027.
+
+- **No real price is written in the game, and the game says so.** The pages that were tried for a price per square metre or a rent could not be read from this session: notairesdugrandparis.fr, paris.notaires.fr, insee.fr, logement.public.lu and observatoires-des-loyers.org did not answer (the network of the session refused them) ; data.public.lu answered with an error twice ; statistiques.public.lu opened, but no figure per square metre was read there. Nothing was guessed. **To be done by someone who can read them**: one price per city, with its page and its date, before the part of the ticket on « what a flat really costs » (saving, loan, rent or buy) is built.
+- **Invented**: the four flats, their rooms, their sizes, their floors and the side their window looks. The sizes were chosen to look like ordinary flats ; they come from no survey.
+- **The game's own, measured and not read**: the distances from each flat to the school, the station and the pool are walked on the map of the game, from the place the flat stands next to, and rounded to 10 m. The door of home stays at the same spot of the city whichever flat is chosen.
+- **The room is drawn twice as large as its plan**, so that one can walk in it ; every length told to the child is the length of the plan, and the game says so. The furniture has ordinary sizes (a bed of 1 m 40 by 80 cm on the plan) ; no catalogue was read.
+- **A reasoning, no page read**: « le soleil se lève à l’est, passe au sud à midi et se couche à l’ouest », so a window to the east has the sun in the morning, to the south at midday, to the west in the evening, to the north never straight in. It holds north of the tropic of Cancer ; the thirteen cities of the game are all there (the southernmost, Wenzhou, is near 28° north). The hours used (6 to 11, 10 to 16, 15 to 21) are round hours of the game, not a measure.
+- **Points**: play points only (`joueurs/`). A flat is a wish of `joueurs/missions.js`: the grown-up sets its price in points or says « pas possible » in the parents' space. No money, no real payment.
