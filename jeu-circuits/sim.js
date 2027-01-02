@@ -17,8 +17,10 @@
     cuillere: { nom: 'la cuillère', court: 'cuillère', conduit: true, dit: 'La cuillère est en métal : le courant passe !' },
     piece: { nom: 'la pièce de monnaie', court: 'pièce', conduit: true, dit: 'La pièce de monnaie est en métal : le courant passe !' },
     crayon: { nom: 'la mine de crayon', court: 'crayon', conduit: true, r: 10, dit: 'La mine de crayon est en graphite : le courant passe, mais elle le freine.' },
+    trombone: { nom: 'le trombone', court: 'trombone', conduit: true, dit: 'Le trombone est en métal : le courant passe !' },
     gomme: { nom: 'la gomme', court: 'gomme', conduit: false, dit: 'La gomme est isolante : elle arrête le courant.' },
     ficelle: { nom: 'la ficelle', court: 'ficelle', conduit: false, dit: 'La ficelle est isolante : elle arrête le courant.' },
+    regle: { nom: 'la règle en plastique', court: 'règle', conduit: false, dit: 'La règle en plastique est isolante : elle arrête le courant.' },
     bouchon: { nom: 'le bouchon', court: 'bouchon', conduit: false, dit: 'Le bouchon en liège est isolant : il arrête le courant.' }
   };
 
@@ -117,11 +119,15 @@
     if (!amps.length) return false;
     return amps.every(function (i, k) {
       var p = cases[i].retire ? 0 : res.cases[i].p;
+      if (but.sens && sensDe(cases[i], res.cases[i]) !== but.sens[k]) return false;
       if (but.niveaux) return p >= but.niveaux[k][0] && p <= but.niveaux[k][1];
       if (but.seules) return but.seules.indexOf(k) >= 0 ? p >= ALLUMEE : p < ETEINTE;
       return p >= (but.fort ? FORTE : ALLUMEE);
     });
   }
+
+  // une hélice tourne comme une montre quand le courant entre par sa première borne, à l'envers quand il entre par l'autre
+  function sensDe(p, r) { var i = r.i[(3 + p.r) % 4]; return Math.abs(i) < ALLUMEE * I_NOM ? 0 : i > 0 ? 1 : -1; }
 
   function boutons(cases) { var l = []; cases.forEach(function (p, i) { if (p && (p.t === 'inter' || p.t === 'vv')) l.push(i); }); return l; }
   function permutations(n) {
@@ -158,5 +164,5 @@
   }
 
   return { boutons: boutons, V: V, I_NOM: I_NOM, ALLUMEE: ALLUMEE, FORTE: FORTE, ETEINTE: ETEINTE, FORMES: FORMES, OBJETS: OBJETS,
-    portsCanon: portsCanon, ports: ports, memesPorts: memesPorts, simuler: simuler, ampoules: ampoules, gagne: gagne };
+    portsCanon: portsCanon, ports: ports, memesPorts: memesPorts, simuler: simuler, ampoules: ampoules, sensDe: sensDe, gagne: gagne };
 });

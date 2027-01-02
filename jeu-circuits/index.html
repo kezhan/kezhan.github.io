@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- la police ne bloque pas le premier affichage : le jeu s'affiche tout de suite avec celle du système, puis change -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body data-ecran="accueil">
 
@@ -27,12 +27,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
   </button>
 </nav>
-<div id="series">
-  <button type="button" id="plusFacile" hidden>Plus facile</button>
-  <button type="button" id="plusDifficile" hidden>Plus difficile</button>
-</div>
+<div id="marches" role="group" aria-label="Les six étapes"></div>
 
-<div id="guirlande" role="group" aria-label="Les dix défis"></div>
+<div id="guirlande" role="group" aria-label="Les défis"></div>
 
 <main>
   <section id="accueil">
@@ -80,6 +77,7 @@
       </div>
     </header>
     <div id="zone"><svg id="plateau" role="application" aria-label="Le plan de travail : touche une pièce pour la tourner"></svg><canvas id="courant" aria-hidden="true"></canvas></div>
+    <div id="tri" hidden></div>
     <div id="bas">
       <div id="tiroir" aria-label="Le tiroir des pièces"></div>
       <div id="objectif" aria-hidden="true"></div>
@@ -99,7 +97,7 @@
 
   <section id="final" class="voile" hidden>
     <div class="carte">
-      <p class="sur">Tous les défis sont réussis !</p>
+      <p class="sur">L’étape est finie !</p>
       <h2>Le jardin brille de mille feux</h2>
       <p class="histoire" id="mot-fin"></p>
       <button type="button" class="ecoute" id="redire-fin" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
@@ -120,9 +118,11 @@
 <canvas id="etincelles" aria-hidden="true"></canvas>
 
 <script src="../cartes/paquet.js"></script>
-<script src="sim.js"></script>
-<script src="defis.js"></script>
+<script src="sim.js?v=2"></script>
+<script src="defis.js?v=2"></script>
 <script src="grands.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="annees.js"></script>
+<script src="tri.js"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>

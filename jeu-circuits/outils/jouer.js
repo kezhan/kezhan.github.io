@@ -1,6 +1,6 @@
 // Joue vraiment au jeu, comme un enfant, dans Chromium (Playwright) : node jeu-circuits/outils/jouer.js
 // Le script lance son propre petit serveur sur un port libre, puis :
-//   - joue les dix défis des trois séries (--serie=9 : une seule), aux cinq tailles d'écran, au doigt (événements tactiles), en suivant les coups de pouce
+//   - joue tous les défis des six étapes (--etapes=0,3 : seulement celles-là, 0 pour l'étoile), aux cinq tailles d'écran, au doigt (événements tactiles), en suivant les coups de pouce
 //     après avoir fait des bêtises (touches au hasard, touches très rapides, doigt qui glisse, mauvais objets) ;
 //   - à chaque écran : aucune erreur JavaScript, cibles tactiles d'au moins 44 px, rien qui déborde ni ne sort de l'écran ;
 //   - rejoue les cas difficiles : mémoire interdite ou pleine, ../cartes/paquet.js absent, pas de synthèse vocale,
@@ -130,14 +130,14 @@ async function controle(j, ou) {
     var de = document.documentElement;
     if (de.scrollWidth > de.clientWidth + 1) l.push('la page déborde en largeur (' + de.scrollWidth + ' > ' + de.clientWidth + ')');
     if (de.scrollHeight > de.clientHeight + 1) l.push('la page déborde en hauteur (' + de.scrollHeight + ' > ' + de.clientHeight + ')');
-    [].forEach.call(document.querySelectorAll('#fiche, #fiche .txt, #titre, #consigne, #num, #bas, #bandeau, #bandeau p, #bandeau button, .carte, .carte p, .carte h2, .choix button, .choix a, #compris, .age, .age .quoi, #libre, h1, .histoire, #tiroir, .piece, #objectif'), function (el) {
+    [].forEach.call(document.querySelectorAll('#fiche, #fiche .txt, #titre, #consigne, #num, #bas, #bandeau, #bandeau p, #bandeau button, .carte, .carte p, .carte h2, .choix button, .choix a, #compris, .age, .age .quoi, #libre, h1, .histoire, #tiroir, .piece, .boite, .boite b, .obj span, #objectif'), function (el) {
       if (!visible(el) || !concerne(el)) return;
       if (el.scrollWidth > el.clientWidth + 2) l.push('texte ou contenu qui déborde en largeur dans ' + nom(el) + ' (' + el.scrollWidth + ' > ' + el.clientWidth + ')');
       // (pas les titres ni le tiroir : leurs lettres et leurs pièces choisies dépassent exprès de quelques points)
       if (el.scrollHeight > el.clientHeight + 2 && /^(fiche|bandeau|compris|libre)$|^BUTTON$|^A$/.test(el.id || el.tagName) && !el.closest('#tiroir')) l.push('contenu qui déborde en hauteur dans ' + nom(el) + ' (' + el.scrollHeight + ' > ' + el.clientHeight + ')');
     });
     // 3. les blocs importants restent dans l'écran, et dans leur parent
-    [].forEach.call(document.querySelectorAll('#fiche, #zone, #plateau, #bas, #bandeau, #bandeau > *, #tiroir .piece, #objectif, .carte, #guirlande .lampion, #barre > *'), function (el) {
+    [].forEach.call(document.querySelectorAll('#fiche, #zone, #plateau, #bas, #bandeau, #bandeau > *, .boite, .obj, #banc, #tiroir .piece, #objectif, .carte, #guirlande .lampion, #barre > *'), function (el) {
       if (!visible(el) || !concerne(el)) return;
       var r = el.getBoundingClientRect(), d = el.closest('.voile');
       if (d && d.scrollHeight > d.clientHeight + 1) return;
@@ -150,10 +150,10 @@ async function controle(j, ou) {
     }
     // 4. chevauchements : la barre, la guirlande et la fiche ne se marchent pas dessus
     function croise(a, b) { var x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1; }
-    var barre = [].filter.call(document.querySelectorAll('#barre > *'), visible), autres = [].filter.call(document.querySelectorAll('#guirlande .lampion, #fiche, #jeu, .carte, .age, #libre, h1'), function (el) { return visible(el); });
+    var barre = [].filter.call(document.querySelectorAll('#barre > *'), visible), autres = [].filter.call(document.querySelectorAll('#guirlande .lampion, .marche, #fiche, #jeu, .carte, .age, #libre, h1'), function (el) { return visible(el); });
     barre.forEach(function (a) { autres.forEach(function (b) { if (croise(a, b)) { var d = b.closest('#accueil, .voile'); if (!d || d.scrollHeight <= d.clientHeight + 1) l.push(nom(a) + ' chevauche ' + nom(b)); } }); });
-    var lamp = [].filter.call(document.querySelectorAll('#guirlande .lampion'), visible), fiche = document.querySelector('#jeu');
-    if (fiche && visible(fiche)) lamp.forEach(function (a) { var x = a.getBoundingClientRect(), y = fiche.getBoundingClientRect(); if (x.bottom > y.top + 6) l.push(nom(a) + ' chevauche le plan de travail'); });
+    var lamp = [].filter.call(document.querySelectorAll('#guirlande .lampion, .marche'), visible), fiche = document.querySelector('#jeu');
+    if (fiche && visible(fiche)) lamp.forEach(function (a) { var x = a.getBoundingClientRect(), y = fiche.getBoundingClientRect(); if (x.bottom > y.top + 6 && x.right > y.left + 1) l.push(nom(a) + ' chevauche le plan de travail'); });
     // 5. le plateau n'est pas minuscule
     var pl = document.querySelector('#plateau');
     if (pl && visible(pl)) { var c = pl.querySelector('.case .touche'); if (c && c.getBoundingClientRect().width < MIN) l.push('cases du plateau trop petites : ' + Math.round(c.getBoundingClientRect().width) + ' px'); }
@@ -174,7 +174,7 @@ async function capture(j, nom) {
 function etat(j) {
   return j.page.evaluate(function () {
     var bd = document.querySelector('#bandeau');
-    return { ecran: document.body.getAttribute('data-ecran'), bandeau: bd && !bd.hidden ? (bd.querySelector('#suite') ? 'suite' : bd.querySelector('.rep') ? 'question' : bd.querySelector('#revisse') ? 'revisse' : 'attente') : '',
+    return { ecran: document.body.getAttribute('data-ecran'), tri: document.body.getAttribute('data-geste') === 'tri', bandeau: bd && !bd.hidden ? (bd.querySelector('#suite') ? 'suite' : bd.querySelector('.rep') ? 'question' : bd.querySelector('#revisse') ? 'revisse' : 'attente') : '',
       titre: (document.querySelector('#titre') || {}).textContent, consigne: (document.querySelector('#consigne') || {}).textContent,
       texte: bd && !bd.hidden ? bd.textContent : '' };
   });
@@ -204,11 +204,30 @@ async function souffle(j) {
   await j.page.waitForFunction(function () { return !document.querySelector('#plateau').classList.contains('repos'); }, null, { timeout: 4000 }).catch(function () {});
 }
 // suit les coups de pouce jusqu'à la réussite ; rend le nombre de gestes
+// les objets à ranger : une erreur exprès, puis on suit « data-juste », une fois en glissant, une fois en touchant
+async function trie(j, ou) {
+  var n = 0, banc = await j.page.evaluate(function () { return !!document.querySelector('#banc'); });
+  for (; n < 12; n++) {
+    var o = await j.page.evaluate(function () { var b = document.querySelector('.obj:not(.partie)'); return b && { n: b.dataset.n, b: b.dataset.juste, faux: [].filter.call(document.querySelectorAll('.boite'), function (x) { return x.dataset.b !== b.dataset.juste; })[0].dataset.b }; });
+    if (!o) return n;
+    var a = await milieu(j, '.obj[data-n="' + o.n + '"]'), c = await milieu(j, '.boite[data-b="' + o.b + '"]');
+    if (banc) {
+      if (!n) { await glisse(j, a, c); if (!/pinces/.test((await etat(j)).consigne) && !ARGS.en) echec(ou, 'un objet se range sans essai'); }
+      if (n % 2) await glisse(j, a, await milieu(j, '#banc')); else await tape(j, a[0], a[1]);
+      var on = await j.page.evaluate(function () { return document.querySelector('#banc').classList.contains('on'); }); if (on !== (o.b === 'oui')) echec(ou, 'le banc ne dit pas la vérité');
+      if (!n) { await controle(j, ou + ' (banc)'); await capture(j, 'banc'); }
+    }
+    if (!n) { await glisse(j, a, await milieu(j, '.boite[data-b="' + o.faux + '"]')); if (await j.page.evaluate(function (n) { return document.querySelector('.obj[data-n="' + n + '"]').classList.contains('partie'); }, o.n)) echec(ou, 'la mauvaise boîte est acceptée'); await attendre(120); await capture(j, 'tri-erreur'); }
+    if (n % 2) await glisse(j, a, c); else { await tape(j, a[0], a[1]); await tape(j, c[0], c[1]); }
+  }
+  echec(ou, 'rangement sans fin'); return n;
+}
 async function resout(j, ou) {
   var gestes = 0, e, bloque = 0;
   for (;;) {
     e = await etat(j);
     if (e.bandeau || e.ecran !== 'jeu') return gestes;
+    if (e.tri) { if (gestes) { await attendre(150); if (++bloque > 40) { echec(ou, 'rangement non reconnu'); return gestes; } } else gestes = await trie(j, ou); continue; }
     if (/essayons toutes les positions/.test(e.consigne)) { await attendre(200); continue; }      // le jeu montre que la règle est bonne
     if (gestes > 80) { echec(ou, 'pas résolu après 80 gestes guidés'); return gestes; }
     await souffle(j);
@@ -238,29 +257,31 @@ async function resout(j, ou) {
     }
   }
 }
+// age : '4' ou '7' (les deux portes), 'libre', ou 'e0' à 'e5' (une étape)
 async function entre(j, age) {
-  await tapeSur(j, age === 'libre' ? '#libre' : '.age[data-age="' + (age === '4' ? 4 : 7) + '"]');
+  await tapeSur(j, age === 'libre' ? '#libre' : '.age[data-age="' + (age === '4' || age === 'e0' || age === 'e1' ? 4 : 7) + '"]');
   if (await j.page.evaluate(function () { return !document.querySelector('#prise').hidden; })) {
     await controle(j, j.nom + ' prise'); await capture(j, 'prise');
     await tapeSur(j, '#compris');
   }
-  if (age === '9') await tapeSur(j, '#plusDifficile');
   await j.page.waitForSelector('#jeu:not([hidden])');
+  if (age.charAt(0) === 'e') { await attendre(60); await tapeSur(j, '.marche[data-m="' + age.charAt(1) + '"]'); await attendre(60); }
 }
-// un âge entier, du défi 1 à l'écran final
+// une étape entière, du défi 1 à l'écran final
 async function partieEntiere(j, age, opt) {
   opt = opt || {};
   var n, e, ou;
-  await entre(j, age);
-  for (n = 0; n < 10; n++) {
-    ou = j.nom + ' ' + age + ' ans défi ' + (n + 1);
+  await entre(j, age); age = await j.page.evaluate(function () { return 'e' + document.querySelector('.marche.ici').dataset.m; });
+  var combien = await j.page.evaluate(function () { return document.querySelectorAll('.lampion').length; });
+  for (n = 0; n < combien; n++) {
+    ou = j.nom + ' ' + age + ' défi ' + (n + 1);
     e = await etat(j);
     if (e.ecran !== 'jeu' || e.bandeau) { echec(ou, 'écran inattendu au départ (' + e.ecran + ', ' + e.bandeau + ')'); return false; }
     var num = await j.page.evaluate(function () { return document.querySelector('#num').textContent; });
     if (num.indexOf(String(n + 1)) < 0) echec(ou, 'numéro affiché « ' + num + ' »');
     await controle(j, ou + ' (départ)'); await capture(j, age + '-' + (n + 1) + '-a-depart');
-    if (opt.aide) { await j.page.evaluate(function () { document.querySelector('#coup-de-pouce').click(); }); await attendre(150); await capture(j, age + '-' + (n + 1) + '-b-aide'); }
-    if (!opt.sage) await betises(j, n * 7 + (age === '4' ? 3 : 11) + j.w);
+    if (opt.aide && !e.tri) { await j.page.evaluate(function () { document.querySelector('#coup-de-pouce').click(); }); await attendre(150); await capture(j, age + '-' + (n + 1) + '-b-aide'); }
+    if (!opt.sage && !e.tri) await betises(j, n * 7 + (age === 'e0' ? 3 : 11) + j.w);
     await controle(j, ou + ' (en jeu)');
     await resout(j, ou);
     await j.page.waitForFunction(function () { var b = document.querySelector('#bandeau'); return !b.hidden && (b.querySelector('#suite') || b.querySelector('.rep')); }, null, { timeout: 12000 }).catch(function () {});
@@ -277,13 +298,13 @@ async function partieEntiere(j, age, opt) {
     if (e.bandeau !== 'suite') { echec(ou, 'pas de réussite (bandeau « ' + e.bandeau + ' »)'); return false; }
     await attendre(500);
     await controle(j, ou + ' (bravo)'); await capture(j, age + '-' + (n + 1) + '-e-bravo');
-    var fait = await j.page.evaluate(function () { try { return JSON.parse(localStorage.getItem('circuits-atelier')).fait; } catch (x) { return null; } });
-    if (!opt.sansMemoire && (!fait || fait[age] < n + 1)) echec(ou, 'progression non enregistrée : ' + JSON.stringify(fait));
+    if (!(await j.page.evaluate(function (n) { return document.querySelector('.lampion[data-n="' + n + '"]').classList.contains('on'); }, n))) echec(ou, 'lampion éteint après la réussite');
     await tapeSur(j, '#suite');
     await attendre(60);
   }
   e = await etat(j);
-  if (e.ecran !== 'final') { echec(j.nom + ' ' + age + ' ans', 'pas d’écran final après le défi 10'); return false; }
+  if (e.ecran !== 'final') { echec(j.nom + ' ' + age, 'pas d’écran final après le dernier défi'); return false; }
+  if (!opt.sansMemoire) { var sus = await j.page.evaluate(function () { var m = JSON.parse(localStorage.getItem('circuits-atelier')), l = Defis.ETAPES[+document.querySelector('.marche.ici').dataset.m].l; return l.filter(function (x) { return !(x[1] < m.fait[x[0]] || m.hors[x[0]].indexOf(x[1]) >= 0); }).length; }); if (sus) echec(j.nom + ' ' + age, sus + ' défi(s) non enregistré(s)'); }
   await attendre(600);
   await controle(j, j.nom + ' ' + age + ' ans final'); await capture(j, age + '-final');
   return true;
@@ -293,9 +314,9 @@ async function partieEntiere(j, age, opt) {
 async function tourComplet(nav, t) {
   var nom = t[0] + '×' + t[1];
   console.log('— ' + nom + ' : les séries en entier, au doigt —');
-  for (var a = 0; a < 3; a++) {
-    var age = '479'.charAt(a); if (ARGS.serie && ARGS.serie !== age) continue;
-    var j = await ouvre(nav, t[0], t[1], { nom: nom, memoire: a === 2 ? { 'circuits-atelier': '{"fait":{"7":10}}' } : null });
+  for (var a = 0; a < 6; a++) {
+    var age = 'e' + a; if (ARGS.etapes && String(ARGS.etapes).split(',').indexOf(String(a)) < 0) continue;
+    var j = await ouvre(nav, t[0], t[1], { nom: nom });
     if (!a) { await controle(j, nom + ' accueil'); await capture(j, 'accueil'); }
     var ok = await partieEntiere(j, age, { aide: !!ARGS.captures });
     if (ok && !a) {
@@ -307,7 +328,7 @@ async function tourComplet(nav, t) {
       await tapeSur(j, '#maison'); await attendre(100);
       if ((await etat(j)).ecran !== 'accueil') echec(nom, 'la maison ne ramène pas à l’accueil');
     }
-    console.log('  ' + (ok ? '✓' : '✗') + ' ' + age + ' ans : 10 défis' + (ok ? ' réussis, écran final atteint' : ''));
+    console.log('  ' + (ok ? '✓' : '✗') + ' étape ' + (a || '★') + ' : tous les défis' + (ok ? ' réussis, écran final atteint' : ''));
     await ferme(j, nom + ' ' + age + ' ans');
   }
 }
@@ -324,35 +345,35 @@ async function casDifficiles(nav) {
 
   await scenario('mémoire interdite (localStorage lève à chaque accès) : partie entière à 4 ans', async function () {
     j = await ouvre(nav, W, H, { nom: 'mémoire interdite', init: function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('interdit'); } }); } });
-    await partieEntiere(j, '4', { sansMemoire: true, sage: true });
+    await partieEntiere(j, 'e0', { sansMemoire: true, sage: true });
     await ferme(j);
   });
   await scenario('mémoire pleine (setItem lève) : partie entière à 7 ans', async function () {
     j = await ouvre(nav, W, H, { nom: 'mémoire pleine', init: function () { Storage.prototype.setItem = function () { throw new Error('plein'); }; } });
-    await partieEntiere(j, '7', { sansMemoire: true, sage: true });
+    await partieEntiere(j, 'e2', { sansMemoire: true, sage: true });
     await ferme(j);
   });
   await scenario('../cartes/paquet.js absent : écran final sans paquet, sans erreur', async function () {
-    j = await ouvre(nav, W, H, { nom: 'sans paquet', sansPaquet: true, memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 9, '7': 0 } }) } });
+    j = await ouvre(nav, W, H, { nom: 'sans paquet', sansPaquet: true, memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 5, '7': 0 }, hors: { '4': [11, 12] } }) } });
     await entre(j, '4'); await resout(j, 'sans paquet'); await j.page.waitForSelector('#suite'); await tapeSur(j, '#suite'); await attendre(300);
     e = await etat(j); if (e.ecran !== 'final') echec('sans paquet', 'pas d’écran final');
     if (await j.page.evaluate(function () { return !document.querySelector('#paquet').hidden; })) echec('sans paquet', 'le paquet est annoncé alors qu’il n’existe pas');
     await controle(j, 'sans paquet final');
     await ferme(j);
   });
-  await scenario('avec paquet.js : Paquet.donner(âge, « circuits-âge-date ») une seule fois par jour', async function () {
-    j = await ouvre(nav, W, H, { nom: 'paquet', memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 0, '7': 9 } }) },
+  await scenario('avec paquet.js : Paquet.donner(âge, « circuits-etape-n-date ») une seule fois par jour', async function () {
+    j = await ouvre(nav, W, H, { nom: 'paquet', memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 0, '7': 4 }, hors: { '7': [10, 12] } }) },
       init: function () { window.__dons = []; document.addEventListener('DOMContentLoaded', function () { if (!window.Paquet) return; var d = Paquet.donner; Paquet.donner = function (a, r) { window.__dons.push([a, r]); return d.apply(Paquet, arguments); }; }); } });
     await entre(j, '7'); await resout(j, 'paquet'); await j.page.waitForSelector('#suite'); await tapeSur(j, '#suite'); await attendre(300);
     var dons = await j.page.evaluate(function () { return window.__dons; }), lien = await j.page.evaluate(function () { var a = document.querySelector('#paquet'); return a.hidden ? '' : a.getAttribute('href'); });
-    if (dons.length !== 1 || dons[0][0] !== '7' || !/^circuits-7-\d{4}-\d\d-\d\d$/.test(dons[0][1])) echec('paquet', 'appel inattendu : ' + JSON.stringify(dons));
+    if (dons.length !== 1 || dons[0][0] !== '7' || !/^circuits-etape-2-\d{4}-\d\d-\d\d$/.test(dons[0][1])) echec('paquet', 'appel inattendu : ' + JSON.stringify(dons));
     if (!/cartes\/index\.html\?age=7$/.test(lien)) echec('paquet', 'lien du paquet : « ' + lien + ' »');
     await controle(j, 'paquet final'); await capture(j, '7-final-paquet');
     var retour = await j.page.evaluate(function () { return [document.querySelector('#retour').getAttribute('href'), document.querySelector('.choix a').getAttribute('href')]; });
     if (retour[0] !== '../jeux/' || retour[1] !== '../jeux/') echec('paquet', 'lien retour modifié : ' + retour);
     // on rejoue le dernier défi le même jour : pas de second paquet
     await tapeSur(j, '#changer'); await entre(j, '7');
-    await j.page.evaluate(function () { document.querySelector('.lampion[data-n="9"]').click(); });
+    await j.page.evaluate(function () { document.querySelector('.lampion[data-n="6"]').click(); });
     await resout(j, 'paquet (2)'); await j.page.waitForSelector('#suite'); await tapeSur(j, '#suite'); await attendre(300);
     if (await j.page.evaluate(function () { return !document.querySelector('#paquet').hidden; })) echec('paquet', 'un second paquet le même jour');
     await ferme(j);
@@ -389,7 +410,7 @@ async function casDifficiles(nav) {
     await ferme(j);
   });
   await scenario('retour à l’accueil en pleine mission, puis reprise au même défi', async function () {
-    j = await ouvre(nav, W, H, { nom: 'accueil en mission', memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 3, '7': 0 } }) } });
+    j = await ouvre(nav, W, H, { nom: 'accueil en mission', memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 3, '7': 0 }, hors: { '4': [11] } }) } });
     await entre(j, '4'); await betises(j, 4);
     var c = await milieu(j, '#tiroir .piece:not(.partie)');
     if (c) await tape(j, c[0], c[1]);                         // une pièce choisie, pas encore posée
@@ -399,7 +420,7 @@ async function casDifficiles(nav) {
     await attendre(1500);                                     // les minuteries de l'ancienne partie ne doivent rien casser
     await entre(j, '4');
     var num = await j.page.evaluate(function () { return document.querySelector('#num').textContent; });
-    if (num !== '4') echec('accueil en mission', 'reprise au défi ' + num + ' au lieu de 4');
+    if (num !== '5') echec('accueil en mission', 'reprise au défi ' + num + ' au lieu de 5');
     await resout(j, 'accueil en mission'); await j.page.waitForSelector('#suite');
     await tapeSur(j, '#maison'); await attendre(2500);        // accueil pendant la fête
     await ferme(j);
@@ -414,18 +435,18 @@ async function casDifficiles(nav) {
     await tapeSur(j, '.age[data-age="7"]'); await j.page.waitForSelector('#jeu:not([hidden])');
     if (await j.page.evaluate(function () { return !document.querySelector('#prise').hidden; })) echec('rechargement', 'la carte de la prise revient');
     var num = await j.page.evaluate(function () { return document.querySelector('#num').textContent; });
-    if (!/2\/10/.test(num)) echec('rechargement', 'reprise à « ' + num + ' »');
+    if (!/2\/7/.test(num)) echec('rechargement', 'reprise à « ' + num + ' »');
     await resout(j, 'rechargement (2)'); await j.page.waitForSelector('#suite');
     await ferme(j);
   });
   await scenario('anciennes sauvegardes : même clé « circuits-atelier », même format, valeurs abîmées tolérées', async function () {
     var cas = [
-      [JSON.stringify({ muet: true, prise: true, fait: { '4': 10, '7': 6 } }), '7', 'Défi 7/10', true],
-      [JSON.stringify({ muet: false, prise: true, fait: { '4': 10, '7': 6 } }), '4', '1', false],
+      [JSON.stringify({ muet: true, prise: true, fait: { '4': 10, '7': 6 } }), '7', 'Défi 3/7', true],
+      [JSON.stringify({ muet: false, prise: true, fait: { '4': 10, '7': 6 } }), '4', '4', false],
       [JSON.stringify({ prise: true, fait: { '4': 2.6, '7': 99 } }), '4', '3', false],
       [JSON.stringify({ prise: true, fait: { '4': -4, '7': 'abc' } }), '4', '1', false],
-      [JSON.stringify({ prise: true, fait: null }), '7', 'Défi 1/10', false],
-      ['{pas du json', '7', 'Défi 1/10', false],
+      [JSON.stringify({ prise: true, fait: null }), '7', 'Défi 1/7', false],
+      ['{pas du json', '7', 'Défi 1/7', false],
       ['null', '4', '1', false]
     ];
     for (var k = 0; k < cas.length; k++) {
@@ -437,17 +458,17 @@ async function casDifficiles(nav) {
       if (muet !== cas[k][3]) echec('sauvegarde ' + cas[k][0], 'réglage du son perdu');
       if (k === 0) {
         var ouverts = await j.page.evaluate(function () { return [].filter.call(document.querySelectorAll('.lampion'), function (b) { return !b.disabled; }).length; });
-        if (ouverts !== 10) echec('sauvegarde', ouverts + ' lampions ouverts au lieu de 10');
+        if (ouverts !== 7) echec('sauvegarde', ouverts + ' lampions ouverts au lieu de 7');
         await resout(j, 'sauvegarde'); await j.page.waitForSelector('#suite');
         var m = JSON.parse(await cle(j));
-        if (m.fait['7'] !== 7 || m.fait['4'] !== 10 || m.muet !== true || m.prise !== true || Object.keys(m).sort().join() !== 'fait,hors,muet,prise') echec('sauvegarde', 'format après une réussite : ' + JSON.stringify(m));
+        if (m.fait['7'] !== 6 || m.hors['7'].join() !== '10' || m.fait['4'] !== 10 || m.muet !== true || m.prise !== true || Object.keys(m).sort().join() !== 'fait,hors,muet,prise') echec('sauvegarde', 'format après une réussite : ' + JSON.stringify(m));
       }
       await ferme(j);
     }
   });
   await scenario('deux doigts : accueil, « recommencer » ou autre défi pendant qu’une pièce est tenue', async function () {
-    j = await ouvre(nav, W, H, { nom: 'deux doigts', memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 9, '7': 9 } }) } });
-    var boutons = ['#refaire', '.lampion[data-n="2"]', '#maison'];
+    j = await ouvre(nav, W, H, { nom: 'deux doigts', memoire: { 'circuits-atelier': JSON.stringify({ muet: false, prise: true, fait: { '4': 9, '7': 9 }, hors: { '7': [10] } }) } });
+    var boutons = ['#refaire', '.lampion[data-n="3"]', '#maison'];
     for (var k = 0; k < boutons.length; k++) {
       if ((await etat(j)).ecran === 'accueil') await entre(j, '7');
       var p = await milieu(j, '#tiroir .piece:not(.partie)'), c = await milieu(j, caseSel(0));
@@ -482,7 +503,7 @@ async function casDifficiles(nav) {
   await scenario('les défis changent d’une partie à l’autre (sens du plan, fils de départ, ordre du tiroir) et restent solubles', async function () {
     var vus = {}, n = 0;
     for (var k = 0; k < 6; k++) {
-      j = await ouvre(nav, W, H, { nom: 'variété ' + k, memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 0, '7': 9 } }) } });
+      j = await ouvre(nav, W, H, { nom: 'variété ' + k, memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 0, '7': 9 }, hors: { '7': [10] } }) } });
       await entre(j, '7');
       var s = await j.page.evaluate(function () {
         return [].map.call(document.querySelectorAll('#plateau .case'), function (c) { var r = c.querySelector('.rot'); return c.getAttribute('class').replace(/case|arrive/g, '').trim() + (r ? r.style.transform : ''); }).join('|') +
@@ -493,12 +514,12 @@ async function casDifficiles(nav) {
       await resout(j, 'variété ' + k); await j.page.waitForSelector('#suite', { timeout: 5000 });
       await ferme(j);
     }
-    if (n < 3) echec('variété', 'seulement ' + n + ' départ(s) différent(s) sur 6 parties du défi 10 à 7 ans');
+    if (n < 3) echec('variété', 'seulement ' + n + ' départ(s) différent(s) sur 6 parties de la lampe de poche');
   });
   await scenario('taper partout très vite ne sert à rien : le plan se repose, montre où regarder, et ne bouge plus pendant ce temps', async function () {
     j = await ouvre(nav, W, H, { nom: 'tape partout', memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 10, '7': 10 } }) } });
     await entre(j, '4');
-    await j.page.evaluate(function () { document.querySelector('.lampion[data-n="4"]').click(); });      // « Le chemin tordu » : trois fils tournants
+    await j.page.evaluate(function () { document.querySelector('.lampion[data-n="6"]').click(); });      // « Le chemin tordu » : trois fils tournants
     function photo() { return j.page.evaluate(function () { return [].map.call(document.querySelectorAll('#plateau .case .rot'), function (r) { return r.style.transform; }).join('|'); }); }
     var cs = await j.page.evaluate(function () { return [].map.call(document.querySelectorAll('#plateau .case'), function (c) { var r = c.querySelector('.touche').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, tourne: c.classList.contains('tourne') }; }); });
     var fixes = cs.filter(function (c) { return !c.tourne; }), tournants = cs.filter(function (c) { return c.tourne; }), k;
@@ -532,8 +553,10 @@ async function casDifficiles(nav) {
       var age = a ? '7' : '4';
       j = await ouvre(nav, W, H, { nom: 'hasard', memoire: { 'circuits-atelier': JSON.stringify({ muet: true, prise: true, fait: { '4': 10, '7': 10 } }) } });
       await entre(j, age);
-      for (var n = 0; n < 10; n++) {
+      var nb = await j.page.evaluate(function () { return document.querySelectorAll('.lampion').length; });
+      for (var n = 0; n < nb; n++) {
         await j.page.evaluate(function (n) { document.querySelector('.lampion[data-n="' + n + '"]').click(); }, n);
+        if ((await etat(j)).tri) continue;
         var cs = await j.page.evaluate(function () { return [].map.call(document.querySelectorAll('#plateau .case .touche'), function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); });
         var g = 12345 + n * 31 + a, k;
         for (k = 0; k < 150; k++) {
@@ -556,7 +579,7 @@ async function mesure(nav, taux) {
   var page = await ctx.newPage();
   await page.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });
   await page.addInitScript(function () {
-    try { if (!sessionStorage.getItem('pose')) { sessionStorage.setItem('pose', '1'); localStorage.setItem('circuits-atelier', JSON.stringify({ muet: true, prise: true, fait: { '4': 9, '7': 9 } })); } } catch (x) { /* rien */ }
+    try { if (!sessionStorage.getItem('pose')) { sessionStorage.setItem('pose', '1'); localStorage.setItem('circuits-atelier', JSON.stringify({ muet: true, prise: true, fait: { '4': 9, '7': 9 }, hors: { '7': [10] } })); } } catch (x) { /* rien */ }
     window.__longues = [];
     try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { window.__longues.push(Math.round(e.duration)); }); }).observe({ entryTypes: ['longtask'] }); } catch (x) { /* rien */ }
     window.__images = function (ms) {

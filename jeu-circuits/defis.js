@@ -151,13 +151,14 @@
       plus: ['O0:gomme', 'O0:bouchon'] }
   ];
 
-  var TYPES = { P: 'pile', A: 'amp', S: 'inter', O: 'objet', V: 'vv' };
+  var TYPES = { P: 'pile', A: 'amp', S: 'inter', O: 'objet', V: 'vv', M: 'amp', B: 'amp' };
 
   function piece(s) {                       // « L2 », « P0 », « S1 », « O0:cle »
     var c = s.charAt(0), r = +s.charAt(1) || 0;
     if (TYPES[c]) {
       var p = { t: TYPES[c], r: r };
       if (c === 'S' || c === 'V') p.ferme = false;
+      if (c === 'M') p.g = 'helice'; if (c === 'B') p.g = 'cloche';
       if (c === 'O') p.quoi = s.split(':')[1];
       return p;
     }
@@ -167,7 +168,7 @@
 
   // la même case vue dans une glace (gauche et droite échangées) : seuls les coudes, les trois branches et les piles changent de sens
   function reflet(mot) {
-    return mot.replace(/([A-Z])(\d)/, function (_, c, r) { return c + (c === 'L' ? 3 - r : c === 'T' || c === 'P' || c === 'V' ? (6 - r) % 4 : r); })
+    return mot.replace(/([A-Z])(\d)/, function (_, c, r) { return c + (c === 'L' ? 3 - r : c === 'T' || c === 'P' || c === 'V' || c === 'M' ? (6 - r) % 4 : r); })
       .replace(/\*(\d)/, function (_, r) { var c = mot.replace('[', '').charAt(0); return '*' + (c === 'L' ? 3 - r : c === 'T' || c === 'P' ? (6 - r) % 4 : r); });
   }
 
@@ -182,10 +183,11 @@
         if (mot === '.') { /* vide */ }
         else if ((m = /^\[(.*)\]$/.exec(mot))) { fente = true; if (m[1]) { sol = piece(m[1]); d.tiroir.push(copie(sol)); } }
         else {
-          m = /^([A-Z]\d(?::\w+)?)([ofx]?)(?:\*(\d)|(~))?$/.exec(mot);
+          m = /^([A-Z]\d(?::\w+)?)([ofxd]?)(?:\*(\d)|(~))?$/.exec(mot);
           if (!m) throw new Error('case illisible « ' + mot + ' » dans « ' + defi.titre + ' »');
           sol = piece(m[1]); dep = copie(sol);
           if (sol.t === 'inter') { sol.ferme = m[2] === '' || m[2] === 'f'; dep.ferme = m[2] === 'f' || m[2] === 'x'; }
+          if (m[2] === 'd') dep.retire = true;
           if (m[3] !== undefined) { tourne = true; dep.r = +m[3]; }
           if (m[4]) tourne = true;
         }

@@ -5,7 +5,7 @@
 // déjà gagnée, aucune ne change le court-circuit de départ, le tiroir garde les mêmes pièces.
 // Le jeu joué pour de vrai dans un navigateur, c'est outils/jouer.js.
 'use strict';
-var Sim = require('./sim.js'), Defis = require('./grands.js');
+var Sim = require('./sim.js'), Defis = require('./annees.js');
 var erreurs = 0;
 
 function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null; }); }
@@ -35,10 +35,27 @@ function arrangements(d, but) {
   return { tous: tous, bons: bons };
 }
 
+// les objets à ranger : chaque boîte sert, chaque objet a une image et une phrase, et le banc d'essai dit la même chose que la boîte
+var fsT = require('fs'), codeTri = fsT.readFileSync(require('path').join(__dirname, 'tri.js'), 'utf8');
+function verifieTri(defi, n) {
+  var soucis = [], t = defi.tri, vus = {};
+  t.objets.forEach(function (x) {
+    x = x.split(':'); vus[x[1]] = (vus[x[1]] || 0) + 1;
+    if (!t.boites.some(function (b) { return b[0] === x[1]; })) soucis.push(x[0] + ' : boîte inconnue');
+    if (t.banc) { if (!Sim.OBJETS[x[0]] || Sim.OBJETS[x[0]].conduit !== (x[1] === 'oui')) soucis.push(x[0] + ' : le banc ne dit pas la même chose'); }
+    else if (codeTri.indexOf('    ' + x[0] + ': [') < 0) soucis.push(x[0] + ' : pas d’image');
+  });
+  t.boites.forEach(function (b) { if (!vus[b[0]]) soucis.push('boîte ' + b[0] + ' toujours vide'); });
+  if (soucis.length) erreurs++;
+  console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' — ' + t.objets.length + ' objets, ' + t.boites.length + ' boîtes' + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
+}
+
+var NOMBRES = { '4': 16, '7': 15, '9': 12 };      // on ajoute à la fin : ces nombres ne peuvent que grandir
 ['4', '7', '9'].forEach(function (age) {
   var liste = Defis[age];
   console.log('\n— ' + age + ' ans : ' + liste.length + ' défis —');
   liste.forEach(function (defi, n) {
+   if (defi.tri) { verifieTri(defi, n); return; }
    var lignes = [false, true].map(function (miroir) {
     var soucis = [], d;
     try { d = Defis.lire(defi, miroir); } catch (e) { return { soucis: [e.message], texte: '' }; }
@@ -56,22 +73,31 @@ function arrangements(d, but) {
 
     // recherche exhaustive : trous remplis comme prévu (les pièces posées se tournent librement à 7 ans, pas à 4),
     // puis toutes les rotations des pièces tournantes et toutes les positions des interrupteurs
-    var base = copie(d.depart), libres = [], inters = [];
+    var base = copie(d.depart), libres = [], inters = [], devisses = [];
     d.solution.forEach(function (p, i) {
       if (d.fentes[i] && p) { base[i] = Defis.copie(p); if (age !== '4' && p.t === 'fil') libres.push(i); }
       if (d.tourne[i]) libres.push(i);
       if (p && p.t === 'inter') inters.push(i);
+      if (d.depart[i] && d.depart[i].retire) devisses.push(i);
     });
-    var total = Math.pow(4, libres.length) * Math.pow(2, inters.length), gagnants = 0, k, c, j;
+    var total = Math.pow(4, libres.length) * Math.pow(2, inters.length + devisses.length), gagnants = 0, k, c, j;
     if (total > 300000) soucis.push('trop de combinaisons (' + total + ')');
     else for (k = 0; k < total; k++) {
       c = copie(base);
       var reste = k;
       for (j = 0; j < libres.length; j++) { c[libres[j]].r = reste % 4; reste = (reste - reste % 4) / 4; }
       for (j = 0; j < inters.length; j++) { c[inters[j]].ferme = reste % 2 === 1; reste = (reste - reste % 2) / 2; }
+      for (j = 0; j < devisses.length; j++) { c[devisses[j]].retire = reste % 2 === 1; reste = (reste - reste % 2) / 2; }
       if (gagne(c)) gagnants++;
     }
     if (!gagnants) soucis.push('aucune combinaison gagnante');
+    if (defi.ordre === 'libre') {      // les pièces échangées entre les trous gagnent aussi
+      var tr = d.fentes.map(function (x, i) { return x ? i : -1; }).filter(function (i) { return i >= 0; }), ec = copie(d.solution);
+      ec[tr[0]] = Defis.copie(d.solution[tr[1]]); ec[tr[1]] = Defis.copie(d.solution[tr[0]]); if (!gagne(ec)) soucis.push('l’ordre n’est pas libre');
+    }
+    if (defi.plus) d.solution.forEach(function (p, i) {      // une pièce en trop, posée à la place de la bonne, ne doit pas gagner
+      if (d.fentes[i] && p) d.tiroir.forEach(function (q) { if (q.t === p.t || p.t === 'objet') return; var z = copie(d.solution); z[i] = Defis.copie(q); for (var rr = 0; rr < 4; rr++) { z[i].r = rr; if (!(defi.but && defi.but.logique) && gagne(z)) { soucis.push('la pièce en trop ' + q.t + ' gagne'); break; } } });
+    });
 
     // les isolants du tiroir ne doivent pas permettre de gagner à la place d'un conducteur
     d.solution.forEach(function (p, i) {
@@ -126,13 +152,23 @@ function arrangements(d, but) {
    if (nbVus < 2) soucis.push('une seule variante');
    // on ne doit pas gagner en tournant tout au hasard : passé les défis qui présentent un geste (un seul fil, un seul bouton,
    // une seule pièce à poser), il faut au plus une combinaison gagnante sur huit
-   var chance = lignes[0].gagnants / lignes[0].total, decouverte = { '4': [1, 3, 4, 6, 9], '7': [3, 4], '9': [4] }[age].indexOf(n + 1) >= 0 || !!(defi.but && defi.but.logique);      // (la logique a son propre contrôle)
+   var chance = lignes[0].gagnants / lignes[0].total, decouverte = { '4': [1, 3, 4, 6, 9], '7': [3, 4], '9': [4] }[age].indexOf(n + 1) >= 0 || !!defi.geste || !!defi.montre || !!(defi.but && defi.but.logique);      // (la logique a son propre contrôle)
    if (!decouverte && chance > 1 / 8) soucis.push('trop facile au hasard : ' + lignes[0].gagnants + ' combinaisons gagnantes sur ' + lignes[0].total);
    if (soucis.length) erreurs++;
    console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' — ' + lignes[0].texte + ' ; ' + nbVus + ' départs différents' + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
   });
-  if (liste.length !== 10) { console.log('✗ il faut 10 défis'); erreurs++; }
+  if (liste.length !== NOMBRES[age]) { console.log('✗ ' + liste.length + ' défis au lieu de ' + NOMBRES[age]); erreurs++; }
 });
+
+console.log('\n— les six étapes —');
+(function () {
+  var vus = {}, titres = {};
+  Defis.ETAPES.forEach(function (et, m) {
+    et.l.forEach(function (x) { var c = x.join('-'); if (!Defis[x[0]][x[1]]) { erreurs++; console.log('✗ étape ' + m + ' : défi absent ' + c); } if (vus[c]) { erreurs++; console.log('✗ défi deux fois : ' + c); } vus[c] = 1; });
+    console.log((et.l.length >= 6 && et.l.length <= 10 ? '✓ ' : '✗ ') + 'étape ' + (m || '★') + ' : ' + et.nom + ', ' + et.l.length + ' défis'); if (et.l.length < 6 || et.l.length > 10) erreurs++;
+  });
+  ['4', '7', '9'].forEach(function (a) { Defis[a].forEach(function (d, n) { if (!vus[a + '-' + n]) { erreurs++; console.log('✗ défi dans aucune étape : ' + d.titre); } if (titres[d.titre]) { erreurs++; console.log('✗ titre en double : ' + d.titre); } titres[d.titre] = 1; }); });
+})();
 
 // quelques vérités physiques, pour être sûr du moteur
 function grille(plan) { return Defis.lire({ titre: 'test', plan: plan }); }
@@ -159,6 +195,9 @@ Object.keys(Sim.OBJETS).forEach(function (quoi) {
 var inter = ['L1 A0 I1 L2', 'L0 S0 P0 L3'];
 attend('interrupteur ouvert : aucun courant ; fermé : ampoule à 100 %', lumDepart(inter).p[0] < 1e-6 && Math.abs(lum(inter).p[0] - 1) < 0.01);
 var trois = lum(['L1 A0 L2', 'T0 A0 T2', 'T0 A0 T2', 'L0 P0 L3']), serie3 = lum(['L1 A0 A0 A0 L2', 'L0 I1 P0 I1 L3']);
+var h1 = grille(['L1 M0 L2', 'L0 P0 L3']), h2 = grille(['L1 M0 L2', 'L0 P2 L3']);
+function sensH(g) { var r = Sim.simuler(g.w, g.h, g.solution), i = Sim.ampoules(g.solution)[0]; return Sim.sensDe(g.solution[i], r.cases[i]); }
+attend('pile retournée : l’hélice change de sens', sensH(h1) === -sensH(h2) && sensH(h1) !== 0);
 attend('trois ampoules en dérivation : toutes fortes (> 90 %), sans court-circuit', trois.p.every(function (x) { return x > 0.9; }) && !trois.r.court);
 attend('trois ampoules en série : chacune au tiers environ, donc plus faibles qu’à deux', Math.abs(serie3.p[0] - 1 / 3) < 0.02 && serie3.p[0] < serie.p[0]);
 attend('en série, le même courant traverse toutes les ampoules', Math.abs(serie3.p[0] - serie3.p[2]) < 1e-6);
