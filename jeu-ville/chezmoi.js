@@ -4,7 +4,7 @@
  * lirePlantes() → [{ nom, n }], the thirstiest first ; only read, on this device.
  * The house is imagined, and the game says so. */
 import { THREE, toile } from '../joueurs/promenade3d.js';
-import { G, fondre, VIF, CHOSES } from './boutiques.js?v=6';
+import { G, fondre, VIF, CHOSES } from './boutiques.js?v=7';
 import { MEUBLES, ORDRE, boite, souci, libre as place, points as lesPoints, chemin, poser, relire, defaut, jouer, xPlan } from './rangement.js?v=1';
 const COULEUR = { lit: '#8fb4e8', bureau: '#e0b07a', armoire: '#9ccbb6', etagere: '#d9a06a', coin: '#f3a0a0' };
 const { PI, sin, cos, abs, max, min, floor } = Math, BOIS = '#c08a52', BOIS2 = '#9a6a3c', BLANC = '#fffaf0', NOIR = '#2b2f3c', v = i => VIF[(i * 5 + 1) % 8], N = (n, f) => Array.from({ length: n }, (_, i) => f(i)), b = (w, h, d, c, ...p) => [G.b(w, h, d), c, ...p], c = (r0, r1, h, k, ...p) => [G.c(r0, r1, h, 20), k, ...p], s = (r, k, ...p) => [G.s(r), k, ...p];
