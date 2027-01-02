@@ -220,9 +220,15 @@
         s = '<path d="M' + d.pts.map(function (p) { return n(x0 + p[0] * e) + ' ' + n(y0 + p[1] * e); }).join('L') + 'z" fill="#f3d3a2" stroke="none"/>';
         s += '<path d="M' + n(x) + ' ' + n(yl) + 'H' + n(w - m - 6) + '" stroke="' + C.bois3 + '" stroke-width="3" stroke-dasharray="3 7"/>';
         d.cotes.forEach(function (c, i) { var a = d.pts[i], b = d.pts[(i + 1) % d.pts.length], f = S.faits.indexOf(i) >= 0; s += trait('M' + n(x0 + a[0] * e) + ' ' + n(y0 + a[1] * e) + 'L' + n(x0 + b[0] * e) + ' ' + n(y0 + b[1] * e), f ? COUL[i % COUL.length] : C.bois3, f ? 8 : 5); });
+        // the number of each side stands outside the shape, or inside when two numbers would touch
+        var pris = [];
         d.cotes.forEach(function (c, i) {
-          var a = d.pts[i], b = d.pts[(i + 1) % d.pts.length], nx = b[1] - a[1], ny = a[0] - b[0], k = Math.hypot(nx, ny), px = x0 + (a[0] + b[0]) / 2 * e, py = y0 + (a[1] + b[1]) / 2 * e, f = S.faits.indexOf(i) >= 0;
-          px += nx / k * 26; py += ny / k * 24;      // outside: the points turn clockwise
+          var a = d.pts[i], b = d.pts[(i + 1) % d.pts.length], nx = b[1] - a[1], ny = a[0] - b[0], k = Math.hypot(nx, ny), x1 = x0 + (a[0] + b[0]) / 2 * e, y1 = y0 + (a[1] + b[1]) / 2 * e, f = S.faits.indexOf(i) >= 0, px, py;
+          [26, -32, 42, -48, 26].some(function (q, j) {      // the points turn clockwise: the normal (nx, ny) looks outside
+            px = borne(x1 + nx / k * q, 31, w - 31); py = borne(y1 + ny / k * (q > 0 ? q - 2 : q + 4), 24, yl - 48);
+            return j > 3 || !pris.some(function (p) { return Math.abs(p[0] - px) < 58 && Math.abs(p[1] - py) < 46; });
+          });
+          pris.push([px, py]);
           s += Z('c' + i, 'Côté de ' + M.q(c, 'cm') + (f ? ', déroulé' : ''), px - 29, py - 23, 58, 46, '<rect x="' + n(px - 29) + '" y="' + n(py - 17) + '" width="58" height="34" rx="10" fill="' + (f ? '#fffdf6' : '#fff') + '" stroke="' + (f ? COUL[i % COUL.length] : C.encre) + '" stroke-width="2.500"/>' + texte(px, py + 7, M.q(c, 'cm'), 19, f ? C.bois3 : C.encre), 'bout');
         });
         S.faits.forEach(function (i) { var l = d.cotes[i] * el; s += trait('M' + n(x + 2) + ' ' + n(yl) + 'h' + n(l - 4), COUL[i % COUL.length], 10) + '<path d="M' + n(x) + ' ' + n(yl - 10) + 'v20M' + n(x + l) + ' ' + n(yl - 10) + 'v20" stroke="' + C.encre + '" stroke-width="2"/>' + texte(x + l / 2, yl - 14, d.cotes[i], 18); x += l; });

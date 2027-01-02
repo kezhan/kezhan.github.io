@@ -169,7 +169,7 @@
   GEN[7].tri1 = function (r) { return [3, 4, 4, 4, 5].map(function (n) { return tri(r, 1, ['cm', 'm'], n); }); };
   GEN[7].tri2 = function (r) { return [tri(r, 2, ['cm', 'm'], 4), tri(r, 2, ['g', 'kg'], 4), tri(r, 2, ['cm', 'm', 'km'], 4), tri(r, 2, ['g', 'kg'], 5), tri(r, 2, ['cm', 'm', 'km'], 6)]; };
   GEN[7].tri3 = function (r) { return [tri(r, 3, ['mm', 'cm', 'm'], 5), tri(r, 3, ['kg', 't'], 4), tri(r, 3, ['mm', 'cm', 'm', 'km'], 6), tri(r, 3, ['g', 'kg', 't'], 6), tri(r, 3, ['mm', 'cm', 'm', 'km'], 7)]; };
-  M.aideTri = function (d, c, u) { return c.vrai + '. ' + M.REPERES[c.u] + '\u00a0; ' + M.REPERES[u] + '.'; };
+  M.aideTri = function (d, c, u) { return c.vrai + '. ' + M.REPERES[c.u] + '. ' + M.REPERES[u] + '.'; };
   J.trier = function (d, e) { var i = e.mis.findIndex(function (u, k) { return u !== d.cartes[k].u; }); return { ok: i < 0 && e.mis.length === d.cartes.length, aide: i < 0 ? '' : M.aideTri(d, d.cartes[i], e.mis[i]) }; };
   R.trier = function (d) { return { mis: d.cartes.map(function (c) { return c.u; }) }; };
   // kilos : the same scales as in donnees.js, with whole kilograms

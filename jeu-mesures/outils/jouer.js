@@ -237,7 +237,7 @@ async function faire(j, x) {
       await toucheZone(j, 'o1'); await pause(page, 300); if (d.objets.length > 2) await toucheZone(j, 'o2');
       S = (await etat(page)).S; ok(S.pl[0] >= 0 && S.pl[1] >= 0, 'trois : les deux plateaux sont chargés'); await pause(page, 500);
       await clic(j, '.choix[data-v="' + sol.choix + '"]'); break;
-    case 'serie': for (i = 0; i < sol.places.length; i++) await clic(j, '.tuile[data-a="pose"][data-v="' + sol.places[i] + '"]'); await clic(j, '[data-a="valider"]'); break;
+    case 'serie': for (i = 0; i < sol.places.length; i++) await clic(j, '.tuile[data-a="pose"][data-v="' + sol.places[i] + '"]'), await pause(page, 70); await clic(j, '[data-a="valider"]'); break;
     case 'barres':
       o = await scene(page);
       for (i = 0; i < sol.poses.length; i++) { m = await milieu(page, 'b' + sol.poses[i]); if (i % 2) await touche(j, m.x, m.y); else await glisse(j, m, { x: m.x, y: o.y + x.S.g.limite - 40 }); await pause(page, 60); }
@@ -267,6 +267,8 @@ async function faire(j, x) {
 
 /* ───────── les contrôles de mise en page ───────── */
 async function controler(j, ou) {
+  // a sheet that has just popped up is a little larger than itself: measure it once it is still
+  await j.page.evaluate(function () { var l = document.getElementById('page').getAnimations({ subtree: true }).filter(function (a) { return a.effect.getComputedTiming().iterations !== Infinity; }); return Promise.race([Promise.all(l.map(function (a) { return a.finished.catch(function () {}); })), new Promise(function (r) { setTimeout(r, 700); })]).then(function () {}); });
   var p = await j.page.evaluate(function (MIN) {
     var W = innerWidth, H = innerHeight, mal = [], vu = function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
     if (document.documentElement.scrollWidth > W + 1 || document.documentElement.scrollHeight > H + 1) mal.push('la page déborde');
@@ -291,7 +293,7 @@ async function controler(j, ou) {
         if (r.width && (r.left < t.left - 2 || r.right > t.right + 2 || r.top < t.top - 2 || r.bottom > t.bottom + 2) && !x.closest('[data-id="regle"]')) mal.push('texte hors de la scène : « ' + x.textContent + ' »');
       });
       var pg = document.getElementById('page');
-      if (!pg.hidden && (pg.scrollHeight > pg.clientHeight + 2 || pg.scrollWidth > pg.clientWidth + 2)) mal.push('la fiche déborde de la scène (' + pg.scrollWidth + 'x' + pg.scrollHeight + ' dans ' + pg.clientWidth + 'x' + pg.clientHeight + ')');
+      if (!pg.hidden && !pg.querySelector('.fait') && (pg.scrollHeight > pg.clientHeight + 2 || pg.scrollWidth > pg.clientWidth + 2)) mal.push('la fiche déborde de la scène (' + pg.scrollWidth + 'x' + pg.scrollHeight + ' dans ' + pg.clientWidth + 'x' + pg.clientHeight + ')');
       Array.prototype.forEach.call(pg.querySelectorAll('*'), function (e) { if (!vu(e) || e.closest('.fait')) return;     /* le montage fini rebondit : on ne le mesure pas en plein élan */ var r = e.getBoundingClientRect(); if (r.left < t.left - 2 || r.right > t.right + 2 || r.top < t.top - 2 || r.bottom > t.bottom + 2) mal.push('élément de la fiche hors de la scène : ' + (e.className.baseVal != null ? e.className.baseVal : e.className) + ' ' + e.tagName + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round) + ' / ' + [t.left, t.top, t.right, t.bottom].map(Math.round)); });
       if (t.width < 200 || t.height < 150) mal.push('scène trop petite : ' + Math.round(t.width) + 'x' + Math.round(t.height));
       var tx = document.getElementById('texte'); if (tx.scrollHeight > tx.clientHeight + 3) mal.push('la consigne déborde de sa bulle');

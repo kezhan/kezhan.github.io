@@ -1,7 +1,7 @@
 // Drawings of the school-year benches (annees.js) : small pictures in a square of 100, the picture stories, the weather, the two triangle figures.
-(function () {
+(function (racine) {
   'use strict';
-  var D = window.Dessins, C = D.C, P = D.picto, K = D.COULEURS, E = D.etabli, W = D.CHOSES, B3 = 'stroke="' + C.bois3 + '" stroke-width="3" stroke-linejoin="round"', T = 'stroke="' + C.encre + '" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  var D = racine.Dessins, C = D.C, P = D.picto, K = D.COULEURS, E = D.etabli, W = D.CHOSES, B3 = 'stroke="' + C.bois3 + '" stroke-width="3" stroke-linejoin="round"', T = 'stroke="' + C.encre + '" stroke-linecap="round" stroke-linejoin="round" fill="none"';
   function g(t, d) { return '<g transform="' + t + '">' + d + '</g>'; }
   function txt(x, y, t, s, c) { return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" font-weight="700" text-anchor="middle" fill="' + (c || C.encre) + '">' + t + '</text>'; }
   function roue(x, r) { return '<circle cx="' + x + '" cy="80" r="' + r + '" fill="' + C.encre + '"/><circle cx="' + x + '" cy="80" r="' + r * 0.4 + '" fill="#fff"/>'; }
@@ -21,6 +21,8 @@
   W['kg-sac'] = P.sac; W['kg-chien'] = g('translate(0 4)', P.chien); W['kg-pot'] = W.pot;
   W['kg-caisse'] = '<path d="M34 42V28h32v14" fill="none" stroke="' + C.acier2 + '" stroke-width="7" stroke-linejoin="round"/><path d="M6 42h88v54H6z" fill="' + C.rouge + '" stroke="#a93a31" stroke-width="3" stroke-linejoin="round"/><path d="M6 62h88" stroke="#a93a31" stroke-width="3"/><rect x="42" y="55" width="16" height="16" rx="3" fill="' + C.jaune + '" stroke="' + C.encre + '" stroke-width="2.500"/>';
   D.TAILLE_MASSE[2000] = 1.02; D.TAILLE_MASSE[5000] = 1.12; D.TAILLE_MASSE[10000] = 1.2;
+
+  D.PICTO_OK = function (nom) { return !!P[nom]; };
 
   /* the picture stories: image number i of n */
   var ciel = { matin: '#ffe3c2', midi: '#cdeefb', soir: '#f9b98f', nuit: '#2b3f6b' };
@@ -101,4 +103,4 @@
   E.ouvrir = '<path d="M84 78A68 68 0 0 0 50 19L16 78z" fill="' + C.jaune + '" opacity=".6"/><path d="M90 78H16L54 12" fill="none" stroke="' + C.encre + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 22q16 12 20 34M66 22l1 12M66 22l12 1" fill="none" stroke="' + C.rouge + '" stroke-width="5" stroke-linecap="round"/>';
   E.triangle = '<path d="M12 22h76v58H12z" fill="#fff" stroke="' + C.acier2 + '" stroke-width="3" stroke-dasharray="7 5"/><path d="M12 80h76L12 22z" fill="#f3d3a2" ' + B3 + '/>';
   E.imperial = etiq(28, 30, 'in', C.jaune) + etiq(72, 30, 'cm', '#9fd3ec') + etiq(28, 72, 'mi', C.jaune) + etiq(72, 72, 'km', '#9fd3ec') + txt(50, 36, '≈', 16) + txt(50, 78, '≈', 16);
-})();
+})(typeof window !== 'undefined' ? window : globalThis);
