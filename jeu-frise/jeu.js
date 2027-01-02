@@ -52,7 +52,7 @@
     qsa('.case').forEach(function (b) { b.onclick = function () { var q = b.dataset.a.split('/'); qsa('.case.lue').forEach(function (y) { y.classList.remove('lue'); }); b.classList.add('lue'); S.bruit('tac'); dit(A[q[0]][+q[1]][2], 'content'); }; });
     suivreFil();
   }
-  function montrer(id, doux) { var b = $('[data-va="' + id + '"]'), z = $('#frise'); if (b) z.scrollTo({ left: Math.round((b.offsetLeft - Math.max(GAUCHE + 8, (z.clientWidth - CO) / 2)) / CO) * CO, behavior: doux && !CALME && !VITE ? 'smooth' : 'auto' }); }
+  function montrer(id, doux) { var b = $('[data-va="' + id + '"]'), z = $('#frise'); if (b) z.scrollTo({ left: b.offsetLeft - Math.max(GAUCHE + 8, (z.clientWidth - CO) / 2), behavior: doux && !CALME && !VITE ? 'smooth' : 'auto' }); }
   function suivreFil() { $('#frise').dataset.fil = fil; qsa('#fils button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.f === fil); }); qsa('.carte').forEach(function (b) { b.classList.toggle('loinfil', fil >= 0 && +b.dataset.fil !== fil); }); qsa('.laine').forEach(function (b) { var ok = fil < 0 || +b.dataset.fil === fil; b.classList.toggle('loinfil', !ok); b.previousSibling.classList.toggle('loinfil', !ok); b.classList.toggle('seul', fil >= 0 && ok); }); }
   var PAROLES = ['Le fil vert : se nourrir. Suis-le de carte en carte !', 'Le fil violet : se gouverner. Qui décide, et pour qui ?', 'Le fil orange : échanger des objets, de l’or et des idées.', 'Le fil bleu : inventer. Chaque idée en réveille une autre.', 'Le fil rouge : se battre, et faire la paix.'];
   $('#fils').innerHTML = X.FILS.map(function (f, i) { return '<button type="button" data-f="' + i + '" style="--t:' + D.FILS[i] + '"><i></i>' + insec(f.nom) + '</button>'; }).join('');
