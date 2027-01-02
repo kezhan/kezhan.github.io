@@ -8,7 +8,7 @@
 <meta name="description" content="Une petite ville grise à faire reverdir : trier, éteindre, planter, comprendre l'énergie, l'eau et la nature. Un jeu d'écogestes dont la difficulté suit l’enfant.">
 <meta name="theme-color" content="#1d3a36">
 <link rel="stylesheet" href="../polices/polices.css">
-<link rel="stylesheet" href="style.css?v=d8">
+<link rel="stylesheet" href="style.css?v=d9">
 </head>
 <body data-ecran="accueil" data-age="">
 
@@ -40,8 +40,7 @@
 
     <section class="ecran" id="carte" hidden>
       <div class="tete-carte"><div id="jauge"></div>
-        <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
-        <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
+        <div id="marches" role="group" aria-label="Les six étapes"></div></div>
       <div id="annonce" class="annonce" role="status" hidden></div>
       <div id="missions" role="group" aria-label="Les missions"></div>
     </section>
@@ -68,6 +67,8 @@
 <script src="dessins.js"></script>
 <script src="missions.js"></script>
 <script src="grands.js"></script>
-<script src="jeu.js?v=4"></script>
+<script src="annees.js"></script>
+<script src="gestes.js"></script>
+<script src="jeu.js?v=5"></script>
 </body>
 </html>

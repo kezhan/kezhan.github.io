@@ -5099,6 +5099,24 @@ No page was opened and no search was made for the seven new challenges: they are
 - Pinhole camera: upside-down image, image ÷ object = screen distance ÷ object distance; the image on the retina is upside down too.
 - Invented: the sizes and distances (candle 20 cm, screen up to 40 cm).
 
+## The planet keepers in six steps (K52, `jeu-gardiens`, 2 January 2027)
+
+Search extracts only: no page was opened.
+
+| What the game says | Verdict | Source |
+|---|---|---|
+| Compost: alternate dry brown and damp green layers, mix; too wet and smelly → add dry matter | confirmed; mixing from the start is just as good | [ADEME](https://agirpourlatransition.ademe.fr/particuliers/reduire-dechets/composter-pailler/regles-pour-reussir-compost) |
+| Twigs at the bottom let the air through | confirmed | [RTBF](https://www.rtbf.be/article/le-compostage-c-est-tout-un-art-10262188) |
+| Mason bees: hollow stems; ladybirds: dry, under dead leaves; earwigs: a pot of straw | confirmed | [Jardiner malin](https://www.jardiner-malin.fr/fiche/hotel-insectes-efficacite.html) ; [Orléans Métropole](https://www.orleans-metropole.fr/sites/default/files/2023-02/Fiche%20pratique_Hotel-a-insectes.pdf) |
+| Woodlice: crustaceans, need damp, eat dead wood | confirmed; they live under dead leaves too, hence the word “damp” in the clue | [Universalis](https://www.universalis.fr/encyclopedie/cloporte/) ; [Jardiner autrement](https://www.jardiner-autrement.fr/wp-content/uploads/2018/05/les-cloportes.pdf) |
+| Gravel, sand, cotton: the water is clear but not drinkable, germs remain | confirmed | [Eau de Paris](https://www.pseau.org/outils/ouvrages/eau_de_paris_l_eau_du_robinet_une_eau_garantie_100_potable_2020.pdf) |
+| Pumped lake gives back 3 blocks out of 4 | confirmed: 75 to 80 % | [Ineris](https://www.ineris.fr/fr/note-relative-valorisation-anciennes-mines-carrieres-stations-transfert-energie-pompage-step) ; [EDF](https://www.edf.fr/sites/default/files/Lot%203/CHERCHEURS/Publications/utdstepweb.pdf) |
+| Battery: 9 out of 10 | confirmed: 90 to 95 % | [OPECST](https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/630670/file/OPECST_note_stockage%20NRJ%202023%20bis.pdf) |
+| Hydrogen, back to electricity: 1 out of 3 | confirmed: about 30 % | [Débat public PPE](https://cpdp.debatpublic.fr/cpdp-ppe/file/1687/le_stockage_de_lelectricite_realites_et_perspectives.pdf) |
+
+- General knowledge, not looked up: the hedgehog under leaves in winter, the solar panel (light received follows the cosine of the angle, recalculated by `verifier.js`), counting butterflies each year, a log pile as a free insect hotel.
+- Invented: the twelve blocks at midday, the evening needs, the three positions of the Sun.
+
 ## Open city: the market (`jeu-ville/etal.js`, ticket GR44, 2 January 2027)
 - **Read in full, 2 January 2027**: the season calendar of the French public health site « Manger Bouger » (Santé publique France), its twelve month pages, `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison/les-fruits-et-legumes-de-janvier` and the same address ending in `-de-fevrier`, `-de-mars`, `-d-avril`, `-de-mai`, `-de-juin`, `-de-juillet`, `-d-aout`, `-de-septembre`, `-d-octobre`, `-de-novembre` ; December from `https://www.mangerbouger.fr/manger-mieux/bien-manger-sans-se-ruiner/calendrier-de-saison` as it stood that month. The agency's own page at ademe.fr refused this machine (403) and was not used.
 

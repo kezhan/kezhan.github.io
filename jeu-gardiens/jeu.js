@@ -19,6 +19,8 @@
   const typo = t => String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   (function partout(o) { Object.keys(o).forEach(k => { if (typeof o[k] === 'string') { if (/ [?!:;»]|« /.test(o[k])) o[k] = typo(o[k]); } else if (o[k] && typeof o[k] === 'object') partout(o[k]); }); })(M);
 
+  // Six étapes (annees.js). marche : 0 (l'étoile) à 5 ; age : la série où ses missions sont gardées (4, 7 ou 9), et l'allure des écrans.
+  const ETAPES = M.ETAPES; let marche = 0;
   let age = null, mission = null, iEtape = 0, erreurs = 0;
   const scene = $('#scene');
 
@@ -93,24 +95,24 @@
   ville.innerHTML = G.ville();
   const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
   const mele = (a, b, t) => { const x = hex(a), y = hex(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')'; };
-  function faits(a) { return M[a].filter(m => memo.fait[a][m.id]); }
-  /* Le niveau suit l'enfant (joueurs.js) */
+  /* Le niveau suit l'enfant (joueurs.js) : il choisit la première étape ; toutes restent ouvertes */
   const JR = window.Joueurs, joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }, cran = () => joueur() ? JR.difficulte() : 0;
-  const finie = a => faits(a).length >= M[a].length;
-  const serieDe = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && faits('9').length > 0) ? '9' : p;
+  const missions = e => ETAPES[e].missions, estFaite = (e, m) => !!memo.fait[ETAPES[e].serie][m.id], faits = e => missions(e).filter(m => estFaite(e, m)), finie = e => faits(e).length === missions(e).length;
+  const choisirMarche = porte => { const c = joueur() ? cran() : porte === '4' ? 5 : 7.5; let e = c < 6 ? 0 : c < 7 ? 1 : c < 8 ? 2 : c < 9 ? 3 : c < 10.5 ? 4 : 5; while (e < 5 && finie(e)) e++; return e; };
+  const nomEtape = e => e ? 'Étape ' + e : 'Étape étoile, pour la maternelle';
   function majVille() {
-    const a = age || ['9', '7', '4'].reduce((m, x) => faits(x).length > faits(m).length ? x : m, '4'), f = faits(a).map(m => m.ville), t = f.length / M[a].length;
+    const e = age ? marche : ETAPES.reduce((m, x, k) => faits(k).length && faits(k).length / missions(k).length >= (faits(m).length / missions(m).length) ? k : m, 0), f = [].concat(...faits(e).map(m => m.villes)), t = faits(e).length / missions(e).length;
     M.ORDRE.forEach(k => document.body.classList.toggle('f-' + k, f.indexOf(k) >= 0));
     Object.keys(G.PALETTE).forEach(k => ville.style.setProperty('--' + k, mele(G.PALETTE[k][0], G.PALETTE[k][1], t)));
     document.body.style.setProperty('--t', t.toFixed(3));
-    document.body.classList.toggle('ville-finie', t === 1); etat3D(a, f);
+    document.body.classList.toggle('ville-finie', t === 1); etat3D(e, f);
   }
 
   /* ---------- La ville en 3D (ville3d.js) : le dessin plat reste dessous, et reprend la main si la 3D n'est pas possible ---------- */
   let v3 = null, v3Attente = false, v3Non = false, dernier3D = null, nouveau3D = null;
   const bVue = $('#btn-vue');
   function peut3D() { try { const c = document.createElement('canvas').getContext('webgl2'); if (!c) return false; const x = c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
-  function etat3D(a, f) { const s = M[a].find(m => f.indexOf(m.ville) < 0), e = { faits: f, suivante: age && s ? s.ville : null, numero: s ? M[a].indexOf(s) + 1 : 0, nouveau: nouveau3D }; nouveau3D = null; dernier3D = e; if (v3) v3.etat(e); }
+  function etat3D(k, f) { const s = missions(k).find(m => !estFaite(k, m)), e = { faits: f, suivante: age && s ? s.villes[0] : null, numero: s ? missions(k).indexOf(s) + 1 : 0, nouveau: nouveau3D }; nouveau3D = null; dernier3D = e; if (v3) v3.etat(e); }
   function regle3D() {
     const veut = !memo.plat && !v3Non, ici = document.body.dataset.ecran !== 'jeu' && !document.hidden;
     document.body.classList.toggle('en3d', veut && !!v3); if (v3) v3.marche(veut && ici);
@@ -139,10 +141,11 @@
   function carte(nouveau) {
     toutArreter(); mission = null; scene.innerHTML = '';
     carteNee = performance.now(); document.body.dataset.serie = age;
-    $('#plusFacile').hidden = age === '4'; $('#plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || faits('9').length > 0 || cran() >= 8.8);
-    const liste = M[age], n = faits(age).length;
+    document.body.dataset.marche = marche;
+    $('#marches').innerHTML = ETAPES.map((x, e) => '<button type="button" class="marche' + (finie(e) ? ' faite' : '') + (e === marche ? ' ici' : '') + '" data-e="' + e + '" aria-pressed="' + (e === marche) + '" aria-label="' + nomEtape(e) + '">' + (e || '★') + '</button>').join('');
+    const liste = missions(marche), n = faits(marche).length;
     const suivante = liste.find(m => !memo.fait[age][m.id]);
-    $('#missions').innerHTML = liste.map((m, i) => {
+    $('#missions').style.setProperty('--n', liste.length); $('#missions').innerHTML = liste.map((m, i) => {
       const et = memo.fait[age][m.id] || 0, ouverte = true;
       return '<button type="button" class="mission' + (et ? ' faite' : '') + (ouverte ? '' : ' fermee') + (m === suivante ? ' suivante' : '') + '" data-id="' + m.id + '"' + (ouverte ? '' : ' aria-disabled="true"') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (et ? ', réussie' : ouverte ? '' : ', pas encore ouverte') + '">' +
         '<span class="m-num">' + (i + 1) + '</span><span class="m-img">' + G.d(ouverte ? m.icone : 'cadenas') + '</span>' +
@@ -551,10 +554,15 @@
     });
   };
 
+  /* ----- Les missions que l'on fait avec le doigt (gestes.js) ----- */
+  let doigts = null;
+  Object.assign(MECA, window.GESTES({ $, $$, scene, sons, aide, bien, dire, apres, melange, secoue, veille, age: () => age, calme: () => calme.matches, cacher: cacherAide, consigne: t => consigne(typo(t)), stop: () => clearTimeout(veilleId),
+    info: t => message(t, 'astuce'), bouton: (ou, t, fn) => boutonSuite(ou, t, fn) }));
+
   /* ================= Le déroulement d'une mission ================= */
   function lancer(m) {
     toutArreter(); mission = m; iEtape = 0; erreurs = 0;
-    $('#titre-mission').textContent = 'Mission ' + (M[age].indexOf(m) + 1) + ' · ' + m.titre;
+    $('#titre-mission').textContent = 'Mission ' + (missions(marche).indexOf(m) + 1) + ' · ' + m.titre;
     montrer('jeu'); etape();
   }
   function etape() {
@@ -563,7 +571,7 @@
     $('#pas').setAttribute('aria-label', n > 1 ? 'Étape ' + (iEtape + 1) + ' sur ' + n : '');
     consigne(e.consigne); scene.className = 'scene m-' + e.type; scene.scrollTop = 0;
     objetDit = ''; apres(() => dire(e.consigne + objetDit), 450);
-    MECA[e.type](e, errs => {
+    doigts = MECA[e.type](e, errs => {
       if (mission !== moi) return;
       erreurs += errs; iEtape++; clearTimeout(veilleId);
       if (iEtape < n) { sons.etape(); etape(); } else finir();
@@ -578,7 +586,7 @@
     // Un paquet de Cartes des sciences par mission réussie, une seule fois (le jeu marche aussi sans paquet.js).
     let paquet = '';
     try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age === '4' ? '4' : '7', 'gardiens-' + age + '-' + m.id) || ''; } catch (e) { paquet = ''; }
-    const tout = faits(age).length === M[age].length, premiere = !deja;
+    const tout = finie(marche), premiere = !deja;
     const titre = tout && premiere ? 'La ville est sauvée !' : 'Mission réussie !';
     const texte = tout && premiere ? 'Toutes les missions sont réussies : bravo, la planète peut compter sur toi !' : premiere ? 'Grâce à toi, la ville change. Va vite voir !' : 'Encore réussi ! Les bons gestes, ça s’entretient.';
     $('#fin-dedans').innerHTML = '<div class="fin-carte' + (tout && premiere ? ' finale' : '') + '"><div class="fin-etoiles" role="img" aria-label="' + et + ' étoile' + (et > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(k => '<i class="' + (k <= et ? 'on' : '') + '" style="--i:' + k + '">' + G.d('etoileOr') + '</i>').join('') + '</div>' +
@@ -591,16 +599,15 @@
     finDite = titre + ' ' + (m.retiens || texte) + (paquet ? ' Tu gagnes un paquet de cartes ! Touche le cadre jaune pour l’ouvrir, ou le bouton vert pour voir la ville.' : ' Touche le bouton vert pour voir la ville.');
     apres(() => dire(finDite, false, true), 600);
     $('#fin-dedans .ecoute').addEventListener('click', () => dire(finDite, true));
-    $('#fin-suite').addEventListener('click', () => { sons.clic(); fermerFin(); carte(premiere ? m.ville : null); });
+    $('#fin-suite').addEventListener('click', () => { sons.clic(); fermerFin(); carte(premiere ? m.villes[0] : null); });
     apres(() => { try { $('#fin-suite').focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 700);
   }
   function fermerFin() { toutArreter(); Fete.vider(); $('#fin').hidden = true; }
 
   /* ---------- Boutons de la barre ---------- */
-  $$('.age').forEach(b => b.addEventListener('click', () => { age = serieDe(b.dataset.age); document.body.dataset.age = age; audio(); sons.etape(); carte(); }));
-  const changer = a => { age = a; document.body.dataset.age = a; sons.clic(); carte(); };
-  $('#plusFacile').addEventListener('click', () => changer(age === '9' ? '7' : '4'));
-  $('#plusDifficile').addEventListener('click', () => changer(age === '4' ? '7' : '9'));
+  const entrer = e => { marche = e; age = ETAPES[e].serie; document.body.dataset.age = age; carte(); };
+  $$('.age').forEach(b => b.addEventListener('click', () => { audio(); sons.etape(); entrer(choisirMarche(b.dataset.age)); }));
+  $('#marches').addEventListener('click', ev => { const b = ev.target.closest('.marche'); if (!b) return; audio(); sons.clic(); entrer(+b.dataset.e); });
   $('#btn-retour').addEventListener('click', () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else accueil(); });
   const majSon = () => { const b = $('#btn-son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').addEventListener('click', () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.ok(); } });
@@ -611,5 +618,5 @@
 
   v3Non = !peut3D(); majSon(); accueil();
   document.documentElement.classList.add('pret');
-  window.Gardiens = { vue3D: () => v3 };      // pour les robots d'essai
+  window.Gardiens = { vue3D: () => v3, lire: () => doigts && doigts.lire ? doigts.lire() : null, ecran: MECA.ecran, entrer, etat: () => ({ marche, age, mission: mission && mission.id, etape: iEtape }), jouer: (e, id) => { entrer(e); lancer(missions(e).find(m => m.id === id)); } };      // pour les robots d'essai
 })();

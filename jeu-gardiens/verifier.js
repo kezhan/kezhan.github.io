@@ -3,8 +3,8 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const lire = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
-const boite = { window: {} }; vm.runInNewContext(lire('missions.js'), boite); vm.runInNewContext(lire('grands.js'), boite);
-const M = boite.window.MISSIONS, dessins = lire('dessins.js'), jeu = lire('jeu.js');
+const boite = { window: {} }; vm.runInNewContext(lire('missions.js'), boite); vm.runInNewContext(lire('grands.js'), boite); vm.runInNewContext(lire('annees.js'), boite);
+const M = boite.window.MISSIONS, dessins = lire('dessins.js') + lire('gestes.js'), jeu = lire('jeu.js');
 let n = 0, faux = 0;
 const ok = (vrai, quoi) => { n++; if (!vrai) { faux++; console.log('  FAUX ' + quoi); } };
 
@@ -24,7 +24,7 @@ const suit = (cartes, ordre) => { const r = cartes.map(c => ordre.indexOf(c)); r
 ['4', '7', '9'].forEach(age => M[age].forEach(m => m.etapes.forEach((e, k) => {
   const ou = age + ' ans, ' + m.id + ' ' + (k + 1);
   if (age === '4') {
-    ok(/[Tt]ouche/.test(e.consigne), ou + ' : à 4 ans, la consigne parlée doit dire quoi toucher');
+    ok(/[Tt]ouche|[Gg]lisse|[Pp]romène|[Ff]ais monter/.test(e.consigne), ou + ' : à 4 ans, la consigne parlée doit dire quoi faire du doigt');
     ok(e.consigne.length <= 110, ou + ' : consigne trop longue à écouter (' + e.consigne.length + ')');
     ok(m.retiens, ou + ' : pas de phrase à retenir');
   } else ok(m.savoir, ou + ' : pas de « Le sais-tu ? »');
@@ -51,7 +51,7 @@ const suit = (cartes, ordre) => { const r = cartes.map(c => ordre.indexOf(c)); r
   }
 })));
 // La série difficile : tous les calculs refaits à part, à partir des nombres du tirage.
-const som = v => v.reduce((a, b) => a + b, 0);
+const som2 = v => v.reduce((a, b) => a + b, 0), som = v => v.reduce((a, b) => a + b, 0);
 const CALCUL = {
   kwh: n => n.p / 1000 * n.t, veille: n => n.p * n.j * 0.024, lampes: n => (50 - 10) / 1000 * n.n * n.t * n.j,
   douche: n => n.a * n.t - n.b * n.t, fuite: n => 7 * (24 * n.d), cubes: n => n.c / 1000 * n.n * n.j,
@@ -60,7 +60,20 @@ const CALCUL = {
   autoKg: n => 0.2 * n.d, partage: n => 200 / n.n * n.d, semaineBus: n => (0.2 - 0.1) * 2 * n.d * 5,
   aire: n => n.a * n.b, part: n => n.a * n.b * n.p / 100, plants: n => n.a * n.b * n.p / 100 / n.e, baisse: n => 100 - 100 * n.b / n.a
 };
-ok(M[9].length === 8 && new Set(M[9].map(m => m.ville)).size === 8 && M[9].every(m => M.ORDRE.includes(m.ville)), 'série difficile : huit missions, une par morceau de ville');
+/* Les six étapes : chaque mission une fois, et la ville entière à chaque étape. Les huit missions d'avant, dans chaque série, gardent leur id : les parties enregistrées restent justes. */
+const AVANT = { 4: 'tri1 maison1 plage1 arbres1 tri2 maison2 plage2 jardin', 7: 'tri recycle temps sources mix eau mare trajets', 9: 'kwh litres semaine budget frigos co2 terrain enquete' };
+ok(M.ETAPES.length === 6, 'six étapes'); M.ETAPES.forEach((x, e) => { ok(x.serie === ['4', '4', '7', '7', '9', '9'][e], 'étape ' + e + ' : série ' + x.serie); ok(x.missions.every(Boolean) && x.missions.length >= 5 && x.missions.length <= 6, 'étape ' + e + ' : ' + x.missions.length + ' missions'); ok([].concat(...x.missions.map(m => m.villes)).sort().join() === M.ORDRE.slice().sort().join(), 'étape ' + e + ' : la ville ne reverdit pas en entier, une fois chaque morceau'); });
+Object.keys(AVANT).forEach(s => { const ids = M[s].map(m => m.id), places = [].concat(...M.ETAPES.filter(x => x.serie === s).map(x => x.missions.map(m => m.id))); ok(new Set(ids).size === ids.length && ids.slice().sort().join() === places.sort().join(), 'série ' + s + ' : chaque mission dans une étape et une seule'); ok(ids.slice(0, 8).join(' ') === AVANT[s], 'série ' + s + ' : une mission d’avant a changé de nom ou de place'); });
+M.ETAPES[0].missions.forEach(m => { if (/fleurs|abris/.test(m.id)) ok(m.etapes.length === 1 && m.etapes[0].consigne.length <= 45, m.id + ' : à l’étoile, une seule phrase courte'); });
+/* Les missions du doigt, règles réécrites à part */
+const R = M.regles, trouve = (s, id) => M[s].find(m => m.id === id).etapes, perm = l => l.length < 2 ? [l] : [].concat(...l.map((x, i) => perm(l.filter((y, j) => j !== i)).map(p => [x].concat(p))));
+const DUOS = { abris: { oiseau: 'nid', herisson: 'feuilles', poisson: 'eau', abeille: 'ruche' }, reparer: { aiguille: 'doudou', pompe: 'velo', adhesif: 'livre', tournevis: 'camion' }, hotel: { osmie: 'tiges', coccinelle: 'feuilles', cloporte: 'bois', perceOreille: 'paille' } };
+Object.keys(DUOS).forEach(id => { const e = trouve(id === 'hotel' ? 7 : 4, id)[0]; ok(e.objets.every(o => DUOS[id][o.d] === o.va) && new Set(e.objets.map(o => o.va)).size === e.places.length, id + ' : chaque chose à sa place'); e.places.concat(e.objets).forEach(o => [o.d, o.apres].filter(Boolean).forEach(d => ok(new RegExp('O\\.' + d + ' =').test(dessins), id + ' : dessin absent, ' + d))); ok(e.objets.every(o => o.dire && o.dire.length > 25), id + ' : une chose sans explication'); });
+{ const s = trouve(4, 'papillons')[0]; ok(s.sortes.length === 3 && s.max === 6, 'papillons : trois couleurs, six au plus'); }
+{ let bons = 0; for (let m = 0; m < 64; m++) { const p = []; let mal = ''; for (let k = 0; k < 6 && !mal; k++) { const c = m >> k & 1 ? 'vert' : 'brun'; mal = R.compost(p, c); p.push(c); } if (!mal) { bons++; ok(p.join() === 'brun,vert,brun,vert,brun,vert', 'compost : ' + p); } else ok(trouve(7, 'compost')[0][mal], 'compost : pas d’explication pour ' + mal); } ok(bons === 1, 'compost : ' + bons + ' façons'); }
+perm(['gravier', 'sable', 'coton']).forEach(p => { const r = R.filtre(p), bon = p.join() === 'gravier,sable,coton'; ok(!r === bon && (bon || trouve(7, 'filtre')[0][r]), 'filtre : ' + p + ' → ' + r); }); ok(R.filtre(['gravier', null, 'coton']) === 'vide', 'filtre : une couche manque');
+trouve(9, 'panneau').forEach((e, k) => { const m = R.meilleur(e.soleils), moy = e.soleils.map(s => s * Math.PI / 180), vrai = Math.atan2(som2(moy.map(Math.sin)), som2(moy.map(Math.cos))) * 180 / Math.PI; ok(Math.abs(m.angle - vrai) <= 1, 'panneau ' + k + ' : meilleur angle ' + m.angle + ', attendu ' + vrai.toFixed(1)); ok(R.panneau(e.soleils, m.angle) && !R.panneau(e.soleils, m.angle + 15) && !R.panneau(e.soleils, m.angle - 15), 'panneau ' + k + ' : la bonne zone'); if (e.fixe) ok(e.soleils.every(s => !R.panneau(e.soleils, s)) , 'panneau ' + k + ' : suivre un seul Soleil ne suffit pas'); });
+trouve(9, 'reserve').forEach(e => e.besoins.forEach(b => { const x = b / (e.rend[0] / e.rend[1]); ok(Math.abs(R.reserve(e.rend, b) - x) < 1e-9 && Math.abs(x - Math.round(x)) < 1e-9 && x <= 12, e.quoi + ' : ' + b + ' blocs demandent ' + x); ok(Math.floor((Math.round(x) - 1) * e.rend[0] / e.rend[1] + 1e-9) < b, e.quoi + ' : un bloc de moins suffirait'); }));
 const vus = {};
 M[9].forEach(m => { ok(new RegExp('\\b' + m.icone + '\\b').test(dessins), m.id + ' : icône absente'); m.etapes.forEach((e, k) => {
   const ou = m.id + ' ' + (k + 1);
