@@ -101,7 +101,8 @@
   };
   function liens(id) { return LIENS.filter(function (k) { return k[0] === id || k[1] === id; }).map(function (k) { var v = k[0] === id ? k[1] : k[0], h = un(v); return { id: v, jeu: !h, nom: h ? h.nom : JEUX[v], dit: k[2] }; }).sort(function (a, b) { return a.jeu - b.jeu; }); }
   // one story as a question to guess: the same shape as Portes.carte (portes.js)
-  function carte(h) { return { id: h.id, etonne: h.etonne, r: h.paris, j: h.juste, c: h.c, vers: '../jeu-origines/#' + h.id }; }
+  var DEUX = ' jours septembre sandwich hippopotame muscle ';      // the words that the French course tells too: their address says which one
+  function carte(h) { return { id: h.id, etonne: h.etonne, r: h.paris, j: h.juste, c: h.c, vers: '../jeu-origines/#' + h.id + (DEUX.indexOf(' ' + h.id + ' ') < 0 ? '' : '.en') }; }
   var W = { RAYONS: RAYONS, L: L, LIENS: LIENS, JEUX: JEUX, ESSAIS: ESSAIS, liens: liens, un: un, carte: carte };
   if (typeof module !== 'undefined' && module.exports) module.exports = W; else racine.EnglishWords = W;
 })(typeof window !== 'undefined' ? window : this);

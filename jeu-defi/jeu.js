@@ -56,7 +56,7 @@
   // « Derrière un mot » : chaque jour, une seule question d'une porte de la malle (jeu-origines/portes.js), la même pour tous. On devine, puis on va voir. Aux plus petits, on montre seulement. Rien n'est noté.
   // En anglais, la question porte sur un mot anglais (jeu-origines/english-words.js), avec ses propres textes et la voix anglaise. Dans une autre langue sans question à elle, rien : jamais du français à sa place.
   var MOT = { fr: { lire: ['../jeu-origines/histoires.js', '../jeu-origines/portes.js'], la: function () { return window.Portes; }, questions: function () { return Portes.toutes().map(Portes.carte).filter(function (q) { return q && q.r; }); }, ou: ' ? ', fin: ' ?', montre: 'Montre-moi !', oui: 'Tu avais deviné : ', non: 'La réponse : ', bravo: ' ! ', point: '. ' },
-    en: { lire: ['../jeu-origines/histoires.js', '../jeu-origines/english-words.js'], la: function () { return window.EnglishWords; }, questions: function () { return EnglishWords.L.map(EnglishWords.carte); }, ou: '? ', fin: '?', montre: 'Show me!', oui: 'You had guessed: ', non: 'The answer: ', bravo: '! ', point: '. ' } };
+    en: { lire: ['../jeu-origines/histoires.js', '../jeu-origines/english-words.js?v=2'], la: function () { return window.EnglishWords; }, questions: function () { return EnglishWords.L.map(EnglishWords.carte); }, ou: '? ', fin: '?', montre: 'Show me!', oui: 'You had guessed: ', non: 'The answer: ', bravo: '! ', point: '. ' } };
   function motDuJour(z) {
     var lg = window.Langues && Langues.active ? Langues.langue : 'fr', M = MOT[lg]; if (!M) return;
     var s = el('section', 'derriere'); z.appendChild(s); J.charger(M.la() ? [] : M.lire, function () {
