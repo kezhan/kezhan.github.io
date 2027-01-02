@@ -259,3 +259,7 @@ main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(-
 @media (max-height: 480px) { #versRecords { min-height: 44px; padding: 2px 18px 2px 6px; } #versRecords svg { width: 34px; height: 34px; } #versRecords b { font-size: 17px; } #versRecords b + span { display: none; } }
 
 /* les portes vers « Le secret des champions » et « Histoires vraies » */
+
+/* la question à creuser, sous les épreuves du stade (joueurs/creuser.js) : sans marge perdue, pour que les images des épreuves gardent leur place */
+#stade [data-creuser] { flex: none; margin: calc(var(--u) * 1) 0 0; text-align: center; }
+@media (orientation: portrait) and (max-width: 620px) { #stade .creuser-entree { font-size: 16px !important; min-height: 46px !important; padding: 3px 12px !important; } }
