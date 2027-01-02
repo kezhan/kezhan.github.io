@@ -415,6 +415,6 @@ Langues.textes('en', 'cartes-combat', {
   "Je suis dans ta tête. C’est avec moi que tu réfléchis.": "I am inside your head. You use me to think.",
   "Le boulanger me pétrit, puis me met au four.": "The baker kneads me, then puts me in the oven.",
   "Je vole de fleur en fleur, et je fais du miel.": "I fly from flower to flower, and I make honey."
-}, { pages: ['cartes/duel.html'], avec: ['cartes', 'cartes-textes', 'jeux', 'notions', 'cartes-album', 'cartes-etapes', 'cartes-evolution', 'objets-donnees', 'questions-ecrites', 'questions-calculs', 'cartes-savoir', 'objets-liens', 'phrases-celebres'],
+}, { pages: ['cartes/duel.html'], avec: ['cartes', 'cartes-textes', 'jeux', 'notions', 'cartes-album', 'cartes-etapes', 'cartes-evolution', 'objets-donnees', 'questions-ecrites', 'questions-calculs', 'cartes-savoir', 'objets-liens', 'phrases-celebres', 'citations'],
   sources: ['cartes/duel.html', 'cartes/combat.js', 'cartes/equipement.js', 'cartes/oreille.js', 'cartes/objets/pouvoirs.js', 'cartes/savoir.js'], sansManques: true,
   composes: ['{n} PV$', '^{n} ', '^{x} (et|\\+) ', '^fort en ', 'L’idée d', '^Choisis une épreuve', 'La bonne réponse, c’est', 'En jeu : ', '^Ta prochaine', '^plus {n}', 'encore {n} idée', '2 réponses, {n} fois', '^Oui[ ,]', '^Touche ', '^C’était ', '^{x}, ou ', '^(La|Il te reste) ', '{=x}', '^{x} ', '^\\+', '^[a-z]+$', '^(Une revanche|Tes points)', '^[A-Z][a-z]* (énergie|défense)'], pareil: ['Duo', 'maths', 'ninja', 'tardigrade', 'axolotl', 'La moitié de {n} = ?', '{n} − {n2} = ? (jamais moins que 0)'] });

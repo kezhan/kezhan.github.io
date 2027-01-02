@@ -121,4 +121,4 @@ Langues.textes('en', 'page-parents', {
   "jeudi": "Thursday",
   "vendredi": "Friday",
   "samedi": "Saturday"
-}, { sources: ['joueurs/parents.html', 'joueurs/parents.js', 'joueurs/parents-questions.js', 'joueurs/prepares.js', 'joueurs/jouets.js', 'joueurs/agenda-parents.js', 'joueurs/agenda.js', 'joueurs/calcul.js', 'joueurs/francais.js'], pages: ['joueurs/parents.html'], avec: ['jeu-programme', 'lignes-cp', 'calcul', 'programmes', 'envies', 'jouets', 'missions', 'jeux', 'agenda'], sansManques: true, composes: ['.'] });
+}, { sources: ['joueurs/parents.html', 'joueurs/parents.js', 'joueurs/parents-questions.js', 'joueurs/prepares.js', 'joueurs/jouets.js', 'joueurs/agenda-parents.js', 'joueurs/agenda.js', 'joueurs/calcul.js', 'joueurs/francais.js'], pages: ['joueurs/parents.html'], avec: ['jeu-programme', 'lignes-cp', 'calcul', 'programmes', 'envies', 'jouets', 'missions', 'jeux', 'agenda', 'phrases-celebres', 'citations'], sansManques: true, composes: ['.'] });
