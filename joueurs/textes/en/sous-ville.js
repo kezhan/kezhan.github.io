@@ -130,6 +130,7 @@ Langues.textes('en', 'sous-ville', {
   "La recette est écrite pour {n} parts, et {n2} personnes ont commandé une part. Glisse dans le saladier ce qu’il faut pour tout le monde : chaque chose coûte un demi-curio, chaque part se vend 2 curios.": "The recipe is written for {n} slices, and {n2} people have ordered a slice. Slide into the bowl what is needed for everyone: each thing costs half a curio, each slice sells for 2 curios.",
   "La même commande, la même recette. Qu’est-ce que tu changes ?": "The same order, the same recipe. What do you change?",
   "J’allume le four": "I light the oven",
+  "Glisse dans le saladier ce qu’il faut pour tout le monde, puis allume le four.": "Slide into the bowl what is needed for everyone, then light the oven.",
   "Le saladier est vide : glisse dedans ce que dit la recette, pour tout le monde.": "The bowl is empty: slide into it what the recipe says, for everyone.",
   "Touche un nombre dans le saladier pour en retirer un. La recette et ses prix sont inventés.": "Touch a number in the bowl to take one out. The recipe and its prices are made up.",
   "Le gâteau est raté : il n’a pas gardé les proportions de la recette. {x} : il en fallait {n}, et il y en avait {n2}. Un gâteau raté se vend à moitié prix.": "The cake has failed: it did not keep the proportions of the recipe. {x}: {n} were needed, and there were {n2}. A failed cake sells at half price.",
